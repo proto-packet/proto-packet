@@ -5,7 +5,8 @@ use proto_packet_tree::TypeDec;
 impl CGenerator {
     //! Source
 
-    /// Generates the source file of the `context`: the `pp_type` of each type & shape.
+    /// Generates the source file of the `context`: the `pp_type` of each type & shape, & the
+    /// `pp_service_info` of each service.
     ///
     /// # Note
     /// - The header declares each `pp_type`, so a type can hold itself through a shape.
@@ -25,6 +26,9 @@ impl CGenerator {
         }
         for (c_type, _) in context.shapes().values() {
             self.write_shape_type(context, c_type, &mut code);
+        }
+        for service in context.services() {
+            self.write_service_info(context, service, &mut code);
         }
         self.write_type_list(context, &mut code);
         self.generated_file(self.source_path(), code)

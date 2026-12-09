@@ -123,7 +123,7 @@ static void test_failed_decodes(void) {
 
 /** Each error has its own text. */
 static void test_error_texts(void) {
-    for (int a = PP_OK; a <= PP_ERROR_JSON_UNKNOWN_NAME; a++) {
+    for (int a = PP_OK; a <= PP_ERROR_SERVICE; a++) {
         CHECK(pp_error_text((pp_error)a) != NULL);
         for (int b = PP_OK; b < a; b++) {
             CHECK(strcmp(pp_error_text((pp_error)a), pp_error_text((pp_error)b)) != 0);

@@ -1,3 +1,5 @@
+import context.Request;
+
 // A variant renamed in Go, with renamed cases.
 variant Shape {
     config go.name = "Figure";
@@ -24,4 +26,20 @@ struct Point {
 
     // A field named like another method.
     encode_json: u8;
+}
+
+// A service renamed in Go, with a renamed call & calls named like the methods of its wrapper.
+service Lookup {
+    config go.name = "Finder";
+
+    // A call renamed in Go, with a request of a package named like the package of contexts.
+    get: Request returns u32 {
+        config go.name = "find";
+    };
+
+    // A call named like a method of the wrapper.
+    name: u32 returns u32;
+
+    // A call named like another method of the wrapper.
+    calls: u32 returns u32;
 }

@@ -34,4 +34,7 @@ extern const size_t json_test_count;
 extern const test_case memory_tests[];
 extern const size_t memory_test_count;
 
+extern const test_case service_tests[];
+extern const size_t service_test_count;
+
 #endif

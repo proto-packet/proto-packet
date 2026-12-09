@@ -1,14 +1,16 @@
 use crate::typescript::ScriptGenerator;
 use crate::{camel_case, escape};
-use proto_packet_tree::{WithCaseName, WithConfig, WithFieldName, WithTypeName};
+use proto_packet_tree::{
+    Service, TypeDec, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+};
 
 impl ScriptGenerator {
     //! Constants
 
     /// The names of global types the generated code uses, which a type can't shadow.
-    const RESERVED_TYPE_NAMES: [&'static str; 3] = ["Map", "Set", "Uint8Array"];
+    const RESERVED_TYPE_NAMES: [&'static str; 4] = ["Map", "Promise", "Set", "Uint8Array"];
 
-    /// The names of the members every object has, which a field can't hide.
+    /// The names of the members every object has, which a field or a call can't hide.
     const RESERVED_FIELD_NAMES: [&'static str; 7] = [
         "constructor",
         "hasOwnProperty",
@@ -18,6 +20,9 @@ impl ScriptGenerator {
         "toString",
         "valueOf",
     ];
+
+    /// The name of a method of an interface that would declare a constructor, which a call can't have.
+    const CONSTRUCTOR_SIGNATURE: &'static str = "new";
 }
 
 impl ScriptGenerator {
@@ -34,6 +39,28 @@ impl ScriptGenerator {
     {
         let name: &str = self.language().type_name(type_dec);
         escape(name, Self::RESERVED_TYPE_NAMES.contains(&name))
+    }
+
+    /// Gets the names the `type_dec` declares in its module.
+    ///
+    /// # Note
+    /// - A struct, a message, an enum or a variant is a type & a codec with its name.
+    /// - A service is an interface with its name, & the class that dispatches its calls.
+    pub(crate) fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
+        match type_dec {
+            TypeDec::Service(service) => {
+                vec![self.type_name(service), self.service_class_name(service)]
+            }
+            _ => vec![self.type_name(type_dec)],
+        }
+    }
+
+    /// Gets the name in the code of the class that dispatches the calls of the `service`.
+    ///
+    /// # Note
+    /// - The name is the name of the service, or its rename, with `Service`. (ex: `GreeterService`)
+    pub(crate) fn service_class_name(&self, service: &Service) -> String {
+        format!("{}Service", self.language().type_name(service))
     }
 
     /// Gets the name in the code of the `field`.
@@ -58,5 +85,21 @@ impl ScriptGenerator {
         C: WithConfig + WithCaseName,
     {
         self.language().case_name(case)
+    }
+
+    /// Gets the name in the code of the `call`, which is a method of the interface of its service.
+    ///
+    /// # Note
+    /// - The name is the camel case of the name in the schema, or of its rename.
+    /// - A name of a member every object has gets a trailing `_`, like a field. (ex: `toString_`)
+    /// - So does `new`, which would declare a constructor in an interface. (`new_`)
+    pub(crate) fn call_name<C>(&self, call: &C) -> String
+    where
+        C: WithConfig + WithCallName,
+    {
+        let name: String = camel_case(self.language().call_name(call));
+        let is_reserved: bool = name == Self::CONSTRUCTOR_SIGNATURE
+            || Self::RESERVED_FIELD_NAMES.contains(&name.as_str());
+        escape(name.as_str(), is_reserved)
     }
 }

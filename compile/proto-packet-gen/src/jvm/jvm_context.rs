@@ -46,7 +46,7 @@ pub(crate) struct JvmContext {
     /// The named types, by their qualified names.
     named: BTreeMap<QualifiedName, NamedType>,
 
-    /// The names of the types of each package.
+    /// The names of the types of each package, with the class of each service.
     package_types: BTreeMap<String, BTreeSet<String>>,
 
     /// The first names of the packages.
@@ -75,7 +75,7 @@ impl JvmContext {
                 package_types
                     .entry(package.clone())
                     .or_default()
-                    .insert(name.clone());
+                    .extend(generator.type_dec_names(type_dec));
                 let qualified: QualifiedName =
                     QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
                 let kind: NamedKind = match type_dec {

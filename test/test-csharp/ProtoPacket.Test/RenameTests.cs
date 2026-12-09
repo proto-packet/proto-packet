@@ -1,4 +1,7 @@
+using System.Threading;
+using System.Threading.Tasks;
 using ProtoPacket.Renamed.Renames;
+using ProtoPacket.Services;
 using Xunit;
 
 namespace ProtoPacket.Test.Tests;
@@ -51,5 +54,32 @@ public class RenameTests
         Test.Renames.Value value = new Test.Renames.Value.Unrecognized_(4);
         Assert.Equal("{\"Unrecognized\":4}", value.ToJson());
         Assert.IsType<Test.Renames.Value.Unrecognized_>(Test.Renames.Value.Decode(value.Encode()));
+    }
+
+    [Fact]
+    public async Task RenamesServices()
+    {
+        // the name of the service & its calls are the names in the schema
+        FinderService service = new FinderService(new TestFinder());
+        Assert.Equal("renames.Lookup", service.Name);
+        string[] calls = ["get"];
+        Assert.Equal(calls, service.Calls);
+        byte[] request = [3, 0, 0, 0];
+        byte[] response = [6, 0, 0, 0];
+        Assert.Equal(response, await service.HandleAsync(
+            "get", Format.Binary, request, CancellationToken.None));
+        await Assert.ThrowsAsync<ServiceException>(() => service.HandleAsync(
+            "find", Format.Binary, request, CancellationToken.None));
+    }
+
+    /// <summary>
+    /// The renamed service of the tests, which doubles the number.
+    /// </summary>
+    private sealed class TestFinder : IFinder
+    {
+        public Task<uint> FindAsync(uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request * 2);
+        }
     }
 }

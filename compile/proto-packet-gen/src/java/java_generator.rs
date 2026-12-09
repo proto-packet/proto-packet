@@ -1,6 +1,6 @@
 use crate::jvm::JvmGenerator;
-use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language, value_type_decs};
-use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile, TypeDec};
+use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language};
+use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile, Service, TypeDec};
 use std::path::PathBuf;
 
 /// A generator of Java code.
@@ -35,6 +35,8 @@ impl JavaGenerator {
 impl JvmGenerator for JavaGenerator {
     const PACKAGE_ROOTS: &'static [&'static str] = &["io", "java"];
 
+    const EXTENSION: &'static str = "java";
+
     fn root_package(&self) -> Option<&str> {
         self.package()
     }
@@ -45,6 +47,10 @@ impl JvmGenerator for JavaGenerator {
 
     fn type_dec_name(&self, type_dec: &TypeDec) -> String {
         self.type_name(type_dec)
+    }
+
+    fn service_class_name(&self, service: &Service) -> String {
+        format!("{}Service", Self::LANGUAGE.type_name(service))
     }
 }
 
@@ -68,8 +74,10 @@ impl Generator for JavaGenerator {
     }
 
     fn type_paths(&self, mod_path: ModPathRef<'_>, schema_file: &SchemaFile) -> Vec<PathBuf> {
-        value_type_decs(schema_file)
-            .map(|type_dec: &TypeDec| self.type_dec_path(mod_path, type_dec))
+        schema_file
+            .type_decs()
+            .iter()
+            .flat_map(|type_dec: &TypeDec| self.type_dec_paths(mod_path, type_dec))
             .collect()
     }
 }

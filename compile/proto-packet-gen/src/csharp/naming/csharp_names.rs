@@ -1,6 +1,8 @@
 use crate::csharp::CSharpGenerator;
 use crate::{escape, pascal_case};
-use proto_packet_tree::{TypeDec, WithCaseName, WithConfig, WithFieldName, WithTypeName};
+use proto_packet_tree::{
+    ServiceCall, TypeDec, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+};
 
 impl CSharpGenerator {
     //! Constants
@@ -51,6 +53,32 @@ impl CSharpGenerator {
         format!("{type_ident}Codec")
     }
 
+    /// Gets the C# identifier of the interface of the service with the C# `type_ident`.
+    pub(crate) fn interface_ident(&self, type_ident: &str) -> String {
+        format!("I{type_ident}")
+    }
+
+    /// Gets the C# identifier of the dispatcher of the service with the C# `type_ident`.
+    pub(crate) fn dispatcher_ident(&self, type_ident: &str) -> String {
+        format!("{type_ident}Service")
+    }
+
+    /// Gets the C# identifiers of the two types of the `type_dec`.
+    ///
+    /// # Note
+    /// - A service has an interface & a dispatcher. (ex: `IGreeter` & `GreeterService`)
+    /// - Any other type has a class or an enum, & a codec. (ex: `Point` & `PointCodec`)
+    pub(crate) fn type_dec_idents(&self, type_dec: &TypeDec) -> [String; 2] {
+        let type_ident: &str = self.type_ident(type_dec);
+        match type_dec {
+            TypeDec::Service(_) => [
+                self.interface_ident(type_ident),
+                self.dispatcher_ident(type_ident),
+            ],
+            _ => [type_ident.to_string(), self.codec_ident(type_ident)],
+        }
+    }
+
     /// Gets the C# property of the `field`.
     ///
     /// # Note
@@ -98,10 +126,22 @@ impl CSharpGenerator {
         Self::LANGUAGE.case_name(case)
     }
 
+    /// Gets the C# method of the service `call`.
+    ///
+    /// # Note
+    /// - The `csharp.name` config replaces the name, which is then in pascal case with `Async`.
+    /// - The method is in the interface with the C# `interface_ident`.
+    /// - A method with the name of its interface gets a trailing `_`.
+    pub(crate) fn call_ident(&self, call: &ServiceCall, interface_ident: &str) -> String {
+        let ident: String = format!("{}Async", pascal_case(Self::LANGUAGE.call_name(call)));
+        self.escape(ident.as_str(), interface_ident, &[])
+    }
+
     /// Checks if the class of the `type_dec` would be named like one of its members.
     ///
     /// # Note
-    /// - An enum has no members, & a service has no class.
+    /// - An enum has no members.
+    /// - A service escapes its methods, & no member of its dispatcher `XService` is `XService`.
     pub(crate) fn is_reserved_type_ident(&self, type_dec: &TypeDec) -> bool {
         let ident: &str = self.type_ident(type_dec);
         let members: &[&str] = match type_dec {

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 import enum
 import struct
@@ -175,6 +176,52 @@ class ValueUnrecognized(Value):
 
     value: bytes
     """The encoded value."""
+
+
+class Lookup(abc.ABC):
+    """A service renamed in Rust, with a renamed call.
+
+    ```pps
+    service Lookup {
+        config rust.name = "Finder";
+
+        // A call renamed in Rust.
+        get: u32 returns u32 {
+            config rust.name = "find";
+        };
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def get(self, request: int) -> int:
+        """A call renamed in Rust."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class LookupService(pp.Service):
+    """An implementation of `Lookup` as a runtime service."""
+
+    NAME = "renames.Lookup"
+    CALLS = ("get",)
+
+    service: Lookup
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "get":
+                return await pps.handle_call(
+                    self.service.get,
+                    pps.U32,
+                    pps.U32,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

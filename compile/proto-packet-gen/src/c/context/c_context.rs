@@ -1,11 +1,12 @@
-use crate::c::{CMember, CMemberName, CType, CTypeDec};
+use crate::c::{CCall, CMember, CMemberName, CType, CTypeDec};
 use crate::{
     Docs, Language, ProjectLayout, TypeLayout, escape, is_c_family_reserved, snake_case,
     value_type_decs,
 };
 use proto_packet_tree::{
     EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField, QualifiedName,
-    StructField, TimeType, TypeDec, TypeTag, VariantCase, WithCaseName, WithFieldName, WithTypeTag,
+    ServiceCall, StructField, TimeType, TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName,
+    WithFieldName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -16,8 +17,9 @@ pub(crate) struct CContext<'a> {
     layout: ProjectLayout,
     prefix: String,
     type_decs: Vec<CTypeDec<'a>>,
+    services: Vec<CTypeDec<'a>>,
     names: BTreeMap<String, String>,
-    shapes: BTreeMap<String, (CType, usize)>,
+    shapes: BTreeMap<String, (CType, CTypeDec<'a>)>,
 }
 
 impl CContext<'_> {
@@ -41,6 +43,9 @@ impl CContext<'_> {
 
     /// The members of the C struct of a variant that a case can't be named.
     const VARIANT_MEMBERS: [&'static str; 2] = ["tag", "unknown"];
+
+    /// The members of the C struct of a service that a call can't be named.
+    const SERVICE_MEMBERS: [&'static str; 1] = ["context"];
 }
 
 impl<'a> CContext<'a> {
@@ -49,7 +54,7 @@ impl<'a> CContext<'a> {
     /// Creates the context of the linked `project`, with the `prefix` of every name.
     ///
     /// # Note
-    /// - A service has no C code, so it isn't part of the context.
+    /// - A service has no values, so its type declaration is apart from the others.
     pub(crate) fn new(prefix: String, project: &'a LinkedProject) -> Self {
         let type_decs: Vec<CTypeDec<'a>> = project
             .schema_files()
@@ -58,10 +63,21 @@ impl<'a> CContext<'a> {
                     .map(move |type_dec: &TypeDec| CTypeDec { mod_path, type_dec })
             })
             .collect();
+        let services: Vec<CTypeDec<'a>> = project
+            .schema_files()
+            .flat_map(|(mod_path, schema_file)| {
+                schema_file
+                    .type_decs()
+                    .iter()
+                    .filter(|type_dec: &&TypeDec| matches!(type_dec, TypeDec::Service(_)))
+                    .map(move |type_dec: &TypeDec| CTypeDec { mod_path, type_dec })
+            })
+            .collect();
         let mut context: Self = Self {
             layout: ProjectLayout::new(project),
             prefix,
             type_decs,
+            services,
             names: BTreeMap::default(),
             shapes: BTreeMap::default(),
         };
@@ -70,10 +86,11 @@ impl<'a> CContext<'a> {
         context
     }
 
-    /// Gets the C name of each type declaration, by its name in the schema.
+    /// Gets the C name of each type declaration & service, by its name in the schema.
     fn type_dec_names(&self) -> BTreeMap<String, String> {
         self.type_decs
             .iter()
+            .chain(&self.services)
             .map(|type_dec: &CTypeDec<'_>| {
                 let name: &str = Language::C.type_name(type_dec.type_dec);
                 let mods: String = type_dec.mod_path.value().replace('.', "_");
@@ -83,29 +100,35 @@ impl<'a> CContext<'a> {
             .collect()
     }
 
-    /// Gets each shape the members of the type declarations hold, by its atom.
+    /// Gets each shape the members of the type declarations & the calls of the services hold.
     ///
     /// # Note
     /// - A shape is a list, a set, a map, an array, an option or a box.
-    /// - A shape has the index of the first type declaration that holds it.
-    fn collect_shapes(&self) -> BTreeMap<String, (CType, usize)> {
-        let mut shapes: BTreeMap<String, (CType, usize)> = BTreeMap::default();
-        for (index, type_dec) in self.type_decs.iter().enumerate() {
+    /// - A shape is by its atom, with the first type declaration or service that holds it.
+    fn collect_shapes(&self) -> BTreeMap<String, (CType, CTypeDec<'a>)> {
+        let mut shapes: BTreeMap<String, (CType, CTypeDec<'a>)> = BTreeMap::default();
+        for type_dec in &self.type_decs {
             for member in self.members(type_dec.type_dec) {
                 if let Some(c_type) = &member.c_type {
-                    self.collect_shape(c_type, index, &mut shapes);
+                    self.collect_shape(c_type, *type_dec, &mut shapes);
                 }
+            }
+        }
+        for service in &self.services {
+            for call in self.calls(service.type_dec) {
+                self.collect_shape(&call.request, *service, &mut shapes);
+                self.collect_shape(&call.response, *service, &mut shapes);
             }
         }
         shapes
     }
 
-    /// Adds the `c_type` & the C types it holds to the `shapes`, with the `owner` index.
+    /// Adds the `c_type` & the C types it holds to the `shapes`, with the `owner` that holds it.
     fn collect_shape(
         &self,
         c_type: &CType,
-        owner: usize,
-        shapes: &mut BTreeMap<String, (CType, usize)>,
+        owner: CTypeDec<'a>,
+        shapes: &mut BTreeMap<String, (CType, CTypeDec<'a>)>,
     ) {
         for child in c_type.children() {
             self.collect_shape(child, owner, shapes);
@@ -136,8 +159,13 @@ impl<'a> CContext<'a> {
         &self.type_decs
     }
 
-    /// Gets the shapes, by their atoms, with the index of the first type declaration of each.
-    pub(crate) fn shapes(&self) -> &BTreeMap<String, (CType, usize)> {
+    /// Gets the services, in the order of the schema files.
+    pub(crate) fn services(&self) -> &[CTypeDec<'a>] {
+        &self.services
+    }
+
+    /// Gets the shapes, by their atoms, with the first type declaration or service of each.
+    pub(crate) fn shapes(&self) -> &BTreeMap<String, (CType, CTypeDec<'a>)> {
         &self.shapes
     }
 
@@ -254,6 +282,27 @@ impl<'a> CContext<'a> {
             tag: case.tag_number().get(),
             docs: Docs::of_member(case),
         }
+    }
+
+    /// Gets the calls of the `type_dec`, which are none unless it is a service.
+    ///
+    /// # Note
+    /// - A request or a response is a value of its type tag, which is never boxed.
+    pub(crate) fn calls(&self, type_dec: &'a TypeDec) -> Vec<CCall<'a>> {
+        let TypeDec::Service(service) = type_dec else {
+            return Vec::default();
+        };
+        service
+            .calls()
+            .iter()
+            .map(|call: &'a ServiceCall| CCall {
+                name: call.call_name(),
+                member: self.member_ident(Language::C.call_name(call), &Self::SERVICE_MEMBERS),
+                request: CType::new(call.request()),
+                response: CType::new(call.response()),
+                docs: Docs::of_member(call),
+            })
+            .collect()
     }
 
     /// Gets the C member of the `ident`, with a `_` after a reserved name or one of the `members`.

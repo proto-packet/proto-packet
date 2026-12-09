@@ -168,6 +168,40 @@ export type Value =
 export declare const Value: pp.Variant<Value>;
 
 /**
+ * A service renamed in Rust, with a renamed call.
+ *
+ * ```pps
+ * service Lookup {
+ *     config rust.name = "Finder";
+ *
+ *     // A call renamed in Rust.
+ *     get: u32 returns u32 {
+ *         config rust.name = "find";
+ *     };
+ * }
+ * ```
+ */
+export interface Lookup {
+  /** A call renamed in Rust. */
+  get(request: number): Promise<number>;
+}
+
+/** An implementation of {@link Lookup} as a runtime service. */
+export declare class LookupService implements pp.Service {
+  readonly name: string;
+
+  readonly calls: readonly string[];
+
+  /** The implementation of the service. */
+  readonly service: Lookup;
+
+  /** Creates a new {@link LookupService}. */
+  constructor(service: Lookup);
+
+  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/**
  * A struct with a mixed-case field renamed to snake case in Rust.
  *
  * ```pps

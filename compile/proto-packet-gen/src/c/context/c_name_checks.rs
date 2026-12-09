@@ -1,4 +1,4 @@
-use crate::c::{CContext, CGenerator, CMember, CType, CTypeDec};
+use crate::c::{CCall, CContext, CGenerator, CMember, CType, CTypeDec};
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
     CaseNameRef, EnumCase, MessageField, StructField, TypeDec, TypeNameRef, VariantCase,
@@ -11,21 +11,21 @@ impl CContext<'_> {
     /// Checks that no two names of the generated code are the same.
     ///
     /// # Note
-    /// - The names of the members of each type declaration are checked first.
+    /// - The names of the members of each type declaration & service are checked first.
     /// - Every other name is global in C, so the names of all the types are checked together.
     pub(crate) fn check_names(&self) -> Result<(), GenError> {
-        for type_dec in self.type_decs() {
+        for type_dec in self.type_decs().iter().chain(self.services()) {
             self.check_member_names(type_dec)?;
         }
-        let mut names: Vec<(&CTypeDec<'_>, String)> = Vec::default();
-        for type_dec in self.type_decs() {
+        let mut names: Vec<(CTypeDec<'_>, String)> = Vec::default();
+        for type_dec in self.type_decs().iter().chain(self.services()) {
             for name in self.type_dec_global_names(type_dec) {
-                names.push((type_dec, name));
+                names.push((*type_dec, name));
             }
         }
         for (atom, (c_type, owner)) in self.shapes() {
             for name in self.shape_global_names(atom, c_type) {
-                names.push((&self.type_decs()[*owner], name));
+                names.push((*owner, name));
             }
         }
         match NameErrors::find_conflict(names) {
@@ -41,8 +41,12 @@ impl CContext<'_> {
     /// Gets the global names the `type_dec` makes: its type, its constants & its functions.
     fn type_dec_global_names(&self, type_dec: &CTypeDec<'_>) -> Vec<String> {
         let name: &str = self.type_dec_name(type_dec);
+        let suffixes: &[&str] = match type_dec.type_dec {
+            TypeDec::Service(_) => &CGenerator::SERVICE_SUFFIXES,
+            _ => &CGenerator::TYPE_SUFFIXES,
+        };
         let mut names: Vec<String> = vec![name.to_string()];
-        for suffix in CGenerator::TYPE_SUFFIXES {
+        for suffix in suffixes {
             names.push(format!("{name}_{suffix}"));
         }
         for member in self.members(type_dec.type_dec) {
@@ -73,7 +77,7 @@ impl CContext<'_> {
     /// Checks that no two members or constants of the `type_dec` are the same.
     ///
     /// # Note
-    /// - The members are in the order of the fields or the cases of the `type_dec`.
+    /// - The members are in the order of the fields, the cases or the calls of the `type_dec`.
     fn check_member_names(&self, type_dec: &CTypeDec<'_>) -> Result<(), GenError> {
         let errors: NameErrors<'_> = NameErrors::new(CGenerator::LANGUAGE, type_dec.mod_path);
         let type_name: TypeNameRef<'_> = type_dec.type_dec.type_name();
@@ -121,7 +125,12 @@ impl CContext<'_> {
                         }),
                 )
             }
-            TypeDec::Service(_) => Ok(()),
+            TypeDec::Service(_) => errors.check_calls(
+                type_name,
+                self.calls(type_dec.type_dec)
+                    .into_iter()
+                    .map(|call: CCall<'_>| (call.name, call.member)),
+            ),
         }
     }
 }

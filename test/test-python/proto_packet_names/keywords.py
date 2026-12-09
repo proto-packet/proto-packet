@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 import enum
 import struct
@@ -143,6 +144,106 @@ class SignalUnrecognized(Signal):
     """The encoded value."""
 
 
+class Commands(abc.ABC):
+    """A service with a call without a comment, & calls named like Python keywords & names its class uses.
+
+    ```pps
+    service Commands {
+        ping: u8 returns u8;
+
+        // A call named like a keyword, with an optional response.
+        import: u8 returns option<u8>;
+
+        // A call named like the module of the decorator of a method.
+        abc: u8 returns u8;
+
+        // A call named like a type the annotations after it use.
+        int: i32 returns i32;
+
+        // A call in camel case.
+        getValue: u8 returns u8;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def ping(self, request: int) -> int: ...
+
+    @abc.abstractmethod
+    async def import_(self, request: int) -> int | None:
+        """A call named like a keyword, with an optional response."""
+
+    @abc.abstractmethod
+    async def abc_(self, request: int) -> int:
+        """A call named like the module of the decorator of a method."""
+
+    @abc.abstractmethod
+    async def int_(self, request: int) -> int:
+        """A call named like a type the annotations after it use."""
+
+    @abc.abstractmethod
+    async def get_value(self, request: int) -> int:
+        """A call in camel case."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class CommandsService(pp.Service):
+    """An implementation of `Commands` as a runtime service."""
+
+    NAME = "keywords.Commands"
+    CALLS = ("ping", "import", "abc", "int", "getValue")
+
+    service: Commands
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "ping":
+                return await pps.handle_call(
+                    self.service.ping,
+                    pps.U8,
+                    pps.U8,
+                    format,
+                    request,
+                )
+            case "import":
+                return await pps.handle_call(
+                    self.service.import_,
+                    pps.U8,
+                    _Commands__import__response,
+                    format,
+                    request,
+                )
+            case "abc":
+                return await pps.handle_call(
+                    self.service.abc_,
+                    pps.U8,
+                    pps.U8,
+                    format,
+                    request,
+                )
+            case "int":
+                return await pps.handle_call(
+                    self.service.int_,
+                    pps.I32,
+                    pps.I32,
+                    format,
+                    request,
+                )
+            case "getValue":
+                return await pps.handle_call(
+                    self.service.get_value,
+                    pps.U8,
+                    pps.U8,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
 class _Keywords__Codec(pps.StructCodec[Keywords]):
     __slots__ = ()
 
@@ -215,6 +316,7 @@ _Weekday = pps.EnumCodec(Weekday)
 _Signal = pps.VariantCodec(Signal, SignalUnrecognized)
 
 _Keywords__S0 = struct.Struct("<BBiBB")
+_Commands__import__response = pps.OptionCodec(pps.U8)
 
 _Keywords.define(
     pps.Field("lambda", "lambda_", pps.U8),

@@ -135,7 +135,7 @@ impl CSharpGenerator {
         }
     }
 
-    /// Finds the type of the schema `files` that has the C# `ident`, or whose codec has it.
+    /// Finds the type declaration of the schema `files` with a C# type that has the `ident`.
     fn type_with_ident<'a>(
         &self,
         files: &[(&'a ModPath, &'a SchemaFile)],
@@ -150,13 +150,10 @@ impl CSharpGenerator {
         })
     }
 
-    /// Checks if the `type_dec` or its codec has the C# `ident`.
-    ///
-    /// # Note
-    /// - A service has no C# types.
+    /// Checks if a C# type of the `type_dec` has the `ident`. (see [Self::type_dec_idents])
     fn is_type_ident(&self, type_dec: &TypeDec, ident: &str) -> bool {
-        let type_ident: &str = self.type_ident(type_dec);
-        !matches!(type_dec, TypeDec::Service(_))
-            && (type_ident == ident || self.codec_ident(type_ident) == ident)
+        self.type_dec_idents(type_dec)
+            .iter()
+            .any(|type_ident: &String| type_ident == ident)
     }
 }

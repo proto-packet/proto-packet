@@ -57,10 +57,18 @@ variant Value {
     Unrecognized = 4;
 }
 
-// A service renamed in Kotlin like a struct, which is fine since Kotlin has no services.
+// A renamed service.
 service Locator {
-    config kotlin.name = "Vec3";
+    config kotlin.name = "Finder";
 
-    // Finds the point.
-    find: Coords returns Coords;
+    // A renamed call.
+    find: Coords returns Coords {
+        config kotlin.name = "locate";
+    };
+
+    // A call named like a keyword.
+    fun: Int returns Int;
+
+    // A call named like a final function of every object.
+    wait: u64 returns u64;
 }

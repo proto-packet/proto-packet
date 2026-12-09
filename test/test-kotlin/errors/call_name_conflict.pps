@@ -1,0 +1,8 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with two calls of the same function name.
+service Pinger {
+    old_ping: u8 returns u8;
+
+    oldPing: u8 returns u8;
+}

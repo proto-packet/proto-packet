@@ -3,6 +3,7 @@
  *
  * - The generated code imports it as `pp`.
  * - Each generated type is a type & a codec of the same name.
+ * - Each generated service is an interface & a class that dispatches its calls, which `fetchHandler` serves.
  *
  * @module
  */
@@ -10,6 +11,7 @@
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';
 export { PacketError, type Reason } from './error.ts';
+export { fetchHandler } from './http.ts';
 export { type Json, JsonNumber, JsonObject, parseJson } from './json.ts';
 export { MAX_LEVELS, Reader } from './reader.ts';
 export {
@@ -43,6 +45,19 @@ export {
   u8,
   uuid,
 } from './scalars.ts';
+export {
+  decodeRequest,
+  encodeResponse,
+  type Format,
+  formatFromMediaType,
+  formatFromName,
+  formatMediaType,
+  reasonPhrase,
+  type Service,
+  ServiceError,
+  type ServiceErrorReason,
+  statusCode,
+} from './service.ts';
 export { compareStrings } from './text.ts';
 export {
   caseValue,

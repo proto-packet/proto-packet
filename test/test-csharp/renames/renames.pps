@@ -62,3 +62,13 @@ variant Value {
         config csharp.name = "Amount";
     };
 }
+
+// A service renamed in C#, with a renamed call.
+service Lookup {
+    config csharp.name = "Finder";
+
+    // A call renamed in C#.
+    get: u32 returns u32 {
+        config csharp.name = "find";
+    };
+}

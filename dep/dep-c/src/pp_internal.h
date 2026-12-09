@@ -259,4 +259,17 @@ pp_error pp_decode_value(
 /** Gets the `size` bytes from the `arena`, aligned to the `align`, & sets them to zeros. */
 void *pp_arena_zeros(pp_arena *arena, size_t size, size_t align);
 
+/* Services */
+
+/** Gets the `reason`, or `PP_REASON_INTERNAL_SERVER_ERROR` when it isn't a reason. */
+pp_service_error_reason pp_known_reason(pp_service_error_reason reason);
+
+/**
+ * Writes the `head` of the text of an error, & `: ` & the `message` when it isn't `NULL`.
+ *
+ * - The text goes to the `buffer` of the `capacity` as far as it fits, & is followed by a 0 byte.
+ * - Gets the length of all of the text.
+ */
+size_t pp_service_error_text(const char *head, const char *message, char *buffer, size_t capacity);
+
 #endif

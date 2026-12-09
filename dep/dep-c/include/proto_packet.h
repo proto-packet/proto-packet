@@ -4,6 +4,7 @@
  * - A type is described by a `pp_type`, & every function of the runtime takes the one of its value.
  * - The generated code has a `pp_type` for each type, & typed functions that call these ones.
  * - A decoded value, or one read from JSON, points into the `pp_arena` it was read with.
+ * - A service is a C struct of the functions of its calls, with a `pp_service_info` of them.
  */
 
 #ifndef PROTO_PACKET_H
@@ -112,6 +113,9 @@ typedef enum pp_error {
 
     /** A JSON name is not a case of its enum or its variant. */
     PP_ERROR_JSON_UNKNOWN_NAME,
+
+    /** A call of a service failed with the `pp_service_error` it set. */
+    PP_ERROR_SERVICE,
 } pp_error;
 
 /** Gets the text of the `error`. (ex: "invalid UTF-8") */
@@ -676,6 +680,251 @@ pp_error pp_read_json(
     size_t len,
     pp_arena *arena,
     void *value
+);
+
+/* Services */
+
+/** The format of the request & the response of a call. */
+typedef enum pp_format {
+    /** The binary encoding. */
+    PP_FORMAT_BINARY,
+
+    /** JSON. */
+    PP_FORMAT_JSON,
+} pp_format;
+
+/** Finds the `format` with the `len` bytes of the `name`. (ex: `json`) */
+bool pp_format_from_name(const char *name, size_t len, pp_format *format);
+
+/**
+ * Finds the `format` with the `len` bytes of the `media_type`. (ex: `application/json`)
+ *
+ * The parameters of the media type are ignored, & so are its case & its ASCII spaces.
+ */
+bool pp_format_from_media_type(const char *media_type, size_t len, pp_format *format);
+
+/** Gets the name of the `format`, or `NULL` when it isn't a format. (ex: `json`) */
+const char *pp_format_name(pp_format format);
+
+/** Gets the media type of the `format`, or `NULL` when it isn't a format. */
+const char *pp_format_media_type(pp_format format);
+
+/** The reason for a service error, which is its HTTP status code. */
+typedef enum pp_service_error_reason {
+    /** 400 Bad Request. */
+    PP_REASON_BAD_REQUEST = 400,
+
+    /** 401 Unauthorized. */
+    PP_REASON_UNAUTHORIZED = 401,
+
+    /** 403 Forbidden. */
+    PP_REASON_FORBIDDEN = 403,
+
+    /** 404 Not Found. */
+    PP_REASON_NOT_FOUND = 404,
+
+    /** 405 Method Not Allowed. */
+    PP_REASON_METHOD_NOT_ALLOWED = 405,
+
+    /** 408 Request Timeout. */
+    PP_REASON_REQUEST_TIMEOUT = 408,
+
+    /** 409 Conflict. */
+    PP_REASON_CONFLICT = 409,
+
+    /** 415 Unsupported Media Type. */
+    PP_REASON_UNSUPPORTED_MEDIA_TYPE = 415,
+
+    /** 429 Too Many Requests. */
+    PP_REASON_TOO_MANY_REQUESTS = 429,
+
+    /** 500 Internal Server Error. */
+    PP_REASON_INTERNAL_SERVER_ERROR = 500,
+
+    /** 501 Not Implemented. */
+    PP_REASON_NOT_IMPLEMENTED = 501,
+
+    /** 502 Bad Gateway. */
+    PP_REASON_BAD_GATEWAY = 502,
+
+    /** 503 Service Unavailable. */
+    PP_REASON_SERVICE_UNAVAILABLE = 503,
+
+    /** 504 Gateway Timeout. */
+    PP_REASON_GATEWAY_TIMEOUT = 504,
+} pp_service_error_reason;
+
+/** Gets the HTTP reason phrase of the `reason`, or `NULL` for another value. (ex: `Not Found`) */
+const char *pp_reason_phrase(pp_service_error_reason reason);
+
+/** Gets the text of the `reason`, or `NULL` for another value. (ex: `404 Not Found`) */
+const char *pp_reason_text(pp_service_error_reason reason);
+
+/**
+ * An error of a call of a service.
+ *
+ * A reason that isn't one of the reasons is shown & answered as an internal server error.
+ */
+typedef struct pp_service_error {
+    /** The reason. */
+    pp_service_error_reason reason;
+
+    /**
+     * The message, which says more than the reason, or `NULL`. (ex: why a request is bad)
+     *
+     * It is static, or in the arena of the call.
+     */
+    const char *message;
+} pp_service_error;
+
+/**
+ * Sets the `error` to the `reason` & the `message`, & gets `PP_ERROR_SERVICE`.
+ *
+ * The `message` can be `NULL`, & it must outlive the call. (ex: text in the arena of the call)
+ */
+pp_error pp_service_fail(
+    pp_service_error *error,
+    pp_service_error_reason reason,
+    const char *message
+);
+
+/**
+ * Writes the text of the `error` to the `buffer` of the `capacity`. (ex: `400 Bad Request: why`)
+ *
+ * - The text is followed by a 0 byte, & the `len` is the length of the text without it.
+ * - Fails with `PP_ERROR_TOO_SHORT` when the text & the 0 byte don't fit, with the `len` needed.
+ */
+pp_error pp_write_service_error(
+    const pp_service_error *error,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+);
+
+/** A call of a service. */
+typedef struct pp_service_call {
+    /** The name in the schema. */
+    const char *name;
+
+    /** The type of the request. */
+    const pp_type *request;
+
+    /** The type of the response. */
+    const pp_type *response;
+} pp_service_call;
+
+/**
+ * A service of the generated code.
+ *
+ * The generated code fills these in, so a program only passes them to the runtime's functions.
+ */
+typedef struct pp_service_info {
+    /** The name in the schema, with its mod path. (ex: `services.Greeter`) */
+    const char *name;
+
+    /** The number of calls. */
+    size_t count;
+
+    /** The calls in declaration order, which can be `NULL` when the `count` is 0. */
+    const pp_service_call *calls;
+
+    /**
+     * Calls the call with the `index` of the `implementation`, which can be `NULL` with no calls.
+     *
+     * A call whose function is `NULL` fails with `PP_REASON_NOT_IMPLEMENTED`.
+     */
+    pp_error (*call)(
+        const void *implementation,
+        size_t index,
+        const void *request,
+        pp_arena *arena,
+        void *response,
+        pp_service_error *error
+    );
+} pp_service_info;
+
+/** A service that a transport can serve: an implementation, & the info of its service. */
+typedef struct pp_service {
+    /** The info of the service. */
+    const pp_service_info *info;
+
+    /** The C struct of the service, with the context & the function of each call. */
+    const void *implementation;
+} pp_service;
+
+/**
+ * Handles the `call` of the `service` with the `len` bytes of the `request` in the `format`.
+ *
+ * - The request & the response are encoded like any other value, with no length.
+ * - The decoded request, the response & its encoding in the `format` are in the `arena`.
+ * - A call fails with `PP_ERROR_SERVICE` & sets the `error`, or fails with another error.
+ * - `NotFound`: the service has no call with the name. (a reserved name is not a call)
+ * - `UnsupportedMediaType`: the `format` isn't a format.
+ * - `BadRequest`: the `request` isn't a value of the type, with the text of why as the message.
+ * - `InternalServerError`: the response can't be encoded, with the text of why as the message.
+ * - Any other error of the call fails as it is. (ex: `PP_ERROR_OUT_OF_MEMORY`)
+ */
+pp_error pp_service_handle(
+    const pp_service *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+);
+
+/* HTTP */
+
+/** An HTTP request of a call of a service. */
+typedef struct pp_http_request {
+    /** The method. (ex: `POST`) */
+    const char *method;
+
+    /** The path, without the query. (ex: `/services.Greeter/greet`) */
+    const char *path;
+
+    /** The query without its `?`, or `NULL` when there is none. (ex: `fmt=json`) */
+    const char *query;
+
+    /** The `Content-Type`, or `NULL` when there is none. */
+    const char *content_type;
+
+    /** The body. */
+    pp_bytes body;
+} pp_http_request;
+
+/** An HTTP response of a call of a service. */
+typedef struct pp_http_response {
+    /** The status code. (ex: 200) */
+    uint16_t status;
+
+    /** The `Content-Type`. */
+    const char *content_type;
+
+    /** The body, which is static or in the arena of the call. */
+    pp_bytes body;
+} pp_http_response;
+
+/**
+ * Handles the HTTP `request` of a call of the `service`, & sets the `response`.
+ *
+ * - A call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
+ * - The request is the body, & so is the response.
+ * - The format is the `fmt` parameter of the query, else the `Content-Type`, else binary.
+ * - A format that isn't supported is 415.
+ * - A path that isn't a call is 404, & another method on the path of a call is 405.
+ * - An error is its status, with its reason phrase & its message as the body.
+ * - An error that isn't a service error is 500, without its text.
+ *
+ * Gets the error of the call, which a server can log, or `PP_OK`.
+ */
+pp_error pp_http_handle(
+    const pp_service *service,
+    const pp_http_request *request,
+    pp_arena *arena,
+    pp_http_response *response
 );
 
 #ifdef __cplusplus

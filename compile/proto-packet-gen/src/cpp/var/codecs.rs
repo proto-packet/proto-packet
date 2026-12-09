@@ -6,7 +6,19 @@ impl CppGenerator {
 
     /// Gets the codec of the `type_tag`, in the `proto_packet::codec` namespace.
     pub(crate) fn codec(&self, cx: &ProjectContext, type_tag: &TypeTag) -> String {
-        match type_tag {
+        self.scoped_codec(cx, type_tag, "")
+    }
+
+    /// Gets the codec of the `type_tag`, with each codec in it after the `scope`.
+    ///
+    /// (ex: `proto_packet::codec::List<proto_packet::codec::U32>`)
+    pub(crate) fn scoped_codec(
+        &self,
+        cx: &ProjectContext,
+        type_tag: &TypeTag,
+        scope: &str,
+    ) -> String {
+        let codec: String = match type_tag {
             TypeTag::General(general) => self.general_codec(*general).to_string(),
             TypeTag::Integer(integer) => self.integer_codec(*integer).to_string(),
             TypeTag::Float(FloatType::Float32) => "F32".to_string(),
@@ -20,18 +32,21 @@ impl CppGenerator {
                     format!("Type<{name}>")
                 }
             }
-            TypeTag::List { base } => format!("List<{}>", self.codec(cx, base)),
-            TypeTag::Array { len, base } => format!("Array<{}, {len}>", self.codec(cx, base)),
-            TypeTag::Set { base } => format!("SetCodec<{}>", self.codec(cx, base)),
+            TypeTag::List { base } => format!("List<{}>", self.scoped_codec(cx, base, scope)),
+            TypeTag::Array { len, base } => {
+                format!("Array<{}, {len}>", self.scoped_codec(cx, base, scope))
+            }
+            TypeTag::Set { base } => format!("SetCodec<{}>", self.scoped_codec(cx, base, scope)),
             TypeTag::Map { key, value } => {
                 format!(
                     "MapCodec<{}, {}>",
-                    self.codec(cx, key),
-                    self.codec(cx, value)
+                    self.scoped_codec(cx, key, scope),
+                    self.scoped_codec(cx, value, scope)
                 )
             }
-            TypeTag::Option { base } => format!("Option<{}>", self.codec(cx, base)),
-        }
+            TypeTag::Option { base } => format!("Option<{}>", self.scoped_codec(cx, base, scope)),
+        };
+        format!("{scope}{codec}")
     }
 
     /// Gets the codec of a field or a case of the `type_tag`, which the schema `is_boxed`.

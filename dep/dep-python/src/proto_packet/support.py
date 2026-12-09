@@ -1,4 +1,4 @@
-"""The codecs & the checks the generated code uses, which are not for other code."""
+"""The codecs, the checks & the calls the generated code uses, which are not for other code."""
 
 from proto_packet._codec import (
     BOOL,
@@ -66,6 +66,7 @@ from proto_packet._packet import (
     tail,
     zeros,
 )
+from proto_packet._service import decode_request, encode_response, handle_call
 
 __all__ = [
     "BITSET",
@@ -121,7 +122,10 @@ __all__ = [
     "check_len",
     "check_level",
     "check_size",
+    "decode_request",
     "empty",
+    "encode_response",
+    "handle_call",
     "invalid_bits",
     "message_fields",
     "str_bytes",

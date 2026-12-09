@@ -1,0 +1,7 @@
+// error: G_CALL_NAME_CONFLICT
+
+// Two calls that make the same method in pascal case.
+service Lookup {
+    get_value: u32 returns u32;
+    getValue: u32 returns u32;
+}

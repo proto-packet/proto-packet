@@ -1,5 +1,6 @@
+use crate::GenError;
 use crate::go::GoGenerator;
-use crate::{GenError, imported_mod_paths};
+use crate::imported_mod_paths;
 use proto_packet_tree::{LinkedProject, ModPath, ModPathRef};
 use std::collections::{BTreeMap, BTreeSet};
 

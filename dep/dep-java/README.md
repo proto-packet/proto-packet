@@ -12,12 +12,13 @@ of this library. It needs Java 21 & has no dependencies.
 
 ## Packages
 
-| Package                        | Holds                                                                     |
-|--------------------------------|---------------------------------------------------------------------------|
-| `io.github.protopacket`        | `Packet`, `PacketEnum`, `Writer` & the decode & encode errors.            |
-| `io.github.protopacket.types`  | The times, `Int128`, `Bitset`, the lists of numbers & `UnknownField`.     |
-| `io.github.protopacket.json`   | The JSON reader & writer, & their error.                                  |
-| `io.github.protopacket.codec`  | The codecs & the functions the generated code calls, which aren't an API. |
+| Package                         | Holds                                                                     |
+|---------------------------------|---------------------------------------------------------------------------|
+| `io.github.protopacket`         | `Packet`, `PacketEnum`, `Writer` & the decode & encode errors.            |
+| `io.github.protopacket.types`   | The times, `Int128`, `Bitset`, the lists of numbers & `UnknownField`.     |
+| `io.github.protopacket.json`    | The JSON reader & writer, & their error.                                  |
+| `io.github.protopacket.service` | `Service`, `Format`, the service errors & the HTTP routes.                |
+| `io.github.protopacket.codec`   | The codecs & the functions the generated code calls, which aren't an API. |
 
 ## Values
 
@@ -31,3 +32,19 @@ of this library. It needs Java 21 & has no dependencies.
 | `option<T>`                     | `Optional<T>` from a getter, with `hasX()` & `xOrDefault()`   |
 
 A decode error is a `DecodeException` with its `Reason`, & a JSON error is a `JsonException`.
+
+## Services
+
+A `service Greeter` is an interface `Greeter`, with a function for each call, & a class
+`GreeterService` that wraps an implementation as a `Service`. A call takes a request in a `Format`,
+binary or JSON, & gives the response or throws a `ServiceException` with its `ServiceErrorReason`.
+
+```java
+Service service = new GreeterService(new MyGreeter());
+HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
+server.createContext("/", new ServiceHttpHandler(service));
+server.start();
+```
+
+A call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet?fmt=json`) The `HttpRouter`
+maps a request of any other server to its response.

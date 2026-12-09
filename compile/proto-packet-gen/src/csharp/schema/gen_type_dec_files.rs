@@ -9,8 +9,7 @@ impl CSharpGenerator {
     /// Generates the type declaration files of the `project`.
     ///
     /// # Note
-    /// - Each type declaration is a file of its type & its codec, in its schema file's folder.
-    /// - A service has no file.
+    /// - Each type declaration is a file of its two types, in its schema file's folder.
     ///
     /// # Errors
     /// - The namespaces of the project conflict. (see [Self::namespaces])
@@ -27,15 +26,13 @@ impl CSharpGenerator {
                 let name: QualifiedName =
                     QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
                 let blocks: Vec<String> = self.gen_type_dec(&context, name.to_ref(), type_dec);
-                if !blocks.is_empty() {
-                    let content: String = format!(
-                        "{}\nnamespace {namespace};\n\n{}",
-                        self.file_header(),
-                        blocks.join("\n")
-                    );
-                    let path: PathBuf = folder.join(self.type_dec_file_name(type_dec));
-                    queue.push(GeneratedFile::new(path, content));
-                }
+                let content: String = format!(
+                    "{}\nnamespace {namespace};\n\n{}",
+                    self.file_header(),
+                    blocks.join("\n")
+                );
+                let path: PathBuf = folder.join(self.type_dec_file_name(type_dec));
+                queue.push(GeneratedFile::new(path, content));
             }
         }
         Ok(())
@@ -65,7 +62,7 @@ impl CSharpGenerator {
             TypeDec::Message(message) => self.gen_message(context, name, type_dec, message),
             TypeDec::Enum(enumeration) => self.gen_enum(context, name, type_dec, enumeration),
             TypeDec::Variant(variant) => self.gen_variant(context, name, type_dec, variant),
-            TypeDec::Service(_) => Vec::default(),
+            TypeDec::Service(service) => self.gen_service(context, name, type_dec, service),
         }
     }
 }

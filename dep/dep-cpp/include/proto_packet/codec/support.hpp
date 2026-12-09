@@ -388,6 +388,27 @@ Error encode_to(const typename C::Value& value, std::vector<std::uint8_t>& bytes
     return Error::None;
 }
 
+/// Writes the compact JSON of the `value` of the codec `C` to the `text`, which it replaces.
+template <typename C>
+Error write_json_to(const typename C::Value& value, std::string& text) {
+    text.clear();
+    JsonWriter writer(text);
+    return C::write_json(writer, value);
+}
+
+/// Reads the JSON `text` of a value of the codec `C` into the `value`.
+template <typename C>
+Error read_json_from(std::string_view text, typename C::Value& value) {
+    if (!detail::is_utf8(text)) {
+        return Error::InvalidUtf8;
+    }
+    JsonReader reader(text);
+    if (const Error error = C::read_json(reader, value, max_levels); error != Error::None) {
+        return error;
+    }
+    return reader.finish();
+}
+
 /// Compares the values `a` & `b` of the codec `C`, by their encoded bytes.
 ///
 /// # Note

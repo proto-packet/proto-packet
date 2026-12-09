@@ -342,6 +342,51 @@ export const Value: pp.Variant<Value> = pp.variant({
 });
 
 /**
+ * A service renamed in Rust, with a renamed call.
+ *
+ * ```pps
+ * service Lookup {
+ *     config rust.name = "Finder";
+ *
+ *     // A call renamed in Rust.
+ *     get: u32 returns u32 {
+ *         config rust.name = "find";
+ *     };
+ * }
+ * ```
+ */
+export interface Lookup {
+  /** A call renamed in Rust. */
+  get(request: number): Promise<number>;
+}
+
+/** An implementation of {@link Lookup} as a runtime service. */
+export class LookupService implements pp.Service {
+  readonly name: string = 'renames.Lookup';
+
+  readonly calls: readonly string[] = ['get'];
+
+  /** The implementation of the service. */
+  readonly service: Lookup;
+
+  /** Creates a new {@link LookupService}. */
+  constructor(service: Lookup) {
+    this.service = service;
+  }
+
+  async handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+    switch (call) {
+      case 'get': {
+        const response = await this.service.get(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/**
  * A struct with a mixed-case field renamed to snake case in Rust.
  *
  * ```pps

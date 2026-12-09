@@ -337,6 +337,66 @@ export const Amount = pp.variant({
 });
 
 /**
+ * An implementation of {@link OldGreeter} as a runtime service.
+ *
+ * @deprecated
+ */
+export class OldGreeterService {
+  name = 'deprecated.OldGreeter';
+
+  calls = ['greet'];
+
+  /** The implementation of the service. */
+  service;
+
+  /** Creates a new {@link OldGreeterService}. */
+  constructor(service) {
+    this.service = service;
+  }
+
+  async handle(call, format, request) {
+    switch (call) {
+      case 'greet': {
+        const response = await this.service.greet(pp.decodeRequest(pp.u8, format, request));
+        return pp.encodeResponse(pp.u8, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/** An implementation of {@link Pinger} as a runtime service. */
+export class PingerService {
+  name = 'deprecated.Pinger';
+
+  calls = ['ping', 'old_ping'];
+
+  /** The implementation of the service. */
+  service;
+
+  /** Creates a new {@link PingerService}. */
+  constructor(service) {
+    this.service = service;
+  }
+
+  async handle(call, format, request) {
+    switch (call) {
+      case 'ping': {
+        const response = await this.service.ping(pp.decodeRequest(pp.u8, format, request));
+        return pp.encodeResponse(pp.u8, format, response);
+      }
+      case 'old_ping': {
+        const response = await this.service.oldPing(pp.decodeRequest(pp.u8, format, request));
+        return pp.encodeResponse(pp.u8, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/**
  * A struct with a field named like the keyword, which isn't deprecated.
  *
  * ```pps

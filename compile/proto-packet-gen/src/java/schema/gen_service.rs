@@ -1,0 +1,253 @@
+use crate::java::{CallDec, CodecConstants, JavaFile, JavaGenerator, ServiceInterface};
+use crate::{Docs, GenError, upper_snake_case};
+use code_gen::WithStatements;
+use code_gen::java::{
+    Access, Class, Constructor, Field, Function, Modifier, Signature, SwitchCase, SwitchStatement,
+    Var, WithAccess, WithAnnotations, WithComments, WithConstructors, WithFields, WithFunctions,
+    WithImplements, WithModifiers, WithResult, WithVarParams,
+};
+use proto_packet_tree::{
+    ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
+    WithTypeName,
+};
+
+impl JavaGenerator {
+    //! Service
+
+    /// Generates the interface of the `service`, with a function for each call.
+    ///
+    /// # Note
+    /// - A function takes the request & gives the response, or throws a `ServiceException`.
+    pub(crate) fn gen_service(
+        &self,
+        file: &JavaFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> Result<ServiceInterface, GenError> {
+        let names: Vec<String> = self.call_names(mod_path, service)?;
+        let request: String = file.local("request");
+        let mut interface: ServiceInterface = ServiceInterface::from(file.type_name());
+        for (call, name) in service.calls().iter().zip(&names) {
+            let exception: String = file.rt("service.ServiceException");
+            let request_type: String = self.value_type(file, call.request());
+            let signature: Signature = Signature::from(name.as_str())
+                .with_result(self.value_type(file, call.response()))
+                .with_param(Var::from((request.as_str(), request_type.as_str())))
+                .with_throws(exception.as_str());
+            let mut call_dec: CallDec = CallDec::from(signature);
+            let docs: Docs = Docs::of_member(call);
+            let fallback: String = format!("The <code>{}</code> call.", call.call_name());
+            self.add_comments_or(&mut call_dec, docs.comments(), fallback.as_str());
+            call_dec.add_comment("");
+            call_dec.add_comment(format!(" @param {request} the request"));
+            call_dec.add_comment(" @return the response");
+            call_dec.add_comment(format!(" @throws {exception} if the call fails"));
+            if docs.is_deprecated() {
+                self.add_deprecated(&mut call_dec);
+            }
+            interface.add_call(call_dec);
+        }
+        self.add_type_docs(file, &mut interface, type_dec);
+        Ok(interface)
+    }
+}
+
+impl JavaGenerator {
+    //! Service Class
+
+    /// Generates the class of the `service` that is a runtime service.
+    ///
+    /// # Note
+    /// - It calls an implementation of the interface of the service.
+    /// - Its name & its calls are the names in the schema, which a transport serves.
+    pub(crate) fn gen_service_class(
+        &self,
+        file: &JavaFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> Result<Class, GenError> {
+        let name: QualifiedName =
+            QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+        let interface: String = file.named(&name);
+        let implementation: String = file.local("service");
+        let constants: CodecConstants = CodecConstants::default();
+        let handle: Function =
+            self.gen_service_handle(file, &constants, mod_path, service, &implementation)?;
+
+        let class_name: &str = file.type_name();
+        let list: String = file.util("List");
+        let mut class: Class = Class::from(class_name)
+            .with_access(Access::Public)
+            .with_modifier(Modifier::Final)
+            .with_implements(file.rt("service.Service"))
+            .with_comment(format!(
+                " An implementation of {{@link {interface}}} as a runtime service."
+            ));
+        class.add_field(
+            self.gen_service_constant("NAME", "String", self.string_literal(name.value()))
+                .with_comment(" The name of the service, which is its mod path and its type name."),
+        );
+        let calls: Vec<String> = service
+            .calls()
+            .iter()
+            .map(|call: &ServiceCall| self.string_literal(call.call_name().value()))
+            .collect();
+        class.add_field(
+            self.gen_service_constant(
+                "CALLS",
+                format!("{list}<String>").as_str(),
+                format!("{list}.of({})", calls.join(", ")),
+            )
+            .with_comment(" The names of the calls."),
+        );
+        for field in self.gen_codec_constants(&constants) {
+            class.add_field(field);
+        }
+        class.add_field(
+            Field::from((implementation.as_str(), interface.as_str()))
+                .with_access(Access::Private)
+                .with_modifier(Modifier::Final),
+        );
+        class.add_constructor(
+            Constructor::from(class_name)
+                .with_access(Access::Public)
+                .with_comment(format!(" Creates a new {{@link {class_name}}}."))
+                .with_comment("")
+                .with_comment(format!(" @param {implementation} the implementation"))
+                .with_param(Var::from((implementation.as_str(), interface.as_str())))
+                .with_semi(format!(
+                    "this.{implementation} = {}.requireNonNull({implementation})",
+                    file.util("Objects")
+                )),
+        );
+        class.add_function(
+            self.gen_public_function("service", interface.as_str())
+                .with_comment(" Gets the implementation.")
+                .with_comment("")
+                .with_comment(" @return the implementation")
+                .with_semi(format!("return this.{implementation}")),
+        );
+        class.add_function(
+            self.gen_public_function("name", "String")
+                .with_annotation("Override")
+                .with_semi("return NAME"),
+        );
+        class.add_function(
+            self.gen_public_function("calls", format!("{list}<String>"))
+                .with_annotation("Override")
+                .with_semi("return CALLS"),
+        );
+        class.add_function(handle);
+        if service.is_deprecated() {
+            self.add_deprecated(&mut class);
+        } else if file.uses_deprecated() || service.calls().iter().any(ServiceCall::is_deprecated) {
+            self.add_suppress_deprecation(&mut class);
+        }
+        Ok(class)
+    }
+
+    /// Generates the public constant with the `name`, the `java_type` & the `init`.
+    fn gen_service_constant(&self, name: &str, java_type: &str, init: String) -> Field {
+        Field::from((name, java_type))
+            .with_access(Access::Public)
+            .with_modifier(Modifier::Static)
+            .with_modifier(Modifier::Final)
+            .with_initializer(init)
+    }
+
+    /// Generates the `handle` function, which calls the `implementation` field.
+    ///
+    /// # Note
+    /// - A call the service doesn't have is `NOT_FOUND`.
+    /// - A request that isn't valid is `BAD_REQUEST`, which the runtime throws.
+    fn gen_service_handle(
+        &self,
+        file: &JavaFile,
+        constants: &CodecConstants,
+        mod_path: &ModPath,
+        service: &Service,
+        implementation: &str,
+    ) -> Result<Function, GenError> {
+        let call: String = file.local("call");
+        let format: String = file.local("format");
+        let request: String = file.local("request");
+        let response: String = file.local("response");
+        let exception: String = file.rt("service.ServiceException");
+        let handle: Function = Function::from(
+            Signature::from("handle")
+                .with_result("byte[]")
+                .with_param(Var::from((call.as_str(), "String")))
+                .with_param(Var::from((
+                    format.as_str(),
+                    file.rt("service.Format").as_str(),
+                )))
+                .with_param(Var::from((request.as_str(), "byte[]")))
+                .with_throws(exception.as_str()),
+        )
+        .with_access(Access::Public)
+        .with_annotation("Override");
+        let not_found: String = format!(
+            "throw new {exception}({}.NOT_FOUND)",
+            file.rt("service.ServiceErrorReason")
+        );
+        if service.calls().is_empty() {
+            return Ok(handle.with_semi(not_found));
+        }
+        let payloads: String = file.rt("codec.Payloads");
+        let names: Vec<String> = self.call_names(mod_path, service)?;
+        let mut calls: SwitchStatement = SwitchStatement::from(call.as_str()).with_return(true);
+        for (schema_call, name) in service.calls().iter().zip(&names) {
+            let hint: String = upper_snake_case(schema_call.call_name().value());
+            let request_codec: String = self.payload_codec(
+                file,
+                constants,
+                format!("{hint}_REQUEST").as_str(),
+                schema_call.request(),
+            );
+            let response_codec: String = self.payload_codec(
+                file,
+                constants,
+                format!("{hint}_RESPONSE").as_str(),
+                schema_call.response(),
+            );
+            calls.add_switch_case(
+                SwitchCase::from(self.string_literal(schema_call.call_name().value()))
+                    .with_semi(format!(
+                        "{} {response} = this.{implementation}.{name}({payloads}.decodeRequest(\
+                         {request_codec}, {format}, {request}))",
+                        self.value_type(file, schema_call.response())
+                    ))
+                    .with_expression(format!(
+                        "{payloads}.encodeResponse({response_codec}, {format}, {response})"
+                    )),
+            );
+        }
+        calls.add_switch_case(SwitchCase::default().with_expression(not_found));
+        Ok(handle.with_statement(calls))
+    }
+
+    /// Gets the expression of the codec of a request or a response of the `type_tag`.
+    ///
+    /// # Note
+    /// - A codec that isn't a constant is added to the `constants`, named after the `hint`.
+    fn payload_codec(
+        &self,
+        file: &JavaFile,
+        constants: &CodecConstants,
+        hint: &str,
+        type_tag: &TypeTag,
+    ) -> String {
+        let codec: String = self.codec(file, type_tag);
+        if self.is_constant_codec(type_tag) {
+            return codec;
+        }
+        let java_type: String = format!(
+            "{}<{}>",
+            file.rt("codec.Codec"),
+            self.ref_type(file, type_tag)
+        );
+        constants.add(hint, java_type, codec)
+    }
+}

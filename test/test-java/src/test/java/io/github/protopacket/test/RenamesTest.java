@@ -1,13 +1,24 @@
 package io.github.protopacket.test;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+import io.github.protopacket.service.Format;
+import io.github.protopacket.service.ServiceErrorReason;
+import io.github.protopacket.service.ServiceException;
+import io.github.protopacket.test.renames.Finder;
+import io.github.protopacket.test.renames.FinderService;
 import io.github.protopacket.test.renames.Tone;
 import io.github.protopacket.test.renames.Value;
 import io.github.protopacket.test.renames.Vec3;
 
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 /** Tests the {@code java.name} renames & the escaped names, whose JSON keeps the schema names. */
 class RenamesTest {
@@ -32,5 +43,42 @@ class RenamesTest {
     void renamedVariant() throws Exception {
         assertEquals("{\"Number\":7}", new Value.Count(7).toJson());
         assertEquals(new Value.String_("a"), Value.fromJson("{\"String\":\"a\"}"));
+    }
+
+    @Test
+    void renamedService() throws Exception {
+        Finder finder =
+                new Finder() {
+                    @Override
+                    public Vec3 locate(Vec3 request) {
+                        return request.withFirst(request.first() + 1);
+                    }
+
+                    @Override
+                    public int default_(int request) {
+                        return request + 1;
+                    }
+
+                    @Override
+                    public long wait_(long request) {
+                        return request + 2;
+                    }
+                };
+
+        // the service & its calls keep their schema names
+        FinderService service = new FinderService(finder);
+        assertEquals("renames.Locator", service.name());
+        assertEquals(List.of("find", "default", "wait"), service.calls());
+        byte[] request = "{\"x\":1,\"default\":2}".getBytes(UTF_8);
+        byte[] response = service.handle("find", Format.JSON, request);
+        assertEquals("{\"x\":2,\"default\":2}", new String(response, UTF_8));
+        byte[] number = {1, 0, 0, 0, 0, 0, 0, 0};
+        assertArrayEquals(
+                new byte[] {3, 0, 0, 0, 0, 0, 0, 0}, service.handle("wait", Format.BINARY, number));
+        ServiceException error =
+                assertThrows(
+                        ServiceException.class,
+                        () -> service.handle("locate", Format.JSON, request));
+        assertEquals(ServiceErrorReason.NOT_FOUND, error.reason());
     }
 }

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 import enum
 import struct
@@ -203,6 +204,113 @@ class AmountUnrecognized(Amount):
 
     value: bytes
     """The encoded value."""
+
+
+class OldGreeter(abc.ABC):
+    """A deprecated service. Use a greeter instead.
+
+    Deprecated.
+
+    ```pps
+    deprecated service OldGreeter {
+        // Greets.
+        greet: u8 returns u8;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def greet(self, request: int) -> int:
+        """Greets."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class OldGreeterService(pp.Service):
+    """An implementation of `OldGreeter` as a runtime service.
+
+    Deprecated.
+    """
+
+    NAME = "deprecated.OldGreeter"
+    CALLS = ("greet",)
+
+    service: OldGreeter
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "greet":
+                return await pps.handle_call(
+                    self.service.greet,
+                    pps.U8,
+                    pps.U8,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+class Pinger(abc.ABC):
+    """A service with a deprecated call.
+
+    ```pps
+    service Pinger {
+        // Pings.
+        ping: u8 returns u8;
+
+        // An old ping. Use a ping instead.
+        deprecated old_ping: u8 returns u8;
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def ping(self, request: int) -> int:
+        """Pings."""
+
+    @abc.abstractmethod
+    async def old_ping(self, request: int) -> int:
+        """An old ping. Use a ping instead.
+
+        Deprecated.
+        """
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class PingerService(pp.Service):
+    """An implementation of `Pinger` as a runtime service."""
+
+    NAME = "deprecated.Pinger"
+    CALLS = ("ping", "old_ping")
+
+    service: Pinger
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "ping":
+                return await pps.handle_call(
+                    self.service.ping,
+                    pps.U8,
+                    pps.U8,
+                    format,
+                    request,
+                )
+            case "old_ping":
+                return await pps.handle_call(
+                    self.service.old_ping,
+                    pps.U8,
+                    pps.U8,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

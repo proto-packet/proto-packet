@@ -146,3 +146,49 @@ export type Value =
 
 /** The codec of {@link Value}, with its binary & JSON functions. */
 export declare const Value: pp.Variant<Value>;
+
+/**
+ * A service renamed in JavaScript, with a renamed call & calls named like members of every object.
+ *
+ * ```pps
+ * service Lookup {
+ *     config javascript.name = "Finder";
+ *
+ *     // A call renamed in JavaScript.
+ *     get: u32 returns u32 {
+ *         config javascript.name = "find";
+ *     };
+ *
+ *     // A call named like a member of every object.
+ *     to_string: u32 returns u32;
+ *
+ *     // A call named like the constructor of every object.
+ *     constructor: u32 returns u32;
+ * }
+ * ```
+ */
+export interface Finder {
+  /** A call renamed in JavaScript. */
+  find(request: number): Promise<number>;
+
+  /** A call named like a member of every object. */
+  toString_(request: number): Promise<number>;
+
+  /** A call named like the constructor of every object. */
+  constructor_(request: number): Promise<number>;
+}
+
+/** An implementation of {@link Finder} as a runtime service. */
+export declare class FinderService implements pp.Service {
+  readonly name: string;
+
+  readonly calls: readonly string[];
+
+  /** The implementation of the service. */
+  readonly service: Finder;
+
+  /** Creates a new {@link FinderService}. */
+  constructor(service: Finder);
+
+  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}

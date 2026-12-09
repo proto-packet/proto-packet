@@ -1,5 +1,5 @@
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PythonGenerator};
-use crate::{GeneratedFile, ProjectLayout, imported_mod_paths, imported_types};
+use crate::{GeneratedFile, ProjectLayout, imported_types};
 use proto_packet_tree::{LinkedProject, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -8,7 +8,7 @@ impl PythonGenerator {
     //! Constants
 
     /// The modules of the standard library the generated code can use, in order.
-    const STANDARD_MODULES: [&str; 4] = ["dataclasses", "enum", "struct", "uuid"];
+    const STANDARD_MODULES: [&str; 5] = ["abc", "dataclasses", "enum", "struct", "uuid"];
 }
 
 impl PythonGenerator {
@@ -28,9 +28,11 @@ impl PythonGenerator {
     ) -> GeneratedFile {
         let path: PathBuf = self.module_path(mod_path.to_ref(), is_package);
         let types: BTreeSet<&QualifiedName> = imported_types(mod_path.to_ref(), schema_file);
-        let mods: Vec<ModPathRef<'_>> = imported_mod_paths(mod_path.to_ref(), schema_file)
-            .into_iter()
+        let mod_paths: BTreeSet<ModPathRef<'_>> = types
+            .iter()
+            .filter_map(|name: &&QualifiedName| name.mod_path())
             .collect();
+        let mods: Vec<ModPathRef<'_>> = mod_paths.into_iter().collect();
         let context: ModuleContext<'_> = ModuleContext::new(self, project, layout, mod_path, &mods);
         let mut sections: ModuleSections = ModuleSections::default();
         for type_dec in schema_file.type_decs() {
@@ -85,7 +87,7 @@ impl PythonGenerator {
             TypeDec::Message(message) => self.gen_message(context, sections, message, type_dec),
             TypeDec::Enum(enumeration) => self.gen_enum(sections, enumeration, type_dec),
             TypeDec::Variant(variant) => self.gen_variant(context, sections, variant, type_dec),
-            TypeDec::Service(_) => {}
+            TypeDec::Service(service) => self.gen_service(context, sections, service, type_dec),
         }
     }
 

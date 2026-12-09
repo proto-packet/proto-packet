@@ -1,6 +1,8 @@
 use crate::cpp::CppGenerator;
 use crate::{escape, is_c_family_reserved, is_listed, mod_folder};
-use proto_packet_tree::{ModNameRef, ModPathRef, WithCaseName, WithConfig, WithFieldName};
+use proto_packet_tree::{
+    ModNameRef, ModPathRef, ServiceCall, WithCaseName, WithConfig, WithFieldName,
+};
 use std::path::PathBuf;
 
 impl CppGenerator {
@@ -57,6 +59,16 @@ impl CppGenerator {
         C: WithConfig + WithCaseName,
     {
         self.ident(Self::LANGUAGE.case_name(case))
+    }
+
+    /// Gets the C++ identifier of the function of the `call` of a service.
+    pub(crate) fn call_ident(&self, call: &ServiceCall) -> String {
+        self.ident(Self::LANGUAGE.call_name(call))
+    }
+
+    /// Gets the C++ name of the dispatcher of the service with the C++ `name`. (ex: `GreeterService`)
+    pub(crate) fn dispatcher_name(&self, name: &str) -> String {
+        format!("{name}Service")
     }
 }
 

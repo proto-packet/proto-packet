@@ -8751,6 +8751,210 @@ const pp_type test_Set_uuid_type = {
     &test_Set_uuid_info,
 };
 
+static pp_error test_deprecated_OldGreeter_call(
+    const void *implementation,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_deprecated_OldGreeter *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->greet == NULL) {
+                break;
+            }
+            return service->greet(service->context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_deprecated_OldGreeter_calls[] = {
+    {"greet", &pp_u8_type, &pp_u8_type},
+};
+
+const pp_service_info test_deprecated_OldGreeter_info = {
+    "deprecated.OldGreeter",
+    1,
+    test_deprecated_OldGreeter_calls,
+    test_deprecated_OldGreeter_call,
+};
+
+static pp_error test_deprecated_Pinger_call(
+    const void *implementation,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_deprecated_Pinger *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->ping == NULL) {
+                break;
+            }
+            return service->ping(service->context, request, arena, response, error);
+        case 1:
+            if (service->old_ping == NULL) {
+                break;
+            }
+            return service->old_ping(service->context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_deprecated_Pinger_calls[] = {
+    {"ping", &pp_u8_type, &pp_u8_type},
+    {"old_ping", &pp_u8_type, &pp_u8_type},
+};
+
+const pp_service_info test_deprecated_Pinger_info = {
+    "deprecated.Pinger",
+    2,
+    test_deprecated_Pinger_calls,
+    test_deprecated_Pinger_call,
+};
+
+static pp_error test_renames_Lookup_call(
+    const void *implementation,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_renames_Lookup *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->get == NULL) {
+                break;
+            }
+            return service->get(service->context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_renames_Lookup_calls[] = {
+    {"get", &pp_u32_type, &pp_u32_type},
+};
+
+const pp_service_info test_renames_Lookup_info = {
+    "renames.Lookup",
+    1,
+    test_renames_Lookup_calls,
+    test_renames_Lookup_call,
+};
+
+static pp_error test_services_Greeter_call(
+    const void *implementation,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_services_Greeter *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->greet == NULL) {
+                break;
+            }
+            return service->greet(service->context, request, arena, response, error);
+        case 1:
+            if (service->step == NULL) {
+                break;
+            }
+            return service->step(service->context, request, arena, response, error);
+        case 2:
+            if (service->color == NULL) {
+                break;
+            }
+            return service->color(service->context, request, arena, response, error);
+        case 3:
+            if (service->sum == NULL) {
+                break;
+            }
+            return service->sum(service->context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_services_Greeter_calls[] = {
+    {"greet", &test_services_GreetRequest_type, &test_services_GreetResponse_type},
+    {"step", &test_structs_nested_Point_type, &test_structs_nested_Point_type},
+    {"color", &pp_u16_type, &test_Option_enums_colors_Color_type},
+    {"sum", &test_List_u32_type, &pp_u64_type},
+};
+
+const pp_service_info test_services_Greeter_info = {
+    "services.Greeter",
+    4,
+    test_services_Greeter_calls,
+    test_services_Greeter_call,
+};
+
+static pp_error test_services_Names_call(
+    const void *implementation,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_service_error *error
+) {
+    const test_services_Names *service = implementation;
+    switch (index) {
+        case 0:
+            if (service->type == NULL) {
+                break;
+            }
+            return service->type(service->context, request, arena, response, error);
+        case 1:
+            if (service->self == NULL) {
+                break;
+            }
+            return service->self(service->context, request, arena, response, error);
+        case 2:
+            if (service->handle == NULL) {
+                break;
+            }
+            return service->handle(service->context, request, arena, response, error);
+        case 3:
+            if (service->new_ == NULL) {
+                break;
+            }
+            return service->new_(service->context, request, arena, response, error);
+        default:
+            break;
+    }
+    return pp_service_fail(error, PP_REASON_NOT_IMPLEMENTED, NULL);
+}
+
+static const pp_service_call test_services_Names_calls[] = {
+    {"type", &pp_u32_type, &pp_u32_type},
+    {"self", &pp_u32_type, &pp_u32_type},
+    {"handle", &pp_u32_type, &pp_u32_type},
+    {"new", &pp_u32_type, &pp_u32_type},
+};
+
+const pp_service_info test_services_Names_info = {
+    "services.Names",
+    4,
+    test_services_Names_calls,
+    test_services_Names_call,
+};
+
+const pp_service_info test_services_Silent_info = {"services.Silent", 0, NULL, NULL};
+
 const pp_type *const test_packet_types[] = {
     &test_boxing_Color_type,
     &test_boxing_Point_type,

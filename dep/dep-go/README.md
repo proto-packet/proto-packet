@@ -23,6 +23,7 @@ Each schema file is a package, in the folder of its mod path under the target fo
 | `[]T`, `set<T>`      | `[]T`, with a set's elements sorted when it is written.                  |
 | `map<K, V>`          | `map[K]V`, or `[]protopacket.Entry[K, V]` for keys Go can't compare.     |
 | `box T`              | `*T`, where `nil` is the zero value, or absent for `box option<T>`.      |
+| `service`            | An interface, with a wrapper that is a `protopacket.Service`.            |
 
 ## Values
 
@@ -30,5 +31,24 @@ Each schema file is a package, in the folder of its mod path under the target fo
 - A variant field holds a case, & a case of a tag the schema doesn't have is kept as it is.
 - A message keeps the fields of the tags the schema doesn't have, & writes them back.
 - A value is encoded in one pass, with no reflection, by the methods generated for its type.
+
+## Services
+
+A service `Greeter` is an interface with a method for each call, which takes a `context.Context` &
+the request, & gets the response or an error. `NewGreeterService` wraps an implementation in a
+`*GreeterService`, a `protopacket.Service` that handles a call by its name, in binary or in JSON.
+
+- A call that fails with a `*protopacket.ServiceError` fails with its reason, an HTTP status.
+- Any other error of a call is returned as it is.
+
+The `packethttp` package serves a service with `net/http`:
+
+```go
+http.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(greeter)))
+```
+
+- A call is a `POST` to `/{service}/{call}`, with the request & the response as the bodies.
+- Its format is the `fmt` query parameter, else the `Content-Type` of the request, else binary.
+- It is a package of its own, so a program that doesn't serve HTTP doesn't link `net/http`.
 
 The binary format & JSON are on [protopacket.com](https://protopacket.com).

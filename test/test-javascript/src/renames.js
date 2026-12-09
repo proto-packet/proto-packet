@@ -283,6 +283,32 @@ export const Value = pp.variant({
   },
 });
 
+/** An implementation of {@link Lookup} as a runtime service. */
+export class LookupService {
+  name = 'renames.Lookup';
+
+  calls = ['get'];
+
+  /** The implementation of the service. */
+  service;
+
+  /** Creates a new {@link LookupService}. */
+  constructor(service) {
+    this.service = service;
+  }
+
+  async handle(call, format, request) {
+    switch (call) {
+      case 'get': {
+        const response = await this.service.get(pp.decodeRequest(pp.u32, format, request));
+        return pp.encodeResponse(pp.u32, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
 /**
  * A struct with a mixed-case field renamed to snake case in Rust.
  *

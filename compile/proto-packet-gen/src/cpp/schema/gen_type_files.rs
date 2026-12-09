@@ -4,7 +4,8 @@ use crate::{
 };
 use code_gen::{Block, EmptyLine, WithStatements};
 use proto_packet_tree::{
-    LinkedProject, ModPathRef, QualifiedName, QualifiedNameRef, SchemaFile, TypeDec, WithTypeName,
+    LinkedProject, ModPathRef, QualifiedName, QualifiedNameRef, SchemaFile, Service, ServiceCall,
+    TypeDec, WithTypeName,
 };
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -14,6 +15,9 @@ impl CppGenerator {
 
     /// The header of the runtime.
     const RUNTIME_HEADER: &str = "proto_packet/proto_packet.hpp";
+
+    /// The header of the runtime with the services.
+    const SERVICE_HEADER: &str = "proto_packet/service.hpp";
 
     /// The extension of the header with the declaration of a type.
     const DECL_EXTENSION: &str = "decl.hpp";
@@ -29,8 +33,8 @@ impl CppGenerator {
     ///
     /// # Note
     /// - Each type is in the folder of the module of its schema file.
-    /// - An enum is one header, & any other type is a declaration header & a public header.
-    /// - A service has no header.
+    /// - An enum or a service is one header.
+    /// - Any other type is a declaration header & a public header.
     pub(crate) fn gen_type_files(&self, project: &LinkedProject, queue: &GeneratedFileQueue) {
         let cx: ProjectContext = self.project_context(project);
         for (mod_path, schema_file) in project.schema_files() {
@@ -55,8 +59,9 @@ impl CppGenerator {
         for type_dec in schema_file.type_decs() {
             let stem: String = snake_case(Self::LANGUAGE.type_name(type_dec));
             match type_dec {
-                TypeDec::Service(_) => {}
-                TypeDec::Enum(_) => paths.push(folder.join(format!("{stem}.{}", Self::EXTENSION))),
+                TypeDec::Enum(_) | TypeDec::Service(_) => {
+                    paths.push(folder.join(format!("{stem}.{}", Self::EXTENSION)));
+                }
                 TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Variant(_) => {
                     paths.push(folder.join(format!("{stem}.{}", Self::DECL_EXTENSION)));
                     paths.push(folder.join(format!("{stem}.{}", Self::EXTENSION)));
@@ -80,7 +85,9 @@ impl CppGenerator {
             TypeDec::Enum(enumeration) => {
                 return vec![self.gen_enum_file(cx, name, type_dec, enumeration)];
             }
-            TypeDec::Service(_) => return Vec::default(),
+            TypeDec::Service(service) => {
+                return vec![self.gen_service_file(cx, name, type_dec, service)];
+            }
         };
         let deps: BTreeMap<QualifiedName, bool> = self.type_deps(cx, name, type_dec);
         vec![
@@ -106,6 +113,34 @@ impl CppGenerator {
             .with_namespace(
                 "proto_packet",
                 Block::default().with_statement(self.gen_enum_cases(cx, name, enumeration)),
+            )
+            .file(self.type_path(cx, name, Self::EXTENSION))
+    }
+
+    /// Generates the header of the `service` with the linked `name`.
+    ///
+    /// # Note
+    /// - It includes the headers of the types of the calls, for the functions of their codecs.
+    fn gen_service_file(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> GeneratedFile {
+        let includes: Vec<String> = service
+            .calls()
+            .iter()
+            .flat_map(|call: &ServiceCall| [call.request(), call.response()])
+            .flat_map(named_types)
+            .map(|dep: &QualifiedName| self.include(cx, name, dep.to_ref(), Self::EXTENSION))
+            .collect();
+        Header::default()
+            .with_includes(vec![Self::SERVICE_HEADER.to_string()], false)
+            .with_includes(includes, true)
+            .with_namespace(
+                self.type_namespace(name).as_str(),
+                self.gen_service(cx, name, type_dec, service),
             )
             .file(self.type_path(cx, name, Self::EXTENSION))
     }

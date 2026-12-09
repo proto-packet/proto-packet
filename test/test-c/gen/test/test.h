@@ -17538,6 +17538,362 @@ static inline pp_error test_variants_shapes_ShapeTwo_read_json(
     return pp_read_json(&test_variants_shapes_ShapeTwo_type, json, len, arena, value);
 }
 
+/**
+ * A deprecated service. Use a greeter instead.
+ *
+ * @deprecated
+ *
+ * ```pps
+ * deprecated service OldGreeter {
+ *     // Greets.
+ *     greet: u8 returns u8;
+ * }
+ * ```
+ */
+typedef struct test_deprecated_OldGreeter {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+
+    /** Greets. */
+    pp_error (*greet)(
+        void *context,
+        const uint8_t *request,
+        pp_arena *arena,
+        uint8_t *response,
+        pp_service_error *error
+    );
+} test_deprecated_OldGreeter;
+
+extern const pp_service_info test_deprecated_OldGreeter_info;
+
+static inline pp_service test_deprecated_OldGreeter_service(
+    const test_deprecated_OldGreeter *service
+) {
+    pp_service result = {&test_deprecated_OldGreeter_info, service};
+    return result;
+}
+
+static inline pp_error test_deprecated_OldGreeter_handle(
+    const test_deprecated_OldGreeter *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_deprecated_OldGreeter_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
+/**
+ * A service with a deprecated call.
+ *
+ * ```pps
+ * service Pinger {
+ *     // Pings.
+ *     ping: u8 returns u8;
+ *
+ *     // An old ping. Use a ping instead.
+ *     deprecated old_ping: u8 returns u8;
+ * }
+ * ```
+ */
+typedef struct test_deprecated_Pinger {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+
+    /** Pings. */
+    pp_error (*ping)(
+        void *context,
+        const uint8_t *request,
+        pp_arena *arena,
+        uint8_t *response,
+        pp_service_error *error
+    );
+
+    /**
+     * An old ping. Use a ping instead.
+     *
+     * @deprecated
+     */
+    pp_error (*old_ping)(
+        void *context,
+        const uint8_t *request,
+        pp_arena *arena,
+        uint8_t *response,
+        pp_service_error *error
+    );
+} test_deprecated_Pinger;
+
+extern const pp_service_info test_deprecated_Pinger_info;
+
+static inline pp_service test_deprecated_Pinger_service(const test_deprecated_Pinger *service) {
+    pp_service result = {&test_deprecated_Pinger_info, service};
+    return result;
+}
+
+static inline pp_error test_deprecated_Pinger_handle(
+    const test_deprecated_Pinger *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_deprecated_Pinger_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
+/**
+ * A service renamed in Rust, with a renamed call.
+ *
+ * ```pps
+ * service Lookup {
+ *     config rust.name = "Finder";
+ *
+ *     // A call renamed in Rust.
+ *     get: u32 returns u32 {
+ *         config rust.name = "find";
+ *     };
+ * }
+ * ```
+ */
+typedef struct test_renames_Lookup {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+
+    /** A call renamed in Rust. */
+    pp_error (*get)(
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint32_t *response,
+        pp_service_error *error
+    );
+} test_renames_Lookup;
+
+extern const pp_service_info test_renames_Lookup_info;
+
+static inline pp_service test_renames_Lookup_service(const test_renames_Lookup *service) {
+    pp_service result = {&test_renames_Lookup_info, service};
+    return result;
+}
+
+static inline pp_error test_renames_Lookup_handle(
+    const test_renames_Lookup *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_renames_Lookup_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
+/**
+ * A greeter.
+ *
+ * ```pps
+ * service Greeter {
+ *     reserved farewell;
+ *
+ *     // Greets the name. (a message request & response)
+ *     greet: services.GreetRequest returns services.GreetResponse;
+ *
+ *     // Moves the point by one in both coordinates. (a struct request & response)
+ *     step: structs.nested.Point returns structs.nested.Point;
+ *
+ *     // Gets the color with the tag number. (a number request & an optional enum response)
+ *     color: u16 returns option<enums.colors.Color>;
+ *
+ *     // Adds the numbers. (a list request)
+ *     sum: []u32 returns u64;
+ * }
+ * ```
+ */
+typedef struct test_services_Greeter {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+
+    /** Greets the name. (a message request & response) */
+    pp_error (*greet)(
+        void *context,
+        const test_services_GreetRequest *request,
+        pp_arena *arena,
+        test_services_GreetResponse *response,
+        pp_service_error *error
+    );
+
+    /** Moves the point by one in both coordinates. (a struct request & response) */
+    pp_error (*step)(
+        void *context,
+        const test_structs_nested_Point *request,
+        pp_arena *arena,
+        test_structs_nested_Point *response,
+        pp_service_error *error
+    );
+
+    /** Gets the color with the tag number. (a number request & an optional enum response) */
+    pp_error (*color)(
+        void *context,
+        const uint16_t *request,
+        pp_arena *arena,
+        test_Option_enums_colors_Color *response,
+        pp_service_error *error
+    );
+
+    /** Adds the numbers. (a list request) */
+    pp_error (*sum)(
+        void *context,
+        const test_List_u32 *request,
+        pp_arena *arena,
+        uint64_t *response,
+        pp_service_error *error
+    );
+} test_services_Greeter;
+
+extern const pp_service_info test_services_Greeter_info;
+
+static inline pp_service test_services_Greeter_service(const test_services_Greeter *service) {
+    pp_service result = {&test_services_Greeter_info, service};
+    return result;
+}
+
+static inline pp_error test_services_Greeter_handle(
+    const test_services_Greeter *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_services_Greeter_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
+/**
+ * A service with calls named like keywords & like the functions of its wrapper.
+ *
+ * ```pps
+ * service Names {
+ *     // A call named like a keyword.
+ *     type: u32 returns u32;
+ *
+ *     // A call named like a keyword that can't be raw.
+ *     self: u32 returns u32;
+ *
+ *     // A call named like the function of the wrapper that handles a call.
+ *     handle: u32 returns u32;
+ *
+ *     // A call named like the constructor of the wrapper.
+ *     new: u32 returns u32;
+ * }
+ * ```
+ */
+typedef struct test_services_Names {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+
+    /** A call named like a keyword. */
+    pp_error (*type)(
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint32_t *response,
+        pp_service_error *error
+    );
+
+    /** A call named like a keyword that can't be raw. */
+    pp_error (*self)(
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint32_t *response,
+        pp_service_error *error
+    );
+
+    /** A call named like the function of the wrapper that handles a call. */
+    pp_error (*handle)(
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint32_t *response,
+        pp_service_error *error
+    );
+
+    /** A call named like the constructor of the wrapper. */
+    pp_error (*new_)(
+        void *context,
+        const uint32_t *request,
+        pp_arena *arena,
+        uint32_t *response,
+        pp_service_error *error
+    );
+} test_services_Names;
+
+extern const pp_service_info test_services_Names_info;
+
+static inline pp_service test_services_Names_service(const test_services_Names *service) {
+    pp_service result = {&test_services_Names_info, service};
+    return result;
+}
+
+static inline pp_error test_services_Names_handle(
+    const test_services_Names *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_services_Names_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
+/**
+ * A service without calls.
+ *
+ * ```pps
+ * service Silent {}
+ * ```
+ */
+typedef struct test_services_Silent {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+} test_services_Silent;
+
+extern const pp_service_info test_services_Silent_info;
+
+static inline pp_service test_services_Silent_service(const test_services_Silent *service) {
+    pp_service result = {&test_services_Silent_info, service};
+    return result;
+}
+
+static inline pp_error test_services_Silent_handle(
+    const test_services_Silent *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&test_services_Silent_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
 #ifdef __cplusplus
 }
 #endif

@@ -8,17 +8,17 @@ using Xunit;
 namespace ProtoPacket.Test.Tests.Support;
 
 /// <summary>
-/// The test vectors every language shares: the JSON and the bytes of values of the schema.
+/// The test vectors every language shares: the values of the schema and the calls of services.
 /// </summary>
 internal static class Vectors
 {
     /// <summary>
-    /// Gets each vector, as its type, its JSON and the hex of its bytes.
+    /// Gets each vector of a value, as its type, its JSON and the hex of its bytes.
     /// </summary>
     public static TheoryData<string, string, string> All()
     {
         TheoryData<string, string, string> data = [];
-        foreach (string line in File.ReadAllLines(Path()))
+        foreach (string line in File.ReadAllLines(Path("encodings.jsonl")))
         {
             using JsonDocument document = JsonDocument.Parse(line);
             JsonElement root = document.RootElement;
@@ -28,12 +28,52 @@ internal static class Vectors
     }
 
     /// <summary>
-    /// Gets the path of the file of the vectors, from the path of this source file.
+    /// Gets each vector of a call, as its service, its call, its format and its request.
     /// </summary>
-    private static string Path([CallerFilePath] string source = "")
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item>A call has its response, or else the status of its error.</item>
+    /// <item>A binary request or response is hex, and a JSON one is its text.</item>
+    /// </list>
+    /// </remarks>
+    public static TheoryData<string, string, string, string, string?, int> Services()
+    {
+        TheoryData<string, string, string, string, string?, int> data = [];
+        foreach (string line in File.ReadAllLines(Path("services.jsonl")))
+        {
+            using JsonDocument document = JsonDocument.Parse(line);
+            JsonElement root = document.RootElement;
+            string? response = null;
+            int status = 200;
+            if (root.TryGetProperty("status", out JsonElement error))
+            {
+                status = error.GetInt32();
+            }
+            else
+            {
+                response = Text(root, "response");
+            }
+            data.Add(
+                Text(root, "service"),
+                Text(root, "call"),
+                Text(root, "format"),
+                Text(root, "request"),
+                response,
+                status);
+        }
+        return data;
+    }
+
+    /// <summary>
+    /// Gets the path of the file of vectors with the <paramref name="name"/>.
+    /// </summary>
+    /// <remarks>
+    /// The file is found from the path of this source file.
+    /// </remarks>
+    private static string Path(string name, [CallerFilePath] string source = "")
     {
         string folder = System.IO.Path.GetDirectoryName(source)!;
-        return System.IO.Path.Combine(folder, "..", "..", "..", "vectors", "encodings.jsonl");
+        return System.IO.Path.Combine(folder, "..", "..", "..", "vectors", name);
     }
 
     /// <summary>

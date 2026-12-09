@@ -2,7 +2,7 @@ use crate::jvm::{JvmContext, JvmGenerator};
 use crate::kotlin::{KotlinFile, KotlinGenerator};
 use crate::{GenError, GeneratedFile, GeneratedFileQueue, NameErrors};
 use code_gen::Statement;
-use proto_packet_tree::{LinkedProject, ModPath, ModPathRef, TypeDec, WithTypeName};
+use proto_packet_tree::{LinkedProject, ModPath, TypeDec, WithTypeName};
 use std::path::PathBuf;
 
 impl KotlinGenerator {
@@ -11,24 +11,28 @@ impl KotlinGenerator {
     /// Checks that the names of the `project` make Kotlin names that don't conflict.
     ///
     /// # Note
-    /// - A service has no file, so it has no name.
+    /// - A service makes two types: its interface & its class that is a runtime service.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         let context: JvmContext = JvmContext::new(self, project);
         for (mod_path, schema_file) in project.schema_files() {
-            let type_decs: Vec<&TypeDec> = schema_file
-                .type_decs()
+            let type_decs: &[TypeDec] = schema_file.type_decs();
+            let names: Vec<(&TypeDec, String)> = type_decs
                 .iter()
-                .filter(|type_dec: &&TypeDec| !matches!(type_dec, TypeDec::Service(_)))
+                .flat_map(|type_dec: &TypeDec| {
+                    self.type_dec_names(type_dec)
+                        .into_iter()
+                        .map(move |name: String| (type_dec, name))
+                })
                 .collect();
             let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
-            errors.check_types(
-                type_decs
-                    .iter()
-                    .map(|type_dec: &&TypeDec| (type_dec.type_name(), self.type_name(*type_dec))),
-            )?;
-            errors.check_type_files(type_decs.iter().map(|type_dec: &&TypeDec| {
-                (type_dec.type_name(), self.type_dec_file_name(type_dec))
+            errors.check_types(names.iter().map(|(type_dec, name): &(&TypeDec, String)| {
+                (type_dec.type_name(), name.clone())
             }))?;
+            errors.check_type_files(names.iter().map(
+                |(type_dec, name): &(&TypeDec, String)| {
+                    (type_dec.type_name(), self.type_file_name(name))
+                },
+            ))?;
             for type_dec in type_decs {
                 self.check_member_names(&context, mod_path, type_dec)?;
             }
@@ -56,7 +60,9 @@ impl KotlinGenerator {
             TypeDec::Variant(variant) => {
                 self.variant_case_names(mod_path, type_dec, variant.cases())?;
             }
-            TypeDec::Service(_) => {}
+            TypeDec::Service(service) => {
+                self.call_names(mod_path, service)?;
+            }
         }
         Ok(())
     }
@@ -65,10 +71,7 @@ impl KotlinGenerator {
 impl KotlinGenerator {
     //! Files
 
-    /// Generates the file of each type of the `project` onto the `queue`.
-    ///
-    /// # Note
-    /// - A service has no file, since the Kotlin target has no services yet.
+    /// Generates the files of each type of the `project` onto the `queue`.
     pub(crate) fn gen_files(
         &self,
         project: &LinkedProject,
@@ -77,7 +80,7 @@ impl KotlinGenerator {
         let context: JvmContext = JvmContext::new(self, project);
         for (mod_path, schema_file) in project.schema_files() {
             for type_dec in schema_file.type_decs() {
-                if let Some(file) = self.gen_type_dec_file(&context, mod_path, type_dec)? {
+                for file in self.gen_type_dec_files(&context, mod_path, type_dec)? {
                     queue.push(file);
                 }
             }
@@ -85,33 +88,40 @@ impl KotlinGenerator {
         Ok(())
     }
 
-    /// Generates the file of the `type_dec` of the schema file with the `mod_path`.
+    /// Generates the files of the `type_dec` of the schema file with the `mod_path`.
     ///
     /// # Note
-    /// - Every type has a companion object, which hides a type named `Companion`.
-    fn gen_type_dec_file(
+    /// - Every class has a companion object, which hides a type named `Companion`.
+    /// - A service has the file of its interface & the file of its class that is a runtime service.
+    fn gen_type_dec_files(
         &self,
         context: &JvmContext,
         mod_path: &ModPath,
         type_dec: &TypeDec,
-    ) -> Result<Option<GeneratedFile>, GenError> {
+    ) -> Result<Vec<GeneratedFile>, GenError> {
         let package: String = self.package_name(mod_path.to_ref());
-        let mut file: KotlinFile = KotlinFile::new(context, package, self.type_name(type_dec));
-        file.add_nested(Self::COMPANION);
+        let mut file: KotlinFile =
+            KotlinFile::new(context, package.clone(), self.type_name(type_dec));
         let code: String = match type_dec {
-            TypeDec::Struct(structure) => self
-                .gen_struct(&file, mod_path, type_dec, structure)?
-                .to_code(),
-            TypeDec::Message(message) => self
-                .gen_message(&file, mod_path, type_dec, message)?
-                .to_code(),
+            TypeDec::Struct(structure) => {
+                file.add_nested(Self::COMPANION);
+                self.gen_struct(&file, mod_path, type_dec, structure)?
+                    .to_code()
+            }
+            TypeDec::Message(message) => {
+                file.add_nested(Self::COMPANION);
+                self.gen_message(&file, mod_path, type_dec, message)?
+                    .to_code()
+            }
             TypeDec::Enum(enumeration) => {
+                file.add_nested(Self::COMPANION);
                 file.add_nested(Self::KNOWN);
                 file.add_nested(Self::UNRECOGNIZED);
                 self.gen_enum(&file, mod_path, type_dec, enumeration)?
                     .to_code()
             }
             TypeDec::Variant(variant) => {
+                file.add_nested(Self::COMPANION);
                 for name in self.variant_case_names(mod_path, type_dec, variant.cases())? {
                     file.add_nested(name.as_str());
                 }
@@ -120,9 +130,35 @@ impl KotlinGenerator {
                 self.gen_variant(&file, mod_path, type_dec, variant)?
                     .to_code()
             }
-            TypeDec::Service(_) => return Ok(None),
+            TypeDec::Service(service) => {
+                let code: String = self
+                    .gen_service(&file, mod_path, type_dec, service)?
+                    .to_code();
+                let mut class_file: KotlinFile =
+                    KotlinFile::new(context, package, self.service_class_name(service));
+                class_file.add_nested(Self::COMPANION);
+                let class_code: String = self
+                    .gen_service_class(&class_file, mod_path, type_dec, service)?
+                    .to_code();
+                return Ok(vec![
+                    self.gen_file(mod_path, &file, code),
+                    self.gen_file(mod_path, &class_file, class_code),
+                ]);
+            }
         };
-        let mut content: String = format!("package {}\n\n", file.package());
+        Ok(vec![self.gen_file(mod_path, &file, code)])
+    }
+
+    /// Generates the file of the `code` of the type of the `file`, in the schema file's package.
+    ///
+    /// # Note
+    /// - The code is under the line that marks the file as generated, the package & the imports.
+    fn gen_file(&self, mod_path: &ModPath, file: &KotlinFile, code: String) -> GeneratedFile {
+        let mut content: String = format!(
+            "{}\n\npackage {}\n\n",
+            GeneratedFile::marker_line("//"),
+            file.package()
+        );
         let imports: Vec<String> = file.imports();
         for import in &imports {
             content.push_str(format!("import {import}\n").as_str());
@@ -131,22 +167,9 @@ impl KotlinGenerator {
             content.push('\n');
         }
         content.push_str(code.as_str());
-        let path: PathBuf = self.type_dec_path(mod_path.to_ref(), type_dec);
-        Ok(Some(self.generated_file(path, content)))
-    }
-
-    /// Creates the generated file at the `path` with the `code`.
-    ///
-    /// # Note
-    /// - The code is under the line that marks the file as generated.
-    fn generated_file(&self, path: PathBuf, code: String) -> GeneratedFile {
-        let content: String = format!("{}\n\n{code}", GeneratedFile::marker_line("//"));
+        let path: PathBuf = self
+            .package_folder(mod_path.to_ref())
+            .join(self.type_file_name(file.type_name()));
         GeneratedFile::new(path, content)
-    }
-
-    /// Gets the path of the file of the `type_dec` of the schema file with the `mod_path`.
-    pub(crate) fn type_dec_path(&self, mod_path: ModPathRef<'_>, type_dec: &TypeDec) -> PathBuf {
-        self.package_folder(mod_path)
-            .join(self.type_dec_file_name(type_dec))
     }
 }

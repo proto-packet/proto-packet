@@ -37,6 +37,29 @@ An unknown enum tag is its number, & an unknown variant case is `{ case: null, t
 An absent field is `undefined`, & a field of an `option<T>` is `null` when it is present & empty.
 The unknown fields of a message are in its `$unknown` property, in the order of their tags.
 
+## Services
+
+A service is an interface with an async method for each call, & a class that dispatches the calls to an implementation.
+The class of a `Greeter` is a `GreeterService`, which is a `pp.Service`, & `pp.fetchHandler` serves it over HTTP.
+
+```ts
+const greeter: Greeter = {
+  async greet(request: GreetRequest): Promise<GreetResponse> {
+    if (request.name === undefined) {
+      throw new pp.ServiceError('BadRequest', 'expected a name');
+    }
+    return { greeting: `Hello, ${request.name}!` };
+  },
+};
+
+Deno.serve(pp.fetchHandler(new GreeterService(greeter)));
+```
+
+A call is a `POST` to `/{service}/{call}`, such as `/services.Greeter/greet`, with the request as the body.
+Its format is the `fmt` query parameter (`binary` or `json`), or else the `Content-Type`, or else binary.
+A `pp.ServiceError` is its HTTP status, & any other error is a `500`.
+The handler is a function of a `Request` to a `Response`, so Deno, Bun & workers serve it as it is.
+
 ## Runtimes
 
 The package is ES2024 modules with no dependencies, for Node 22 or later & every current browser.

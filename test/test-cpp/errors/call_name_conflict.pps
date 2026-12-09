@@ -1,0 +1,10 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with a call renamed in C++ to the name of another call.
+service Bad {
+    one: u8 returns u8;
+
+    two: u8 returns u8 {
+        config cpp.name = "one";
+    };
+}

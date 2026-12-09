@@ -22,6 +22,7 @@ target_include_directories(tests PRIVATE
 )
 target_compile_definitions(tests PRIVATE
     PROTO_PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
+    PROTO_PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
 )
 target_compile_options(tests PRIVATE
     -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast

@@ -60,3 +60,19 @@ variant Value {
     // A case of a renamed enum.
     Shade: Shade = 2;
 }
+
+// A service renamed in JavaScript, with a renamed call & calls named like members of every object.
+service Lookup {
+    config javascript.name = "Finder";
+
+    // A call renamed in JavaScript.
+    get: u32 returns u32 {
+        config javascript.name = "find";
+    };
+
+    // A call named like a member of every object.
+    to_string: u32 returns u32;
+
+    // A call named like the constructor of every object.
+    constructor: u32 returns u32;
+}

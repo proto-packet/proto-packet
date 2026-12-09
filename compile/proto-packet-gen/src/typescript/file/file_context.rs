@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 ///
 /// # Note
 /// - It holds the names of the module: its types, its imports & the codecs of its composite types.
+/// - The names of its types include the interface & the class of each service.
 /// - An imported type has its own name, or its mod path & its name when that is taken.
 #[must_use]
 #[derive(Debug)]
@@ -40,14 +41,19 @@ impl<'a> FileContext<'a> {
         let local_names: BTreeMap<&'a str, String> = value_type_decs(schema_file)
             .map(|type_dec: &TypeDec| (type_dec.type_name().value(), generator.type_name(type_dec)))
             .collect();
+        let names: BTreeSet<String> = schema_file
+            .type_decs()
+            .iter()
+            .flat_map(|type_dec: &TypeDec| generator.type_dec_names(type_dec))
+            .collect();
         Self {
             generator,
             project,
             layout,
             mod_path,
             schema_file,
-            names: local_names.values().cloned().collect(),
             local_names,
+            names,
             imports: BTreeMap::default(),
             import_names: BTreeMap::default(),
             codecs: Vec::default(),
@@ -67,6 +73,11 @@ impl<'a> FileContext<'a> {
     /// Gets the layout of the project.
     pub(crate) const fn layout(&self) -> &'a ProjectLayout {
         self.layout
+    }
+
+    /// Gets the mod path of the schema file.
+    pub(crate) const fn mod_path(&self) -> ModPathRef<'a> {
+        self.mod_path
     }
 }
 

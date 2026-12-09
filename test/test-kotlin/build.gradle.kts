@@ -40,6 +40,7 @@ kotlin {
 tasks.test {
     useJUnitPlatform()
     systemProperty("vectors", file("../vectors/encodings.jsonl").absolutePath)
+    systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
 }
 
 // Formats the generated code & the tests in the Kotlin coding conventions style.

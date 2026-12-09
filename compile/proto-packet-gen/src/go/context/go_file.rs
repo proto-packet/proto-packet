@@ -61,6 +61,11 @@ impl GoFile<'_> {
         self.context.layout()
     }
 
+    /// Gets the mod path of the schema file.
+    pub(crate) fn mod_path(&self) -> &ModPath {
+        self.mod_path
+    }
+
     /// Gets the name of the package of the file.
     pub(crate) fn package(&self) -> String {
         let last: Option<ModNameRef<'_>> = self.mod_path.mod_names().last();

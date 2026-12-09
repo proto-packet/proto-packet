@@ -1,8 +1,8 @@
 use crate::typescript::ScriptGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, FieldNameRef, LinkedProject, SchemaFile, TypeDec, TypeNameRef, WithCaseName,
-    WithConfig, WithFieldName, WithTypeName,
+    CaseNameRef, FieldNameRef, LinkedProject, SchemaFile, ServiceCall, TypeDec, TypeNameRef,
+    WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
 
 impl ScriptGenerator {
@@ -14,6 +14,7 @@ impl ScriptGenerator {
     /// - The types of a schema file are in one module, so their names differ.
     /// - The fields of a struct or a message are properties of one object, so their names differ.
     /// - The cases of an enum or a variant are strings of one type, so their names differ.
+    /// - The calls of a service are methods of one interface, so their names differ.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         for (mod_path, schema_file) in project.schema_files() {
             let errors: NameErrors<'_> = NameErrors::new(self.language(), mod_path);
@@ -28,7 +29,7 @@ impl ScriptGenerator {
     /// Checks that the types of the `schema_file` don't make the same name.
     ///
     /// # Note
-    /// - A service has no generated code, so it has no name.
+    /// - A service makes the name of its interface & the name of the class that dispatches it.
     fn check_type_names(
         &self,
         errors: NameErrors<'_>,
@@ -38,8 +39,11 @@ impl ScriptGenerator {
             schema_file
                 .type_decs()
                 .iter()
-                .filter(|type_dec: &&TypeDec| !matches!(type_dec, TypeDec::Service(_)))
-                .map(|type_dec: &TypeDec| (type_dec.type_name(), self.type_name(type_dec))),
+                .flat_map(|type_dec: &TypeDec| {
+                    self.type_dec_names(type_dec)
+                        .into_iter()
+                        .map(|name: String| (type_dec.type_name(), name))
+                }),
         )
     }
 
@@ -63,7 +67,13 @@ impl ScriptGenerator {
             TypeDec::Variant(variant) => {
                 errors.check_cases(type_name, self.case_names(variant.cases()))
             }
-            TypeDec::Service(_) => Ok(()),
+            TypeDec::Service(service) => errors.check_calls(
+                type_name,
+                service
+                    .calls()
+                    .iter()
+                    .map(|call: &ServiceCall| (call.call_name(), self.call_name(call))),
+            ),
         }
     }
 

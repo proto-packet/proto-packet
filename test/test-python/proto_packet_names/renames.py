@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import abc
 import dataclasses
 import enum
 import struct
@@ -133,6 +134,52 @@ class AmountUnrecognized(Amount):
 
     value: bytes
     """The encoded value."""
+
+
+class Finder(abc.ABC):
+    """A service renamed in Python, with a renamed call.
+
+    ```pps
+    service Locator {
+        config python.name = "Finder";
+
+        // A call renamed in Python.
+        locate: renames.Coords returns renames.Coords {
+            config python.name = "find";
+        };
+    }
+    ```
+    """
+
+    __slots__ = ()
+
+    @abc.abstractmethod
+    async def find(self, request: Point) -> Point:
+        """A call renamed in Python."""
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class FinderService(pp.Service):
+    """An implementation of `Finder` as a runtime service."""
+
+    NAME = "renames.Locator"
+    CALLS = ("locate",)
+
+    service: Finder
+    """The implementation of the service."""
+
+    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+        match call:
+            case "locate":
+                return await pps.handle_call(
+                    self.service.find,
+                    _Point,
+                    _Point,
+                    format,
+                    request,
+                )
+            case _:
+                raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
 class _Point__Codec(pps.StructCodec[Point]):

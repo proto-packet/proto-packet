@@ -1,0 +1,9 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A service whose dispatcher has the name of a struct.
+service Bad {}
+
+// A struct named like the dispatcher of a service.
+struct BadService {
+    one: u8;
+}

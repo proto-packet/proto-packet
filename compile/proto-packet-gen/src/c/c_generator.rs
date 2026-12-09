@@ -9,6 +9,7 @@ use std::path::PathBuf;
 /// - The code is a header & a source file for the whole project, since C has no modules.
 /// - A type is a C struct, & a `pp_type` that tells the runtime how to encode it.
 /// - The runtime encodes, decodes, compares & writes JSON for every type with one codec.
+/// - A service is a C struct of a function for each call, & a `pp_service_info` of its calls.
 #[must_use]
 #[derive(Clone, Debug, Default)]
 pub struct CGenerator {

@@ -89,9 +89,7 @@ Result<T> decode(Bytes bytes) {
 /// - The `value` can't be written. (ex: a string that isn't UTF-8, or an enum of 0)
 template <typename T>
 Error to_json(const T& value, std::string& text) {
-    text.clear();
-    JsonWriter writer(text);
-    return codec::Type<T>::write_json(writer, value);
+    return codec::write_json_to<codec::Type<T>>(value, text);
 }
 
 /// Gets the compact JSON text of the `value` of a generated type.
@@ -112,15 +110,7 @@ Result<std::string> to_json(const T& value) {
 /// - The value nests more than 64 levels.
 template <typename T>
 Error from_json(std::string_view text, T& value) {
-    if (!detail::is_utf8(text)) {
-        return Error::InvalidUtf8;
-    }
-    JsonReader reader(text);
-    if (const Error error = codec::Type<T>::read_json(reader, value, codec::max_levels);
-        error != Error::None) {
-        return error;
-    }
-    return reader.finish();
+    return codec::read_json_from<codec::Type<T>>(text, value);
 }
 
 /// Reads the JSON `text` of a value of the generated type `T`.

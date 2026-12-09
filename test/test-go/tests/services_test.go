@@ -1,0 +1,561 @@
+package tests
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"slices"
+	"testing"
+
+	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
+	"github.com/proto-packet/proto-packet/dep/dep-go/packethttp"
+	"github.com/proto-packet/proto-packet/test/test-go/schema/enums/colors"
+	"github.com/proto-packet/proto-packet/test/test-go/schema/services"
+	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/nested"
+)
+
+// testGreeter is the greeter of the tests.
+type testGreeter struct{}
+
+func (testGreeter) Greet(
+	_ context.Context,
+	request services.GreetRequest,
+) (services.GreetResponse, error) {
+	name, ok := request.Name.Get()
+	if !ok {
+		return services.GreetResponse{}, &protopacket.ServiceError{
+			Reason: protopacket.ReasonBadRequest,
+		}
+	}
+	return services.GreetResponse{Greeting: protopacket.Some("Hello, " + name + "!")}, nil
+}
+
+func (testGreeter) Step(_ context.Context, request nested.Point) (nested.Point, error) {
+	return nested.Point{X: request.X + 1, Y: request.Y + 1}, nil
+}
+
+func (testGreeter) Color(
+	_ context.Context,
+	request uint16,
+) (protopacket.Option[colors.Color], error) {
+	if request == 0 {
+		return protopacket.None[colors.Color](), nil
+	}
+	return protopacket.Some(colors.Color(request)), nil
+}
+
+func (testGreeter) Sum(_ context.Context, request []uint32) (uint64, error) {
+	var sum uint64
+	for _, n := range request {
+		sum += uint64(n)
+	}
+	return sum, nil
+}
+
+// failingGreeter is a greeter whose greetings fail with the error.
+type failingGreeter struct {
+	testGreeter
+	err error
+}
+
+func (g failingGreeter) Greet(
+	context.Context,
+	services.GreetRequest,
+) (services.GreetResponse, error) {
+	return services.GreetResponse{}, g.err
+}
+
+// testNames is the service with calls named like keywords & like the methods of its wrapper.
+type testNames struct{}
+
+func (testNames) Type(_ context.Context, request uint32) (uint32, error) {
+	return request + 1, nil
+}
+
+func (testNames) Self(_ context.Context, request uint32) (uint32, error) {
+	return request + 2, nil
+}
+
+func (testNames) Handle(_ context.Context, request uint32) (uint32, error) {
+	return request + 3, nil
+}
+
+func (testNames) New(_ context.Context, request uint32) (uint32, error) {
+	return request + 4, nil
+}
+
+// testSilent is the service without calls.
+type testSilent struct{}
+
+// handle handles the call with the binary request with the service.
+func handle(service protopacket.Service, call string, request []byte) ([]byte, error) {
+	return service.Handle(context.Background(), call, protopacket.FormatBinary, request)
+}
+
+// handleJSON handles the call with the JSON request with the service. Gets the JSON response.
+func handleJSON(service protopacket.Service, call, request string) (string, error) {
+	ctx := context.Background()
+	response, err := service.Handle(ctx, call, protopacket.FormatJSON, []byte(request))
+	return string(response), err
+}
+
+// reason gets the reason of the service error of the error, or 0 when it isn't one.
+func reason(err error) protopacket.ServiceErrorReason {
+	var serviceErr *protopacket.ServiceError
+	if errors.As(err, &serviceErr) {
+		return serviceErr.Reason
+	}
+	return 0
+}
+
+// checkServiceError checks that the error of the call is the service error.
+func checkServiceError(t *testing.T, call string, err error, want protopacket.ServiceError) {
+	t.Helper()
+	var serviceErr *protopacket.ServiceError
+	if !errors.As(err, &serviceErr) || *serviceErr != want {
+		t.Errorf("%s: %v, want %v", call, err, &want)
+	}
+}
+
+// post posts the request to the path of the handler, with the content type when it isn't empty.
+//
+// Gets the status, the content type & the body.
+func post(handler http.Handler, path, contentType string, request []byte) (int, string, string) {
+	r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(request))
+	if contentType != "" {
+		r.Header.Set("Content-Type", contentType)
+	}
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	return w.Code, w.Header().Get("Content-Type"), w.Body.String()
+}
+
+// TestServiceNames checks the names of the services & of their calls.
+func TestServiceNames(t *testing.T) {
+	greeter := services.NewGreeterService(testGreeter{})
+	if name := greeter.Name(); name != "services.Greeter" {
+		t.Errorf("name: %s", name)
+	}
+	if calls := greeter.Calls(); !slices.Equal(calls, []string{"greet", "step", "color", "sum"}) {
+		t.Errorf("calls: %v", calls)
+	}
+	names := services.NewNamesService(testNames{})
+	if calls := names.Calls(); !slices.Equal(calls, []string{"type", "self", "handle", "new"}) {
+		t.Errorf("calls: %v", calls)
+	}
+	if calls := services.NewSilentService(testSilent{}).Calls(); len(calls) != 0 {
+		t.Errorf("calls: %v", calls)
+	}
+}
+
+// TestServiceCalls checks calls with binary requests & responses.
+func TestServiceCalls(t *testing.T) {
+	service := services.NewGreeterService(testGreeter{})
+
+	request := services.GreetRequest{Name: protopacket.Some("Ada")}
+	response, err := handle(service, "greet", encode(t, &request))
+	var greeting services.GreetResponse
+	if err != nil || greeting.UnmarshalBinary(response) != nil {
+		t.Fatalf("greet %x: %v", response, err)
+	}
+	if greeting.Greeting != protopacket.Some("Hello, Ada!") {
+		t.Errorf("greeting: %v", greeting.Greeting)
+	}
+
+	response, err = handle(service, "step", []byte{1, 0, 0, 0, 2, 0, 0, 0})
+	var point nested.Point
+	if err != nil || point.UnmarshalBinary(response) != nil || point != (nested.Point{X: 2, Y: 3}) {
+		t.Errorf("step %x: %v", response, err)
+	}
+
+	// a response is any type, like a request: an optional enum is its tag number, or zero
+	for _, tag := range [][]byte{{2, 0}, {0, 0}} {
+		response, err := handle(service, "color", tag)
+		if err != nil || !bytes.Equal(response, tag) {
+			t.Errorf("color %x: %x, %v", tag, response, err)
+		}
+	}
+
+	// a list is its elements
+	response, err = handle(service, "sum", []byte{1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0})
+	if err != nil || !bytes.Equal(response, binary.LittleEndian.AppendUint64(nil, 6)) {
+		t.Errorf("sum: %x, %v", response, err)
+	}
+}
+
+// TestServiceErrorReasons checks that each reason is an HTTP status, which it is shown as.
+//
+// An error with the reason is answered with the status, & with the message after its phrase.
+func TestServiceErrorReasons(t *testing.T) {
+	reasons := []protopacket.ServiceErrorReason{
+		protopacket.ReasonBadRequest,
+		protopacket.ReasonUnauthorized,
+		protopacket.ReasonForbidden,
+		protopacket.ReasonNotFound,
+		protopacket.ReasonMethodNotAllowed,
+		protopacket.ReasonRequestTimeout,
+		protopacket.ReasonConflict,
+		protopacket.ReasonUnsupportedMediaType,
+		protopacket.ReasonTooManyRequests,
+		protopacket.ReasonInternalServerError,
+		protopacket.ReasonNotImplemented,
+		protopacket.ReasonBadGateway,
+		protopacket.ReasonServiceUnavailable,
+		protopacket.ReasonGatewayTimeout,
+	}
+	greeting := encode(t, &services.GreetRequest{})
+	for _, reason := range reasons {
+		code := reason.StatusCode()
+		phrase := http.StatusText(code)
+		status := fmt.Sprintf("%d %s", code, phrase)
+		if reason.ReasonPhrase() != phrase || reason.String() != status {
+			t.Errorf("%d: %s, %s", code, reason.ReasonPhrase(), reason)
+		}
+
+		// a message says more than the reason
+		err := &protopacket.ServiceError{Reason: reason}
+		if err.Error() != status {
+			t.Errorf("%d: %s", code, err)
+		}
+		err.Message = protopacket.Some("why")
+		if err.Error() != status+": why" {
+			t.Errorf("%d: %s", code, err)
+		}
+		handler := packethttp.Handler(services.NewGreeterService(failingGreeter{err: err}))
+		found, _, body := post(handler, "/services.Greeter/greet", "", greeting)
+		if found != code || body != phrase+": why" {
+			t.Errorf("%d: %d %s", code, found, body)
+		}
+	}
+
+	// a reason the runtime doesn't have is an internal server error
+	if reason := protopacket.ServiceErrorReason(0); reason.String() != "500 Internal Server Error" {
+		t.Errorf("0: %s", reason)
+	}
+}
+
+// TestServiceErrors checks the calls that fail.
+func TestServiceErrors(t *testing.T) {
+	service := services.NewGreeterService(testGreeter{})
+	notFound := protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+	badRequest := protopacket.ServiceError{Reason: protopacket.ReasonBadRequest}
+
+	// a call the service doesn't have
+	_, err := handle(service, "missing", nil)
+	checkServiceError(t, "missing", err, notFound)
+
+	// a request that isn't valid for the call, with the reason it isn't as the message
+	_, err = handle(service, "step", []byte{1, 2, 3})
+	checkServiceError(t, "step", err, protopacket.ServiceError{
+		Reason:  protopacket.ReasonBadRequest,
+		Message: protopacket.Some("expected at least 8 bytes, got 3"),
+	})
+	_, err = handle(service, "greet", []byte{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xFF})
+	if reason(err) != protopacket.ReasonBadRequest {
+		t.Errorf("greet: %v", err)
+	}
+
+	// an error of the call itself, as it is
+	greeting := encode(t, &services.GreetRequest{})
+	_, err = handle(service, "greet", greeting)
+	checkServiceError(t, "greet", err, badRequest)
+	failure := errors.New("failure")
+	_, err = handle(services.NewGreeterService(failingGreeter{err: failure}), "greet", greeting)
+	if err != failure {
+		t.Errorf("greet: %v", err)
+	}
+
+	_, err = handle(services.NewSilentService(testSilent{}), "anything", nil)
+	checkServiceError(t, "anything", err, notFound)
+}
+
+// TestServiceJSONCalls checks calls with JSON requests & responses.
+func TestServiceJSONCalls(t *testing.T) {
+	service := services.NewGreeterService(testGreeter{})
+
+	// the request & the response are in their JSON forms
+	for _, c := range []struct{ call, request, response string }{
+		{"greet", `{"name":"Ada"}`, `{"greeting":"Hello, Ada!"}`},
+		{"step", `{"x":1,"y":2}`, `{"x":2,"y":3}`},
+		{"color", "2", `"Green"`},
+		{"color", "0", "null"},
+		// a u64 is text
+		{"sum", "[1,2,3]", `"6"`},
+	} {
+		response, err := handleJSON(service, c.call, c.request)
+		if err != nil || response != c.response {
+			t.Errorf("%s %s: %s, %v", c.call, c.request, response, err)
+		}
+	}
+
+	// a request that isn't a value of the type
+	for _, c := range []struct{ call, request string }{{"step", `{"x":1}`}, {"sum", "{"}} {
+		_, err := handleJSON(service, c.call, c.request)
+		if reason(err) != protopacket.ReasonBadRequest {
+			t.Errorf("%s %s: %v", c.call, c.request, err)
+		}
+	}
+}
+
+// TestServiceJSONFloats checks that a float is read as the nearest one.
+//
+// So it reads back from the JSON it is written as.
+func TestServiceJSONFloats(t *testing.T) {
+	value := 6.55e78
+	var read float64
+	writeJSON := func(w *protopacket.JSONWriter) { w.Float64(value) }
+	readJSON := func(r *protopacket.JSONReader) { read = r.Float64() }
+	text, err := protopacket.EncodeResponse(protopacket.FormatJSON, nil, writeJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = protopacket.DecodeRequest(protopacket.FormatJSON, text, nil, readJSON)
+	if err != nil || read != value {
+		t.Errorf("%s: %v, %v", text, read, err)
+	}
+}
+
+// TestServiceFormats checks the formats, by their names & by their media types.
+func TestServiceFormats(t *testing.T) {
+	var zero protopacket.Format
+	if zero != protopacket.FormatBinary {
+		t.Errorf("default: %d", zero)
+	}
+	for _, format := range []protopacket.Format{protopacket.FormatBinary, protopacket.FormatJSON} {
+		if found, ok := protopacket.FormatFromName(format.Name()); !ok || found != format {
+			t.Errorf("%s: %d", format.Name(), found)
+		}
+		if found, ok := protopacket.FormatFromMediaType(format.MediaType()); !ok || found != format {
+			t.Errorf("%s: %d", format.MediaType(), found)
+		}
+	}
+	if found, ok := protopacket.FormatFromName("yml"); ok {
+		t.Errorf("yml: %d", found)
+	}
+	mediaType := "Application/JSON; charset=utf-8"
+	if found, ok := protopacket.FormatFromMediaType(mediaType); !ok || found != protopacket.FormatJSON {
+		t.Errorf("%s: %d", mediaType, found)
+	}
+
+	// only the case of ASCII letters is ignored, so a long `s` isn't an `s`
+	for _, mediaType := range []string{"text/plain", "application/octet-ſtream"} {
+		if found, ok := protopacket.FormatFromMediaType(mediaType); ok {
+			t.Errorf("%s: %d", mediaType, found)
+		}
+	}
+
+	// a format the runtime doesn't have isn't supported
+	unknown := protopacket.Format(2)
+	if name, mediaType := unknown.Name(), unknown.MediaType(); name != "" || mediaType != "" {
+		t.Errorf("unknown: %s, %s", name, mediaType)
+	}
+	service := services.NewGreeterService(testGreeter{})
+	_, err := service.Handle(context.Background(), "step", unknown, make([]byte, 8))
+	if reason(err) != protopacket.ReasonUnsupportedMediaType {
+		t.Errorf("decode: %v", err)
+	}
+	_, err = protopacket.EncodeResponse(unknown, nil, nil)
+	if reason(err) != protopacket.ReasonUnsupportedMediaType {
+		t.Errorf("encode: %v", err)
+	}
+}
+
+// TestServiceCallsNamedLikeKeywords checks the calls named like keywords & like methods.
+func TestServiceCallsNamedLikeKeywords(t *testing.T) {
+	service := services.NewNamesService(testNames{})
+	for _, c := range []struct {
+		call     string
+		response uint32
+	}{{"type", 2}, {"self", 3}, {"handle", 4}, {"new", 5}} {
+		response, err := handle(service, c.call, []byte{1, 0, 0, 0})
+		want := binary.LittleEndian.AppendUint32(nil, c.response)
+		if err != nil || !bytes.Equal(response, want) {
+			t.Errorf("%s: %x, %v", c.call, response, err)
+		}
+	}
+}
+
+// serviceVector is a call of a test service, which the test project of each language checks.
+//
+// A binary request or response is hex, & a JSON one is its text.
+type serviceVector struct {
+	Service  string  `json:"service"`
+	Call     string  `json:"call"`
+	Format   string  `json:"format"`
+	Request  string  `json:"request"`
+	Response *string `json:"response"`
+	Status   int     `json:"status"`
+}
+
+// readServiceVectors reads the calls of the test services that every language shares.
+func readServiceVectors(t *testing.T) []serviceVector {
+	t.Helper()
+	file, err := os.Open("../../vectors/services.jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	var vectors []serviceVector
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		var v serviceVector
+		if err := json.Unmarshal(scanner.Bytes(), &v); err != nil {
+			t.Fatal(err)
+		}
+		vectors = append(vectors, v)
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	return vectors
+}
+
+// vectorBytes gets the bytes of the text of a vector in the format.
+func vectorBytes(t *testing.T, format protopacket.Format, text string) []byte {
+	t.Helper()
+	if format == protopacket.FormatBinary {
+		return unhex(t, text)
+	}
+	return []byte(text)
+}
+
+// TestServiceVectors checks each call of the test services: its response or its status.
+func TestServiceVectors(t *testing.T) {
+	testServices := map[string]protopacket.Service{
+		"services.Greeter": services.NewGreeterService(testGreeter{}),
+		"services.Names":   services.NewNamesService(testNames{}),
+		"services.Silent":  services.NewSilentService(testSilent{}),
+	}
+	vectors := readServiceVectors(t)
+	if len(vectors) == 0 {
+		t.Fatal("no vectors")
+	}
+	for i, v := range vectors {
+		service, ok := testServices[v.Service]
+		format, known := protopacket.FormatFromName(v.Format)
+		if !ok || !known {
+			t.Errorf("line %d: no service %s or format %s", i+1, v.Service, v.Format)
+			continue
+		}
+		request := vectorBytes(t, format, v.Request)
+		response, err := service.Handle(context.Background(), v.Call, format, request)
+		switch {
+		case v.Response == nil:
+			if err == nil || reason(err).StatusCode() != v.Status {
+				t.Errorf("line %d: %x, %v, want %d", i+1, response, err, v.Status)
+			}
+		case err != nil:
+			t.Errorf("line %d: %v", i+1, err)
+		case !bytes.Equal(response, vectorBytes(t, format, *v.Response)):
+			t.Errorf("line %d: %x, want %s", i+1, response, *v.Response)
+		}
+	}
+}
+
+// TestServiceRoutes checks the calls of a service over HTTP.
+func TestServiceRoutes(t *testing.T) {
+	handler := packethttp.Handler(services.NewGreeterService(testGreeter{}))
+
+	point := encode(t, &nested.Point{X: 5, Y: 6})
+	status, _, body := post(handler, "/services.Greeter/step", "", point)
+	var stepped nested.Point
+	if status != http.StatusOK || stepped.UnmarshalBinary([]byte(body)) != nil {
+		t.Errorf("step: %d %x", status, body)
+	} else if stepped != (nested.Point{X: 6, Y: 7}) {
+		t.Errorf("step: %+v", stepped)
+	}
+
+	// an error is its status, with its reason phrase & its message as the body
+	status, _, body = post(handler, "/services.Greeter/step", "", []byte{1})
+	if status != http.StatusBadRequest || body != "Bad Request: expected at least 8 bytes, got 1" {
+		t.Errorf("step: %d %s", status, body)
+	}
+	status, _, _ = post(handler, "/services.Greeter/missing", "", nil)
+	if status != http.StatusNotFound {
+		t.Errorf("missing: %d", status)
+	}
+
+	// another method on the path of a call
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/services.Greeter/step", nil))
+	if w.Code != http.StatusMethodNotAllowed || w.Header().Get("Allow") != http.MethodPost {
+		t.Errorf("get: %d", w.Code)
+	}
+
+	// an error that isn't a service error is an internal server error, without its message
+	failing := services.NewGreeterService(failingGreeter{err: errors.New("failure")})
+	greeting := encode(t, &services.GreetRequest{})
+	status, _, body = post(packethttp.Handler(failing), "/services.Greeter/greet", "", greeting)
+	if status != http.StatusInternalServerError || body != "Internal Server Error" {
+		t.Errorf("greet: %d %s", status, body)
+	}
+}
+
+// TestServiceRouteFormats checks the formats of the calls of a service over HTTP.
+func TestServiceRouteFormats(t *testing.T) {
+	handler := packethttp.Handler(services.NewGreeterService(testGreeter{}))
+	const path = "/services.Greeter/step"
+	point := encode(t, &nested.Point{X: 5, Y: 6})
+	stepped := string([]byte{6, 0, 0, 0, 7, 0, 0, 0})
+	jsonPoint := []byte(`{"x":5,"y":6}`)
+
+	// the fmt query parameter is the format, which is binary without it
+	for _, c := range []struct {
+		query       string
+		request     []byte
+		contentType string
+		response    string
+	}{
+		{"", point, "application/octet-stream", stepped},
+		{"?fmt=binary", point, "application/octet-stream", stepped},
+		{"?fmt=json", jsonPoint, "application/json", `{"x":6,"y":7}`},
+		{"?a=b&fmt=json", jsonPoint, "application/json", `{"x":6,"y":7}`},
+	} {
+		status, contentType, body := post(handler, path+c.query, "", c.request)
+		if status != http.StatusOK || contentType != c.contentType || body != c.response {
+			t.Errorf("query %s: %d %s %x", c.query, status, contentType, body)
+		}
+	}
+
+	// a format that isn't supported
+	for _, query := range []string{"?fmt=yml", "?fmt="} {
+		status, _, body := post(handler, path+query, "", jsonPoint)
+		if status != http.StatusUnsupportedMediaType || body != "Unsupported Media Type" {
+			t.Errorf("query %s: %d %s", query, status, body)
+		}
+	}
+
+	// the content type is the format without the fmt parameter, which is used first
+	// its parameters are ignored, even with a byte that isn't ASCII
+	for _, c := range []struct {
+		query       string
+		contentType string
+		request     []byte
+		status      int
+	}{
+		{"", "application/json", jsonPoint, http.StatusOK},
+		{"", "application/octet-stream", point, http.StatusOK},
+		{"?fmt=binary", "application/json", point, http.StatusOK},
+		{"", "text/plain", jsonPoint, http.StatusUnsupportedMediaType},
+		{"", "Application/JSON ; charset=utf-8", jsonPoint, http.StatusOK},
+		{"", "application/json; title=\xFF", jsonPoint, http.StatusOK},
+		{"", "application/json\xFF", jsonPoint, http.StatusUnsupportedMediaType},
+	} {
+		status, _, _ := post(handler, path+c.query, c.contentType, c.request)
+		if status != c.status {
+			t.Errorf("query %s, content type %q: %d", c.query, c.contentType, status)
+		}
+	}
+
+	// a JSON request that isn't valid
+	if status, _, _ := post(handler, path+"?fmt=json", "", point); status != http.StatusBadRequest {
+		t.Errorf("JSON: %d", status)
+	}
+}

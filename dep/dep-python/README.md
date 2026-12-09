@@ -34,3 +34,24 @@ assert Point.from_json(point.to_json()) == point
 - `pp.encode`, `pp.decode`, `pp.to_json` & `pp.from_json` take the class, so they also take an enum.
 
 The `support` module is for the generated code only.
+
+## Services
+
+```python
+import proto_packet as pp
+from schema.greetings import Greeter, GreeterService, GreetRequest, GreetResponse
+
+
+class MyGreeter(Greeter):
+    async def greet(self, request: GreetRequest) -> GreetResponse:
+        return GreetResponse(greeting=f"Hello, {request.name}!")
+
+
+app = pp.asgi_app(GreeterService(MyGreeter()))
+```
+
+- A service is an abstract class with an async method for each call.
+- Its wrapper is a `pp.Service`, whose `handle` takes the name of a call, a `pp.Format` & the request.
+- A call fails with a `pp.ServiceError`, whose `pp.ServiceErrorReason` is an HTTP status.
+- `pp.asgi_app` is an ASGI app: a call is a `POST` to `/{NAME}/{call}`, & the body is the request.
+- The format is the `fmt` query parameter, else the `Content-Type`, else binary. (ex: `?fmt=json`)

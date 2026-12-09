@@ -1,8 +1,8 @@
 use crate::python::PythonGenerator;
 use crate::{escape, upper_snake_case};
 use proto_packet_tree::{
-    ModNameRef, ModPathRef, Variant, VariantCase, WithCaseName, WithConfig, WithFieldName,
-    WithTypeName,
+    ModNameRef, ModPathRef, Service, ServiceCall, Variant, VariantCase, WithCaseName, WithConfig,
+    WithFieldName, WithTypeName,
 };
 
 impl PythonGenerator {
@@ -48,6 +48,16 @@ impl PythonGenerator {
     /// Gets the class name of the unrecognized case of the `variant`.
     pub(crate) fn unrecognized_class_name(&self, variant: &Variant) -> String {
         format!("{}{}", self.class_name(variant), Self::UNRECOGNIZED)
+    }
+
+    /// Gets the class name of the wrapper of the `service`. (ex: `GreeterService`)
+    pub(crate) fn service_wrapper_name(&self, service: &Service) -> String {
+        self.ident(format!("{}Service", Self::LANGUAGE.type_name(service)).as_str())
+    }
+
+    /// Gets the name of the method of the `call`. (ex: `get_point`)
+    pub(crate) fn call_method(&self, call: &ServiceCall) -> String {
+        self.call_ident(Self::LANGUAGE.call_name(call))
     }
 
     /// Gets the name of the file or the folder of the module with the `mod_name`.

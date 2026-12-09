@@ -3,6 +3,7 @@
 package renames
 
 import (
+	"context"
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
@@ -823,6 +824,78 @@ func DecodeValueJSON(r *protopacket.JSONReader, dst *Value) {
 		r.VariantEnd()
 	}
 	r.Exit()
+}
+
+// A service renamed in Rust, with a renamed call.
+//
+//	service Lookup {
+//	    config rust.name = "Finder";
+//
+//	    // A call renamed in Rust.
+//	    get: u32 returns u32 {
+//	        config rust.name = "find";
+//	    };
+//	}
+type Lookup interface {
+	// Get handles the call `get`.
+	//
+	// A call renamed in Rust.
+	Get(ctx context.Context, request uint32) (uint32, error)
+}
+
+// LookupService is an implementation of [Lookup] as a [protopacket.Service].
+type LookupService struct {
+	impl Lookup
+}
+
+// NewLookupService creates a new [LookupService].
+func NewLookupService(impl Lookup) *LookupService {
+	return &LookupService{impl: impl}
+}
+
+// Name gets the name of the service.
+func (s *LookupService) Name() string {
+	return "renames.Lookup"
+}
+
+// Calls gets the names of the calls.
+func (s *LookupService) Calls() []string {
+	return []string{"get"}
+}
+
+// Handle handles the call with the request in the format. Gets the response in that format.
+func (s *LookupService) Handle(
+	ctx context.Context,
+	call string,
+	format protopacket.Format,
+	request []byte,
+) ([]byte, error) {
+	switch call {
+	case "get":
+		var req uint32
+		err := protopacket.DecodeRequest(format, request, func(b []byte) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			req = protopacket.DecodeUint32(b)
+			return nil
+		}, func(r *protopacket.JSONReader) {
+			req = uint32(r.Uint(32))
+		})
+		if err != nil {
+			return nil, err
+		}
+		resp, err := s.impl.Get(ctx, req)
+		if err != nil {
+			return nil, err
+		}
+		return protopacket.EncodeResponse(format, func(e *protopacket.Encoder) {
+			e.Uint32(resp)
+		}, func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(resp))
+		})
+	}
+	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
 // A struct with a mixed-case field renamed to snake case in Rust.

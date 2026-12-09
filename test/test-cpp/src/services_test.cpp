@@ -1,0 +1,577 @@
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <fstream>
+#include <initializer_list>
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+#include <proto_packet/service.hpp>
+
+#include "enums/colors/color.hpp"
+#include "names/finder.hpp"
+#include "names/members.hpp"
+#include "services/greet_request.hpp"
+#include "services/greet_response.hpp"
+#include "services/greeter.hpp"
+#include "services/names.hpp"
+#include "services/silent.hpp"
+#include "structs/nested/point.hpp"
+#include "test.hpp"
+
+using app::model::names::Finder;
+using app::model::names::FinderService;
+using app::model::names::Members;
+using app::model::names::MembersService;
+using enums::colors::Color;
+using proto_packet::Format;
+using proto_packet::HttpResponse;
+using proto_packet::ServiceError;
+using proto_packet::ServiceErrorReason;
+using proto_packet::ServiceResult;
+using services::GreeterService;
+using services::GreetRequest;
+using services::GreetResponse;
+using services::NamesService;
+using services::SilentService;
+using structs::nested::Point;
+
+namespace {
+
+/// The bytes of a request or a response.
+using Bytes = std::vector<std::uint8_t>;
+
+/// The greeter of the tests.
+class TestGreeter : public services::Greeter {
+public:
+    ServiceResult<GreetResponse> greet(GreetRequest request) override {
+        if (!request.name) {
+            return ServiceErrorReason::BadRequest;
+        }
+        GreetResponse response;
+        response.greeting = "Hello, " + *request.name + "!";
+        return response;
+    }
+
+    ServiceResult<Point> step(Point request) override {
+        return Point{.x = request.x + 1, .y = request.y + 1};
+    }
+
+    ServiceResult<std::optional<Color>> color(std::uint16_t request) override {
+        if (request == 0) {
+            return std::optional<Color>();
+        }
+        return std::optional<Color>(static_cast<Color>(request));
+    }
+
+    ServiceResult<std::uint64_t> sum(std::vector<std::uint32_t> request) override {
+        std::uint64_t total = 0;
+        for (const std::uint32_t number : request) {
+            total += number;
+        }
+        return total;
+    }
+};
+
+/// A greeter of the tests whose `step` throws an exception that isn't a service error.
+class ThrowingGreeter final : public TestGreeter {
+public:
+    ServiceResult<Point> step(Point) override {
+        throw std::runtime_error("broken");
+    }
+};
+
+/// The service of the tests with calls named like keywords & like the functions of its wrapper.
+class TestNames final : public services::Names {
+public:
+    ServiceResult<std::uint32_t> type(std::uint32_t request) override {
+        return request + 1;
+    }
+
+    ServiceResult<std::uint32_t> self(std::uint32_t request) override {
+        return request + 2;
+    }
+
+    ServiceResult<std::uint32_t> handle(std::uint32_t request) override {
+        return request + 3;
+    }
+
+    ServiceResult<std::uint32_t> new_(std::uint32_t request) override {
+        return request + 4;
+    }
+};
+
+/// The service of the tests without calls.
+class TestSilent final : public services::Silent {};
+
+/// The service of the tests that is renamed in C++.
+class TestFinder final : public Finder {
+public:
+    ServiceResult<std::uint32_t> find(std::uint32_t request) override {
+        return request * 2;
+    }
+};
+
+/// The service of the tests with calls named like C++ keywords & the functions of its dispatcher.
+class TestMembers final : public Members {
+public:
+    ServiceResult<std::uint32_t> delete_(std::uint32_t request) override {
+        return request + 1;
+    }
+
+    ServiceResult<std::uint32_t> assert_(std::uint32_t request) override {
+        return request + 2;
+    }
+
+    ServiceResult<std::uint32_t> name(std::uint32_t request) override {
+        return request + 3;
+    }
+
+    ServiceResult<std::uint32_t> calls(std::uint32_t request) override {
+        return request + 4;
+    }
+
+    ServiceResult<std::uint32_t> service(std::uint32_t request) override {
+        return request + 5;
+    }
+};
+
+/// Gets the bytes of the `text`.
+Bytes bytes_of(std::string_view text) {
+    return {text.begin(), text.end()};
+}
+
+/// Gets the text of the `bytes`.
+std::string text_of(const Bytes& bytes) {
+    return {bytes.begin(), bytes.end()};
+}
+
+/// Encodes the `value` of a generated type.
+template <typename T>
+Bytes encoded(const T& value) {
+    return *proto_packet::encode(value);
+}
+
+/// Gets the value of the `result`, which has one.
+template <typename T>
+T value_of(ServiceResult<T> result) {
+    if (!result) {
+        test::fail(__FILE__, __LINE__, "failed: " + proto_packet::to_string(result.error()));
+    }
+    return *std::move(result);
+}
+
+/// Gets the reason of the error of the `result`, which has one.
+template <typename T>
+ServiceErrorReason reason_of(const ServiceResult<T>& result) {
+    CHECK(!result.has_value());
+    return result.error().reason();
+}
+
+/// Handles the `call` with the binary `request` with the `service`.
+ServiceResult<Bytes> handle_binary(const proto_packet::Service& service, std::string_view call,
+                                   const Bytes& request) {
+    return service.handle(call, Format::Binary, request);
+}
+
+/// Handles the `call` with the JSON `request` with the `service`.
+ServiceResult<Bytes> handle_json(const proto_packet::Service& service, std::string_view call,
+                                 std::string_view request) {
+    return service.handle(call, Format::Json, bytes_of(request));
+}
+
+/// Handles the HTTP request with the `method` of the `body` to the `path` of the `service`.
+HttpResponse send(const proto_packet::Service& service, std::string_view method,
+                  std::string_view path, std::string_view query,
+                  std::optional<std::string_view> content_type, const Bytes& body) {
+    return proto_packet::handle_http(service, {
+                                                  .method = method,
+                                                  .path = path,
+                                                  .query = query,
+                                                  .content_type = content_type,
+                                                  .body = body,
+                                              });
+}
+
+/// Handles the HTTP `POST` of the `body` to the `path` of the `service`.
+HttpResponse post(const proto_packet::Service& service, std::string_view path,
+                  std::string_view query, std::optional<std::string_view> content_type,
+                  const Bytes& body) {
+    return send(service, "POST", path, query, content_type, body);
+}
+
+/// A vector of `test/vectors/services.jsonl`.
+struct ServiceVector {
+    /// The name of the service.
+    std::string service;
+
+    /// The name of the call.
+    std::string call;
+
+    /// The name of the format.
+    std::string format;
+
+    /// The request, which is hex when it is binary & text when it is JSON.
+    std::string request;
+
+    /// The response, like the request, when the call works.
+    std::optional<std::string> response;
+
+    /// The HTTP status of the error, when the call fails.
+    std::uint16_t status = 0;
+};
+
+/// Reads the vector on the `line`.
+ServiceVector read_service_vector(std::string_view line) {
+    ServiceVector vector;
+    proto_packet::JsonReader in(line);
+    const proto_packet::Error error =
+        proto_packet::codec::read_object(in, [&](std::string_view key) {
+            if (key == "service") {
+                return in.string(vector.service);
+            }
+            if (key == "call") {
+                return in.string(vector.call);
+            }
+            if (key == "format") {
+                return in.string(vector.format);
+            }
+            if (key == "request") {
+                return in.string(vector.request);
+            }
+            if (key == "response") {
+                return in.string(vector.response.emplace());
+            }
+            if (key == "status") {
+                proto_packet::JsonNumber number;
+                const proto_packet::Error found = in.number(number);
+                vector.status = static_cast<std::uint16_t>(number.u);
+                return found;
+            }
+            return in.skip();
+        });
+    CHECK_EQ(error, proto_packet::Error::None);
+    return vector;
+}
+
+/// Gets the bytes of the `text` of a vector in the `format`.
+Bytes vector_bytes(Format format, std::string_view text) {
+    return format == Format::Binary ? test::bytes(text) : bytes_of(text);
+}
+
+} // namespace
+
+/// A service has the name of its schema type, & the names of its calls without the reserved ones.
+TEST(service_names) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+    CHECK_EQ(service.name(), std::string_view("services.Greeter"));
+    CHECK(std::ranges::equal(service.calls(),
+                             std::array<std::string_view, 4>{"greet", "step", "color", "sum"}));
+    CHECK(&service.service() == &greeter);
+    TestNames names;
+    CHECK(std::ranges::equal(NamesService(names).calls(),
+                             std::array<std::string_view, 4>{"type", "self", "handle", "new"}));
+    TestSilent silent;
+    CHECK(SilentService(silent).calls().empty());
+}
+
+/// A call decodes its request & encodes its response, which can be of any type.
+TEST(service_calls) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+
+    GreetRequest request;
+    request.name = "Ada";
+    const Bytes response = value_of(handle_binary(service, "greet", encoded(request)));
+    CHECK(proto_packet::decode<GreetResponse>(response)->greeting == "Hello, Ada!");
+
+    const Bytes stepped = value_of(handle_binary(service, "step", {1, 0, 0, 0, 2, 0, 0, 0}));
+    CHECK(*proto_packet::decode<Point>(stepped) == (Point{.x = 2, .y = 3}));
+
+    // a response is any type, like a request: an optional enum is its tag number, or zero
+    CHECK_EQ(value_of(handle_binary(service, "color", {2, 0})), (Bytes{2, 0}));
+    CHECK_EQ(value_of(handle_binary(service, "color", {0, 0})), (Bytes{0, 0}));
+
+    // a list is its elements
+    CHECK_EQ(value_of(handle_binary(service, "sum", {1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0})),
+             (Bytes{6, 0, 0, 0, 0, 0, 0, 0}));
+}
+
+/// Each reason of an error is an HTTP status, which it is shown as & answered with.
+TEST(service_error_reasons) {
+    const std::array<std::pair<ServiceErrorReason, std::string_view>, 14> reasons = {{
+        {ServiceErrorReason::BadRequest, "400 Bad Request"},
+        {ServiceErrorReason::Unauthorized, "401 Unauthorized"},
+        {ServiceErrorReason::Forbidden, "403 Forbidden"},
+        {ServiceErrorReason::NotFound, "404 Not Found"},
+        {ServiceErrorReason::MethodNotAllowed, "405 Method Not Allowed"},
+        {ServiceErrorReason::RequestTimeout, "408 Request Timeout"},
+        {ServiceErrorReason::Conflict, "409 Conflict"},
+        {ServiceErrorReason::UnsupportedMediaType, "415 Unsupported Media Type"},
+        {ServiceErrorReason::TooManyRequests, "429 Too Many Requests"},
+        {ServiceErrorReason::InternalServerError, "500 Internal Server Error"},
+        {ServiceErrorReason::NotImplemented, "501 Not Implemented"},
+        {ServiceErrorReason::BadGateway, "502 Bad Gateway"},
+        {ServiceErrorReason::ServiceUnavailable, "503 Service Unavailable"},
+        {ServiceErrorReason::GatewayTimeout, "504 Gateway Timeout"},
+    }};
+    for (const auto& [reason, status] : reasons) {
+        const std::string_view phrase = status.substr(4);
+        CHECK_EQ(std::to_string(proto_packet::status_code(reason)), std::string(status.substr(0, 3)));
+        CHECK_EQ(proto_packet::reason_phrase(reason), phrase);
+        CHECK_EQ(proto_packet::to_string(reason), std::string(status));
+
+        // a message says more than the reason
+        CHECK_EQ(proto_packet::to_string(ServiceError(reason)), std::string(status));
+        const ServiceError error(reason, "why");
+        CHECK_EQ(proto_packet::to_string(error), std::string(status) + ": why");
+        const HttpResponse response = proto_packet::http_response(error);
+        CHECK_EQ(response.status, proto_packet::status_code(reason));
+        CHECK_EQ(response.content_type, std::string_view("text/plain; charset=utf-8"));
+        CHECK_EQ(text_of(response.body), std::string(phrase) + ": why");
+    }
+}
+
+/// A call fails with a service error, & an error of the call itself goes through as it is.
+TEST(service_errors) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+
+    // a call the service doesn't have
+    CHECK_EQ(reason_of(handle_binary(service, "missing", {})), ServiceErrorReason::NotFound);
+
+    // a request that isn't valid for the call, with the reason it isn't as the message
+    const ServiceResult<Bytes> invalid = handle_binary(service, "step", {1, 2, 3});
+    CHECK(invalid.error() == ServiceError(ServiceErrorReason::BadRequest, "too short"));
+    CHECK_EQ(reason_of(handle_binary(service, "greet", {0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xFF})),
+             ServiceErrorReason::BadRequest);
+
+    // an error of the call itself
+    const ServiceResult<Bytes> unnamed = handle_binary(service, "greet", encoded(GreetRequest()));
+    CHECK_EQ(reason_of(unnamed), ServiceErrorReason::BadRequest);
+    CHECK(!unnamed.error().message().has_value());
+
+    TestSilent silent;
+    CHECK_EQ(reason_of(handle_binary(SilentService(silent), "anything", {})),
+             ServiceErrorReason::NotFound);
+}
+
+/// A JSON call has its request & its response in JSON.
+TEST(service_json_calls) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+    const std::array<std::array<std::string_view, 3>, 5> cases = {{
+        {"greet", R"({"name":"Ada"})", R"({"greeting":"Hello, Ada!"})"},
+        {"step", R"({"x":1,"y":2})", R"({"x":2,"y":3})"},
+        {"color", "2", R"("Green")"},
+        {"color", "0", "null"},
+        // a `u64` is text
+        {"sum", "[1,2,3]", R"("6")"},
+    }};
+    for (const auto& [call, request, response] : cases) {
+        CHECK_EQ(text_of(value_of(handle_json(service, call, request))), std::string(response));
+    }
+
+    // a request that isn't a value of the type
+    CHECK_EQ(reason_of(handle_json(service, "step", R"({"x":1})")), ServiceErrorReason::BadRequest);
+    CHECK_EQ(reason_of(handle_json(service, "sum", "{")), ServiceErrorReason::BadRequest);
+}
+
+/// A format has a name & a media type, & binary is the default.
+TEST(service_formats) {
+    CHECK(Format{} == Format::Binary);
+    for (const Format format : {Format::Binary, Format::Json}) {
+        CHECK(proto_packet::format_from_name(proto_packet::name(format)) == format);
+        CHECK(proto_packet::format_from_media_type(proto_packet::media_type(format)) == format);
+    }
+    CHECK(!proto_packet::format_from_name("yml").has_value());
+    CHECK(proto_packet::format_from_media_type("Application/JSON; charset=utf-8") == Format::Json);
+    CHECK(!proto_packet::format_from_media_type("text/plain").has_value());
+}
+
+/// A call named like a keyword or a function of the dispatcher has a function of its own.
+TEST(service_calls_named_like_keywords) {
+    TestNames names;
+    const NamesService names_service(names);
+    const std::array<std::pair<std::string_view, std::uint8_t>, 4> names_cases = {{
+        {"type", 2},
+        {"self", 3},
+        {"handle", 4},
+        {"new", 5},
+    }};
+    for (const auto& [call, response] : names_cases) {
+        CHECK_EQ(value_of(handle_binary(names_service, call, {1, 0, 0, 0})),
+                 (Bytes{response, 0, 0, 0}));
+    }
+
+    TestMembers members;
+    const MembersService members_service(members);
+    const std::array<std::pair<std::string_view, std::uint8_t>, 5> members_cases = {{
+        {"delete", 2},
+        {"assert", 3},
+        {"name", 4},
+        {"calls", 5},
+        {"service", 6},
+    }};
+    for (const auto& [call, response] : members_cases) {
+        CHECK_EQ(value_of(handle_binary(members_service, call, {1, 0, 0, 0})),
+                 (Bytes{response, 0, 0, 0}));
+    }
+}
+
+/// A service renamed in C++ has the name of its schema type, & its calls have their schema names.
+TEST(service_renamed) {
+    TestFinder finder;
+    const FinderService service(finder);
+    CHECK_EQ(service.name(), std::string_view("names.Lookup"));
+    CHECK(std::ranges::equal(service.calls(), std::array<std::string_view, 1>{"get"}));
+    CHECK_EQ(value_of(handle_binary(service, "get", {3, 0, 0, 0})), (Bytes{6, 0, 0, 0}));
+    CHECK_EQ(reason_of(handle_binary(service, "find", {3, 0, 0, 0})), ServiceErrorReason::NotFound);
+}
+
+/// Checks each vector of the shared test vectors of the services, which every language passes.
+TEST(service_vectors) {
+    TestGreeter greeter;
+    TestNames names;
+    TestSilent silent;
+    const GreeterService greeter_service(greeter);
+    const NamesService names_service(names);
+    const SilentService silent_service(silent);
+    const std::array<const proto_packet::Service*, 3> services = {
+        &greeter_service,
+        &names_service,
+        &silent_service,
+    };
+    std::ifstream file(PROTO_PACKET_SERVICE_VECTORS);
+    CHECK(file.is_open());
+    std::string line;
+    int count = 0;
+    std::string failures;
+    while (std::getline(file, line)) {
+        const ServiceVector vector = read_service_vector(line);
+        const auto* const service = std::ranges::find(
+            services, std::string_view(vector.service), &proto_packet::Service::name);
+        if (service == services.end()) {
+            failures += "\n  no test service " + vector.service;
+            continue;
+        }
+        const Format format = proto_packet::format_from_name(vector.format).value_or(Format::Binary);
+        const ServiceResult<Bytes> found =
+            (*service)->handle(vector.call, format, vector_bytes(format, vector.request));
+        try {
+            if (vector.response) {
+                CHECK_EQ(value_of(found), vector_bytes(format, *vector.response));
+            } else {
+                CHECK_EQ(proto_packet::status_code(reason_of(found)), vector.status);
+            }
+        } catch (const test::Failure& failure) {
+            failures += "\n  " + line + "\n    " + failure.message;
+        }
+        ++count;
+    }
+    if (!failures.empty()) {
+        test::fail(__FILE__, __LINE__, "failed vectors:" + failures);
+    }
+    CHECK(count > 0);
+}
+
+/// A call is a `POST` of its request to its path, & an error is its status with its text.
+TEST(service_routes) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+    const std::string_view path = "/services.Greeter/step";
+
+    const HttpResponse response = post(service, path, {}, {}, encoded(Point{.x = 5, .y = 6}));
+    CHECK_EQ(response.status, 200);
+    CHECK(*proto_packet::decode<Point>(response.body) == (Point{.x = 6, .y = 7}));
+
+    // an error is its status, with its reason phrase & its message as the body
+    const HttpResponse invalid = post(service, path, {}, {}, {1});
+    CHECK_EQ(invalid.status, 400);
+    CHECK_EQ(text_of(invalid.body), std::string("Bad Request: too short"));
+
+    // a path that isn't a call
+    for (const std::string_view other : {"/services.Greeter/missing", "/services.Greeter/farewell",
+                                         "/services.Greeter/", "/services.Greeter",
+                                         "/services.Names/step", "services.Greeter/step"}) {
+        CHECK_EQ(post(service, other, {}, {}, {}).status, 404);
+    }
+
+    // another method of the path of a call
+    for (const std::string_view method : {"GET", "PUT", "post"}) {
+        const HttpResponse found = send(service, method, path, {}, {}, encoded(Point{}));
+        CHECK_EQ(found.status, 405);
+        CHECK_EQ(text_of(found.body), std::string("Method Not Allowed"));
+    }
+
+    // an exception that isn't a service error is a 500 without its message, & goes through the call
+    ThrowingGreeter throwing;
+    const GreeterService broken(throwing);
+    const HttpResponse error = post(broken, path, {}, {}, encoded(Point{}));
+    CHECK_EQ(error.status, 500);
+    CHECK_EQ(text_of(error.body), std::string("Internal Server Error"));
+    bool is_thrown = false;
+    try {
+        static_cast<void>(broken.handle("step", Format::Binary, encoded(Point{})));
+    } catch (const std::runtime_error&) {
+        is_thrown = true;
+    }
+    CHECK(is_thrown);
+}
+
+/// The format of a call is its `fmt` parameter, or its `Content-Type`, & is binary without either.
+TEST(service_route_formats) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+    const std::string_view path = "/services.Greeter/step";
+    const Bytes point = encoded(Point{.x = 5, .y = 6});
+    const Bytes stepped = {6, 0, 0, 0, 7, 0, 0, 0};
+    const Bytes json = bytes_of(R"({"x":5,"y":6})");
+    const Bytes stepped_json = bytes_of(R"({"x":6,"y":7})");
+
+    // the `fmt` query parameter is the format, which is binary without it
+    const std::array<std::tuple<std::string_view, const Bytes*, std::string_view, const Bytes*>, 4>
+        queries = {{
+            {"", &point, "application/octet-stream", &stepped},
+            {"fmt=binary", &point, "application/octet-stream", &stepped},
+            {"fmt=json", &json, "application/json", &stepped_json},
+            {"a=b&fmt=json", &json, "application/json", &stepped_json},
+        }};
+    for (const auto& [query, request, content_type, response] : queries) {
+        const HttpResponse found = post(service, path, query, {}, *request);
+        CHECK_EQ(found.status, 200);
+        CHECK_EQ(found.content_type, content_type);
+        CHECK_EQ(found.body, *response);
+    }
+
+    // a format that isn't supported
+    for (const std::string_view query : {"fmt=yml", "fmt="}) {
+        const HttpResponse found = post(service, path, query, {}, json);
+        CHECK_EQ(found.status, 415);
+        CHECK_EQ(text_of(found.body), std::string("Unsupported Media Type"));
+    }
+
+    // the content type is the format without the `fmt` parameter, which is used first
+    // its parameters are ignored, even with a byte that isn't ASCII
+    const std::array<std::tuple<std::string_view, std::string_view, const Bytes*, int>, 7> types = {{
+        {"", "application/json", &json, 200},
+        {"", "application/octet-stream", &point, 200},
+        {"fmt=binary", "application/json", &point, 200},
+        {"", "text/plain", &json, 415},
+        {"", "Application/JSON ; charset=utf-8", &json, 200},
+        {"", "application/json; title=\xFF", &json, 200},
+        {"", "application/json\xFF", &json, 415},
+    }};
+    for (const auto& [query, content_type, request, status] : types) {
+        CHECK_EQ(post(service, path, query, content_type, *request).status, status);
+    }
+
+    // a JSON request that isn't valid
+    CHECK_EQ(post(service, path, "fmt=json", {}, point).status, 400);
+}

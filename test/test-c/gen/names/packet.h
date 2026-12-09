@@ -686,6 +686,79 @@ static inline pp_error names_Camel_read_json(
     return pp_read_json(&names_Camel_type, json, len, arena, value);
 }
 
+/**
+ * A service renamed in C, with calls named like its context & a C keyword, & a renamed call.
+ *
+ * ```pps
+ * service Finder {
+ *     config c.name = "Lookup";
+ *
+ *     // A call named like the context of an implementation.
+ *     context: u8 returns u8;
+ *
+ *     // A call named like a C keyword.
+ *     int: u8 returns u8;
+ *
+ *     // A call renamed in C.
+ *     get: f64 returns f64 {
+ *         config c.name = "find";
+ *     };
+ * }
+ * ```
+ */
+typedef struct names_Lookup {
+    /** The context of the implementation, which each call gets. */
+    void *context;
+
+    /** A call named like the context of an implementation. */
+    pp_error (*context_)(
+        void *context,
+        const uint8_t *request,
+        pp_arena *arena,
+        uint8_t *response,
+        pp_service_error *error
+    );
+
+    /** A call named like a C keyword. */
+    pp_error (*int_)(
+        void *context,
+        const uint8_t *request,
+        pp_arena *arena,
+        uint8_t *response,
+        pp_service_error *error
+    );
+
+    /** A call renamed in C. */
+    pp_error (*find)(
+        void *context,
+        const double *request,
+        pp_arena *arena,
+        double *response,
+        pp_service_error *error
+    );
+} names_Lookup;
+
+extern const pp_service_info names_Lookup_info;
+
+static inline pp_service names_Lookup_service(const names_Lookup *service) {
+    pp_service result = {&names_Lookup_info, service};
+    return result;
+}
+
+static inline pp_error names_Lookup_handle(
+    const names_Lookup *service,
+    const char *call,
+    pp_format format,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_service_error *error
+) {
+    pp_service runtime = {&names_Lookup_info, service};
+    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+}
+
 #ifdef __cplusplus
 }
 #endif

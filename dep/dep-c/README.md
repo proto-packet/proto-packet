@@ -150,6 +150,41 @@ out of order, or with one twice, fails to encode. `pp_sort` sorts them in place.
 Every function returns a `pp_error`, & `pp_error_text` gets its text. Decoding checks the whole
 input, & fails on bytes that aren't the one encoding of a value, like the Rust runtime does.
 
+## Services
+
+A service is a C struct of a function for each call, & a `context` that each call gets. A call
+reads its request & writes its response, which is in the arena it gets.
+
+```c
+static pp_error greet(
+    void *context,
+    const app_GreetRequest *request,
+    pp_arena *arena,
+    app_GreetResponse *response,
+    pp_service_error *error
+) {
+    if (!request->name.present) {
+        return pp_service_fail(error, PP_REASON_BAD_REQUEST, "no name");
+    }
+    ...
+    return PP_OK;
+}
+
+static const app_Greeter greeter = {.context = NULL, .greet = greet};
+```
+
+A call returns `PP_OK`, `PP_ERROR_SERVICE` with the `pp_service_error` it set, or another error,
+which is passed on as it is.
+
+- `app_Greeter_handle` calls the call with a name, with its request & its response encoded in a
+  `pp_format`: the binary format or JSON. A request that can't be decoded is a `Bad Request`, & a
+  call that isn't one of the service is a `Not Found`.
+- `app_Greeter_service` gets the `pp_service` of the struct: its `pp_service_info` & the struct.
+- `pp_http_handle` maps an HTTP request of a `pp_service` to its response, without a server: a
+  `POST` to `/{service}/{call}`, in the format of the `fmt` parameter or of the content type. The
+  caller reads the request from its server & writes the response to it.
+- A call whose function is `NULL` is a `Not Implemented`.
+
 ## Design
 
 The generated code is data: each type has a `pp_type` that describes its C layout & its encoding,

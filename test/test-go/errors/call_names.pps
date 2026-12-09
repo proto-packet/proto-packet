@@ -1,0 +1,13 @@
+// error: G_CALL_NAME_CONFLICT
+
+// A service with a call renamed like another.
+service Greeter {
+
+    // A call renamed in Go.
+    greet: u32 returns u32 {
+        config go.name = "hello";
+    };
+
+    // The call with the name.
+    hello: u32 returns u32;
+}
