@@ -30,7 +30,7 @@ dependencies {
     }
 }
 
-// The code is compiled by the Java that runs Gradle, for the Java 21 of the platform.
+// The code is compiled by the Java that runs Gradle, for the Java 25 of the platform.
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
@@ -38,7 +38,7 @@ java {
 }
 
 tasks.withType<JavaCompile>().configureEach {
-    options.release = 21
+    options.release = 25
     options.compilerArgs.addAll(listOf("-Xlint:all", "-Werror"))
 }
 
