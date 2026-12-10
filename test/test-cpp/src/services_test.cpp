@@ -249,6 +249,7 @@ HttpResponse send(const proto_packet::Service<>& service, std::string_view metho
                                                   .path = path,
                                                   .query = query,
                                                   .content_type = content_type,
+                                                  .headers = {},
                                                   .body = body,
                                               });
 }
@@ -273,6 +274,7 @@ HttpResponse post_with_key(const proto_packet::Service<std::uint32_t>& service,
                                          .method = "POST",
                                          .path = path,
                                          .query = query,
+                                         .content_type = std::nullopt,
                                          .headers = headers,
                                          .body = body,
                                      });
