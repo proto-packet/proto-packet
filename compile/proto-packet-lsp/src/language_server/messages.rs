@@ -2,13 +2,13 @@ use crate::LspError;
 use crate::language_server::{LanguageServer, OpenFile, RequestError};
 use lsp_server::{ErrorCode, Message, Notification, Request, RequestId, Response};
 use lsp_types::notification::{
-    DidChangeTextDocument, DidCloseTextDocument, DidOpenTextDocument,
+    DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument,
     Notification as NotificationType,
 };
 use lsp_types::request::{
-    CodeActionRequest, Completion, DocumentSymbolRequest, Formatting, GotoDefinition, HoverRequest,
-    PrepareRenameRequest, References, Rename, Request as RequestType, SemanticTokensFullRequest,
-    WorkspaceSymbolRequest,
+    CodeActionRequest, Completion, DocumentHighlightRequest, DocumentSymbolRequest,
+    FoldingRangeRequest, Formatting, GotoDefinition, HoverRequest, PrepareRenameRequest,
+    References, Rename, Request as RequestType, SemanticTokensFullRequest, WorkspaceSymbolRequest,
 };
 use lsp_types::{
     DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
@@ -21,7 +21,7 @@ impl LanguageServer {
     /// Handles the `message` of the client.
     ///
     /// # Note
-    /// - A response is ignored, since the server sends no requests.
+    /// - A response is ignored, since the server only asks the client to watch the schema files.
     /// - The changed files are checked before a request, so it sees their warnings. (ex: a code action)
     pub(super) fn received(&mut self, message: Message) -> Result<(), LspError> {
         match message {
@@ -74,6 +74,12 @@ impl LanguageServer {
             }
             DocumentSymbolRequest::METHOD => {
                 self.respond::<DocumentSymbolRequest>(request, Self::outline)
+            }
+            DocumentHighlightRequest::METHOD => {
+                self.respond::<DocumentHighlightRequest>(request, Self::highlights)
+            }
+            FoldingRangeRequest::METHOD => {
+                self.respond::<FoldingRangeRequest>(request, Self::folding_ranges)
             }
             _ => self.respond_unknown(request),
         }
@@ -129,6 +135,7 @@ impl LanguageServer {
     ///
     /// # Note
     /// - An open file is kept until it is closed, & any change makes the files stale.
+    /// - So does a change of a schema file on disk.
     /// - Any other notification is ignored, as the protocol allows.
     fn notified(&mut self, notification: Notification) -> Result<(), LspError> {
         match notification.method.as_str() {
@@ -147,6 +154,7 @@ impl LanguageServer {
                     self.params::<DidCloseTextDocument>(notification)?;
                 self.closed(params);
             }
+            DidChangeWatchedFiles::METHOD => self.watched_files_changed(),
             _ => {}
         }
         Ok(())

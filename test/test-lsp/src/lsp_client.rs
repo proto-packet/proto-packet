@@ -4,17 +4,17 @@ use lsp_types::notification::{
 };
 use lsp_types::request::{Initialize, Request, Shutdown};
 use lsp_types::{
-    Diagnostic, DidChangeTextDocumentParams, DidCloseTextDocumentParams, DidOpenTextDocumentParams,
-    DocumentChanges, InitializeParams, InitializeResult, InitializedParams, OneOf, Position,
-    PublishDiagnosticsParams, ServerCapabilities, TextDocumentContentChangeEvent, TextDocumentEdit,
-    TextDocumentIdentifier, TextDocumentItem, TextDocumentPositionParams, TextEdit, Uri,
-    VersionedTextDocumentIdentifier, WorkspaceEdit,
+    ClientCapabilities, Diagnostic, DidChangeTextDocumentParams, DidCloseTextDocumentParams,
+    DidOpenTextDocumentParams, DocumentChanges, InitializeParams, InitializeResult,
+    InitializedParams, OneOf, Position, PublishDiagnosticsParams, ServerCapabilities,
+    TextDocumentContentChangeEvent, TextDocumentEdit, TextDocumentIdentifier, TextDocumentItem,
+    TextDocumentPositionParams, TextEdit, Uri, VersionedTextDocumentIdentifier, WorkspaceEdit,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, VecDeque};
 use std::fmt::Write as _;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, ExitStatus, Stdio};
 use std::str::FromStr;
 use std::sync::mpsc::{Receiver, Sender, channel};
@@ -23,15 +23,16 @@ use std::time::{Duration, Instant};
 
 /// A client of the language server, which runs `packet lsp`.
 ///
-/// The client opens & edits the schema files of the `project/` folder.
+/// The client opens & edits the schema files of the `project/` folder, or of a copy of it.
 ///
 /// # Note
-/// - A file is named by its path in the `project/` folder. (ex: `extra/lone.pps`)
+/// - A file is named by its path in the project folder. (ex: `extra/lone.pps`)
 /// - A function panics when the server doesn't answer as the protocol says, since it is for tests.
 /// - A message that isn't the one a function waits for is kept, so no diagnostics are lost.
 /// - A client that is dropped ends the session, & panics if the server doesn't end with it.
 #[derive(Debug)]
 pub struct LspClient {
+    root: PathBuf,
     process: Child,
     input: ChildStdin,
     messages: Receiver<Value>,
@@ -55,12 +56,23 @@ impl LspClient {
 impl LspClient {
     //! Construction
 
-    /// Starts the language server & initializes it.
+    /// Starts the language server for the `project/` folder & initializes it.
     ///
     /// # Panics
     /// Panics if the server can't be started, or doesn't initialize.
     #[must_use]
     pub fn start() -> Self {
+        Self::start_with(Self::project(), ClientCapabilities::default())
+    }
+
+    /// Starts the language server for the project in the `root` folder & initializes it.
+    ///
+    /// The client has the `capabilities`.
+    ///
+    /// # Panics
+    /// Panics if the server can't be started, or doesn't initialize.
+    #[must_use]
+    pub fn start_with(root: PathBuf, capabilities: ClientCapabilities) -> Self {
         let mut process: Child = Self::spawn();
         let input: ChildStdin = process.stdin.take().expect("the input of the server");
         let output = process.stdout.take().expect("the output of the server");
@@ -71,6 +83,7 @@ impl LspClient {
         let written: Arc<Mutex<String>> = Arc::clone(&errors);
         std::thread::spawn(move || read_errors(BufReader::new(error_output), &written));
         let mut client: Self = Self {
+            root,
             process,
             input,
             messages,
@@ -80,11 +93,30 @@ impl LspClient {
             texts: HashMap::default(),
             capabilities: ServerCapabilities::default(),
         };
-        let initialized: InitializeResult =
-            client.request::<Initialize>(InitializeParams::default());
+        let initialized: InitializeResult = client.request::<Initialize>(InitializeParams {
+            capabilities,
+            ..InitializeParams::default()
+        });
         client.capabilities = initialized.capabilities;
         client.notify::<Initialized>(InitializedParams {});
         client
+    }
+
+    /// Gets the `project/` folder.
+    #[must_use]
+    pub fn project() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("project")
+    }
+
+    /// Copies the `project/` folder to the `root` folder, in place of what it had.
+    ///
+    /// # Panics
+    /// Panics if the project can't be copied.
+    pub fn copy_project(root: &Path) {
+        if root.exists() {
+            std::fs::remove_dir_all(root).expect("the old copy of the project removed");
+        }
+        copy_folder(Self::project().as_path(), root);
     }
 
     /// Runs `packet lsp`, the compiler that `test/build.sh` builds.
@@ -128,9 +160,7 @@ impl LspClient {
     /// Panics if the path of the `file` isn't a URI.
     #[must_use]
     pub fn uri(&self, file: &str) -> Uri {
-        let path: PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("project")
-            .join(file);
+        let path: PathBuf = self.root.join(file);
         let mut uri: String = String::from("file://");
         for byte in path.to_str().expect("a UTF-8 path").bytes() {
             if byte.is_ascii_alphanumeric() || b"/-._~".contains(&byte) {
@@ -166,12 +196,23 @@ impl LspClient {
         match self.texts.get(file) {
             Some((text, _)) => text.clone(),
             None => {
-                let path: PathBuf = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                    .join("project")
-                    .join(file);
-                std::fs::read_to_string(path).expect("a schema file of the project")
+                std::fs::read_to_string(self.root.join(file)).expect("a schema file of the project")
             }
         }
+    }
+
+    /// Writes the `text` to the `file` on disk.
+    ///
+    /// # Panics
+    /// Panics if the project is the `project/` folder, which a test never writes, or if the file
+    /// can't be written.
+    pub fn write(&self, file: &str, text: &str) {
+        assert_ne!(
+            self.root,
+            Self::project(),
+            "a test never writes the project"
+        );
+        std::fs::write(self.root.join(file), text).expect("a schema file written");
     }
 
     /// Opens the `file` with the text of its file.
@@ -300,6 +341,41 @@ impl LspClient {
     {
         self.send(&json!({ "jsonrpc": "2.0", "method": N::METHOD, "params": params }))
             .expect("a message to the server");
+    }
+
+    /// Waits for the request of the server with the `method`, & answers it with no result.
+    ///
+    /// Returns its params.
+    ///
+    /// # Panics
+    /// Panics if the server doesn't send it.
+    pub fn server_request(&mut self, method: &str) -> Value {
+        let is_wanted = |message: &Value| {
+            message.get("id").is_some()
+                && message.get("method").and_then(Value::as_str) == Some(method)
+        };
+        let request: Value = match self.kept.iter().position(is_wanted) {
+            Some(index) => self.kept.remove(index).expect("a kept request"),
+            None => self.wait_for(is_wanted),
+        };
+        let id: Value = request.get("id").cloned().unwrap_or(Value::Null);
+        self.send(&json!({ "jsonrpc": "2.0", "id": id, "result": Value::Null }))
+            .expect("a message to the server");
+        request.get("params").cloned().unwrap_or(Value::Null)
+    }
+
+    /// Gets the method of each request of the server that no test waited for.
+    ///
+    /// # Note
+    /// - They are the ones it sent before it handled each message it was sent.
+    pub fn server_requests(&mut self) -> Vec<String> {
+        let response: Value = self.call(Self::SYNC_METHOD, Value::Null);
+        assert!(response.get("error").is_some(), "a sync: {response}");
+        self.kept
+            .iter()
+            .filter(|message: &&Value| message.get("id").is_some())
+            .filter_map(|message: &Value| Some(message.get("method")?.as_str()?.to_string()))
+            .collect()
     }
 
     /// Sends the request of the `method` with the `params`. Returns its response.
@@ -481,6 +557,20 @@ fn diagnostics_of(message: &Value, uri: &Uri) -> Option<PublishDiagnosticsParams
     let params: PublishDiagnosticsParams =
         serde_json::from_value(message.get("params")?.clone()).expect("diagnostics");
     (params.uri == *uri).then_some(params)
+}
+
+/// Copies the files of the `from` folder to the `to` folder, & those of its folders.
+fn copy_folder(from: &Path, to: &Path) {
+    std::fs::create_dir_all(to).expect("a folder of the copy");
+    for entry in std::fs::read_dir(from).expect("a folder of the project") {
+        let path: PathBuf = entry.expect("a file of the project").path();
+        let copy: PathBuf = to.join(path.file_name().expect("a file name"));
+        if path.is_dir() {
+            copy_folder(path.as_path(), copy.as_path());
+        } else {
+            std::fs::copy(path.as_path(), copy.as_path()).expect("a copied file");
+        }
+    }
 }
 
 /// Gets the text edits of the `change` of a document.

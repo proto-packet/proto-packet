@@ -1,8 +1,8 @@
 use crate::language_server::check::file_warnings;
 use crate::language_server::{LanguageServer, RequestError};
 use crate::{
-    ImportOrganizer, IndexedFile, LineIndex, MemberRenamer, ProjectIndex, QuickFix, QuickFixer,
-    Reference, ReferenceFinder, TypeCompleter, span_holds,
+    ImportOrganizer, IndexedFile, KeywordCompleter, LineIndex, MemberRenamer, ProjectIndex,
+    QuickFix, QuickFixer, Reference, ReferenceFinder, TypeCompleter, span_holds,
 };
 use lex::lexer::Span;
 use lsp_server::ErrorCode;
@@ -191,11 +191,17 @@ impl LanguageServer {
     //! Complete
 
     /// Gets the completions of the name being written at the position of the `params`.
+    ///
+    /// # Note
+    /// - A name is a type, or else a keyword or a config name. (see [KeywordCompleter])
     pub(super) fn complete(&self, params: CompletionParams) -> Option<CompletionResponse> {
         let (path, offset, index): (PathBuf, usize, ProjectIndex) =
             self.position_index(&params.text_document_position)?;
-        let items: Vec<CompletionItem> =
+        let mut items: Vec<CompletionItem> =
             TypeCompleter::new(&index).complete(path.as_path(), offset);
+        if items.is_empty() {
+            items = KeywordCompleter::new(index.file(path.as_path())?).complete(offset);
+        }
         Some(CompletionResponse::Array(items))
     }
 }

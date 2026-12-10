@@ -165,11 +165,115 @@ fn imports() {
 
 #[test]
 fn other_places() {
-    // a name that isn't a type has no completions
+    // a name that isn't a type or a keyword has no completions
     let mut client: LspClient = LspClient::start();
     client.open("shapes.pps");
-    for needle in ["center:", "Shape {", "Thin:"] {
-        let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", needle, 2);
+    for (needle, ahead) in [("Shape {", 2), ("Outline {", 2), ("= 1;", 3)] {
+        let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", needle, ahead);
         assert_eq!(items, Vec::default(), "needle: {needle:?}");
     }
+}
+
+#[test]
+fn keywords_of_a_file() {
+    // a statement of a file is an import before the first type, & a type
+    let mut client: LspClient = LspClient::start();
+    client.open_with("extra/lone.pps", "im");
+    let items: Vec<CompletionItem> = complete(&mut client, "extra/lone.pps", "im", 2);
+    let expected: [&str; 7] = [
+        "import",
+        "struct",
+        "message",
+        "enum",
+        "variant",
+        "service",
+        "deprecated",
+    ];
+    assert_eq!(labels(&items, &[CompletionItemKind::KEYWORD]), expected);
+    assert_eq!(completed("im", &items, "import"), "import");
+    let text: String = format!("{}\nst", client.text("shapes.pps"));
+    client.open_with("shapes.pps", text.as_str());
+    let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", "\nst", 3);
+    assert_eq!(
+        labels(&items, &[CompletionItemKind::KEYWORD]),
+        expected[1..]
+    );
+
+    // a type follows `deprecated`
+    let text: String = text.replace("\nst", "\ndeprecated ");
+    client.change("shapes.pps", text.as_str());
+    let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", "deprecated ", 11);
+    assert_eq!(
+        labels(&items, &[CompletionItemKind::KEYWORD]),
+        expected[1..6]
+    );
+}
+
+#[test]
+fn keywords_of_a_body() {
+    // a statement of a body is a config, a reserved statement or a deprecated member
+    let mut client: LspClient = LspClient::start();
+    let original: String = client.text("shapes.pps");
+    let text: String = original.replace("message Shape {\n", "message Shape {\n    r\n");
+    client.open_with("shapes.pps", text.as_str());
+    let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", "    r\n", 5);
+    let keywords: Vec<&str> = labels(&items, &[CompletionItemKind::KEYWORD]);
+    assert_eq!(keywords, ["config", "reserved", "deprecated"]);
+    assert_eq!(
+        completed(text.as_str(), &items, "reserved"),
+        text.replace("    r\n", "    reserved\n")
+    );
+
+    // only a member follows a member, & a struct reserves nothing
+    let text: String = original.replace(
+        "    corner: points.Point = 3;",
+        "    corner: points.Point = 3;\n    d",
+    );
+    client.change("shapes.pps", text.as_str());
+    let items: Vec<CompletionItem> = complete(&mut client, "shapes.pps", "    d", 5);
+    assert_eq!(
+        labels(&items, &[CompletionItemKind::KEYWORD]),
+        ["deprecated"]
+    );
+    let text: &str = "struct Point {\n    \n    x: u8;\n}\n";
+    client.open_with("points.pps", text);
+    let items: Vec<CompletionItem> = complete(&mut client, "points.pps", "    \n", 4);
+    let keywords: Vec<&str> = labels(&items, &[CompletionItemKind::KEYWORD]);
+    assert_eq!(keywords, ["config", "deprecated"]);
+
+    // the config block of a member has config statements
+    let text: &str = "struct Point {\n    x: u8 {\n        c\n    }\n}\n";
+    client.change("points.pps", text);
+    let items: Vec<CompletionItem> = complete(&mut client, "points.pps", "        c", 9);
+    assert_eq!(labels(&items, &[CompletionItemKind::KEYWORD]), ["config"]);
+}
+
+#[test]
+fn config_names() {
+    // the config names that the generators read, in the order of their languages
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "struct Point {\n    config rust.n\n    x: u8;\n}\n";
+    client.open_with("points.pps", text);
+    let items: Vec<CompletionItem> = complete(&mut client, "points.pps", "rust.n", 6);
+    let names: Vec<&str> = labels(&items, &[CompletionItemKind::PROPERTY]);
+    assert_eq!(names.len(), items.len());
+    assert_eq!(
+        names,
+        [
+            "c.name",
+            "cpp.name",
+            "csharp.name",
+            "go.name",
+            "java.name",
+            "javascript.name",
+            "kotlin.name",
+            "python.name",
+            "rust.name",
+            "typescript.name",
+        ]
+    );
+    let rust: &CompletionItem = &items[8];
+    assert_eq!(rust.detail.as_deref(), Some("Rust"));
+    let expected: String = text.replace("rust.n\n", "rust.name\n");
+    assert_eq!(completed(text, &items, "rust.name"), expected);
 }

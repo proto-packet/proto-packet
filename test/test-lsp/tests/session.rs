@@ -1,12 +1,14 @@
 use lsp_types::notification::Notification;
 use lsp_types::request::{
-    CodeActionRequest, Completion, DocumentSymbolRequest, Formatting, GotoDefinition, HoverRequest,
-    PrepareRenameRequest, References, Rename, Request, SemanticTokensFullRequest,
+    CodeActionRequest, Completion, DocumentHighlightRequest, DocumentSymbolRequest,
+    FoldingRangeRequest, Formatting, GotoDefinition, HoverRequest, PrepareRenameRequest,
+    References, Rename, Request, SemanticTokensFullRequest,
 };
 use lsp_types::{
     CodeActionContext, CodeActionKind, CodeActionParams, CodeActionProviderCapability,
     CompletionItem, CompletionParams, CompletionResponse, DocumentFormattingParams,
-    DocumentSymbolParams, FormattingOptions, GotoDefinitionParams, HoverParams,
+    DocumentHighlightParams, DocumentSymbolParams, FoldingRangeParams,
+    FoldingRangeProviderCapability, FormattingOptions, GotoDefinitionParams, HoverParams,
     HoverProviderCapability, OneOf, Position, Range, ReferenceContext, ReferenceParams,
     RenameParams, SemanticTokensFullOptions, SemanticTokensParams,
     SemanticTokensServerCapabilities, ServerCapabilities, TextDocumentIdentifier,
@@ -72,6 +74,12 @@ fn file_requests_that_are_not_open(
         partial_result_params: Default::default(),
     };
     assert_eq!(client.request::<SemanticTokensFullRequest>(tokens), None);
+    let folding: FoldingRangeParams = FoldingRangeParams {
+        text_document: document.clone(),
+        work_done_progress_params: Default::default(),
+        partial_result_params: Default::default(),
+    };
+    assert_eq!(client.request::<FoldingRangeRequest>(folding), None);
     let actions: CodeActionParams = CodeActionParams {
         text_document: document,
         range: Range::new(position, position),
@@ -108,6 +116,14 @@ fn capabilities() {
     assert_eq!(
         capabilities.hover_provider,
         Some(HoverProviderCapability::Simple(true))
+    );
+    assert_eq!(
+        capabilities.document_highlight_provider,
+        Some(OneOf::Left(true))
+    );
+    assert_eq!(
+        capabilities.folding_range_provider,
+        Some(FoldingRangeProviderCapability::Simple(true))
     );
 }
 
@@ -200,6 +216,12 @@ fn file_that_is_not_open() {
         context: None,
     };
     assert_eq!(client.request::<Completion>(completion), None);
+    let highlights: DocumentHighlightParams = DocumentHighlightParams {
+        text_document_position_params: position.clone(),
+        work_done_progress_params: Default::default(),
+        partial_result_params: Default::default(),
+    };
+    assert_eq!(client.request::<DocumentHighlightRequest>(highlights), None);
     file_requests_that_are_not_open(&mut client, document, position.position);
 }
 
@@ -232,9 +254,15 @@ fn position_past_the_end() {
     assert!(!at_end.is_empty());
     assert_eq!(complete(&mut client, past.clone()), at_end);
 
-    // a line past the last line is the end of the text, where there is no name
+    // a line past the last line is the end of the text, where a type declaration starts
     past.position = Position::new(500, 0);
-    assert_eq!(complete(&mut client, past.clone()), Vec::default());
+    let at_end: Vec<CompletionItem> = complete(&mut client, past.clone());
+    assert_eq!(
+        at_end
+            .first()
+            .map(|item: &CompletionItem| item.label.as_str()),
+        Some("struct")
+    );
     let hover: HoverParams = HoverParams {
         text_document_position_params: past,
         work_done_progress_params: Default::default(),
