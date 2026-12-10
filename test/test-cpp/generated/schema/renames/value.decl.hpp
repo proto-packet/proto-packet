@@ -26,7 +26,7 @@ class ValueBuf;
 struct Value {
     /// A case renamed in Rust.
     struct Number {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// A case named like the case of unrecognized tag numbers, renamed in Rust.
@@ -34,8 +34,8 @@ struct Value {
         std::uint8_t value = {};
     };
 
-    /// The case.
-    std::variant<Number, Unrecognized, proto_packet::UnknownCase> value = Number{};
+    /// The case, with the default case first.
+    std::variant<Number, Unrecognized, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -146,7 +146,7 @@ struct ValueBuilder {
         std::uint8_t value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Number, Unrecognized> value = Number{};
 };
 

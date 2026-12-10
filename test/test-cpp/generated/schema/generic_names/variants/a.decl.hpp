@@ -19,11 +19,11 @@ class ABuf;
 struct A {
     /// A case.
     struct One {
-        std::uint8_t value = {};
+        std::uint8_t value;
     };
 
-    /// The case.
-    std::variant<One, proto_packet::UnknownCase> value = One{};
+    /// The case, with the default case first.
+    std::variant<One, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -123,7 +123,7 @@ struct ABuilder {
         std::uint8_t value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One> value = One{};
 };
 

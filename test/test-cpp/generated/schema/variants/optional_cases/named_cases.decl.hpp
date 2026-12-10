@@ -24,7 +24,7 @@ struct NamedCases {
         std::optional<::variants::optional_cases::GeneralCases> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, proto_packet::UnknownCase> value;
 };
 
@@ -126,7 +126,7 @@ struct NamedCasesBuilder {
         std::optional<::variants::optional_cases::GeneralCasesBuilder> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One> value;
 };
 

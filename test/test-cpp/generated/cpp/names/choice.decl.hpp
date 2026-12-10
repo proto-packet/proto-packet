@@ -26,7 +26,7 @@ class ChoiceBuf;
 struct Choice {
     /// A case renamed in C++.
     struct Int {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// A case of a renamed type.
@@ -34,8 +34,8 @@ struct Choice {
         ::app::model::names::Tone value = ::app::model::names::Tone::Light;
     };
 
-    /// The case.
-    std::variant<Int, Shade, proto_packet::UnknownCase> value = Int{};
+    /// The case, with the default case first.
+    std::variant<Int, Shade, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -146,7 +146,7 @@ struct ChoiceBuilder {
         ::app::model::names::Tone value = ::app::model::names::Tone::Light;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Int, Shade> value = Int{};
 };
 

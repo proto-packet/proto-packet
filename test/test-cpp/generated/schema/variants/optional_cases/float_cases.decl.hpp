@@ -30,7 +30,7 @@ struct FloatCases {
         std::optional<double> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, proto_packet::UnknownCase> value;
 };
 
@@ -142,7 +142,7 @@ struct FloatCasesBuilder {
         std::optional<double> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two> value;
 };
 

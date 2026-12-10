@@ -14,7 +14,7 @@ class EmptyBuf;
 /// variant Empty {}
 /// ```
 struct Empty {
-    /// The case.
+    /// The case, with the default case first.
     std::variant<proto_packet::UnknownCase> value;
 };
 

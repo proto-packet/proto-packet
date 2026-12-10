@@ -19,11 +19,11 @@ class TimeOfDayCaseBuf;
 struct TimeOfDayCase {
     /// A `timeofday` case.
     struct One {
-        proto_packet::TimeOfDay value = {};
+        proto_packet::TimeOfDay value;
     };
 
-    /// The case.
-    std::variant<One, proto_packet::UnknownCase> value = One{};
+    /// The case, with the default case first.
+    std::variant<One, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -123,7 +123,7 @@ struct TimeOfDayCaseBuilder {
         proto_packet::TimeOfDay value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One> value = One{};
 };
 

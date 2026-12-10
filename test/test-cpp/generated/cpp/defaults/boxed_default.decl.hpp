@@ -4,11 +4,12 @@
 
 #include <proto_packet/proto_packet.hpp>
 
-#include "leaf.decl.hpp"
 #include "never.decl.hpp"
 
 namespace app::model::defaults {
 
+struct Leaf;
+class LeafRef;
 class BoxedDefaultBuf;
 
 /// A variant whose default case boxes a leaf, after a case without a default value.
@@ -33,8 +34,8 @@ struct BoxedDefault {
         proto_packet::Box<::app::model::defaults::Leaf> value;
     };
 
-    /// The case.
-    std::variant<Empty, Boxed, proto_packet::UnknownCase> value = Boxed{};
+    /// The case, with the default case first.
+    std::variant<Boxed, Empty, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -70,11 +71,11 @@ public:
     /// Gets the encoded value of the case, after its tag number.
     proto_packet::Bytes value_bytes() const noexcept;
 
-    /// Gets the value of the `Empty` case, if the variant is it.
-    std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
-
     /// Gets the value of the `Boxed` case, if the variant is it.
     std::optional<::app::model::defaults::LeafRef> as_boxed() const noexcept;
+
+    /// Gets the value of the `Empty` case, if the variant is it.
+    std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
 
 private:
     friend class proto_packet::Result<BoxedDefaultRef>;
@@ -118,13 +119,13 @@ public:
     /// Decodes the `BoxedDefault`.
     BoxedDefault decode() const;
 
-    /// Sets the variant to the `Empty` case.
-    template <typename S>
-    proto_packet::Error set_empty(const S& value);
-
     /// Sets the variant to the `Boxed` case.
     template <typename S>
     proto_packet::Error set_boxed(const S& value);
+
+    /// Sets the variant to the `Empty` case.
+    template <typename S>
+    proto_packet::Error set_empty(const S& value);
 
 private:
     friend class proto_packet::Result<BoxedDefaultBuf>;
@@ -137,18 +138,18 @@ private:
 
 /// A case of a `BoxedDefault` to encode, whose values can be borrowed.
 struct BoxedDefaultBuilder {
-    /// A case without a default value.
-    struct Empty {
-        ::app::model::defaults::Never value;
-    };
-
     /// The default case.
     struct Boxed {
         std::reference_wrapper<const ::app::model::defaults::Leaf> value;
     };
 
-    /// The case.
-    std::variant<Empty, Boxed> value;
+    /// A case without a default value.
+    struct Empty {
+        ::app::model::defaults::Never value;
+    };
+
+    /// The case, with the default case first.
+    std::variant<Boxed, Empty> value;
 };
 
 } // namespace app::model::defaults

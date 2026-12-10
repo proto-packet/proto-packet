@@ -33,8 +33,7 @@
 - Compare messages & variants without encoding them.
 - Fill a boxed array of enums with the first case by default.
 - Support the compilers without `__int128`. (ex: MSVC)
-- Fix the default value of a variant whose first case leads back to it, which recurses forever.
-- Compile a variant whose default case isn't its first & holds a type that holds the variant by value.
+- Support Clang with libstdc++ for a variant whose default case is an enum & another loops back.
 
 ## C#
 

@@ -50,12 +50,12 @@ inline proto_packet::Bytes ListDefaultRef::value_bytes() const noexcept {
     return encoded_.subspan(2);
 }
 
-inline std::optional<::app::model::defaults::NeverRef> ListDefaultRef::as_empty() const noexcept {
-    return proto_packet::codec::read_case<proto_packet::codec::Type<::app::model::defaults::Never>>(encoded_, 1);
-}
-
 inline std::optional<proto_packet::ListRef<proto_packet::codec::Type<::app::model::defaults::Leaf>>> ListDefaultRef::as_leaves() const noexcept {
     return proto_packet::codec::read_case<proto_packet::codec::List<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(encoded_, 2);
+}
+
+inline std::optional<::app::model::defaults::NeverRef> ListDefaultRef::as_empty() const noexcept {
+    return proto_packet::codec::read_case<proto_packet::codec::Type<::app::model::defaults::Never>>(encoded_, 1);
 }
 
 inline proto_packet::Result<ListDefaultBuf> ListDefaultBuf::from_bytes(std::vector<std::uint8_t> bytes) {
@@ -72,13 +72,13 @@ inline ListDefault ListDefaultBuf::decode() const {
 }
 
 template <typename S>
-proto_packet::Error ListDefaultBuf::set_empty(const S& value) {
-    return proto_packet::codec::set_case<proto_packet::codec::Type<::app::model::defaults::Never>>(encoded_, 1, value);
+proto_packet::Error ListDefaultBuf::set_leaves(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(encoded_, 2, value);
 }
 
 template <typename S>
-proto_packet::Error ListDefaultBuf::set_leaves(const S& value) {
-    return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(encoded_, 2, value);
+proto_packet::Error ListDefaultBuf::set_empty(const S& value) {
+    return proto_packet::codec::set_case<proto_packet::codec::Type<::app::model::defaults::Never>>(encoded_, 1, value);
 }
 
 } // namespace app::model::defaults
@@ -89,13 +89,13 @@ inline Error Type<::app::model::defaults::ListDefault>::measure(const Value& val
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_value<Type<::app::model::defaults::Never>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<List<Type<::app::model::defaults::Leaf>>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_value<List<Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_value<Type<::app::model::defaults::Never>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -117,10 +117,10 @@ inline Error Type<::app::model::defaults::ListDefault>::measure(const Value& val
 inline std::uint8_t* Type<::app::model::defaults::ListDefault>::write(const Value& value, std::uint8_t* out) {
     switch (value.value.index()) {
         case 0: {
-            return Type<::app::model::defaults::Never>::write(std::get<0>(value.value).value, write_tag(out, 1));
+            return List<Type<::app::model::defaults::Leaf>>::write(std::get<0>(value.value).value, write_tag(out, 2));
         }
         case 1: {
-            return List<Type<::app::model::defaults::Leaf>>::write(std::get<1>(value.value).value, write_tag(out, 2));
+            return Type<::app::model::defaults::Never>::write(std::get<1>(value.value).value, write_tag(out, 1));
         }
         default: {
             return write_unknown_case(std::get<2>(value.value), out);
@@ -135,11 +135,11 @@ inline Error Type<::app::model::defaults::ListDefault>::read(Bytes bytes, Value&
     }
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
-        case 1: {
-            return read_value<Type<::app::model::defaults::Never>>(rest, value.value.emplace<0>().value);
-        }
         case 2: {
-            return read_value<List<Type<::app::model::defaults::Leaf>>>(rest, value.value.emplace<1>().value);
+            return read_value<List<Type<::app::model::defaults::Leaf>>>(rest, value.value.emplace<0>().value);
+        }
+        case 1: {
+            return read_value<Type<::app::model::defaults::Never>>(rest, value.value.emplace<1>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<2>());
@@ -150,16 +150,16 @@ inline Error Type<::app::model::defaults::ListDefault>::read(Bytes bytes, Value&
 inline Error Type<::app::model::defaults::ListDefault>::write_json(JsonWriter& out, const Value& value) {
     switch (value.value.index()) {
         case 0: {
-            begin_case(out, "Empty");
-            if (const Error error = Type<::app::model::defaults::Never>::write_json(out, std::get<0>(value.value).value); error != Error::None) {
+            begin_case(out, "Leaves");
+            if (const Error error = List<Type<::app::model::defaults::Leaf>>::write_json(out, std::get<0>(value.value).value); error != Error::None) {
                 return error;
             }
             end_case(out);
             return Error::None;
         }
         case 1: {
-            begin_case(out, "Leaves");
-            if (const Error error = List<Type<::app::model::defaults::Leaf>>::write_json(out, std::get<1>(value.value).value); error != Error::None) {
+            begin_case(out, "Empty");
+            if (const Error error = Type<::app::model::defaults::Never>::write_json(out, std::get<1>(value.value).value); error != Error::None) {
                 return error;
             }
             end_case(out);
@@ -182,14 +182,14 @@ inline Error Type<::app::model::defaults::ListDefault>::read_json(JsonReader& in
         return Error::UnknownCase;
     }
     Error error = Error::None;
-    if (key == "Empty") {
-        error = read_json_value<Type<::app::model::defaults::Never>>(in, value.value.emplace<0>().value);
-    } else if (key == "1") {
-        error = reader.read_encoded<Type<::app::model::defaults::Never>>(value.value.emplace<0>().value);
-    } else if (key == "Leaves") {
-        error = read_json_value<List<Type<::app::model::defaults::Leaf>>>(in, value.value.emplace<1>().value);
+    if (key == "Leaves") {
+        error = read_json_value<List<Type<::app::model::defaults::Leaf>>>(in, value.value.emplace<0>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<List<Type<::app::model::defaults::Leaf>>>(value.value.emplace<1>().value);
+        error = reader.read_encoded<List<Type<::app::model::defaults::Leaf>>>(value.value.emplace<0>().value);
+    } else if (key == "Empty") {
+        error = read_json_value<Type<::app::model::defaults::Never>>(in, value.value.emplace<1>().value);
+    } else if (key == "1") {
+        error = reader.read_encoded<Type<::app::model::defaults::Never>>(value.value.emplace<1>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<2>());
     }
@@ -206,11 +206,11 @@ inline Error Type<::app::model::defaults::ListDefault>::validate(Bytes bytes) {
     }
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
-        case 1: {
-            return check_value<Type<::app::model::defaults::Never>>(rest);
-        }
         case 2: {
             return check_value<List<Type<::app::model::defaults::Leaf>>>(rest);
+        }
+        case 1: {
+            return check_value<Type<::app::model::defaults::Never>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -222,13 +222,13 @@ inline Error Type<::app::model::defaults::ListDefault>::measure(const Builder& v
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Type<::app::model::defaults::Never>>(std::get<0>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<List<Type<::app::model::defaults::Leaf>>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<List<Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, size); error != Error::None) {
+            if (const Error error = measure_source<Type<::app::model::defaults::Never>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -247,10 +247,10 @@ inline Error Type<::app::model::defaults::ListDefault>::measure(const Builder& v
 inline std::uint8_t* Type<::app::model::defaults::ListDefault>::write(const Builder& value, std::uint8_t* out) {
     switch (value.value.index()) {
         case 0: {
-            return write_source<Type<::app::model::defaults::Never>>(std::get<0>(value.value).value, write_tag(out, 1));
+            return write_source<List<Type<::app::model::defaults::Leaf>>>(std::get<0>(value.value).value, write_tag(out, 2));
         }
         default: {
-            return write_source<List<Type<::app::model::defaults::Leaf>>>(std::get<1>(value.value).value, write_tag(out, 2));
+            return write_source<Type<::app::model::defaults::Never>>(std::get<1>(value.value).value, write_tag(out, 1));
         }
     }
 }

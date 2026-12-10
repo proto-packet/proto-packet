@@ -33,7 +33,7 @@ class ShapeTwoBuf;
 struct ShapeTwo {
     /// A circle with its radius.
     struct Circle {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// A square with its corner.
@@ -56,8 +56,8 @@ struct ShapeTwo {
         std::vector<std::uint32_t> value;
     };
 
-    /// The case.
-    std::variant<Circle, Square, Text, Flag, Polygon, proto_packet::UnknownCase> value = Circle{};
+    /// The case, with the default case first.
+    std::variant<Circle, Square, Text, Flag, Polygon, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -203,7 +203,7 @@ struct ShapeTwoBuilder {
         proto_packet::build::List<std::uint32_t> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Circle, Square, Text, Flag, Polygon> value = Circle{};
 };
 

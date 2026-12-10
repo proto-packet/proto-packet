@@ -1,4 +1,4 @@
-use crate::cpp::{CppGenerator, Header, ProjectContext, TypeCode};
+use crate::cpp::{CppGenerator, Header, ProjectContext, TypeCode, VariantIncludes};
 use crate::{
     GeneratedFile, GeneratedFileQueue, member_types, named_type_by_value, named_types, snake_case,
 };
@@ -340,7 +340,11 @@ impl CppGenerator {
         if let TypeDec::Variant(variant) = type_dec
             && self.variant_initializer(cx, name, variant).is_some()
         {
-            for dep in cx.variant_includes(name) {
+            for dep in cx
+                .variant_includes(name)
+                .into_iter()
+                .flat_map(VariantIncludes::types)
+            {
                 deps.insert(dep.clone(), true);
             }
         }

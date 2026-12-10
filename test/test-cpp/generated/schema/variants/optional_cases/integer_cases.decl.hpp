@@ -94,7 +94,7 @@ struct IntegerCases {
         std::optional<proto_packet::i128> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, proto_packet::UnknownCase> value;
 };
 
@@ -294,7 +294,7 @@ struct IntegerCasesBuilder {
         std::optional<proto_packet::i128> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten> value;
 };
 

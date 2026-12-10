@@ -1,14 +1,25 @@
+#include <cstddef>
 #include <cstdint>
 #include <variant>
 
 #include "defaults/boxed_default.hpp"
+#include "defaults/chain.hpp"
+#include "defaults/expr.hpp"
+#include "defaults/link.hpp"
 #include "defaults/list_default.hpp"
+#include "defaults/looped.hpp"
+#include "defaults/looped_list.hpp"
 #include "defaults/number_default.hpp"
 #include "defaults/unknown_default.hpp"
 #include "test.hpp"
 
 using app::model::defaults::BoxedDefault;
+using app::model::defaults::Chain;
+using app::model::defaults::Expr;
+using app::model::defaults::Link;
 using app::model::defaults::ListDefault;
+using app::model::defaults::Looped;
+using app::model::defaults::LoopedList;
 using app::model::defaults::NumberDefault;
 using app::model::defaults::UnknownDefault;
 
@@ -29,4 +40,21 @@ TEST(variant_default_cases) {
 TEST(variant_unknown_default) {
     const UnknownDefault value;
     CHECK(std::holds_alternative<proto_packet::UnknownCase>(value.value));
+}
+
+/// A variant is created with a case that doesn't lead back to it, which is its first alternative.
+TEST(variant_ending_default) {
+    const Chain chain;
+    CHECK_EQ(chain.value.index(), std::size_t{0});
+    CHECK(std::holds_alternative<Chain::End>(chain.value));
+    CHECK(std::holds_alternative<Chain::End>(Link{}.rest.value));
+    const Chain next{Chain::Next{Link{}}};
+    CHECK(*proto_packet::decode<Chain>(*proto_packet::encode(next)) == next);
+
+    const LoopedList list;
+    CHECK(std::get<LoopedList::Items>(list.value).value.empty());
+    CHECK(std::holds_alternative<LoopedList::Items>(Looped{}.list.value));
+
+    const Expr expr;
+    CHECK_EQ(std::get<Expr::Number>(expr.value).value, std::int64_t{0});
 }

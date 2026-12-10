@@ -4,11 +4,12 @@
 
 #include <proto_packet/proto_packet.hpp>
 
-#include "leaf.decl.hpp"
 #include "never.decl.hpp"
 
 namespace app::model::defaults {
 
+struct Leaf;
+class LeafRef;
 class ListDefaultBuf;
 
 /// A variant whose default case is a list of leaves, after a case without a default value.
@@ -33,8 +34,8 @@ struct ListDefault {
         std::vector<::app::model::defaults::Leaf> value;
     };
 
-    /// The case.
-    std::variant<Empty, Leaves, proto_packet::UnknownCase> value = Leaves{};
+    /// The case, with the default case first.
+    std::variant<Leaves, Empty, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -70,11 +71,11 @@ public:
     /// Gets the encoded value of the case, after its tag number.
     proto_packet::Bytes value_bytes() const noexcept;
 
-    /// Gets the value of the `Empty` case, if the variant is it.
-    std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
-
     /// Gets the value of the `Leaves` case, if the variant is it.
     std::optional<proto_packet::ListRef<proto_packet::codec::Type<::app::model::defaults::Leaf>>> as_leaves() const noexcept;
+
+    /// Gets the value of the `Empty` case, if the variant is it.
+    std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
 
 private:
     friend class proto_packet::Result<ListDefaultRef>;
@@ -118,13 +119,13 @@ public:
     /// Decodes the `ListDefault`.
     ListDefault decode() const;
 
-    /// Sets the variant to the `Empty` case.
-    template <typename S>
-    proto_packet::Error set_empty(const S& value);
-
     /// Sets the variant to the `Leaves` case.
     template <typename S>
     proto_packet::Error set_leaves(const S& value);
+
+    /// Sets the variant to the `Empty` case.
+    template <typename S>
+    proto_packet::Error set_empty(const S& value);
 
 private:
     friend class proto_packet::Result<ListDefaultBuf>;
@@ -137,18 +138,18 @@ private:
 
 /// A case of a `ListDefault` to encode, whose values can be borrowed.
 struct ListDefaultBuilder {
-    /// A case without a default value.
-    struct Empty {
-        ::app::model::defaults::Never value;
-    };
-
     /// The default case.
     struct Leaves {
         proto_packet::build::List<::app::model::defaults::Leaf> value;
     };
 
-    /// The case.
-    std::variant<Empty, Leaves> value;
+    /// A case without a default value.
+    struct Empty {
+        ::app::model::defaults::Never value;
+    };
+
+    /// The case, with the default case first.
+    std::variant<Leaves, Empty> value;
 };
 
 } // namespace app::model::defaults

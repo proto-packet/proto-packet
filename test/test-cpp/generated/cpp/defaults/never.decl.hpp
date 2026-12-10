@@ -14,7 +14,7 @@ class NeverBuf;
 /// variant Never {}
 /// ```
 struct Never {
-    /// The case.
+    /// The case, with the default case first.
     std::variant<proto_packet::UnknownCase> value;
 };
 

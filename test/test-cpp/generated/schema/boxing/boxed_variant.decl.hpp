@@ -40,7 +40,7 @@ struct BoxedVariant {
         std::optional<proto_packet::Box<::boxing::Point>> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, proto_packet::UnknownCase> value;
 };
 
@@ -165,7 +165,7 @@ struct BoxedVariantBuilder {
         std::optional<std::reference_wrapper<const ::boxing::Point>> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three> value;
 };
 

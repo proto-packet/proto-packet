@@ -54,7 +54,7 @@ struct TimeCases {
         proto_packet::Duration value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four, Five, proto_packet::UnknownCase> value;
 };
 
@@ -199,7 +199,7 @@ struct TimeCasesBuilder {
         proto_packet::Duration value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four, Five> value;
 };
 

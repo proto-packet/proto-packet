@@ -28,7 +28,7 @@ class GeneralCasesBuf;
 struct GeneralCases {
     /// A `bool` case.
     struct One {
-        bool value = {};
+        bool value;
     };
 
     /// A `uuid` case.
@@ -46,8 +46,8 @@ struct GeneralCases {
         std::string value;
     };
 
-    /// The case.
-    std::variant<One, Two, Three, Four, proto_packet::UnknownCase> value = One{};
+    /// The case, with the default case first.
+    std::variant<One, Two, Three, Four, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -180,7 +180,7 @@ struct GeneralCasesBuilder {
         std::string_view value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four> value = One{};
 };
 

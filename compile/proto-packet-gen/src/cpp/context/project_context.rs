@@ -1,3 +1,4 @@
+use crate::cpp::VariantIncludes;
 use crate::{ProjectLayout, ProjectLevels};
 use proto_packet_tree::{QualifiedName, QualifiedNameRef, TypeTag};
 use std::collections::{BTreeMap, BTreeSet};
@@ -10,7 +11,7 @@ pub(crate) struct ProjectContext {
     levels: ProjectLevels,
     type_names: BTreeMap<QualifiedName, String>,
     default_cases: BTreeMap<QualifiedName, usize>,
-    variant_includes: BTreeMap<QualifiedName, BTreeSet<QualifiedName>>,
+    variant_includes: BTreeMap<QualifiedName, VariantIncludes>,
     first_cases: BTreeMap<QualifiedName, String>,
     self_built: BTreeSet<QualifiedName>,
 }
@@ -24,7 +25,7 @@ impl ProjectContext {
         levels: ProjectLevels,
         type_names: BTreeMap<QualifiedName, String>,
         default_cases: BTreeMap<QualifiedName, usize>,
-        variant_includes: BTreeMap<QualifiedName, BTreeSet<QualifiedName>>,
+        variant_includes: BTreeMap<QualifiedName, VariantIncludes>,
         first_cases: BTreeMap<QualifiedName, String>,
         self_built: BTreeSet<QualifiedName>,
     ) -> Self {
@@ -70,19 +71,9 @@ impl ProjectContext {
         self.default_cases.get(name.value()).copied()
     }
 
-    /// Gets the types the declaration header of the variant with the `name` can include.
-    ///
-    /// # Note
-    /// - They are the types its cases hold, which the initializer of its value needs.
-    /// - A type that leads back to the variant can't be included before it, so it isn't one.
-    pub(crate) fn variant_includes(
-        &self,
-        name: QualifiedNameRef<'_>,
-    ) -> impl Iterator<Item = &QualifiedName> {
-        self.variant_includes
-            .get(name.value())
-            .into_iter()
-            .flatten()
+    /// Gets the types the declaration header of the variant with the `name` includes.
+    pub(crate) fn variant_includes(&self, name: QualifiedNameRef<'_>) -> Option<&VariantIncludes> {
+        self.variant_includes.get(name.value())
     }
 
     /// Gets the C++ name of the first case of the enum with the `name`, if it has a case.

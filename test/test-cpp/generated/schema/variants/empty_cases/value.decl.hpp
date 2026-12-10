@@ -34,7 +34,7 @@ struct Value {
     /// A value that isn't known.
     struct Unknown {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<None, Number, Unknown, proto_packet::UnknownCase> value;
 };
 
@@ -153,7 +153,7 @@ struct ValueBuilder {
     /// A value that isn't known.
     struct Unknown {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<None, Number, Unknown> value;
 };
 

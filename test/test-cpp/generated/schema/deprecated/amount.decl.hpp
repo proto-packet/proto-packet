@@ -25,7 +25,7 @@ class AmountBuf;
 struct Amount {
     /// A number.
     struct Number {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// An old number. Use a number instead.
@@ -40,8 +40,8 @@ struct Amount {
     /// @deprecated
     struct Nothing {};
 
-    /// The case.
-    std::variant<Number, OldNumber, Nothing, proto_packet::UnknownCase> value = Number{};
+    /// The case, with the default case first.
+    std::variant<Number, OldNumber, Nothing, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -165,7 +165,7 @@ struct AmountBuilder {
     /// @deprecated
     struct Nothing {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Number, OldNumber, Nothing> value = Number{};
 };
 

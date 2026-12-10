@@ -26,7 +26,7 @@ struct Signal {
     /// A stop.
     struct Stop {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Start, Stop, proto_packet::UnknownCase> value;
 };
 
@@ -134,7 +134,7 @@ struct SignalBuilder {
     /// A stop.
     struct Stop {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Start, Stop> value;
 };
 

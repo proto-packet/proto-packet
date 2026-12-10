@@ -46,7 +46,7 @@ class IntegerCasesBuf;
 struct IntegerCases {
     /// A `u8` case.
     struct One {
-        std::uint8_t value = {};
+        std::uint8_t value;
     };
 
     /// A `u16` case.
@@ -94,8 +94,8 @@ struct IntegerCases {
         proto_packet::i128 value = {};
     };
 
-    /// The case.
-    std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, proto_packet::UnknownCase> value = One{};
+    /// The case, with the default case first.
+    std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -294,7 +294,7 @@ struct IntegerCasesBuilder {
         proto_packet::i128 value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four, Five, Six, Seven, Eight, Nine, Ten> value = One{};
 };
 

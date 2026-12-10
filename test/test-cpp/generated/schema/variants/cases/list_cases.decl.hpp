@@ -28,7 +28,7 @@ class ListCasesBuf;
 struct ListCases {
     /// An array case.
     struct One {
-        std::array<std::uint8_t, 3> value = {};
+        std::array<std::uint8_t, 3> value;
     };
 
     /// A list case.
@@ -46,8 +46,8 @@ struct ListCases {
         proto_packet::Set<std::string> value;
     };
 
-    /// The case.
-    std::variant<One, Two, Three, Four, proto_packet::UnknownCase> value = One{};
+    /// The case, with the default case first.
+    std::variant<One, Two, Three, Four, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -182,7 +182,7 @@ struct ListCasesBuilder {
         proto_packet::build::Set<std::string_view> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four> value;
 };
 

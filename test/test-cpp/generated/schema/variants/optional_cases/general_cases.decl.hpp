@@ -46,7 +46,7 @@ struct GeneralCases {
         std::optional<std::string> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four, proto_packet::UnknownCase> value;
 };
 
@@ -180,7 +180,7 @@ struct GeneralCasesBuilder {
         std::optional<std::string_view> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, Four> value;
 };
 
