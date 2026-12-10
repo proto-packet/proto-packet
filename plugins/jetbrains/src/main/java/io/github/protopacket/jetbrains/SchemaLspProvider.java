@@ -5,7 +5,15 @@ import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.platform.lsp.api.LspIntegrationProvider;
 import org.jetbrains.annotations.NotNull;
 
-/** Starts the language server of the {@code packet} compiler when a schema file is opened. */
+import java.nio.file.Path;
+import java.util.Optional;
+
+/**
+ * Starts the language server of the {@code packet} compiler when a schema file is opened.
+ *
+ * <p>Without the compiler, the project is told how to install it, once. (see {@link
+ * SchemaNotifications})
+ */
 public final class SchemaLspProvider implements LspIntegrationProvider {
 
     @Override
@@ -14,8 +22,14 @@ public final class SchemaLspProvider implements LspIntegrationProvider {
             @NotNull VirtualFile file,
             @NotNull LspClientStarter clientStarter
     ) {
-        if (SchemaFiles.isSchemaFile(file)) {
-            clientStarter.ensureClientStarted(new SchemaLspDescriptor(project));
+        if (!SchemaFiles.isSchemaFile(file)) {
+            return;
+        }
+        Optional<Path> compiler = SchemaCompiler.find();
+        if (compiler.isPresent()) {
+            clientStarter.ensureClientStarted(new SchemaLspDescriptor(project, compiler.get()));
+        } else {
+            SchemaNotifications.compilerNotFound(project);
         }
     }
 }
