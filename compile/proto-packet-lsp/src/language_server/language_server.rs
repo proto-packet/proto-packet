@@ -1,10 +1,11 @@
 use crate::{LspError, SemanticTokenizer};
 use lsp_server::{Connection, ErrorCode, IoThreads, Message};
 use lsp_types::{
-    CodeActionKind, CodeActionOptions, CodeActionProviderCapability, CompletionOptions, Diagnostic,
-    HoverProviderCapability, OneOf, RenameOptions, SemanticTokensFullOptions,
-    SemanticTokensOptions, SemanticTokensServerCapabilities, ServerCapabilities,
-    TextDocumentSyncCapability, TextDocumentSyncKind, Uri, WorkDoneProgressOptions,
+    ClientCapabilities, CodeActionKind, CodeActionOptions, CodeActionProviderCapability,
+    CompletionOptions, Diagnostic, FoldingRangeProviderCapability, HoverProviderCapability,
+    InitializeParams, OneOf, RenameOptions, SemanticTokensFullOptions, SemanticTokensOptions,
+    SemanticTokensServerCapabilities, ServerCapabilities, TextDocumentSyncCapability,
+    TextDocumentSyncKind, Uri, WorkDoneProgressOptions,
 };
 use proto_packet_link::LinkWarning;
 use std::collections::HashMap;
@@ -21,8 +22,12 @@ use std::time::Duration;
 /// - It renames a field, a case or a call, & fixes an unknown type.
 /// - It finds the types & the members of the projects of the open files by name.
 /// - It strikes through the names of deprecated types, & colors names by what they name.
+/// - It shows the docs of the built-in types, the keywords & the config names.
+/// - It highlights the names of a type in a file, & folds the bodies, comments & imports.
+/// - It checks the open files again when a schema file changes on disk.
 pub struct LanguageServer {
     pub(super) connection: Connection,
+    pub(super) client: ClientCapabilities,
     pub(super) files: HashMap<String, OpenFile>,
     pub(super) published: HashMap<String, FileDiagnostics>,
     pub(super) warnings: HashMap<PathBuf, Vec<LinkWarning>>,
@@ -57,6 +62,7 @@ impl LanguageServer {
     fn new(connection: Connection) -> Self {
         Self {
             connection,
+            client: ClientCapabilities::default(),
             files: HashMap::default(),
             published: HashMap::default(),
             warnings: HashMap::default(),
@@ -84,9 +90,14 @@ impl LanguageServer {
     fn serve(mut self) -> Result<(), LspError> {
         let capabilities: serde_json::Value =
             serde_json::to_value(Self::capabilities()).map_err(LspError::protocol)?;
-        self.connection
+        let params: serde_json::Value = self
+            .connection
             .initialize(capabilities)
             .map_err(LspError::protocol)?;
+        let params: InitializeParams =
+            serde_json::from_value(params).map_err(LspError::protocol)?;
+        self.client = params.capabilities;
+        self.watch_schema_files()?;
         while let Some(message) = self.next_message()? {
             if self.is_shutdown(&message)? {
                 return Ok(());
@@ -129,6 +140,8 @@ impl LanguageServer {
                 ..CompletionOptions::default()
             }),
             document_symbol_provider: Some(OneOf::Left(true)),
+            document_highlight_provider: Some(OneOf::Left(true)),
+            folding_range_provider: Some(FoldingRangeProviderCapability::Simple(true)),
             code_action_provider: Some(CodeActionProviderCapability::Options(CodeActionOptions {
                 code_action_kinds: Some(vec![
                     CodeActionKind::QUICKFIX,

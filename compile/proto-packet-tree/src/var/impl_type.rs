@@ -1,16 +1,18 @@
 /// Declares an enum of types from one list of variants & names.
+///
+/// The doc comment of a variant is also the description of its type.
 macro_rules! impl_type {
     (
         $(#[$type_meta:meta])*
         $type:ident {
-            $($(#[$meta:meta])* $variant:ident: $name:literal,)*
+            $($(#[doc = $doc:literal])+ $variant:ident: $name:literal,)*
         }
     ) => {
         $(#[$type_meta])*
         #[must_use]
         #[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
         pub enum $type {
-            $($(#[$meta])* $variant,)*
+            $($(#[doc = $doc])+ $variant,)*
         }
 
         impl $type {
@@ -39,6 +41,13 @@ macro_rules! impl_type {
             pub const fn name(self) -> &'static str {
                 match self {
                     $(Self::$variant => $name,)*
+                }
+            }
+
+            /// Gets the description. (ex: `An unsigned 8-bit integer.`)
+            pub fn description(self) -> &'static str {
+                match self {
+                    $(Self::$variant => concat!($($doc),+).trim_start(),)*
                 }
             }
         }

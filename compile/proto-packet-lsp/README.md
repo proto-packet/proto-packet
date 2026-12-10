@@ -15,6 +15,12 @@ deprecated type is struck through, as is each other name of a deprecated type. T
 those of `packet check`, so a project with an error has none. The
 hover of a struct has its layout: the offset & the size of each field, & its size.
 
+It shows the docs of a built-in type, a keyword or a config name on hover, & completes the
+keywords where a statement starts & the config names after `config`. It highlights the names of
+the type at the cursor in its file, & folds the bodies in braces, the runs of comments & the
+imports. It asks the client to watch the schema files on disk, so a file that changes outside the
+editor (ex: by a `git checkout`) checks the open files again.
+
 It colors each name by what it names, with the standard kinds of semantic tokens: a struct, a
 message (a class), an enum or a variant (an enum), a service (an interface), a mod path (a
 namespace), a built-in type (a type of the default library), a field (a property), a case (an enum

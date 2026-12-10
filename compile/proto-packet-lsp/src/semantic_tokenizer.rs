@@ -1,4 +1,4 @@
-use crate::{IndexedFile, LineIndex, ProjectIndex};
+use crate::{IndexedFile, LineIndex, ProjectIndex, span_holds};
 use lex::lexer::Span;
 use lsp_types::{
     Range, SemanticToken, SemanticTokenModifier, SemanticTokenType, SemanticTokensLegend,
@@ -32,7 +32,7 @@ pub(crate) struct SemanticTokenizer<'a> {
 
 /// The kind of a token, which is its index in the legend.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
-enum TokenKind {
+pub(crate) enum TokenKind {
     /// A mod path.
     Namespace,
 
@@ -133,6 +133,20 @@ impl SemanticTokenizer<'_> {
         let Some(file) = self.index.file(path) else {
             return Vec::default();
         };
+        self.encode(file, self.found(file).as_slice())
+    }
+
+    /// Gets the token at the byte `offset` of the schema file at the `path`, with its kind.
+    pub(crate) fn token_at(&self, path: &Path, offset: usize) -> Option<(Span, TokenKind)> {
+        let file: &IndexedFile = self.index.file(path)?;
+        self.found(file)
+            .into_iter()
+            .find(|(span, _, _): &(Span, TokenKind, u32)| span_holds(*span, offset))
+            .map(|(span, kind, _): (Span, TokenKind, u32)| (span, kind))
+    }
+
+    /// Gets the tokens of the `file`, in order, with their kinds & their modifiers.
+    fn found(&self, file: &IndexedFile) -> Vec<(Span, TokenKind, u32)> {
         let mut found: Vec<(Span, TokenKind, u32)> = Vec::default();
         for import in &file.tree().imports {
             self.add_import(file, import, &mut found);
@@ -142,7 +156,7 @@ impl SemanticTokenizer<'_> {
         }
         self.add_lexical(file, &mut found);
         found.sort_by_key(|(span, _, _): &(Span, TokenKind, u32)| span.offset());
-        self.encode(file, found.as_slice())
+        found
     }
 
     /// Adds the tokens of the `import` of the `file` to the `found` tokens.

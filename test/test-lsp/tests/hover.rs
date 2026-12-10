@@ -75,7 +75,112 @@ enum Color {
 }
 ```";
     assert_eq!(color, expected);
-    assert_eq!(hover(&mut client, "shapes.pps", "u8 = 1"), None);
+}
+
+#[test]
+fn built_in_types() {
+    // a built-in type has its docs
+    let mut client: LspClient = LspClient::start();
+    client.open("shapes.pps");
+    let expected: &str = "```pps\nu8\n```\n\nAn unsigned 8-bit integer.";
+    assert_eq!(
+        hover(&mut client, "shapes.pps", "u8 = 1").as_deref(),
+        Some(expected)
+    );
+    let expected: &str = "```pps\nu16\n```\n\nAn unsigned 16-bit integer.";
+    assert_eq!(
+        hover(&mut client, "shapes.pps", "u16 = 2").as_deref(),
+        Some(expected)
+    );
+}
+
+#[test]
+fn keywords() {
+    // a keyword has its form & its docs
+    let mut client: LspClient = LspClient::start();
+    let text: String = client.text("shapes.pps").replace(
+        "    corner: points.Point = 3;",
+        "    corner: box option<Point> = 3;\n    labels: map<string, u8> = 4;",
+    );
+    client.open_with("shapes.pps", text.as_str());
+    let test_cases: [(&str, &str); 6] = [
+        ("import colors", "import mod.path.Type;"),
+        ("as Shade", "import mod.path.Type as Name;"),
+        ("message Shape", "message"),
+        ("variant Outline", "variant"),
+        ("option<", "option<T>"),
+        ("map<", "map<K, V>"),
+    ];
+    for (needle, form) in test_cases {
+        let found: String = hover(&mut client, "shapes.pps", needle).expect("a hover");
+        assert!(
+            found.starts_with(format!("```pps\n{form}\n```\n\n").as_str()),
+            "{needle}: {found}"
+        );
+    }
+    let found: String = hover(&mut client, "shapes.pps", "string,").expect("a hover");
+    assert_eq!(found, "```pps\nstring\n```\n\nA UTF-8 encoded string.");
+    let found: String = hover(&mut client, "shapes.pps", "box option").expect("a hover");
+    assert!(found.contains("so a type can hold itself"), "{found}");
+}
+
+#[test]
+fn keywords_of_types() {
+    // the keywords of reserved statements & calls
+    let mut client: LspClient = LspClient::start();
+    client.open_with(
+        "colors.pps",
+        "enum Color {\n    reserved 3 to 5, Blue;\n\n    Red = 1;\n}\n",
+    );
+    let reserved: String = hover(&mut client, "colors.pps", "reserved").expect("a hover");
+    assert!(
+        reserved.starts_with("```pps\nreserved 1, 4 to 6, name;\n```"),
+        "{reserved}"
+    );
+    let to: String = hover(&mut client, "colors.pps", "to 5").expect("a hover");
+    assert!(to.starts_with("```pps\nreserved 4 to 6;\n```"), "{to}");
+    client.open("canvas.pps");
+    let returns: String = hover(&mut client, "canvas.pps", "returns").expect("a hover");
+    assert!(
+        returns.ends_with("The type of the response of a call."),
+        "{returns}"
+    );
+}
+
+#[test]
+fn config_names() {
+    // a config that a generator reads has its docs, & any other config has none
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "struct Point {\n    config rust.name = \"Spot\";\n    config cpp.name = \"Spot\";\n    config no.name = \"Spot\";\n\n    x: u8;\n}\n";
+    client.open_with("points.pps", text);
+    let rust: Option<String> = hover_of(&mut client, "points.pps", "rust.name", "rust.name");
+    let expected: &str = "```pps\nrust.name\n```\n\nThe name of the element in the Rust code.";
+    assert_eq!(rust.as_deref(), Some(expected));
+    let cpp: Option<String> = hover_of(&mut client, "points.pps", "cpp.name", "cpp.name");
+    assert!(cpp.expect("a hover").ends_with("in the C++ code."));
+    let config: Option<String> = hover(&mut client, "points.pps", "config rust");
+    assert!(
+        config
+            .expect("a hover")
+            .starts_with("```pps\nconfig name = value;\n```")
+    );
+    assert_eq!(hover(&mut client, "points.pps", "no.name"), None);
+}
+
+#[test]
+fn words_by_their_place() {
+    // a name that is spelled like a keyword is what its place makes it
+    let mut client: LspClient = LspClient::start();
+    let text: &str = "struct Point {\n    map: u8;\n    option: string;\n}\n";
+    client.open_with("points.pps", text);
+    assert_eq!(hover(&mut client, "points.pps", "map:"), None);
+    assert_eq!(hover(&mut client, "points.pps", "option:"), None);
+    assert!(hover(&mut client, "points.pps", "struct").is_some());
+
+    // a comment, a member & a tag number have no hover
+    client.open("shapes.pps");
+    assert_eq!(hover(&mut client, "shapes.pps", "center:"), None);
+    assert_eq!(hover(&mut client, "shapes.pps", "A shape"), None);
 }
 
 #[test]

@@ -7,9 +7,12 @@ mod error;
 mod language_server;
 
 pub(crate) use definition_finder::*;
+pub(crate) use doc_finder::*;
 pub(crate) use file_uris::*;
+pub(crate) use folding_range_finder::*;
 pub(crate) use import_organizer::*;
 pub(crate) use indexed_file::*;
+pub(crate) use keyword_completer::*;
 pub(crate) use layout_table::*;
 pub(crate) use line_index::*;
 pub(crate) use member_renamer::*;
@@ -27,9 +30,12 @@ pub(crate) use type_completer::*;
 pub(crate) use warning_finder::*;
 
 mod definition_finder;
+mod doc_finder;
 mod file_uris;
+mod folding_range_finder;
 mod import_organizer;
 mod indexed_file;
+mod keyword_completer;
 mod layout_table;
 mod line_index;
 mod member_renamer;
