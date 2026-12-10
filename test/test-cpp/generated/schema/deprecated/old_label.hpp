@@ -60,13 +60,10 @@ inline void OldLabelBuf::clear_text() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::deprecated::OldLabel>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldLabel>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.text) {
-        if (const Error error = String::measure(*value.text, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.text, size.add(1)); error != Error::None) {
             return error;
         }
     }
@@ -86,16 +83,13 @@ inline std::uint8_t* Type<::deprecated::OldLabel>::write(const Value& value, std
     return writer.finish();
 }
 
-inline Error Type<::deprecated::OldLabel>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldLabel>::read(Bytes bytes, Value& value) {
     value.text.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return String::read(field, value.text.emplace(), levels);
+                return read_value<String>(field, value.text.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -119,31 +113,25 @@ inline Error Type<::deprecated::OldLabel>::write_json(JsonWriter& out, const Val
     return Error::None;
 }
 
-inline Error Type<::deprecated::OldLabel>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldLabel>::read_json(JsonReader& in, Value& value) {
     value.text.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "text") {
-            return read_json_slot<String>(in, value.text, levels);
+            return read_json_slot<String>(in, value.text);
         }
         if (key == "1") {
-            return read_json_encoded_slot<String>(in, value.text, levels);
+            return read_json_encoded_slot<String>(in, value.text);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::deprecated::OldLabel>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldLabel>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<String>(field, levels);
+                return check_value<String>(field);
             }
             default: {
                 return Error::None;
@@ -152,13 +140,10 @@ inline Error Type<::deprecated::OldLabel>::validate(Bytes bytes, int levels) {
     });
 }
 
-inline Error Type<::deprecated::OldLabel>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldLabel>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.text) {
-        if (const Error error = measure_source<String>(*value.text, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.text, size.add(1)); error != Error::None) {
             return error;
         }
     }

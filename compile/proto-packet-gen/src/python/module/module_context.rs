@@ -1,6 +1,8 @@
 use crate::python::{PyExpr, PythonGenerator};
-use crate::{ProjectLayout, import_aliases};
-use proto_packet_tree::{LinkedProject, ModPath, ModPathRef, QualifiedName, TypeDec, TypeTag};
+use crate::{ProjectLayout, ProjectLevels, TypeLevels, import_aliases};
+use proto_packet_tree::{
+    LinkedProject, ModPath, ModPathRef, QualifiedName, TypeDec, TypeTag, WithTypeName,
+};
 use std::collections::BTreeMap;
 
 /// The context of the module of a schema file.
@@ -9,6 +11,7 @@ pub(crate) struct ModuleContext<'a> {
     generator: &'a PythonGenerator,
     project: &'a LinkedProject,
     layout: &'a ProjectLayout,
+    levels: &'a ProjectLevels,
     mod_path: &'a ModPath,
     aliases: BTreeMap<String, String>,
     imports: Vec<(Vec<String>, String)>,
@@ -20,12 +23,14 @@ impl<'a> ModuleContext<'a> {
     /// Creates the context of the module of the schema file with the `mod_path`.
     ///
     /// # Note
+    /// - The `layout` & the `levels` are those of the types of the `project`.
     /// - The `imported` mod paths are of the other modules whose types the module uses.
     /// - An imported module is named by its last name, or by its whole path when two share it.
     pub(crate) fn new(
         generator: &'a PythonGenerator,
         project: &'a LinkedProject,
         layout: &'a ProjectLayout,
+        levels: &'a ProjectLevels,
         mod_path: &'a ModPath,
         imported: &[ModPathRef<'_>],
     ) -> Self {
@@ -48,6 +53,7 @@ impl<'a> ModuleContext<'a> {
             generator,
             project,
             layout,
+            levels,
             mod_path,
             aliases,
             imports,
@@ -77,6 +83,25 @@ impl<'a> ModuleContext<'a> {
     #[must_use]
     pub(crate) fn is_enum(&self, type_tag: &TypeTag) -> bool {
         self.layout.is_enum(type_tag)
+    }
+}
+
+impl ModuleContext<'_> {
+    //! Levels
+
+    /// Gets the levels of the `type_dec` of the module.
+    pub(crate) fn type_dec_levels<T>(&self, type_dec: &T) -> TypeLevels
+    where
+        T: WithTypeName,
+    {
+        let name: QualifiedName =
+            QualifiedName::from_parts(self.mod_path.to_ref(), type_dec.type_name());
+        self.levels.named_levels(name.to_ref())
+    }
+
+    /// Gets the levels of a value of the `type_tag`.
+    pub(crate) fn type_levels(&self, type_tag: &TypeTag) -> TypeLevels {
+        self.levels.type_levels(type_tag)
     }
 }
 

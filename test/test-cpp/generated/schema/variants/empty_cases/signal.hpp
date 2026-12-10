@@ -77,10 +77,7 @@ inline void SignalBuf::set_stop() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::empty_cases::Signal>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::empty_cases::Signal>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 2: {
@@ -114,10 +111,7 @@ inline std::uint8_t* Type<::variants::empty_cases::Signal>::write(const Value& v
     }
 }
 
-inline Error Type<::variants::empty_cases::Signal>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::empty_cases::Signal>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -155,10 +149,7 @@ inline Error Type<::variants::empty_cases::Signal>::write_json(JsonWriter& out, 
     }
 }
 
-inline Error Type<::variants::empty_cases::Signal>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::empty_cases::Signal>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -197,10 +188,7 @@ inline Error Type<::variants::empty_cases::Signal>::read_json(JsonReader& in, Va
     return reader.close();
 }
 
-inline Error Type<::variants::empty_cases::Signal>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::empty_cases::Signal>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -217,10 +205,7 @@ inline Error Type<::variants::empty_cases::Signal>::validate(Bytes bytes, int le
     }
 }
 
-inline Error Type<::variants::empty_cases::Signal>::measure(const Builder&, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::empty_cases::Signal>::measure(const Builder&, std::size_t& len) {
     len += 2;
     return Error::None;
 }

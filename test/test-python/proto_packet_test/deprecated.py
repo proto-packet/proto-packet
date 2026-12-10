@@ -661,13 +661,11 @@ class _OldPoint__Codec(pps.StructCodec[OldPoint]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> OldPoint:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
         (x_,) = _OldPoint__S0.unpack_from(b, s)
         return OldPoint(x_)
 
     def encode(self, v: OldPoint, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _OldPoint__S0.pack(v.x)
 
 
@@ -675,33 +673,25 @@ class _Holder__Codec(pps.StructCodec[Holder]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Holder:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
-        return Holder(_OldPoint.decode(b, s, s + 1, levels - 1))
+        return Holder(_OldPoint.decode(b, s, s + 1, levels))
 
     def encode(self, v: Holder, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
-        _OldPoint.encode(v.point, out, levels - 1)
+        _OldPoint.encode(v.point, out, levels)
 
 
 class _Sizes__Codec(pps.StructCodec[Sizes]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Sizes:
-        pps.check_level(levels)
         pps.check_header(s, e, 2)
         width_, old_width_ = _Sizes__S0.unpack_from(b, s)
-        return Sizes(
-            width_,
-            old_width_,
-            _Sizes__old_names.decode(b, s + 2, e, levels - 1),
-        )
+        return Sizes(width_, old_width_, _Sizes__old_names.decode(b, s + 2, e, levels))
 
     def encode(self, v: Sizes, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _Sizes__S0.pack(v.width, v.old_width)
-        _Sizes__old_names.encode(v.old_names, out, levels - 1)
+        _Sizes__old_names.encode(v.old_names, out, levels)
         pps.check_len(out, start)
 
 
@@ -709,7 +699,6 @@ class _OldLabel__Codec(pps.MessageCodec[OldLabel]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> OldLabel:
-        pps.check_level(levels)
         text_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
@@ -738,7 +727,6 @@ class _Label__Codec(pps.MessageCodec[Label]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Label:
-        pps.check_level(levels)
         text_ = None
         old_text_ = None
         unknown: list[pp.UnknownField] = []
@@ -776,7 +764,6 @@ class _Keyword__Codec(pps.StructCodec[Keyword]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Keyword:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
         (bits,) = _Keyword__S0.unpack_from(b, s)
         if bits >> 1:
@@ -784,7 +771,6 @@ class _Keyword__Codec(pps.StructCodec[Keyword]):
         return Keyword(bits & 1 != 0)
 
     def encode(self, v: Keyword, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.deprecated:
             bits |= 1

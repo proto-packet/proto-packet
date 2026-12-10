@@ -294,9 +294,11 @@ public abstract partial class ListCases : global::System.IEquatable<global::Prot
     {
         /// <summary>
         /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// Throws an <see cref="global::System.ArgumentException"/> if the tag number is 0 or of a known case.
         /// </summary>
         public Unrecognized(ushort tagNumber, byte[] value)
         {
+            global::ProtoPacket.Codecs.Variants.CheckUnrecognized(tagNumber, 1, 2, 3, 4);
             TagNumber = tagNumber;
             Value = value;
         }
@@ -1026,9 +1028,11 @@ public abstract class ListCasesBuilder : global::ProtoPacket.Codecs.IEncoder<glo
     {
         /// <summary>
         /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// Throws an <see cref="global::System.ArgumentException"/> if the tag number is 0 or of a known case.
         /// </summary>
         public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
         {
+            global::ProtoPacket.Codecs.Variants.CheckUnrecognized(tagNumber, 1, 2, 3, 4);
             TagNumber = tagNumber;
             Value = value;
         }

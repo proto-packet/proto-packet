@@ -94,17 +94,17 @@ inline Error Type<::boxing::Tree>::measure(const Value& value, std::size_t& len,
     }
     MessageSize size;
     if (value.value) {
-        if (const Error error = U32::measure(*value.value, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<U32>(*value.value, size.add(1), levels); error != Error::None) {
             return error;
         }
     }
     if (value.left) {
-        if (const Error error = Boxed<Type<::boxing::Tree>>::measure(*value.left, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Type<::boxing::Tree>>>(*value.left, size.add(2), levels); error != Error::None) {
             return error;
         }
     }
     if (value.right) {
-        if (const Error error = Boxed<Type<::boxing::Tree>>::measure(*value.right, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Type<::boxing::Tree>>>(*value.right, size.add(3), levels); error != Error::None) {
             return error;
         }
     }
@@ -143,13 +143,13 @@ inline Error Type<::boxing::Tree>::read(Bytes bytes, Value& value, int levels) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return U32::read(field, value.value.emplace(), levels);
+                return read_value<U32>(field, value.value.emplace(), levels);
             }
             case 2: {
-                return Boxed<Type<::boxing::Tree>>::read(field, value.left.emplace(), levels);
+                return read_value<Boxed<Type<::boxing::Tree>>>(field, value.left.emplace(), levels);
             }
             case 3: {
-                return Boxed<Type<::boxing::Tree>>::read(field, value.right.emplace(), levels);
+                return read_value<Boxed<Type<::boxing::Tree>>>(field, value.right.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);

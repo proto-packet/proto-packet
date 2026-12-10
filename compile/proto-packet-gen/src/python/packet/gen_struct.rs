@@ -36,6 +36,7 @@ impl PythonGenerator {
             args.push(PyExpr::atom("None"));
             args.push(PyExpr::atom(plan.layout.ends_offset().to_string()));
         }
+        args.extend(self.counted_arg(plan.levels));
         sections.codecs.push((
             format!("_{}", plan.class),
             PyExpr::call(format!("_{}__Codec", plan.class), args),

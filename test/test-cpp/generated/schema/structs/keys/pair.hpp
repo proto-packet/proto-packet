@@ -90,15 +90,12 @@ inline proto_packet::Error PairBuf::set_second(std::uint16_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::keys::Pair>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::keys::Pair>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot<U8>(value.first, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U8>(value.first, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U16::measure(value.second, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U16>(value.second, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -112,14 +109,11 @@ inline std::uint8_t* Type<::structs::keys::Pair>::write(const Value& value, std:
     return out + 4;
 }
 
-inline Error Type<::structs::keys::Pair>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::keys::Pair>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_slot<U8>(p, value.first, (p[3] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<U8>(p, value.first, (p[3] & 1) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U16::read_fixed(p + 1, value.second, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U16>(p + 1, value.second); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[3], 1); error != Error::None) {
@@ -128,8 +122,8 @@ inline Error Type<::structs::keys::Pair>::read_fixed(const std::uint8_t* p, Valu
     return Error::None;
 }
 
-inline Error Type<::structs::keys::Pair>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::keys::Pair>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::keys::Pair>::write_json(JsonWriter& out, const Value& value) {
@@ -151,18 +145,15 @@ inline Error Type<::structs::keys::Pair>::write_json(JsonWriter& out, const Valu
     return Error::None;
 }
 
-inline Error Type<::structs::keys::Pair>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::keys::Pair>::read_json(JsonReader& in, Value& value) {
     value.first.reset();
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "first") {
-            return read_json_slot<U8>(in, value.first, levels);
+            return read_json_slot<U8>(in, value.first);
         }
         if (key == "second") {
-            return read_json_field<U16>(in, value.second, seen[0], levels);
+            return read_json_field<U16>(in, value.second, seen[0]);
         }
         return in.skip();
     });
@@ -172,14 +163,11 @@ inline Error Type<::structs::keys::Pair>::read_json(JsonReader& in, Value& value
     return check_seen(seen);
 }
 
-inline Error Type<::structs::keys::Pair>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::keys::Pair>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed_slot<U8>(p, (p[3] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<U8>(p, (p[3] & 1) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U16>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<U16>(p + 1); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[3], 1); error != Error::None) {
@@ -188,8 +176,8 @@ inline Error Type<::structs::keys::Pair>::validate_fixed(const std::uint8_t* p, 
     return Error::None;
 }
 
-inline Error Type<::structs::keys::Pair>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::keys::Pair>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

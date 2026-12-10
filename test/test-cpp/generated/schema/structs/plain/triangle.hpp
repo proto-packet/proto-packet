@@ -85,15 +85,12 @@ proto_packet::Error TriangleBuf::set_normal(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::plain::Triangle>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::Triangle>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Array<Type<::structs::plain::Vector>, 3>::measure(value.corners, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<Type<::structs::plain::Vector>, 3>>(value.corners, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::structs::plain::Vector>::measure(value.normal, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::plain::Vector>>(value.normal, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -106,21 +103,18 @@ inline std::uint8_t* Type<::structs::plain::Triangle>::write(const Value& value,
     return out + 48;
 }
 
-inline Error Type<::structs::plain::Triangle>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::plain::Triangle>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<Array<Type<::structs::plain::Vector>, 3>>(p, value.corners); error != Error::None) {
         return error;
     }
-    if (const Error error = Array<Type<::structs::plain::Vector>, 3>::read_fixed(p, value.corners, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = Type<::structs::plain::Vector>::read_fixed(p + 36, value.normal, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Type<::structs::plain::Vector>>(p + 36, value.normal); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::plain::Triangle>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::plain::Triangle>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::plain::Triangle>::write_json(JsonWriter& out, const Value& value) {
@@ -138,17 +132,14 @@ inline Error Type<::structs::plain::Triangle>::write_json(JsonWriter& out, const
     return Error::None;
 }
 
-inline Error Type<::structs::plain::Triangle>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::Triangle>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "corners") {
-            return read_json_field<Array<Type<::structs::plain::Vector>, 3>>(in, value.corners, seen[0], levels);
+            return read_json_field<Array<Type<::structs::plain::Vector>, 3>>(in, value.corners, seen[0]);
         }
         if (key == "normal") {
-            return read_json_field<Type<::structs::plain::Vector>>(in, value.normal, seen[1], levels);
+            return read_json_field<Type<::structs::plain::Vector>>(in, value.normal, seen[1]);
         }
         return in.skip();
     });
@@ -158,21 +149,18 @@ inline Error Type<::structs::plain::Triangle>::read_json(JsonReader& in, Value& 
     return check_seen(seen);
 }
 
-inline Error Type<::structs::plain::Triangle>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::plain::Triangle>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<Array<Type<::structs::plain::Vector>, 3>>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<Type<::structs::plain::Vector>, 3>>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<Type<::structs::plain::Vector>>(p + 36, levels); error != Error::None) {
+    if (const Error error = check_fixed<Type<::structs::plain::Vector>>(p + 36); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::plain::Triangle>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::plain::Triangle>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

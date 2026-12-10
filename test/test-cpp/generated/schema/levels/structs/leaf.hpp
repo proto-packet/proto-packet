@@ -63,12 +63,9 @@ inline proto_packet::Error LeafBuf::set_value(std::uint32_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::levels::structs::Leaf>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::levels::structs::Leaf>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U32::measure(value.value, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.value, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -80,18 +77,15 @@ inline std::uint8_t* Type<::levels::structs::Leaf>::write(const Value& value, st
     return out + 4;
 }
 
-inline Error Type<::levels::structs::Leaf>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U32::read_fixed(p, value.value, levels); error != Error::None) {
+inline Error Type<::levels::structs::Leaf>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U32>(p, value.value); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::levels::structs::Leaf>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::levels::structs::Leaf>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::levels::structs::Leaf>::write_json(JsonWriter& out, const Value& value) {
@@ -104,14 +98,11 @@ inline Error Type<::levels::structs::Leaf>::write_json(JsonWriter& out, const Va
     return Error::None;
 }
 
-inline Error Type<::levels::structs::Leaf>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::levels::structs::Leaf>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "value") {
-            return read_json_field<U32>(in, value.value, seen[0], levels);
+            return read_json_field<U32>(in, value.value, seen[0]);
         }
         return in.skip();
     });
@@ -121,18 +112,15 @@ inline Error Type<::levels::structs::Leaf>::read_json(JsonReader& in, Value& val
     return check_seen(seen);
 }
 
-inline Error Type<::levels::structs::Leaf>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+inline Error Type<::levels::structs::Leaf>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U32>(p); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::levels::structs::Leaf>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::levels::structs::Leaf>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

@@ -218,29 +218,20 @@ class _VariantFields__Codec(pps.StructCodec[VariantFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VariantFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 5)
         three_, e0 = _VariantFields__S0.unpack_from(b, s)
         p = pps.tail(s + 1, e, (e0,))
-        if p[1] == p[2]:
-            two_ = None
-        else:
-            two_ = _shapes__Shape.decode(b, p[1], p[2], levels - 1)
-        return VariantFields(
-            _shapes__Shape.decode(b, p[0], p[1], levels - 1),
-            two_,
-            three_,
-        )
+        two_ = None if p[1] == p[2] else _shapes__Shape.decode(b, p[1], p[2], levels)
+        return VariantFields(_shapes__Shape.decode(b, p[0], p[1], levels), two_, three_)
 
     def encode(self, v: VariantFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _VariantFields__S0.pack(v.three, 0)
         t = start + 1
-        _shapes__Shape.encode(v.one, out, levels - 1)
+        _shapes__Shape.encode(v.one, out, levels)
         e0 = len(out) - t
         if v.two is not None:
-            _shapes__Shape.encode(v.two, out, levels - 1)
+            _shapes__Shape.encode(v.two, out, levels)
         _VariantFields__E.pack_into(out, t, e0)
         pps.check_len(out, start)
 
@@ -249,7 +240,6 @@ class _VariantMessage__Codec(pps.MessageCodec[VariantMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VariantMessage:
-        pps.check_level(levels)
         one_ = None
         two_ = None
         three_ = None
@@ -257,11 +247,11 @@ class _VariantMessage__Codec(pps.MessageCodec[VariantMessage]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = _shapes__Shape.decode(b, fs, fe, levels - 1)
+                    one_ = _shapes__Shape.decode(b, fs, fe, levels)
                 case 2:
-                    two_ = _VariantMessage__two.decode(b, fs, fe, levels - 1)
+                    two_ = _VariantMessage__two.decode(b, fs, fe, levels)
                 case 3:
-                    three_ = _VariantMessage__three.decode(b, fs, fe, levels - 1)
+                    three_ = _VariantMessage__three.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return VariantMessage(
@@ -281,13 +271,13 @@ class _VariantMessage__Codec(pps.MessageCodec[VariantMessage]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _shapes__Shape.encode(v.one, out, levels - 1)
+            _shapes__Shape.encode(v.one, out, levels)
             w.end()
         if v.two is not None:
-            _VariantMessage__two.encode(v.two, out, levels - 1)
+            _VariantMessage__two.encode(v.two, out, levels)
             w.end()
         if v.three is not None:
-            _VariantMessage__three.encode(v.three, out, levels - 1)
+            _VariantMessage__three.encode(v.three, out, levels)
             w.end()
         w.finish()
 

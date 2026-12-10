@@ -99,15 +99,12 @@ inline proto_packet::Error FlagHolderBuf::set_last(bool value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::layout::FlagHolder>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::FlagHolder>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = U8::measure(value.first, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.first, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::structs::layout::Flags>::measure(value.flags, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::layout::Flags>>(value.flags, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -121,14 +118,11 @@ inline std::uint8_t* Type<::structs::layout::FlagHolder>::write(const Value& val
     return out + 4;
 }
 
-inline Error Type<::structs::layout::FlagHolder>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::layout::FlagHolder>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U8>(p, value.first); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p, value.first, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = Type<::structs::layout::Flags>::read_fixed(p + 1, value.flags, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Type<::structs::layout::Flags>>(p + 1, value.flags); error != Error::None) {
         return error;
     }
     value.last = (p[3] & 1) != 0;
@@ -138,8 +132,8 @@ inline Error Type<::structs::layout::FlagHolder>::read_fixed(const std::uint8_t*
     return Error::None;
 }
 
-inline Error Type<::structs::layout::FlagHolder>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::layout::FlagHolder>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::layout::FlagHolder>::write_json(JsonWriter& out, const Value& value) {
@@ -162,20 +156,17 @@ inline Error Type<::structs::layout::FlagHolder>::write_json(JsonWriter& out, co
     return Error::None;
 }
 
-inline Error Type<::structs::layout::FlagHolder>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::FlagHolder>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "first") {
-            return read_json_field<U8>(in, value.first, seen[0], levels);
+            return read_json_field<U8>(in, value.first, seen[0]);
         }
         if (key == "flags") {
-            return read_json_field<Type<::structs::layout::Flags>>(in, value.flags, seen[1], levels);
+            return read_json_field<Type<::structs::layout::Flags>>(in, value.flags, seen[1]);
         }
         if (key == "last") {
-            return read_json_field<Bool>(in, value.last, seen[2], levels);
+            return read_json_field<Bool>(in, value.last, seen[2]);
         }
         return in.skip();
     });
@@ -185,14 +176,11 @@ inline Error Type<::structs::layout::FlagHolder>::read_json(JsonReader& in, Valu
     return check_seen(seen);
 }
 
-inline Error Type<::structs::layout::FlagHolder>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::layout::FlagHolder>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<Type<::structs::layout::Flags>>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<Type<::structs::layout::Flags>>(p + 1); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[3], 1); error != Error::None) {
@@ -201,8 +189,8 @@ inline Error Type<::structs::layout::FlagHolder>::validate_fixed(const std::uint
     return Error::None;
 }
 
-inline Error Type<::structs::layout::FlagHolder>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::layout::FlagHolder>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

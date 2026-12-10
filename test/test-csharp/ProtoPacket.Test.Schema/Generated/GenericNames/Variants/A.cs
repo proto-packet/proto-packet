@@ -195,9 +195,11 @@ public abstract partial class A : global::System.IEquatable<global::ProtoPacket.
     {
         /// <summary>
         /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// Throws an <see cref="global::System.ArgumentException"/> if the tag number is 0 or of a known case.
         /// </summary>
         public Unrecognized(ushort tagNumber, byte[] value)
         {
+            global::ProtoPacket.Codecs.Variants.CheckUnrecognized(tagNumber, 1);
             TagNumber = tagNumber;
             Value = value;
         }
@@ -654,9 +656,11 @@ public abstract class ABuilder : global::ProtoPacket.Codecs.IEncoder<global::Pro
     {
         /// <summary>
         /// Creates the case with the <paramref name="tagNumber"/> and the encoded <paramref name="value"/>.
+        /// Throws an <see cref="global::System.ArgumentException"/> if the tag number is 0 or of a known case.
         /// </summary>
         public Unrecognized(ushort tagNumber, global::System.ReadOnlyMemory<byte> value)
         {
+            global::ProtoPacket.Codecs.Variants.CheckUnrecognized(tagNumber, 1);
             TagNumber = tagNumber;
             Value = value;
         }

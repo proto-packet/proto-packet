@@ -76,18 +76,15 @@ inline void LabeledBuf::clear_link() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::Labeled>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.name) {
-        if (const Error error = String::measure(*value.name, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.name, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.link) {
-        if (const Error error = Type<::renames::NodeLink>::measure(*value.link, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::renames::NodeLink>>(*value.link, size.add(2)); error != Error::None) {
             return error;
         }
     }
@@ -111,20 +108,17 @@ inline std::uint8_t* Type<::renames::Labeled>::write(const Value& value, std::ui
     return writer.finish();
 }
 
-inline Error Type<::renames::Labeled>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::Labeled>::read(Bytes bytes, Value& value) {
     value.name.reset();
     value.link.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return String::read(field, value.name.emplace(), levels);
+                return read_value<String>(field, value.name.emplace());
             }
             case 2: {
-                return Type<::renames::NodeLink>::read(field, value.link.emplace(), levels);
+                return read_value<Type<::renames::NodeLink>>(field, value.link.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -155,41 +149,35 @@ inline Error Type<::renames::Labeled>::write_json(JsonWriter& out, const Value& 
     return Error::None;
 }
 
-inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::Labeled>::read_json(JsonReader& in, Value& value) {
     value.name.reset();
     value.link.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "name") {
-            return read_json_slot<String>(in, value.name, levels);
+            return read_json_slot<String>(in, value.name);
         }
         if (key == "1") {
-            return read_json_encoded_slot<String>(in, value.name, levels);
+            return read_json_encoded_slot<String>(in, value.name);
         }
         if (key == "link") {
-            return read_json_slot<Type<::renames::NodeLink>>(in, value.link, levels);
+            return read_json_slot<Type<::renames::NodeLink>>(in, value.link);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::renames::NodeLink>>(in, value.link, levels);
+            return read_json_encoded_slot<Type<::renames::NodeLink>>(in, value.link);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::renames::Labeled>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::Labeled>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<String>(field, levels);
+                return check_value<String>(field);
             }
             case 2: {
-                return check_value<Type<::renames::NodeLink>>(field, levels);
+                return check_value<Type<::renames::NodeLink>>(field);
             }
             default: {
                 return Error::None;
@@ -198,18 +186,15 @@ inline Error Type<::renames::Labeled>::validate(Bytes bytes, int levels) {
     });
 }
 
-inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::Labeled>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.name) {
-        if (const Error error = measure_source<String>(*value.name, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.name, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.link) {
-        if (const Error error = measure_source<Type<::renames::NodeLink>>(*value.link, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Type<::renames::NodeLink>>(*value.link, size.add(2)); error != Error::None) {
             return error;
         }
     }

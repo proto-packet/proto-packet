@@ -113,18 +113,15 @@ inline void ListFieldsBuf::clear_three() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_fields::ListFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::ListFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 5;
-    if (const Error error = measure_slot<Array<U8, 3>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Array<U8, 3>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<List<U8>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<List<U8>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<MapCodec<String, U8>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<MapCodec<String, U8>>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -143,25 +140,22 @@ inline std::uint8_t* Type<::structs::optional_fields::ListFields>::write(const V
     return entries.out();
 }
 
-inline Error Type<::structs::optional_fields::ListFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::ListFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 8); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_slot<Array<U8, 3>>(p, value.one, (p[3] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<Array<U8, 3>>(p, value.one, (p[3] & 1) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[3], 3); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(4), 2);
-    if (const Error error = entries.read_slot<List<U8>>(value.two, (p[3] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<List<U8>>(value.two, (p[3] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<MapCodec<String, U8>>(value.three, (p[3] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<MapCodec<String, U8>>(value.three, (p[3] & 4) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -195,63 +189,54 @@ inline Error Type<::structs::optional_fields::ListFields>::write_json(JsonWriter
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::ListFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::ListFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Array<U8, 3>>(in, value.one, levels);
+            return read_json_slot<Array<U8, 3>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<List<U8>>(in, value.two, levels);
+            return read_json_slot<List<U8>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<MapCodec<String, U8>>(in, value.three, levels);
+            return read_json_slot<MapCodec<String, U8>>(in, value.three);
         }
         return in.skip();
     });
 }
 
-inline Error Type<::structs::optional_fields::ListFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::ListFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 8); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed_slot<Array<U8, 3>>(p, (p[3] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<Array<U8, 3>>(p, (p[3] & 1) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[3], 3); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(4), 2);
-    if (const Error error = check_entry_slot<List<U8>>(entries, (p[3] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<List<U8>>(entries, (p[3] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<MapCodec<String, U8>>(entries, (p[3] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<MapCodec<String, U8>>(entries, (p[3] & 4) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::ListFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::ListFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 5;
-    if (const Error error = measure_slot_source<Array<U8, 3>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Array<U8, 3>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<List<U8>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<List<U8>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<MapCodec<String, U8>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<MapCodec<String, U8>>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

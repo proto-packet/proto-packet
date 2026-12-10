@@ -345,7 +345,6 @@ class _Entry__Codec(pps.MessageCodec[Entry]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Entry:
-        pps.check_level(levels)
         key_ = None
         value_ = None
         unknown: list[pp.UnknownField] = []
@@ -354,7 +353,7 @@ class _Entry__Codec(pps.MessageCodec[Entry]):
                 case 1:
                     key_ = pps.to_str(b, fs, fe)
                 case 2:
-                    value_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    value_ = pps.U32.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Entry(
@@ -374,7 +373,7 @@ class _Entry__Codec(pps.MessageCodec[Entry]):
             out += pps.str_bytes(v.key)
             w.end()
         if v.value is not None:
-            pps.U32.encode(v.value, out, levels - 1)
+            pps.U32.encode(v.value, out, levels)
             w.end()
         w.finish()
 
@@ -383,7 +382,6 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Collections:
-        pps.check_level(levels)
         one_ = None
         two_ = None
         three_ = None
@@ -398,25 +396,25 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = _Collections__one.decode(b, fs, fe, levels - 1)
+                    one_ = _Collections__one.decode(b, fs, fe, levels)
                 case 2:
-                    two_ = _Collections__two.decode(b, fs, fe, levels - 1)
+                    two_ = _Collections__two.decode(b, fs, fe, levels)
                 case 3:
-                    three_ = _Collections__three.decode(b, fs, fe, levels - 1)
+                    three_ = _Collections__three.decode(b, fs, fe, levels)
                 case 4:
-                    four_ = _Collections__four.decode(b, fs, fe, levels - 1)
+                    four_ = _Collections__four.decode(b, fs, fe, levels)
                 case 5:
-                    five_ = _Collections__five.decode(b, fs, fe, levels - 1)
+                    five_ = _Collections__five.decode(b, fs, fe, levels)
                 case 6:
-                    six_ = _Collections__six.decode(b, fs, fe, levels - 1)
+                    six_ = _Collections__six.decode(b, fs, fe, levels)
                 case 7:
-                    seven_ = _Collections__seven.decode(b, fs, fe, levels - 1)
+                    seven_ = _Collections__seven.decode(b, fs, fe, levels)
                 case 8:
-                    eight_ = _Collections__eight.decode(b, fs, fe, levels - 1)
+                    eight_ = _Collections__eight.decode(b, fs, fe, levels)
                 case 9:
-                    nine_ = _Collections__nine.decode(b, fs, fe, levels - 1)
+                    nine_ = _Collections__nine.decode(b, fs, fe, levels)
                 case 10:
-                    ten_ = _Collections__ten.decode(b, fs, fe, levels - 1)
+                    ten_ = _Collections__ten.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Collections(
@@ -457,34 +455,34 @@ class _Collections__Codec(pps.MessageCodec[Collections]):
             tags.append(10)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _Collections__one.encode(v.one, out, levels - 1)
+            _Collections__one.encode(v.one, out, levels)
             w.end()
         if v.two is not None:
-            _Collections__two.encode(v.two, out, levels - 1)
+            _Collections__two.encode(v.two, out, levels)
             w.end()
         if v.three is not None:
-            _Collections__three.encode(v.three, out, levels - 1)
+            _Collections__three.encode(v.three, out, levels)
             w.end()
         if v.four is not None:
-            _Collections__four.encode(v.four, out, levels - 1)
+            _Collections__four.encode(v.four, out, levels)
             w.end()
         if v.five is not None:
-            _Collections__five.encode(v.five, out, levels - 1)
+            _Collections__five.encode(v.five, out, levels)
             w.end()
         if v.six is not None:
-            _Collections__six.encode(v.six, out, levels - 1)
+            _Collections__six.encode(v.six, out, levels)
             w.end()
         if v.seven is not None:
-            _Collections__seven.encode(v.seven, out, levels - 1)
+            _Collections__seven.encode(v.seven, out, levels)
             w.end()
         if v.eight is not None:
-            _Collections__eight.encode(v.eight, out, levels - 1)
+            _Collections__eight.encode(v.eight, out, levels)
             w.end()
         if v.nine is not None:
-            _Collections__nine.encode(v.nine, out, levels - 1)
+            _Collections__nine.encode(v.nine, out, levels)
             w.end()
         if v.ten is not None:
-            _Collections__ten.encode(v.ten, out, levels - 1)
+            _Collections__ten.encode(v.ten, out, levels)
             w.end()
         w.finish()
 

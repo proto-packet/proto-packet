@@ -104,32 +104,29 @@ proto_packet::Error ListCasesBuf::set_four(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::cases::ListCases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::ListCases>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = Array<U8, 3>::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Array<U8, 3>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = List<U8>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<List<U8>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = MapCodec<String, U8>::measure(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<MapCodec<String, U8>>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = SetCodec<String>::measure(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<SetCodec<String>>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -168,10 +165,7 @@ inline std::uint8_t* Type<::variants::cases::ListCases>::write(const Value& valu
     }
 }
 
-inline Error Type<::variants::cases::ListCases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::ListCases>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -179,16 +173,16 @@ inline Error Type<::variants::cases::ListCases>::read(Bytes bytes, Value& value,
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return Array<U8, 3>::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<Array<U8, 3>>(rest, value.value.emplace<0>().value);
         }
         case 2: {
-            return List<U8>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<List<U8>>(rest, value.value.emplace<1>().value);
         }
         case 3: {
-            return MapCodec<String, U8>::read(rest, value.value.emplace<2>().value, levels);
+            return read_value<MapCodec<String, U8>>(rest, value.value.emplace<2>().value);
         }
         case 4: {
-            return SetCodec<String>::read(rest, value.value.emplace<3>().value, levels);
+            return read_value<SetCodec<String>>(rest, value.value.emplace<3>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<4>());
@@ -237,10 +231,7 @@ inline Error Type<::variants::cases::ListCases>::write_json(JsonWriter& out, con
     }
 }
 
-inline Error Type<::variants::cases::ListCases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::ListCases>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -251,21 +242,21 @@ inline Error Type<::variants::cases::ListCases>::read_json(JsonReader& in, Value
     }
     Error error = Error::None;
     if (key == "One") {
-        error = Array<U8, 3>::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<Array<U8, 3>>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<Array<U8, 3>>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<Array<U8, 3>>(value.value.emplace<0>().value);
     } else if (key == "Two") {
-        error = List<U8>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<List<U8>>(in, value.value.emplace<1>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<List<U8>>(value.value.emplace<1>().value, levels);
+        error = reader.read_encoded<List<U8>>(value.value.emplace<1>().value);
     } else if (key == "Three") {
-        error = MapCodec<String, U8>::read_json(in, value.value.emplace<2>().value, levels);
+        error = read_json_value<MapCodec<String, U8>>(in, value.value.emplace<2>().value);
     } else if (key == "3") {
-        error = reader.read_encoded<MapCodec<String, U8>>(value.value.emplace<2>().value, levels);
+        error = reader.read_encoded<MapCodec<String, U8>>(value.value.emplace<2>().value);
     } else if (key == "Four") {
-        error = SetCodec<String>::read_json(in, value.value.emplace<3>().value, levels);
+        error = read_json_value<SetCodec<String>>(in, value.value.emplace<3>().value);
     } else if (key == "4") {
-        error = reader.read_encoded<SetCodec<String>>(value.value.emplace<3>().value, levels);
+        error = reader.read_encoded<SetCodec<String>>(value.value.emplace<3>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<4>());
     }
@@ -275,10 +266,7 @@ inline Error Type<::variants::cases::ListCases>::read_json(JsonReader& in, Value
     return reader.close();
 }
 
-inline Error Type<::variants::cases::ListCases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::ListCases>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -286,16 +274,16 @@ inline Error Type<::variants::cases::ListCases>::validate(Bytes bytes, int level
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Array<U8, 3>>(rest, levels);
+            return check_value<Array<U8, 3>>(rest);
         }
         case 2: {
-            return check_value<List<U8>>(rest, levels);
+            return check_value<List<U8>>(rest);
         }
         case 3: {
-            return check_value<MapCodec<String, U8>>(rest, levels);
+            return check_value<MapCodec<String, U8>>(rest);
         }
         case 4: {
-            return check_value<SetCodec<String>>(rest, levels);
+            return check_value<SetCodec<String>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -303,32 +291,29 @@ inline Error Type<::variants::cases::ListCases>::validate(Bytes bytes, int level
     }
 }
 
-inline Error Type<::variants::cases::ListCases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::ListCases>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Array<U8, 3>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Array<U8, 3>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<List<U8>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<List<U8>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<MapCodec<String, U8>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<MapCodec<String, U8>>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<SetCodec<String>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<SetCodec<String>>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

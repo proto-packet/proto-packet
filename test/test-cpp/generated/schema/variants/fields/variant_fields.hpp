@@ -95,18 +95,15 @@ inline proto_packet::Error VariantFieldsBuf::set_three(std::uint8_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::fields::VariantFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::fields::VariantFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 4;
-    if (const Error error = Type<::variants::shapes::Shape>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::variants::shapes::Shape>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Option<Type<::variants::shapes::Shape>>::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Option<Type<::variants::shapes::Shape>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -124,22 +121,19 @@ inline std::uint8_t* Type<::variants::fields::VariantFields>::write(const Value&
     return entries.out();
 }
 
-inline Error Type<::variants::fields::VariantFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::fields::VariantFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 5); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U8::read_fixed(p, value.three, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p, value.three); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(1), 2);
-    if (const Error error = entries.read<Type<::variants::shapes::Shape>>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<Type<::variants::shapes::Shape>>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<Option<Type<::variants::shapes::Shape>>>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<Option<Type<::variants::shapes::Shape>>>(value.two); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -167,21 +161,18 @@ inline Error Type<::variants::fields::VariantFields>::write_json(JsonWriter& out
     return Error::None;
 }
 
-inline Error Type<::variants::fields::VariantFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::fields::VariantFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Type<::variants::shapes::Shape>>(in, value.one, seen[0], levels);
+            return read_json_field<Type<::variants::shapes::Shape>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Type<::variants::shapes::Shape>>(in, value.two, levels);
+            return read_json_slot<Type<::variants::shapes::Shape>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_field<U8>(in, value.three, seen[1], levels);
+            return read_json_field<U8>(in, value.three, seen[1]);
         }
         return in.skip();
     });
@@ -191,39 +182,33 @@ inline Error Type<::variants::fields::VariantFields>::read_json(JsonReader& in, 
     return check_seen(seen);
 }
 
-inline Error Type<::variants::fields::VariantFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::fields::VariantFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 5); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(1), 2);
-    if (const Error error = check_entry<Type<::variants::shapes::Shape>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Type<::variants::shapes::Shape>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<Option<Type<::variants::shapes::Shape>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Option<Type<::variants::shapes::Shape>>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::variants::fields::VariantFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::fields::VariantFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 4;
-    if (const Error error = measure_source<Type<::variants::shapes::Shape>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::variants::shapes::Shape>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Option<Type<::variants::shapes::Shape>>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Option<Type<::variants::shapes::Shape>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U8>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

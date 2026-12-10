@@ -1,5 +1,5 @@
 use crate::cpp::{
-    Check, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
+    Check, CodecLevels, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
     Specialization, TypeCode,
 };
 use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
@@ -75,19 +75,50 @@ impl CppGenerator {
             Box::new(self.equal_operator(cpp_name, self.message_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.compare_by_bytes(cpp_type.as_str()))),
         ];
+        let levels: CodecLevels = self.codec_levels(cx, name);
         let json_write: Block = self.message_write_json(&members);
-        let json_read: Block = self.message_read_json(&members);
+        let json_read: Block = self.message_read_json(&members, levels);
         let forms: FormsCode = self.message_forms(cx, name, &members);
         members.sort_by_key(|member: &MessageMember<'_>| member.tag);
         let functions: Vec<Box<dyn Statement>> = vec![
-            self.codec_function(&cpp_type, "measure", self.message_measure(&members, false)),
-            self.codec_function(&cpp_type, "write", self.message_write(&members, false)),
-            self.codec_function(&cpp_type, "read", self.message_read(&members)),
-            self.codec_function(&cpp_type, "write_json", json_write),
-            self.codec_function(&cpp_type, "read_json", json_read),
-            self.validate_function(&cpp_type, "validate", self.message_validate(&members)),
-            self.builder_function(&cpp_type, "measure", self.message_measure(&members, true)),
-            self.builder_function(&cpp_type, "write", self.message_write(&members, true)),
+            self.codec_function(
+                &cpp_type,
+                "measure",
+                levels,
+                self.message_measure(&members, false, levels),
+            ),
+            self.codec_function(
+                &cpp_type,
+                "write",
+                levels,
+                self.message_write(&members, false),
+            ),
+            self.codec_function(
+                &cpp_type,
+                "read",
+                levels,
+                self.message_read(&members, levels),
+            ),
+            self.codec_function(&cpp_type, "write_json", levels, json_write),
+            self.codec_function(&cpp_type, "read_json", levels, json_read),
+            self.validate_function(
+                &cpp_type,
+                "validate",
+                levels,
+                self.message_validate(&members, levels),
+            ),
+            self.builder_function(
+                &cpp_type,
+                "measure",
+                levels,
+                self.message_measure(&members, true, levels),
+            ),
+            self.builder_function(
+                &cpp_type,
+                "write",
+                levels,
+                self.message_write(&members, true),
+            ),
         ]
         .into_iter()
         .map(|function: FunctionDef| Box::new(function) as Box<dyn Statement>)
@@ -159,18 +190,24 @@ impl CppGenerator {
     /// # Note
     /// - The `members` are by tag.
     /// - A builder has no unknown fields, so a builder of no fields is no bytes.
-    fn message_measure(&self, members: &[MessageMember<'_>], is_source: bool) -> Block {
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+    fn message_measure(
+        &self,
+        members: &[MessageMember<'_>],
+        is_source: bool,
+        levels: CodecLevels,
+    ) -> Block {
+        let mut block: Block = levels.enter();
         if is_source && members.is_empty() {
             return block.with_semi("return Error::None");
         }
         block.add_semi("MessageSize size");
         for member in members {
             let ident: &str = member.ident.as_str();
+            let value: String = format!("*value.{ident}");
             let len: String = format!("size.add({})", member.tag);
             block.add_literal(format!("if (value.{ident}) {{"));
             block.add_statement(Indented(Block::default().with_statement(Check::new(
-                self.measure_call(&member.codec, &format!("*value.{ident}"), &len, is_source),
+                self.measure_call(&member.codec, &value, &len, is_source, levels),
             ))));
             block.add_literal("}");
         }
@@ -223,32 +260,34 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A field with a tag the message doesn't know can be any bytes.
-    fn message_validate(&self, members: &[MessageMember<'_>]) -> Block {
+    fn message_validate(&self, members: &[MessageMember<'_>], levels: CodecLevels) -> Block {
         let cases: Vec<(String, String)> = members
             .iter()
             .map(|member: &MessageMember<'_>| {
                 (
                     member.tag.to_string(),
-                    format!("return check_value<{}>(field, levels)", member.codec),
+                    format!(
+                        "return check_value<{}>(field{})",
+                        member.codec,
+                        levels.arg()
+                    ),
                 )
             })
             .collect();
         let body: Block = self.merged_switch("tag", cases, "return Error::None");
-        Block::default()
-            .with_statement(Check::new("enter_level(levels)"))
-            .with_statement(
-                LambdaCall::new("return read_message(bytes, ", body)
-                    .with_param("std::uint16_t", "tag")
-                    .with_param("Bytes", "field"),
-            )
+        levels.enter().with_statement(
+            LambdaCall::new("return read_message(bytes, ", body)
+                .with_param("std::uint16_t", "tag")
+                .with_param("Bytes", "field"),
+        )
     }
 
     /// Gets the body of the `read` function of a message, with its `members` by tag.
     ///
     /// # Note
     /// - A field with a tag the message doesn't know is kept.
-    fn message_read(&self, members: &[MessageMember<'_>]) -> Block {
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+    fn message_read(&self, members: &[MessageMember<'_>], levels: CodecLevels) -> Block {
+        let mut block: Block = levels.enter();
         for member in members {
             block.add_semi(format!("value.{}.reset()", member.ident));
         }
@@ -265,8 +304,10 @@ impl CppGenerator {
                 switch.add_switch_case(
                     SwitchCase::from(member.tag.to_string())
                         .with_semi(format!(
-                            "return {}::read(field, value.{}.emplace(), levels)",
-                            member.codec, member.ident
+                            "return read_value<{}>(field, value.{}.emplace(){})",
+                            member.codec,
+                            member.ident,
+                            levels.arg()
                         ))
                         .with_break(false),
                 );
@@ -320,21 +361,22 @@ impl CppGenerator {
     /// # Note
     /// - A field is by its name, or by its tag number with its encoded value in base 64.
     /// - A tag number the message doesn't know is kept, & any other name is skipped.
-    fn message_read_json(&self, members: &[MessageMember<'_>]) -> Block {
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+    fn message_read_json(&self, members: &[MessageMember<'_>], levels: CodecLevels) -> Block {
+        let arg: &str = levels.arg();
+        let mut block: Block = levels.enter();
         let mut keys: Block = Block::default();
         for member in members {
             let ident: &str = member.ident.as_str();
             block.add_semi(format!("value.{ident}.reset()"));
             keys.add_literal(format!("if (key == \"{}\") {{", member.name));
             keys.add_semi(format!(
-                "    return read_json_slot<{}>(in, value.{ident}, levels)",
+                "    return read_json_slot<{}>(in, value.{ident}{arg})",
                 member.codec
             ));
             keys.add_literal("}");
             keys.add_literal(format!("if (key == \"{}\") {{", member.tag));
             keys.add_semi(format!(
-                "    return read_json_encoded_slot<{}>(in, value.{ident}, levels)",
+                "    return read_json_encoded_slot<{}>(in, value.{ident}{arg})",
                 member.codec
             ));
             keys.add_literal("}");

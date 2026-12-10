@@ -63,12 +63,9 @@ inline proto_packet::Error OldPointBuf::set_x(std::uint8_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::deprecated::OldPoint>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldPoint>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U8::measure(value.x, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.x, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -80,18 +77,15 @@ inline std::uint8_t* Type<::deprecated::OldPoint>::write(const Value& value, std
     return out + 1;
 }
 
-inline Error Type<::deprecated::OldPoint>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U8::read_fixed(p, value.x, levels); error != Error::None) {
+inline Error Type<::deprecated::OldPoint>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U8>(p, value.x); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::deprecated::OldPoint>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::deprecated::OldPoint>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::deprecated::OldPoint>::write_json(JsonWriter& out, const Value& value) {
@@ -104,14 +98,11 @@ inline Error Type<::deprecated::OldPoint>::write_json(JsonWriter& out, const Val
     return Error::None;
 }
 
-inline Error Type<::deprecated::OldPoint>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::OldPoint>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {
-            return read_json_field<U8>(in, value.x, seen[0], levels);
+            return read_json_field<U8>(in, value.x, seen[0]);
         }
         return in.skip();
     });
@@ -121,18 +112,15 @@ inline Error Type<::deprecated::OldPoint>::read_json(JsonReader& in, Value& valu
     return check_seen(seen);
 }
 
-inline Error Type<::deprecated::OldPoint>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+inline Error Type<::deprecated::OldPoint>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::deprecated::OldPoint>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::deprecated::OldPoint>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

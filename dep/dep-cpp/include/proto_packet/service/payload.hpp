@@ -27,7 +27,7 @@ ServiceResult<typename C::Value> decode_request(Format format, Bytes request) {
         const std::string_view text(reinterpret_cast<const char*>(request.data()), request.size());
         error = codec::read_json_from<C>(text, *result);
     } else {
-        error = C::read(request, *result, codec::max_levels);
+        error = codec::read_value<C>(request, *result);
     }
     if (error != Error::None) {
         return ServiceError(ServiceErrorReason::BadRequest, std::string(message(error)));

@@ -80,20 +80,17 @@ inline proto_packet::Error FloatCasesBuf::set_two(std::optional<double> value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::optional_cases::FloatCases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::FloatCases>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = Option<F32>::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<F32>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = Option<F64>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<F64>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -126,10 +123,7 @@ inline std::uint8_t* Type<::variants::optional_cases::FloatCases>::write(const V
     }
 }
 
-inline Error Type<::variants::optional_cases::FloatCases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::FloatCases>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -137,10 +131,10 @@ inline Error Type<::variants::optional_cases::FloatCases>::read(Bytes bytes, Val
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return Option<F32>::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<Option<F32>>(rest, value.value.emplace<0>().value);
         }
         case 2: {
-            return Option<F64>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Option<F64>>(rest, value.value.emplace<1>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<2>());
@@ -173,10 +167,7 @@ inline Error Type<::variants::optional_cases::FloatCases>::write_json(JsonWriter
     }
 }
 
-inline Error Type<::variants::optional_cases::FloatCases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::FloatCases>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -187,13 +178,13 @@ inline Error Type<::variants::optional_cases::FloatCases>::read_json(JsonReader&
     }
     Error error = Error::None;
     if (key == "One") {
-        error = Option<F32>::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<Option<F32>>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<Option<F32>>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<Option<F32>>(value.value.emplace<0>().value);
     } else if (key == "Two") {
-        error = Option<F64>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Option<F64>>(in, value.value.emplace<1>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<Option<F64>>(value.value.emplace<1>().value, levels);
+        error = reader.read_encoded<Option<F64>>(value.value.emplace<1>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<2>());
     }
@@ -203,10 +194,7 @@ inline Error Type<::variants::optional_cases::FloatCases>::read_json(JsonReader&
     return reader.close();
 }
 
-inline Error Type<::variants::optional_cases::FloatCases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::FloatCases>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -214,10 +202,10 @@ inline Error Type<::variants::optional_cases::FloatCases>::validate(Bytes bytes,
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Option<F32>>(rest, levels);
+            return check_value<Option<F32>>(rest);
         }
         case 2: {
-            return check_value<Option<F64>>(rest, levels);
+            return check_value<Option<F64>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -225,20 +213,17 @@ inline Error Type<::variants::optional_cases::FloatCases>::validate(Bytes bytes,
     }
 }
 
-inline Error Type<::variants::optional_cases::FloatCases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::FloatCases>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Option<F32>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<F32>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Option<F64>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<F64>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

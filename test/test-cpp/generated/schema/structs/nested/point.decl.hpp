@@ -171,14 +171,17 @@ struct Type<::structs::nested::Point> : FixedTraits<8> {
     using Value = ::structs::nested::Point;
     using Ref = ::structs::nested::PointRef;
 
-    static Error measure(const Value& value, std::size_t& len, int levels);
+    static constexpr bool takes_levels = false;
+    static constexpr int most_levels = 1;
+
+    static Error measure(const Value& value, std::size_t& len);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
-    static Error read_fixed(const std::uint8_t* p, Value& value, int levels);
-    static Error read(Bytes bytes, Value& value, int levels);
+    static Error read_fixed(const std::uint8_t* p, Value& value);
+    static Error read(Bytes bytes, Value& value);
     static Error write_json(JsonWriter& out, const Value& value);
-    static Error read_json(JsonReader& in, Value& value, int levels);
-    static Error validate_fixed(const std::uint8_t* p, int levels);
-    static Error validate(Bytes bytes, int levels);
+    static Error read_json(JsonReader& in, Value& value);
+    static Error validate_fixed(const std::uint8_t* p);
+    static Error validate(Bytes bytes);
 };
 
 } // namespace proto_packet::codec

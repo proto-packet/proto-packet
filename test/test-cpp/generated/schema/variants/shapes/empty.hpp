@@ -51,10 +51,7 @@ inline Empty EmptyBuf::decode() const {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::shapes::Empty>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::shapes::Empty>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         default: {
@@ -79,10 +76,7 @@ inline std::uint8_t* Type<::variants::shapes::Empty>::write(const Value& value, 
     }
 }
 
-inline Error Type<::variants::shapes::Empty>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::shapes::Empty>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -104,10 +98,7 @@ inline Error Type<::variants::shapes::Empty>::write_json(JsonWriter& out, const 
     }
 }
 
-inline Error Type<::variants::shapes::Empty>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::shapes::Empty>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -123,10 +114,7 @@ inline Error Type<::variants::shapes::Empty>::read_json(JsonReader& in, Value& v
     return reader.close();
 }
 
-inline Error Type<::variants::shapes::Empty>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::shapes::Empty>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;

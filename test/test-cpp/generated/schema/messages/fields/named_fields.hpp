@@ -63,13 +63,10 @@ inline void NamedFieldsBuf::clear_one() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::fields::NamedFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::NamedFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Type<::messages::fields::GeneralFields>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::messages::fields::GeneralFields>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
@@ -89,16 +86,13 @@ inline std::uint8_t* Type<::messages::fields::NamedFields>::write(const Value& v
     return writer.finish();
 }
 
-inline Error Type<::messages::fields::NamedFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::NamedFields>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Type<::messages::fields::GeneralFields>::read(field, value.one.emplace(), levels);
+                return read_value<Type<::messages::fields::GeneralFields>>(field, value.one.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -122,31 +116,25 @@ inline Error Type<::messages::fields::NamedFields>::write_json(JsonWriter& out, 
     return Error::None;
 }
 
-inline Error Type<::messages::fields::NamedFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::NamedFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Type<::messages::fields::GeneralFields>>(in, value.one, levels);
+            return read_json_slot<Type<::messages::fields::GeneralFields>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Type<::messages::fields::GeneralFields>>(in, value.one, levels);
+            return read_json_encoded_slot<Type<::messages::fields::GeneralFields>>(in, value.one);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::fields::NamedFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::NamedFields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Type<::messages::fields::GeneralFields>>(field, levels);
+                return check_value<Type<::messages::fields::GeneralFields>>(field);
             }
             default: {
                 return Error::None;
@@ -155,13 +143,10 @@ inline Error Type<::messages::fields::NamedFields>::validate(Bytes bytes, int le
     });
 }
 
-inline Error Type<::messages::fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::NamedFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Type<::messages::fields::GeneralFields>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Type<::messages::fields::GeneralFields>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }

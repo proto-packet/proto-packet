@@ -47,10 +47,7 @@ inline Empty EmptyBuf::decode() const {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::empty::Empty>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::empty::Empty>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (const Error error = size.add_unknown(value.unknown_fields, tags); error != Error::None) {
         return error;
@@ -64,10 +61,7 @@ inline std::uint8_t* Type<::messages::empty::Empty>::write(const Value& value, s
     return writer.finish();
 }
 
-inline Error Type<::messages::empty::Empty>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::empty::Empty>::read(Bytes bytes, Value& value) {
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         return add_unknown_field(tag, field, value.unknown_fields);
@@ -82,29 +76,20 @@ inline Error Type<::messages::empty::Empty>::write_json(JsonWriter& out, const V
     return Error::None;
 }
 
-inline Error Type<::messages::empty::Empty>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::empty::Empty>::read_json(JsonReader& in, Value& value) {
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::empty::Empty>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::empty::Empty>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t, Bytes) {
         return Error::None;
     });
 }
 
-inline Error Type<::messages::empty::Empty>::measure(const Builder&, std::size_t&, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::empty::Empty>::measure(const Builder&, std::size_t&) {
     return Error::None;
 }
 

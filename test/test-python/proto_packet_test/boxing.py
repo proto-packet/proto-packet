@@ -1215,13 +1215,11 @@ class _Point__Codec(pps.StructCodec[Point]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Point:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
         x_, y_ = _Point__S0.unpack_from(b, s)
         return Point(x_, y_)
 
     def encode(self, v: Point, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Point__S0.pack(v.x, v.y)
 
 
@@ -1229,44 +1227,42 @@ class _BoxedFields__Codec(pps.StructCodec[BoxedFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BoxedFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 25)
         five_, bits = _BoxedFields__S0.unpack_from(b, s + 22)
         if bits >> 2:
             pps.invalid_bits()
         if bits & 1:
-            two_ = _Point.decode(b, s + 8, s + 16, levels - 1)
+            two_ = _Point.decode(b, s + 8, s + 16, levels)
         else:
             two_ = pps.zeros(b, s + 8, s + 16)
         if bits & 2:
-            four_ = _BoxedFields__four.decode(b, s + 25, e, levels - 1)
+            four_ = _BoxedFields__four.decode(b, s + 25, e, levels)
         else:
             four_ = pps.empty(s + 25, e)
         return BoxedFields(
-            _Point.decode(b, s, s + 8, levels - 1),
+            _Point.decode(b, s, s + 8, levels),
             two_,
-            _BoxedFields__three.decode(b, s + 16, s + 22, levels - 1),
+            _BoxedFields__three.decode(b, s + 16, s + 22, levels),
             four_,
             _Color.of(five_),
         )
 
     def encode(self, v: BoxedFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.two is not None:
             bits |= 1
         if v.four is not None:
             bits |= 2
-        _Point.encode(v.one, out, levels - 1)
+        _Point.encode(v.one, out, levels)
         if v.two is None:
             out += bytes(8)
         else:
-            _Point.encode(v.two, out, levels - 1)
-        _BoxedFields__three.encode(v.three, out, levels - 1)
+            _Point.encode(v.two, out, levels)
+        _BoxedFields__three.encode(v.three, out, levels)
         out += _BoxedFields__S0.pack(_Color.raw(v.five), bits)
         if v.four is not None:
-            _BoxedFields__four.encode(v.four, out, levels - 1)
+            _BoxedFields__four.encode(v.four, out, levels)
         pps.check_len(out, start)
 
 
@@ -1274,27 +1270,23 @@ class _BoxedPoint__Codec(pps.StructCodec[BoxedPoint]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BoxedPoint:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
-        return BoxedPoint(_Point.decode(b, s, s + 8, levels - 1))
+        return BoxedPoint(_Point.decode(b, s, s + 8, levels))
 
     def encode(self, v: BoxedPoint, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
-        _Point.encode(v.point, out, levels - 1)
+        _Point.encode(v.point, out, levels)
 
 
 class _BoxedPoints__Codec(pps.StructCodec[BoxedPoints]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BoxedPoints:
-        pps.check_level(levels)
         pps.check_header(s, e, 0)
-        return BoxedPoints(_BoxedPoints__points.decode(b, s, e, levels - 1))
+        return BoxedPoints(_BoxedPoints__points.decode(b, s, e, levels))
 
     def encode(self, v: BoxedPoints, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
-        _BoxedPoints__points.encode(v.points, out, levels - 1)
+        _BoxedPoints__points.encode(v.points, out, levels)
         pps.check_len(out, start)
 
 
@@ -1356,7 +1348,6 @@ class _BoxedMessage__Codec(pps.MessageCodec[BoxedMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> BoxedMessage:
-        pps.check_level(levels)
         one_ = None
         two_ = None
         three_ = None
@@ -1364,11 +1355,11 @@ class _BoxedMessage__Codec(pps.MessageCodec[BoxedMessage]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = _Point.decode(b, fs, fe, levels - 1)
+                    one_ = _Point.decode(b, fs, fe, levels)
                 case 2:
-                    two_ = _BoxedMessage__two.decode(b, fs, fe, levels - 1)
+                    two_ = _BoxedMessage__two.decode(b, fs, fe, levels)
                 case 3:
-                    three_ = pp.Some(_BoxedMessage__three.decode(b, fs, fe, levels - 1))
+                    three_ = pp.Some(_BoxedMessage__three.decode(b, fs, fe, levels))
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return BoxedMessage(
@@ -1388,13 +1379,13 @@ class _BoxedMessage__Codec(pps.MessageCodec[BoxedMessage]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _Point.encode(v.one, out, levels - 1)
+            _Point.encode(v.one, out, levels)
             w.end()
         if v.two is not None:
-            _BoxedMessage__two.encode(v.two, out, levels - 1)
+            _BoxedMessage__two.encode(v.two, out, levels)
             w.end()
         if v.three is not None:
-            _BoxedMessage__three.encode(v.three.value, out, levels - 1)
+            _BoxedMessage__three.encode(v.three.value, out, levels)
             w.end()
         w.finish()
 
@@ -1411,7 +1402,7 @@ class _Tree__Codec(pps.MessageCodec[Tree]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    value_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    value_ = pps.U32.decode(b, fs, fe, levels)
                 case 2:
                     left_ = _Tree.decode(b, fs, fe, levels - 1)
                 case 3:
@@ -1435,7 +1426,7 @@ class _Tree__Codec(pps.MessageCodec[Tree]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.value is not None:
-            pps.U32.encode(v.value, out, levels - 1)
+            pps.U32.encode(v.value, out, levels)
             w.end()
         if v.left is not None:
             _Tree.encode(v.left, out, levels - 1)
@@ -1450,13 +1441,11 @@ class _LargeStruct__Codec(pps.StructCodec[LargeStruct]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> LargeStruct:
-        pps.check_level(levels)
         pps.check_size(s, e, 4194304)
         (large_,) = _LargeStruct__S0.unpack_from(b, s)
         return LargeStruct(large_)
 
     def encode(self, v: LargeStruct, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _LargeStruct__S0.pack(_LargeStruct__large.raw(v.large))
 
 
@@ -1464,13 +1453,12 @@ class _LargeMessage__Codec(pps.MessageCodec[LargeMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> LargeMessage:
-        pps.check_level(levels)
         large_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    large_ = _LargeMessage__large.decode(b, fs, fe, levels - 1)
+                    large_ = _LargeMessage__large.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return LargeMessage(
@@ -1484,7 +1472,7 @@ class _LargeMessage__Codec(pps.MessageCodec[LargeMessage]):
             tags.append(1)
         w = pps.MessageWriter(out, tags)
         if v.large is not None:
-            _LargeMessage__large.encode(v.large, out, levels - 1)
+            _LargeMessage__large.encode(v.large, out, levels)
             w.end()
         w.finish()
 
@@ -1511,16 +1499,21 @@ _Point = _Point__Codec(Point, PointRef, 8)
 _BoxedFields = _BoxedFields__Codec(BoxedFields, BoxedFieldsRef, None, 25)
 _BoxedPoint = _BoxedPoint__Codec(BoxedPoint, BoxedPointRef, 8)
 _BoxedPoints = _BoxedPoints__Codec(BoxedPoints, BoxedPointsRef, None, 0)
-_Node = _Node__Codec(Node, NodeRef, None, 5)
-_Fork = _Fork__Codec(Fork, ForkRef, None, 5)
+_Node = _Node__Codec(Node, NodeRef, None, 5, counted=True)
+_Fork = _Fork__Codec(Fork, ForkRef, None, 5, counted=True)
 _BoxedMessage = _BoxedMessage__Codec(BoxedMessage, BoxedMessageRef)
-_Tree = _Tree__Codec(Tree, TreeRef)
+_Tree = _Tree__Codec(Tree, TreeRef, counted=True)
 _BoxedVariant = pps.VariantCodec(
     BoxedVariant,
     BoxedVariantUnrecognized,
     BoxedVariantRef,
 )
-_Expression = pps.VariantCodec(Expression, ExpressionUnrecognized, ExpressionRef)
+_Expression = pps.VariantCodec(
+    Expression,
+    ExpressionUnrecognized,
+    ExpressionRef,
+    counted=True,
+)
 _LargeStruct = _LargeStruct__Codec(LargeStruct, LargeStructRef, 4194304)
 _LargeMessage = _LargeMessage__Codec(LargeMessage, LargeMessageRef)
 _LargeVariant = pps.VariantCodec(
@@ -1528,8 +1521,8 @@ _LargeVariant = pps.VariantCodec(
     LargeVariantUnrecognized,
     LargeVariantRef,
 )
-_Chain = pps.VariantCodec(Chain, ChainUnrecognized, ChainRef)
-_Link = _Link__Codec(Link, LinkRef, None, 4)
+_Chain = pps.VariantCodec(Chain, ChainUnrecognized, ChainRef, counted=True)
+_Link = _Link__Codec(Link, LinkRef, None, 4, counted=True)
 
 _Point__S0 = struct.Struct("<ii")
 _BoxedFields__three = pps.ArrayCodec(pps.U16, 3)

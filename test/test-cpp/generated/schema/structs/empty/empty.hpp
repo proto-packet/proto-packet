@@ -51,10 +51,7 @@ inline Empty EmptyBuf::decode() const {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::empty::Empty>::measure(const Value&, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::empty::Empty>::measure(const Value&, std::size_t& len) {
     len += 0;
     return Error::None;
 }
@@ -63,15 +60,12 @@ inline std::uint8_t* Type<::structs::empty::Empty>::write(const Value&, std::uin
     return out;
 }
 
-inline Error Type<::structs::empty::Empty>::read_fixed(const std::uint8_t*, Value&, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::empty::Empty>::read_fixed(const std::uint8_t*, Value&) {
     return Error::None;
 }
 
-inline Error Type<::structs::empty::Empty>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::empty::Empty>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::empty::Empty>::write_json(JsonWriter& out, const Value&) {
@@ -80,24 +74,18 @@ inline Error Type<::structs::empty::Empty>::write_json(JsonWriter& out, const Va
     return Error::None;
 }
 
-inline Error Type<::structs::empty::Empty>::read_json(JsonReader& in, Value&, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::empty::Empty>::read_json(JsonReader& in, Value&) {
     return read_object(in, [&](std::string_view) {
         return in.skip();
     });
 }
 
-inline Error Type<::structs::empty::Empty>::validate_fixed(const std::uint8_t*, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::empty::Empty>::validate_fixed(const std::uint8_t*) {
     return Error::None;
 }
 
-inline Error Type<::structs::empty::Empty>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::empty::Empty>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

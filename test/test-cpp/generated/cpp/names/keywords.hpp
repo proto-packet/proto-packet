@@ -111,21 +111,18 @@ inline proto_packet::Error KeywordsBuf::set_assert(std::uint8_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::app::model::names::Keywords>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Keywords>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U8::measure(value.class_, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.class_, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.int_, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.int_, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.std_, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.std_, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.assert_, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.assert_, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -140,27 +137,24 @@ inline std::uint8_t* Type<::app::model::names::Keywords>::write(const Value& val
     return out + 4;
 }
 
-inline Error Type<::app::model::names::Keywords>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::app::model::names::Keywords>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U8>(p, value.class_); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p, value.class_, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 1, value.int_); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 1, value.int_, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 2, value.std_); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 2, value.std_, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U8::read_fixed(p + 3, value.assert_, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 3, value.assert_); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::app::model::names::Keywords>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::app::model::names::Keywords>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::app::model::names::Keywords>::write_json(JsonWriter& out, const Value& value) {
@@ -188,23 +182,20 @@ inline Error Type<::app::model::names::Keywords>::write_json(JsonWriter& out, co
     return Error::None;
 }
 
-inline Error Type<::app::model::names::Keywords>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Keywords>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "class") {
-            return read_json_field<U8>(in, value.class_, seen[0], levels);
+            return read_json_field<U8>(in, value.class_, seen[0]);
         }
         if (key == "int") {
-            return read_json_field<U8>(in, value.int_, seen[1], levels);
+            return read_json_field<U8>(in, value.int_, seen[1]);
         }
         if (key == "std") {
-            return read_json_field<U8>(in, value.std_, seen[2], levels);
+            return read_json_field<U8>(in, value.std_, seen[2]);
         }
         if (key == "assert") {
-            return read_json_field<U8>(in, value.assert_, seen[3], levels);
+            return read_json_field<U8>(in, value.assert_, seen[3]);
         }
         return in.skip();
     });
@@ -214,27 +205,24 @@ inline Error Type<::app::model::names::Keywords>::read_json(JsonReader& in, Valu
     return check_seen(seen);
 }
 
-inline Error Type<::app::model::names::Keywords>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::app::model::names::Keywords>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 1); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 2); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 2, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U8>(p + 3, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 3); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::app::model::names::Keywords>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::app::model::names::Keywords>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

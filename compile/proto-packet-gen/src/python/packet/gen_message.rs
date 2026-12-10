@@ -1,5 +1,5 @@
-use crate::is_byte;
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PyType, PythonGenerator};
+use crate::{TypeLevels, is_byte};
 use proto_packet_tree::{
     GeneralType, Message, MessageField, TypeDec, TypeTag, WithFieldName, WithTypeTag,
 };
@@ -15,6 +15,9 @@ struct MessageFieldPlan<'a> {
 
     /// The code of the codec of a value, which is never split.
     codec: String,
+
+    /// If a value is a level below the message. (see [PythonGenerator::is_nested])
+    is_nested: bool,
 }
 
 impl MessageFieldPlan<'_> {
@@ -52,6 +55,7 @@ impl PythonGenerator {
         type_dec: &TypeDec,
     ) {
         let class: String = self.class_name(message);
+        let levels: TypeLevels = context.type_dec_levels(message);
         let mut fields: Vec<MessageFieldPlan<'_>> = message
             .fields()
             .iter()
@@ -63,8 +67,15 @@ impl PythonGenerator {
                     class.as_str(),
                     attr.as_str(),
                     field.type_tag(),
+                    levels.is_counted(),
                 );
-                MessageFieldPlan { field, attr, codec }
+                let is_nested: bool = self.is_nested(context, levels, field.type_tag());
+                MessageFieldPlan {
+                    field,
+                    attr,
+                    codec,
+                    is_nested,
+                }
             })
             .collect();
         sections
@@ -78,16 +89,15 @@ impl PythonGenerator {
         fields.sort_by_key(MessageFieldPlan::tag);
         sections
             .codec_classes
-            .push(self.message_codec_class(&class, &fields));
+            .push(self.message_codec_class(&class, levels, &fields));
+        let mut args: Vec<PyExpr> = vec![
+            PyExpr::atom(class.as_str()),
+            PyExpr::atom(format!("{class}Ref")),
+        ];
+        args.extend(self.counted_arg(levels));
         sections.codecs.push((
             format!("_{class}"),
-            PyExpr::call(
-                format!("_{class}__Codec"),
-                vec![
-                    PyExpr::atom(class.as_str()),
-                    PyExpr::atom(format!("{class}Ref")),
-                ],
-            ),
+            PyExpr::call(format!("_{class}__Codec"), args),
         ));
         sections.defines.push(PyExpr::exploded_call(
             format!("_{class}.define"),
@@ -141,8 +151,16 @@ impl PythonGenerator {
         PyExpr::call("pps.Field", args)
     }
 
-    /// Gets the codec class of the message with the `class`, whose `fields` are in tag order.
-    fn message_codec_class(&self, class: &str, fields: &[MessageFieldPlan<'_>]) -> PyCode {
+    /// Gets the codec class of the message with the `class`, the `levels` & the `fields`.
+    ///
+    /// # Note
+    /// - The `fields` are in tag order.
+    fn message_codec_class(
+        &self,
+        class: &str,
+        levels: TypeLevels,
+        fields: &[MessageFieldPlan<'_>],
+    ) -> PyCode {
         let mut code: PyCode = PyCode::default();
         let base: String = format!("pps.MessageCodec[{class}]");
         code.header(format!("class _{class}__Codec").as_str(), &[base], ":");
@@ -151,7 +169,7 @@ impl PythonGenerator {
         code.blank();
         self.decode_header(&mut code, class);
         code.indent();
-        self.gen_message_decode(&mut code, class, fields);
+        self.gen_message_decode(&mut code, class, levels, fields);
         code.dedent();
         if !fields.is_empty() {
             code.blank();
@@ -164,9 +182,17 @@ impl PythonGenerator {
         code
     }
 
-    /// Adds the body of the `decode` method of the message with the `class` & the `fields`.
-    fn gen_message_decode(&self, code: &mut PyCode, class: &str, fields: &[MessageFieldPlan<'_>]) {
-        code.line("pps.check_level(levels)");
+    /// Adds the body of the `decode` method of the message with the `class`, `levels` & `fields`.
+    fn gen_message_decode(
+        &self,
+        code: &mut PyCode,
+        class: &str,
+        levels: TypeLevels,
+        fields: &[MessageFieldPlan<'_>],
+    ) {
+        if levels.is_counted() {
+            code.line("pps.check_level(levels)");
+        }
         if fields.is_empty() {
             code.line(format!(
                 "return {class}(unknown_fields=pps.all_unknown(b, s, e))"
@@ -220,7 +246,7 @@ impl PythonGenerator {
                     PyExpr::atom("b"),
                     PyExpr::atom("fs"),
                     PyExpr::atom("fe"),
-                    PyExpr::atom("levels - 1"),
+                    self.levels_arg(field.is_nested),
                 ],
             ),
         };
@@ -269,7 +295,7 @@ impl PythonGenerator {
                                 vec![
                                     PyExpr::atom(value),
                                     PyExpr::atom("out"),
-                                    PyExpr::atom("levels - 1"),
+                                    self.levels_arg(field.is_nested),
                                 ],
                             );
                             code.statement("", &encode, "");

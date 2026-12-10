@@ -93,13 +93,11 @@ class _SpecialTypes__Codec(pps.StructCodec[SpecialTypes]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> SpecialTypes:
-        pps.check_level(levels)
         pps.check_header(s, e, 16)
         (one_,) = _SpecialTypes__S0.unpack_from(b, s)
         return SpecialTypes(pps.UUID.of(one_), pps.to_str(b, s + 16, e))
 
     def encode(self, v: SpecialTypes, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _SpecialTypes__S0.pack(pps.UUID.raw(v.one))
         out += pps.str_bytes(v.two)

@@ -1,0 +1,7 @@
+// error: G_CASE_NAME_CONFLICT
+
+// Two cases that make the same constant in upper snake case.
+enum Color {
+    Red = 1;
+    RED = 2;
+}

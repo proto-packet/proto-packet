@@ -122,21 +122,18 @@ inline proto_packet::Error EnumFieldsBuf::set_four(::enums::colors::Level value)
 
 namespace proto_packet::codec {
 
-inline Error Type<::enums::fields::EnumFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Enum<::enums::colors::Color>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Enum<::enums::colors::Color>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Option<Enum<::enums::colors::Color>>::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Option<Enum<::enums::colors::Color>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Enum<::enums::colors::Level>::measure(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Enum<::enums::colors::Level>>(value.four, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -151,27 +148,24 @@ inline std::uint8_t* Type<::enums::fields::EnumFields>::write(const Value& value
     return out + 7;
 }
 
-inline Error Type<::enums::fields::EnumFields>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::enums::fields::EnumFields>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<Enum<::enums::colors::Color>>(p, value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = Enum<::enums::colors::Color>::read_fixed(p, value.one, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Option<Enum<::enums::colors::Color>>>(p + 2, value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = Option<Enum<::enums::colors::Color>>::read_fixed(p + 2, value.two, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 4, value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 4, value.three, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = Enum<::enums::colors::Level>::read_fixed(p + 5, value.four, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Enum<::enums::colors::Level>>(p + 5, value.four); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::enums::fields::EnumFields>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::enums::fields::EnumFields>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::enums::fields::EnumFields>::write_json(JsonWriter& out, const Value& value) {
@@ -201,24 +195,21 @@ inline Error Type<::enums::fields::EnumFields>::write_json(JsonWriter& out, cons
     return Error::None;
 }
 
-inline Error Type<::enums::fields::EnumFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Enum<::enums::colors::Color>>(in, value.one, seen[0], levels);
+            return read_json_field<Enum<::enums::colors::Color>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Enum<::enums::colors::Color>>(in, value.two, levels);
+            return read_json_slot<Enum<::enums::colors::Color>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_field<U8>(in, value.three, seen[1], levels);
+            return read_json_field<U8>(in, value.three, seen[1]);
         }
         if (key == "four") {
-            return read_json_field<Enum<::enums::colors::Level>>(in, value.four, seen[2], levels);
+            return read_json_field<Enum<::enums::colors::Level>>(in, value.four, seen[2]);
         }
         return in.skip();
     });
@@ -228,27 +219,24 @@ inline Error Type<::enums::fields::EnumFields>::read_json(JsonReader& in, Value&
     return check_seen(seen);
 }
 
-inline Error Type<::enums::fields::EnumFields>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::enums::fields::EnumFields>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<Enum<::enums::colors::Color>>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Enum<::enums::colors::Color>>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<Option<Enum<::enums::colors::Color>>>(p + 2); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Option<Enum<::enums::colors::Color>>>(p + 2, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 4); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 4, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<Enum<::enums::colors::Level>>(p + 5, levels); error != Error::None) {
+    if (const Error error = check_fixed<Enum<::enums::colors::Level>>(p + 5); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::enums::fields::EnumFields>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::enums::fields::EnumFields>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

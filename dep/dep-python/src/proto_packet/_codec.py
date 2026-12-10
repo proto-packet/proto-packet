@@ -89,7 +89,8 @@ class Codec[T]:
     """How a value of a type is encoded, decoded, ordered & written as JSON.
 
     - A value is decoded from the bytes of `b` from `s` to `e`, & is appended to `out`.
-    - The `levels` are the levels that are left for the value.
+    - The `levels` are the levels left for the value, which a type that counts them checks.
+    - A type that doesn't count them passes them on as they are, since its values fit in them.
     """
 
     __slots__ = (

@@ -90,18 +90,15 @@ inline proto_packet::Error TextHolderBuf::set_note(std::string_view value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::layout::TextHolder>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::TextHolder>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 4;
-    if (const Error error = U8::measure(value.id, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.id, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::structs::layout::Texts>::measure(value.texts, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::layout::Texts>>(value.texts, size); error != Error::None) {
         return error;
     }
-    if (const Error error = String::measure(value.note, size, levels); error != Error::None) {
+    if (const Error error = measure_value<String>(value.note, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -119,22 +116,19 @@ inline std::uint8_t* Type<::structs::layout::TextHolder>::write(const Value& val
     return entries.out();
 }
 
-inline Error Type<::structs::layout::TextHolder>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::TextHolder>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 5); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U8::read_fixed(p, value.id, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p, value.id); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(1), 2);
-    if (const Error error = entries.read<Type<::structs::layout::Texts>>(value.texts, levels); error != Error::None) {
+    if (const Error error = entries.read<Type<::structs::layout::Texts>>(value.texts); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<String>(value.note, levels); error != Error::None) {
+    if (const Error error = entries.read<String>(value.note); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -160,20 +154,17 @@ inline Error Type<::structs::layout::TextHolder>::write_json(JsonWriter& out, co
     return Error::None;
 }
 
-inline Error Type<::structs::layout::TextHolder>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::TextHolder>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "id") {
-            return read_json_field<U8>(in, value.id, seen[0], levels);
+            return read_json_field<U8>(in, value.id, seen[0]);
         }
         if (key == "texts") {
-            return read_json_field<Type<::structs::layout::Texts>>(in, value.texts, seen[1], levels);
+            return read_json_field<Type<::structs::layout::Texts>>(in, value.texts, seen[1]);
         }
         if (key == "note") {
-            return read_json_field<String>(in, value.note, seen[2], levels);
+            return read_json_field<String>(in, value.note, seen[2]);
         }
         return in.skip();
     });
@@ -183,39 +174,33 @@ inline Error Type<::structs::layout::TextHolder>::read_json(JsonReader& in, Valu
     return check_seen(seen);
 }
 
-inline Error Type<::structs::layout::TextHolder>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::TextHolder>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 5); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(1), 2);
-    if (const Error error = check_entry<Type<::structs::layout::Texts>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Type<::structs::layout::Texts>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<String>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::layout::TextHolder>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::TextHolder>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 4;
-    if (const Error error = measure_source<U8>(value.id, size, levels); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.id, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Type<::structs::layout::Texts>>(value.texts, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::structs::layout::Texts>>(value.texts, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<String>(value.note, size, levels); error != Error::None) {
+    if (const Error error = measure_source<String>(value.note, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

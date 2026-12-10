@@ -322,7 +322,6 @@ class _GreetRequest__Codec(pps.MessageCodec[GreetRequest]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> GreetRequest:
-        pps.check_level(levels)
         name_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
@@ -351,7 +350,6 @@ class _GreetResponse__Codec(pps.MessageCodec[GreetResponse]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> GreetResponse:
-        pps.check_level(levels)
         greeting_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):

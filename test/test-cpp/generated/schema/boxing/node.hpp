@@ -88,7 +88,7 @@ inline Error Type<::boxing::Node>::measure(const Value& value, std::size_t& len,
         return error;
     }
     std::size_t size = 1;
-    if (const Error error = U32::measure(value.value, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.value, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = measure_slot<Boxed<Type<::boxing::Node>>>(value.next, size, levels); error != Error::None) {
@@ -117,7 +117,7 @@ inline Error Type<::boxing::Node>::read(Bytes bytes, Value& value, int levels) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U32::read_fixed(p, value.value, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U32>(p, value.value, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[4], 1); error != Error::None) {

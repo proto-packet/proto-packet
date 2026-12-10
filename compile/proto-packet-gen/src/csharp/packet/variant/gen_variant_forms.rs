@@ -160,7 +160,7 @@ impl CSharpGenerator {
         for case in cases {
             result.add_nested_type(self.builder_case_class(context, names, case));
         }
-        result.add_nested_type(self.builder_unrecognized_class(names));
+        result.add_nested_type(self.builder_unrecognized_class(names, cases));
         result
     }
 
@@ -281,9 +281,9 @@ impl CSharpGenerator {
         class
     }
 
-    /// Creates the class of the builder of a case that the variant with the `names` doesn't
-    /// know.
-    fn builder_unrecognized_class(&self, names: &FormNames) -> Class {
+    /// Creates the class of the builder of a case that the variant with the `names` & the `cases`
+    /// doesn't know.
+    fn builder_unrecognized_class(&self, names: &FormNames, cases: &[VariantCaseContext]) -> Class {
         let memory: &str = CSharpContext::MEMORY;
         Class::from("Unrecognized")
             .with_comment(" A case that the type doesn't know, with its tag number and its value.")
@@ -291,12 +291,7 @@ impl CSharpGenerator {
             .with_modifier(Modifier::Sealed)
             .with_base_type(names.builder_path())
             .with_constructor(
-                Constructor::from("Unrecognized")
-                    .with_comment(
-                        " Creates the case with the <paramref name=\"tagNumber\"/> and the \
-                         encoded <paramref name=\"value\"/>.",
-                    )
-                    .with_access(Access::Public)
+                self.unrecognized_constructor(cases)
                     .with_param(("tagNumber", "ushort"))
                     .with_param(("value", memory))
                     .with_semi("TagNumber = tagNumber")

@@ -296,13 +296,11 @@ class _FunctionNames__Codec(pps.StructCodec[FunctionNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FunctionNames:
-        pps.check_level(levels)
         pps.check_size(s, e, 5)
         new_, decode__, as_bytes_, min_, into_ = _FunctionNames__S0.unpack_from(b, s)
         return FunctionNames(new_, decode__, as_bytes_, min_, into_)
 
     def encode(self, v: FunctionNames, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _FunctionNames__S0.pack(v.new, v.decode_, v.as_bytes, v.min, v.into)
 
 
@@ -310,13 +308,11 @@ class _KeywordNames__Codec(pps.StructCodec[KeywordNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> KeywordNames:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
         (option_,) = _KeywordNames__S0.unpack_from(b, s)
         return KeywordNames(option_)
 
     def encode(self, v: KeywordNames, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _KeywordNames__S0.pack(v.option)
 
 
@@ -324,13 +320,11 @@ class _ClearNames__Codec(pps.StructCodec[ClearNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ClearNames:
-        pps.check_level(levels)
         pps.check_size(s, e, 2)
         name_, clear_name_ = _ClearNames__S0.unpack_from(b, s)
         return ClearNames(name_, clear_name_)
 
     def encode(self, v: ClearNames, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _ClearNames__S0.pack(v.name, v.clear_name)
 
 

@@ -760,7 +760,6 @@ class _ManyBits__Codec(pps.StructCodec[ManyBits]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ManyBits:
-        pps.check_level(levels)
         pps.check_size(s, e, 2)
         (bits,) = _ManyBits__S0.unpack_from(b, s)
         if bits >> 11:
@@ -779,7 +778,6 @@ class _ManyBits__Codec(pps.StructCodec[ManyBits]):
         )
 
     def encode(self, v: ManyBits, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.one:
             bits |= 1
@@ -810,7 +808,6 @@ class _Flags__Codec(pps.StructCodec[Flags]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Flags:
-        pps.check_level(levels)
         pps.check_size(s, e, 2)
         count_, bits = _Flags__S0.unpack_from(b, s)
         if bits >> 2:
@@ -819,7 +816,6 @@ class _Flags__Codec(pps.StructCodec[Flags]):
         return Flags(bits & 1 != 0, count_)
 
     def encode(self, v: Flags, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.set:
             bits |= 1
@@ -833,25 +829,19 @@ class _FlagHolder__Codec(pps.StructCodec[FlagHolder]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FlagHolder:
-        pps.check_level(levels)
         pps.check_size(s, e, 4)
         (first_,) = _FlagHolder__S0.unpack_from(b, s)
         (bits,) = _FlagHolder__S1.unpack_from(b, s + 3)
         if bits >> 1:
             pps.invalid_bits()
-        return FlagHolder(
-            first_,
-            _Flags.decode(b, s + 1, s + 3, levels - 1),
-            bits & 1 != 0,
-        )
+        return FlagHolder(first_, _Flags.decode(b, s + 1, s + 3, levels), bits & 1 != 0)
 
     def encode(self, v: FlagHolder, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.last:
             bits |= 1
         out += _FlagHolder__S0.pack(v.first)
-        _Flags.encode(v.flags, out, levels - 1)
+        _Flags.encode(v.flags, out, levels)
         out += _FlagHolder__S1.pack(bits)
 
 
@@ -859,7 +849,6 @@ class _Texts__Codec(pps.StructCodec[Texts]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Texts:
-        pps.check_level(levels)
         pps.check_header(s, e, 8)
         e0, e1 = _Texts__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1))
@@ -870,7 +859,6 @@ class _Texts__Codec(pps.StructCodec[Texts]):
         )
 
     def encode(self, v: Texts, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _Texts__S0.pack(0, 0)
         t = start
@@ -887,22 +875,20 @@ class _TextHolder__Codec(pps.StructCodec[TextHolder]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> TextHolder:
-        pps.check_level(levels)
         pps.check_header(s, e, 5)
         id_, e0 = _TextHolder__S0.unpack_from(b, s)
         p = pps.tail(s + 1, e, (e0,))
         return TextHolder(
             id_,
-            _Texts.decode(b, p[0], p[1], levels - 1),
+            _Texts.decode(b, p[0], p[1], levels),
             pps.to_str(b, p[1], p[2]),
         )
 
     def encode(self, v: TextHolder, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _TextHolder__S0.pack(v.id, 0)
         t = start + 1
-        _Texts.encode(v.texts, out, levels - 1)
+        _Texts.encode(v.texts, out, levels)
         e0 = len(out) - t
         out += pps.str_bytes(v.note)
         _TextHolder__E.pack_into(out, t, e0)
@@ -913,25 +899,23 @@ class _OddArrays__Codec(pps.StructCodec[OddArrays]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> OddArrays:
-        pps.check_level(levels)
         pps.check_size(s, e, 3)
         (bits,) = _OddArrays__S0.unpack_from(b, s + 2)
         if bits >> 1:
             pps.invalid_bits()
         return OddArrays(
-            _OddArrays__flags.decode(b, s, s + 2, levels - 1),
-            _OddArrays__empties.decode(b, s + 2, s + 2, levels - 1),
+            _OddArrays__flags.decode(b, s, s + 2, levels),
+            _OddArrays__empties.decode(b, s + 2, s + 2, levels),
             bits & 1 != 0,
         )
 
     def encode(self, v: OddArrays, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.last:
             bits |= 1
-        _OddArrays__flags.encode(v.flags, out, levels - 1)
+        _OddArrays__flags.encode(v.flags, out, levels)
         out += _OddArrays__S0.pack(bits)
-        _OddArrays__empties.encode(v.empties, out, levels - 1)
+        _OddArrays__empties.encode(v.empties, out, levels)
 
 
 _ManyBits = _ManyBits__Codec(ManyBits, ManyBitsRef, 2)

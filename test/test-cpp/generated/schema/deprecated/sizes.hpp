@@ -92,18 +92,15 @@ proto_packet::Error SizesBuf::set_old_names(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::deprecated::Sizes>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Sizes>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U8::measure(value.width, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.width, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.old_width, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.old_width, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<String>::measure(value.old_names, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<String>>(value.old_names, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -121,22 +118,19 @@ inline std::uint8_t* Type<::deprecated::Sizes>::write(const Value& value, std::u
     return entries.out();
 }
 
-inline Error Type<::deprecated::Sizes>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Sizes>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 2); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U8::read_fixed(p, value.width, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p, value.width); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 1, value.old_width, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 1, value.old_width); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(2), 1);
-    if (const Error error = entries.read<List<String>>(value.old_names, levels); error != Error::None) {
+    if (const Error error = entries.read<List<String>>(value.old_names); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -162,20 +156,17 @@ inline Error Type<::deprecated::Sizes>::write_json(JsonWriter& out, const Value&
     return Error::None;
 }
 
-inline Error Type<::deprecated::Sizes>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Sizes>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "width") {
-            return read_json_field<U8>(in, value.width, seen[0], levels);
+            return read_json_field<U8>(in, value.width, seen[0]);
         }
         if (key == "old_width") {
-            return read_json_field<U8>(in, value.old_width, seen[1], levels);
+            return read_json_field<U8>(in, value.old_width, seen[1]);
         }
         if (key == "old_names") {
-            return read_json_field<List<String>>(in, value.old_names, seen[2], levels);
+            return read_json_field<List<String>>(in, value.old_names, seen[2]);
         }
         return in.skip();
     });
@@ -185,39 +176,33 @@ inline Error Type<::deprecated::Sizes>::read_json(JsonReader& in, Value& value, 
     return check_seen(seen);
 }
 
-inline Error Type<::deprecated::Sizes>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Sizes>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 2); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(2), 1);
-    if (const Error error = check_entry<List<String>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<String>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::deprecated::Sizes>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Sizes>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = measure_source<U8>(value.width, size, levels); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.width, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U8>(value.old_width, size, levels); error != Error::None) {
+    if (const Error error = measure_source<U8>(value.old_width, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<String>>(value.old_names, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<String>>(value.old_names, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

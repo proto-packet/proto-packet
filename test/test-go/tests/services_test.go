@@ -498,6 +498,30 @@ func TestServiceRoutes(t *testing.T) {
 	}
 }
 
+// TestServiceRouteBodyLimits checks the most bytes of a request of a call over HTTP.
+func TestServiceRouteBodyLimits(t *testing.T) {
+	service := services.NewGreeterService(testGreeter{})
+	const path = "/services.Greeter/step"
+	point := encode(t, &nested.Point{X: 5, Y: 6})
+
+	// a request of the limit is read, & a longer one is Content Too Large
+	limited := packethttp.HandlerWithBodyLimit(service, int64(len(point)))
+	if status, _, _ := post(limited, path, "", point); status != http.StatusOK {
+		t.Errorf("limit: %d", status)
+	}
+	status, _, body := post(limited, path, "", append(point, 0))
+	if status != http.StatusRequestEntityTooLarge || body != "Content Too Large" {
+		t.Errorf("over the limit: %d %s", status, body)
+	}
+
+	// the default limit
+	handler := packethttp.Handler(service)
+	status, _, _ = post(handler, path, "", make([]byte, packethttp.DefaultBodyLimit+1))
+	if status != http.StatusRequestEntityTooLarge {
+		t.Errorf("over the default limit: %d", status)
+	}
+}
+
 // TestServiceRouteFormats checks the formats of the calls of a service over HTTP.
 func TestServiceRouteFormats(t *testing.T) {
 	handler := packethttp.Handler(services.NewGreeterService(testGreeter{}))

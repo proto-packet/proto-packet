@@ -73,18 +73,15 @@ inline void EdgeTagsBuf::clear_max() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::tags::EdgeTags>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::tags::EdgeTags>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.min) {
-        if (const Error error = U32::measure(*value.min, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<U32>(*value.min, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.max) {
-        if (const Error error = U32::measure(*value.max, size.add(65535), levels); error != Error::None) {
+        if (const Error error = measure_value<U32>(*value.max, size.add(65535)); error != Error::None) {
             return error;
         }
     }
@@ -108,20 +105,17 @@ inline std::uint8_t* Type<::messages::tags::EdgeTags>::write(const Value& value,
     return writer.finish();
 }
 
-inline Error Type<::messages::tags::EdgeTags>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::tags::EdgeTags>::read(Bytes bytes, Value& value) {
     value.min.reset();
     value.max.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return U32::read(field, value.min.emplace(), levels);
+                return read_value<U32>(field, value.min.emplace());
             }
             case 65535: {
-                return U32::read(field, value.max.emplace(), levels);
+                return read_value<U32>(field, value.max.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -152,39 +146,33 @@ inline Error Type<::messages::tags::EdgeTags>::write_json(JsonWriter& out, const
     return Error::None;
 }
 
-inline Error Type<::messages::tags::EdgeTags>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::tags::EdgeTags>::read_json(JsonReader& in, Value& value) {
     value.min.reset();
     value.max.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "min") {
-            return read_json_slot<U32>(in, value.min, levels);
+            return read_json_slot<U32>(in, value.min);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U32>(in, value.min, levels);
+            return read_json_encoded_slot<U32>(in, value.min);
         }
         if (key == "max") {
-            return read_json_slot<U32>(in, value.max, levels);
+            return read_json_slot<U32>(in, value.max);
         }
         if (key == "65535") {
-            return read_json_encoded_slot<U32>(in, value.max, levels);
+            return read_json_encoded_slot<U32>(in, value.max);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::tags::EdgeTags>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::tags::EdgeTags>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1:
             case 65535: {
-                return check_value<U32>(field, levels);
+                return check_value<U32>(field);
             }
             default: {
                 return Error::None;
@@ -193,18 +181,15 @@ inline Error Type<::messages::tags::EdgeTags>::validate(Bytes bytes, int levels)
     });
 }
 
-inline Error Type<::messages::tags::EdgeTags>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::tags::EdgeTags>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.min) {
-        if (const Error error = measure_source<U32>(*value.min, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<U32>(*value.min, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.max) {
-        if (const Error error = measure_source<U32>(*value.max, size.add(65535), levels); error != Error::None) {
+        if (const Error error = measure_source<U32>(*value.max, size.add(65535)); error != Error::None) {
             return error;
         }
     }

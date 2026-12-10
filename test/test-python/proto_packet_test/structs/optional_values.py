@@ -326,33 +326,31 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> OptionalValues:
-        pps.check_level(levels)
         pps.check_header(s, e, 27)
         bits, e0, e1, e2, e3, e4 = _OptionalValues__S0.unpack_from(b, s + 6)
         if bits >> 2:
             pps.invalid_bits()
         p = pps.tail(s + 7, e, (e0, e1, e2, e3, e4))
         if bits & 1:
-            four_ = pp.Some(_OptionalValues__four.decode(b, s, s + 2, levels - 1))
+            four_ = pp.Some(_OptionalValues__four.decode(b, s, s + 2, levels))
         else:
             four_ = pps.zeros(b, s, s + 2)
         if bits & 2:
-            five_ = pp.Some(_OptionalValues__five.decode(b, p[3], p[4], levels - 1))
+            five_ = pp.Some(_OptionalValues__five.decode(b, p[3], p[4], levels))
         else:
             five_ = pps.empty(p[3], p[4])
         return OptionalValues(
-            _OptionalValues__one.decode(b, p[0], p[1], levels - 1),
-            _OptionalValues__two.decode(b, p[1], p[2], levels - 1),
-            _OptionalValues__three.decode(b, p[2], p[3], levels - 1),
+            _OptionalValues__one.decode(b, p[0], p[1], levels),
+            _OptionalValues__two.decode(b, p[1], p[2], levels),
+            _OptionalValues__three.decode(b, p[2], p[3], levels),
             four_,
             five_,
-            _OptionalValues__six.decode(b, p[4], p[5], levels - 1),
-            _OptionalValues__seven.decode(b, p[5], p[6], levels - 1),
-            _OptionalValues__eight.decode(b, s + 2, s + 6, levels - 1),
+            _OptionalValues__six.decode(b, p[4], p[5], levels),
+            _OptionalValues__seven.decode(b, p[5], p[6], levels),
+            _OptionalValues__eight.decode(b, s + 2, s + 6, levels),
         )
 
     def encode(self, v: OptionalValues, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.four is not None:
@@ -362,22 +360,22 @@ class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):
         if v.four is None:
             out += bytes(2)
         else:
-            _OptionalValues__four.encode(v.four.value, out, levels - 1)
-        _OptionalValues__eight.encode(v.eight, out, levels - 1)
+            _OptionalValues__four.encode(v.four.value, out, levels)
+        _OptionalValues__eight.encode(v.eight, out, levels)
         out += _OptionalValues__S0.pack(bits, 0, 0, 0, 0, 0)
         t = start + 7
-        _OptionalValues__one.encode(v.one, out, levels - 1)
+        _OptionalValues__one.encode(v.one, out, levels)
         e0 = len(out) - t
-        _OptionalValues__two.encode(v.two, out, levels - 1)
+        _OptionalValues__two.encode(v.two, out, levels)
         e1 = len(out) - t
-        _OptionalValues__three.encode(v.three, out, levels - 1)
+        _OptionalValues__three.encode(v.three, out, levels)
         e2 = len(out) - t
         if v.five is not None:
-            _OptionalValues__five.encode(v.five.value, out, levels - 1)
+            _OptionalValues__five.encode(v.five.value, out, levels)
         e3 = len(out) - t
-        _OptionalValues__six.encode(v.six, out, levels - 1)
+        _OptionalValues__six.encode(v.six, out, levels)
         e4 = len(out) - t
-        _OptionalValues__seven.encode(v.seven, out, levels - 1)
+        _OptionalValues__seven.encode(v.seven, out, levels)
         _OptionalValues__E.pack_into(out, t, e0, e1, e2, e3, e4)
         pps.check_len(out, start)
 

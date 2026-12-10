@@ -138,7 +138,6 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Aliases:
-        pps.check_level(levels)
         empty_struct_ = None
         empty_message_ = None
         point_ = None
@@ -147,18 +146,13 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    empty_struct_ = _structs__empty__Empty.decode(b, fs, fe, levels - 1)
+                    empty_struct_ = _structs__empty__Empty.decode(b, fs, fe, levels)
                 case 2:
-                    empty_message_ = _messages__empty__Empty.decode(
-                        b,
-                        fs,
-                        fe,
-                        levels - 1,
-                    )
+                    empty_message_ = _messages__empty__Empty.decode(b, fs, fe, levels)
                 case 3:
-                    point_ = _nested__Point.decode(b, fs, fe, levels - 1)
+                    point_ = _nested__Point.decode(b, fs, fe, levels)
                 case 4:
-                    boxing_point_ = _boxing__Point.decode(b, fs, fe, levels - 1)
+                    boxing_point_ = _boxing__Point.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Aliases(
@@ -181,16 +175,16 @@ class _Aliases__Codec(pps.MessageCodec[Aliases]):
             tags.append(4)
         w = pps.MessageWriter(out, tags)
         if v.empty_struct is not None:
-            _structs__empty__Empty.encode(v.empty_struct, out, levels - 1)
+            _structs__empty__Empty.encode(v.empty_struct, out, levels)
             w.end()
         if v.empty_message is not None:
-            _messages__empty__Empty.encode(v.empty_message, out, levels - 1)
+            _messages__empty__Empty.encode(v.empty_message, out, levels)
             w.end()
         if v.point is not None:
-            _nested__Point.encode(v.point, out, levels - 1)
+            _nested__Point.encode(v.point, out, levels)
             w.end()
         if v.boxing_point is not None:
-            _boxing__Point.encode(v.boxing_point, out, levels - 1)
+            _boxing__Point.encode(v.boxing_point, out, levels)
             w.end()
         w.finish()
 

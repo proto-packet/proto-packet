@@ -1,4 +1,4 @@
-use crate::ProjectLayout;
+use crate::{ProjectLayout, ProjectLevels};
 use proto_packet_tree::{QualifiedName, QualifiedNameRef, TypeTag};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -7,8 +7,10 @@ use std::collections::{BTreeMap, BTreeSet};
 #[derive(Clone, Debug)]
 pub(crate) struct ProjectContext {
     layout: ProjectLayout,
+    levels: ProjectLevels,
     type_names: BTreeMap<QualifiedName, String>,
     default_cases: BTreeMap<QualifiedName, usize>,
+    variant_includes: BTreeMap<QualifiedName, BTreeSet<QualifiedName>>,
     first_cases: BTreeMap<QualifiedName, String>,
     self_built: BTreeSet<QualifiedName>,
 }
@@ -19,15 +21,19 @@ impl ProjectContext {
     /// Creates a new [ProjectContext].
     pub(crate) const fn new(
         layout: ProjectLayout,
+        levels: ProjectLevels,
         type_names: BTreeMap<QualifiedName, String>,
         default_cases: BTreeMap<QualifiedName, usize>,
+        variant_includes: BTreeMap<QualifiedName, BTreeSet<QualifiedName>>,
         first_cases: BTreeMap<QualifiedName, String>,
         self_built: BTreeSet<QualifiedName>,
     ) -> Self {
         Self {
             layout,
+            levels,
             type_names,
             default_cases,
+            variant_includes,
             first_cases,
             self_built,
         }
@@ -40,6 +46,11 @@ impl ProjectContext {
     /// Gets the layout.
     pub(crate) fn layout(&self) -> &ProjectLayout {
         &self.layout
+    }
+
+    /// Gets the levels of the types.
+    pub(crate) fn levels(&self) -> &ProjectLevels {
+        &self.levels
     }
 
     /// Gets the C++ name of the type with the linked `name`.
@@ -57,6 +68,21 @@ impl ProjectContext {
     /// Returns `None` when no case has a default value. (ex: a variant without cases)
     pub(crate) fn default_case(&self, name: QualifiedNameRef<'_>) -> Option<usize> {
         self.default_cases.get(name.value()).copied()
+    }
+
+    /// Gets the types the declaration header of the variant with the `name` can include.
+    ///
+    /// # Note
+    /// - They are the types its cases hold, which the initializer of its value needs.
+    /// - A type that leads back to the variant can't be included before it, so it isn't one.
+    pub(crate) fn variant_includes(
+        &self,
+        name: QualifiedNameRef<'_>,
+    ) -> impl Iterator<Item = &QualifiedName> {
+        self.variant_includes
+            .get(name.value())
+            .into_iter()
+            .flatten()
     }
 
     /// Gets the C++ name of the first case of the enum with the `name`, if it has a case.

@@ -317,39 +317,36 @@ inline void IntegerFieldsBuf::clear_ten() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_fields::IntegerFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::IntegerFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
-    if (const Error error = measure_slot<U8>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U8>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<U16>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U16>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<U32>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U32>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<U64>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U64>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<U128>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U128>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<I8>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<I8>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<I16>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<I16>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<I32>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<I32>(value.eight, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<I64>(value.nine, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<I64>(value.nine, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<I128>(value.ten, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<I128>(value.ten, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -372,38 +369,35 @@ inline std::uint8_t* Type<::structs::optional_fields::IntegerFields>::write(cons
     return out + 64;
 }
 
-inline Error Type<::structs::optional_fields::IntegerFields>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::optional_fields::IntegerFields>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_slot<U8>(p, value.one, (p[62] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<U8>(p, value.one, (p[62] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<U16>(p + 1, value.two, (p[62] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<U16>(p + 1, value.two, (p[62] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<U32>(p + 3, value.three, (p[62] & 4) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<U32>(p + 3, value.three, (p[62] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<U64>(p + 7, value.four, (p[62] & 8) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<U64>(p + 7, value.four, (p[62] & 8) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<U128>(p + 15, value.five, (p[62] & 16) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<U128>(p + 15, value.five, (p[62] & 16) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<I8>(p + 31, value.six, (p[62] & 32) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<I8>(p + 31, value.six, (p[62] & 32) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<I16>(p + 32, value.seven, (p[62] & 64) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<I16>(p + 32, value.seven, (p[62] & 64) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<I32>(p + 34, value.eight, (p[62] & 128) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<I32>(p + 34, value.eight, (p[62] & 128) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<I64>(p + 38, value.nine, (p[63] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<I64>(p + 38, value.nine, (p[63] & 1) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = read_fixed_slot<I128>(p + 46, value.ten, (p[63] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<I128>(p + 46, value.ten, (p[63] & 2) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[63], 2); error != Error::None) {
@@ -412,8 +406,8 @@ inline Error Type<::structs::optional_fields::IntegerFields>::read_fixed(const s
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::IntegerFields>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::optional_fields::IntegerFields>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::optional_fields::IntegerFields>::write_json(JsonWriter& out, const Value& value) {
@@ -493,10 +487,7 @@ inline Error Type<::structs::optional_fields::IntegerFields>::write_json(JsonWri
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::IntegerFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::IntegerFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -509,71 +500,68 @@ inline Error Type<::structs::optional_fields::IntegerFields>::read_json(JsonRead
     value.ten.reset();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<U8>(in, value.one, levels);
+            return read_json_slot<U8>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<U16>(in, value.two, levels);
+            return read_json_slot<U16>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<U32>(in, value.three, levels);
+            return read_json_slot<U32>(in, value.three);
         }
         if (key == "four") {
-            return read_json_slot<U64>(in, value.four, levels);
+            return read_json_slot<U64>(in, value.four);
         }
         if (key == "five") {
-            return read_json_slot<U128>(in, value.five, levels);
+            return read_json_slot<U128>(in, value.five);
         }
         if (key == "six") {
-            return read_json_slot<I8>(in, value.six, levels);
+            return read_json_slot<I8>(in, value.six);
         }
         if (key == "seven") {
-            return read_json_slot<I16>(in, value.seven, levels);
+            return read_json_slot<I16>(in, value.seven);
         }
         if (key == "eight") {
-            return read_json_slot<I32>(in, value.eight, levels);
+            return read_json_slot<I32>(in, value.eight);
         }
         if (key == "nine") {
-            return read_json_slot<I64>(in, value.nine, levels);
+            return read_json_slot<I64>(in, value.nine);
         }
         if (key == "ten") {
-            return read_json_slot<I128>(in, value.ten, levels);
+            return read_json_slot<I128>(in, value.ten);
         }
         return in.skip();
     });
 }
 
-inline Error Type<::structs::optional_fields::IntegerFields>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::optional_fields::IntegerFields>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed_slot<U8>(p, (p[62] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<U8>(p, (p[62] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<U16>(p + 1, (p[62] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<U16>(p + 1, (p[62] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<U32>(p + 3, (p[62] & 4) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<U32>(p + 3, (p[62] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<U64>(p + 7, (p[62] & 8) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<U64>(p + 7, (p[62] & 8) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<U128>(p + 15, (p[62] & 16) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<U128>(p + 15, (p[62] & 16) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<I8>(p + 31, (p[62] & 32) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<I8>(p + 31, (p[62] & 32) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<I16>(p + 32, (p[62] & 64) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<I16>(p + 32, (p[62] & 64) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<I32>(p + 34, (p[62] & 128) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<I32>(p + 34, (p[62] & 128) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<I64>(p + 38, (p[63] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<I64>(p + 38, (p[63] & 1) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed_slot<I128>(p + 46, (p[63] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<I128>(p + 46, (p[63] & 2) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[63], 2); error != Error::None) {
@@ -582,8 +570,8 @@ inline Error Type<::structs::optional_fields::IntegerFields>::validate_fixed(con
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::IntegerFields>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::optional_fields::IntegerFields>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

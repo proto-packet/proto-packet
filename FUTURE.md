@@ -30,12 +30,11 @@
 - Let the lists, sets & maps of a C++ builder hold native values, besides builders.
 - Mark the deprecated types & members with `[[deprecated]]`, without warnings in the generated code.
 - Validate the `--package` of C++ as a namespace.
-- Count the levels only of the types that can run out of them.
 - Compare messages & variants without encoding them.
 - Fill a boxed array of enums with the first case by default.
 - Support the compilers without `__int128`. (ex: MSVC)
-- Fix the false `-Wmaybe-uninitialized` warnings of GCC with `-O2` & the sanitizers.
-- Fix a variant whose default case boxes a type that its declaration header only declares.
+- Fix the default value of a variant whose first case leads back to it, which recurses forever.
+- Compile a variant whose default case isn't its first & holds a type that holds the variant by value.
 
 ## C#
 
@@ -46,13 +45,11 @@
 - Add lookups by key to the views of maps.
 - Add a `ref struct` ref over a span, for encoded bytes on the stack.
 - Mark the deprecated types, fields & cases with `[Obsolete]`.
-- Reject an `Unrecognized` variant case whose tag number is of a known case.
 - Add benchmarks & fuzzing of the C# runtime.
 - Publish the C# runtime to NuGet.
 
 ## Go
 
-- Add a default body limit to the HTTP handler of a service, like axum's.
 - Add setters of an element of a list & an entry of a map to the bufs, like the Rust `set_<f>_at`.
 - Add a `ViewMut` of a struct, which sets a field of the native value, the buf or the mut alike.
 - Add a view interface that the native types, the refs & the bufs share, if the names can't clash.
@@ -87,15 +84,12 @@
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Read the JSON array form of a struct.
 - Check the KDoc of the generated code, like the javadoc check of the Java code.
-- Add `G_` name-conflict cases for Kotlin to `test/errors`.
 
 ## Python
 
 - Add setters of the elements of a list, a set & a map of a `Buf`.
 - Add a `ViewMut` protocol of the setters that a `Mut` & a `Buf` share.
 - Mark deprecated types & members with `warnings.deprecated` once Python 3.13 is the minimum.
-- Count levels only for the types that can run out of them.
-- Limit the size of a request body in `asgi_app`, like axum's default limit in Rust.
 - Publish the `proto-packet` package to PyPI.
 
 ## TypeScript

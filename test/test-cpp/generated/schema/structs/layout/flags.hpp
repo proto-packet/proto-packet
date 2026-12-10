@@ -90,12 +90,9 @@ inline void FlagsBuf::clear_count() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::layout::Flags>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Flags>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot<U8>(value.count, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<U8>(value.count, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -108,12 +105,9 @@ inline std::uint8_t* Type<::structs::layout::Flags>::write(const Value& value, s
     return out + 2;
 }
 
-inline Error Type<::structs::layout::Flags>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Flags>::read_fixed(const std::uint8_t* p, Value& value) {
     value.set = (p[1] & 1) != 0;
-    if (const Error error = read_fixed_slot<U8>(p, value.count, (p[1] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<U8>(p, value.count, (p[1] & 2) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[1], 2); error != Error::None) {
@@ -122,8 +116,8 @@ inline Error Type<::structs::layout::Flags>::read_fixed(const std::uint8_t* p, V
     return Error::None;
 }
 
-inline Error Type<::structs::layout::Flags>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::layout::Flags>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::layout::Flags>::write_json(JsonWriter& out, const Value& value) {
@@ -143,18 +137,15 @@ inline Error Type<::structs::layout::Flags>::write_json(JsonWriter& out, const V
     return Error::None;
 }
 
-inline Error Type<::structs::layout::Flags>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Flags>::read_json(JsonReader& in, Value& value) {
     value.count.reset();
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "set") {
-            return read_json_field<Bool>(in, value.set, seen[0], levels);
+            return read_json_field<Bool>(in, value.set, seen[0]);
         }
         if (key == "count") {
-            return read_json_slot<U8>(in, value.count, levels);
+            return read_json_slot<U8>(in, value.count);
         }
         return in.skip();
     });
@@ -164,11 +155,8 @@ inline Error Type<::structs::layout::Flags>::read_json(JsonReader& in, Value& va
     return check_seen(seen);
 }
 
-inline Error Type<::structs::layout::Flags>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed_slot<U8>(p, (p[1] & 2) != 0, levels); error != Error::None) {
+inline Error Type<::structs::layout::Flags>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed_slot<U8>(p, (p[1] & 2) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[1], 2); error != Error::None) {
@@ -177,8 +165,8 @@ inline Error Type<::structs::layout::Flags>::validate_fixed(const std::uint8_t* 
     return Error::None;
 }
 
-inline Error Type<::structs::layout::Flags>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::layout::Flags>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

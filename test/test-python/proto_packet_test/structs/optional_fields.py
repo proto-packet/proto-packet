@@ -786,7 +786,6 @@ class _GeneralFields__Codec(pps.StructCodec[GeneralFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> GeneralFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 21)
         two_, three_, bits = _GeneralFields__S0.unpack_from(b, s)
         if bits >> 5:
@@ -797,7 +796,6 @@ class _GeneralFields__Codec(pps.StructCodec[GeneralFields]):
         return GeneralFields(pps.bit(bits, 1, 2), two_, three_, four_)
 
     def encode(self, v: GeneralFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.one is not None:
@@ -822,7 +820,6 @@ class _IntegerFields__Codec(pps.StructCodec[IntegerFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> IntegerFields:
-        pps.check_level(levels)
         pps.check_size(s, e, 64)
         (
             one_,
@@ -863,7 +860,6 @@ class _IntegerFields__Codec(pps.StructCodec[IntegerFields]):
         )
 
     def encode(self, v: IntegerFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.one is not None:
             bits |= 1
@@ -914,7 +910,6 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FloatFields:
-        pps.check_level(levels)
         pps.check_size(s, e, 13)
         one_, two_, bits = _FloatFields__S0.unpack_from(b, s)
         if bits >> 2:
@@ -928,7 +923,6 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
         return FloatFields(one_, two_)
 
     def encode(self, v: FloatFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.one is not None:
             bits |= 1
@@ -943,7 +937,6 @@ class _TimeFields__Codec(pps.StructCodec[TimeFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> TimeFields:
-        pps.check_level(levels)
         pps.check_size(s, e, 37)
         one_, two_, three_, four_, five_, bits = _TimeFields__S0.unpack_from(b, s)
         if bits >> 5:
@@ -956,7 +949,6 @@ class _TimeFields__Codec(pps.StructCodec[TimeFields]):
         return TimeFields(one_, two_, three_, four_, five_)
 
     def encode(self, v: TimeFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.one is not None:
             bits |= 1
@@ -980,7 +972,6 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ListFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 8)
         one_, bits, e0 = _ListFields__S0.unpack_from(b, s)
         if bits >> 3:
@@ -989,13 +980,12 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
         one_ = one_ if bits & 1 else pps.zeros(b, s, s + 3)
         two_ = b[p[0] : p[1]] if bits & 2 else pps.empty(p[0], p[1])
         if bits & 4:
-            three_ = _ListFields__three.decode(b, p[1], p[2], levels - 1)
+            three_ = _ListFields__three.decode(b, p[1], p[2], levels)
         else:
             three_ = pps.empty(p[1], p[2])
         return ListFields(one_, two_, three_)
 
     def encode(self, v: ListFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.one is not None:
@@ -1011,7 +1001,7 @@ class _ListFields__Codec(pps.StructCodec[ListFields]):
             out += v.two
         e0 = len(out) - t
         if v.three is not None:
-            _ListFields__three.encode(v.three, out, levels - 1)
+            _ListFields__three.encode(v.three, out, levels)
         _ListFields__E.pack_into(out, t, e0)
         pps.check_len(out, start)
 
@@ -1020,26 +1010,24 @@ class _NamedFields__Codec(pps.StructCodec[NamedFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NamedFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 1)
         (bits,) = _NamedFields__S0.unpack_from(b, s)
         if bits >> 1:
             pps.invalid_bits()
         if bits & 1:
-            one_ = _GeneralFields.decode(b, s + 1, e, levels - 1)
+            one_ = _GeneralFields.decode(b, s + 1, e, levels)
         else:
             one_ = pps.empty(s + 1, e)
         return NamedFields(one_)
 
     def encode(self, v: NamedFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.one is not None:
             bits |= 1
         out += _NamedFields__S0.pack(bits)
         if v.one is not None:
-            _GeneralFields.encode(v.one, out, levels - 1)
+            _GeneralFields.encode(v.one, out, levels)
         pps.check_len(out, start)
 
 

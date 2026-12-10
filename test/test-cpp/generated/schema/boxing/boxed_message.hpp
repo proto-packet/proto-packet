@@ -90,23 +90,20 @@ inline void BoxedMessageBuf::clear_three() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::boxing::BoxedMessage>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Boxed<Type<::boxing::Point>>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Type<::boxing::Point>>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = Boxed<Array<U8, 2>>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Array<U8, 2>>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = Option<Boxed<Type<::boxing::Point>>>::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<Boxed<Type<::boxing::Point>>>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
@@ -134,10 +131,7 @@ inline std::uint8_t* Type<::boxing::BoxedMessage>::write(const Value& value, std
     return writer.finish();
 }
 
-inline Error Type<::boxing::BoxedMessage>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedMessage>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -145,13 +139,13 @@ inline Error Type<::boxing::BoxedMessage>::read(Bytes bytes, Value& value, int l
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Boxed<Type<::boxing::Point>>::read(field, value.one.emplace(), levels);
+                return read_value<Boxed<Type<::boxing::Point>>>(field, value.one.emplace());
             }
             case 2: {
-                return Boxed<Array<U8, 2>>::read(field, value.two.emplace(), levels);
+                return read_value<Boxed<Array<U8, 2>>>(field, value.two.emplace());
             }
             case 3: {
-                return Option<Boxed<Type<::boxing::Point>>>::read(field, value.three.emplace(), levels);
+                return read_value<Option<Boxed<Type<::boxing::Point>>>>(field, value.three.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -189,51 +183,45 @@ inline Error Type<::boxing::BoxedMessage>::write_json(JsonWriter& out, const Val
     return Error::None;
 }
 
-inline Error Type<::boxing::BoxedMessage>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedMessage>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Boxed<Type<::boxing::Point>>>(in, value.one, levels);
+            return read_json_slot<Boxed<Type<::boxing::Point>>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Boxed<Type<::boxing::Point>>>(in, value.one, levels);
+            return read_json_encoded_slot<Boxed<Type<::boxing::Point>>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<Boxed<Array<U8, 2>>>(in, value.two, levels);
+            return read_json_slot<Boxed<Array<U8, 2>>>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Boxed<Array<U8, 2>>>(in, value.two, levels);
+            return read_json_encoded_slot<Boxed<Array<U8, 2>>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<Option<Boxed<Type<::boxing::Point>>>>(in, value.three, levels);
+            return read_json_slot<Option<Boxed<Type<::boxing::Point>>>>(in, value.three);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Option<Boxed<Type<::boxing::Point>>>>(in, value.three, levels);
+            return read_json_encoded_slot<Option<Boxed<Type<::boxing::Point>>>>(in, value.three);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::boxing::BoxedMessage>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedMessage>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Boxed<Type<::boxing::Point>>>(field, levels);
+                return check_value<Boxed<Type<::boxing::Point>>>(field);
             }
             case 2: {
-                return check_value<Boxed<Array<U8, 2>>>(field, levels);
+                return check_value<Boxed<Array<U8, 2>>>(field);
             }
             case 3: {
-                return check_value<Option<Boxed<Type<::boxing::Point>>>>(field, levels);
+                return check_value<Option<Boxed<Type<::boxing::Point>>>>(field);
             }
             default: {
                 return Error::None;
@@ -242,23 +230,20 @@ inline Error Type<::boxing::BoxedMessage>::validate(Bytes bytes, int levels) {
     });
 }
 
-inline Error Type<::boxing::BoxedMessage>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Boxed<Array<U8, 2>>>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Boxed<Array<U8, 2>>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Option<Boxed<Type<::boxing::Point>>>>(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<Boxed<Type<::boxing::Point>>>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }

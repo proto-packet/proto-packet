@@ -158,33 +158,30 @@ proto_packet::Error PlainListsBuf::set_eight(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::plain::PlainLists>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::PlainLists>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 28;
-    if (const Error error = List<Type<::structs::nested::Point>>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::nested::Point>>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::plain::Vector>>::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::plain::Vector>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::plain::Triangle>>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::plain::Triangle>>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::plain::Weighted>>::measure(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::plain::Weighted>>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::plain::Glyph>>::measure(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::plain::Glyph>>>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::plain::Padded>>::measure(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::plain::Padded>>>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<F64>::measure(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<F64>>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Char>::measure(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Char>>(value.eight, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -207,36 +204,33 @@ inline std::uint8_t* Type<::structs::plain::PlainLists>::write(const Value& valu
     return entries.out();
 }
 
-inline Error Type<::structs::plain::PlainLists>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::PlainLists>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 28); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(0), 8);
-    if (const Error error = entries.read<List<Type<::structs::nested::Point>>>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::nested::Point>>>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::plain::Vector>>>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::plain::Vector>>>(value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::plain::Triangle>>>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::plain::Triangle>>>(value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::plain::Weighted>>>(value.four, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::plain::Weighted>>>(value.four); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::plain::Glyph>>>(value.five, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::plain::Glyph>>>(value.five); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::plain::Padded>>>(value.six, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::plain::Padded>>>(value.six); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<F64>>(value.seven, levels); error != Error::None) {
+    if (const Error error = entries.read<List<F64>>(value.seven); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Char>>(value.eight, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Char>>(value.eight); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -287,35 +281,32 @@ inline Error Type<::structs::plain::PlainLists>::write_json(JsonWriter& out, con
     return Error::None;
 }
 
-inline Error Type<::structs::plain::PlainLists>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::PlainLists>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<List<Type<::structs::nested::Point>>>(in, value.one, seen[0], levels);
+            return read_json_field<List<Type<::structs::nested::Point>>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<List<Type<::structs::plain::Vector>>>(in, value.two, seen[1], levels);
+            return read_json_field<List<Type<::structs::plain::Vector>>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<List<Type<::structs::plain::Triangle>>>(in, value.three, seen[2], levels);
+            return read_json_field<List<Type<::structs::plain::Triangle>>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_field<List<Type<::structs::plain::Weighted>>>(in, value.four, seen[3], levels);
+            return read_json_field<List<Type<::structs::plain::Weighted>>>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_field<List<Type<::structs::plain::Glyph>>>(in, value.five, seen[4], levels);
+            return read_json_field<List<Type<::structs::plain::Glyph>>>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_field<List<Type<::structs::plain::Padded>>>(in, value.six, seen[5], levels);
+            return read_json_field<List<Type<::structs::plain::Padded>>>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_field<List<F64>>(in, value.seven, seen[6], levels);
+            return read_json_field<List<F64>>(in, value.seven, seen[6]);
         }
         if (key == "eight") {
-            return read_json_field<List<Char>>(in, value.eight, seen[7], levels);
+            return read_json_field<List<Char>>(in, value.eight, seen[7]);
         }
         return in.skip();
     });
@@ -325,68 +316,62 @@ inline Error Type<::structs::plain::PlainLists>::read_json(JsonReader& in, Value
     return check_seen(seen);
 }
 
-inline Error Type<::structs::plain::PlainLists>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::PlainLists>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 28); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(0), 8);
-    if (const Error error = check_entry<List<Type<::structs::nested::Point>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::nested::Point>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::plain::Vector>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::plain::Vector>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::plain::Triangle>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::plain::Triangle>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::plain::Weighted>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::plain::Weighted>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::plain::Glyph>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::plain::Glyph>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::plain::Padded>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::plain::Padded>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<F64>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<F64>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Char>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Char>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::plain::PlainLists>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::PlainLists>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 28;
-    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::plain::Vector>>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::plain::Vector>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::plain::Triangle>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::plain::Triangle>>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::plain::Weighted>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::plain::Weighted>>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::plain::Glyph>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::plain::Glyph>>>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::plain::Padded>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::plain::Padded>>>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<F64>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<F64>>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Char>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Char>>(value.eight, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

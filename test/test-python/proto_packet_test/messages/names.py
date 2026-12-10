@@ -301,7 +301,6 @@ class _FunctionNames__Codec(pps.MessageCodec[FunctionNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> FunctionNames:
-        pps.check_level(levels)
         default_ = None
         new_ = None
         validate_ = None
@@ -314,21 +313,21 @@ class _FunctionNames__Codec(pps.MessageCodec[FunctionNames]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    default_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    default_ = pps.U8.decode(b, fs, fe, levels)
                 case 2:
-                    new_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    new_ = pps.U8.decode(b, fs, fe, levels)
                 case 3:
-                    validate_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    validate_ = pps.U8.decode(b, fs, fe, levels)
                 case 4:
-                    as_bytes_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    as_bytes_ = pps.U8.decode(b, fs, fe, levels)
                 case 5:
-                    unknown_fields__ = pps.U8.decode(b, fs, fe, levels - 1)
+                    unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
                 case 6:
-                    encode_to_vec_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    encode_to_vec_ = pps.U8.decode(b, fs, fe, levels)
                 case 7:
-                    min_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    min_ = pps.U8.decode(b, fs, fe, levels)
                 case 8:
-                    into_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    into_ = pps.U8.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return FunctionNames(
@@ -363,28 +362,28 @@ class _FunctionNames__Codec(pps.MessageCodec[FunctionNames]):
             tags.append(8)
         w = pps.MessageWriter(out, tags)
         if v.default is not None:
-            pps.U8.encode(v.default, out, levels - 1)
+            pps.U8.encode(v.default, out, levels)
             w.end()
         if v.new is not None:
-            pps.U8.encode(v.new, out, levels - 1)
+            pps.U8.encode(v.new, out, levels)
             w.end()
         if v.validate is not None:
-            pps.U8.encode(v.validate, out, levels - 1)
+            pps.U8.encode(v.validate, out, levels)
             w.end()
         if v.as_bytes is not None:
-            pps.U8.encode(v.as_bytes, out, levels - 1)
+            pps.U8.encode(v.as_bytes, out, levels)
             w.end()
         if v.unknown_fields_ is not None:
-            pps.U8.encode(v.unknown_fields_, out, levels - 1)
+            pps.U8.encode(v.unknown_fields_, out, levels)
             w.end()
         if v.encode_to_vec is not None:
-            pps.U8.encode(v.encode_to_vec, out, levels - 1)
+            pps.U8.encode(v.encode_to_vec, out, levels)
             w.end()
         if v.min is not None:
-            pps.U8.encode(v.min, out, levels - 1)
+            pps.U8.encode(v.min, out, levels)
             w.end()
         if v.into is not None:
-            pps.U8.encode(v.into, out, levels - 1)
+            pps.U8.encode(v.into, out, levels)
             w.end()
         w.finish()
 
@@ -393,16 +392,15 @@ class _ClearNames__Codec(pps.MessageCodec[ClearNames]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ClearNames:
-        pps.check_level(levels)
         name_ = None
         clear_name_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    name_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    name_ = pps.U8.decode(b, fs, fe, levels)
                 case 2:
-                    clear_name_ = pps.U8.decode(b, fs, fe, levels - 1)
+                    clear_name_ = pps.U8.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return ClearNames(
@@ -419,10 +417,10 @@ class _ClearNames__Codec(pps.MessageCodec[ClearNames]):
             tags.append(2)
         w = pps.MessageWriter(out, tags)
         if v.name is not None:
-            pps.U8.encode(v.name, out, levels - 1)
+            pps.U8.encode(v.name, out, levels)
             w.end()
         if v.clear_name is not None:
-            pps.U8.encode(v.clear_name, out, levels - 1)
+            pps.U8.encode(v.clear_name, out, levels)
             w.end()
         w.finish()
 

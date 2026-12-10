@@ -66,17 +66,17 @@ struct Refs {
 
     static Error validate(Bytes bytes, int levels) {
         typename C::Value value{};
-        return C::read(bytes, value, levels);
+        return read_value<C>(bytes, value, levels);
     }
 
     static Error validate_fixed(const std::uint8_t* p, int levels) {
         typename C::Value value{};
-        return C::read_fixed(p, value, levels);
+        return read_fixed_value<C>(p, value, levels);
     }
 
     static Ref read(Bytes bytes) noexcept {
         typename C::Value value{};
-        static_cast<void>(C::read_fixed(bytes.data(), value, max_levels));
+        static_cast<void>(read_fixed_value<C>(bytes.data(), value));
         return value;
     }
 };
@@ -87,13 +87,13 @@ using RefOf = Refs<C>::Ref;
 
 /// Checks that the `bytes` are exactly an encoded value of the codec `C`, as `C::read` does.
 template <typename C>
-Error check_value(Bytes bytes, int levels) {
+Error check_value(Bytes bytes, int levels = max_levels) {
     return Refs<C>::validate(bytes, levels);
 }
 
 /// Checks the encoded value of the fixed-size codec `C` at `p`, as `C::read_fixed` does.
 template <typename C>
-Error check_fixed(const std::uint8_t* p, int levels) {
+Error check_fixed(const std::uint8_t* p, int levels = max_levels) {
     return Refs<C>::validate_fixed(p, levels);
 }
 
@@ -105,7 +105,7 @@ RefOf<C> read_ref(Bytes bytes) noexcept {
 
 /// Checks the bytes of a fixed-size value of the codec `C`, which are exactly its size.
 template <typename C>
-Error check_exact(Bytes bytes, int levels) {
+Error check_exact(Bytes bytes, int levels = max_levels) {
     if (bytes.size() < C::size) {
         return Error::TooShort;
     }
@@ -117,7 +117,7 @@ Error check_exact(Bytes bytes, int levels) {
 
 /// Checks an optional fixed-size field of a struct at `p`, which `is_present` if its bit is set.
 template <typename C>
-Error check_fixed_slot(const std::uint8_t* p, bool is_present, int levels) {
+Error check_fixed_slot(const std::uint8_t* p, bool is_present, int levels = max_levels) {
     if (is_present) {
         return check_fixed<C>(p, levels);
     }
@@ -131,7 +131,7 @@ constexpr Error check_bit_slot(bool is_present, bool bit) noexcept {
 
 /// Checks the next entry of the `entries` as a value of the codec `C`.
 template <typename C>
-Error check_entry(EntryReader& entries, int levels) {
+Error check_entry(EntryReader& entries, int levels = max_levels) {
     Bytes entry;
     if (const Error error = entries.next(entry); error != Error::None) {
         return error;
@@ -141,7 +141,7 @@ Error check_entry(EntryReader& entries, int levels) {
 
 /// Checks the next entry of the `entries` as an optional field, which `is_present` by its bit.
 template <typename C>
-Error check_entry_slot(EntryReader& entries, bool is_present, int levels) {
+Error check_entry_slot(EntryReader& entries, bool is_present, int levels = max_levels) {
     Bytes entry;
     if (const Error error = entries.next(entry); error != Error::None) {
         return error;
@@ -175,7 +175,7 @@ inline Bytes entry_at(Bytes bytes, std::size_t count, std::size_t index) noexcep
 template <typename C>
 C::Value decode_checked(Bytes bytes) {
     typename C::Value value{};
-    static_cast<void>(C::read(bytes, value, max_levels));
+    static_cast<void>(read_value<C>(bytes, value));
     return value;
 }
 
@@ -508,11 +508,15 @@ struct Refs<Type<T>> {
     using Ref = Type<T>::Ref;
 
     static Error validate(Bytes bytes, int levels) {
-        return Type<T>::validate(bytes, levels);
+        return with_levels<Type<T>>(levels, [&](auto... left) {
+            return Type<T>::validate(bytes, left...);
+        });
     }
 
     static Error validate_fixed(const std::uint8_t* p, int levels) {
-        return Type<T>::validate_fixed(p, levels);
+        return with_levels<Type<T>>(levels, [&](auto... left) {
+            return Type<T>::validate_fixed(p, left...);
+        });
     }
 
     static Ref read(Bytes bytes) noexcept {

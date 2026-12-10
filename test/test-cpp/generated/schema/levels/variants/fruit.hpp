@@ -127,31 +127,31 @@ inline Error Type<::levels::variants::Fruit>::measure(const Value& value, std::s
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = U32::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = Type<::levels::structs::Leaf>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Type<::levels::structs::Leaf>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = Type<::levels::structs::Bud>::measure(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Type<::levels::structs::Bud>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = List<Type<::levels::structs::Bud>>::measure(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = Boxed<Type<::levels::variants::Fruit>>::measure(std::get<4>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::levels::variants::Fruit>>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -204,19 +204,19 @@ inline Error Type<::levels::variants::Fruit>::read(Bytes bytes, Value& value, in
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return U32::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<U32>(rest, value.value.emplace<0>().value, levels);
         }
         case 2: {
-            return Type<::levels::structs::Leaf>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Type<::levels::structs::Leaf>>(rest, value.value.emplace<1>().value, levels);
         }
         case 3: {
-            return Type<::levels::structs::Bud>::read(rest, value.value.emplace<2>().value, levels);
+            return read_value<Type<::levels::structs::Bud>>(rest, value.value.emplace<2>().value, levels);
         }
         case 4: {
-            return List<Type<::levels::structs::Bud>>::read(rest, value.value.emplace<3>().value, levels);
+            return read_value<List<Type<::levels::structs::Bud>>>(rest, value.value.emplace<3>().value, levels);
         }
         case 5: {
-            return Boxed<Type<::levels::variants::Fruit>>::read(rest, value.value.emplace<4>().value, levels);
+            return read_value<Boxed<Type<::levels::variants::Fruit>>>(rest, value.value.emplace<4>().value, levels);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<5>());
@@ -287,23 +287,23 @@ inline Error Type<::levels::variants::Fruit>::read_json(JsonReader& in, Value& v
     }
     Error error = Error::None;
     if (key == "Seed") {
-        error = U32::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<U32>(in, value.value.emplace<0>().value, levels);
     } else if (key == "1") {
         error = reader.read_encoded<U32>(value.value.emplace<0>().value, levels);
     } else if (key == "Leaf") {
-        error = Type<::levels::structs::Leaf>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Type<::levels::structs::Leaf>>(in, value.value.emplace<1>().value, levels);
     } else if (key == "2") {
         error = reader.read_encoded<Type<::levels::structs::Leaf>>(value.value.emplace<1>().value, levels);
     } else if (key == "Bud") {
-        error = Type<::levels::structs::Bud>::read_json(in, value.value.emplace<2>().value, levels);
+        error = read_json_value<Type<::levels::structs::Bud>>(in, value.value.emplace<2>().value, levels);
     } else if (key == "3") {
         error = reader.read_encoded<Type<::levels::structs::Bud>>(value.value.emplace<2>().value, levels);
     } else if (key == "Buds") {
-        error = List<Type<::levels::structs::Bud>>::read_json(in, value.value.emplace<3>().value, levels);
+        error = read_json_value<List<Type<::levels::structs::Bud>>>(in, value.value.emplace<3>().value, levels);
     } else if (key == "4") {
         error = reader.read_encoded<List<Type<::levels::structs::Bud>>>(value.value.emplace<3>().value, levels);
     } else if (key == "Inner") {
-        error = Boxed<Type<::levels::variants::Fruit>>::read_json(in, value.value.emplace<4>().value, levels);
+        error = read_json_value<Boxed<Type<::levels::variants::Fruit>>>(in, value.value.emplace<4>().value, levels);
     } else if (key == "5") {
         error = reader.read_encoded<Boxed<Type<::levels::variants::Fruit>>>(value.value.emplace<4>().value, levels);
     } else {

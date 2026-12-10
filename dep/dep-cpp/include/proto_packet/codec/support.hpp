@@ -224,9 +224,10 @@ inline Error check_padding(std::uint8_t byte, int used) noexcept {
 /// # Note
 /// - An absent fixed-size value is zeros, & an absent variable-size value is no bytes.
 template <typename C>
-Error measure_slot(const std::optional<typename C::Value>& value, std::size_t& len, int levels) {
+Error measure_slot(const std::optional<typename C::Value>& value, std::size_t& len,
+                   int levels = max_levels) {
     if (value) {
-        return C::measure(*value, len, levels);
+        return measure_value<C>(*value, len, levels);
     }
     len += C::is_fixed ? C::size : 0;
     return Error::None;
@@ -247,9 +248,9 @@ std::uint8_t* write_slot(const std::optional<typename C::Value>& value, std::uin
 /// Reads an optional fixed-size field of a struct at `p`, which `is_present` if its bit is set.
 template <typename C>
 Error read_fixed_slot(const std::uint8_t* p, std::optional<typename C::Value>& value,
-                      bool is_present, int levels) {
+                      bool is_present, int levels = max_levels) {
     if (is_present) {
-        return C::read_fixed(p, value.emplace(), levels);
+        return read_fixed_value<C>(p, value.emplace(), levels);
     }
     value.reset();
     return detail::is_zeros(p, C::size) ? Error::None : Error::InvalidOptional;
@@ -291,23 +292,24 @@ public:
 
     /// Reads the next entry into the `value` of the codec `C`.
     template <typename C>
-    Error read(C::Value& value, int levels) {
+    Error read(C::Value& value, int levels = max_levels) {
         Bytes entry;
         if (const Error error = next(entry); error != Error::None) {
             return error;
         }
-        return C::read(entry, value, levels);
+        return read_value<C>(entry, value, levels);
     }
 
     /// Reads the next entry into an optional field, which `is_present` if its bit is set.
     template <typename C>
-    Error read_slot(std::optional<typename C::Value>& value, bool is_present, int levels) {
+    Error read_slot(std::optional<typename C::Value>& value, bool is_present,
+                    int levels = max_levels) {
         Bytes entry;
         if (const Error error = next(entry); error != Error::None) {
             return error;
         }
         if (is_present) {
-            return C::read(entry, value.emplace(), levels);
+            return read_value<C>(entry, value.emplace(), levels);
         }
         value.reset();
         return entry.empty() ? Error::None : Error::InvalidOptional;
@@ -380,7 +382,7 @@ inline Error read_empty_case(Bytes bytes) noexcept {
 template <typename C>
 Error encode_to(const typename C::Value& value, std::vector<std::uint8_t>& bytes) {
     std::size_t len = 0;
-    if (const Error error = C::measure(value, len, max_levels); error != Error::None) {
+    if (const Error error = measure_value<C>(value, len); error != Error::None) {
         return error;
     }
     bytes.resize(len);
@@ -403,7 +405,7 @@ Error read_json_from(std::string_view text, typename C::Value& value) {
         return Error::InvalidUtf8;
     }
     JsonReader reader(text);
-    if (const Error error = C::read_json(reader, value, max_levels); error != Error::None) {
+    if (const Error error = read_json_value<C>(reader, value); error != Error::None) {
         return error;
     }
     return reader.finish();
@@ -446,12 +448,13 @@ Error read_object(JsonReader& in, F&& member) {
 
 /// Reads the JSON value of a field that isn't optional, which was `seen` if it was read before.
 template <typename C>
-Error read_json_field(JsonReader& in, typename C::Value& value, bool& seen, int levels) {
+Error read_json_field(JsonReader& in, typename C::Value& value, bool& seen,
+                      int levels = max_levels) {
     if (seen) {
         return Error::RepeatedField;
     }
     seen = true;
-    return C::read_json(in, value, levels);
+    return read_json_value<C>(in, value, levels);
 }
 
 /// Reads the JSON value of an optional field of a struct or a message into its `slot`.
@@ -459,7 +462,8 @@ Error read_json_field(JsonReader& in, typename C::Value& value, bool& seen, int 
 /// # Note
 /// - A `null` leaves the slot absent, unless the type of the value is optional.
 template <typename C>
-Error read_json_slot(JsonReader& in, std::optional<typename C::Value>& slot, int levels) {
+Error read_json_slot(JsonReader& in, std::optional<typename C::Value>& slot,
+                     int levels = max_levels) {
     if constexpr (!C::is_optional) {
         if (in.null()) {
             return Error::None;
@@ -468,7 +472,7 @@ Error read_json_slot(JsonReader& in, std::optional<typename C::Value>& slot, int
     if (slot) {
         return Error::RepeatedField;
     }
-    return C::read_json(in, slot.emplace(), levels);
+    return read_json_value<C>(in, slot.emplace(), levels);
 }
 
 /// Reads JSON base-64 text into the `bytes`.
@@ -482,7 +486,8 @@ inline Error read_base64(JsonReader& in, std::vector<std::uint8_t>& bytes) {
 
 /// Reads the JSON base-64 text of the encoded value of a field of a message into its `slot`.
 template <typename C>
-Error read_json_encoded_slot(JsonReader& in, std::optional<typename C::Value>& slot, int levels) {
+Error read_json_encoded_slot(JsonReader& in, std::optional<typename C::Value>& slot,
+                             int levels = max_levels) {
     std::vector<std::uint8_t> bytes;
     if (const Error error = read_base64(in, bytes); error != Error::None) {
         return error;
@@ -490,7 +495,7 @@ Error read_json_encoded_slot(JsonReader& in, std::optional<typename C::Value>& s
     if (slot) {
         return Error::RepeatedField;
     }
-    return C::read(bytes, slot.emplace(), levels);
+    return read_value<C>(bytes, slot.emplace(), levels);
 }
 
 /// Reads the JSON value of the `key` that a message doesn't know into its unknown `fields`.
@@ -600,12 +605,12 @@ public:
 
     /// Reads the base-64 bytes of the encoded `value` of a case of the codec `C`.
     template <typename C>
-    Error read_encoded(C::Value& value, int levels) {
+    Error read_encoded(C::Value& value, int levels = max_levels) {
         std::vector<std::uint8_t> bytes;
         if (const Error error = read_base64(in_, bytes); error != Error::None) {
             return error;
         }
-        return C::read(bytes, value, levels);
+        return read_value<C>(bytes, value, levels);
     }
 
     /// Reads the case the variant doesn't know into the `value`.

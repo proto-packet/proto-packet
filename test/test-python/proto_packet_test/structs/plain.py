@@ -825,7 +825,6 @@ class _Vector__Codec(pps.StructCodec[Vector]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Vector:
-        pps.check_level(levels)
         pps.check_size(s, e, 12)
         x_, y_, z_ = _Vector__S0.unpack_from(b, s)
         if x_ == 0.0 or x_ != x_:
@@ -837,7 +836,6 @@ class _Vector__Codec(pps.StructCodec[Vector]):
         return Vector(x_, y_, z_)
 
     def encode(self, v: Vector, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Vector__S0.pack(
             pps.canonical(v.x),
             pps.canonical(v.y),
@@ -849,24 +847,21 @@ class _Triangle__Codec(pps.StructCodec[Triangle]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Triangle:
-        pps.check_level(levels)
         pps.check_size(s, e, 48)
         return Triangle(
-            _Triangle__corners.decode(b, s, s + 36, levels - 1),
-            _Vector.decode(b, s + 36, s + 48, levels - 1),
+            _Triangle__corners.decode(b, s, s + 36, levels),
+            _Vector.decode(b, s + 36, s + 48, levels),
         )
 
     def encode(self, v: Triangle, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
-        _Triangle__corners.encode(v.corners, out, levels - 1)
-        _Vector.encode(v.normal, out, levels - 1)
+        _Triangle__corners.encode(v.corners, out, levels)
+        _Vector.encode(v.normal, out, levels)
 
 
 class _Weighted__Codec(pps.StructCodec[Weighted]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Weighted:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
         id_, weight_ = _Weighted__S0.unpack_from(b, s)
         if weight_ == 0.0 or weight_ != weight_:
@@ -874,7 +869,6 @@ class _Weighted__Codec(pps.StructCodec[Weighted]):
         return Weighted(id_, weight_)
 
     def encode(self, v: Weighted, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Weighted__S0.pack(v.id, pps.canonical(v.weight))
 
 
@@ -882,7 +876,6 @@ class _Glyph__Codec(pps.StructCodec[Glyph]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Glyph:
-        pps.check_level(levels)
         pps.check_size(s, e, 28)
         character_, width_, id_ = _Glyph__S0.unpack_from(b, s)
         if width_ == 0.0 or width_ != width_:
@@ -890,7 +883,6 @@ class _Glyph__Codec(pps.StructCodec[Glyph]):
         return Glyph(pps.CHAR.of(character_), width_, pps.UUID.of(id_))
 
     def encode(self, v: Glyph, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Glyph__S0.pack(
             pps.CHAR.raw(v.character),
             pps.canonical(v.width),
@@ -902,13 +894,11 @@ class _Letters__Codec(pps.StructCodec[Letters]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Letters:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
         first_, second_ = _Letters__S0.unpack_from(b, s)
         return Letters(pps.CHAR.of(first_), pps.CHAR.of(second_))
 
     def encode(self, v: Letters, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Letters__S0.pack(pps.CHAR.raw(v.first), pps.CHAR.raw(v.second))
 
 
@@ -916,7 +906,6 @@ class _Wide__Codec(pps.StructCodec[Wide]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Wide:
-        pps.check_level(levels)
         pps.check_size(s, e, 16)
         x_, y_ = _Wide__S0.unpack_from(b, s)
         if x_ == 0.0 or x_ != x_:
@@ -926,7 +915,6 @@ class _Wide__Codec(pps.StructCodec[Wide]):
         return Wide(x_, y_)
 
     def encode(self, v: Wide, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Wide__S0.pack(pps.canonical(v.x), pps.canonical(v.y))
 
 
@@ -934,13 +922,11 @@ class _Padded__Codec(pps.StructCodec[Padded]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Padded:
-        pps.check_level(levels)
         pps.check_size(s, e, 5)
         small_, large_ = _Padded__S0.unpack_from(b, s)
         return Padded(small_, large_)
 
     def encode(self, v: Padded, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Padded__S0.pack(v.small, v.large)
 
 
@@ -948,41 +934,39 @@ class _PlainLists__Codec(pps.StructCodec[PlainLists]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> PlainLists:
-        pps.check_level(levels)
         pps.check_header(s, e, 28)
         e0, e1, e2, e3, e4, e5, e6 = _PlainLists__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1, e2, e3, e4, e5, e6))
         return PlainLists(
-            _PlainLists__one.decode(b, p[0], p[1], levels - 1),
-            _PlainLists__two.decode(b, p[1], p[2], levels - 1),
-            _PlainLists__three.decode(b, p[2], p[3], levels - 1),
-            _PlainLists__four.decode(b, p[3], p[4], levels - 1),
-            _PlainLists__five.decode(b, p[4], p[5], levels - 1),
-            _PlainLists__six.decode(b, p[5], p[6], levels - 1),
-            _PlainLists__seven.decode(b, p[6], p[7], levels - 1),
-            _PlainLists__eight.decode(b, p[7], p[8], levels - 1),
+            _PlainLists__one.decode(b, p[0], p[1], levels),
+            _PlainLists__two.decode(b, p[1], p[2], levels),
+            _PlainLists__three.decode(b, p[2], p[3], levels),
+            _PlainLists__four.decode(b, p[3], p[4], levels),
+            _PlainLists__five.decode(b, p[4], p[5], levels),
+            _PlainLists__six.decode(b, p[5], p[6], levels),
+            _PlainLists__seven.decode(b, p[6], p[7], levels),
+            _PlainLists__eight.decode(b, p[7], p[8], levels),
         )
 
     def encode(self, v: PlainLists, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _PlainLists__S0.pack(0, 0, 0, 0, 0, 0, 0)
         t = start
-        _PlainLists__one.encode(v.one, out, levels - 1)
+        _PlainLists__one.encode(v.one, out, levels)
         e0 = len(out) - t
-        _PlainLists__two.encode(v.two, out, levels - 1)
+        _PlainLists__two.encode(v.two, out, levels)
         e1 = len(out) - t
-        _PlainLists__three.encode(v.three, out, levels - 1)
+        _PlainLists__three.encode(v.three, out, levels)
         e2 = len(out) - t
-        _PlainLists__four.encode(v.four, out, levels - 1)
+        _PlainLists__four.encode(v.four, out, levels)
         e3 = len(out) - t
-        _PlainLists__five.encode(v.five, out, levels - 1)
+        _PlainLists__five.encode(v.five, out, levels)
         e4 = len(out) - t
-        _PlainLists__six.encode(v.six, out, levels - 1)
+        _PlainLists__six.encode(v.six, out, levels)
         e5 = len(out) - t
-        _PlainLists__seven.encode(v.seven, out, levels - 1)
+        _PlainLists__seven.encode(v.seven, out, levels)
         e6 = len(out) - t
-        _PlainLists__eight.encode(v.eight, out, levels - 1)
+        _PlainLists__eight.encode(v.eight, out, levels)
         _PlainLists__E.pack_into(out, t, e0, e1, e2, e3, e4, e5, e6)
         pps.check_len(out, start)
 

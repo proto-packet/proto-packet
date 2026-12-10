@@ -1,5 +1,5 @@
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PythonGenerator};
-use crate::{GeneratedFile, ProjectLayout, imported_types};
+use crate::{GeneratedFile, ProjectLayout, ProjectLevels, imported_types};
 use proto_packet_tree::{LinkedProject, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec};
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -17,11 +17,13 @@ impl PythonGenerator {
     /// Generates the module of the `schema_file` with the `mod_path`.
     ///
     /// # Note
+    /// - The `layout` & the `levels` are those of the types of the `project`.
     /// - A module is a package when other modules are in it, so its code is its `__init__.py`.
     pub(crate) fn gen_module(
         &self,
         project: &LinkedProject,
         layout: &ProjectLayout,
+        levels: &ProjectLevels,
         mod_path: &ModPath,
         schema_file: &SchemaFile,
         is_package: bool,
@@ -33,7 +35,8 @@ impl PythonGenerator {
             .filter_map(|name: &&QualifiedName| name.mod_path())
             .collect();
         let mods: Vec<ModPathRef<'_>> = mod_paths.into_iter().collect();
-        let context: ModuleContext<'_> = ModuleContext::new(self, project, layout, mod_path, &mods);
+        let context: ModuleContext<'_> =
+            ModuleContext::new(self, project, layout, levels, mod_path, &mods);
         let mut sections: ModuleSections = ModuleSections::default();
         for type_dec in schema_file.type_decs() {
             self.gen_type_dec(&context, &mut sections, type_dec);

@@ -218,13 +218,11 @@ class _Point__Codec(pps.StructCodec[Point]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Point:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
         x_, y_ = _Point__S0.unpack_from(b, s)
         return Point(x_, y_)
 
     def encode(self, v: Point, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Point__S0.pack(v.x, v.y)
 
 
@@ -232,46 +230,44 @@ class _StructFields__Codec(pps.StructCodec[StructFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> StructFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 21)
         bits, e0 = _StructFields__S0.unpack_from(b, s + 16)
         if bits >> 2:
             pps.invalid_bits()
         p = pps.tail(s + 17, e, (e0,))
         if bits & 1:
-            two_ = _Point.decode(b, s + 8, s + 16, levels - 1)
+            two_ = _Point.decode(b, s + 8, s + 16, levels)
         else:
             two_ = pps.zeros(b, s + 8, s + 16)
         if bits & 2:
-            four_ = _types__SpecialTypes.decode(b, p[1], p[2], levels - 1)
+            four_ = _types__SpecialTypes.decode(b, p[1], p[2], levels)
         else:
             four_ = pps.empty(p[1], p[2])
         return StructFields(
-            _Point.decode(b, s, s + 8, levels - 1),
+            _Point.decode(b, s, s + 8, levels),
             two_,
-            _types__SpecialTypes.decode(b, p[0], p[1], levels - 1),
+            _types__SpecialTypes.decode(b, p[0], p[1], levels),
             four_,
         )
 
     def encode(self, v: StructFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.two is not None:
             bits |= 1
         if v.four is not None:
             bits |= 2
-        _Point.encode(v.one, out, levels - 1)
+        _Point.encode(v.one, out, levels)
         if v.two is None:
             out += bytes(8)
         else:
-            _Point.encode(v.two, out, levels - 1)
+            _Point.encode(v.two, out, levels)
         out += _StructFields__S0.pack(bits, 0)
         t = start + 17
-        _types__SpecialTypes.encode(v.three, out, levels - 1)
+        _types__SpecialTypes.encode(v.three, out, levels)
         e0 = len(out) - t
         if v.four is not None:
-            _types__SpecialTypes.encode(v.four, out, levels - 1)
+            _types__SpecialTypes.encode(v.four, out, levels)
         _StructFields__E.pack_into(out, t, e0)
         pps.check_len(out, start)
 

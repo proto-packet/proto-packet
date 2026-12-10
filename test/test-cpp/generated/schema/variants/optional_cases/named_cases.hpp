@@ -72,14 +72,11 @@ proto_packet::Error NamedCasesBuf::set_one(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::optional_cases::NamedCases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::NamedCases>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = Option<Type<::variants::optional_cases::GeneralCases>>::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<Type<::variants::optional_cases::GeneralCases>>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -109,10 +106,7 @@ inline std::uint8_t* Type<::variants::optional_cases::NamedCases>::write(const V
     }
 }
 
-inline Error Type<::variants::optional_cases::NamedCases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::NamedCases>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -120,7 +114,7 @@ inline Error Type<::variants::optional_cases::NamedCases>::read(Bytes bytes, Val
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return Option<Type<::variants::optional_cases::GeneralCases>>::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<Option<Type<::variants::optional_cases::GeneralCases>>>(rest, value.value.emplace<0>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<1>());
@@ -145,10 +139,7 @@ inline Error Type<::variants::optional_cases::NamedCases>::write_json(JsonWriter
     }
 }
 
-inline Error Type<::variants::optional_cases::NamedCases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::NamedCases>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -159,9 +150,9 @@ inline Error Type<::variants::optional_cases::NamedCases>::read_json(JsonReader&
     }
     Error error = Error::None;
     if (key == "One") {
-        error = Option<Type<::variants::optional_cases::GeneralCases>>::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<Option<Type<::variants::optional_cases::GeneralCases>>>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<Option<Type<::variants::optional_cases::GeneralCases>>>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<Option<Type<::variants::optional_cases::GeneralCases>>>(value.value.emplace<0>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<1>());
     }
@@ -171,10 +162,7 @@ inline Error Type<::variants::optional_cases::NamedCases>::read_json(JsonReader&
     return reader.close();
 }
 
-inline Error Type<::variants::optional_cases::NamedCases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::NamedCases>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -182,7 +170,7 @@ inline Error Type<::variants::optional_cases::NamedCases>::validate(Bytes bytes,
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Option<Type<::variants::optional_cases::GeneralCases>>>(rest, levels);
+            return check_value<Option<Type<::variants::optional_cases::GeneralCases>>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -190,14 +178,11 @@ inline Error Type<::variants::optional_cases::NamedCases>::validate(Bytes bytes,
     }
 }
 
-inline Error Type<::variants::optional_cases::NamedCases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::NamedCases>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Option<Type<::variants::optional_cases::GeneralCases>>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<Type<::variants::optional_cases::GeneralCases>>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

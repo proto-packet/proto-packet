@@ -212,48 +212,46 @@ class _MapFields__Codec(pps.StructCodec[MapFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> MapFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 25)
         bits, e0, e1, e2, e3, e4, e5 = _MapFields__S0.unpack_from(b, s)
         if bits >> 1:
             pps.invalid_bits()
         p = pps.tail(s + 1, e, (e0, e1, e2, e3, e4, e5))
         if bits & 1:
-            six_ = _MapFields__six.decode(b, p[5], p[6], levels - 1)
+            six_ = _MapFields__six.decode(b, p[5], p[6], levels)
         else:
             six_ = pps.empty(p[5], p[6])
         return MapFields(
-            _MapFields__one.decode(b, p[0], p[1], levels - 1),
-            _MapFields__two.decode(b, p[1], p[2], levels - 1),
-            _MapFields__three.decode(b, p[2], p[3], levels - 1),
-            _MapFields__four.decode(b, p[3], p[4], levels - 1),
-            _MapFields__five.decode(b, p[4], p[5], levels - 1),
+            _MapFields__one.decode(b, p[0], p[1], levels),
+            _MapFields__two.decode(b, p[1], p[2], levels),
+            _MapFields__three.decode(b, p[2], p[3], levels),
+            _MapFields__four.decode(b, p[3], p[4], levels),
+            _MapFields__five.decode(b, p[4], p[5], levels),
             six_,
-            _MapFields__seven.decode(b, p[6], p[7], levels - 1),
+            _MapFields__seven.decode(b, p[6], p[7], levels),
         )
 
     def encode(self, v: MapFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.six is not None:
             bits |= 1
         out += _MapFields__S0.pack(bits, 0, 0, 0, 0, 0, 0)
         t = start + 1
-        _MapFields__one.encode(v.one, out, levels - 1)
+        _MapFields__one.encode(v.one, out, levels)
         e0 = len(out) - t
-        _MapFields__two.encode(v.two, out, levels - 1)
+        _MapFields__two.encode(v.two, out, levels)
         e1 = len(out) - t
-        _MapFields__three.encode(v.three, out, levels - 1)
+        _MapFields__three.encode(v.three, out, levels)
         e2 = len(out) - t
-        _MapFields__four.encode(v.four, out, levels - 1)
+        _MapFields__four.encode(v.four, out, levels)
         e3 = len(out) - t
-        _MapFields__five.encode(v.five, out, levels - 1)
+        _MapFields__five.encode(v.five, out, levels)
         e4 = len(out) - t
         if v.six is not None:
-            _MapFields__six.encode(v.six, out, levels - 1)
+            _MapFields__six.encode(v.six, out, levels)
         e5 = len(out) - t
-        _MapFields__seven.encode(v.seven, out, levels - 1)
+        _MapFields__seven.encode(v.seven, out, levels)
         _MapFields__E.pack_into(out, t, e0, e1, e2, e3, e4, e5)
         pps.check_len(out, start)
 

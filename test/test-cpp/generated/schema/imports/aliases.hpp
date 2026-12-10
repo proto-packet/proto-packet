@@ -108,28 +108,25 @@ inline void AliasesBuf::clear_boxing_point() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.empty_struct) {
-        if (const Error error = Type<::structs::empty::Empty>::measure(*value.empty_struct, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.empty_struct, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.empty_message) {
-        if (const Error error = Type<::messages::empty::Empty>::measure(*value.empty_message, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::messages::empty::Empty>>(*value.empty_message, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.point) {
-        if (const Error error = Type<::structs::nested::Point>::measure(*value.point, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.point, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.boxing_point) {
-        if (const Error error = Type<::boxing::Point>::measure(*value.boxing_point, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::boxing::Point>>(*value.boxing_point, size.add(4)); error != Error::None) {
             return error;
         }
     }
@@ -161,10 +158,7 @@ inline std::uint8_t* Type<::imports::Aliases>::write(const Value& value, std::ui
     return writer.finish();
 }
 
-inline Error Type<::imports::Aliases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::imports::Aliases>::read(Bytes bytes, Value& value) {
     value.empty_struct.reset();
     value.empty_message.reset();
     value.point.reset();
@@ -173,16 +167,16 @@ inline Error Type<::imports::Aliases>::read(Bytes bytes, Value& value, int level
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Type<::structs::empty::Empty>::read(field, value.empty_struct.emplace(), levels);
+                return read_value<Type<::structs::empty::Empty>>(field, value.empty_struct.emplace());
             }
             case 2: {
-                return Type<::messages::empty::Empty>::read(field, value.empty_message.emplace(), levels);
+                return read_value<Type<::messages::empty::Empty>>(field, value.empty_message.emplace());
             }
             case 3: {
-                return Type<::structs::nested::Point>::read(field, value.point.emplace(), levels);
+                return read_value<Type<::structs::nested::Point>>(field, value.point.emplace());
             }
             case 4: {
-                return Type<::boxing::Point>::read(field, value.boxing_point.emplace(), levels);
+                return read_value<Type<::boxing::Point>>(field, value.boxing_point.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -227,10 +221,7 @@ inline Error Type<::imports::Aliases>::write_json(JsonWriter& out, const Value& 
     return Error::None;
 }
 
-inline Error Type<::imports::Aliases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::imports::Aliases>::read_json(JsonReader& in, Value& value) {
     value.empty_struct.reset();
     value.empty_message.reset();
     value.point.reset();
@@ -238,50 +229,47 @@ inline Error Type<::imports::Aliases>::read_json(JsonReader& in, Value& value, i
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "empty_struct") {
-            return read_json_slot<Type<::structs::empty::Empty>>(in, value.empty_struct, levels);
+            return read_json_slot<Type<::structs::empty::Empty>>(in, value.empty_struct);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Type<::structs::empty::Empty>>(in, value.empty_struct, levels);
+            return read_json_encoded_slot<Type<::structs::empty::Empty>>(in, value.empty_struct);
         }
         if (key == "empty_message") {
-            return read_json_slot<Type<::messages::empty::Empty>>(in, value.empty_message, levels);
+            return read_json_slot<Type<::messages::empty::Empty>>(in, value.empty_message);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::messages::empty::Empty>>(in, value.empty_message, levels);
+            return read_json_encoded_slot<Type<::messages::empty::Empty>>(in, value.empty_message);
         }
         if (key == "point") {
-            return read_json_slot<Type<::structs::nested::Point>>(in, value.point, levels);
+            return read_json_slot<Type<::structs::nested::Point>>(in, value.point);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Type<::structs::nested::Point>>(in, value.point, levels);
+            return read_json_encoded_slot<Type<::structs::nested::Point>>(in, value.point);
         }
         if (key == "boxing_point") {
-            return read_json_slot<Type<::boxing::Point>>(in, value.boxing_point, levels);
+            return read_json_slot<Type<::boxing::Point>>(in, value.boxing_point);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Type<::boxing::Point>>(in, value.boxing_point, levels);
+            return read_json_encoded_slot<Type<::boxing::Point>>(in, value.boxing_point);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::imports::Aliases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::imports::Aliases>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Type<::structs::empty::Empty>>(field, levels);
+                return check_value<Type<::structs::empty::Empty>>(field);
             }
             case 2: {
-                return check_value<Type<::messages::empty::Empty>>(field, levels);
+                return check_value<Type<::messages::empty::Empty>>(field);
             }
             case 3: {
-                return check_value<Type<::structs::nested::Point>>(field, levels);
+                return check_value<Type<::structs::nested::Point>>(field);
             }
             case 4: {
-                return check_value<Type<::boxing::Point>>(field, levels);
+                return check_value<Type<::boxing::Point>>(field);
             }
             default: {
                 return Error::None;
@@ -290,28 +278,25 @@ inline Error Type<::imports::Aliases>::validate(Bytes bytes, int levels) {
     });
 }
 
-inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.empty_struct) {
-        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.empty_struct, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.empty_struct, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.empty_message) {
-        if (const Error error = measure_source<Type<::messages::empty::Empty>>(*value.empty_message, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Type<::messages::empty::Empty>>(*value.empty_message, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.point) {
-        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.point, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.point, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.boxing_point) {
-        if (const Error error = measure_source<Type<::boxing::Point>>(*value.boxing_point, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<Type<::boxing::Point>>(*value.boxing_point, size.add(4)); error != Error::None) {
             return error;
         }
     }

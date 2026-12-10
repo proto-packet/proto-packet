@@ -41,7 +41,6 @@ class _Empty__Codec(pps.MessageCodec[Empty]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Empty:
-        pps.check_level(levels)
         return Empty(unknown_fields=pps.all_unknown(b, s, e))
 
 

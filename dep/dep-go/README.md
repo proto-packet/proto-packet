@@ -73,6 +73,7 @@ http.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(
 
 - A call is a `POST` to `/{service}/{call}`, with the request & the response as the bodies.
 - Its format is the `fmt` query parameter, else the `Content-Type` of the request, else binary.
+- A request has at most `DefaultBodyLimit` bytes, or the limit given to `HandlerWithBodyLimit`.
 - It is a package of its own, so a program that doesn't serve HTTP doesn't link `net/http`.
 
 The binary format & JSON are on [protopacket.com](https://protopacket.com).

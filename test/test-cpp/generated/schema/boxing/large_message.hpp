@@ -60,13 +60,10 @@ inline void LargeMessageBuf::clear_large() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::boxing::LargeMessage>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.large) {
-        if (const Error error = Boxed<Array<U8, 4194304>>::measure(*value.large, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Array<U8, 4194304>>>(*value.large, size.add(1)); error != Error::None) {
             return error;
         }
     }
@@ -86,16 +83,13 @@ inline std::uint8_t* Type<::boxing::LargeMessage>::write(const Value& value, std
     return writer.finish();
 }
 
-inline Error Type<::boxing::LargeMessage>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeMessage>::read(Bytes bytes, Value& value) {
     value.large.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Boxed<Array<U8, 4194304>>::read(field, value.large.emplace(), levels);
+                return read_value<Boxed<Array<U8, 4194304>>>(field, value.large.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -119,31 +113,25 @@ inline Error Type<::boxing::LargeMessage>::write_json(JsonWriter& out, const Val
     return Error::None;
 }
 
-inline Error Type<::boxing::LargeMessage>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeMessage>::read_json(JsonReader& in, Value& value) {
     value.large.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "large") {
-            return read_json_slot<Boxed<Array<U8, 4194304>>>(in, value.large, levels);
+            return read_json_slot<Boxed<Array<U8, 4194304>>>(in, value.large);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Boxed<Array<U8, 4194304>>>(in, value.large, levels);
+            return read_json_encoded_slot<Boxed<Array<U8, 4194304>>>(in, value.large);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::boxing::LargeMessage>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeMessage>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Boxed<Array<U8, 4194304>>>(field, levels);
+                return check_value<Boxed<Array<U8, 4194304>>>(field);
             }
             default: {
                 return Error::None;
@@ -152,13 +140,10 @@ inline Error Type<::boxing::LargeMessage>::validate(Bytes bytes, int levels) {
     });
 }
 
-inline Error Type<::boxing::LargeMessage>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.large) {
-        if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(*value.large, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(*value.large, size.add(1)); error != Error::None) {
             return error;
         }
     }

@@ -88,18 +88,15 @@ proto_packet::Error ListFieldsBuf::set_three(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::fields::ListFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::ListFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 4;
-    if (const Error error = Array<U8, 3>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<U8, 3>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<U8>::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<U8>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = MapCodec<String, U8>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<String, U8>>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -117,22 +114,19 @@ inline std::uint8_t* Type<::structs::fields::ListFields>::write(const Value& val
     return entries.out();
 }
 
-inline Error Type<::structs::fields::ListFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::ListFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 7); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = Array<U8, 3>::read_fixed(p, value.one, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<U8, 3>>(p, value.one); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(3), 2);
-    if (const Error error = entries.read<List<U8>>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<List<U8>>(value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<MapCodec<String, U8>>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<MapCodec<String, U8>>(value.three); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -158,20 +152,17 @@ inline Error Type<::structs::fields::ListFields>::write_json(JsonWriter& out, co
     return Error::None;
 }
 
-inline Error Type<::structs::fields::ListFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::ListFields>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Array<U8, 3>>(in, value.one, seen[0], levels);
+            return read_json_field<Array<U8, 3>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<List<U8>>(in, value.two, seen[1], levels);
+            return read_json_field<List<U8>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<MapCodec<String, U8>>(in, value.three, seen[2], levels);
+            return read_json_field<MapCodec<String, U8>>(in, value.three, seen[2]);
         }
         return in.skip();
     });
@@ -181,39 +172,33 @@ inline Error Type<::structs::fields::ListFields>::read_json(JsonReader& in, Valu
     return check_seen(seen);
 }
 
-inline Error Type<::structs::fields::ListFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::ListFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 7); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<Array<U8, 3>>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<Array<U8, 3>>(p); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(3), 2);
-    if (const Error error = check_entry<List<U8>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<U8>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<MapCodec<String, U8>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<MapCodec<String, U8>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::ListFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::ListFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 4;
-    if (const Error error = measure_source<Array<U8, 3>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<U8, 3>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<U8>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<U8>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<String, U8>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<String, U8>>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

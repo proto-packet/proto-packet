@@ -130,21 +130,18 @@ inline void StructFieldsBuf::clear_four() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::nested::StructFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::StructFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 5;
-    if (const Error error = Type<::structs::nested::Point>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::nested::Point>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::structs::nested::Point>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::structs::nested::Point>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::structs::types::SpecialTypes>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::types::SpecialTypes>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::structs::types::SpecialTypes>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::structs::types::SpecialTypes>>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -164,28 +161,25 @@ inline std::uint8_t* Type<::structs::nested::StructFields>::write(const Value& v
     return entries.out();
 }
 
-inline Error Type<::structs::nested::StructFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::StructFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 21); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = Type<::structs::nested::Point>::read_fixed(p, value.one, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Type<::structs::nested::Point>>(p, value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<Type<::structs::nested::Point>>(p + 8, value.two, (p[16] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<Type<::structs::nested::Point>>(p + 8, value.two, (p[16] & 1) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[16], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(17), 2);
-    if (const Error error = entries.read<Type<::structs::types::SpecialTypes>>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<Type<::structs::types::SpecialTypes>>(value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<Type<::structs::types::SpecialTypes>>(value.four, (p[16] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<Type<::structs::types::SpecialTypes>>(value.four, (p[16] & 2) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -220,25 +214,22 @@ inline Error Type<::structs::nested::StructFields>::write_json(JsonWriter& out, 
     return Error::None;
 }
 
-inline Error Type<::structs::nested::StructFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::StructFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     value.four.reset();
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Type<::structs::nested::Point>>(in, value.one, seen[0], levels);
+            return read_json_field<Type<::structs::nested::Point>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Type<::structs::nested::Point>>(in, value.two, levels);
+            return read_json_slot<Type<::structs::nested::Point>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_field<Type<::structs::types::SpecialTypes>>(in, value.three, seen[1], levels);
+            return read_json_field<Type<::structs::types::SpecialTypes>>(in, value.three, seen[1]);
         }
         if (key == "four") {
-            return read_json_slot<Type<::structs::types::SpecialTypes>>(in, value.four, levels);
+            return read_json_slot<Type<::structs::types::SpecialTypes>>(in, value.four);
         }
         return in.skip();
     });
@@ -248,48 +239,42 @@ inline Error Type<::structs::nested::StructFields>::read_json(JsonReader& in, Va
     return check_seen(seen);
 }
 
-inline Error Type<::structs::nested::StructFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::StructFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 21); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<Type<::structs::nested::Point>>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<Type<::structs::nested::Point>>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<Type<::structs::nested::Point>>(p + 8, (p[16] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<Type<::structs::nested::Point>>(p + 8, (p[16] & 1) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[16], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(17), 2);
-    if (const Error error = check_entry<Type<::structs::types::SpecialTypes>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Type<::structs::types::SpecialTypes>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<Type<::structs::types::SpecialTypes>>(entries, (p[16] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<Type<::structs::types::SpecialTypes>>(entries, (p[16] & 2) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::nested::StructFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::StructFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 5;
-    if (const Error error = measure_source<Type<::structs::nested::Point>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::structs::nested::Point>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::structs::nested::Point>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::structs::nested::Point>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::structs::types::SpecialTypes>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::structs::types::SpecialTypes>>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

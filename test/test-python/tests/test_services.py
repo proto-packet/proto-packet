@@ -476,6 +476,21 @@ class TestServices(unittest.TestCase):
         self.assertEqual(response.body, b"Internal Server Error")
         self.assertIsInstance(response.error, KeyError)
 
+    def test_route_body_limits(self) -> None:
+        """A request of more than the body limit is `413 Content Too Large`."""
+        point: bytes = Point(5, 6).encode()
+        app: App = pp.asgi_app(GreeterService(TestGreeter()), body_limit=len(point))
+        response: Response = post(app, "/services.Greeter/step", point)
+        self.assertEqual(response.status, 200)
+        response = post(app, "/services.Greeter/step", point + b"\x00")
+        self.assertEqual(response.status, 413)
+        self.assertEqual(response.body, b"Content Too Large")
+
+        # the default limit
+        app = pp.asgi_app(GreeterService(TestGreeter()))
+        response = post(app, "/services.Greeter/step", bytes(pp.DEFAULT_BODY_LIMIT + 1))
+        self.assertEqual(response.status, 413)
+
     def test_route_formats(self) -> None:
         """The format is the `fmt` query parameter, else the content type, else binary."""
         app: App = pp.asgi_app(GreeterService(TestGreeter()))

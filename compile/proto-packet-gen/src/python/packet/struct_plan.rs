@@ -1,5 +1,5 @@
 use crate::python::{ModuleContext, ModuleSections, Packed, PyExpr, PythonGenerator};
-use crate::{FieldLayout, FieldPresence, StructLayout};
+use crate::{FieldLayout, FieldPresence, StructLayout, TypeLevels};
 use proto_packet_tree::{GeneralType, Struct, StructField, TypeTag};
 
 /// The plan of the generated code of a struct.
@@ -10,6 +10,9 @@ pub(crate) struct StructPlan<'a> {
 
     /// The layout.
     pub(crate) layout: StructLayout,
+
+    /// The levels.
+    pub(crate) levels: TypeLevels,
 
     /// The fields, in the declared order.
     pub(crate) fields: Vec<FieldPlan<'a>>,
@@ -41,6 +44,9 @@ pub(crate) struct FieldPlan<'a> {
 
     /// How a value is packed, for a field in whole bytes that a `struct.Struct` packs.
     pub(crate) packed: Option<Packed>,
+
+    /// If a value is a level below the struct. (see [PythonGenerator::is_nested])
+    pub(crate) is_nested: bool,
 }
 
 /// A run of the header of a struct that a `struct.Struct` packs.
@@ -166,6 +172,7 @@ impl PythonGenerator {
     ) -> StructPlan<'a> {
         let class: String = self.class_name(structure);
         let layout: StructLayout = StructLayout::new(context.layout(), structure);
+        let levels: TypeLevels = context.type_dec_levels(structure);
         let fields: Vec<FieldPlan<'a>> = structure
             .fields()
             .iter()
@@ -173,8 +180,14 @@ impl PythonGenerator {
             .map(|(field, (field_layout, presence))| {
                 let attr: String = self.field_attr(field, false);
                 let base: &TypeTag = field.base_type_tag();
-                let codec: String =
-                    self.field_codec(context, sections, class.as_str(), attr.as_str(), base);
+                let codec: String = self.field_codec(
+                    context,
+                    sections,
+                    class.as_str(),
+                    attr.as_str(),
+                    base,
+                    levels.is_counted(),
+                );
                 let packed: Option<Packed> = match field_layout {
                     FieldLayout::Bytes { .. } => self.packed(context, base, codec.as_str()),
                     FieldLayout::Bit { .. } | FieldLayout::Tail { .. } => None,
@@ -187,12 +200,14 @@ impl PythonGenerator {
                     presence: *presence,
                     codec,
                     packed,
+                    is_nested: self.is_nested(context, levels, base),
                 }
             })
             .collect();
         let mut plan: StructPlan<'a> = StructPlan {
             class,
             layout,
+            levels,
             fields,
             segments: Vec::default(),
         };
@@ -203,6 +218,7 @@ impl PythonGenerator {
     /// Gets the code of the codec of a field of the type with the `class` & the field's `attr`.
     ///
     /// # Note
+    /// - The field is in a type that counts its levels when `counted`.
     /// - A codec created by a call is added to the constants of the `sections`, by a name.
     pub(crate) fn field_codec(
         &self,
@@ -211,8 +227,9 @@ impl PythonGenerator {
         class: &str,
         attr: &str,
         type_tag: &TypeTag,
+        counted: bool,
     ) -> String {
-        let codec: PyExpr = self.codec(context, type_tag);
+        let codec: PyExpr = self.codec(context, type_tag, counted);
         if codec.is_atom() {
             codec.flat()
         } else {

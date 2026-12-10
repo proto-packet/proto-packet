@@ -102,32 +102,29 @@ inline proto_packet::Error GeneralCasesBuf::set_four(std::string_view value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::cases::GeneralCases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::GeneralCases>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = Bool::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Bool>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = UuidCodec::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<UuidCodec>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = Char::measure(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Char>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = String::measure(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<String>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -166,10 +163,7 @@ inline std::uint8_t* Type<::variants::cases::GeneralCases>::write(const Value& v
     }
 }
 
-inline Error Type<::variants::cases::GeneralCases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::GeneralCases>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -177,16 +171,16 @@ inline Error Type<::variants::cases::GeneralCases>::read(Bytes bytes, Value& val
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return Bool::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<Bool>(rest, value.value.emplace<0>().value);
         }
         case 2: {
-            return UuidCodec::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<UuidCodec>(rest, value.value.emplace<1>().value);
         }
         case 3: {
-            return Char::read(rest, value.value.emplace<2>().value, levels);
+            return read_value<Char>(rest, value.value.emplace<2>().value);
         }
         case 4: {
-            return String::read(rest, value.value.emplace<3>().value, levels);
+            return read_value<String>(rest, value.value.emplace<3>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<4>());
@@ -235,10 +229,7 @@ inline Error Type<::variants::cases::GeneralCases>::write_json(JsonWriter& out, 
     }
 }
 
-inline Error Type<::variants::cases::GeneralCases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::GeneralCases>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -249,21 +240,21 @@ inline Error Type<::variants::cases::GeneralCases>::read_json(JsonReader& in, Va
     }
     Error error = Error::None;
     if (key == "One") {
-        error = Bool::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<Bool>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<Bool>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<Bool>(value.value.emplace<0>().value);
     } else if (key == "Two") {
-        error = UuidCodec::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<UuidCodec>(in, value.value.emplace<1>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<UuidCodec>(value.value.emplace<1>().value, levels);
+        error = reader.read_encoded<UuidCodec>(value.value.emplace<1>().value);
     } else if (key == "Three") {
-        error = Char::read_json(in, value.value.emplace<2>().value, levels);
+        error = read_json_value<Char>(in, value.value.emplace<2>().value);
     } else if (key == "3") {
-        error = reader.read_encoded<Char>(value.value.emplace<2>().value, levels);
+        error = reader.read_encoded<Char>(value.value.emplace<2>().value);
     } else if (key == "Four") {
-        error = String::read_json(in, value.value.emplace<3>().value, levels);
+        error = read_json_value<String>(in, value.value.emplace<3>().value);
     } else if (key == "4") {
-        error = reader.read_encoded<String>(value.value.emplace<3>().value, levels);
+        error = reader.read_encoded<String>(value.value.emplace<3>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<4>());
     }
@@ -273,10 +264,7 @@ inline Error Type<::variants::cases::GeneralCases>::read_json(JsonReader& in, Va
     return reader.close();
 }
 
-inline Error Type<::variants::cases::GeneralCases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::GeneralCases>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -284,16 +272,16 @@ inline Error Type<::variants::cases::GeneralCases>::validate(Bytes bytes, int le
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Bool>(rest, levels);
+            return check_value<Bool>(rest);
         }
         case 2: {
-            return check_value<UuidCodec>(rest, levels);
+            return check_value<UuidCodec>(rest);
         }
         case 3: {
-            return check_value<Char>(rest, levels);
+            return check_value<Char>(rest);
         }
         case 4: {
-            return check_value<String>(rest, levels);
+            return check_value<String>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -301,32 +289,29 @@ inline Error Type<::variants::cases::GeneralCases>::validate(Bytes bytes, int le
     }
 }
 
-inline Error Type<::variants::cases::GeneralCases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::cases::GeneralCases>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Bool>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Bool>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<UuidCodec>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<UuidCodec>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Char>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Char>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<String>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<String>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

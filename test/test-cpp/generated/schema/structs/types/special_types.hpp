@@ -75,15 +75,12 @@ inline proto_packet::Error SpecialTypesBuf::set_two(std::string_view value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::types::SpecialTypes>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::types::SpecialTypes>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = UuidCodec::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<UuidCodec>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = String::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<String>(value.two, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -100,19 +97,16 @@ inline std::uint8_t* Type<::structs::types::SpecialTypes>::write(const Value& va
     return entries.out();
 }
 
-inline Error Type<::structs::types::SpecialTypes>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::types::SpecialTypes>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 16); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = UuidCodec::read_fixed(p, value.one, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<UuidCodec>(p, value.one); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(16), 1);
-    if (const Error error = entries.read<String>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<String>(value.two); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -133,17 +127,14 @@ inline Error Type<::structs::types::SpecialTypes>::write_json(JsonWriter& out, c
     return Error::None;
 }
 
-inline Error Type<::structs::types::SpecialTypes>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::types::SpecialTypes>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<UuidCodec>(in, value.one, seen[0], levels);
+            return read_json_field<UuidCodec>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<String>(in, value.two, seen[1], levels);
+            return read_json_field<String>(in, value.two, seen[1]);
         }
         return in.skip();
     });
@@ -153,33 +144,27 @@ inline Error Type<::structs::types::SpecialTypes>::read_json(JsonReader& in, Val
     return check_seen(seen);
 }
 
-inline Error Type<::structs::types::SpecialTypes>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::types::SpecialTypes>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 16); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<UuidCodec>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<UuidCodec>(p); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(16), 1);
-    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<String>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::types::SpecialTypes>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::types::SpecialTypes>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = measure_source<UuidCodec>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<UuidCodec>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<String>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<String>(value.two, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

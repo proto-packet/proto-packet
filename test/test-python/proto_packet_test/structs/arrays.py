@@ -232,55 +232,53 @@ class _ArrayFields__Codec(pps.StructCodec[ArrayFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> ArrayFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 52)
         bits, e0, e1 = _ArrayFields__S0.unpack_from(b, s + 43)
         if bits >> 2:
             pps.invalid_bits()
         p = pps.tail(s + 44, e, (e0, e1))
         if bits & 1:
-            five_ = _ArrayFields__five.decode(b, s + 35, s + 43, levels - 1)
+            five_ = _ArrayFields__five.decode(b, s + 35, s + 43, levels)
         else:
             five_ = pps.zeros(b, s + 35, s + 43)
         if bits & 2:
-            eight_ = _ArrayFields__eight.decode(b, p[2], p[3], levels - 1)
+            eight_ = _ArrayFields__eight.decode(b, p[2], p[3], levels)
         else:
             eight_ = pps.empty(p[2], p[3])
         return ArrayFields(
-            _ArrayFields__one.decode(b, s, s + 12, levels - 1),
-            _ArrayFields__two.decode(b, s + 12, s + 13, levels - 1),
-            _ArrayFields__three.decode(b, s + 13, s + 29, levels - 1),
-            _ArrayFields__four.decode(b, s + 29, s + 35, levels - 1),
+            _ArrayFields__one.decode(b, s, s + 12, levels),
+            _ArrayFields__two.decode(b, s + 12, s + 13, levels),
+            _ArrayFields__three.decode(b, s + 13, s + 29, levels),
+            _ArrayFields__four.decode(b, s + 29, s + 35, levels),
             five_,
-            _ArrayFields__six.decode(b, p[0], p[1], levels - 1),
-            _ArrayFields__seven.decode(b, p[1], p[2], levels - 1),
+            _ArrayFields__six.decode(b, p[0], p[1], levels),
+            _ArrayFields__seven.decode(b, p[1], p[2], levels),
             eight_,
         )
 
     def encode(self, v: ArrayFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.five is not None:
             bits |= 1
         if v.eight is not None:
             bits |= 2
-        _ArrayFields__one.encode(v.one, out, levels - 1)
-        _ArrayFields__two.encode(v.two, out, levels - 1)
-        _ArrayFields__three.encode(v.three, out, levels - 1)
-        _ArrayFields__four.encode(v.four, out, levels - 1)
+        _ArrayFields__one.encode(v.one, out, levels)
+        _ArrayFields__two.encode(v.two, out, levels)
+        _ArrayFields__three.encode(v.three, out, levels)
+        _ArrayFields__four.encode(v.four, out, levels)
         if v.five is None:
             out += bytes(8)
         else:
-            _ArrayFields__five.encode(v.five, out, levels - 1)
+            _ArrayFields__five.encode(v.five, out, levels)
         out += _ArrayFields__S0.pack(bits, 0, 0)
         t = start + 44
-        _ArrayFields__six.encode(v.six, out, levels - 1)
+        _ArrayFields__six.encode(v.six, out, levels)
         e0 = len(out) - t
-        _ArrayFields__seven.encode(v.seven, out, levels - 1)
+        _ArrayFields__seven.encode(v.seven, out, levels)
         e1 = len(out) - t
         if v.eight is not None:
-            _ArrayFields__eight.encode(v.eight, out, levels - 1)
+            _ArrayFields__eight.encode(v.eight, out, levels)
         _ArrayFields__E.pack_into(out, t, e0, e1)
         pps.check_len(out, start)
 
