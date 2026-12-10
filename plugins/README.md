@@ -9,4 +9,4 @@ The language server does the work of a plugin: it colors, checks, formats & navi
 files. So a plugin only starts it, & a new version of the language only needs a new `packet`.
 
 The plugins aren't built by the root `build.sh`. Run `jetbrains/build.sh` to build & verify the
-JetBrains plugin.
+JetBrains plugin, which the CI also does.

@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "io.github.protopacket"
-version = "0.1.0"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -53,12 +53,18 @@ intellijPlatform {
     }
     pluginVerification {
         ides {
-            if (ide.isPresent) {
-                local(ide.get())
-            } else {
-                recommended()
-            }
+            current()
         }
+    }
+
+    // Marketplace: the certificate & the token are in the environment (see the README)
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        password = providers.environmentVariable("PRIVATE_KEY_PASSWORD")
+    }
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
     }
 }
 
