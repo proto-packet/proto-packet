@@ -39,7 +39,7 @@ IDE, which is `/Applications/RustRover.app` by default, & it runs Gradle with th
 IDE. The plugin is written to `build/distributions`.
 
 Without the IDE, as in the CI, Gradle downloads a RustRover to build & verify against, with the
-Java of `JAVA_HOME`.
+Java of `JAVA_HOME`, which is Java 25 or later like the IDE's.
 
 ## Install
 

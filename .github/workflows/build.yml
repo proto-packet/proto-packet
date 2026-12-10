@@ -76,7 +76,7 @@ jobs:
           git status --porcelain
           test -z "$(git status --porcelain)"
 
-  # The JetBrains plugin, built & verified against a downloaded RustRover
+  # The JetBrains plugin, built & verified against a downloaded RustRover, whose platform is Java 25
   jetbrains:
     name: Build (jetbrains)
     runs-on: ubuntu-latest
@@ -85,7 +85,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: plugins/jetbrains/build.sh
