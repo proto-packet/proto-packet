@@ -4,10 +4,10 @@
 
 #include <proto_packet/proto_packet.hpp>
 
-#include "leaf.decl.hpp"
-
 namespace app::model::defaults {
 
+struct Leaf;
+class LeafRef;
 class NumberDefaultBuf;
 
 /// A variant whose first case is its default case, with a case of a map of leaves.
@@ -24,7 +24,7 @@ class NumberDefaultBuf;
 struct NumberDefault {
     /// The default case.
     struct Number {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// A map of leaves.
@@ -32,8 +32,8 @@ struct NumberDefault {
         proto_packet::Map<std::uint8_t, ::app::model::defaults::Leaf> value;
     };
 
-    /// The case.
-    std::variant<Number, Leaves, proto_packet::UnknownCase> value = Number{};
+    /// The case, with the default case first.
+    std::variant<Number, Leaves, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -145,7 +145,7 @@ struct NumberDefaultBuilder {
         proto_packet::build::Map<std::uint8_t, ::app::model::defaults::Leaf> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Number, Leaves> value = Number{};
 };
 

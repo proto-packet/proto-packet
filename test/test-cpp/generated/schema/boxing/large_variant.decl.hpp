@@ -22,7 +22,7 @@ struct LargeVariant {
         proto_packet::Box<std::array<std::uint8_t, 4194304>> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Large, proto_packet::UnknownCase> value;
 };
 
@@ -123,7 +123,7 @@ struct LargeVariantBuilder {
         std::span<const std::uint8_t, 4194304> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Large> value;
 };
 

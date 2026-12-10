@@ -32,9 +32,9 @@ The project:
 ## Builds
 
 `./build.sh` formats, lints, documents & tests everything, & `./build.sh rust go` only builds those
-parts: `rust` (the runtime, the compiler & the Rust tests) & each language. The CI runs a job for
-each part on each pull request & on `master`, & fails if it changes a file, such as unformatted
-code or generated code that wasn't regenerated.
+parts: one per language, where `rust` also builds the compiler & runs the end-to-end tests. The CI
+runs a job for each part on each pull request & on `master`, & fails if it changes a file, such as
+unformatted code or generated code that wasn't regenerated.
 
 Each part needs its tools:
 

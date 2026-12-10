@@ -1,4 +1,4 @@
-use crate::cpp::{CppGenerator, ProjectContext};
+use crate::cpp::{CppGenerator, ProjectContext, VariantIncludes};
 use crate::{
     ProjectLayout, ProjectLevels, fixed_point_names, member_types, named_type_by_value, named_types,
 };
@@ -15,7 +15,7 @@ impl CppGenerator {
     pub(crate) fn project_context(&self, project: &LinkedProject) -> ProjectContext {
         let layout: ProjectLayout = ProjectLayout::new(project);
         let self_built: BTreeSet<QualifiedName> = self.self_built_types(project, &layout);
-        let variant_includes: BTreeMap<QualifiedName, BTreeSet<QualifiedName>> =
+        let variant_includes: BTreeMap<QualifiedName, VariantIncludes> =
             self.variant_includes(project, &layout);
         ProjectContext::new(
             layout,
@@ -118,33 +118,27 @@ impl CppGenerator {
     /// # Note
     /// - It is the first case whose value has a default value, since a box holds a value.
     /// - A variant without such a case has no default case.
+    /// - A type gets a default value only from the types that have one already.
+    /// - So a variant keeps the case it gets first, since an earlier case may lead back to it.
     fn default_cases(&self, project: &LinkedProject) -> BTreeMap<QualifiedName, usize> {
-        let defaults: BTreeSet<QualifiedName> = self.types_with_defaults(project);
-        project
-            .type_decs()
-            .filter_map(
-                |(name, type_dec): (QualifiedName, &TypeDec)| match type_dec {
-                    TypeDec::Variant(variant) => {
-                        Some((name, self.default_case(&defaults, variant)?))
-                    }
-                    _ => None,
-                },
-            )
-            .collect()
-    }
-
-    /// Gets the name of each type of the `project` with a default value.
-    ///
-    /// # Note
-    /// - A struct has one when each field that isn't optional has one.
-    /// - A variant has one when one of its cases has one.
-    fn types_with_defaults(&self, project: &LinkedProject) -> BTreeSet<QualifiedName> {
-        fixed_point_names(
-            project,
-            |defaults: &BTreeSet<QualifiedName>, type_dec: &TypeDec| {
-                self.has_default(defaults, type_dec)
-            },
-        )
+        let mut defaults: BTreeSet<QualifiedName> = BTreeSet::default();
+        let mut cases: BTreeMap<QualifiedName, usize> = BTreeMap::default();
+        let mut is_added: bool = true;
+        while is_added {
+            is_added = false;
+            for (name, type_dec) in project.type_decs() {
+                if defaults.contains(&name) || !self.has_default(&defaults, type_dec) {
+                    continue;
+                }
+                if let TypeDec::Variant(variant) = type_dec
+                    && let Some(case) = self.default_case(&defaults, variant)
+                {
+                    cases.insert(name.clone(), case);
+                }
+                is_added |= defaults.insert(name);
+            }
+        }
+        cases
     }
 
     /// Checks if the `type_dec` has a default value, when the `defaults` have one.
@@ -200,7 +194,7 @@ impl CppGenerator {
         &self,
         project: &LinkedProject,
         layout: &ProjectLayout,
-    ) -> BTreeMap<QualifiedName, BTreeSet<QualifiedName>> {
+    ) -> BTreeMap<QualifiedName, VariantIncludes> {
         let held: BTreeMap<QualifiedName, BTreeSet<QualifiedName>> = project
             .type_decs()
             .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| {
@@ -222,7 +216,8 @@ impl CppGenerator {
                         })
                         .cloned()
                         .collect();
-                    (name.clone(), includes)
+                    let is_complete: bool = includes.len() == types.len();
+                    (name.clone(), VariantIncludes::new(includes, is_complete))
                 },
             )
             .collect()

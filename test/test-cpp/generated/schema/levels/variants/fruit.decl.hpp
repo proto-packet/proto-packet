@@ -34,7 +34,7 @@ class FruitBuf;
 struct Fruit {
     /// A number, which has no levels.
     struct Seed {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// A struct of one level.
@@ -57,8 +57,8 @@ struct Fruit {
         proto_packet::Box<::levels::variants::Fruit> value;
     };
 
-    /// The case.
-    std::variant<Seed, Leaf, Bud, Buds, Inner, proto_packet::UnknownCase> value = Seed{};
+    /// The case, with the default case first.
+    std::variant<Seed, Leaf, Bud, Buds, Inner, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -206,7 +206,7 @@ struct FruitBuilder {
         std::reference_wrapper<const ::levels::variants::FruitBuilder> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Seed, Leaf, Bud, Buds, Inner> value = Seed{};
 };
 

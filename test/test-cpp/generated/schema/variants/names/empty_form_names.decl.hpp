@@ -26,7 +26,7 @@ struct EmptyFormNames {
     /// A case named like the view of a type.
     struct View {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Ref, View, proto_packet::UnknownCase> value;
 };
 
@@ -134,7 +134,7 @@ struct EmptyFormNamesBuilder {
     /// A case named like the view of a type.
     struct View {};
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Ref, View> value;
 };
 

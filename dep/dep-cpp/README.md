@@ -35,6 +35,10 @@ Each type is a struct of public fields, in the namespace of its mod path, under 
 
 A type `T` in `x/y.pps` is in the header `x/y/t.hpp`, which is the header to include.
 
+The `std::variant` of a variant has its default case first, then its other cases in the order of
+the schema, & then the case it doesn't know. The default case is the first case whose value can be
+created without leading back to the variant.
+
 ```cpp
 #include <shapes/point.hpp>
 

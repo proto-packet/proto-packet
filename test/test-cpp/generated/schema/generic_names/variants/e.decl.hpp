@@ -28,7 +28,7 @@ struct E {
         std::uint8_t value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<None, One, proto_packet::UnknownCase> value;
 };
 
@@ -138,7 +138,7 @@ struct EBuilder {
         std::uint8_t value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<None, One> value;
 };
 

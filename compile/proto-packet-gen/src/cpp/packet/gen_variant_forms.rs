@@ -2,7 +2,7 @@ use super::gen_forms::FormType;
 use super::gen_variant::VariantMember;
 use crate::cpp::{CppGenerator, FormClass, FormFunction, FormsCode, ProjectContext};
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Variant, WithCaseName};
+use proto_packet_tree::{QualifiedNameRef, Variant, VariantCase, WithCaseName};
 
 impl CppGenerator {
     //! Variant Forms
@@ -96,7 +96,8 @@ impl CppGenerator {
         forms.add_class(ref_class);
         forms.add_class(buf_class);
         if has_builder {
-            forms.add_statement(self.variant_builder(cx, &ty, variant.cases()));
+            let cases: Vec<&VariantCase> = self.alternative_cases(cx, name, variant);
+            forms.add_statement(self.variant_builder(cx, &ty, &cases));
         }
         forms
     }

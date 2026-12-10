@@ -22,7 +22,7 @@ struct BitsetVariant {
         proto_packet::Bitset value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Bits, proto_packet::UnknownCase> value;
 };
 
@@ -124,7 +124,7 @@ struct BitsetVariantBuilder {
         proto_packet::build::List<bool> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Bits> value;
 };
 

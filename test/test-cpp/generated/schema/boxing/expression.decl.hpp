@@ -28,7 +28,7 @@ class ExpressionBuf;
 struct Expression {
     /// A number.
     struct Number {
-        std::int64_t value = {};
+        std::int64_t value;
     };
 
     /// The negation of an expression.
@@ -46,8 +46,8 @@ struct Expression {
         std::vector<::boxing::Expression> value;
     };
 
-    /// The case.
-    std::variant<Number, Negate, Pair, All, proto_packet::UnknownCase> value = Number{};
+    /// The case, with the default case first.
+    std::variant<Number, Negate, Pair, All, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -183,7 +183,7 @@ struct ExpressionBuilder {
         proto_packet::build::List<::boxing::ExpressionBuilder> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Number, Negate, Pair, All> value = Number{};
 };
 

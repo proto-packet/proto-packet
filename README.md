@@ -4,29 +4,21 @@ ProtoPacket is a language-neutral serialization framework.
 
 The guide is at [protopacket.com](https://protopacket.com).
 
-## Rust
+## Languages
 
-The compiler is the `packet` command, & the generated code depends on the `proto-packet` crate.
+The compiler is the `packet` command. It generates C, C++, C#, Go, Java, JavaScript, Kotlin,
+Python, Rust & TypeScript code, & the code of each language depends on its runtime in `dep/`.
 
 ```sh
 cargo install proto-packet-cli
-packet compile schema model/src
-cargo add --manifest-path model/Cargo.toml proto-packet
-```
-
-The code of a version of the compiler needs the same version of the `proto-packet` crate.
-
-## Other Languages
-
-The compiler also generates C, C++, C#, Go, Java, JavaScript, Kotlin, Python & TypeScript code,
-whose runtimes are in `dep/` & aren't published yet.
-
-```sh
 packet compile --lang java --package com.example.model schema model/src/main/java
 ```
 
-The `--package` is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
-the names in C, & the import path of the target folder in Go, which needs it.
+- `--lang` is the language, which is `rust` without it.
+- `--package` is the root package in Java & Kotlin, the root namespace in C# & C++, the prefix of
+  the names in C, & the import path of the target folder in Go, which needs it.
+- Only the Rust runtime is published yet, as the `proto-packet` crate, whose version must be the
+  compiler's.
 
 ## Folders
 

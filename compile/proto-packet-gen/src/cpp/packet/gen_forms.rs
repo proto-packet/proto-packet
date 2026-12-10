@@ -342,21 +342,21 @@ impl CppGenerator {
         member
     }
 
-    /// Gets the builder of the variant `ty` with the `cases`.
+    /// Gets the builder of the variant `ty` with the `cases`, in the order of its alternatives.
     ///
     /// # Note
     /// - A case is a struct in the builder, as in the variant.
     /// - A builder has no case for a case the variant doesn't know, since it is written from data.
-    /// - The first case is given when its value has a default, which Clang 18 with libstdc++ needs.
+    /// - The first case is given when its value has a default, which Clang with libstdc++ needs.
     pub(super) fn variant_builder(
         &self,
         cx: &ProjectContext,
         ty: &FormType,
-        cases: &[VariantCase],
+        cases: &[&VariantCase],
     ) -> VariantStruct {
         let classes: Vec<Class> = cases
             .iter()
-            .map(|case: &VariantCase| {
+            .map(|&case: &&VariantCase| {
                 let mut class: Class = Class::from(self.case_ident(case)).with_struct(true);
                 for comment in self.member_docs(case) {
                     class.add_comment(comment);
@@ -375,13 +375,13 @@ impl CppGenerator {
             .collect();
         let idents: Vec<String> = cases
             .iter()
-            .map(|case: &VariantCase| self.case_ident(case))
+            .map(|&case: &&VariantCase| self.case_ident(case))
             .collect();
         let mut member: Field =
             Field::from(("value", format!("std::variant<{}>", idents.join(", "))))
                 .with_access(Access::Public)
-                .with_comment(" The case.");
-        let first_has_default: bool = cases.first().is_some_and(|case: &VariantCase| {
+                .with_comment(" The case, with the default case first.");
+        let first_has_default: bool = cases.first().is_some_and(|&case: &&VariantCase| {
             case.type_tag().is_some_and(|type_tag: &TypeTag| {
                 self.builder_default(cx, type_tag, case.is_boxed())
                     .is_some()

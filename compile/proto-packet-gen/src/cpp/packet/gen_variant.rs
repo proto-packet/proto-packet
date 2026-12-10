@@ -1,6 +1,6 @@
 use crate::cpp::{
     Check, CodecLevels, CppGenerator, FormsCode, FunctionDef, Indented, ProjectContext,
-    Specialization, TypeCode, VariantStruct,
+    Specialization, TypeCode, VariantIncludes, VariantStruct,
 };
 use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
 use code_gen::{Block, Statement, WithStatements};
@@ -40,9 +40,9 @@ impl CppGenerator {
     ) -> TypeCode {
         let cpp_name: &str = cx.type_cpp_name(name);
         let cpp_type: String = self.qualified_name(cx, name);
-        let members: Vec<VariantMember<'_>> = variant
-            .cases()
-            .iter()
+        let members: Vec<VariantMember<'_>> = self
+            .alternative_cases(cx, name, variant)
+            .into_iter()
             .map(|case: &VariantCase| VariantMember {
                 ident: self.case_ident(case),
                 name: case.case_name().value(),
@@ -137,10 +137,38 @@ impl CppGenerator {
         }
     }
 
+    /// Gets the cases of the `variant` with the linked `name`, in the order of the alternatives.
+    ///
+    /// # Note
+    /// - The default case is first, so a `std::variant` creates it without an initializer.
+    /// - An initializer needs the types of every case to be complete, which they can't all be.
+    /// - The other cases follow in the order of the schema.
+    pub(crate) fn alternative_cases<'a>(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        variant: &'a Variant,
+    ) -> Vec<&'a VariantCase> {
+        let cases: &[VariantCase] = variant.cases();
+        let first: Option<usize> = cx.default_case(name);
+        first
+            .map(|index: usize| &cases[index])
+            .into_iter()
+            .chain(
+                cases
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _): &(usize, &VariantCase)| Some(*index) != first)
+                    .map(|(_, case): (usize, &VariantCase)| case),
+            )
+            .collect()
+    }
+
     /// Gets the C++ struct of the `variant`, with a struct for each case.
     ///
     /// # Note
     /// - The case is a `std::variant` of the structs, & the case the variant doesn't know.
+    /// - The structs are in the order of the schema, & the alternatives have the default case first.
     fn variant_struct(
         &self,
         cx: &ProjectContext,
@@ -149,10 +177,14 @@ impl CppGenerator {
         variant: &Variant,
         members: &[VariantMember<'_>],
     ) -> VariantStruct {
+        let default_case: Option<usize> = cx.default_case(name);
         let cases: Vec<Class> = variant
             .cases()
             .iter()
-            .map(|case: &VariantCase| self.case_class(cx, case))
+            .enumerate()
+            .map(|(index, case): (usize, &VariantCase)| {
+                self.case_class(cx, case, Some(index) == default_case)
+            })
             .collect();
         let mut alternatives: Vec<&str> = members
             .iter()
@@ -164,7 +196,7 @@ impl CppGenerator {
             format!("std::variant<{}>", alternatives.join(", ")),
         ))
         .with_access(Access::Public)
-        .with_comment(" The case.");
+        .with_comment(" The case, with the default case first.");
         if let Some(value) = self.variant_initializer(cx, name, variant) {
             member.set_default_value(value);
         }
@@ -175,9 +207,10 @@ impl CppGenerator {
     /// Gets the initializer of the value of the `variant` with the linked `name`, if it has one.
     ///
     /// # Note
-    /// - A default value has the first case with a default value.
-    /// - The first case is given when its value has a default, which Clang 18 with libstdc++ needs.
-    /// - A variant without such a case is a case it doesn't know.
+    /// - A default value has the default case, which is the first alternative.
+    /// - It is given when its struct has a default value, which Clang with libstdc++ needs.
+    /// - It isn't when a case leads back to the variant, since the types can't all be complete.
+    /// - A variant without a default case is a case it doesn't know.
     /// - The initializer needs the types the cases hold to be complete. (see `variant_includes`)
     pub(crate) fn variant_initializer(
         &self,
@@ -186,23 +219,40 @@ impl CppGenerator {
         variant: &Variant,
     ) -> Option<String> {
         let cases: &[VariantCase] = variant.cases();
+        let is_complete: bool = cx
+            .variant_includes(name)
+            .is_none_or(VariantIncludes::is_complete);
         match cx.default_case(name) {
-            Some(0) if !self.case_has_default_value(cx, &cases[0]) => None,
-            Some(index) => Some(format!("{}{{}}", self.case_ident(&cases[index]))),
+            Some(index)
+                if is_complete && self.case_default_value(cx, &cases[index], true).is_some() =>
+            {
+                Some(format!("{}{{}}", self.case_ident(&cases[index])))
+            }
+            Some(_) => None,
             None if !cases.is_empty() => Some("proto_packet::UnknownCase{}".to_string()),
             None => None,
         }
     }
 
-    /// Checks if the value of the `case` has a default value in its struct. (ex: `value = {}`)
-    fn case_has_default_value(&self, cx: &ProjectContext, case: &VariantCase) -> bool {
-        case.type_tag().is_some_and(|type_tag: &TypeTag| {
-            self.default_value(cx, type_tag, case.is_boxed()).is_some()
-        })
+    /// Gets the default value of the value in the struct of the `case`, if it has one. (ex: `{}`)
+    ///
+    /// # Note
+    /// - The default case has none when it is zeros, since the variant value-initializes it.
+    /// - Clang with libstdc++ can't create a variant whose first alternative has a default value.
+    fn case_default_value(
+        &self,
+        cx: &ProjectContext,
+        case: &VariantCase,
+        is_default: bool,
+    ) -> Option<String> {
+        let type_tag: &TypeTag = case.type_tag()?;
+        self.default_value(cx, type_tag, case.is_boxed())
+            .filter(|value: &String| !is_default || value != "{}")
     }
 
-    /// Gets the C++ struct of the `case`, which holds its value.
-    fn case_class(&self, cx: &ProjectContext, case: &VariantCase) -> Class {
+    /// Gets the C++ struct of the `case`, which holds its value, & is the default case if
+    /// `is_default`.
+    fn case_class(&self, cx: &ProjectContext, case: &VariantCase, is_default: bool) -> Class {
         let mut class: Class = Class::from(self.case_ident(case)).with_struct(true);
         for comment in self.member_docs(case) {
             class.add_comment(comment);
@@ -210,7 +260,7 @@ impl CppGenerator {
         if let Some(type_tag) = case.type_tag() {
             let member_type: String = self.member_type(cx, type_tag, case.is_boxed());
             let mut member: Field = Field::from(("value", member_type)).with_access(Access::Public);
-            if let Some(value) = self.default_value(cx, type_tag, case.is_boxed()) {
+            if let Some(value) = self.case_default_value(cx, case, is_default) {
                 member.set_default_value(value);
             }
             class.add_field(member);

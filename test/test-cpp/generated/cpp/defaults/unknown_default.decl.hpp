@@ -34,7 +34,7 @@ struct UnknownDefault {
         ::app::model::defaults::Blocked value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Empty, Blocked, proto_packet::UnknownCase> value = proto_packet::UnknownCase{};
 };
 
@@ -148,7 +148,7 @@ struct UnknownDefaultBuilder {
         ::app::model::defaults::BlockedBuilder value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Empty, Blocked> value;
 };
 

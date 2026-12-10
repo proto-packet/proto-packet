@@ -29,7 +29,7 @@ class FunctionNamesBuf;
 struct FunctionNames {
     /// A case whose getter is named like the function that gets the bytes of an encoded variant.
     struct Bytes {
-        std::uint8_t value = {};
+        std::uint8_t value;
     };
 
     /// A case named like the ref of a type, whose getter is named like the function that borrows an
@@ -48,8 +48,8 @@ struct FunctionNames {
         std::uint8_t value = {};
     };
 
-    /// The case.
-    std::variant<Bytes, Ref, Variant, View, proto_packet::UnknownCase> value = Bytes{};
+    /// The case, with the default case first.
+    std::variant<Bytes, Ref, Variant, View, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -183,7 +183,7 @@ struct FunctionNamesBuilder {
         std::uint8_t value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Bytes, Ref, Variant, View> value = Bytes{};
 };
 

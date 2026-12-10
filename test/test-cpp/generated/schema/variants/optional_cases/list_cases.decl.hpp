@@ -38,7 +38,7 @@ struct ListCases {
         std::optional<proto_packet::Map<std::string, std::uint8_t>> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three, proto_packet::UnknownCase> value;
 };
 
@@ -162,7 +162,7 @@ struct ListCasesBuilder {
         std::optional<proto_packet::build::Map<std::string_view, std::uint8_t>> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two, Three> value;
 };
 

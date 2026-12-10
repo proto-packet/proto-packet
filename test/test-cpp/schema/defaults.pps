@@ -51,3 +51,51 @@ variant UnknownDefault {
     // A case without a default value either, which holds a leaf in a box.
     Blocked: Blocked = 2;
 }
+
+// A struct that holds a chain, so the first case of a chain leads back to a chain.
+struct Link {
+    // The rest of the chain.
+    rest: Chain;
+}
+
+// A variant whose first case leads back to it, so its default case is the one that ends it.
+variant Chain {
+    // The next link, whose default value would hold a chain again.
+    Next: box Link = 1;
+
+    // The default case.
+    End = 2;
+}
+
+// A struct that holds a looped list.
+struct Looped {
+    // The list.
+    list: LoopedList;
+}
+
+// A variant whose default case is a list of a struct that holds the variant.
+variant LoopedList {
+    // A case without a default value.
+    Empty: Never = 1;
+
+    // The default case.
+    Items: []Looped = 2;
+}
+
+// A struct of two expressions, which holds the variant of its case by value.
+struct Sum {
+    // The first expression.
+    left: Expr;
+
+    // The second expression.
+    right: Expr;
+}
+
+// A variant whose default case is a number, with a case that leads back to it.
+variant Expr {
+    // The default case.
+    Number: i64 = 1;
+
+    // The sum of two expressions.
+    Add: box Sum = 2;
+}

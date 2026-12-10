@@ -22,7 +22,7 @@ class FloatCasesBuf;
 struct FloatCases {
     /// An `f32` case.
     struct One {
-        float value = {};
+        float value;
     };
 
     /// An `f64` case.
@@ -30,8 +30,8 @@ struct FloatCases {
         double value = {};
     };
 
-    /// The case.
-    std::variant<One, Two, proto_packet::UnknownCase> value = One{};
+    /// The case, with the default case first.
+    std::variant<One, Two, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -142,7 +142,7 @@ struct FloatCasesBuilder {
         double value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<One, Two> value = One{};
 };
 

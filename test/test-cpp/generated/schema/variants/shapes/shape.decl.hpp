@@ -33,7 +33,7 @@ class ShapeBuf;
 struct Shape {
     /// A circle with its radius.
     struct Circle {
-        std::uint32_t value = {};
+        std::uint32_t value;
     };
 
     /// A square with its corner.
@@ -51,8 +51,8 @@ struct Shape {
         bool value = {};
     };
 
-    /// The case.
-    std::variant<Circle, Square, Text, Flag, proto_packet::UnknownCase> value = Circle{};
+    /// The case, with the default case first.
+    std::variant<Circle, Square, Text, Flag, proto_packet::UnknownCase> value;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -186,7 +186,7 @@ struct ShapeBuilder {
         bool value = {};
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<Circle, Square, Text, Flag> value = Circle{};
 };
 

@@ -31,7 +31,7 @@ struct Chain {
         proto_packet::Box<::boxing::Link> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<End, Next, proto_packet::UnknownCase> value;
 };
 
@@ -142,7 +142,7 @@ struct ChainBuilder {
         std::reference_wrapper<const ::boxing::LinkBuilder> value;
     };
 
-    /// The case.
+    /// The case, with the default case first.
     std::variant<End, Next> value;
 };
 

@@ -11,11 +11,8 @@ This folder holds the ProtoPacket end-to-end tests.
 - `breaking/`: cases of an old & a new project, whose new project has the code of the change that
   breaks the old one on the first line of its first schema file, or breaks nothing without one. The
   `args` file of a case has more arguments of the command.
-- `test-rust/`: the Rust project, with its `src/` folder generated from the schema & its tests
-  in `tests/`.
-- `test-c/`, `test-cpp/`, `test-csharp/`, `test-go/`, `test-java/`, `test-javascript/`,
-  `test-kotlin/`, `test-python/` & `test-typescript/`: the project of each other language, with its
-  code generated from the schema, its tests, which check every test vector, & its `build.sh`.
+- `test-<language>/`: the project of each language, with its code generated from the schema & its
+  tests, which check every test vector. (ex: `test-rust/`, `test-cpp/` & `test-typescript/`)
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:
   a line of JSON for each value they check, with the schema name of its type, its JSON & the hex
   of its bytes.
@@ -33,5 +30,6 @@ changes of each case of `breaking/`, then format, lint, document & test the Rust
 records the test vectors, generate, format & lint the benchmarks, format & lint the fuzz targets &
 run each over its seeds, & test the language server.
 
-The `build.sh` of a language project generates its code, then formats, lints & tests its runtime &
-its project. The root `build.sh` runs them all.
+The project of each language has a `build.sh`, which generates its code, then formats, lints &
+tests its runtime & its project, except `test-rust/`, which the `build.sh` here builds. The root
+`build.sh` runs them all.
