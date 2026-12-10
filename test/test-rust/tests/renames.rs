@@ -14,7 +14,13 @@ use support::run;
 struct TestFinder;
 
 impl Finder for TestFinder {
-    async fn find(&self, request: u32) -> Result<u32, proto_packet::service::ServiceError> {
+    type Context = ();
+
+    async fn find(
+        &self,
+        _context: &(),
+        request: u32,
+    ) -> Result<u32, proto_packet::service::ServiceError> {
         Ok(request * 2)
     }
 }
@@ -96,6 +102,6 @@ fn renamed_services() {
     assert_eq!(FinderService::<TestFinder>::NAME, "renames.Lookup");
     assert_eq!(FinderService::<TestFinder>::CALLS, ["get"]);
     let service: FinderService<TestFinder> = FinderService::new(TestFinder);
-    let response: Vec<u8> = run(service.handle("get", Format::Json, b"21")).unwrap();
+    let response: Vec<u8> = run(service.handle(&(), "get", Format::Json, b"21")).unwrap();
     assert_eq!(response, b"42");
 }

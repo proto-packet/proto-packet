@@ -804,11 +804,12 @@ export const AmountBuf: pp.PacketClass<Amount, AmountBuf> = Amount.Buf;
  * }
  * ```
  *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  * @deprecated
  */
-export interface OldGreeter {
+export interface OldGreeter<C = void> {
   /** Greets. */
-  greet(request: number): Promise<number>;
+  greet(context: C, request: number): Promise<number>;
 }
 
 /**
@@ -816,23 +817,23 @@ export interface OldGreeter {
  *
  * @deprecated
  */
-export class OldGreeterService implements pp.Service {
+export class OldGreeterService<C = void> implements pp.Service<C> {
   readonly name: string = 'deprecated.OldGreeter';
 
   readonly calls: readonly string[] = ['greet'];
 
   /** The implementation of the service. */
-  readonly service: OldGreeter;
+  readonly service: OldGreeter<C>;
 
   /** Creates a new {@link OldGreeterService}. */
-  constructor(service: OldGreeter) {
+  constructor(service: OldGreeter<C>) {
     this.service = service;
   }
 
-  async handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+  async handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
     switch (call) {
       case 'greet': {
-        const response = await this.service.greet(pp.decodeRequest(pp.u8, format, request));
+        const response = await this.service.greet(context, pp.decodeRequest(pp.u8, format, request));
         return pp.encodeResponse(pp.u8, format, response);
       }
       default:
@@ -853,41 +854,43 @@ export class OldGreeterService implements pp.Service {
  *     deprecated old_ping: u8 returns u8;
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Pinger {
+export interface Pinger<C = void> {
   /** Pings. */
-  ping(request: number): Promise<number>;
+  ping(context: C, request: number): Promise<number>;
 
   /**
    * An old ping. Use a ping instead.
    *
    * @deprecated
    */
-  oldPing(request: number): Promise<number>;
+  oldPing(context: C, request: number): Promise<number>;
 }
 
 /** An implementation of {@link Pinger} as a runtime service. */
-export class PingerService implements pp.Service {
+export class PingerService<C = void> implements pp.Service<C> {
   readonly name: string = 'deprecated.Pinger';
 
   readonly calls: readonly string[] = ['ping', 'old_ping'];
 
   /** The implementation of the service. */
-  readonly service: Pinger;
+  readonly service: Pinger<C>;
 
   /** Creates a new {@link PingerService}. */
-  constructor(service: Pinger) {
+  constructor(service: Pinger<C>) {
     this.service = service;
   }
 
-  async handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+  async handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
     switch (call) {
       case 'ping': {
-        const response = await this.service.ping(pp.decodeRequest(pp.u8, format, request));
+        const response = await this.service.ping(context, pp.decodeRequest(pp.u8, format, request));
         return pp.encodeResponse(pp.u8, format, response);
       }
       case 'old_ping': {
-        const response = await this.service.oldPing(pp.decodeRequest(pp.u8, format, request));
+        const response = await this.service.oldPing(context, pp.decodeRequest(pp.u8, format, request));
         return pp.encodeResponse(pp.u8, format, response);
       }
       default:

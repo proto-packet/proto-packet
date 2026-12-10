@@ -432,11 +432,12 @@ export declare const AmountBuf: pp.PacketClass<Amount, AmountBuf>;
  * }
  * ```
  *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  * @deprecated
  */
-export interface OldGreeter {
+export interface OldGreeter<C = void> {
   /** Greets. */
-  greet(request: number): Promise<number>;
+  greet(context: C, request: number): Promise<number>;
 }
 
 /**
@@ -444,18 +445,18 @@ export interface OldGreeter {
  *
  * @deprecated
  */
-export declare class OldGreeterService implements pp.Service {
+export declare class OldGreeterService<C = void> implements pp.Service<C> {
   readonly name: string;
 
   readonly calls: readonly string[];
 
   /** The implementation of the service. */
-  readonly service: OldGreeter;
+  readonly service: OldGreeter<C>;
 
   /** Creates a new {@link OldGreeterService}. */
-  constructor(service: OldGreeter);
+  constructor(service: OldGreeter<C>);
 
-  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
 /**
@@ -470,32 +471,34 @@ export declare class OldGreeterService implements pp.Service {
  *     deprecated old_ping: u8 returns u8;
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Pinger {
+export interface Pinger<C = void> {
   /** Pings. */
-  ping(request: number): Promise<number>;
+  ping(context: C, request: number): Promise<number>;
 
   /**
    * An old ping. Use a ping instead.
    *
    * @deprecated
    */
-  oldPing(request: number): Promise<number>;
+  oldPing(context: C, request: number): Promise<number>;
 }
 
 /** An implementation of {@link Pinger} as a runtime service. */
-export declare class PingerService implements pp.Service {
+export declare class PingerService<C = void> implements pp.Service<C> {
   readonly name: string;
 
   readonly calls: readonly string[];
 
   /** The implementation of the service. */
-  readonly service: Pinger;
+  readonly service: Pinger<C>;
 
   /** Creates a new {@link PingerService}. */
-  constructor(service: Pinger);
+  constructor(service: Pinger<C>);
 
-  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
 /**

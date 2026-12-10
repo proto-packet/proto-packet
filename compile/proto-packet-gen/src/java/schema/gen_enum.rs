@@ -87,7 +87,7 @@ impl JavaGenerator {
         );
         interface.add_nested_type(self.gen_known_enum(file, &locals, enumeration, &names));
         interface.add_nested_type(self.gen_unrecognized_enum_case(file, &locals));
-        self.add_type_docs(file, &mut interface, type_dec);
+        self.add_type_docs(file, &mut interface, type_dec, &[]);
         Ok(interface)
     }
 

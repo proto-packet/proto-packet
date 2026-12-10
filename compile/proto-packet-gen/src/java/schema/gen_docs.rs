@@ -5,17 +5,24 @@ use code_gen::java::{WithAnnotations, WithComments};
 impl JavaGenerator {
     //! Docs
 
-    /// Adds the doc comment of a type with the `docs` to the `item`.
+    /// Adds the doc comment of a type with the `docs` & the `tags` to the `item`.
     ///
     /// # Note
-    /// - The schema text is a block of code after the prose, & the `@deprecated` tag is last.
-    pub(crate) fn add_docs<I>(&self, item: &mut I, docs: &Docs)
+    /// - The schema text is a block of code after the prose, then the tags. (ex: `@param <C>`)
+    /// - The `@deprecated` tag is last.
+    pub(crate) fn add_docs<I>(&self, item: &mut I, docs: &Docs, tags: &[String])
     where
         I: WithComments + WithAnnotations,
     {
         self.add_comments(item, docs.comments());
         if let Some(schema) = docs.schema() {
             self.add_schema_docs(item, schema);
+        }
+        if !tags.is_empty() && !item.comments().is_empty() {
+            item.add_comment("");
+        }
+        for tag in tags {
+            item.add_comment(format!(" {tag}"));
         }
         if docs.is_deprecated() {
             self.add_deprecated(item);

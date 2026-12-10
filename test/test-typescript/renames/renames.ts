@@ -577,45 +577,171 @@ export const ValueBuf: pp.PacketClass<Value, ValueBuf> = Value.Buf;
  *     constructor: u32 returns u32;
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Finder {
+export interface Finder<C = void> {
   /** A call renamed in TypeScript. */
-  find(request: number): Promise<number>;
+  find(context: C, request: number): Promise<number>;
 
   /** A call named like a member of every object. */
-  toString_(request: number): Promise<number>;
+  toString_(context: C, request: number): Promise<number>;
 
   /** A call named like the constructor of every object. */
-  constructor_(request: number): Promise<number>;
+  constructor_(context: C, request: number): Promise<number>;
 }
 
 /** An implementation of {@link Finder} as a runtime service. */
-export class FinderService implements pp.Service {
+export class FinderService<C = void> implements pp.Service<C> {
   readonly name: string = 'renames.Lookup';
 
   readonly calls: readonly string[] = ['get', 'to_string', 'constructor'];
 
   /** The implementation of the service. */
-  readonly service: Finder;
+  readonly service: Finder<C>;
 
   /** Creates a new {@link FinderService}. */
-  constructor(service: Finder) {
+  constructor(service: Finder<C>) {
     this.service = service;
   }
 
-  async handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+  async handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
     switch (call) {
       case 'get': {
-        const response = await this.service.find(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.find(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'to_string': {
-        const response = await this.service.toString_(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.toString_(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'constructor': {
-        const response = await this.service.constructor_(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.constructor_(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/**
+ * A struct named like the type parameter of the context of a service.
+ *
+ * ```pps
+ * struct C {
+ *     // A field.
+ *     value: u32;
+ * }
+ * ```
+ */
+export interface C {
+  /** A field. */
+  value: number;
+}
+
+/** The codec of {@link C}, with its binary & JSON functions. */
+export const C: pp.Struct<C, CRef> = pp.struct({
+  size: 4,
+  fields: ['value'],
+  ref: () => CRef,
+  write(w, value, levels) {
+    pp.checkValue(value, levels);
+    w.u32(value.value);
+  },
+  read(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    return { value: r.u32(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
+  },
+  compare(a, b) {
+    return pp.u32.compare(a.value, b.value);
+  },
+  toJson(value) {
+    let json = '';
+    json += ',"value":' + pp.u32.toJson(value.value);
+    return '{' + json.slice(1) + '}';
+  },
+  readFields(f, levels) {
+    return { value: pp.required(pp.u32, f[0], levels) };
+  },
+});
+
+/** The read-only fields of {@link C}, which its native value & its forms have. */
+export interface CView {
+  /** A field. */
+  readonly value: number;
+}
+
+/** A ref of an encoded {@link C}, which reads each field when it is got. */
+export class CRef extends pp.PacketRef<C> implements CView {
+  protected override get $type(): pp.Struct<C, CRef> {
+    return C;
+  }
+
+  /** A field. */
+  get value(): number {
+    return this.$r.u32(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link C} in the program's bytes, whose fixed-size fields are set in place. */
+export class CMut extends CRef {
+  override get value(): number {
+    return super.value;
+  }
+
+  override set value(value: number) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link C}, which owns its bytes & sets each field. */
+export class CBuf extends CMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes: Uint8Array) {
+    super(pp.copy(bytes));
+  }
+}
+
+/**
+ * A service with a call of a type named like the type parameter of its context.
+ *
+ * ```pps
+ * service Contexts {
+ *     // A call named like the parameter of its context.
+ *     context: renames.C returns renames.C;
+ * }
+ * ```
+ *
+ * @typeParam C_ - The context of a call, which the transport gives it. (ex: the user who made it)
+ */
+export interface Contexts<C_ = void> {
+  /** A call named like the parameter of its context. */
+  context(context: C_, request: C): Promise<C>;
+}
+
+/** An implementation of {@link Contexts} as a runtime service. */
+export class ContextsService<C_ = void> implements pp.Service<C_> {
+  readonly name: string = 'renames.Contexts';
+
+  readonly calls: readonly string[] = ['context'];
+
+  /** The implementation of the service. */
+  readonly service: Contexts<C_>;
+
+  /** Creates a new {@link ContextsService}. */
+  constructor(service: Contexts<C_>) {
+    this.service = service;
+  }
+
+  async handle(context: C_, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+    switch (call) {
+      case 'context': {
+        const response = await this.service.context(context, pp.decodeRequest(C, format, request));
+        return pp.encodeResponse(C, format, response);
       }
       default:
         throw new pp.ServiceError('NotFound');

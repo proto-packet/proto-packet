@@ -199,22 +199,22 @@ export class GreeterService {
     this.service = service;
   }
 
-  async handle(call, format, request) {
+  async handle(context, call, format, request) {
     switch (call) {
       case 'greet': {
-        const response = await this.service.greet(pp.decodeRequest(GreetRequest, format, request));
+        const response = await this.service.greet(context, pp.decodeRequest(GreetRequest, format, request));
         return pp.encodeResponse(GreetResponse, format, response);
       }
       case 'step': {
-        const response = await this.service.step(pp.decodeRequest(Point, format, request));
+        const response = await this.service.step(context, pp.decodeRequest(Point, format, request));
         return pp.encodeResponse(Point, format, response);
       }
       case 'color': {
-        const response = await this.service.color(pp.decodeRequest(pp.u16, format, request));
+        const response = await this.service.color(context, pp.decodeRequest(pp.u16, format, request));
         return pp.encodeResponse(optionColor, format, response);
       }
       case 'sum': {
-        const response = await this.service.sum(pp.decodeRequest(listU32, format, request));
+        const response = await this.service.sum(context, pp.decodeRequest(listU32, format, request));
         return pp.encodeResponse(pp.u64, format, response);
       }
       default:
@@ -237,22 +237,22 @@ export class NamesService {
     this.service = service;
   }
 
-  async handle(call, format, request) {
+  async handle(context, call, format, request) {
     switch (call) {
       case 'type': {
-        const response = await this.service.type(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.type(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'self': {
-        const response = await this.service.self(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.self(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'handle': {
-        const response = await this.service.handle(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.handle(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'new': {
-        const response = await this.service.new_(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.new_(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       default:
@@ -275,7 +275,7 @@ export class SilentService {
     this.service = service;
   }
 
-  async handle(_call, _format, _request) {
+  async handle(_context, _call, _format, _request) {
     throw new pp.ServiceError('NotFound');
   }
 }

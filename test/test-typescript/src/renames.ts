@@ -634,30 +634,32 @@ export const ValueBuf: pp.PacketClass<Value, ValueBuf> = Value.Buf;
  *     };
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Lookup {
+export interface Lookup<C = void> {
   /** A call renamed in Rust. */
-  get(request: number): Promise<number>;
+  get(context: C, request: number): Promise<number>;
 }
 
 /** An implementation of {@link Lookup} as a runtime service. */
-export class LookupService implements pp.Service {
+export class LookupService<C = void> implements pp.Service<C> {
   readonly name: string = 'renames.Lookup';
 
   readonly calls: readonly string[] = ['get'];
 
   /** The implementation of the service. */
-  readonly service: Lookup;
+  readonly service: Lookup<C>;
 
   /** Creates a new {@link LookupService}. */
-  constructor(service: Lookup) {
+  constructor(service: Lookup<C>) {
     this.service = service;
   }
 
-  async handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
+  async handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array> {
     switch (call) {
       case 'get': {
-        const response = await this.service.get(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.get(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       default:

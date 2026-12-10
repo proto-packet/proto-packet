@@ -18,23 +18,25 @@ namespace renames {
 ///     };
 /// }
 /// ```
+template <typename Context = std::monostate>
 class Lookup {
 public:
     virtual ~Lookup() = default;
 
     /// A call renamed in Rust.
-    virtual proto_packet::ServiceResult<std::uint32_t> get(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> get(const Context& context, std::uint32_t request) = 0;
 };
 
 /// An implementation of `Lookup` as a runtime service.
-class LookupService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class LookupService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `LookupService` of the `service`, which outlives it.
-    explicit LookupService(::renames::Lookup& service) noexcept
+    explicit LookupService(::renames::Lookup<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::renames::Lookup& service() const noexcept {
+    ::renames::Lookup<Context>& service() const noexcept {
         return service_;
     }
 
@@ -47,15 +49,15 @@ public:
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "get") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::renames::Lookup::get);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::renames::Lookup<Context>::get);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::renames::Lookup& service_;
+    ::renames::Lookup<Context>& service_;
 };
 
 } // namespace renames

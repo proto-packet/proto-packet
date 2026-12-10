@@ -457,19 +457,113 @@ export class FinderService {
     this.service = service;
   }
 
-  async handle(call, format, request) {
+  async handle(context, call, format, request) {
     switch (call) {
       case 'get': {
-        const response = await this.service.find(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.find(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'to_string': {
-        const response = await this.service.toString_(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.toString_(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       case 'constructor': {
-        const response = await this.service.constructor_(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.constructor_(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
+      }
+      default:
+        throw new pp.ServiceError('NotFound');
+    }
+  }
+}
+
+/**
+ * A struct named like the type parameter of the context of a service.
+ *
+ * ```pps
+ * struct C {
+ *     // A field.
+ *     value: u32;
+ * }
+ * ```
+ */
+export const C = pp.struct({
+  size: 4,
+  fields: ['value'],
+  ref: () => CRef,
+  write(w, value, levels) {
+    pp.checkValue(value, levels);
+    w.u32(value.value);
+  },
+  read(r, start, _end, levels) {
+    pp.checkLevels(levels);
+    return { value: r.u32(start) };
+  },
+  check(_r, _start, _end, levels) {
+    pp.checkLevels(levels);
+  },
+  compare(a, b) {
+    return pp.u32.compare(a.value, b.value);
+  },
+  toJson(value) {
+    let json = '';
+    json += ',"value":' + pp.u32.toJson(value.value);
+    return '{' + json.slice(1) + '}';
+  },
+  readFields(f, levels) {
+    return { value: pp.required(pp.u32, f[0], levels) };
+  },
+});
+
+/** A ref of an encoded {@link C}, which reads each field when it is got. */
+export class CRef extends pp.PacketRef {
+  get $type() {
+    return C;
+  }
+
+  get value() {
+    return this.$r.u32(this.$start);
+  }
+}
+
+/** A ref of an encoded {@link C} in the program's bytes, whose fixed-size fields are set in place. */
+export class CMut extends CRef {
+  get value() {
+    return super.value;
+  }
+
+  set value(value) {
+    this.$setBytes(0, pp.u32, value);
+  }
+}
+
+/** A buf of an encoded {@link C}, which owns its bytes & sets each field. */
+export class CBuf extends CMut {
+  /** Creates a new buf of a copy of the `bytes`, which are checked to be the only encoding of a value. */
+  constructor(bytes) {
+    super(pp.copy(bytes));
+  }
+}
+
+/** An implementation of {@link Contexts} as a runtime service. */
+export class ContextsService {
+  name = 'renames.Contexts';
+
+  calls = ['context'];
+
+  /** The implementation of the service. */
+  service;
+
+  /** Creates a new {@link ContextsService}. */
+  constructor(service) {
+    this.service = service;
+  }
+
+  async handle(context, call, format, request) {
+    switch (call) {
+      case 'context': {
+        const response = await this.service.context(context, pp.decodeRequest(C, format, request));
+        return pp.encodeResponse(C, format, response);
       }
       default:
         throw new pp.ServiceError('NotFound');

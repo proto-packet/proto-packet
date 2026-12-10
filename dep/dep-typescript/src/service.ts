@@ -122,8 +122,10 @@ export class ServiceError extends Error {
  *
  * - The generated code implements it with a class that dispatches each call to an implementation.
  * - The class of a `Greeter` is a `GreeterService`.
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Service {
+export interface Service<C = void> {
   /** The name of the service, which is its mod path & its type name. (ex: `services.Greeter`) */
   readonly name: string;
 
@@ -131,12 +133,12 @@ export interface Service {
   readonly calls: readonly string[];
 
   /**
-   * Handles the `call` with the `request` in the `format`. Gets the response in that format.
+   * Handles the `call` with its `context` & the `request` in the `format`. Gets the response in that format.
    *
    * - It fails with a {@link ServiceError} when there is no such call, or the format isn't supported.
    * - It fails with one when the request is invalid, or the call fails.
    */
-  handle(call: string, format: Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
 /**

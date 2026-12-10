@@ -17,11 +17,13 @@ use proto_packet_test::deprecated::{
 struct TestPinger;
 
 impl Pinger for TestPinger {
-    async fn ping(&self, request: u8) -> Result<u8, ServiceError> {
+    type Context = ();
+
+    async fn ping(&self, _context: &(), request: u8) -> Result<u8, ServiceError> {
         Ok(request)
     }
 
-    async fn old_ping(&self, request: u8) -> Result<u8, ServiceError> {
+    async fn old_ping(&self, _context: &(), request: u8) -> Result<u8, ServiceError> {
         Ok(request + 1)
     }
 }
@@ -150,6 +152,6 @@ fn deprecated_service() {
 #[expect(deprecated)]
 async fn deprecated_call() {
     let service: PingerService<TestPinger> = PingerService::new(TestPinger);
-    assert_eq!(service.service().ping(1).await.ok(), Some(1));
-    assert_eq!(service.service().old_ping(1).await.ok(), Some(2));
+    assert_eq!(service.service().ping(&(), 1).await.ok(), Some(1));
+    assert_eq!(service.service().old_ping(&(), 1).await.ok(), Some(2));
 }

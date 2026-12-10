@@ -7,17 +7,21 @@ import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
 
-/** An implementation of [Silent] as a runtime service. */
-class SilentService(
+/**
+ * An implementation of [Silent] as a runtime service.
+ *
+ * @param C the type of the context of a call, which the transport gives it
+ */
+class SilentService<C>(
     /** The implementation. */
-    val service: Silent
-) : Service {
+    val service: Silent<C>
+) : Service<C> {
     override fun name(): String = NAME
 
     override fun calls(): List<String> = CALLS
 
     @Throws(ServiceException::class)
-    override fun handle(call: String, format: Format, request: ByteArray): ByteArray =
+    override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray =
         throw ServiceException(ServiceErrorReason.NOT_FOUND)
 
     companion object {

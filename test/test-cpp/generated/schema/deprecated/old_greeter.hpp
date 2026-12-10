@@ -16,23 +16,25 @@ namespace deprecated {
 ///     greet: u8 returns u8;
 /// }
 /// ```
+template <typename Context = std::monostate>
 class OldGreeter {
 public:
     virtual ~OldGreeter() = default;
 
     /// Greets.
-    virtual proto_packet::ServiceResult<std::uint8_t> greet(std::uint8_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint8_t> greet(const Context& context, std::uint8_t request) = 0;
 };
 
 /// An implementation of `OldGreeter` as a runtime service.
-class OldGreeterService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class OldGreeterService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `OldGreeterService` of the `service`, which outlives it.
-    explicit OldGreeterService(::deprecated::OldGreeter& service) noexcept
+    explicit OldGreeterService(::deprecated::OldGreeter<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::deprecated::OldGreeter& service() const noexcept {
+    ::deprecated::OldGreeter<Context>& service() const noexcept {
         return service_;
     }
 
@@ -45,15 +47,15 @@ public:
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "greet") {
-            return proto_packet::handle_call<proto_packet::codec::U8, proto_packet::codec::U8>(format, request, service_, &::deprecated::OldGreeter::greet);
+            return proto_packet::handle_call<proto_packet::codec::U8, proto_packet::codec::U8>(context, format, request, service_, &::deprecated::OldGreeter<Context>::greet);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::deprecated::OldGreeter& service_;
+    ::deprecated::OldGreeter<Context>& service_;
 };
 
 } // namespace deprecated

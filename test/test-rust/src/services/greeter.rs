@@ -19,9 +19,13 @@
 /// }
 /// ```
 pub trait Greeter: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+
     /// The `greet` call.
     fn greet(
         &self,
+        context: &Self::Context,
         request: crate::services::GreetRequest,
     ) -> impl std::future::Future<
         Output = Result<crate::services::GreetResponse, proto_packet::service::ServiceError>,
@@ -30,6 +34,7 @@ pub trait Greeter: Send + Sync {
     /// The `step` call.
     fn step(
         &self,
+        context: &Self::Context,
         request: crate::structs::nested::Point,
     ) -> impl std::future::Future<
         Output = Result<crate::structs::nested::Point, proto_packet::service::ServiceError>,
@@ -38,6 +43,7 @@ pub trait Greeter: Send + Sync {
     /// The `color` call.
     fn color(
         &self,
+        context: &Self::Context,
         request: u16,
     ) -> impl std::future::Future<
         Output = Result<Option<crate::enums::colors::Color>, proto_packet::service::ServiceError>,
@@ -46,6 +52,7 @@ pub trait Greeter: Send + Sync {
     /// The `sum` call.
     fn sum(
         &self,
+        context: &Self::Context,
         request: Vec<u32>,
     ) -> impl std::future::Future<Output = Result<u64, proto_packet::service::ServiceError>> + Send;
 }
@@ -77,12 +84,15 @@ impl<S> GreeterService<S> {
 }
 
 impl<S: self::Greeter> proto_packet::service::Service for GreeterService<S> {
+    type Context = <S as self::Greeter>::Context;
+
     const NAME: &'static str = "services.Greeter";
 
     const CALLS: &'static [&'static str] = &["greet", "step", "color", "sum"];
 
     async fn handle(
         &self,
+        context: &Self::Context,
         call: &str,
         format: proto_packet::service::Format,
         request: &[u8],
@@ -92,26 +102,27 @@ impl<S: self::Greeter> proto_packet::service::Service for GreeterService<S> {
                 let request: crate::services::GreetRequest =
                     proto_packet::support::decode_serial_request(format, request)?;
                 let response: crate::services::GreetResponse =
-                    <S as self::Greeter>::greet(&self.service, request).await?;
+                    <S as self::Greeter>::greet(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "step" => {
                 let request: crate::structs::nested::Point =
                     proto_packet::support::decode_serial_request(format, request)?;
                 let response: crate::structs::nested::Point =
-                    <S as self::Greeter>::step(&self.service, request).await?;
+                    <S as self::Greeter>::step(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "color" => {
                 let request: u16 = proto_packet::support::decode_serial_request(format, request)?;
                 let response: Option<crate::enums::colors::Color> =
-                    <S as self::Greeter>::color(&self.service, request).await?;
+                    <S as self::Greeter>::color(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "sum" => {
                 let request: Vec<u32> =
                     proto_packet::support::decode_serial_request(format, request)?;
-                let response: u64 = <S as self::Greeter>::sum(&self.service, request).await?;
+                let response: u64 =
+                    <S as self::Greeter>::sum(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),

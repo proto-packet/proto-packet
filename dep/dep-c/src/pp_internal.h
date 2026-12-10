@@ -382,6 +382,9 @@ void *pp_arena_zeros(pp_arena *arena, size_t size, size_t align);
 
 /* Services */
 
+/** Gets the `c` in lowercase, when it is an ASCII letter. */
+char pp_ascii_lower(char c);
+
 /** Gets the `reason`, or `PP_REASON_INTERNAL_SERVER_ERROR` when it isn't a reason. */
 pp_service_error_reason pp_known_reason(pp_service_error_reason reason);
 

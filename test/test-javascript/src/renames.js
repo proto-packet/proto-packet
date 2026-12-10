@@ -514,10 +514,10 @@ export class LookupService {
     this.service = service;
   }
 
-  async handle(call, format, request) {
+  async handle(context, call, format, request) {
     switch (call) {
       case 'get': {
-        const response = await this.service.get(pp.decodeRequest(pp.u32, format, request));
+        const response = await this.service.get(context, pp.decodeRequest(pp.u32, format, request));
         return pp.encodeResponse(pp.u32, format, response);
       }
       default:

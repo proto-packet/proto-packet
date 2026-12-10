@@ -22,8 +22,10 @@ import java.util.Optional;
 
 /**
  * An implementation of {@link Greeter} as a runtime service.
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public final class GreeterService implements Service {
+public final class GreeterService<C> implements Service<C> {
     /**
      * The name of the service, which is its mod path and its type name.
      */
@@ -36,14 +38,14 @@ public final class GreeterService implements Service {
 
     private static final Codec<Optional<Color>> COLOR_RESPONSE_CODEC =
             Containers.option(Color.CODEC);
-    private final Greeter service;
+    private final Greeter<C> service;
 
     /**
      * Creates a new {@link GreeterService}.
      *
      * @param service the implementation
      */
-    public GreeterService(Greeter service) {
+    public GreeterService(Greeter<C> service) {
         this.service = Objects.requireNonNull(service);
     }
 
@@ -52,7 +54,7 @@ public final class GreeterService implements Service {
      *
      * @return the implementation
      */
-    public Greeter service() {
+    public Greeter<C> service() {
         return this.service;
     }
 
@@ -67,27 +69,32 @@ public final class GreeterService implements Service {
     }
 
     @Override
-    public byte[] handle(String call, Format format, byte[] request) throws ServiceException {
+    public byte[] handle(C context, String call, Format format, byte[] request)
+            throws ServiceException {
         return switch (call) {
             case "greet" -> {
                 GreetResponse response =
                         this.service.greet(
+                                context,
                                 Payloads.decodeRequest(GreetRequest.CODEC, format, request));
                 yield Payloads.encodeResponse(GreetResponse.CODEC, format, response);
             }
             case "step" -> {
                 Point response =
-                        this.service.step(Payloads.decodeRequest(Point.CODEC, format, request));
+                        this.service.step(
+                                context, Payloads.decodeRequest(Point.CODEC, format, request));
                 yield Payloads.encodeResponse(Point.CODEC, format, response);
             }
             case "color" -> {
                 Optional<Color> response =
-                        this.service.color(Payloads.decodeRequest(Scalars.U16, format, request));
+                        this.service.color(
+                                context, Payloads.decodeRequest(Scalars.U16, format, request));
                 yield Payloads.encodeResponse(COLOR_RESPONSE_CODEC, format, response);
             }
             case "sum" -> {
                 long response =
-                        this.service.sum(Payloads.decodeRequest(Lists.U32_LIST, format, request));
+                        this.service.sum(
+                                context, Payloads.decodeRequest(Lists.U32_LIST, format, request));
                 yield Payloads.encodeResponse(Scalars.U64, format, response);
             }
             default -> throw new ServiceException(ServiceErrorReason.NOT_FOUND);

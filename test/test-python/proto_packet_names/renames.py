@@ -137,7 +137,7 @@ class AmountUnrecognized(Amount):
     """The encoded value."""
 
 
-class Finder(abc.ABC):
+class Finder[C](abc.ABC):
     """A service renamed in Python, with a renamed call.
 
     ```pps
@@ -155,27 +155,34 @@ class Finder(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def find(self, request: Point) -> Point:
+    async def find(self, context: C, request: Point) -> Point:
         """A call renamed in Python."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class FinderService(pp.Service):
+class FinderService[C](pp.Service[C]):
     """An implementation of `Finder` as a runtime service."""
 
     NAME = "renames.Locator"
     CALLS = ("locate",)
 
-    service: Finder
+    service: Finder[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "locate":
                 return await pps.handle_call(
                     self.service.find,
                     _Point,
                     _Point,
+                    context,
                     format,
                     request,
                 )

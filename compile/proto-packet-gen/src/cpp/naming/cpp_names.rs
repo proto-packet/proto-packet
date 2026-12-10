@@ -17,6 +17,9 @@ impl CppGenerator {
 
     /// The name of the member of a message with its unknown fields.
     pub(crate) const UNKNOWN_FIELDS: &str = "unknown_fields";
+
+    /// The template parameter of a service & its dispatcher, with the type of the context of a call.
+    pub(crate) const CONTEXT: &str = "Context";
 }
 
 impl CppGenerator {

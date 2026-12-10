@@ -9,32 +9,58 @@ import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
 
-/** An implementation of [Finder] as a runtime service. */
-class FinderService(
+/**
+ * An implementation of [Finder] as a runtime service.
+ *
+ * @param C the type of the context of a call, which the transport gives it
+ */
+class FinderService<C>(
     /** The implementation. */
-    val service: Finder
-) : Service {
+    val service: Finder<C>
+) : Service<C> {
     override fun name(): String = NAME
 
     override fun calls(): List<String> = CALLS
 
     @Throws(ServiceException::class)
-    override fun handle(call: String, format: Format, request: ByteArray): ByteArray {
+    override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "find" -> {
                 val response: Vec3 =
-                    this.service.locate(Payloads.decodeRequest(Vec3.CODEC, format, request))
+                    this.service.locate(
+                        context,
+                        Payloads.decodeRequest(Vec3.CODEC, format, request),
+                    )
                 Payloads.encodeResponse(Vec3.CODEC, format, response)
             }
             "fun" -> {
                 val response: Int =
-                    this.service.fun_(Payloads.decodeRequest(Int.CODEC, format, request))
+                    this.service.fun_(context, Payloads.decodeRequest(Int.CODEC, format, request))
                 Payloads.encodeResponse(Int.CODEC, format, response)
             }
             "wait" -> {
                 val response: Long =
-                    this.service.wait_(Payloads.decodeRequest(Scalars.U64, format, request))
+                    this.service.wait_(
+                        context,
+                        Payloads.decodeRequest(Scalars.U64, format, request),
+                    )
                 Payloads.encodeResponse(Scalars.U64, format, response)
+            }
+            "mark" -> {
+                val response: io.github.protopacket.test.renames.C =
+                    this.service.mark(
+                        context,
+                        Payloads.decodeRequest(
+                            io.github.protopacket.test.renames.C.CODEC,
+                            format,
+                            request,
+                        ),
+                    )
+                Payloads.encodeResponse(
+                    io.github.protopacket.test.renames.C.CODEC,
+                    format,
+                    response,
+                )
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)
         }
@@ -45,6 +71,6 @@ class FinderService(
         const val NAME: String = "renames.Locator"
 
         /** The names of the calls. */
-        @JvmField val CALLS: List<String> = listOf("find", "fun", "wait")
+        @JvmField val CALLS: List<String> = listOf("find", "fun", "wait", "mark")
     }
 }

@@ -18,18 +18,18 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public interface ILookup
+public interface ILookup<TContext>
 {
     /// <summary>
     /// A call renamed in Rust.
     /// </summary>
-    global::System.Threading.Tasks.Task<uint> GetAsync(uint request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<uint> GetAsync(TContext context, uint request, global::System.Threading.CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// An implementation of <see cref="ILookup"/> as a runtime service.
+/// An implementation of <see cref="ILookup{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class LookupService : global::ProtoPacket.Services.IService
+public sealed class LookupService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
@@ -37,9 +37,9 @@ public sealed class LookupService : global::ProtoPacket.Services.IService
     private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["get"];
 
     /// <summary>
-    /// Creates a new <see cref="LookupService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="LookupService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public LookupService(global::ProtoPacket.Test.Renames.ILookup service)
+    public LookupService(global::ProtoPacket.Test.Renames.ILookup<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -48,7 +48,7 @@ public sealed class LookupService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Test.Renames.ILookup Service { get; }
+    public global::ProtoPacket.Test.Renames.ILookup<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -61,14 +61,14 @@ public sealed class LookupService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         switch (call)
         {
             case "get":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.GetAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.GetAsync, context, format, request, cancellationToken);
             default:
                 return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
         }

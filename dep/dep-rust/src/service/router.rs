@@ -1,16 +1,33 @@
-use crate::service::{Format, Service, ServiceError, ServiceErrorReason};
+use crate::service::{
+    Authorize, Format, NoAuthorization, Service, ServiceError, ServiceErrorReason,
+};
 use axum::Router;
-use axum::body::Bytes;
-use axum::extract::RawQuery;
+use axum::body::{Body, Bytes};
+use axum::extract::{FromRequest, Request};
 use axum::http::header::CONTENT_TYPE;
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
+use axum::http::request::Parts;
+use axum::http::{HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use std::sync::Arc;
 
 /// The query parameter with the name of the format of a call.
 const FORMAT_PARAM: &str = "fmt";
 
-/// Creates the axum router of the `service`.
+/// Creates the axum router of the `service`, which authorizes every call.
+///
+/// # Note
+/// - It is the [authorized_router] of an authorizer with no context.
+///
+/// # Panics
+/// Panics if two calls have the same path, or if a name isn't a valid path segment.
+pub fn router<S>(service: Arc<S>) -> Router
+where
+    S: Service<Context = ()> + 'static,
+{
+    authorized_router(service, Arc::new(NoAuthorization))
+}
+
+/// Creates the axum router of the `service`, with the `authorizer` of its calls.
 ///
 /// # Note
 /// - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
@@ -18,48 +35,57 @@ const FORMAT_PARAM: &str = "fmt";
 /// - The `Content-Type` of the request is the format of the request & the response.
 /// - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
 /// - The format is binary without either.
-/// - A format that isn't supported is `UnsupportedMediaType`.
+/// - A call is authorized first, then a format that isn't supported is `UnsupportedMediaType`.
 /// - An error is its HTTP status, with its reason phrase & its message as the body.
 /// - The body limit is axum's default, so add a `DefaultBodyLimit` layer for larger calls.
 ///
 /// # Panics
 /// Panics if two calls have the same path, or if a name isn't a valid path segment.
-pub fn router<S>(service: Arc<S>) -> Router
+pub fn authorized_router<S, A>(service: Arc<S>, authorizer: Arc<A>) -> Router
 where
     S: Service + 'static,
+    A: Authorize<Context = S::Context> + 'static,
 {
     let mut router: Router = Router::new();
     for call in S::CALLS {
         let path: String = format!("/{}/{call}", S::NAME);
         let service: Arc<S> = service.clone();
+        let authorizer: Arc<A> = authorizer.clone();
         router = router.route(
             path.as_str(),
-            axum::routing::post(
-                move |RawQuery(query): RawQuery, headers: HeaderMap, request: Bytes| {
-                    handle_call(service.clone(), call, query, headers, request)
-                },
-            ),
+            axum::routing::post(move |request: Request| {
+                handle_call(service.clone(), authorizer.clone(), call, request)
+            }),
         );
     }
     router
 }
 
-/// Handles the `call` of the `service` with the `query`, the `headers` & the `request`.
-async fn handle_call<S>(
+/// Handles the `call` of the `service` with the `request`, once the `authorizer` authorizes it.
+async fn handle_call<S, A>(
     service: Arc<S>,
+    authorizer: Arc<A>,
     call: &'static str,
-    query: Option<String>,
-    headers: HeaderMap,
-    request: Bytes,
+    request: Request,
 ) -> Response
 where
     S: Service,
+    A: Authorize<Context = S::Context>,
 {
-    let format: Format = match call_format(query.as_deref(), headers.get(CONTENT_TYPE)) {
+    let (parts, body): (Parts, Body) = request.into_parts();
+    let context: S::Context = match authorizer.authorize(S::NAME, call, &parts).await {
+        Ok(context) => context,
+        Err(error) => return error.into_response(),
+    };
+    let format: Format = match call_format(parts.uri.query(), parts.headers.get(CONTENT_TYPE)) {
         Ok(format) => format,
         Err(error) => return error.into_response(),
     };
-    match service.handle(call, format, &request).await {
+    let request: Bytes = match Bytes::from_request(Request::from_parts(parts, body), &()).await {
+        Ok(request) => request,
+        Err(rejection) => return rejection.into_response(),
+    };
+    match service.handle(&context, call, format, &request).await {
         Ok(response) => (
             StatusCode::OK,
             [(CONTENT_TYPE, format.media_type())],

@@ -3,6 +3,7 @@ package io.github.protopacket.test
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
+import io.github.protopacket.test.renames.C
 import io.github.protopacket.test.renames.Finder
 import io.github.protopacket.test.renames.FinderService
 import io.github.protopacket.test.renames.Int as Number
@@ -50,36 +51,46 @@ class RenamesTest {
 
     @Test
     fun renamedService() {
-        val finder: Finder =
-            object : Finder {
-                override fun locate(request: Vec3): Vec3 = request.copy(first = request.first + 1)
+        val finder: Finder<Void?> =
+            object : Finder<Void?> {
+                override fun locate(context: Void?, request: Vec3): Vec3 =
+                    request.copy(first = request.first + 1)
 
-                override fun fun_(request: Number): Number = Number(request.fun_ + 1)
+                override fun fun_(context: Void?, request: Number): Number =
+                    Number(request.fun_ + 1)
 
-                override fun wait_(request: Long): Long = request + 2
+                override fun wait_(context: Void?, request: Long): Long = request + 2
+
+                override fun mark(context: Void?, request: C): C = C((request.value + 3).toByte())
             }
 
         // the service & its calls keep their schema names
         val service = FinderService(finder)
         assertEquals("renames.Locator", service.name())
-        assertEquals(listOf("find", "fun", "wait"), service.calls())
+        assertEquals(listOf("find", "fun", "wait", "mark"), service.calls())
         val request: ByteArray = """{"x":1,"when":2,"copy":3,"count":{"fun":4}}""".toByteArray()
         assertEquals(
             """{"x":2,"when":2,"copy":3,"count":{"fun":4}}""",
-            String(service.handle("find", Format.JSON, request)),
+            String(service.handle(null, "find", Format.JSON, request)),
         )
         assertEquals(
             """{"fun":6}""",
-            String(service.handle("fun", Format.JSON, """{"fun":5}""".toByteArray())),
+            String(service.handle(null, "fun", Format.JSON, """{"fun":5}""".toByteArray())),
         )
         assertArrayEquals(
             byteArrayOf(3, 0, 0, 0, 0, 0, 0, 0),
-            service.handle("wait", Format.BINARY, byteArrayOf(1, 0, 0, 0, 0, 0, 0, 0)),
+            service.handle(null, "wait", Format.BINARY, byteArrayOf(1, 0, 0, 0, 0, 0, 0, 0)),
         )
         val error: ServiceException =
             assertThrows(ServiceException::class.java) {
-                service.handle("locate", Format.JSON, request)
+                service.handle(null, "locate", Format.JSON, request)
             }
         assertEquals(ServiceErrorReason.NOT_FOUND, error.reason())
+
+        // a type named like the type of the context is named in full by the service
+        assertArrayEquals(
+            byteArrayOf(4),
+            service.handle(null, "mark", Format.BINARY, byteArrayOf(1)),
+        )
     }
 }

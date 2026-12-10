@@ -28,33 +28,35 @@ import structs.nested.Point
  *     sum: []u32 returns u64;
  * }
  * ```
+ *
+ * @param C the type of the context of a call, which the transport gives it
  */
-interface Greeter {
+interface Greeter<C> {
     /**
      * Greets the name. (a message request & response)
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun greet(request: GreetRequest): GreetResponse
+    @Throws(ServiceException::class) fun greet(context: C, request: GreetRequest): GreetResponse
 
     /**
      * Moves the point by one in both coordinates. (a struct request & response)
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun step(request: Point): Point
+    @Throws(ServiceException::class) fun step(context: C, request: Point): Point
 
     /**
      * Gets the color with the tag number. (a number request & an optional enum response)
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun color(request: Short): Optional<Color>
+    @Throws(ServiceException::class) fun color(context: C, request: Short): Optional<Color>
 
     /**
      * Adds the numbers. (a list request)
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun sum(request: IntList): Long
+    @Throws(ServiceException::class) fun sum(context: C, request: IntList): Long
 }

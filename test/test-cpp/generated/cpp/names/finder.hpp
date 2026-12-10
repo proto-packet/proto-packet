@@ -18,23 +18,25 @@ namespace app::model::names {
 ///     };
 /// }
 /// ```
+template <typename Context = std::monostate>
 class Finder {
 public:
     virtual ~Finder() = default;
 
     /// A call renamed in C++.
-    virtual proto_packet::ServiceResult<std::uint32_t> find(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> find(const Context& context, std::uint32_t request) = 0;
 };
 
 /// An implementation of `Finder` as a runtime service.
-class FinderService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class FinderService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `FinderService` of the `service`, which outlives it.
-    explicit FinderService(::app::model::names::Finder& service) noexcept
+    explicit FinderService(::app::model::names::Finder<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::app::model::names::Finder& service() const noexcept {
+    ::app::model::names::Finder<Context>& service() const noexcept {
         return service_;
     }
 
@@ -47,15 +49,15 @@ public:
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "get") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::app::model::names::Finder::find);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Finder<Context>::find);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::app::model::names::Finder& service_;
+    ::app::model::names::Finder<Context>& service_;
 };
 
 } // namespace app::model::names

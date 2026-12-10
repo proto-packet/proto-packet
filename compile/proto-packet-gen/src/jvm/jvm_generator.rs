@@ -72,6 +72,12 @@ pub(crate) trait JvmGenerator {
         "wait",
     ];
 
+    /// The type parameter of the context of a service. (ex: `Greeter<C>`)
+    ///
+    /// # Note
+    /// - It hides the types of its name, so the files of a service name them by their full names.
+    const CONTEXT: &'static str = "C";
+
     /// Gets the root package of the generated code. (ex: `com.example.model`)
     fn root_package(&self) -> Option<&str>;
 

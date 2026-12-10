@@ -21,18 +21,43 @@ import {
 const FORMAT_PARAM: string = 'fmt';
 
 /**
- * Creates the fetch handler of the `service`, which serves its calls over HTTP.
+ * An authorizer of the calls of a service, which gets the context of a call from its request.
+ *
+ * - It gets the name of the service & the name of the call. (ex: `services.Greeter` & `greet`)
+ * - It fails with a {@link ServiceError}, like `Unauthorized` or `Forbidden`, when the call isn't authorized.
+ * - It runs before the request is read, so a call that isn't authorized isn't decoded.
+ */
+export type Authorize<C> = (service: string, call: string, request: Request) => Promise<C>;
+
+/** The authorizer of a service without a context, which authorizes every call. */
+const NO_AUTHORIZATION: Authorize<void> = (): Promise<void> => Promise.resolve();
+
+/**
+ * Creates the fetch handler of the `service`, which authorizes every call.
+ *
+ * - It is the {@link authorizedFetchHandler} of an authorizer with no context.
+ */
+export function fetchHandler(service: Service): (request: Request) => Promise<Response> {
+  return authorizedFetchHandler(service, NO_AUTHORIZATION);
+}
+
+/**
+ * Creates the fetch handler of the `service`, with the authorizer `authorize` of its calls.
  *
  * - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
  * - The request is the body, & so is the response.
  * - The `Content-Type` of the request is the format of the request & the response.
  * - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
- * - The format is binary without either, & a format that isn't supported is `UnsupportedMediaType`.
+ * - The format is binary without either.
+ * - A call is authorized first, then a format that isn't supported is `UnsupportedMediaType`.
  * - An error is its HTTP status, with its reason phrase & its message as the body.
  * - An error that isn't a {@link ServiceError} is `InternalServerError`, without its message.
  * - A path that isn't a call is `NotFound`, & a method other than `POST` is `MethodNotAllowed`.
  */
-export function fetchHandler(service: Service): (request: Request) => Promise<Response> {
+export function authorizedFetchHandler<C>(
+  service: Service<C>,
+  authorize: Authorize<C>,
+): (request: Request) => Promise<Response> {
   const prefix: string = '/' + service.name + '/';
   const calls: ReadonlySet<string> = new Set(service.calls);
   return async (request: Request): Promise<Response> => {
@@ -47,9 +72,10 @@ export function fetchHandler(service: Service): (request: Request) => Promise<Re
       return response;
     }
     try {
+      const context: C = await authorize(service.name, call, request);
       const format: Format = callFormat(url.search, request.headers.get('content-type'));
       const body: Uint8Array = new Uint8Array(await request.arrayBuffer());
-      const response: Uint8Array = await service.handle(call, format, body);
+      const response: Uint8Array = await service.handle(context, call, format, body);
       return new Response(response, { headers: { 'content-type': formatMediaType(format) } });
     } catch (error: unknown) {
       return errorResponse(error instanceof ServiceError ? error : new ServiceError('InternalServerError'));

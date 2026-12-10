@@ -9,9 +9,13 @@
 /// ```
 #[deprecated]
 pub trait OldGreeter: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+
     /// The `greet` call.
     fn greet(
         &self,
+        context: &Self::Context,
         request: u8,
     ) -> impl std::future::Future<Output = Result<u8, proto_packet::service::ServiceError>> + Send;
 }
@@ -44,12 +48,15 @@ impl<S> OldGreeterService<S> {
 }
 
 impl<S: self::OldGreeter> proto_packet::service::Service for OldGreeterService<S> {
+    type Context = <S as self::OldGreeter>::Context;
+
     const NAME: &'static str = "deprecated.OldGreeter";
 
     const CALLS: &'static [&'static str] = &["greet"];
 
     async fn handle(
         &self,
+        context: &Self::Context,
         call: &str,
         format: proto_packet::service::Format,
         request: &[u8],
@@ -57,7 +64,8 @@ impl<S: self::OldGreeter> proto_packet::service::Service for OldGreeterService<S
         match call {
             "greet" => {
                 let request: u8 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u8 = <S as self::OldGreeter>::greet(&self.service, request).await?;
+                let response: u8 =
+                    <S as self::OldGreeter>::greet(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),

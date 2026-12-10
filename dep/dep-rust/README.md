@@ -19,7 +19,7 @@ The code of a version of the compiler needs the same version of this crate.
 |---------|-------------------------------------------------------------------------------------------------|
 | `serde` | The `serial` module & serde for the runtime's types, which code generated with `--serde` needs. |
 | `json`  | `serde`, & JSON requests & responses for services, with floats read exactly.                    |
-| `axum`  | `service::router`, & `ServiceError` as an axum response.                                        |
+| `axum`  | `service::router`, `service::Authorize`, & `ServiceError` as an axum response.                  |
 
 No feature is on by default.
 

@@ -16,12 +16,13 @@ namespace ProtoPacket.Services;
 /// <item>The <c>Content-Type</c> of the request is the format of both.</item>
 /// <item>The <c>fmt</c> query parameter is the format when it is given. (ex: <c>?fmt=json</c>)</item>
 /// <item>The format is binary without either.</item>
-/// <item>A format that isn't supported is <c>UnsupportedMediaType</c>.</item>
+/// <item>A call is authorized first, then a format that isn't supported is <c>UnsupportedMediaType</c>.</item>
 /// <item>An error is its status, with its reason phrase and its detail as the body.</item>
 /// <item>Any other exception is an internal server error, without its message.</item>
 /// </list>
 /// </remarks>
-public sealed class ServiceRouter
+/// <typeparam name="TContext">The context of a call, which every service of the router takes.</typeparam>
+public class ServiceRouter<TContext>
 {
     /// <summary>
     /// The start of the query parameter with the name of the format of a call.
@@ -34,19 +35,28 @@ public sealed class ServiceRouter
     private const string ErrorType = "text/plain; charset=utf-8";
 
     /// <summary>
+    /// The authorizer of the calls.
+    /// </summary>
+    private readonly IAuthorizer<TContext> _authorizer;
+
+    /// <summary>
     /// The service and the name of each call, by its path.
     /// </summary>
-    private readonly Dictionary<string, (IService Service, string Call)> _calls =
-        new Dictionary<string, (IService Service, string Call)>(StringComparer.Ordinal);
+    private readonly Dictionary<string, (IService<TContext> Service, string Call)> _calls =
+        new Dictionary<string, (IService<TContext> Service, string Call)>(StringComparer.Ordinal);
 
     /// <summary>
     /// Creates a new router of the calls of the <paramref name="services"/>.
     /// </summary>
+    /// <param name="authorizer">The authorizer of the calls, which gets the context of each.</param>
+    /// <param name="services">The services.</param>
     /// <exception cref="ArgumentException">Two calls have the same path.</exception>
-    public ServiceRouter(params IService[] services)
+    public ServiceRouter(IAuthorizer<TContext> authorizer, params IService<TContext>[] services)
     {
+        ArgumentNullException.ThrowIfNull(authorizer);
         ArgumentNullException.ThrowIfNull(services);
-        foreach (IService service in services)
+        _authorizer = authorizer;
+        foreach (IService<TContext> service in services)
         {
             foreach (string call in service.Calls)
             {
@@ -70,9 +80,9 @@ public sealed class ServiceRouter
     /// <param name="body">The body.</param>
     /// <param name="cancellationToken">The token that cancels the call.</param>
     /// <remarks>
-    /// A path that isn't a call is <c>NotFound</c>, and another method is <c>MethodNotAllowed</c>.
+    /// The <c>Content-Type</c> is the only header the authorizer gets.
     /// </remarks>
-    public async Task<HttpReply> RouteAsync(
+    public Task<HttpReply> RouteAsync(
         string method,
         string path,
         string? query,
@@ -80,23 +90,53 @@ public sealed class ServiceRouter
         ReadOnlyMemory<byte> body,
         CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(path);
-        if (!_calls.TryGetValue(path, out (IService Service, string Call) target))
+        Dictionary<string, string> headers = new Dictionary<string, string>();
+        if (contentType is not null)
+        {
+            headers.Add("Content-Type", contentType);
+        }
+        HttpRequestHead request = new HttpRequestHead(method, path, query, headers);
+        return RouteAsync(request, body, cancellationToken);
+    }
+
+    /// <summary>
+    /// Routes an HTTP request to its call. Gets the reply.
+    /// </summary>
+    /// <param name="request">The request, without its body.</param>
+    /// <param name="body">The body.</param>
+    /// <param name="cancellationToken">The token that cancels the call.</param>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item>A path that isn't a call is <c>NotFound</c>, and another method is <c>MethodNotAllowed</c>.</item>
+    /// <item>A call is authorized before its format is checked and its request is decoded.</item>
+    /// </list>
+    /// </remarks>
+    public async Task<HttpReply> RouteAsync(
+        HttpRequestHead request,
+        ReadOnlyMemory<byte> body,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!_calls.TryGetValue(request.Path, out (IService<TContext> Service, string Call) target))
         {
             return Error(ServiceErrorReason.NotFound, null);
         }
-        if (method != "POST")
+        if (request.Method != "POST")
         {
             return Error(ServiceErrorReason.MethodNotAllowed, null);
         }
-        if (CallFormat(query, contentType) is not Format format)
-        {
-            return Error(ServiceErrorReason.UnsupportedMediaType, null);
-        }
         try
         {
+            TContext context = await _authorizer
+                .AuthorizeAsync(target.Service.Name, target.Call, request, cancellationToken)
+                .ConfigureAwait(false);
+            string? contentType = request.Headers.GetValueOrDefault("Content-Type");
+            if (CallFormat(request.Query, contentType) is not Format format)
+            {
+                return Error(ServiceErrorReason.UnsupportedMediaType, null);
+            }
             byte[] response = await target.Service
-                .HandleAsync(target.Call, format, body, cancellationToken)
+                .HandleAsync(context, target.Call, format, body, cancellationToken)
                 .ConfigureAwait(false);
             return new HttpReply(200, format.MediaType, response);
         }
@@ -169,5 +209,49 @@ public sealed class ServiceRouter
     {
         string body = detail is null ? reason.ReasonPhrase : $"{reason.ReasonPhrase}: {detail}";
         return new HttpReply(reason.StatusCode, ErrorType, Encoding.UTF8.GetBytes(body));
+    }
+}
+
+/// <summary>
+/// The HTTP routes of the calls of services without a context, which authorizes every call.
+/// </summary>
+/// <remarks>
+/// It is the <see cref="ServiceRouter{TContext}"/> of an authorizer with no context.
+/// </remarks>
+public sealed class ServiceRouter : ServiceRouter<NoContext>
+{
+    /// <summary>
+    /// Creates a new router of the calls of the <paramref name="services"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">Two calls have the same path.</exception>
+    public ServiceRouter(params IService<NoContext>[] services)
+        : base(NoAuthorization.Instance, services)
+    {
+    }
+
+    /// <summary>
+    /// The authorizer of services without a context, which authorizes every call.
+    /// </summary>
+    private sealed class NoAuthorization : IAuthorizer<NoContext>
+    {
+        /// <summary>
+        /// The instance that every router without a context shares.
+        /// </summary>
+        public static readonly NoAuthorization Instance = new NoAuthorization();
+
+        /// <summary>
+        /// The task of each call, which is authorized.
+        /// </summary>
+        private static readonly Task<NoContext> Authorized = Task.FromResult(default(NoContext));
+
+        /// <inheritdoc/>
+        public Task<NoContext> AuthorizeAsync(
+            string service,
+            string call,
+            HttpRequestHead request,
+            CancellationToken cancellationToken)
+        {
+            return Authorized;
+        }
     }
 }

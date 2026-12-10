@@ -9,36 +9,43 @@ import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
 
-/** An implementation of [Names] as a runtime service. */
-class NamesService(
+/**
+ * An implementation of [Names] as a runtime service.
+ *
+ * @param C the type of the context of a call, which the transport gives it
+ */
+class NamesService<C>(
     /** The implementation. */
-    val service: Names
-) : Service {
+    val service: Names<C>
+) : Service<C> {
     override fun name(): String = NAME
 
     override fun calls(): List<String> = CALLS
 
     @Throws(ServiceException::class)
-    override fun handle(call: String, format: Format, request: ByteArray): ByteArray {
+    override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "type" -> {
                 val response: Int =
-                    this.service.type(Payloads.decodeRequest(Scalars.U32, format, request))
+                    this.service.type(context, Payloads.decodeRequest(Scalars.U32, format, request))
                 Payloads.encodeResponse(Scalars.U32, format, response)
             }
             "self" -> {
                 val response: Int =
-                    this.service.self(Payloads.decodeRequest(Scalars.U32, format, request))
+                    this.service.self(context, Payloads.decodeRequest(Scalars.U32, format, request))
                 Payloads.encodeResponse(Scalars.U32, format, response)
             }
             "handle" -> {
                 val response: Int =
-                    this.service.handle(Payloads.decodeRequest(Scalars.U32, format, request))
+                    this.service.handle(
+                        context,
+                        Payloads.decodeRequest(Scalars.U32, format, request),
+                    )
                 Payloads.encodeResponse(Scalars.U32, format, response)
             }
             "new" -> {
                 val response: Int =
-                    this.service.new(Payloads.decodeRequest(Scalars.U32, format, request))
+                    this.service.new(context, Payloads.decodeRequest(Scalars.U32, format, request))
                 Payloads.encodeResponse(Scalars.U32, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)

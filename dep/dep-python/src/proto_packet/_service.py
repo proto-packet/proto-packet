@@ -135,11 +135,12 @@ class ServiceError(Exception):
         self.message = message
 
 
-class Service(abc.ABC):
+class Service[C](abc.ABC):
     """A service that a transport can serve, which handles a call with its encoded request.
 
     - The generated code implements this for a wrapper of the class of a service.
     - The wrapper of a `Greeter` is a `GreeterService`.
+    - A call has a context of the type `C`, which the transport gives it. (ex: the user who made it)
     - The request & the response are encoded like any other value, with no length.
     - They can also be JSON.
     """
@@ -153,8 +154,12 @@ class Service(abc.ABC):
     """The names of the calls."""
 
     @abc.abstractmethod
-    async def handle(self, call: str, format: Format, request: bytes) -> bytes:
-        """Handles the `call` with the `request` in the `format`. Gets the response in that format.
+    async def handle(
+        self, context: C, call: str, format: Format, request: bytes
+    ) -> bytes:
+        """Handles the `call` with its `context` & the `request` in the `format`.
+
+        Gets the response in that format.
 
         - Raises `ServiceError` if there is no such call, the request is invalid, or the call fails.
         - Any other exception of the call is raised as it is.
@@ -189,16 +194,18 @@ def encode_response[T](codec: Codec[T], format: Format, response: T) -> bytes:
         ) from None
 
 
-async def handle_call[Q, R](
-    method: Callable[[Q], Awaitable[R]],
+async def handle_call[C, Q, R](
+    method: Callable[[C, Q], Awaitable[R]],
     request_codec: Codec[Q],
     response_codec: Codec[R],
+    context: C,
     format: Format,
     request: bytes,
 ) -> bytes:
-    """Handles a call by the `method` of a service, with the `request` in the `format`.
+    """Handles a call by the `method` of a service, with its `context` & the `request` in the `format`.
 
     - The request is decoded with the `request_codec`, & the response encoded with the other.
     """
-    response: R = await method(decode_request(request_codec, format, request))
+    decoded: Q = decode_request(request_codec, format, request)
+    response: R = await method(context, decoded)
     return encode_response(response_codec, format, response)

@@ -15,31 +15,39 @@ namespace ProtoPacket.Renamed.Renames;
 ///     get: u32 returns u32 {
 ///         config csharp.name = "find";
 ///     };
+///
+///     // A call named like the context parameter, with the struct named like its type parameter.
+///     context: renames.TContext returns renames.TContext;
 /// }
 /// </code>
 /// </summary>
-public interface IFinder
+public interface IFinder<TContext>
 {
     /// <summary>
     /// A call renamed in C#.
     /// </summary>
-    global::System.Threading.Tasks.Task<uint> FindAsync(uint request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<uint> FindAsync(TContext context, uint request, global::System.Threading.CancellationToken cancellationToken);
+
+    /// <summary>
+    /// A call named like the context parameter, with the struct named like its type parameter.
+    /// </summary>
+    global::System.Threading.Tasks.Task<global::ProtoPacket.Renamed.Renames.TContext> ContextAsync(TContext context, global::ProtoPacket.Renamed.Renames.TContext request, global::System.Threading.CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// An implementation of <see cref="IFinder"/> as a runtime service.
+/// An implementation of <see cref="IFinder{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class FinderService : global::ProtoPacket.Services.IService
+public sealed class FinderService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
     /// </summary>
-    private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["get"];
+    private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["get", "context"];
 
     /// <summary>
-    /// Creates a new <see cref="FinderService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="FinderService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public FinderService(global::ProtoPacket.Renamed.Renames.IFinder service)
+    public FinderService(global::ProtoPacket.Renamed.Renames.IFinder<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -48,7 +56,7 @@ public sealed class FinderService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Renamed.Renames.IFinder Service { get; }
+    public global::ProtoPacket.Renamed.Renames.IFinder<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -61,14 +69,16 @@ public sealed class FinderService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         switch (call)
         {
             case "get":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.FindAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.FindAsync, context, format, request, cancellationToken);
+            case "context":
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, global::ProtoPacket.Renamed.Renames.TContext, global::ProtoPacket.Renamed.Renames.TContextCodec, global::ProtoPacket.Renamed.Renames.TContext, global::ProtoPacket.Renamed.Renames.TContextCodec>(Service.ContextAsync, context, format, request, cancellationToken);
             default:
                 return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
         }

@@ -207,7 +207,7 @@ class AmountUnrecognized(Amount):
     """The encoded value."""
 
 
-class OldGreeter(abc.ABC):
+class OldGreeter[C](abc.ABC):
     """A deprecated service. Use a greeter instead.
 
     Deprecated.
@@ -223,12 +223,12 @@ class OldGreeter(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def greet(self, request: int) -> int:
+    async def greet(self, context: C, request: int) -> int:
         """Greets."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class OldGreeterService(pp.Service):
+class OldGreeterService[C](pp.Service[C]):
     """An implementation of `OldGreeter` as a runtime service.
 
     Deprecated.
@@ -237,16 +237,23 @@ class OldGreeterService(pp.Service):
     NAME = "deprecated.OldGreeter"
     CALLS = ("greet",)
 
-    service: OldGreeter
+    service: OldGreeter[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "greet":
                 return await pps.handle_call(
                     self.service.greet,
                     pps.U8,
                     pps.U8,
+                    context,
                     format,
                     request,
                 )
@@ -254,7 +261,7 @@ class OldGreeterService(pp.Service):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
-class Pinger(abc.ABC):
+class Pinger[C](abc.ABC):
     """A service with a deprecated call.
 
     ```pps
@@ -271,11 +278,11 @@ class Pinger(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def ping(self, request: int) -> int:
+    async def ping(self, context: C, request: int) -> int:
         """Pings."""
 
     @abc.abstractmethod
-    async def old_ping(self, request: int) -> int:
+    async def old_ping(self, context: C, request: int) -> int:
         """An old ping. Use a ping instead.
 
         Deprecated.
@@ -283,22 +290,29 @@ class Pinger(abc.ABC):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class PingerService(pp.Service):
+class PingerService[C](pp.Service[C]):
     """An implementation of `Pinger` as a runtime service."""
 
     NAME = "deprecated.Pinger"
     CALLS = ("ping", "old_ping")
 
-    service: Pinger
+    service: Pinger[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "ping":
                 return await pps.handle_call(
                     self.service.ping,
                     pps.U8,
                     pps.U8,
+                    context,
                     format,
                     request,
                 )
@@ -307,6 +321,7 @@ class PingerService(pp.Service):
                     self.service.old_ping,
                     pps.U8,
                     pps.U8,
+                    context,
                     format,
                     request,
                 )

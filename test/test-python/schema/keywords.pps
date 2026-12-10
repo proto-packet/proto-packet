@@ -52,6 +52,11 @@ variant Signal {
     Empty = 2;
 }
 
+// A struct named like the type parameter of a service.
+struct C {
+    value: u8;
+}
+
 // A service with a call without a comment, & calls named like Python keywords & names its class uses.
 service Commands {
     ping: u8 returns u8;
@@ -67,4 +72,7 @@ service Commands {
 
     // A call in camel case.
     getValue: u8 returns u8;
+
+    // A call named like the context of a call, whose types are named like the type of the context.
+    context: C returns C;
 }

@@ -14,8 +14,10 @@ import java.util.Objects;
 
 /**
  * An implementation of {@link Names} as a runtime service.
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public final class NamesService implements Service {
+public final class NamesService<C> implements Service<C> {
     /**
      * The name of the service, which is its mod path and its type name.
      */
@@ -26,14 +28,14 @@ public final class NamesService implements Service {
      */
     public static final List<String> CALLS = List.of("type", "self", "handle", "new");
 
-    private final Names service;
+    private final Names<C> service;
 
     /**
      * Creates a new {@link NamesService}.
      *
      * @param service the implementation
      */
-    public NamesService(Names service) {
+    public NamesService(Names<C> service) {
         this.service = Objects.requireNonNull(service);
     }
 
@@ -42,7 +44,7 @@ public final class NamesService implements Service {
      *
      * @return the implementation
      */
-    public Names service() {
+    public Names<C> service() {
         return this.service;
     }
 
@@ -57,26 +59,31 @@ public final class NamesService implements Service {
     }
 
     @Override
-    public byte[] handle(String call, Format format, byte[] request) throws ServiceException {
+    public byte[] handle(C context, String call, Format format, byte[] request)
+            throws ServiceException {
         return switch (call) {
             case "type" -> {
                 int response =
-                        this.service.type(Payloads.decodeRequest(Scalars.U32, format, request));
+                        this.service.type(
+                                context, Payloads.decodeRequest(Scalars.U32, format, request));
                 yield Payloads.encodeResponse(Scalars.U32, format, response);
             }
             case "self" -> {
                 int response =
-                        this.service.self(Payloads.decodeRequest(Scalars.U32, format, request));
+                        this.service.self(
+                                context, Payloads.decodeRequest(Scalars.U32, format, request));
                 yield Payloads.encodeResponse(Scalars.U32, format, response);
             }
             case "handle" -> {
                 int response =
-                        this.service.handle(Payloads.decodeRequest(Scalars.U32, format, request));
+                        this.service.handle(
+                                context, Payloads.decodeRequest(Scalars.U32, format, request));
                 yield Payloads.encodeResponse(Scalars.U32, format, response);
             }
             case "new" -> {
                 int response =
-                        this.service.new_(Payloads.decodeRequest(Scalars.U32, format, request));
+                        this.service.new_(
+                                context, Payloads.decodeRequest(Scalars.U32, format, request));
                 yield Payloads.encodeResponse(Scalars.U32, format, response);
             }
             default -> throw new ServiceException(ServiceErrorReason.NOT_FOUND);

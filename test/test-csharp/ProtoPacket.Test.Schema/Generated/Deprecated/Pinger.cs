@@ -17,24 +17,24 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public interface IPinger
+public interface IPinger<TContext>
 {
     /// <summary>
     /// Pings.
     /// </summary>
-    global::System.Threading.Tasks.Task<byte> PingAsync(byte request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<byte> PingAsync(TContext context, byte request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// An old ping. Use a ping instead.
     /// <para>Deprecated.</para>
     /// </summary>
-    global::System.Threading.Tasks.Task<byte> OldPingAsync(byte request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<byte> OldPingAsync(TContext context, byte request, global::System.Threading.CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// An implementation of <see cref="IPinger"/> as a runtime service.
+/// An implementation of <see cref="IPinger{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class PingerService : global::ProtoPacket.Services.IService
+public sealed class PingerService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
@@ -42,9 +42,9 @@ public sealed class PingerService : global::ProtoPacket.Services.IService
     private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["ping", "old_ping"];
 
     /// <summary>
-    /// Creates a new <see cref="PingerService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="PingerService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public PingerService(global::ProtoPacket.Test.Deprecated.IPinger service)
+    public PingerService(global::ProtoPacket.Test.Deprecated.IPinger<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -53,7 +53,7 @@ public sealed class PingerService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Test.Deprecated.IPinger Service { get; }
+    public global::ProtoPacket.Test.Deprecated.IPinger<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -66,16 +66,16 @@ public sealed class PingerService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         switch (call)
         {
             case "ping":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Service.PingAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Service.PingAsync, context, format, request, cancellationToken);
             case "old_ping":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Service.OldPingAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Service.OldPingAsync, context, format, request, cancellationToken);
             default:
                 return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
         }

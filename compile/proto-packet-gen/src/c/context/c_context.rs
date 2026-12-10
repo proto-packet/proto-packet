@@ -45,7 +45,7 @@ impl CContext<'_> {
     const VARIANT_MEMBERS: [&'static str; 2] = ["tag", "unknown"];
 
     /// The members of the C struct of a service that a call can't be named.
-    const SERVICE_MEMBERS: [&'static str; 1] = ["context"];
+    const SERVICE_MEMBERS: [&'static str; 1] = ["state"];
 }
 
 impl<'a> CContext<'a> {

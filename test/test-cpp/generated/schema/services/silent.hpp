@@ -11,20 +11,22 @@ namespace services {
 /// ```pps
 /// service Silent {}
 /// ```
+template <typename Context = std::monostate>
 class Silent {
 public:
     virtual ~Silent() = default;
 };
 
 /// An implementation of `Silent` as a runtime service.
-class SilentService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class SilentService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `SilentService` of the `service`, which outlives it.
-    explicit SilentService(::services::Silent& service) noexcept
+    explicit SilentService(::services::Silent<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::services::Silent& service() const noexcept {
+    ::services::Silent<Context>& service() const noexcept {
         return service_;
     }
 
@@ -36,12 +38,12 @@ public:
         return {};
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view, proto_packet::Format, proto_packet::Bytes) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context&, std::string_view, proto_packet::Format, proto_packet::Bytes) const override {
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::services::Silent& service_;
+    ::services::Silent<Context>& service_;
 };
 
 } // namespace services

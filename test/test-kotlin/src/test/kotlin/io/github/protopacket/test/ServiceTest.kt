@@ -1,8 +1,10 @@
 package io.github.protopacket.test
 
+import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import enums.colors.Color
 import io.github.protopacket.json.JsonReader
+import io.github.protopacket.service.Authorizer
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.HttpRouter
 import io.github.protopacket.service.Service
@@ -35,43 +37,75 @@ import services.SilentService
 import structs.nested.Point
 
 /** The greeter of the tests. */
-open class TestGreeter : Greeter {
+open class TestGreeter : Greeter<Void?> {
 
-    override fun greet(request: GreetRequest): GreetResponse {
+    override fun greet(context: Void?, request: GreetRequest): GreetResponse {
         val name: String = request.name ?: throw ServiceException(ServiceErrorReason.BAD_REQUEST)
         return GreetResponse(greeting = "Hello, $name!")
     }
 
-    override fun step(request: Point): Point = Point(request.x + 1, request.y + 1)
+    override fun step(context: Void?, request: Point): Point = Point(request.x + 1, request.y + 1)
 
-    override fun color(request: Short): Optional<Color> {
+    override fun color(context: Void?, request: Short): Optional<Color> {
         val tagNumber: Int = request.toInt() and 0xFFFF
         return if (tagNumber == 0) Optional.empty() else Optional.of(Color.fromTagNumber(tagNumber))
     }
 
-    override fun sum(request: IntList): Long =
+    override fun sum(context: Void?, request: IntList): Long =
         (0 until request.size).sumOf { index: Int -> request.getInt(index).toUInt().toLong() }
 }
 
 /** The service with calls named like keywords & like functions of the tests. */
-class TestNames : Names {
+class TestNames : Names<Void?> {
 
-    override fun type(request: Int): Int = request + 1
+    override fun type(context: Void?, request: Int): Int = request + 1
 
-    override fun self(request: Int): Int = request + 2
+    override fun self(context: Void?, request: Int): Int = request + 2
 
-    override fun handle(request: Int): Int = request + 3
+    override fun handle(context: Void?, request: Int): Int = request + 3
 
-    override fun new(request: Int): Int = request + 4
+    override fun new(context: Void?, request: Int): Int = request + 4
 }
 
 /** The service without calls of the tests. */
-class TestSilent : Silent
+class TestSilent : Silent<Void?>
 
 /** The greeter of the tests whose `step` fails with an exception of its own. */
 class FailingGreeter : TestGreeter() {
 
-    override fun step(request: Point): Point = throw IllegalStateException("a secret")
+    override fun step(context: Void?, request: Point): Point =
+        throw IllegalStateException("a secret")
+}
+
+/** The service of the tests with a context, which is the number its calls add to a request. */
+class AddingNames : Names<Int> {
+
+    override fun type(context: Int, request: Int): Int = request + context
+
+    override fun self(context: Int, request: Int): Int = request + context
+
+    override fun handle(context: Int, request: Int): Int = request + context
+
+    override fun new(context: Int, request: Int): Int = request + context
+}
+
+/**
+ * The authorizer of the tests, whose key is the number that is the context.
+ *
+ * The `new` call needs a key of at least 100.
+ */
+class NumberKeys : Authorizer<Int> {
+
+    override fun authorize(service: String, call: String, exchange: HttpExchange): Int {
+        assertEquals("services.Names", service)
+        val key: Int =
+            exchange.requestHeaders.getFirst("Authorization")?.toIntOrNull()
+                ?: throw ServiceException(ServiceErrorReason.UNAUTHORIZED)
+        if (call == "new" && key < 100) {
+            throw ServiceException(ServiceErrorReason.FORBIDDEN)
+        }
+        return key
+    }
 }
 
 /** Tests the generated services, the shared service vectors & the HTTP routes. */
@@ -81,12 +115,27 @@ class ServiceTest {
     private val router = HttpRouter(GreeterService(TestGreeter()))
 
     /** Handles the binary [request] of the [call] with the [service]. */
-    private fun handle(service: Service, call: String, vararg request: Byte): ByteArray =
-        service.handle(call, Format.BINARY, request)
+    private fun handle(service: Service<Void?>, call: String, vararg request: Byte): ByteArray =
+        service.handle(null, call, Format.BINARY, request)
 
     /** Handles the JSON [request] of the [call] with the [service]. Gets the JSON response. */
-    private fun handleJson(service: Service, call: String, request: String): String =
-        String(service.handle(call, Format.JSON, request.toByteArray()))
+    private fun handleJson(service: Service<Void?>, call: String, request: String): String =
+        String(service.handle(null, call, Format.JSON, request.toByteArray()))
+
+    /** Posts the [body] to the [uri] with the [client], with the [key] if it isn't `null`. */
+    private fun postWithKey(
+        client: HttpClient,
+        uri: URI,
+        key: String?,
+        body: ByteArray,
+    ): HttpResponse<ByteArray> {
+        val request: HttpRequest.Builder =
+            HttpRequest.newBuilder(uri).POST(HttpRequest.BodyPublishers.ofByteArray(body))
+        if (key != null) {
+            request.header("Authorization", key)
+        }
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray())
+    }
 
     /** Gets the reason of the service exception the [block] throws. */
     private fun reason(block: () -> Unit): ServiceErrorReason =
@@ -231,7 +280,7 @@ class ServiceTest {
         assertEquals(badRequest, reason { handleJson(service, "sum", "{") })
         assertEquals(badRequest, reason { handleJson(service, "sum", "[1] 2") })
         val notUtf8: ByteArray = byteArrayOf('"'.code.toByte(), -1, '"'.code.toByte())
-        assertEquals(badRequest, reason { service.handle("greet", Format.JSON, notUtf8) })
+        assertEquals(badRequest, reason { service.handle(null, "greet", Format.JSON, notUtf8) })
     }
 
     @Test
@@ -286,7 +335,7 @@ class ServiceTest {
             reader.endObject()
             reader.end()
 
-            val service: Service =
+            val service: Service<Void?> =
                 when (serviceName) {
                     "services.Greeter" -> GreeterService(TestGreeter())
                     "services.Names" -> NamesService(TestNames())
@@ -301,7 +350,7 @@ class ServiceTest {
             if (expected != null) {
                 assertArrayEquals(
                     vectorBytes(vectorFormat, expected),
-                    service.handle(vectorCall, vectorFormat, requestBytes),
+                    service.handle(null, vectorCall, vectorFormat, requestBytes),
                     line,
                 )
             } else {
@@ -309,7 +358,7 @@ class ServiceTest {
                     assertThrows(
                         ServiceException::class.java,
                         {
-                            service.handle(vectorCall, vectorFormat, requestBytes)
+                            service.handle(null, vectorCall, vectorFormat, requestBytes)
                         },
                         line,
                     )
@@ -456,5 +505,70 @@ class ServiceTest {
         } finally {
             server.stop(0)
         }
+    }
+
+    @Test
+    fun routeAuthorization() {
+        val server: HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/", ServiceHttpHandler(NamesService(AddingNames()), NumberKeys()))
+        server.start()
+        try {
+            HttpClient.newHttpClient().use { client: HttpClient ->
+                val base: URI = URI.create("http://127.0.0.1:${server.address.port}")
+                val one: ByteArray = byteArrayOf(1, 0, 0, 0)
+
+                // the context of a call is from its authorizer, which gets the call
+                val testCases: List<Triple<String, String?, Pair<Int, ByteArray>>> =
+                    listOf(
+                        Triple("type", "10", 200 to byteArrayOf(11, 0, 0, 0)),
+                        Triple("new", "100", 200 to byteArrayOf(101, 0, 0, 0)),
+                        Triple("type", null, 401 to "Unauthorized".toByteArray()),
+                        Triple("type", "ten", 401 to "Unauthorized".toByteArray()),
+                        Triple("new", "10", 403 to "Forbidden".toByteArray()),
+                        Triple("missing", "10", 404 to "Not Found".toByteArray()),
+                    )
+                for ((call, key, expected) in testCases) {
+                    val response: HttpResponse<ByteArray> =
+                        postWithKey(client, base.resolve("/services.Names/$call"), key, one)
+                    assertEquals(expected.first, response.statusCode(), "call: $call, key: $key")
+                    assertArrayEquals(expected.second, response.body(), "call: $call, key: $key")
+                }
+
+                // a call is authorized before its format is checked & its request is read
+                for (path in listOf("/services.Names/type", "/services.Names/type?fmt=yml")) {
+                    val response: HttpResponse<ByteArray> =
+                        postWithKey(client, base.resolve(path), null, byteArrayOf(1))
+                    assertEquals(401, response.statusCode(), path)
+                }
+                val response: HttpResponse<ByteArray> =
+                    postWithKey(client, base.resolve("/services.Names/type"), "10", byteArrayOf(1))
+                assertEquals(400, response.statusCode())
+            }
+        } finally {
+            server.stop(0)
+        }
+
+        // the router reads the body of a call once it is authorized
+        val router: HttpRouter<Int> = HttpRouter(NamesService(AddingNames()))
+        var response: HttpRouter.Response =
+            router.route(
+                "POST",
+                "/services.Names/type",
+                null,
+                null,
+                { _: String -> throw ServiceException(ServiceErrorReason.UNAUTHORIZED) },
+                { throw AssertionError("the body is read") },
+            )
+        assertEquals(401, response.status())
+        response =
+            router.route(
+                "POST",
+                "/services.Names/type",
+                null,
+                null,
+                { _: String -> 10 },
+                { byteArrayOf(1, 0, 0, 0) },
+            )
+        assertArrayEquals(byteArrayOf(11, 0, 0, 0), response.body())
     }
 }

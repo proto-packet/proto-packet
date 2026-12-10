@@ -31,41 +31,47 @@ import java.util.Optional;
  *     sum: []u32 returns u64;
  * }
  * }</pre>
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public interface Greeter {
+public interface Greeter<C> {
     /**
      * Greets the name. (a message request &amp; response)
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    GreetResponse greet(GreetRequest request) throws ServiceException;
+    GreetResponse greet(C context, GreetRequest request) throws ServiceException;
 
     /**
      * Moves the point by one in both coordinates. (a struct request &amp; response)
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    Point step(Point request) throws ServiceException;
+    Point step(C context, Point request) throws ServiceException;
 
     /**
      * Gets the color with the tag number. (a number request &amp; an optional enum response)
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    Optional<Color> color(short request) throws ServiceException;
+    Optional<Color> color(C context, short request) throws ServiceException;
 
     /**
      * Adds the numbers. (a list request)
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    long sum(IntList request) throws ServiceException;
+    long sum(C context, IntList request) throws ServiceException;
 }

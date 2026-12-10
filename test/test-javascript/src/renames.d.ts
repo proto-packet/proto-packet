@@ -346,25 +346,27 @@ export declare const ValueBuf: pp.PacketClass<Value, ValueBuf>;
  *     };
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Lookup {
+export interface Lookup<C = void> {
   /** A call renamed in Rust. */
-  get(request: number): Promise<number>;
+  get(context: C, request: number): Promise<number>;
 }
 
 /** An implementation of {@link Lookup} as a runtime service. */
-export declare class LookupService implements pp.Service {
+export declare class LookupService<C = void> implements pp.Service<C> {
   readonly name: string;
 
   readonly calls: readonly string[];
 
   /** The implementation of the service. */
-  readonly service: Lookup;
+  readonly service: Lookup<C>;
 
   /** Creates a new {@link LookupService}. */
-  constructor(service: Lookup);
+  constructor(service: Lookup<C>);
 
-  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
 /**

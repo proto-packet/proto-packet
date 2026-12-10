@@ -118,34 +118,36 @@ export declare class GreetResponseBuf extends GreetResponseRef {
  *     sum: []u32 returns u64;
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Greeter {
+export interface Greeter<C = void> {
   /** Greets the name. (a message request & response) */
-  greet(request: GreetRequest): Promise<GreetResponse>;
+  greet(context: C, request: GreetRequest): Promise<GreetResponse>;
 
   /** Moves the point by one in both coordinates. (a struct request & response) */
-  step(request: Point): Promise<Point>;
+  step(context: C, request: Point): Promise<Point>;
 
   /** Gets the color with the tag number. (a number request & an optional enum response) */
-  color(request: number): Promise<Color | null>;
+  color(context: C, request: number): Promise<Color | null>;
 
   /** Adds the numbers. (a list request) */
-  sum(request: number[]): Promise<bigint>;
+  sum(context: C, request: number[]): Promise<bigint>;
 }
 
 /** An implementation of {@link Greeter} as a runtime service. */
-export declare class GreeterService implements pp.Service {
+export declare class GreeterService<C = void> implements pp.Service<C> {
   readonly name: string;
 
   readonly calls: readonly string[];
 
   /** The implementation of the service. */
-  readonly service: Greeter;
+  readonly service: Greeter<C>;
 
   /** Creates a new {@link GreeterService}. */
-  constructor(service: Greeter);
+  constructor(service: Greeter<C>);
 
-  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
 /**
@@ -166,34 +168,36 @@ export declare class GreeterService implements pp.Service {
  *     new: u32 returns u32;
  * }
  * ```
+ *
+ * @typeParam C - The context of a call, which the transport gives it. (ex: the user who made it)
  */
-export interface Names {
+export interface Names<C = void> {
   /** A call named like a keyword. */
-  type(request: number): Promise<number>;
+  type(context: C, request: number): Promise<number>;
 
   /** A call named like a keyword that can't be raw. */
-  self(request: number): Promise<number>;
+  self(context: C, request: number): Promise<number>;
 
   /** A call named like the function of the wrapper that handles a call. */
-  handle(request: number): Promise<number>;
+  handle(context: C, request: number): Promise<number>;
 
   /** A call named like the constructor of the wrapper. */
-  new_(request: number): Promise<number>;
+  new_(context: C, request: number): Promise<number>;
 }
 
 /** An implementation of {@link Names} as a runtime service. */
-export declare class NamesService implements pp.Service {
+export declare class NamesService<C = void> implements pp.Service<C> {
   readonly name: string;
 
   readonly calls: readonly string[];
 
   /** The implementation of the service. */
-  readonly service: Names;
+  readonly service: Names<C>;
 
   /** Creates a new {@link NamesService}. */
-  constructor(service: Names);
+  constructor(service: Names<C>);
 
-  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
 /**
@@ -206,7 +210,7 @@ export declare class NamesService implements pp.Service {
 export interface Silent {}
 
 /** An implementation of {@link Silent} as a runtime service. */
-export declare class SilentService implements pp.Service {
+export declare class SilentService<C = void> implements pp.Service<C> {
   readonly name: string;
 
   readonly calls: readonly string[];
@@ -217,5 +221,5 @@ export declare class SilentService implements pp.Service {
   /** Creates a new {@link SilentService}. */
   constructor(service: Silent);
 
-  handle(call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+  handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }

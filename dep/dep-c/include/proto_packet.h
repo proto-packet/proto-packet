@@ -1055,12 +1055,14 @@ typedef struct pp_service_info {
     const pp_service_call *calls;
 
     /**
-     * Calls the call with the `index` of the `implementation`, which can be `NULL` with no calls.
+     * Calls the call with the `index` of the `implementation` with its `context`.
      *
-     * A call whose function is `NULL` fails with `PP_REASON_NOT_IMPLEMENTED`.
+     * - It can be `NULL` with no calls.
+     * - A call whose function is `NULL` fails with `PP_REASON_NOT_IMPLEMENTED`.
      */
     pp_error (*call)(
         const void *implementation,
+        void *context,
         size_t index,
         const void *request,
         pp_arena *arena,
@@ -1074,13 +1076,14 @@ typedef struct pp_service {
     /** The info of the service. */
     const pp_service_info *info;
 
-    /** The C struct of the service, with the context & the function of each call. */
+    /** The C struct of the service, with the state & the function of each call. */
     const void *implementation;
 } pp_service;
 
 /**
  * Handles the `call` of the `service` with the `len` bytes of the `request` in the `format`.
  *
+ * - The function of the call gets the `context`, which can be `NULL`. (ex: the user who made it)
  * - The request & the response are encoded like any other value, with no length.
  * - The decoded request, the response & its encoding in the `format` are in the `arena`.
  * - A call fails with `PP_ERROR_SERVICE` & sets the `error`, or fails with another error.
@@ -1092,6 +1095,7 @@ typedef struct pp_service {
  */
 pp_error pp_service_handle(
     const pp_service *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -1102,6 +1106,15 @@ pp_error pp_service_handle(
 );
 
 /* HTTP */
+
+/** A header of an HTTP request. */
+typedef struct pp_http_header {
+    /** The name, in any case. (ex: `Authorization`) */
+    const char *name;
+
+    /** The value. */
+    const char *value;
+} pp_http_header;
 
 /** An HTTP request of a call of a service. */
 typedef struct pp_http_request {
@@ -1119,7 +1132,20 @@ typedef struct pp_http_request {
 
     /** The body. */
     pp_bytes body;
+
+    /** The number of headers. */
+    size_t header_count;
+
+    /** The headers an authorizer reads, which can be `NULL` when the `header_count` is 0. */
+    const pp_http_header *headers;
 } pp_http_request;
+
+/**
+ * Finds the value of the first header of the `request` with the `name`, or gets `NULL`.
+ *
+ * The case of the name is ignored.
+ */
+const char *pp_http_find_header(const pp_http_request *request, const char *name);
 
 /** An HTTP response of a call of a service. */
 typedef struct pp_http_response {
@@ -1133,21 +1159,63 @@ typedef struct pp_http_response {
     pp_bytes body;
 } pp_http_response;
 
+/** An authorizer of the calls of a service, which gets the context of a call from its request. */
+typedef struct pp_http_authorizer {
+    /** The state of the authorizer, which it gets. */
+    void *state;
+
+    /**
+     * Authorizes the `call` of the `service` with its HTTP `request`, & sets the `context` of it.
+     *
+     * - The `service` & the `call` are the names in the schema. (ex: `services.Greeter` & `greet`)
+     * - The `context` can be in the `arena` of the call.
+     * - A call that isn't authorized fails with `PP_ERROR_SERVICE` & sets the `error`.
+     * - Its reason is `PP_REASON_UNAUTHORIZED`, `PP_REASON_FORBIDDEN` or another one.
+     */
+    pp_error (*authorize)(
+        void *state,
+        const char *service,
+        const char *call,
+        const pp_http_request *request,
+        pp_arena *arena,
+        void **context,
+        pp_service_error *error
+    );
+} pp_http_authorizer;
+
 /**
  * Handles the HTTP `request` of a call of the `service`, & sets the `response`.
  *
- * - A call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
- * - The request is the body, & so is the response.
- * - The format is the `fmt` parameter of the query, else the `Content-Type`, else binary.
- * - A format that isn't supported is 415.
- * - A path that isn't a call is 404, & another method on the path of a call is 405.
- * - An error is its status, with its reason phrase & its message as the body.
- * - An error that isn't a service error is 500, without its text.
+ * - It is `pp_http_handle_authorized` without an authorizer, so each call gets a `NULL` context.
  *
  * Gets the error of the call, which a server can log, or `PP_OK`.
  */
 pp_error pp_http_handle(
     const pp_service *service,
+    const pp_http_request *request,
+    pp_arena *arena,
+    pp_http_response *response
+);
+
+/**
+ * Authorizes & handles the HTTP `request` of a call of the `service`, & sets the `response`.
+ *
+ * - A call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
+ * - The request is the body, & so is the response.
+ * - The format is the `fmt` parameter of the query, else the `Content-Type`, else binary.
+ * - A path that isn't a call is 404, & another method on the path of a call is 405.
+ * - Then the `authorizer` authorizes the call & gets its context, before its format is found.
+ * - A call that isn't authorized fails without its request being read.
+ * - A `NULL` `authorizer`, or one without a function, gives each call a `NULL` context.
+ * - A format that isn't supported is 415.
+ * - An error is its status, with its reason phrase & its message as the body.
+ * - An error that isn't a service error is 500, without its text.
+ *
+ * Gets the error of the call, which a server can log, or `PP_OK`.
+ */
+pp_error pp_http_handle_authorized(
+    const pp_service *service,
+    const pp_http_authorizer *authorizer,
     const pp_http_request *request,
     pp_arena *arena,
     pp_http_response *response

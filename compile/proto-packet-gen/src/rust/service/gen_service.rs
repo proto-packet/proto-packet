@@ -1,10 +1,10 @@
 use crate::SchemaWriter;
 use crate::rust::{Form, ProjectContext, RustGenerator};
 use code_gen::rust::{
-    Access, ConstInit, Function, ImplBlock, MatchCase, MatchStatement, Receiver, RustType,
-    Signature, SignatureDec, Struct as RustStruct, StructField as RustField, Trait, Var,
-    WithAccess, WithAttributes, WithComments, WithFunctions, WithGenerics, WithReceiver,
-    WithResult, WithStructFields, WithTraitFunctions, WithVarParams,
+    Access, AssociatedType, ConstInit, Function, ImplBlock, MatchCase, MatchStatement, Receiver,
+    RustType, Signature, SignatureDec, Struct as RustStruct, StructField as RustField, Trait,
+    TypeDec, Var, WithAccess, WithAttributes, WithComments, WithFunctions, WithGenerics,
+    WithReceiver, WithResult, WithStructFields, WithTraitFunctions, WithTypeDecs, WithVarParams,
 };
 use code_gen::{Block, Literal, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated};
@@ -15,7 +15,7 @@ impl RustGenerator {
     /// Generates the code of the `service` with the `name`.
     ///
     /// # Note
-    /// - The service is a trait with an async function for each call.
+    /// - The service is a trait with an async function for each call, & the type of their context.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     pub(crate) fn gen_service(
         &self,
@@ -68,21 +68,29 @@ impl RustGenerator {
         self.gen_lints(&[Self::LANGUAGE.type_name(service)], &calls)
     }
 
-    /// Generates the trait, with a function for each call.
+    /// Generates the trait, with the type of the context & a function for each call.
     ///
     /// # Note
     /// - A function returns a `Send` future, so a call can be served on any thread.
     /// - An implementation can be an `async fn`.
     fn gen_service_trait(&self, project_context: &ProjectContext, service: &Service) -> Trait {
+        let context: AssociatedType = AssociatedType::from("Context")
+            .with_comment(
+                " The context of a call, which the transport gives it. (ex: the user who made it)",
+            )
+            .with_bound("Send")
+            .with_bound("Sync");
         let mut result: Trait = Trait::from(self.service_ident(service))
             .with_supertrait("Send")
-            .with_supertrait("Sync");
+            .with_supertrait("Sync")
+            .with_associated_type(context);
         self.add_schema_docs(&mut result, SchemaWriter.service_text(service).as_str());
         self.add_deprecated(&mut result, service.is_deprecated());
         result.set_access(Access::Public);
         for call in service.calls() {
             let signature: Signature = Signature::from(self.call_ident(call))
                 .with_receiver(Receiver::Borrowed)
+                .with_param(Var::from(("context", "&Self::Context")))
                 .with_param(Var::from((
                     "request",
                     self.rust_type(project_context, call.request()),
@@ -192,6 +200,10 @@ impl RustGenerator {
                 Var::from(("CALLS", "&'static [&'static str]")),
                 Literal::from(format!("&[{}]", calls.join(", "))),
             )))
+            .with_type_dec(TypeDec::from((
+                "Context",
+                format!("<S as {trait_path}>::Context").as_str(),
+            )))
             .with_function(self.gen_service_handle(project_context, service, trait_path.as_str()))
     }
 
@@ -233,6 +245,7 @@ impl RustGenerator {
         let format: String = format!("{}::Format", Self::SERVICE);
         Signature::from("handle")
             .with_receiver(Receiver::Borrowed)
+            .with_param(Var::from((format!("{unused}context"), "&Self::Context")))
             .with_param(Var::from((format!("{unused}call"), "&str")))
             .with_param(Var::from((format!("{unused}format"), format)))
             .with_param(Var::from((format!("{unused}request"), "&[u8]")))
@@ -264,7 +277,7 @@ impl RustGenerator {
                 Self::SUPPORT
             ))
             .with_semi(format!(
-                "let response: {} = <S as {trait_path}>::{}(&self.service, request).await?",
+                "let response: {} = <S as {trait_path}>::{}(&self.service, context, request).await?",
                 self.rust_type(project_context, call.response()),
                 self.call_ident(call)
             ))

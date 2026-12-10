@@ -73,7 +73,7 @@ public static class ServiceCalls
     }
 
     /// <summary>
-    /// Handles a call with the <paramref name="method"/> of its implementation.
+    /// Handles a call with its context and the <paramref name="method"/> of its implementation.
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
@@ -83,8 +83,10 @@ public static class ServiceCalls
     /// </remarks>
     /// <returns>The response.</returns>
     /// <exception cref="ServiceException">The request is invalid, or the call fails.</exception>
-    public static async Task<byte[]> CallAsync<TRequest, TRequestCodec, TResponse, TResponseCodec>(
-        Func<TRequest, CancellationToken, Task<TResponse>> method,
+    public static async Task<byte[]> CallAsync<
+        TContext, TRequest, TRequestCodec, TResponse, TResponseCodec>(
+        Func<TContext, TRequest, CancellationToken, Task<TResponse>> method,
+        TContext context,
         Format format,
         ReadOnlyMemory<byte> request,
         CancellationToken cancellationToken)
@@ -93,7 +95,7 @@ public static class ServiceCalls
     {
         ArgumentNullException.ThrowIfNull(method);
         TRequest value = DecodeRequest<TRequest, TRequestCodec>(format, request.Span);
-        TResponse response = await method(value, cancellationToken).ConfigureAwait(false);
+        TResponse response = await method(context, value, cancellationToken).ConfigureAwait(false);
         return EncodeResponse<TResponse, TResponseCodec>(format, response);
     }
 

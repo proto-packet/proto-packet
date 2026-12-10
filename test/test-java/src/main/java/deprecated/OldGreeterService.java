@@ -15,10 +15,11 @@ import java.util.Objects;
 /**
  * An implementation of {@link OldGreeter} as a runtime service.
  *
+ * @param <C> the type of the context of a call, which the transport gives it
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldGreeterService implements Service {
+public final class OldGreeterService<C> implements Service<C> {
     /**
      * The name of the service, which is its mod path and its type name.
      */
@@ -29,14 +30,14 @@ public final class OldGreeterService implements Service {
      */
     public static final List<String> CALLS = List.of("greet");
 
-    private final OldGreeter service;
+    private final OldGreeter<C> service;
 
     /**
      * Creates a new {@link OldGreeterService}.
      *
      * @param service the implementation
      */
-    public OldGreeterService(OldGreeter service) {
+    public OldGreeterService(OldGreeter<C> service) {
         this.service = Objects.requireNonNull(service);
     }
 
@@ -45,7 +46,7 @@ public final class OldGreeterService implements Service {
      *
      * @return the implementation
      */
-    public OldGreeter service() {
+    public OldGreeter<C> service() {
         return this.service;
     }
 
@@ -60,11 +61,13 @@ public final class OldGreeterService implements Service {
     }
 
     @Override
-    public byte[] handle(String call, Format format, byte[] request) throws ServiceException {
+    public byte[] handle(C context, String call, Format format, byte[] request)
+            throws ServiceException {
         return switch (call) {
             case "greet" -> {
                 byte response =
-                        this.service.greet(Payloads.decodeRequest(Scalars.U8, format, request));
+                        this.service.greet(
+                                context, Payloads.decodeRequest(Scalars.U8, format, request));
                 yield Payloads.encodeResponse(Scalars.U8, format, response);
             }
             default -> throw new ServiceException(ServiceErrorReason.NOT_FOUND);

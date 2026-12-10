@@ -15,36 +15,49 @@ import io.github.protopacket.service.ServiceException
 import java.util.Optional
 import structs.nested.Point
 
-/** An implementation of [Greeter] as a runtime service. */
-class GreeterService(
+/**
+ * An implementation of [Greeter] as a runtime service.
+ *
+ * @param C the type of the context of a call, which the transport gives it
+ */
+class GreeterService<C>(
     /** The implementation. */
-    val service: Greeter
-) : Service {
+    val service: Greeter<C>
+) : Service<C> {
     override fun name(): String = NAME
 
     override fun calls(): List<String> = CALLS
 
     @Throws(ServiceException::class)
-    override fun handle(call: String, format: Format, request: ByteArray): ByteArray {
+    override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "greet" -> {
                 val response: GreetResponse =
-                    this.service.greet(Payloads.decodeRequest(GreetRequest.CODEC, format, request))
+                    this.service.greet(
+                        context,
+                        Payloads.decodeRequest(GreetRequest.CODEC, format, request),
+                    )
                 Payloads.encodeResponse(GreetResponse.CODEC, format, response)
             }
             "step" -> {
                 val response: Point =
-                    this.service.step(Payloads.decodeRequest(Point.CODEC, format, request))
+                    this.service.step(context, Payloads.decodeRequest(Point.CODEC, format, request))
                 Payloads.encodeResponse(Point.CODEC, format, response)
             }
             "color" -> {
                 val response: Optional<Color> =
-                    this.service.color(Payloads.decodeRequest(Scalars.U16, format, request))
+                    this.service.color(
+                        context,
+                        Payloads.decodeRequest(Scalars.U16, format, request),
+                    )
                 Payloads.encodeResponse(COLOR_RESPONSE_CODEC, format, response)
             }
             "sum" -> {
                 val response: Long =
-                    this.service.sum(Payloads.decodeRequest(Lists.U32_LIST, format, request))
+                    this.service.sum(
+                        context,
+                        Payloads.decodeRequest(Lists.U32_LIST, format, request),
+                    )
                 Payloads.encodeResponse(Scalars.U64, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)

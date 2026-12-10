@@ -188,7 +188,7 @@ class ValueUnrecognized(Value):
     """The encoded value."""
 
 
-class Lookup(abc.ABC):
+class Lookup[C](abc.ABC):
     """A service renamed in Rust, with a renamed call.
 
     ```pps
@@ -206,27 +206,34 @@ class Lookup(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def get(self, request: int) -> int:
+    async def get(self, context: C, request: int) -> int:
         """A call renamed in Rust."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class LookupService(pp.Service):
+class LookupService[C](pp.Service[C]):
     """An implementation of `Lookup` as a runtime service."""
 
     NAME = "renames.Lookup"
     CALLS = ("get",)
 
-    service: Lookup
+    service: Lookup[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "get":
                 return await pps.handle_call(
                     self.service.get,
                     pps.U32,
                     pps.U32,
+                    context,
                     format,
                     request,
                 )

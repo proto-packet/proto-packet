@@ -103,7 +103,7 @@ impl JavaGenerator {
         class.add_function(self.gen_equals(file, &locals, &pairs, &[]));
         class.add_function(self.gen_hash_code(&locals, &pairs, &[]));
         class.add_function(self.gen_to_string(file, &locals, &pairs, &[]));
-        self.add_type_docs(file, &mut class, type_dec);
+        self.add_type_docs(file, &mut class, type_dec, &[]);
         Ok(class)
     }
 

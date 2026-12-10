@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { STATUS_CODES } from 'node:http';
 import { test } from 'node:test';
 import {
+  authorizedFetchHandler,
   decodeRequest,
   encodeResponse,
   fetchHandler,
@@ -18,7 +19,7 @@ import {
   type ServiceErrorReason,
   statusCode,
 } from 'proto-packet';
-import { type Finder, FinderService } from '../renames/renames.ts';
+import { C, type Contexts, ContextsService, type Finder, FinderService } from '../renames/renames.ts';
 import { Color } from '../src/enums/colors.ts';
 import {
   type Greeter,
@@ -35,38 +36,38 @@ import { bytes, checkOneEncoding, hex } from './support.ts';
 
 /** The greeter of the tests. */
 const greeter: Greeter = {
-  async greet(request: GreetRequest): Promise<GreetResponse> {
+  async greet(_context: void, request: GreetRequest): Promise<GreetResponse> {
     if (request.name === undefined) {
       throw new ServiceError('BadRequest');
     }
     return { greeting: `Hello, ${request.name}!` };
   },
-  async step(request: Point): Promise<Point> {
+  async step(_context: void, request: Point): Promise<Point> {
     return { x: request.x + 1, y: request.y + 1 };
   },
-  async color(request: number): Promise<Color | null> {
+  async color(_context: void, request: number): Promise<Color | null> {
     return request === 0 ? null : Color.fromTag(request);
   },
-  async sum(request: number[]): Promise<bigint> {
+  async sum(_context: void, request: number[]): Promise<bigint> {
     return request.reduce((sum: bigint, value: number): bigint => sum + BigInt(value), 0n);
   },
 };
 
 /** The service with calls named like keywords & like the members of its class of the tests. */
 class TestNames implements Names {
-  async type(request: number): Promise<number> {
+  async type(_context: void, request: number): Promise<number> {
     return request + 1;
   }
 
-  async self(request: number): Promise<number> {
+  async self(_context: void, request: number): Promise<number> {
     return request + 2;
   }
 
-  async handle(request: number): Promise<number> {
+  async handle(_context: void, request: number): Promise<number> {
     return request + 3;
   }
 
-  async new_(request: number): Promise<number> {
+  async new_(_context: void, request: number): Promise<number> {
     return request + 4;
   }
 }
@@ -76,16 +77,59 @@ const silent: Silent = {};
 
 /** The renamed service with calls named like the members of every object of the tests. */
 class TestFinder implements Finder {
-  async find(request: number): Promise<number> {
+  async find(_context: void, request: number): Promise<number> {
     return request + 1;
   }
 
-  async toString_(request: number): Promise<number> {
+  async toString_(_context: void, request: number): Promise<number> {
     return request + 2;
   }
 
-  async constructor_(request: number): Promise<number> {
+  async constructor_(_context: void, request: number): Promise<number> {
     return request + 3;
+  }
+}
+
+/** The service of the tests with a context, which is the number its calls add to a request. */
+class AddingNames implements Names<number> {
+  async type(context: number, request: number): Promise<number> {
+    return request + context;
+  }
+
+  async self(context: number, request: number): Promise<number> {
+    return request + context;
+  }
+
+  async handle(context: number, request: number): Promise<number> {
+    return request + context;
+  }
+
+  async new_(context: number, request: number): Promise<number> {
+    return request + context;
+  }
+}
+
+/**
+ * The authorizer of the tests, whose key is the number that is the context.
+ *
+ * - The `new` call needs a key of at least 100.
+ */
+async function numberKeys(service: string, call: string, request: Request): Promise<number> {
+  assert.equal(service, 'services.Names');
+  const key: string | null = request.headers.get('authorization');
+  if (key === null || !/^[0-9]+$/.test(key)) {
+    throw new ServiceError('Unauthorized');
+  }
+  if (call === 'new' && Number(key) < 100) {
+    throw new ServiceError('Forbidden');
+  }
+  return Number(key);
+}
+
+/** The service of the tests whose context is named like a type of its call, which adds the context. */
+class TestContexts implements Contexts<number> {
+  async context(context: number, request: C): Promise<C> {
+    return { value: request.value + context };
   }
 }
 
@@ -182,6 +226,20 @@ async function post(service: Service, path: string, body: Uint8Array, contentTyp
   return fetchHandler(service)(new Request('http://localhost' + path, { method: 'POST', headers, body }));
 }
 
+/** Posts the `body` to the `path` of the fetch `handler`, with the authorization `key` when given. */
+async function postWithKey(
+  handler: (request: Request) => Promise<Response>,
+  path: string,
+  key: string | undefined,
+  body: Uint8Array,
+): Promise<Response> {
+  const headers: Headers = new Headers();
+  if (key !== undefined) {
+    headers.set('authorization', key);
+  }
+  return handler(new Request('http://localhost' + path, { method: 'POST', headers, body }));
+}
+
 test('a service has its schema name & the schema names of its calls', (): void => {
   const service: GreeterService = new GreeterService(greeter);
   assert.equal(service.name, 'services.Greeter');
@@ -193,17 +251,22 @@ test('a service has its schema name & the schema names of its calls', (): void =
 
 test('a call decodes its request & encodes its response', async (): Promise<void> => {
   const service: GreeterService = new GreeterService(greeter);
-  const response: Uint8Array = await service.handle('greet', 'binary', GreetRequest.encode({ name: 'Ada' }));
+  const response: Uint8Array = await service.handle(undefined, 'greet', 'binary', GreetRequest.encode({ name: 'Ada' }));
   assert.deepEqual(GreetResponse.decode(response), { greeting: 'Hello, Ada!' });
-  const stepped: Uint8Array = await service.handle('step', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0));
+  const stepped: Uint8Array = await service.handle(undefined, 'step', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0));
   assert.deepEqual(Point.decode(stepped), { x: 2, y: 3 });
 
   // a response is any type, like a request: an optional enum is its tag number, or zero
-  assert.equal(hex(await service.handle('color', 'binary', Uint8Array.of(2, 0))), '0200');
-  assert.equal(hex(await service.handle('color', 'binary', Uint8Array.of(0, 0))), '0000');
+  assert.equal(hex(await service.handle(undefined, 'color', 'binary', Uint8Array.of(2, 0))), '0200');
+  assert.equal(hex(await service.handle(undefined, 'color', 'binary', Uint8Array.of(0, 0))), '0000');
 
   // a list is its elements
-  const sum: Uint8Array = await service.handle('sum', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0));
+  const sum: Uint8Array = await service.handle(
+    undefined,
+    'sum',
+    'binary',
+    Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0),
+  );
   assert.equal(hex(sum), '0600000000000000');
 });
 
@@ -242,18 +305,18 @@ test('a call fails with a service error', async (): Promise<void> => {
   const service: GreeterService = new GreeterService(greeter);
 
   // a call the service doesn't have
-  await rejectsReason(service.handle('missing', 'binary', new Uint8Array()), 'NotFound');
+  await rejectsReason(service.handle(undefined, 'missing', 'binary', new Uint8Array()), 'NotFound');
 
   // a request that isn't valid for the call, with the reason it isn't as the message
-  const step: Promise<Uint8Array> = service.handle('step', 'binary', Uint8Array.of(1, 2, 3));
+  const step: Promise<Uint8Array> = service.handle(undefined, 'step', 'binary', Uint8Array.of(1, 2, 3));
   await rejectsReason(step, 'BadRequest', 'expected at least 8 bytes, got 3');
   const invalidUtf8: Uint8Array = Uint8Array.of(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xff);
-  await rejectsReason(service.handle('greet', 'binary', invalidUtf8), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'greet', 'binary', invalidUtf8), 'BadRequest');
 
   // an error of the call itself
-  await rejectsReason(service.handle('greet', 'binary', GreetRequest.encode({})), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'greet', 'binary', GreetRequest.encode({})), 'BadRequest');
 
-  await rejectsReason(new SilentService(silent).handle('anything', 'binary', new Uint8Array()), 'NotFound');
+  await rejectsReason(new SilentService(silent).handle(undefined, 'anything', 'binary', new Uint8Array()), 'NotFound');
 });
 
 test('a call can be JSON', async (): Promise<void> => {
@@ -267,13 +330,13 @@ test('a call can be JSON', async (): Promise<void> => {
     ['sum', '[1,2,3]', '"6"'],
   ];
   for (const [call, request, response] of testCases) {
-    const found: Uint8Array = await service.handle(call, 'json', UTF8.encode(request));
+    const found: Uint8Array = await service.handle(undefined, call, 'json', UTF8.encode(request));
     assert.equal(callText('json', found), response, `call: ${call}, request: ${request}`);
   }
 
   // a request that isn't a value of the type
-  await rejectsReason(service.handle('step', 'json', UTF8.encode('{"x":1}')), 'BadRequest');
-  await rejectsReason(service.handle('sum', 'json', UTF8.encode('{')), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'step', 'json', UTF8.encode('{"x":1}')), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'sum', 'json', UTF8.encode('{')), 'BadRequest');
 });
 
 test('a float is read as the nearest one, so it reads back from its JSON', (): void => {
@@ -295,7 +358,7 @@ test('a format has a name & a media type', async (): Promise<void> => {
 
   // a value that isn't a format, which only JavaScript can give
   const service: GreeterService = new GreeterService(greeter);
-  await rejectsReason(service.handle('sum', 'yml' as Format, new Uint8Array()), 'UnsupportedMediaType');
+  await rejectsReason(service.handle(undefined, 'sum', 'yml' as Format, new Uint8Array()), 'UnsupportedMediaType');
 });
 
 test('a call named like a keyword or a member is a method with its name in the schema', async (): Promise<void> => {
@@ -307,7 +370,11 @@ test('a call named like a keyword or a member is a method with its name in the s
     ['new', '05000000'],
   ];
   for (const [call, response] of nameCalls) {
-    assert.equal(hex(await names.handle(call, 'binary', Uint8Array.of(1, 0, 0, 0))), response, `call: ${call}`);
+    assert.equal(
+      hex(await names.handle(undefined, call, 'binary', Uint8Array.of(1, 0, 0, 0))),
+      response,
+      `call: ${call}`,
+    );
   }
 
   // a renamed service & its renamed call keep their names in the schema
@@ -320,9 +387,17 @@ test('a call named like a keyword or a member is a method with its name in the s
     ['constructor', '04000000'],
   ];
   for (const [call, response] of finderCalls) {
-    assert.equal(hex(await finder.handle(call, 'binary', Uint8Array.of(1, 0, 0, 0))), response, `call: ${call}`);
+    assert.equal(
+      hex(await finder.handle(undefined, call, 'binary', Uint8Array.of(1, 0, 0, 0))),
+      response,
+      `call: ${call}`,
+    );
   }
-  await rejectsReason(finder.handle('find', 'binary', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
+  await rejectsReason(finder.handle(undefined, 'find', 'binary', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
+
+  // a call named like the context, of a type named like the type of the context
+  const contexts: ContextsService<number> = new ContextsService(new TestContexts());
+  assert.deepEqual(C.decode(await contexts.handle(10, 'context', 'binary', C.encode({ value: 1 }))), { value: 11 });
 });
 
 test('every call of the test services that every language shares', async (): Promise<void> => {
@@ -335,7 +410,7 @@ test('every call of the test services that every language shares', async (): Pro
     assert.ok(service !== undefined && format !== undefined, message);
     let found: string | number;
     try {
-      found = callText(format, await service.handle(vector.call, format, callBytes(format, vector.request)));
+      found = callText(format, await service.handle(undefined, vector.call, format, callBytes(format, vector.request)));
     } catch (error: unknown) {
       assert.ok(error instanceof ServiceError, String(error));
       found = statusCode(error.reason);
@@ -415,4 +490,33 @@ test('the format of a call over HTTP', async (): Promise<void> => {
 
   // a JSON request that isn't valid
   assert.equal((await post(service, '/services.Greeter/step?fmt=json', point)).status, 400);
+});
+
+test('a call over HTTP is authorized, & gets its context from its authorizer', async (): Promise<void> => {
+  const handler: (request: Request) => Promise<Response> = authorizedFetchHandler(
+    new NamesService(new AddingNames()),
+    numberKeys,
+  );
+  const one: Uint8Array = Uint8Array.of(1, 0, 0, 0);
+
+  // the context of a call is from its authorizer, which gets the call
+  const testCases: [string, string | undefined, number, string][] = [
+    ['type', '10', 200, '0b000000'],
+    ['new', '100', 200, '65000000'],
+    ['type', undefined, 401, 'Unauthorized'],
+    ['type', 'ten', 401, 'Unauthorized'],
+    ['new', '10', 403, 'Forbidden'],
+    ['missing', '10', 404, 'Not Found'],
+  ];
+  for (const [call, key, status, body] of testCases) {
+    const response: Response = await postWithKey(handler, '/services.Names/' + call, key, one);
+    const found: string = status === 200 ? hex(new Uint8Array(await response.arrayBuffer())) : await response.text();
+    assert.deepEqual([response.status, found], [status, body], `call: ${call}, key: ${key}`);
+  }
+
+  // a call is authorized before its format is checked & its request is read
+  for (const path of ['/services.Names/type', '/services.Names/type?fmt=yml']) {
+    assert.equal((await postWithKey(handler, path, undefined, Uint8Array.of(1))).status, 401, path);
+  }
+  assert.equal((await postWithKey(handler, '/services.Names/type', '10', Uint8Array.of(1))).status, 400);
 });

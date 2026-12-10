@@ -10,8 +10,7 @@ static bool pp_is_space(char c) {
     return c == ' ' || (c >= '\t' && c <= '\r');
 }
 
-/** Gets the `c` in lowercase, when it is an ASCII letter. */
-static char pp_ascii_lower(char c) {
+char pp_ascii_lower(char c) {
     return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
 }
 
@@ -243,6 +242,7 @@ static pp_error pp_call_error(
 
 pp_error pp_service_handle(
     const pp_service *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -279,8 +279,9 @@ pp_error pp_service_handle(
     if (result != PP_OK) {
         return result;
     }
+    const void *implementation = service->implementation;
     result =
-        info->call(service->implementation, index, request_value, arena, response_value, error);
+        info->call(implementation, context, index, request_value, arena, response_value, error);
     if (result != PP_OK) {
         return result;
     }

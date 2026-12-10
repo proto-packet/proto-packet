@@ -14,16 +14,18 @@ import io.github.protopacket.service.ServiceException;
  * }
  * }</pre>
  *
+ * @param <C> the type of the context of a call, which the transport gives it
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public interface OldGreeter {
+public interface OldGreeter<C> {
     /**
      * Greets.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    byte greet(byte request) throws ServiceException;
+    byte greet(C context, byte request) throws ServiceException;
 }

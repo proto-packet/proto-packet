@@ -1,10 +1,12 @@
+use crate::jvm::JvmGenerator;
 use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::kotlin::{
-    Class, Function, Interface, Modifier, Object, Property, Signature, SignatureDec, Var, VarInit,
-    WhenCase, WhenStatement, WithAnnotations, WithComments, WithCompanion, WithExpression,
-    WithFunctions, WithModifiers, WithProperties, WithResult, WithSupertypes, WithVarParams,
+    Class, Function, Interface, KotlinType, Modifier, Object, Property, Signature, SignatureDec,
+    Var, VarInit, WhenCase, WhenStatement, WithAnnotations, WithComments, WithCompanion,
+    WithExpression, WithFunctions, WithGenerics, WithModifiers, WithProperties, WithResult,
+    WithSupertypes, WithVarParams,
 };
 use proto_packet_tree::{
     ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
@@ -17,7 +19,9 @@ impl KotlinGenerator {
     /// Generates the interface of the `service`, with a function for each call.
     ///
     /// # Note
-    /// - A function takes the request & gives the response, or throws a `ServiceException`.
+    /// - A function takes the context & the request.
+    /// - It gives the response, or throws a `ServiceException`.
+    /// - The type of the context is the type parameter of the interface.
     pub(crate) fn gen_service(
         &self,
         file: &KotlinFile,
@@ -26,12 +30,15 @@ impl KotlinGenerator {
         service: &Service,
     ) -> Result<Interface, GenError> {
         let names: Vec<String> = self.call_names(mod_path, service)?;
+        let context: String = file.local("context");
         let request: String = file.local("request");
-        let mut interface: Interface = Interface::from(file.type_name());
+        let mut interface: Interface =
+            Interface::from(file.type_name()).with_generic(Self::CONTEXT);
         for (call, name) in service.calls().iter().zip(&names) {
             let request_type: String = self.ref_type(file, call.request());
             let signature: Signature = Signature::from(name.as_str())
                 .with_result(self.ref_type(file, call.response()))
+                .with_param(Var::from((context.as_str(), Self::CONTEXT)))
                 .with_param(Var::from((request.as_str(), request_type.as_str())));
             let mut call_dec: SignatureDec = SignatureDec::from(signature);
             let docs: Docs = Docs::of_member(call);
@@ -43,7 +50,19 @@ impl KotlinGenerator {
             interface.add_signature_dec(call_dec);
         }
         self.add_type_docs(file, &mut interface, type_dec, false);
+        if !interface.comments().is_empty() {
+            interface.add_comment("");
+        }
+        interface.add_comment(format!(" {}", self.context_tag()));
         Ok(interface)
+    }
+
+    /// Gets the doc tag of the type parameter of the context of a service.
+    fn context_tag(&self) -> String {
+        format!(
+            "@param {} the type of the context of a call, which the transport gives it",
+            Self::CONTEXT
+        )
     }
 }
 
@@ -55,6 +74,7 @@ impl KotlinGenerator {
     /// # Note
     /// - It calls an implementation of the interface of the service.
     /// - Its name & its calls are the names in the schema, which a transport serves.
+    /// - The type of the context is its type parameter, like the interface's.
     pub(crate) fn gen_service_class(
         &self,
         file: &KotlinFile,
@@ -64,7 +84,8 @@ impl KotlinGenerator {
     ) -> Result<Class, GenError> {
         let name: QualifiedName =
             QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-        let interface: String = file.named(&name);
+        let interface_name: String = file.named(&name);
+        let interface: String = format!("{interface_name}<{}>", Self::CONTEXT);
         let implementation: String = file.local("service");
         let constants: CodecConstants = CodecConstants::default();
         let handle: Function =
@@ -99,14 +120,19 @@ impl KotlinGenerator {
         }
 
         let mut class: Class = Class::from(file.type_name())
+            .with_generic(Self::CONTEXT)
             .with_comment(format!(
-                " An implementation of [{interface}] as a runtime service."
+                " An implementation of [{interface_name}] as a runtime service."
             ))
+            .with_comment("")
+            .with_comment(format!(" {}", self.context_tag()))
             .with_param(
                 Property::from(Var::from((implementation.as_str(), interface.as_str())))
                     .with_comment(" The implementation."),
             )
-            .with_supertype(file.rt("service.Service"))
+            .with_supertype(
+                KotlinType::from(file.rt("service.Service")).with_generic(Self::CONTEXT),
+            )
             .with_function(
                 self.gen_override("name", Vec::default(), string)
                     .with_expression("NAME"),
@@ -143,6 +169,7 @@ impl KotlinGenerator {
         service: &Service,
         implementation: &str,
     ) -> Result<Function, GenError> {
+        let context: String = file.local("context");
         let call: String = file.local("call");
         let format: String = file.local("format");
         let request: String = file.local("request");
@@ -152,6 +179,7 @@ impl KotlinGenerator {
             .gen_override(
                 "handle",
                 vec![
+                    Var::from((context.as_str(), Self::CONTEXT)),
                     Var::from((call.as_str(), file.kt("String").as_str())),
                     Var::from((format.as_str(), file.rt("service.Format").as_str())),
                     Var::from((request.as_str(), bytes.as_str())),
@@ -190,8 +218,8 @@ impl KotlinGenerator {
                     .with_statement(VarInit::from((
                         Var::from((response.as_str(), response_type.as_str())),
                         format!(
-                            "this.{implementation}.{name}({payloads}.decodeRequest(\
-                             {request_codec}, {format}, {request}))"
+                            "this.{implementation}.{name}({context}, \
+                             {payloads}.decodeRequest({request_codec}, {format}, {request}))"
                         ),
                     )))
                     .with_literal(format!(

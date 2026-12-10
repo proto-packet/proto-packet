@@ -87,8 +87,10 @@ byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
 
 ## Services
 
-Each generated service `X` has an interface `IX`, with an async method for each call, & a
-dispatcher `XService` that serves an implementation as an `IService` of the runtime.
+Each generated service `X` has an interface `IX<TContext>`, with an async method for each call, &
+a dispatcher `XService<TContext>` that serves an implementation as an `IService<TContext>`.
+Each call gets its context, which the transport gives it. (ex: the user who made it)
+A service without authorization has the `NoContext` context.
 A call fails with a `ServiceException`, with a `ServiceErrorReason` that is an HTTP status.
 The types of services are in the `ProtoPacket.Services` namespace.
 
@@ -96,7 +98,7 @@ A `ServiceRouter` routes the HTTP requests of the calls to replies, with no tran
 server can serve them. In ASP.NET Core:
 
 ```csharp
-ServiceRouter router = new ServiceRouter(new GreeterService(new MyGreeter()));
+ServiceRouter router = new ServiceRouter(new GreeterService<NoContext>(new MyGreeter()));
 app.Run(async context =>
 {
     using MemoryStream body = new MemoryStream();
@@ -118,6 +120,24 @@ app.Run(async context =>
 - The format is the `fmt` query parameter, else the `Content-Type`, else binary.
 - An error is its status, with its reason phrase & its detail as the body.
 - Any other exception is a `500 Internal Server Error`, without its message.
+
+A `ServiceRouter<TContext>` has an `IAuthorizer<TContext>`, which gets the context of each call.
+It gets the name of the service, the name of the call & an `HttpRequestHead` with the headers.
+It throws a `ServiceException` to reject the call, like `Unauthorized` or `Forbidden`.
+
+```csharp
+ServiceRouter<User> router = new ServiceRouter<User>(
+    new MyAuthorizer(), new GreeterService<User>(new MyGreeter()));
+HttpRequestHead head = new HttpRequestHead(
+    context.Request.Method,
+    context.Request.Path,
+    context.Request.QueryString.Value,
+    context.Request.Headers.ToDictionary(header => header.Key, header => header.Value.ToString()));
+HttpReply reply = await router.RouteAsync(head, body.ToArray(), context.RequestAborted);
+```
+
+- A call is authorized before its format is checked & its request is decoded.
+- Each service of a router has the context of the router.
 
 The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/runtime).
 

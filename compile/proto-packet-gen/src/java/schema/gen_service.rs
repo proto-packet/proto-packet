@@ -1,10 +1,12 @@
 use crate::java::{CodecConstants, JavaFile, JavaGenerator};
+use crate::jvm::JvmGenerator;
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::java::{
-    Access, Class, Constructor, Field, Function, Interface, Modifier, Signature, SignatureDec,
-    SwitchCase, SwitchStatement, Var, WithAccess, WithAnnotations, WithComments, WithConstructors,
-    WithFields, WithFunctions, WithImplements, WithModifiers, WithResult, WithVarParams,
+    Access, Class, Constructor, Field, Function, Interface, JavaType, Modifier, Signature,
+    SignatureDec, SwitchCase, SwitchStatement, Var, WithAccess, WithAnnotations, WithComments,
+    WithConstructors, WithFields, WithFunctions, WithImplements, WithModifiers, WithResult,
+    WithVarParams,
 };
 use proto_packet_tree::{
     ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
@@ -17,7 +19,9 @@ impl JavaGenerator {
     /// Generates the interface of the `service`, with a function for each call.
     ///
     /// # Note
-    /// - A function takes the request & gives the response, or throws a `ServiceException`.
+    /// - A function takes the context & the request.
+    /// - It gives the response, or throws a `ServiceException`.
+    /// - The type of the context is the type parameter of the interface.
     pub(crate) fn gen_service(
         &self,
         file: &JavaFile,
@@ -26,14 +30,17 @@ impl JavaGenerator {
         service: &Service,
     ) -> Result<Interface, GenError> {
         let names: Vec<String> = self.call_names(mod_path, service)?;
+        let context: String = file.local("context");
         let request: String = file.local("request");
         let mut interface: Interface =
-            Interface::from(file.type_name()).with_access(Access::Public);
+            Interface::from(format!("{}<{}>", file.type_name(), Self::CONTEXT))
+                .with_access(Access::Public);
         for (call, name) in service.calls().iter().zip(&names) {
             let exception: String = file.rt("service.ServiceException");
             let request_type: String = self.value_type(file, call.request());
             let signature: Signature = Signature::from(name.as_str())
                 .with_result(self.value_type(file, call.response()))
+                .with_param(Var::from((context.as_str(), Self::CONTEXT)))
                 .with_param(Var::from((request.as_str(), request_type.as_str())))
                 .with_throws(exception.as_str());
             let mut call_dec: SignatureDec = SignatureDec::from(signature);
@@ -41,6 +48,7 @@ impl JavaGenerator {
             let fallback: String = format!("The <code>{}</code> call.", call.call_name());
             self.add_comments_or(&mut call_dec, docs.comments(), fallback.as_str());
             call_dec.add_comment("");
+            call_dec.add_comment(format!(" @param {context} the context of the call"));
             call_dec.add_comment(format!(" @param {request} the request"));
             call_dec.add_comment(" @return the response");
             call_dec.add_comment(format!(" @throws {exception} if the call fails"));
@@ -49,8 +57,16 @@ impl JavaGenerator {
             }
             interface.add_signature_dec(call_dec);
         }
-        self.add_type_docs(file, &mut interface, type_dec);
+        self.add_type_docs(file, &mut interface, type_dec, &[self.context_tag()]);
         Ok(interface)
+    }
+
+    /// Gets the doc tag of the type parameter of the context of a service.
+    fn context_tag(&self) -> String {
+        format!(
+            "@param <{}> the type of the context of a call, which the transport gives it",
+            Self::CONTEXT
+        )
     }
 }
 
@@ -62,6 +78,7 @@ impl JavaGenerator {
     /// # Note
     /// - It calls an implementation of the interface of the service.
     /// - Its name & its calls are the names in the schema, which a transport serves.
+    /// - The type of the context is its type parameter, like the interface's.
     pub(crate) fn gen_service_class(
         &self,
         file: &JavaFile,
@@ -71,7 +88,8 @@ impl JavaGenerator {
     ) -> Result<Class, GenError> {
         let name: QualifiedName =
             QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
-        let interface: String = file.named(&name);
+        let interface_name: String = file.named(&name);
+        let interface: String = format!("{interface_name}<{}>", Self::CONTEXT);
         let implementation: String = file.local("service");
         let constants: CodecConstants = CodecConstants::default();
         let handle: Function =
@@ -79,13 +97,15 @@ impl JavaGenerator {
 
         let class_name: &str = file.type_name();
         let list: String = file.util("List");
-        let mut class: Class = Class::from(class_name)
+        let mut class: Class = Class::from(format!("{class_name}<{}>", Self::CONTEXT))
             .with_access(Access::Public)
             .with_modifier(Modifier::Final)
-            .with_implements(file.rt("service.Service"))
+            .with_implements(JavaType::from(file.rt("service.Service")).with_generic(Self::CONTEXT))
             .with_comment(format!(
-                " An implementation of {{@link {interface}}} as a runtime service."
-            ));
+                " An implementation of {{@link {interface_name}}} as a runtime service."
+            ))
+            .with_comment("")
+            .with_comment(format!(" {}", self.context_tag()));
         class.add_field(
             self.gen_service_constant("NAME", "String", self.string_literal(name.value()))
                 .with_comment(" The name of the service, which is its mod path and its type name."),
@@ -171,6 +191,7 @@ impl JavaGenerator {
         service: &Service,
         implementation: &str,
     ) -> Result<Function, GenError> {
+        let context: String = file.local("context");
         let call: String = file.local("call");
         let format: String = file.local("format");
         let request: String = file.local("request");
@@ -179,6 +200,7 @@ impl JavaGenerator {
         let handle: Function = Function::from(
             Signature::from("handle")
                 .with_result("byte[]")
+                .with_param(Var::from((context.as_str(), Self::CONTEXT)))
                 .with_param(Var::from((call.as_str(), "String")))
                 .with_param(Var::from((
                     format.as_str(),
@@ -216,8 +238,8 @@ impl JavaGenerator {
             calls.add_switch_case(
                 SwitchCase::from(self.string_literal(schema_call.call_name().value()))
                     .with_semi(format!(
-                        "{} {response} = this.{implementation}.{name}({payloads}.decodeRequest(\
-                         {request_codec}, {format}, {request}))",
+                        "{} {response} = this.{implementation}.{name}({context}, \
+                         {payloads}.decodeRequest({request_codec}, {format}, {request}))",
                         self.value_type(file, schema_call.response())
                     ))
                     .with_expression(format!(

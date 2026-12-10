@@ -13,21 +13,27 @@ use std::task::{Context, Poll, Waker};
 pub struct FuzzGreeter;
 
 impl Greeter for FuzzGreeter {
-    async fn greet(&self, request: GreetRequest) -> Result<GreetResponse, ServiceError> {
+    type Context = ();
+
+    async fn greet(
+        &self,
+        _context: &(),
+        request: GreetRequest,
+    ) -> Result<GreetResponse, ServiceError> {
         let name: &str = request.name().ok_or(ServiceErrorReason::BadRequest)?;
         Ok(GreetResponse::default().with_greeting(Some(format!("Hello, {name}!"))))
     }
 
-    async fn step(&self, request: Point) -> Result<Point, ServiceError> {
+    async fn step(&self, _context: &(), request: Point) -> Result<Point, ServiceError> {
         let x: u32 = request.x().wrapping_add(1);
         Ok(Point::new(x, request.y().wrapping_add(1)))
     }
 
-    async fn color(&self, request: u16) -> Result<Option<Color>, ServiceError> {
+    async fn color(&self, _context: &(), request: u16) -> Result<Option<Color>, ServiceError> {
         Ok(NonZeroU16::new(request).map(Color::from_tag_number))
     }
 
-    async fn sum(&self, request: Vec<u32>) -> Result<u64, ServiceError> {
+    async fn sum(&self, _context: &(), request: Vec<u32>) -> Result<u64, ServiceError> {
         Ok(request.into_iter().map(u64::from).sum())
     }
 }
@@ -36,19 +42,21 @@ impl Greeter for FuzzGreeter {
 pub struct FuzzNames;
 
 impl Names for FuzzNames {
-    async fn r#type(&self, request: u32) -> Result<u32, ServiceError> {
+    type Context = ();
+
+    async fn r#type(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request.wrapping_add(1))
     }
 
-    async fn self_(&self, request: u32) -> Result<u32, ServiceError> {
+    async fn self_(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request.wrapping_add(2))
     }
 
-    async fn handle(&self, request: u32) -> Result<u32, ServiceError> {
+    async fn handle(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request.wrapping_add(3))
     }
 
-    async fn new_(&self, request: u32) -> Result<u32, ServiceError> {
+    async fn new_(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request.wrapping_add(4))
     }
 }
@@ -56,7 +64,9 @@ impl Names for FuzzNames {
 /// The service without calls of the fuzz targets.
 pub struct FuzzSilent;
 
-impl Silent for FuzzSilent {}
+impl Silent for FuzzSilent {
+    type Context = ();
+}
 
 /// Runs the `future` to its end.
 ///
@@ -84,7 +94,7 @@ pub fn handle<S>(
     request: &[u8],
 ) -> Result<Vec<u8>, ServiceError>
 where
-    S: Service,
+    S: Service<Context = ()>,
 {
-    run(service.handle(call, format, request))
+    run(service.handle(&(), call, format, request))
 }

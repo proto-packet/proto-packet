@@ -136,12 +136,14 @@ impl KotlinGenerator {
                     .to_code()
             }
             TypeDec::Service(service) => {
+                file.add_nested(Self::CONTEXT);
                 let code: String = self
                     .gen_service(&file, mod_path, type_dec, service)?
                     .to_code();
                 let mut class_file: KotlinFile =
                     KotlinFile::new(context, package, self.service_class_name(service));
                 class_file.add_nested(Self::COMPANION);
+                class_file.add_nested(Self::CONTEXT);
                 let class_code: String = self
                     .gen_service_class(&class_file, mod_path, type_dec, service)?
                     .to_code();

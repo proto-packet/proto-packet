@@ -12,8 +12,10 @@ import java.util.Objects;
 
 /**
  * An implementation of {@link Silent} as a runtime service.
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public final class SilentService implements Service {
+public final class SilentService<C> implements Service<C> {
     /**
      * The name of the service, which is its mod path and its type name.
      */
@@ -24,14 +26,14 @@ public final class SilentService implements Service {
      */
     public static final List<String> CALLS = List.of();
 
-    private final Silent service;
+    private final Silent<C> service;
 
     /**
      * Creates a new {@link SilentService}.
      *
      * @param service the implementation
      */
-    public SilentService(Silent service) {
+    public SilentService(Silent<C> service) {
         this.service = Objects.requireNonNull(service);
     }
 
@@ -40,7 +42,7 @@ public final class SilentService implements Service {
      *
      * @return the implementation
      */
-    public Silent service() {
+    public Silent<C> service() {
         return this.service;
     }
 
@@ -55,7 +57,8 @@ public final class SilentService implements Service {
     }
 
     @Override
-    public byte[] handle(String call, Format format, byte[] request) throws ServiceException {
+    public byte[] handle(C context, String call, Format format, byte[] request)
+            throws ServiceException {
         throw new ServiceException(ServiceErrorReason.NOT_FOUND);
     }
 }

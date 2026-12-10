@@ -95,17 +95,20 @@ import proto_packet as pp
 from schema.greetings import Greeter, GreeterService, GreetRequest, GreetResponse
 
 
-class MyGreeter(Greeter):
-    async def greet(self, request: GreetRequest) -> GreetResponse:
+class MyGreeter(Greeter[None]):
+    async def greet(self, context: None, request: GreetRequest) -> GreetResponse:
         return GreetResponse(greeting=f"Hello, {request.name}!")
 
 
 app = pp.asgi_app(GreeterService(MyGreeter()))
 ```
 
-- A service is an abstract class with an async method for each call.
-- Its wrapper is a `pp.Service`, whose `handle` takes the name of a call, a `pp.Format` & the request.
+- A service is an abstract class with an async method for each call, generic in the context of a call.
+- Its wrapper is a `pp.Service`, whose `handle` takes the context, the name of a call, a `pp.Format` & the request.
 - A call fails with a `pp.ServiceError`, whose `pp.ServiceErrorReason` is an HTTP status.
 - `pp.asgi_app` is an ASGI app: a call is a `POST` to `/{NAME}/{call}`, & the body is the request.
 - The format is the `fmt` query parameter, else the `Content-Type`, else binary. (ex: `?fmt=json`)
 - A request has at most `pp.DEFAULT_BODY_LIMIT` bytes, or the `body_limit` given to `asgi_app`.
+- The `authorize` function given to `asgi_app` gets the name of the service & the call, & the ASGI scope.
+- It gets the context of the call, or raises a `pp.ServiceError`. (ex: `UNAUTHORIZED`)
+- A call is authorized before its request is read, & without `authorize` its context is `None`.

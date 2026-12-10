@@ -10,6 +10,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
+import io.github.protopacket.test.renames.C;
 import io.github.protopacket.test.renames.Finder;
 import io.github.protopacket.test.renames.FinderService;
 import io.github.protopacket.test.renames.Tone;
@@ -47,38 +48,48 @@ class RenamesTest {
 
     @Test
     void renamedService() throws Exception {
-        Finder finder =
-                new Finder() {
+        Finder<Void> finder =
+                new Finder<>() {
                     @Override
-                    public Vec3 locate(Vec3 request) {
+                    public Vec3 locate(Void context, Vec3 request) {
                         return request.withFirst(request.first() + 1);
                     }
 
                     @Override
-                    public int default_(int request) {
+                    public int default_(Void context, int request) {
                         return request + 1;
                     }
 
                     @Override
-                    public long wait_(long request) {
+                    public long wait_(Void context, long request) {
                         return request + 2;
+                    }
+
+                    @Override
+                    public C mark(Void context, C request) {
+                        return new C((byte) (request.value() + 3));
                     }
                 };
 
         // the service & its calls keep their schema names
-        FinderService service = new FinderService(finder);
+        FinderService<Void> service = new FinderService<>(finder);
         assertEquals("renames.Locator", service.name());
-        assertEquals(List.of("find", "default", "wait"), service.calls());
+        assertEquals(List.of("find", "default", "wait", "mark"), service.calls());
         byte[] request = "{\"x\":1,\"default\":2}".getBytes(UTF_8);
-        byte[] response = service.handle("find", Format.JSON, request);
+        byte[] response = service.handle(null, "find", Format.JSON, request);
         assertEquals("{\"x\":2,\"default\":2}", new String(response, UTF_8));
         byte[] number = {1, 0, 0, 0, 0, 0, 0, 0};
         assertArrayEquals(
-                new byte[] {3, 0, 0, 0, 0, 0, 0, 0}, service.handle("wait", Format.BINARY, number));
+                new byte[] {3, 0, 0, 0, 0, 0, 0, 0},
+                service.handle(null, "wait", Format.BINARY, number));
         ServiceException error =
                 assertThrows(
                         ServiceException.class,
-                        () -> service.handle("locate", Format.JSON, request));
+                        () -> service.handle(null, "locate", Format.JSON, request));
         assertEquals(ServiceErrorReason.NOT_FOUND, error.reason());
+
+        // a type named like the type of the context is named in full by the service
+        assertArrayEquals(
+                new byte[] {4}, service.handle(null, "mark", Format.BINARY, new byte[] {1}));
     }
 }

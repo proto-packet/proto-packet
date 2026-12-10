@@ -14,8 +14,10 @@ import java.util.Objects;
 
 /**
  * An implementation of {@link Lookup} as a runtime service.
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public final class LookupService implements Service {
+public final class LookupService<C> implements Service<C> {
     /**
      * The name of the service, which is its mod path and its type name.
      */
@@ -26,14 +28,14 @@ public final class LookupService implements Service {
      */
     public static final List<String> CALLS = List.of("get");
 
-    private final Lookup service;
+    private final Lookup<C> service;
 
     /**
      * Creates a new {@link LookupService}.
      *
      * @param service the implementation
      */
-    public LookupService(Lookup service) {
+    public LookupService(Lookup<C> service) {
         this.service = Objects.requireNonNull(service);
     }
 
@@ -42,7 +44,7 @@ public final class LookupService implements Service {
      *
      * @return the implementation
      */
-    public Lookup service() {
+    public Lookup<C> service() {
         return this.service;
     }
 
@@ -57,11 +59,13 @@ public final class LookupService implements Service {
     }
 
     @Override
-    public byte[] handle(String call, Format format, byte[] request) throws ServiceException {
+    public byte[] handle(C context, String call, Format format, byte[] request)
+            throws ServiceException {
         return switch (call) {
             case "get" -> {
                 int response =
-                        this.service.get(Payloads.decodeRequest(Scalars.U32, format, request));
+                        this.service.get(
+                                context, Payloads.decodeRequest(Scalars.U32, format, request));
                 yield Payloads.encodeResponse(Scalars.U32, format, response);
             }
             default -> throw new ServiceException(ServiceErrorReason.NOT_FOUND);

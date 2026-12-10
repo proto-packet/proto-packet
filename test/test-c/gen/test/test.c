@@ -8905,6 +8905,7 @@ const pp_type test_Set_uuid_type = {
 
 static pp_error test_deprecated_OldGreeter_call(
     const void *implementation,
+    void *context,
     size_t index,
     const void *request,
     pp_arena *arena,
@@ -8917,7 +8918,7 @@ static pp_error test_deprecated_OldGreeter_call(
             if (service->greet == NULL) {
                 break;
             }
-            return service->greet(service->context, request, arena, response, error);
+            return service->greet(service->state, context, request, arena, response, error);
         default:
             break;
     }
@@ -8937,6 +8938,7 @@ const pp_service_info test_deprecated_OldGreeter_info = {
 
 static pp_error test_deprecated_Pinger_call(
     const void *implementation,
+    void *context,
     size_t index,
     const void *request,
     pp_arena *arena,
@@ -8949,12 +8951,12 @@ static pp_error test_deprecated_Pinger_call(
             if (service->ping == NULL) {
                 break;
             }
-            return service->ping(service->context, request, arena, response, error);
+            return service->ping(service->state, context, request, arena, response, error);
         case 1:
             if (service->old_ping == NULL) {
                 break;
             }
-            return service->old_ping(service->context, request, arena, response, error);
+            return service->old_ping(service->state, context, request, arena, response, error);
         default:
             break;
     }
@@ -8975,6 +8977,7 @@ const pp_service_info test_deprecated_Pinger_info = {
 
 static pp_error test_renames_Lookup_call(
     const void *implementation,
+    void *context,
     size_t index,
     const void *request,
     pp_arena *arena,
@@ -8987,7 +8990,7 @@ static pp_error test_renames_Lookup_call(
             if (service->get == NULL) {
                 break;
             }
-            return service->get(service->context, request, arena, response, error);
+            return service->get(service->state, context, request, arena, response, error);
         default:
             break;
     }
@@ -9007,6 +9010,7 @@ const pp_service_info test_renames_Lookup_info = {
 
 static pp_error test_services_Greeter_call(
     const void *implementation,
+    void *context,
     size_t index,
     const void *request,
     pp_arena *arena,
@@ -9019,22 +9023,22 @@ static pp_error test_services_Greeter_call(
             if (service->greet == NULL) {
                 break;
             }
-            return service->greet(service->context, request, arena, response, error);
+            return service->greet(service->state, context, request, arena, response, error);
         case 1:
             if (service->step == NULL) {
                 break;
             }
-            return service->step(service->context, request, arena, response, error);
+            return service->step(service->state, context, request, arena, response, error);
         case 2:
             if (service->color == NULL) {
                 break;
             }
-            return service->color(service->context, request, arena, response, error);
+            return service->color(service->state, context, request, arena, response, error);
         case 3:
             if (service->sum == NULL) {
                 break;
             }
-            return service->sum(service->context, request, arena, response, error);
+            return service->sum(service->state, context, request, arena, response, error);
         default:
             break;
     }
@@ -9057,6 +9061,7 @@ const pp_service_info test_services_Greeter_info = {
 
 static pp_error test_services_Names_call(
     const void *implementation,
+    void *context,
     size_t index,
     const void *request,
     pp_arena *arena,
@@ -9069,22 +9074,22 @@ static pp_error test_services_Names_call(
             if (service->type == NULL) {
                 break;
             }
-            return service->type(service->context, request, arena, response, error);
+            return service->type(service->state, context, request, arena, response, error);
         case 1:
             if (service->self == NULL) {
                 break;
             }
-            return service->self(service->context, request, arena, response, error);
+            return service->self(service->state, context, request, arena, response, error);
         case 2:
             if (service->handle == NULL) {
                 break;
             }
-            return service->handle(service->context, request, arena, response, error);
+            return service->handle(service->state, context, request, arena, response, error);
         case 3:
             if (service->new_ == NULL) {
                 break;
             }
-            return service->new_(service->context, request, arena, response, error);
+            return service->new_(service->state, context, request, arena, response, error);
         default:
             break;
     }
