@@ -1499,13 +1499,16 @@ static inline pp_error names_CamelMut_set_foo_bar(names_CamelMut mut, uint8_t va
 }
 
 /**
- * A service renamed in C, with calls named like its context & a C keyword, & a renamed call.
+ * A service renamed in C, with calls named like its state, a context & a keyword, & a renamed call.
  *
  * ```pps
  * service Finder {
  *     config c.name = "Lookup";
  *
- *     // A call named like the context of an implementation.
+ *     // A call named like the state of an implementation.
+ *     state: u8 returns u8;
+ *
+ *     // A call named like the context of a call.
  *     context: u8 returns u8;
  *
  *     // A call named like a C keyword.
@@ -1519,11 +1522,22 @@ static inline pp_error names_CamelMut_set_foo_bar(names_CamelMut mut, uint8_t va
  * ```
  */
 typedef struct names_Lookup {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 
-    /** A call named like the context of an implementation. */
-    pp_error (*context_)(
+    /** A call named like the state of an implementation. */
+    pp_error (*state_)(
+        void *state,
+        void *context,
+        const uint8_t *request,
+        pp_arena *arena,
+        uint8_t *response,
+        pp_service_error *error
+    );
+
+    /** A call named like the context of a call. */
+    pp_error (*context)(
+        void *state,
         void *context,
         const uint8_t *request,
         pp_arena *arena,
@@ -1533,6 +1547,7 @@ typedef struct names_Lookup {
 
     /** A call named like a C keyword. */
     pp_error (*int_)(
+        void *state,
         void *context,
         const uint8_t *request,
         pp_arena *arena,
@@ -1542,6 +1557,7 @@ typedef struct names_Lookup {
 
     /** A call renamed in C. */
     pp_error (*find)(
+        void *state,
         void *context,
         const double *request,
         pp_arena *arena,
@@ -1559,6 +1575,7 @@ static inline pp_service names_Lookup_service(const names_Lookup *service) {
 
 static inline pp_error names_Lookup_handle(
     const names_Lookup *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -1568,7 +1585,7 @@ static inline pp_error names_Lookup_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&names_Lookup_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 #ifdef __cplusplus

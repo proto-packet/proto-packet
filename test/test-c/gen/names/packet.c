@@ -234,6 +234,7 @@ const pp_type Option_u8_type = {
 
 static pp_error names_Lookup_call(
     const void *implementation,
+    void *context,
     size_t index,
     const void *request,
     pp_arena *arena,
@@ -243,20 +244,25 @@ static pp_error names_Lookup_call(
     const names_Lookup *service = implementation;
     switch (index) {
         case 0:
-            if (service->context_ == NULL) {
+            if (service->state_ == NULL) {
                 break;
             }
-            return service->context_(service->context, request, arena, response, error);
+            return service->state_(service->state, context, request, arena, response, error);
         case 1:
+            if (service->context == NULL) {
+                break;
+            }
+            return service->context(service->state, context, request, arena, response, error);
+        case 2:
             if (service->int_ == NULL) {
                 break;
             }
-            return service->int_(service->context, request, arena, response, error);
-        case 2:
+            return service->int_(service->state, context, request, arena, response, error);
+        case 3:
             if (service->find == NULL) {
                 break;
             }
-            return service->find(service->context, request, arena, response, error);
+            return service->find(service->state, context, request, arena, response, error);
         default:
             break;
     }
@@ -264,6 +270,7 @@ static pp_error names_Lookup_call(
 }
 
 static const pp_service_call names_Lookup_calls[] = {
+    {"state", &pp_u8_type, &pp_u8_type},
     {"context", &pp_u8_type, &pp_u8_type},
     {"int", &pp_u8_type, &pp_u8_type},
     {"get", &pp_f64_type, &pp_f64_type},
@@ -271,7 +278,7 @@ static const pp_service_call names_Lookup_calls[] = {
 
 const pp_service_info names_Lookup_info = {
     "names.Finder",
-    3,
+    4,
     names_Lookup_calls,
     names_Lookup_call,
 };

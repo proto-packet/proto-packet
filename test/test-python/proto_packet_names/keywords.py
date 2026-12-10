@@ -145,7 +145,21 @@ class SignalUnrecognized(Signal):
     """The encoded value."""
 
 
-class Commands(abc.ABC):
+@dataclasses.dataclass(frozen=True, slots=True)
+class C(pp.Struct):
+    """A struct named like the type parameter of a service.
+
+    ```pps
+    struct C {
+        value: u8;
+    }
+    ```
+    """
+
+    value: int
+
+
+class Commands[C_](abc.ABC):
     """A service with a call without a comment, & calls named like Python keywords & names its class uses.
 
     ```pps
@@ -163,6 +177,9 @@ class Commands(abc.ABC):
 
         // A call in camel case.
         getValue: u8 returns u8;
+
+        // A call named like the context of a call, whose types are named like the type of the context.
+        context: keywords.C returns keywords.C;
     }
     ```
     """
@@ -170,42 +187,53 @@ class Commands(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def ping(self, request: int) -> int: ...
+    async def ping(self, context: C_, request: int) -> int: ...
 
     @abc.abstractmethod
-    async def import_(self, request: int) -> int | None:
+    async def import_(self, context: C_, request: int) -> int | None:
         """A call named like a keyword, with an optional response."""
 
     @abc.abstractmethod
-    async def abc_(self, request: int) -> int:
+    async def abc_(self, context: C_, request: int) -> int:
         """A call named like the module of the decorator of a method."""
 
     @abc.abstractmethod
-    async def int_(self, request: int) -> int:
+    async def int_(self, context: C_, request: int) -> int:
         """A call named like a type the annotations after it use."""
 
     @abc.abstractmethod
-    async def get_value(self, request: int) -> int:
+    async def get_value(self, context: C_, request: int) -> int:
         """A call in camel case."""
+
+    @abc.abstractmethod
+    async def context(self, context: C_, request: C) -> C:
+        """A call named like the context of a call, whose types are named like the type of the context."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class CommandsService(pp.Service):
+class CommandsService[C_](pp.Service[C_]):
     """An implementation of `Commands` as a runtime service."""
 
     NAME = "keywords.Commands"
-    CALLS = ("ping", "import", "abc", "int", "getValue")
+    CALLS = ("ping", "import", "abc", "int", "getValue", "context")
 
-    service: Commands
+    service: Commands[C_]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C_,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "ping":
                 return await pps.handle_call(
                     self.service.ping,
                     pps.U8,
                     pps.U8,
+                    context,
                     format,
                     request,
                 )
@@ -214,6 +242,7 @@ class CommandsService(pp.Service):
                     self.service.import_,
                     pps.U8,
                     _Commands__import__response,
+                    context,
                     format,
                     request,
                 )
@@ -222,6 +251,7 @@ class CommandsService(pp.Service):
                     self.service.abc_,
                     pps.U8,
                     pps.U8,
+                    context,
                     format,
                     request,
                 )
@@ -230,6 +260,7 @@ class CommandsService(pp.Service):
                     self.service.int_,
                     pps.I32,
                     pps.I32,
+                    context,
                     format,
                     request,
                 )
@@ -238,6 +269,16 @@ class CommandsService(pp.Service):
                     self.service.get_value,
                     pps.U8,
                     pps.U8,
+                    context,
+                    format,
+                    request,
+                )
+            case "context":
+                return await pps.handle_call(
+                    self.service.context,
+                    _C,
+                    _C,
+                    context,
                     format,
                     request,
                 )
@@ -447,6 +488,45 @@ class SignalBuf(pp.VariantBuf[Signal, SignalView], SignalRef):
         self._set_case(2, None)
 
 
+class CView(typing.Protocol):
+    """The fields of a `C`, which any value that encodes as one has. (ex: its `Ref`)"""
+
+    @property
+    def value(self) -> int: ...
+
+
+class CRef(pp.StructRef[C]):
+    """The encoded bytes of a `C`, read in place."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+
+class CMut(pp.StructMut[C], CRef):
+    """The encoded bytes of a `C` that can change, whose fixed-size fields are set."""
+
+    __slots__ = ()
+
+    @property
+    def value(self) -> int:
+        value: int = self._get(0)
+        return value
+
+    @value.setter
+    def value(self, value: int) -> None:
+        self._set(0, value)
+
+
+class CBuf(pp.StructBuf[C, CView], CMut):
+    """The owned encoded bytes of a `C`, whose fields are set."""
+
+    __slots__ = ()
+
+
 class _Keywords__Codec(pps.StructCodec[Keywords]):
     __slots__ = ()
 
@@ -510,12 +590,26 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
         w.finish()
 
 
+class _C__Codec(pps.StructCodec[C]):
+    __slots__ = ()
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> C:
+        pps.check_size(s, e, 1)
+        (value_,) = _C__S0.unpack_from(b, s)
+        return C(value_)
+
+    def encode(self, v: C, out: bytearray, levels: int) -> None:
+        out += _C__S0.pack(v.value)
+
+
 _Keywords = _Keywords__Codec(Keywords, KeywordsRef, 8)
 _KeywordMessage = _KeywordMessage__Codec(KeywordMessage, KeywordMessageRef)
 _Weekday = pps.EnumCodec(Weekday)
 _Signal = pps.VariantCodec(Signal, SignalUnrecognized, SignalRef)
+_C = _C__Codec(C, CRef, 1)
 
 _Keywords__S0 = struct.Struct("<BBiBB")
+_C__S0 = struct.Struct("<B")
 _Commands__import__response = pps.OptionCodec(pps.U8)
 
 _Keywords.define(
@@ -537,4 +631,7 @@ _Weekday.define(
 _Signal.define(
     pps.Case("Unrecognized", 1, SignalUnrecognized_, pps.U8),
     pps.Case("Empty", 2, SignalEmpty),
+)
+_C.define(
+    pps.Field("value", "value", pps.U8, at=0),
 )

@@ -27,11 +27,19 @@ impl CppGenerator {
     /// - A service also makes its dispatcher. (ex: `GreeterService`)
     /// - A struct, a message or a variant also makes its forms. (ex: `PointRef`)
     /// - A builder is named even for a type that is its own builder, so a change doesn't rename.
+    /// - A service can't be named like its context, which is a template parameter of its class.
     fn check_type_names(
         &self,
         errors: NameErrors<'_>,
         schema_file: &SchemaFile,
     ) -> Result<(), GenError> {
+        let is_reserved = |type_dec: &&TypeDec| {
+            matches!(type_dec, TypeDec::Service(_))
+                && Self::LANGUAGE.type_name(*type_dec) == Self::CONTEXT
+        };
+        if let Some(type_dec) = schema_file.type_decs().iter().find(is_reserved) {
+            return Err(errors.reserved_type(type_dec.type_name()));
+        }
         errors.check_types(
             schema_file
                 .type_decs()

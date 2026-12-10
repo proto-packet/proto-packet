@@ -5,6 +5,7 @@
  * - Each generated type is a type & a codec of the same name.
  * - Each generated struct, message & variant has its view, its ref & its buf, & each struct its mut too.
  * - Each generated service is an interface & a class that dispatches its calls, which `fetchHandler` serves.
+ * - `authorizedFetchHandler` serves one with an authorizer, which gets the context of each call.
  *
  * @module
  */
@@ -13,7 +14,7 @@ export { type Build, type Elements, MappedList, MappedMap, MappedSet, mapList, m
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';
 export { PacketError, type Reason } from './error.ts';
-export { fetchHandler } from './http.ts';
+export { type Authorize, authorizedFetchHandler, fetchHandler } from './http.ts';
 export { type Json, JsonNumber, JsonObject, parseJson } from './json.ts';
 export { MAX_LEVELS, Reader } from './reader.ts';
 export {

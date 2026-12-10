@@ -11,14 +11,14 @@ namespace ProtoPacket.Test.Services;
 /// service Silent {}
 /// </code>
 /// </summary>
-public interface ISilent
+public interface ISilent<TContext>
 {
 }
 
 /// <summary>
-/// An implementation of <see cref="ISilent"/> as a runtime service.
+/// An implementation of <see cref="ISilent{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class SilentService : global::ProtoPacket.Services.IService
+public sealed class SilentService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
@@ -26,9 +26,9 @@ public sealed class SilentService : global::ProtoPacket.Services.IService
     private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = [];
 
     /// <summary>
-    /// Creates a new <see cref="SilentService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="SilentService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public SilentService(global::ProtoPacket.Test.Services.ISilent service)
+    public SilentService(global::ProtoPacket.Test.Services.ISilent<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -37,7 +37,7 @@ public sealed class SilentService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Test.Services.ISilent Service { get; }
+    public global::ProtoPacket.Test.Services.ISilent<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -50,9 +50,9 @@ public sealed class SilentService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
     }

@@ -14,8 +14,10 @@ import java.util.Objects;
 
 /**
  * An implementation of {@link Finder} as a runtime service.
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public final class FinderService implements Service {
+public final class FinderService<C> implements Service<C> {
     /**
      * The name of the service, which is its mod path and its type name.
      */
@@ -24,16 +26,16 @@ public final class FinderService implements Service {
     /**
      * The names of the calls.
      */
-    public static final List<String> CALLS = List.of("find", "default", "wait");
+    public static final List<String> CALLS = List.of("find", "default", "wait", "mark");
 
-    private final Finder service;
+    private final Finder<C> service;
 
     /**
      * Creates a new {@link FinderService}.
      *
      * @param service the implementation
      */
-    public FinderService(Finder service) {
+    public FinderService(Finder<C> service) {
         this.service = Objects.requireNonNull(service);
     }
 
@@ -42,7 +44,7 @@ public final class FinderService implements Service {
      *
      * @return the implementation
      */
-    public Finder service() {
+    public Finder<C> service() {
         return this.service;
     }
 
@@ -57,22 +59,37 @@ public final class FinderService implements Service {
     }
 
     @Override
-    public byte[] handle(String call, Format format, byte[] request) throws ServiceException {
+    public byte[] handle(C context, String call, Format format, byte[] request)
+            throws ServiceException {
         return switch (call) {
             case "find" -> {
                 Vec3 response =
-                        this.service.locate(Payloads.decodeRequest(Vec3.CODEC, format, request));
+                        this.service.locate(
+                                context, Payloads.decodeRequest(Vec3.CODEC, format, request));
                 yield Payloads.encodeResponse(Vec3.CODEC, format, response);
             }
             case "default" -> {
                 int response =
-                        this.service.default_(Payloads.decodeRequest(Scalars.U32, format, request));
+                        this.service.default_(
+                                context, Payloads.decodeRequest(Scalars.U32, format, request));
                 yield Payloads.encodeResponse(Scalars.U32, format, response);
             }
             case "wait" -> {
                 long response =
-                        this.service.wait_(Payloads.decodeRequest(Scalars.U64, format, request));
+                        this.service.wait_(
+                                context, Payloads.decodeRequest(Scalars.U64, format, request));
                 yield Payloads.encodeResponse(Scalars.U64, format, response);
+            }
+            case "mark" -> {
+                io.github.protopacket.test.renames.C response =
+                        this.service.mark(
+                                context,
+                                Payloads.decodeRequest(
+                                        io.github.protopacket.test.renames.C.CODEC,
+                                        format,
+                                        request));
+                yield Payloads.encodeResponse(
+                        io.github.protopacket.test.renames.C.CODEC, format, response);
             }
             default -> throw new ServiceException(ServiceErrorReason.NOT_FOUND);
         };

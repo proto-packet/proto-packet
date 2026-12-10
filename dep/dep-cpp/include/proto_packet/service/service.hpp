@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 #include <proto_packet/detail/bytes.hpp>
@@ -11,13 +12,15 @@
 
 namespace proto_packet {
 
-/// A service that a transport can serve, which handles a call with its encoded request.
+/// A service that a transport can serve, which handles a call with its context & its encoded request.
 ///
 /// # Note
 /// - The generated code implements this with a dispatcher of the interface of a service.
 /// - The dispatcher of a `Greeter` is a `GreeterService`.
+/// - The `Context` of a call is from the transport, & a service without one has `std::monostate`.
 /// - The request & the response are encoded like any other value, with no length.
 /// - They can also be in another format.
+template <typename Context = std::monostate>
 class Service {
 public:
     virtual ~Service() = default;
@@ -28,7 +31,9 @@ public:
     /// Gets the names of the calls.
     virtual std::span<const std::string_view> calls() const noexcept = 0;
 
-    /// Handles the `call` with the `request` in the `format`. Gets the response in that format.
+    /// Handles the `call` with its `context` & the `request` in the `format`.
+    ///
+    /// Gets the response in that format.
     ///
     /// # Errors
     /// - `NotFound`: there is no such call.
@@ -37,7 +42,8 @@ public:
     ///
     /// # Note
     /// - An exception of the call goes through.
-    virtual ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, Format format,
+    virtual ServiceResult<std::vector<std::uint8_t>> handle(const Context& context,
+                                                            std::string_view call, Format format,
                                                             Bytes request) const = 0;
 };
 

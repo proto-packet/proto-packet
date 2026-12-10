@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { STATUS_CODES } from 'node:http';
 import { test } from 'node:test';
 import {
+  authorizedFetchHandler,
   decodeRequest,
   encodeResponse,
   fetchHandler,
@@ -15,7 +16,7 @@ import {
   ServiceError,
   statusCode,
 } from 'proto-packet';
-import { FinderService } from '../renames/renames.js';
+import { C, ContextsService, FinderService } from '../renames/renames.js';
 import { Color } from '../src/enums/colors.js';
 import { GreeterService, GreetRequest, GreetResponse, NamesService, SilentService } from '../src/services.js';
 import { Point } from '../src/structs/nested.js';
@@ -24,8 +25,12 @@ import { bytes, checkOneEncoding, hex } from './support.js';
 /** @typedef {import('proto-packet').Format} Format */
 /** @typedef {import('proto-packet').Service} Service */
 /** @typedef {import('proto-packet').ServiceErrorReason} ServiceErrorReason */
-/** @typedef {import('../src/services.js').Names} Names */
+/**
+ * @template [T=void]
+ * @typedef {import('../src/services.js').Names<T>} Names
+ */
 /** @typedef {import('../renames/renames.js').Finder} Finder */
+/** @typedef {import('../renames/renames.js').Contexts<number>} NumberContexts */
 
 /**
  * The greeter of the tests.
@@ -33,19 +38,19 @@ import { bytes, checkOneEncoding, hex } from './support.js';
  * @type {import('../src/services.js').Greeter}
  */
 const greeter = {
-  async greet(request) {
+  async greet(_context, request) {
     if (request.name === undefined) {
       throw new ServiceError('BadRequest');
     }
     return { greeting: `Hello, ${request.name}!` };
   },
-  async step(request) {
+  async step(_context, request) {
     return { x: request.x + 1, y: request.y + 1 };
   },
-  async color(request) {
+  async color(_context, request) {
     return request === 0 ? null : Color.fromTag(request);
   },
-  async sum(request) {
+  async sum(_context, request) {
     return request.reduce((sum, value) => sum + BigInt(value), 0n);
   },
 };
@@ -57,34 +62,38 @@ const greeter = {
  */
 class TestNames {
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async type(request) {
+  async type(_context, request) {
     return request + 1;
   }
 
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async self(request) {
+  async self(_context, request) {
     return request + 2;
   }
 
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async handle(request) {
+  async handle(_context, request) {
     return request + 3;
   }
 
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async new_(request) {
+  async new_(_context, request) {
     return request + 4;
   }
 }
@@ -103,27 +112,108 @@ const silent = {};
  */
 class TestFinder {
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async find(request) {
+  async find(_context, request) {
     return request + 1;
   }
 
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async toString_(request) {
+  async toString_(_context, request) {
     return request + 2;
   }
 
   /**
+   * @param {void} _context
    * @param {number} request
    * @returns {Promise<number>}
    */
-  async constructor_(request) {
+  async constructor_(_context, request) {
     return request + 3;
+  }
+}
+
+/**
+ * The service of the tests with a context, which is the number its calls add to a request.
+ *
+ * @implements {Names<number>}
+ */
+class AddingNames {
+  /**
+   * @param {number} context
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async type(context, request) {
+    return request + context;
+  }
+
+  /**
+   * @param {number} context
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async self(context, request) {
+    return request + context;
+  }
+
+  /**
+   * @param {number} context
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async handle(context, request) {
+    return request + context;
+  }
+
+  /**
+   * @param {number} context
+   * @param {number} request
+   * @returns {Promise<number>}
+   */
+  async new_(context, request) {
+    return request + context;
+  }
+}
+
+/**
+ * The authorizer of the tests, whose key is the number that is the context.
+ *
+ * - The `new` call needs a key of at least 100.
+ *
+ * @type {import('proto-packet').Authorize<number>}
+ */
+const numberKeys = async (service, call, request) => {
+  assert.equal(service, 'services.Names');
+  const key = request.headers.get('authorization');
+  if (key === null || !/^[0-9]+$/.test(key)) {
+    throw new ServiceError('Unauthorized');
+  }
+  if (call === 'new' && Number(key) < 100) {
+    throw new ServiceError('Forbidden');
+  }
+  return Number(key);
+};
+
+/**
+ * The service of the tests whose context is named like a type of its call, which adds the context.
+ *
+ * @implements {NumberContexts}
+ */
+class TestContexts {
+  /**
+   * @param {number} context
+   * @param {C} request
+   * @returns {Promise<C>}
+   */
+  async context(context, request) {
+    return { value: request.value + context };
   }
 }
 
@@ -242,6 +332,23 @@ async function post(service, path, body, contentType) {
   return fetchHandler(service)(new Request('http://localhost' + path, { method: 'POST', headers, body }));
 }
 
+/**
+ * Posts the `body` to the `path` of the fetch `handler`, with the authorization `key` when given.
+ *
+ * @param {(request: Request) => Promise<Response>} handler
+ * @param {string} path
+ * @param {string | undefined} key
+ * @param {Uint8Array} body
+ * @returns {Promise<Response>}
+ */
+async function postWithKey(handler, path, key, body) {
+  const headers = new Headers();
+  if (key !== undefined) {
+    headers.set('authorization', key);
+  }
+  return handler(new Request('http://localhost' + path, { method: 'POST', headers, body }));
+}
+
 test('a service has its schema name & the schema names of its calls', () => {
   const service = new GreeterService(greeter);
   assert.equal(service.name, 'services.Greeter');
@@ -253,17 +360,17 @@ test('a service has its schema name & the schema names of its calls', () => {
 
 test('a call decodes its request & encodes its response', async () => {
   const service = new GreeterService(greeter);
-  const response = await service.handle('greet', 'binary', GreetRequest.encode({ name: 'Ada' }));
+  const response = await service.handle(undefined, 'greet', 'binary', GreetRequest.encode({ name: 'Ada' }));
   assert.deepEqual(GreetResponse.decode(response), { greeting: 'Hello, Ada!' });
-  const stepped = await service.handle('step', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0));
+  const stepped = await service.handle(undefined, 'step', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0));
   assert.deepEqual(Point.decode(stepped), { x: 2, y: 3 });
 
   // a response is any type, like a request: an optional enum is its tag number, or zero
-  assert.equal(hex(await service.handle('color', 'binary', Uint8Array.of(2, 0))), '0200');
-  assert.equal(hex(await service.handle('color', 'binary', Uint8Array.of(0, 0))), '0000');
+  assert.equal(hex(await service.handle(undefined, 'color', 'binary', Uint8Array.of(2, 0))), '0200');
+  assert.equal(hex(await service.handle(undefined, 'color', 'binary', Uint8Array.of(0, 0))), '0000');
 
   // a list is its elements
-  const sum = await service.handle('sum', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0));
+  const sum = await service.handle(undefined, 'sum', 'binary', Uint8Array.of(1, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0));
   assert.equal(hex(sum), '0600000000000000');
 });
 
@@ -305,18 +412,18 @@ test('a call fails with a service error', async () => {
   const service = new GreeterService(greeter);
 
   // a call the service doesn't have
-  await rejectsReason(service.handle('missing', 'binary', new Uint8Array()), 'NotFound');
+  await rejectsReason(service.handle(undefined, 'missing', 'binary', new Uint8Array()), 'NotFound');
 
   // a request that isn't valid for the call, with the reason it isn't as the message
-  const step = service.handle('step', 'binary', Uint8Array.of(1, 2, 3));
+  const step = service.handle(undefined, 'step', 'binary', Uint8Array.of(1, 2, 3));
   await rejectsReason(step, 'BadRequest', 'expected at least 8 bytes, got 3');
   const invalidUtf8 = Uint8Array.of(0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0xff);
-  await rejectsReason(service.handle('greet', 'binary', invalidUtf8), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'greet', 'binary', invalidUtf8), 'BadRequest');
 
   // an error of the call itself
-  await rejectsReason(service.handle('greet', 'binary', GreetRequest.encode({})), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'greet', 'binary', GreetRequest.encode({})), 'BadRequest');
 
-  await rejectsReason(new SilentService(silent).handle('anything', 'binary', new Uint8Array()), 'NotFound');
+  await rejectsReason(new SilentService(silent).handle(undefined, 'anything', 'binary', new Uint8Array()), 'NotFound');
 });
 
 test('a call can be JSON', async () => {
@@ -331,13 +438,13 @@ test('a call can be JSON', async () => {
     ['sum', '[1,2,3]', '"6"'],
   ];
   for (const [call, request, response] of testCases) {
-    const found = await service.handle(call, 'json', UTF8.encode(request));
+    const found = await service.handle(undefined, call, 'json', UTF8.encode(request));
     assert.equal(callText('json', found), response, `call: ${call}, request: ${request}`);
   }
 
   // a request that isn't a value of the type
-  await rejectsReason(service.handle('step', 'json', UTF8.encode('{"x":1}')), 'BadRequest');
-  await rejectsReason(service.handle('sum', 'json', UTF8.encode('{')), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'step', 'json', UTF8.encode('{"x":1}')), 'BadRequest');
+  await rejectsReason(service.handle(undefined, 'sum', 'json', UTF8.encode('{')), 'BadRequest');
 });
 
 test('a float is read as the nearest one, so it reads back from its JSON', () => {
@@ -361,7 +468,7 @@ test('a format has a name & a media type', async () => {
   // a value that isn't a format
   const service = new GreeterService(greeter);
   const yml = /** @type {Format} */ ('yml');
-  await rejectsReason(service.handle('sum', yml, new Uint8Array()), 'UnsupportedMediaType');
+  await rejectsReason(service.handle(undefined, 'sum', yml, new Uint8Array()), 'UnsupportedMediaType');
 });
 
 test('a call named like a keyword or a member is a method with its name in the schema', async () => {
@@ -374,7 +481,11 @@ test('a call named like a keyword or a member is a method with its name in the s
     ['new', '05000000'],
   ];
   for (const [call, response] of nameCalls) {
-    assert.equal(hex(await names.handle(call, 'binary', Uint8Array.of(1, 0, 0, 0))), response, `call: ${call}`);
+    assert.equal(
+      hex(await names.handle(undefined, call, 'binary', Uint8Array.of(1, 0, 0, 0))),
+      response,
+      `call: ${call}`,
+    );
   }
 
   // a renamed service & its renamed call keep their names in the schema
@@ -388,9 +499,17 @@ test('a call named like a keyword or a member is a method with its name in the s
     ['constructor', '04000000'],
   ];
   for (const [call, response] of finderCalls) {
-    assert.equal(hex(await finder.handle(call, 'binary', Uint8Array.of(1, 0, 0, 0))), response, `call: ${call}`);
+    assert.equal(
+      hex(await finder.handle(undefined, call, 'binary', Uint8Array.of(1, 0, 0, 0))),
+      response,
+      `call: ${call}`,
+    );
   }
-  await rejectsReason(finder.handle('find', 'binary', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
+  await rejectsReason(finder.handle(undefined, 'find', 'binary', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
+
+  // a call named like the context, of a type named like the type of the context
+  const contexts = new ContextsService(new TestContexts());
+  assert.deepEqual(C.decode(await contexts.handle(10, 'context', 'binary', C.encode({ value: 1 }))), { value: 11 });
 });
 
 test('every call of the test services that every language shares', async () => {
@@ -404,7 +523,7 @@ test('every call of the test services that every language shares', async () => {
     /** @type {string | number} */
     let found;
     try {
-      found = callText(format, await service.handle(vector.call, format, callBytes(format, vector.request)));
+      found = callText(format, await service.handle(undefined, vector.call, format, callBytes(format, vector.request)));
     } catch (error) {
       assert.ok(error instanceof ServiceError, String(error));
       found = statusCode(error.reason);
@@ -486,4 +605,31 @@ test('the format of a call over HTTP', async () => {
 
   // a JSON request that isn't valid
   assert.equal((await post(service, '/services.Greeter/step?fmt=json', point)).status, 400);
+});
+
+test('a call over HTTP is authorized, & gets its context from its authorizer', async () => {
+  const handler = authorizedFetchHandler(new NamesService(new AddingNames()), numberKeys);
+  const one = Uint8Array.of(1, 0, 0, 0);
+
+  // the context of a call is from its authorizer, which gets the call
+  /** @type {[string, string | undefined, number, string][]} */
+  const testCases = [
+    ['type', '10', 200, '0b000000'],
+    ['new', '100', 200, '65000000'],
+    ['type', undefined, 401, 'Unauthorized'],
+    ['type', 'ten', 401, 'Unauthorized'],
+    ['new', '10', 403, 'Forbidden'],
+    ['missing', '10', 404, 'Not Found'],
+  ];
+  for (const [call, key, status, body] of testCases) {
+    const response = await postWithKey(handler, '/services.Names/' + call, key, one);
+    const found = status === 200 ? hex(new Uint8Array(await response.arrayBuffer())) : await response.text();
+    assert.deepEqual([response.status, found], [status, body], `call: ${call}, key: ${key}`);
+  }
+
+  // a call is authorized before its format is checked & its request is read
+  for (const path of ['/services.Names/type', '/services.Names/type?fmt=yml']) {
+    assert.equal((await postWithKey(handler, path, undefined, Uint8Array.of(1))).status, 401, path);
+  }
+  assert.equal((await postWithKey(handler, '/services.Names/type', '10', Uint8Array.of(1))).status, 400);
 });

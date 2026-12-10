@@ -4,6 +4,7 @@
 package packethttp
 
 import (
+	"context"
 	"errors"
 	"io"
 	"net/http"
@@ -18,7 +19,18 @@ const formatParam = "fmt"
 // DefaultBodyLimit is the most bytes of a request that Handler reads, which is axum's default.
 const DefaultBodyLimit = 2 << 20
 
-// Handler creates the HTTP handler of the service.
+// Authorizer authorizes a call of a service with its request. Gets the ctx the call runs with.
+//
+//   - The ctx is the context of the request, so the ctx it gets is usually made from it.
+//   - It fails, like with Unauthorized or Forbidden, if the call isn't authorized.
+//   - It runs before the request is read, so a call that isn't authorized isn't decoded.
+type Authorizer func(
+	ctx context.Context,
+	service, call string,
+	r *http.Request,
+) (context.Context, error)
+
+// Handler creates the HTTP handler of the service, which authorizes every call.
 //
 //   - Each call is a POST to /{name}/{call}. (ex: /services.Greeter/greet)
 //   - The request is the body, & so is the response.
@@ -36,16 +48,48 @@ func Handler(service protopacket.Service) http.Handler {
 // HandlerWithBodyLimit creates the HTTP handler of the service, like Handler, with the limit as
 // the most bytes of a request.
 func HandlerWithBodyLimit(service protopacket.Service, limit int64) http.Handler {
-	h := &handler{service: service, limit: limit, calls: make(map[string]string)}
+	return AuthorizedHandlerWithBodyLimit(service, authorizeAll, limit)
+}
+
+// AuthorizedHandler creates the HTTP handler of the service, like Handler, with the authorizer.
+//
+//   - A call is authorized first, then a format that isn't supported is UnsupportedMediaType.
+//   - The call runs with the ctx that the authorizer gets.
+func AuthorizedHandler(service protopacket.Service, authorize Authorizer) http.Handler {
+	return AuthorizedHandlerWithBodyLimit(service, authorize, DefaultBodyLimit)
+}
+
+// AuthorizedHandlerWithBodyLimit creates the HTTP handler of the service, like AuthorizedHandler.
+//
+// The limit is the most bytes of a request.
+func AuthorizedHandlerWithBodyLimit(
+	service protopacket.Service,
+	authorize Authorizer,
+	limit int64,
+) http.Handler {
+	h := &handler{
+		service:   service,
+		authorize: authorize,
+		limit:     limit,
+		calls:     make(map[string]string),
+	}
 	for _, call := range service.Calls() {
 		h.calls["/"+service.Name()+"/"+call] = call
 	}
 	return h
 }
 
+// authorizeAll is the authorizer that authorizes every call, with the context of its request.
+func authorizeAll(ctx context.Context, _, _ string, _ *http.Request) (context.Context, error) {
+	return ctx, nil
+}
+
 // handler is the HTTP handler of a service.
 type handler struct {
 	service protopacket.Service
+
+	// authorize authorizes a call, & gets the ctx it runs with.
+	authorize Authorizer
 
 	// limit is the most bytes of a request.
 	limit int64
@@ -66,6 +110,16 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonMethodNotAllowed})
 		return
 	}
+	ctx, err := h.authorize(r.Context(), h.service.Name(), call, r)
+	if err != nil {
+		writeError(w, err)
+		return
+	}
+	format, ok := callFormat(r)
+	if !ok {
+		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonUnsupportedMediaType})
+		return
+	}
 	request, err := io.ReadAll(http.MaxBytesReader(w, r.Body, h.limit))
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
@@ -78,12 +132,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	format, ok := callFormat(r)
-	if !ok {
-		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonUnsupportedMediaType})
-		return
-	}
-	response, err := h.service.Handle(r.Context(), call, format, request)
+	response, err := h.service.Handle(ctx, call, format, request)
 	if err != nil {
 		writeError(w, err)
 		return

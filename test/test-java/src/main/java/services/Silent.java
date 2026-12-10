@@ -8,5 +8,7 @@ package services;
  * <pre>{@code
  * service Silent {}
  * }</pre>
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public interface Silent {}
+public interface Silent<C> {}

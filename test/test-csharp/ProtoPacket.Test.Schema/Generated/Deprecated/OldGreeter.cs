@@ -15,18 +15,18 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public interface IOldGreeter
+public interface IOldGreeter<TContext>
 {
     /// <summary>
     /// Greets.
     /// </summary>
-    global::System.Threading.Tasks.Task<byte> GreetAsync(byte request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<byte> GreetAsync(TContext context, byte request, global::System.Threading.CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// An implementation of <see cref="IOldGreeter"/> as a runtime service.
+/// An implementation of <see cref="IOldGreeter{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class OldGreeterService : global::ProtoPacket.Services.IService
+public sealed class OldGreeterService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
@@ -34,9 +34,9 @@ public sealed class OldGreeterService : global::ProtoPacket.Services.IService
     private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["greet"];
 
     /// <summary>
-    /// Creates a new <see cref="OldGreeterService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="OldGreeterService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public OldGreeterService(global::ProtoPacket.Test.Deprecated.IOldGreeter service)
+    public OldGreeterService(global::ProtoPacket.Test.Deprecated.IOldGreeter<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -45,7 +45,7 @@ public sealed class OldGreeterService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Test.Deprecated.IOldGreeter Service { get; }
+    public global::ProtoPacket.Test.Deprecated.IOldGreeter<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -58,14 +58,14 @@ public sealed class OldGreeterService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         switch (call)
         {
             case "greet":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Service.GreetAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Service.GreetAsync, context, format, request, cancellationToken);
             default:
                 return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
         }

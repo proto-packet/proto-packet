@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"slices"
+	"strconv"
 	"testing"
 
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
@@ -94,6 +95,51 @@ func (testNames) New(_ context.Context, request uint32) (uint32, error) {
 // testSilent is the service without calls.
 type testSilent struct{}
 
+// keyContext is the context key of the number that the calls of addingNames add to a request.
+type keyContext struct{}
+
+// addingNames is the service whose calls add the number in their ctx to a request.
+type addingNames struct{}
+
+func (addingNames) Type(ctx context.Context, request uint32) (uint32, error) {
+	return request + ctx.Value(keyContext{}).(uint32), nil
+}
+
+func (addingNames) Self(ctx context.Context, request uint32) (uint32, error) {
+	return request + ctx.Value(keyContext{}).(uint32), nil
+}
+
+func (addingNames) Handle(ctx context.Context, request uint32) (uint32, error) {
+	return request + ctx.Value(keyContext{}).(uint32), nil
+}
+
+func (addingNames) New(ctx context.Context, request uint32) (uint32, error) {
+	return request + ctx.Value(keyContext{}).(uint32), nil
+}
+
+// numberKeys is the authorizer whose key is the number that it puts in the ctx.
+//
+// The new call needs a key of at least 100.
+func numberKeys(t *testing.T) packethttp.Authorizer {
+	return func(
+		ctx context.Context,
+		service, call string,
+		r *http.Request,
+	) (context.Context, error) {
+		if service != "services.Names" {
+			t.Errorf("service: %s", service)
+		}
+		key, err := strconv.ParseUint(r.Header.Get("Authorization"), 10, 32)
+		if err != nil {
+			return nil, &protopacket.ServiceError{Reason: protopacket.ReasonUnauthorized}
+		}
+		if call == "new" && key < 100 {
+			return nil, &protopacket.ServiceError{Reason: protopacket.ReasonForbidden}
+		}
+		return context.WithValue(ctx, keyContext{}, uint32(key)), nil
+	}
+}
+
 // handle handles the call with the binary request with the service.
 func handle(service protopacket.Service, call string, request []byte) ([]byte, error) {
 	return service.Handle(context.Background(), call, protopacket.FormatBinary, request)
@@ -135,6 +181,19 @@ func post(handler http.Handler, path, contentType string, request []byte) (int, 
 	w := httptest.NewRecorder()
 	handler.ServeHTTP(w, r)
 	return w.Code, w.Header().Get("Content-Type"), w.Body.String()
+}
+
+// postWithKey posts the request to the path of the handler, with the key when it isn't empty.
+//
+// Gets the status & the body.
+func postWithKey(handler http.Handler, path, key string, request []byte) (int, string) {
+	r := httptest.NewRequest(http.MethodPost, path, bytes.NewReader(request))
+	if key != "" {
+		r.Header.Set("Authorization", key)
+	}
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, r)
+	return w.Code, w.Body.String()
 }
 
 // TestServiceNames checks the names of the services & of their calls.
@@ -581,5 +640,42 @@ func TestServiceRouteFormats(t *testing.T) {
 	// a JSON request that isn't valid
 	if status, _, _ := post(handler, path+"?fmt=json", "", point); status != http.StatusBadRequest {
 		t.Errorf("JSON: %d", status)
+	}
+}
+
+// TestServiceRouteAuthorization checks the calls of a service over HTTP with an authorizer.
+func TestServiceRouteAuthorization(t *testing.T) {
+	handler := packethttp.AuthorizedHandler(services.NewNamesService(addingNames{}), numberKeys(t))
+	one := binary.LittleEndian.AppendUint32(nil, 1)
+
+	// the ctx of a call is from its authorizer, which gets the call
+	for _, c := range []struct {
+		call   string
+		key    string
+		status int
+		body   string
+	}{
+		{"type", "10", http.StatusOK, string(binary.LittleEndian.AppendUint32(nil, 11))},
+		{"new", "100", http.StatusOK, string(binary.LittleEndian.AppendUint32(nil, 101))},
+		{"type", "", http.StatusUnauthorized, "Unauthorized"},
+		{"type", "ten", http.StatusUnauthorized, "Unauthorized"},
+		{"new", "10", http.StatusForbidden, "Forbidden"},
+		{"missing", "10", http.StatusNotFound, "Not Found"},
+	} {
+		status, body := postWithKey(handler, "/services.Names/"+c.call, c.key, one)
+		if status != c.status || body != c.body {
+			t.Errorf("call %s, key %q: %d %x", c.call, c.key, status, body)
+		}
+	}
+
+	// a call is authorized before its format is checked & its request is read
+	for _, path := range []string{"/services.Names/type", "/services.Names/type?fmt=yml"} {
+		if status, _ := postWithKey(handler, path, "", []byte{1}); status != http.StatusUnauthorized {
+			t.Errorf("%s: %d", path, status)
+		}
+	}
+	status, _ := postWithKey(handler, "/services.Names/type", "10", []byte{1})
+	if status != http.StatusBadRequest {
+		t.Errorf("authorized: %d", status)
 	}
 }

@@ -128,7 +128,7 @@ impl JavaGenerator {
             &fields,
             &[(Self::UNKNOWN_FIELDS.to_string(), unknown)],
         ));
-        self.add_type_docs(file, &mut class, type_dec);
+        self.add_type_docs(file, &mut class, type_dec, &[]);
         Ok(class)
     }
 

@@ -37,6 +37,11 @@ variant Value {
     String: string = 2;
 }
 
+// A struct named like the type of the context of a service, which the service names in full.
+struct C {
+    value: u8;
+}
+
 // A renamed service.
 service Locator {
     config java.name = "Finder";
@@ -51,4 +56,7 @@ service Locator {
 
     // A call named like a final function of every object.
     wait: u64 returns u64;
+
+    // A call of the type named like the type of the context.
+    mark: C returns C;
 }

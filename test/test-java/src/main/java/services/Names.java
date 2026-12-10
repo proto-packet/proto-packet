@@ -22,41 +22,47 @@ import io.github.protopacket.service.ServiceException;
  *     new: u32 returns u32;
  * }
  * }</pre>
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public interface Names {
+public interface Names<C> {
     /**
      * A call named like a keyword.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    int type(int request) throws ServiceException;
+    int type(C context, int request) throws ServiceException;
 
     /**
      * A call named like a keyword that can't be raw.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    int self(int request) throws ServiceException;
+    int self(C context, int request) throws ServiceException;
 
     /**
      * A call named like the function of the wrapper that handles a call.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    int handle(int request) throws ServiceException;
+    int handle(C context, int request) throws ServiceException;
 
     /**
      * A call named like the constructor of the wrapper.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    int new_(int request) throws ServiceException;
+    int new_(C context, int request) throws ServiceException;
 }

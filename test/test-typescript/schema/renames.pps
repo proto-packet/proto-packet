@@ -76,3 +76,17 @@ service Lookup {
     // A call named like the constructor of every object.
     constructor: u32 returns u32;
 }
+
+// A struct named like the type parameter of the context of a service.
+struct C {
+
+    // A field.
+    value: u32;
+}
+
+// A service with a call of a type named like the type parameter of its context.
+service Contexts {
+
+    // A call named like the parameter of its context.
+    context: C returns C;
+}

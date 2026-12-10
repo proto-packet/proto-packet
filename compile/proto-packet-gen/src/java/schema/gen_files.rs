@@ -128,11 +128,13 @@ impl JavaGenerator {
                     .to_code()
             }
             TypeDec::Service(service) => {
+                file.add_nested(Self::CONTEXT);
                 let code: String = self
                     .gen_service(&file, mod_path, type_dec, service)?
                     .to_code();
-                let class_file: JavaFile =
+                let mut class_file: JavaFile =
                     JavaFile::new(context, package, self.service_class_name(service));
+                class_file.add_nested(Self::CONTEXT);
                 let class_code: String = self
                     .gen_service_class(&class_file, mod_path, type_dec, service)?
                     .to_code();
@@ -174,16 +176,21 @@ impl JavaGenerator {
 impl JavaGenerator {
     //! Type Docs
 
-    /// Adds the docs & the annotations of the `type_dec` to its `item`.
+    /// Adds the docs with the `tags` & the annotations of the `type_dec` to its `item`.
     ///
     /// # Note
     /// - A type that isn't deprecated but uses a deprecated type has the warnings suppressed.
-    pub(crate) fn add_type_docs<I>(&self, file: &JavaFile, item: &mut I, type_dec: &TypeDec)
-    where
+    pub(crate) fn add_type_docs<I>(
+        &self,
+        file: &JavaFile,
+        item: &mut I,
+        type_dec: &TypeDec,
+        tags: &[String],
+    ) where
         I: WithComments + WithAnnotations,
     {
         let docs: Docs = Docs::of_type(type_dec);
-        self.add_docs(item, &docs);
+        self.add_docs(item, &docs, tags);
         if !docs.is_deprecated() && file.uses_deprecated() {
             self.add_suppress_deprecation(item);
         }

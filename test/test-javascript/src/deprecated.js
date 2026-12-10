@@ -608,10 +608,10 @@ export class OldGreeterService {
     this.service = service;
   }
 
-  async handle(call, format, request) {
+  async handle(context, call, format, request) {
     switch (call) {
       case 'greet': {
-        const response = await this.service.greet(pp.decodeRequest(pp.u8, format, request));
+        const response = await this.service.greet(context, pp.decodeRequest(pp.u8, format, request));
         return pp.encodeResponse(pp.u8, format, response);
       }
       default:
@@ -634,14 +634,14 @@ export class PingerService {
     this.service = service;
   }
 
-  async handle(call, format, request) {
+  async handle(context, call, format, request) {
     switch (call) {
       case 'ping': {
-        const response = await this.service.ping(pp.decodeRequest(pp.u8, format, request));
+        const response = await this.service.ping(context, pp.decodeRequest(pp.u8, format, request));
         return pp.encodeResponse(pp.u8, format, response);
       }
       case 'old_ping': {
-        const response = await this.service.oldPing(pp.decodeRequest(pp.u8, format, request));
+        const response = await this.service.oldPing(context, pp.decodeRequest(pp.u8, format, request));
         return pp.encodeResponse(pp.u8, format, response);
       }
       default:

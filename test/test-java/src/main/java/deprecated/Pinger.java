@@ -16,25 +16,29 @@ import io.github.protopacket.service.ServiceException;
  *     deprecated old_ping: u8 returns u8;
  * }
  * }</pre>
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public interface Pinger {
+public interface Pinger<C> {
     /**
      * Pings.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    byte ping(byte request) throws ServiceException;
+    byte ping(C context, byte request) throws ServiceException;
 
     /**
      * An old ping. Use a ping instead.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      * @deprecated The schema deprecates it.
      */
     @Deprecated
-    byte oldPing(byte request) throws ServiceException;
+    byte oldPing(C context, byte request) throws ServiceException;
 }

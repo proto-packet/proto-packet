@@ -9,23 +9,27 @@ import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
 
-/** An implementation of [OldGreeter] as a runtime service. */
+/**
+ * An implementation of [OldGreeter] as a runtime service.
+ *
+ * @param C the type of the context of a call, which the transport gives it
+ */
 @Deprecated("Deprecated in the schema.")
 @Suppress("DEPRECATION")
-class OldGreeterService(
+class OldGreeterService<C>(
     /** The implementation. */
-    val service: OldGreeter
-) : Service {
+    val service: OldGreeter<C>
+) : Service<C> {
     override fun name(): String = NAME
 
     override fun calls(): List<String> = CALLS
 
     @Throws(ServiceException::class)
-    override fun handle(call: String, format: Format, request: ByteArray): ByteArray {
+    override fun handle(context: C, call: String, format: Format, request: ByteArray): ByteArray {
         return when (call) {
             "greet" -> {
                 val response: Byte =
-                    this.service.greet(Payloads.decodeRequest(Scalars.U8, format, request))
+                    this.service.greet(context, Payloads.decodeRequest(Scalars.U8, format, request))
                 Payloads.encodeResponse(Scalars.U8, format, response)
             }
             else -> throw ServiceException(ServiceErrorReason.NOT_FOUND)

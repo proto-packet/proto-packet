@@ -109,7 +109,7 @@ impl JavaGenerator {
             interface.add_nested_type(self.gen_case_record(file, &locals, case));
         }
         interface.add_nested_type(self.gen_unrecognized_case(file, &locals, &cases));
-        self.add_type_docs(file, &mut interface, type_dec);
+        self.add_type_docs(file, &mut interface, type_dec, &[]);
         Ok(interface)
     }
 

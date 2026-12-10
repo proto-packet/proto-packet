@@ -8,11 +8,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import enums.colors.Color;
 
 import io.github.protopacket.json.JsonReader;
+import io.github.protopacket.service.Authorizer;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.HttpRouter;
 import io.github.protopacket.service.Service;
@@ -49,10 +51,10 @@ import java.util.Optional;
 class ServiceTest {
 
     /** The greeter of the tests. */
-    static class TestGreeter implements Greeter {
+    static class TestGreeter implements Greeter<Void> {
 
         @Override
-        public GreetResponse greet(GreetRequest request) throws ServiceException {
+        public GreetResponse greet(Void context, GreetRequest request) throws ServiceException {
             String name =
                     request.name()
                             .orElseThrow(
@@ -61,18 +63,18 @@ class ServiceTest {
         }
 
         @Override
-        public Point step(Point request) {
+        public Point step(Void context, Point request) {
             return new Point(request.x() + 1, request.y() + 1);
         }
 
         @Override
-        public Optional<Color> color(short request) {
+        public Optional<Color> color(Void context, short request) {
             int tagNumber = Short.toUnsignedInt(request);
             return tagNumber == 0 ? Optional.empty() : Optional.of(Color.fromTagNumber(tagNumber));
         }
 
         @Override
-        public long sum(IntList request) {
+        public long sum(Void context, IntList request) {
             long sum = 0;
             for (int index = 0; index < request.size(); index++) {
                 sum += Integer.toUnsignedLong(request.getInt(index));
@@ -82,52 +84,101 @@ class ServiceTest {
     }
 
     /** The service with calls named like keywords & like functions of the tests. */
-    static final class TestNames implements Names {
+    static final class TestNames implements Names<Void> {
 
         @Override
-        public int type(int request) {
+        public int type(Void context, int request) {
             return request + 1;
         }
 
         @Override
-        public int self(int request) {
+        public int self(Void context, int request) {
             return request + 2;
         }
 
         @Override
-        public int handle(int request) {
+        public int handle(Void context, int request) {
             return request + 3;
         }
 
         @Override
-        public int new_(int request) {
+        public int new_(Void context, int request) {
             return request + 4;
         }
     }
 
     /** The service without calls of the tests. */
-    static final class TestSilent implements Silent {}
+    static final class TestSilent implements Silent<Void> {}
 
     /** The greeter of the tests whose {@code step} fails with an exception of its own. */
     static final class FailingGreeter extends TestGreeter {
 
         @Override
-        public Point step(Point request) {
+        public Point step(Void context, Point request) {
             throw new IllegalStateException("a secret");
         }
     }
 
+    /** The service of the tests with a context, which is the number its calls add to a request. */
+    static final class AddingNames implements Names<Integer> {
+
+        @Override
+        public int type(Integer context, int request) {
+            return request + context;
+        }
+
+        @Override
+        public int self(Integer context, int request) {
+            return request + context;
+        }
+
+        @Override
+        public int handle(Integer context, int request) {
+            return request + context;
+        }
+
+        @Override
+        public int new_(Integer context, int request) {
+            return request + context;
+        }
+    }
+
+    /**
+     * The authorizer of the tests, whose key is the number that is the context.
+     *
+     * <p>The {@code new} call needs a key of at least 100.
+     */
+    static final class NumberKeys implements Authorizer<Integer> {
+
+        @Override
+        public Integer authorize(String service, String call, HttpExchange exchange)
+                throws ServiceException {
+            assertEquals("services.Names", service);
+            int key;
+            try {
+                key = Integer.parseInt(exchange.getRequestHeaders().getFirst("Authorization"));
+            } catch (NumberFormatException error) {
+                throw new ServiceException(ServiceErrorReason.UNAUTHORIZED);
+            }
+            if (call.equals("new") && key < 100) {
+                throw new ServiceException(ServiceErrorReason.FORBIDDEN);
+            }
+            return key;
+        }
+    }
+
     /** The router of the greeter of the tests. */
-    private static final HttpRouter ROUTER = new HttpRouter(new GreeterService(new TestGreeter()));
+    private static final HttpRouter<Void> ROUTER =
+            new HttpRouter<>(new GreeterService<>(new TestGreeter()));
 
     /**
      * Handles the binary {@code request} of the {@code call} with the {@code service}.
      *
      * @return the binary response
      */
-    private static byte[] handle(Service service, String call, byte... request)
+    private static byte[] handle(Service<Void> service, String call, byte... request)
             throws ServiceException {
-        return service.handle(call, Format.BINARY, request);
+        return service.handle(null, call, Format.BINARY, request);
     }
 
     /**
@@ -135,9 +186,9 @@ class ServiceTest {
      *
      * @return the JSON response
      */
-    private static String handleJson(Service service, String call, String request)
+    private static String handleJson(Service<Void> service, String call, String request)
             throws ServiceException {
-        return new String(service.handle(call, Format.JSON, request.getBytes(UTF_8)), UTF_8);
+        return new String(service.handle(null, call, Format.JSON, request.getBytes(UTF_8)), UTF_8);
     }
 
     /**
@@ -171,6 +222,22 @@ class ServiceTest {
     }
 
     /**
+     * Posts the {@code body} to the {@code uri} with the {@code client}, with the {@code key} if it
+     * isn't {@code null}.
+     *
+     * @return the response
+     */
+    private static HttpResponse<byte[]> postWithKey(
+            HttpClient client, URI uri, String key, byte[] body) throws Exception {
+        HttpRequest.Builder request =
+                HttpRequest.newBuilder(uri).POST(HttpRequest.BodyPublishers.ofByteArray(body));
+        if (key != null) {
+            request.header("Authorization", key);
+        }
+        return client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    /**
      * Gets the text of the body of the {@code response}.
      *
      * @return the text
@@ -186,14 +253,14 @@ class ServiceTest {
         assertEquals(List.of("type", "self", "handle", "new"), NamesService.CALLS);
         assertTrue(SilentService.CALLS.isEmpty());
 
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<Void> service = new GreeterService<>(new TestGreeter());
         assertEquals(GreeterService.NAME, service.name());
         assertEquals(GreeterService.CALLS, service.calls());
     }
 
     @Test
     void calls() throws Exception {
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<Void> service = new GreeterService<>(new TestGreeter());
 
         GreetRequest request = new GreetRequest().withName("Ada");
         byte[] response = handle(service, "greet", request.encode());
@@ -249,7 +316,7 @@ class ServiceTest {
         }
 
         // the body of an error is its reason phrase & its message
-        HttpRouter router = new HttpRouter(new NamesService(new TestNames()));
+        HttpRouter<Void> router = new HttpRouter<>(new NamesService<>(new TestNames()));
         HttpRouter.Response response =
                 router.route("POST", "/services.Names/type", null, null, new byte[] {1});
         assertEquals(400, response.status());
@@ -259,7 +326,7 @@ class ServiceTest {
 
     @Test
     void errors() throws Exception {
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<Void> service = new GreeterService<>(new TestGreeter());
 
         // a call the service doesn't have
         assertEquals(ServiceErrorReason.NOT_FOUND, reason(() -> handle(service, "missing")));
@@ -283,13 +350,13 @@ class ServiceTest {
         assertEquals(ServiceErrorReason.BAD_REQUEST, error.reason());
         assertNull(error.getMessage());
 
-        SilentService silent = new SilentService(new TestSilent());
+        SilentService<Void> silent = new SilentService<>(new TestSilent());
         assertEquals(ServiceErrorReason.NOT_FOUND, reason(() -> handle(silent, "anything")));
     }
 
     @Test
     void jsonCalls() throws Exception {
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<Void> service = new GreeterService<>(new TestGreeter());
 
         // the request & the response are their JSON
         String[][] testCases = {
@@ -313,7 +380,7 @@ class ServiceTest {
         assertEquals(badRequest, reason(() -> handleJson(service, "sum", "{")));
         assertEquals(badRequest, reason(() -> handleJson(service, "sum", "[1] 2")));
         byte[] notUtf8 = {'"', (byte) 0xFF, '"'};
-        assertEquals(badRequest, reason(() -> service.handle("greet", Format.JSON, notUtf8)));
+        assertEquals(badRequest, reason(() -> service.handle(null, "greet", Format.JSON, notUtf8)));
     }
 
     @Test
@@ -334,7 +401,7 @@ class ServiceTest {
 
     @Test
     void callsNamedLikeKeywords() throws Exception {
-        NamesService service = new NamesService(new TestNames());
+        NamesService<Void> service = new NamesService<>(new TestNames());
         String[] calls = {"type", "self", "handle", "new"};
         for (int index = 0; index < calls.length; index++) {
             byte[] response = handle(service, calls[index], (byte) 1, (byte) 0, (byte) 0, (byte) 0);
@@ -369,11 +436,11 @@ class ServiceTest {
             reader.endObject();
             reader.end();
 
-            Service service =
+            Service<Void> service =
                     switch (serviceName) {
-                        case "services.Greeter" -> new GreeterService(new TestGreeter());
-                        case "services.Names" -> new NamesService(new TestNames());
-                        case "services.Silent" -> new SilentService(new TestSilent());
+                        case "services.Greeter" -> new GreeterService<>(new TestGreeter());
+                        case "services.Names" -> new NamesService<>(new TestNames());
+                        case "services.Silent" -> new SilentService<>(new TestSilent());
                         default -> throw new AssertionError("expected a test service: " + line);
                     };
             assertEquals(serviceName, service.name(), line);
@@ -381,16 +448,18 @@ class ServiceTest {
             if (response != null) {
                 assertArrayEquals(
                         vectorBytes(format, response),
-                        service.handle(call, format, requestBytes),
+                        service.handle(null, call, format, requestBytes),
                         line);
             } else {
-                Service failing = service;
+                Service<Void> failing = service;
                 String failingCall = call;
                 Format failingFormat = format;
                 ServiceException error =
                         assertThrows(
                                 ServiceException.class,
-                                () -> failing.handle(failingCall, failingFormat, requestBytes),
+                                () ->
+                                        failing.handle(
+                                                null, failingCall, failingFormat, requestBytes),
                                 line);
                 assertEquals(status, error.reason().statusCode(), line);
             }
@@ -441,7 +510,7 @@ class ServiceTest {
         assertEquals(404, response.status());
 
         // an exception that isn't a service exception, without its message
-        HttpRouter failing = new HttpRouter(new GreeterService(new FailingGreeter()));
+        HttpRouter<Void> failing = new HttpRouter<>(new GreeterService<>(new FailingGreeter()));
         response =
                 failing.route(
                         "POST", "/services.Greeter/step", null, null, new Point(5, 6).encode());
@@ -510,7 +579,7 @@ class ServiceTest {
     @Test
     void httpServer() throws Exception {
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext("/", new ServiceHttpHandler(new GreeterService(new TestGreeter())));
+        server.createContext("/", new ServiceHttpHandler(new GreeterService<>(new TestGreeter())));
         server.start();
         try (HttpClient client = HttpClient.newHttpClient()) {
             URI base = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
@@ -549,5 +618,74 @@ class ServiceTest {
         } finally {
             server.stop(0);
         }
+    }
+
+    @Test
+    void routeAuthorization() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext(
+                "/",
+                new ServiceHttpHandler(new NamesService<>(new AddingNames()), new NumberKeys()));
+        server.start();
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            URI base = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
+            byte[] one = {1, 0, 0, 0};
+
+            // the context of a call is from its authorizer, which gets the call
+            Object[][] testCases = {
+                {"type", "10", 200, new byte[] {11, 0, 0, 0}},
+                {"new", "100", 200, new byte[] {101, 0, 0, 0}},
+                {"type", null, 401, "Unauthorized".getBytes(UTF_8)},
+                {"type", "ten", 401, "Unauthorized".getBytes(UTF_8)},
+                {"new", "10", 403, "Forbidden".getBytes(UTF_8)},
+                {"missing", "10", 404, "Not Found".getBytes(UTF_8)},
+            };
+            for (Object[] testCase : testCases) {
+                String call = (String) testCase[0];
+                String key = (String) testCase[1];
+                HttpResponse<byte[]> response =
+                        postWithKey(client, base.resolve("/services.Names/" + call), key, one);
+                String message = "call: " + call + ", key: " + key;
+                assertEquals(testCase[2], response.statusCode(), message);
+                assertArrayEquals((byte[]) testCase[3], response.body(), message);
+            }
+
+            // a call is authorized before its format is checked & its request is read
+            for (String path : List.of("/services.Names/type", "/services.Names/type?fmt=yml")) {
+                HttpResponse<byte[]> response =
+                        postWithKey(client, base.resolve(path), null, new byte[] {1});
+                assertEquals(401, response.statusCode(), path);
+            }
+            HttpResponse<byte[]> response =
+                    postWithKey(client, base.resolve("/services.Names/type"), "10", new byte[] {1});
+            assertEquals(400, response.statusCode());
+        } finally {
+            server.stop(0);
+        }
+
+        // the router reads the body of a call once it is authorized
+        HttpRouter<Integer> router = new HttpRouter<>(new NamesService<>(new AddingNames()));
+        HttpRouter.Response response =
+                router.route(
+                        "POST",
+                        "/services.Names/type",
+                        null,
+                        null,
+                        (String call) -> {
+                            throw new ServiceException(ServiceErrorReason.UNAUTHORIZED);
+                        },
+                        () -> {
+                            throw new AssertionError("the body is read");
+                        });
+        assertEquals(401, response.status());
+        response =
+                router.route(
+                        "POST",
+                        "/services.Names/type",
+                        null,
+                        null,
+                        (String call) -> 10,
+                        () -> new byte[] {1, 0, 0, 0});
+        assertArrayEquals(new byte[] {11, 0, 0, 0}, response.body());
     }
 }

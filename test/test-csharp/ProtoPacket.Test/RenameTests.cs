@@ -60,26 +60,37 @@ public class RenameTests
     public async Task RenamesServices()
     {
         // the name of the service & its calls are the names in the schema
-        FinderService service = new FinderService(new TestFinder());
+        FinderService<uint> service = new FinderService<uint>(new TestFinder());
         Assert.Equal("renames.Lookup", service.Name);
-        string[] calls = ["get"];
+        string[] calls = ["get", "context"];
         Assert.Equal(calls, service.Calls);
         byte[] request = [3, 0, 0, 0];
         byte[] response = [6, 0, 0, 0];
         Assert.Equal(response, await service.HandleAsync(
-            "get", Format.Binary, request, CancellationToken.None));
+            0, "get", Format.Binary, request, CancellationToken.None));
         await Assert.ThrowsAsync<ServiceException>(() => service.HandleAsync(
-            "find", Format.Binary, request, CancellationToken.None));
+            0, "find", Format.Binary, request, CancellationToken.None));
+
+        // a type & a call named like the context & its type parameter
+        byte[] sum = [5, 0, 0, 0];
+        Assert.Equal(sum, await service.HandleAsync(
+            2, "context", Format.Binary, request, CancellationToken.None));
     }
 
     /// <summary>
-    /// The renamed service of the tests, which doubles the number.
+    /// The renamed service of the tests, which doubles the number, or adds the context to it.
     /// </summary>
-    private sealed class TestFinder : IFinder
+    private sealed class TestFinder : IFinder<uint>
     {
-        public Task<uint> FindAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> FindAsync(uint context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request * 2);
+        }
+
+        public Task<TContext> ContextAsync(
+            uint context, TContext request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new TContext { Value = request.Value + context });
         }
     }
 }

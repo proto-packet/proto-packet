@@ -30,32 +30,34 @@ namespace services {
 ///     sum: []u32 returns u64;
 /// }
 /// ```
+template <typename Context = std::monostate>
 class Greeter {
 public:
     virtual ~Greeter() = default;
 
     /// Greets the name. (a message request & response)
-    virtual proto_packet::ServiceResult<::services::GreetResponse> greet(::services::GreetRequest request) = 0;
+    virtual proto_packet::ServiceResult<::services::GreetResponse> greet(const Context& context, ::services::GreetRequest request) = 0;
 
     /// Moves the point by one in both coordinates. (a struct request & response)
-    virtual proto_packet::ServiceResult<::structs::nested::Point> step(::structs::nested::Point request) = 0;
+    virtual proto_packet::ServiceResult<::structs::nested::Point> step(const Context& context, ::structs::nested::Point request) = 0;
 
     /// Gets the color with the tag number. (a number request & an optional enum response)
-    virtual proto_packet::ServiceResult<std::optional<::enums::colors::Color>> color(std::uint16_t request) = 0;
+    virtual proto_packet::ServiceResult<std::optional<::enums::colors::Color>> color(const Context& context, std::uint16_t request) = 0;
 
     /// Adds the numbers. (a list request)
-    virtual proto_packet::ServiceResult<std::uint64_t> sum(std::vector<std::uint32_t> request) = 0;
+    virtual proto_packet::ServiceResult<std::uint64_t> sum(const Context& context, std::vector<std::uint32_t> request) = 0;
 };
 
 /// An implementation of `Greeter` as a runtime service.
-class GreeterService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class GreeterService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `GreeterService` of the `service`, which outlives it.
-    explicit GreeterService(::services::Greeter& service) noexcept
+    explicit GreeterService(::services::Greeter<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::services::Greeter& service() const noexcept {
+    ::services::Greeter<Context>& service() const noexcept {
         return service_;
     }
 
@@ -68,24 +70,24 @@ public:
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "greet") {
-            return proto_packet::handle_call<proto_packet::codec::Type<::services::GreetRequest>, proto_packet::codec::Type<::services::GreetResponse>>(format, request, service_, &::services::Greeter::greet);
+            return proto_packet::handle_call<proto_packet::codec::Type<::services::GreetRequest>, proto_packet::codec::Type<::services::GreetResponse>>(context, format, request, service_, &::services::Greeter<Context>::greet);
         }
         if (call == "step") {
-            return proto_packet::handle_call<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::nested::Point>>(format, request, service_, &::services::Greeter::step);
+            return proto_packet::handle_call<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::nested::Point>>(context, format, request, service_, &::services::Greeter<Context>::step);
         }
         if (call == "color") {
-            return proto_packet::handle_call<proto_packet::codec::U16, proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(format, request, service_, &::services::Greeter::color);
+            return proto_packet::handle_call<proto_packet::codec::U16, proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(context, format, request, service_, &::services::Greeter<Context>::color);
         }
         if (call == "sum") {
-            return proto_packet::handle_call<proto_packet::codec::List<proto_packet::codec::U32>, proto_packet::codec::U64>(format, request, service_, &::services::Greeter::sum);
+            return proto_packet::handle_call<proto_packet::codec::List<proto_packet::codec::U32>, proto_packet::codec::U64>(context, format, request, service_, &::services::Greeter<Context>::sum);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::services::Greeter& service_;
+    ::services::Greeter<Context>& service_;
 };
 
 } // namespace services

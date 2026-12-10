@@ -25,33 +25,33 @@ namespace ProtoPacket.Test.Services;
 /// }
 /// </code>
 /// </summary>
-public interface IGreeter
+public interface IGreeter<TContext>
 {
     /// <summary>
     /// Greets the name. (a message request &amp; response)
     /// </summary>
-    global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Services.GreetResponse> GreetAsync(global::ProtoPacket.Test.Services.GreetRequest request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Services.GreetResponse> GreetAsync(TContext context, global::ProtoPacket.Test.Services.GreetRequest request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// Moves the point by one in both coordinates. (a struct request &amp; response)
     /// </summary>
-    global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Structs.Nested.Point> StepAsync(global::ProtoPacket.Test.Structs.Nested.Point request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Structs.Nested.Point> StepAsync(TContext context, global::ProtoPacket.Test.Structs.Nested.Point request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// Gets the color with the tag number. (a number request &amp; an optional enum response)
     /// </summary>
-    global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Enums.Colors.Color?> ColorAsync(ushort request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Enums.Colors.Color?> ColorAsync(TContext context, ushort request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// Adds the numbers. (a list request)
     /// </summary>
-    global::System.Threading.Tasks.Task<ulong> SumAsync(global::System.Collections.Generic.List<uint> request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<ulong> SumAsync(TContext context, global::System.Collections.Generic.List<uint> request, global::System.Threading.CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// An implementation of <see cref="IGreeter"/> as a runtime service.
+/// An implementation of <see cref="IGreeter{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class GreeterService : global::ProtoPacket.Services.IService
+public sealed class GreeterService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
@@ -59,9 +59,9 @@ public sealed class GreeterService : global::ProtoPacket.Services.IService
     private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["greet", "step", "color", "sum"];
 
     /// <summary>
-    /// Creates a new <see cref="GreeterService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="GreeterService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public GreeterService(global::ProtoPacket.Test.Services.IGreeter service)
+    public GreeterService(global::ProtoPacket.Test.Services.IGreeter<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -70,7 +70,7 @@ public sealed class GreeterService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Test.Services.IGreeter Service { get; }
+    public global::ProtoPacket.Test.Services.IGreeter<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -83,20 +83,20 @@ public sealed class GreeterService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         switch (call)
         {
             case "greet":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestCodec, global::ProtoPacket.Test.Services.GreetResponse, global::ProtoPacket.Test.Services.GreetResponseCodec>(Service.GreetAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestCodec, global::ProtoPacket.Test.Services.GreetResponse, global::ProtoPacket.Test.Services.GreetResponseCodec>(Service.GreetAsync, context, format, request, cancellationToken);
             case "step":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(Service.StepAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(Service.StepAsync, context, format, request, cancellationToken);
             case "color":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Test.Enums.Colors.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(Service.ColorAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Test.Enums.Colors.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(Service.ColorAsync, context, format, request, cancellationToken);
             case "sum":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<global::System.Collections.Generic.List<uint>, global::ProtoPacket.Codecs.ListCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, global::ProtoPacket.Codecs.U64Codec>(Service.SumAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, global::System.Collections.Generic.List<uint>, global::ProtoPacket.Codecs.ListCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, global::ProtoPacket.Codecs.U64Codec>(Service.SumAsync, context, format, request, cancellationToken);
             default:
                 return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
         }

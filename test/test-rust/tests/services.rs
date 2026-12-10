@@ -3,10 +3,14 @@ mod support;
 
 use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
+use axum::http::header::AUTHORIZATION;
 use axum::http::header::CONTENT_TYPE;
+use axum::http::request::Parts;
 use axum::http::{Request, StatusCode};
 use axum::response::IntoResponse;
-use proto_packet::service::{Format, Service, ServiceError, ServiceErrorReason, router};
+use proto_packet::service::{
+    Authorize, Format, Service, ServiceError, ServiceErrorReason, authorized_router, router,
+};
 use proto_packet::types::Float64;
 use proto_packet_test::enums::colors::Color;
 use proto_packet_test::services::{
@@ -25,20 +29,26 @@ use tower::ServiceExt;
 struct TestGreeter;
 
 impl Greeter for TestGreeter {
-    async fn greet(&self, request: GreetRequest) -> Result<GreetResponse, ServiceError> {
+    type Context = ();
+
+    async fn greet(
+        &self,
+        _context: &(),
+        request: GreetRequest,
+    ) -> Result<GreetResponse, ServiceError> {
         let name: &str = request.name().ok_or(ServiceErrorReason::BadRequest)?;
         Ok(GreetResponse::default().with_greeting(Some(format!("Hello, {name}!"))))
     }
 
-    async fn step(&self, request: Point) -> Result<Point, ServiceError> {
+    async fn step(&self, _context: &(), request: Point) -> Result<Point, ServiceError> {
         Ok(Point::new(request.x() + 1, request.y() + 1))
     }
 
-    async fn color(&self, request: u16) -> Result<Option<Color>, ServiceError> {
+    async fn color(&self, _context: &(), request: u16) -> Result<Option<Color>, ServiceError> {
         Ok(NonZeroU16::new(request).map(Color::from_tag_number))
     }
 
-    async fn sum(&self, request: Vec<u32>) -> Result<u64, ServiceError> {
+    async fn sum(&self, _context: &(), request: Vec<u32>) -> Result<u64, ServiceError> {
         Ok(request.into_iter().map(u64::from).sum())
     }
 }
@@ -48,19 +58,21 @@ impl Greeter for TestGreeter {
 struct TestNames;
 
 impl Names for TestNames {
-    async fn r#type(&self, request: u32) -> Result<u32, ServiceError> {
+    type Context = ();
+
+    async fn r#type(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request + 1)
     }
 
-    async fn self_(&self, request: u32) -> Result<u32, ServiceError> {
+    async fn self_(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request + 2)
     }
 
-    async fn handle(&self, request: u32) -> Result<u32, ServiceError> {
+    async fn handle(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request + 3)
     }
 
-    async fn new_(&self, request: u32) -> Result<u32, ServiceError> {
+    async fn new_(&self, _context: &(), request: u32) -> Result<u32, ServiceError> {
         Ok(request + 4)
     }
 }
@@ -69,22 +81,77 @@ impl Names for TestNames {
 #[derive(Debug, Default)]
 struct TestSilent;
 
-impl Silent for TestSilent {}
+impl Silent for TestSilent {
+    type Context = ();
+}
+
+/// The service of the tests with a context, which is the number its calls add to a request.
+#[derive(Debug, Default)]
+struct AddingNames;
+
+impl Names for AddingNames {
+    type Context = u32;
+
+    async fn r#type(&self, context: &u32, request: u32) -> Result<u32, ServiceError> {
+        Ok(request + context)
+    }
+
+    async fn self_(&self, context: &u32, request: u32) -> Result<u32, ServiceError> {
+        Ok(request + context)
+    }
+
+    async fn handle(&self, context: &u32, request: u32) -> Result<u32, ServiceError> {
+        Ok(request + context)
+    }
+
+    async fn new_(&self, context: &u32, request: u32) -> Result<u32, ServiceError> {
+        Ok(request + context)
+    }
+}
+
+/// The authorizer of the tests, whose key is the number that is the context.
+///
+/// # Note
+/// - The `new` call needs a key of at least 100.
+#[derive(Debug, Default)]
+struct NumberKeys;
+
+impl Authorize for NumberKeys {
+    type Context = u32;
+
+    async fn authorize(
+        &self,
+        service: &str,
+        call: &str,
+        parts: &Parts,
+    ) -> Result<Self::Context, ServiceError> {
+        assert_eq!(service, "services.Names");
+        let key: u32 = parts
+            .headers
+            .get(AUTHORIZATION)
+            .and_then(|key| key.to_str().ok()?.parse().ok())
+            .ok_or(ServiceErrorReason::Unauthorized)?;
+        if call == "new" && key < 100 {
+            return Err(ServiceErrorReason::Forbidden.into());
+        }
+        Ok(key)
+    }
+}
 
 /// Handles the `call` with the binary `request` with the `service`.
 fn handle<S>(service: &S, call: &str, request: &[u8]) -> Result<Vec<u8>, ServiceError>
 where
-    S: Service,
+    S: Service<Context = ()>,
 {
-    run(service.handle(call, Format::Binary, request))
+    run(service.handle(&(), call, Format::Binary, request))
 }
 
 /// Handles the `call` with the JSON `request` with the `service`. Gets the JSON response.
 fn handle_json<S>(service: &S, call: &str, request: &str) -> Result<String, ServiceError>
 where
-    S: Service,
+    S: Service<Context = ()>,
 {
-    run(service.handle(call, Format::Json, request.as_bytes()))
+    run(service.handle(&(), call, Format::Json, request.as_bytes()))
         .map(|response: Vec<u8>| String::from_utf8(response).unwrap())
 }
 
@@ -109,9 +176,11 @@ fn handle_vector(
     request: &[u8],
 ) -> Result<Vec<u8>, ServiceError> {
     match service {
-        "services.Greeter" => run(GreeterService::new(TestGreeter).handle(call, format, request)),
-        "services.Names" => run(NamesService::new(TestNames).handle(call, format, request)),
-        "services.Silent" => run(SilentService::new(TestSilent).handle(call, format, request)),
+        "services.Greeter" => {
+            run(GreeterService::new(TestGreeter).handle(&(), call, format, request))
+        }
+        "services.Names" => run(NamesService::new(TestNames).handle(&(), call, format, request)),
+        "services.Silent" => run(SilentService::new(TestSilent).handle(&(), call, format, request)),
         _ => panic!("expected a test service: {service}"),
     }
 }
@@ -151,6 +220,27 @@ async fn post_with_type(
     (
         status,
         content_type,
+        to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+    )
+}
+
+/// Posts the `request` to the `path` of the `router` with the `key`. Gets the status & the body.
+async fn post_with_key(
+    router: Router,
+    path: &str,
+    key: Option<&str>,
+    request: Vec<u8>,
+) -> (StatusCode, Bytes) {
+    let mut request: Request<Body> = Request::post(path).body(Body::from(request)).unwrap();
+    if let Some(key) = key {
+        request
+            .headers_mut()
+            .insert(AUTHORIZATION, key.parse().unwrap());
+    }
+    let response = router.oneshot(request).await.unwrap();
+    let status: StatusCode = response.status();
+    (
+        status,
         to_bytes(response.into_body(), usize::MAX).await.unwrap(),
     )
 }
@@ -493,5 +583,47 @@ async fn route_formats() {
 
     // a JSON request that isn't valid
     let (status, _) = post(router, "/services.Greeter/step?fmt=json", point).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn route_authorization() {
+    let router: Router = authorized_router(
+        Arc::new(NamesService::new(AddingNames)),
+        Arc::new(NumberKeys),
+    );
+    let one: Vec<u8> = 1u32.to_le_bytes().to_vec();
+
+    // the context of a call is from its authorizer, which gets the call
+    let test_cases: [(&str, Option<&str>, StatusCode, &[u8]); 6] = [
+        ("type", Some("10"), StatusCode::OK, &11u32.to_le_bytes()),
+        ("new", Some("100"), StatusCode::OK, &101u32.to_le_bytes()),
+        ("type", None, StatusCode::UNAUTHORIZED, b"Unauthorized"),
+        (
+            "type",
+            Some("ten"),
+            StatusCode::UNAUTHORIZED,
+            b"Unauthorized",
+        ),
+        ("new", Some("10"), StatusCode::FORBIDDEN, b"Forbidden"),
+        ("missing", Some("10"), StatusCode::NOT_FOUND, b""),
+    ];
+    for (call, key, status, body) in test_cases {
+        let path: String = format!("/services.Names/{call}");
+        let found = post_with_key(router.clone(), &path, key, one.clone()).await;
+        assert_eq!(
+            found,
+            (status, Bytes::copy_from_slice(body)),
+            "call: {call}, key: {key:?}"
+        );
+    }
+
+    // a call is authorized before its format is checked & its request is read
+    let test_cases: [&str; 2] = ["/services.Names/type", "/services.Names/type?fmt=yml"];
+    for path in test_cases {
+        let (status, _) = post_with_key(router.clone(), path, None, vec![1]).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED, "path: {path}");
+    }
+    let (status, _) = post_with_key(router, "/services.Names/type", Some("10"), vec![1]).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }

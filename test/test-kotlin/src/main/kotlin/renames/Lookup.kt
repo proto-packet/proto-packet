@@ -17,12 +17,14 @@ import io.github.protopacket.service.ServiceException
  *     };
  * }
  * ```
+ *
+ * @param C the type of the context of a call, which the transport gives it
  */
-interface Lookup {
+interface Lookup<C> {
     /**
      * A call renamed in Rust.
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun get(request: Int): Int
+    @Throws(ServiceException::class) fun get(context: C, request: Int): Int
 }

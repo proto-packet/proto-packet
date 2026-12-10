@@ -17,28 +17,30 @@ namespace deprecated {
 ///     deprecated old_ping: u8 returns u8;
 /// }
 /// ```
+template <typename Context = std::monostate>
 class Pinger {
 public:
     virtual ~Pinger() = default;
 
     /// Pings.
-    virtual proto_packet::ServiceResult<std::uint8_t> ping(std::uint8_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint8_t> ping(const Context& context, std::uint8_t request) = 0;
 
     /// An old ping. Use a ping instead.
     ///
     /// @deprecated
-    virtual proto_packet::ServiceResult<std::uint8_t> old_ping(std::uint8_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint8_t> old_ping(const Context& context, std::uint8_t request) = 0;
 };
 
 /// An implementation of `Pinger` as a runtime service.
-class PingerService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class PingerService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `PingerService` of the `service`, which outlives it.
-    explicit PingerService(::deprecated::Pinger& service) noexcept
+    explicit PingerService(::deprecated::Pinger<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::deprecated::Pinger& service() const noexcept {
+    ::deprecated::Pinger<Context>& service() const noexcept {
         return service_;
     }
 
@@ -51,18 +53,18 @@ public:
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "ping") {
-            return proto_packet::handle_call<proto_packet::codec::U8, proto_packet::codec::U8>(format, request, service_, &::deprecated::Pinger::ping);
+            return proto_packet::handle_call<proto_packet::codec::U8, proto_packet::codec::U8>(context, format, request, service_, &::deprecated::Pinger<Context>::ping);
         }
         if (call == "old_ping") {
-            return proto_packet::handle_call<proto_packet::codec::U8, proto_packet::codec::U8>(format, request, service_, &::deprecated::Pinger::old_ping);
+            return proto_packet::handle_call<proto_packet::codec::U8, proto_packet::codec::U8>(context, format, request, service_, &::deprecated::Pinger<Context>::old_ping);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::deprecated::Pinger& service_;
+    ::deprecated::Pinger<Context>& service_;
 };
 
 } // namespace deprecated

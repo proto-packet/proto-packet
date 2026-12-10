@@ -1,6 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -29,15 +30,15 @@ public class ServiceTests
     [Fact]
     public void HasNamesAndCalls()
     {
-        GreeterService greeter = new GreeterService(new TestGreeter());
+        GreeterService<NoContext> greeter = new GreeterService<NoContext>(new TestGreeter());
         Assert.Equal("services.Greeter", greeter.Name);
         string[] calls = ["greet", "step", "color", "sum"];
         Assert.Equal(calls, greeter.Calls);
-        NamesService names = new NamesService(new TestNames());
+        NamesService<NoContext> names = new NamesService<NoContext>(new TestNames());
         Assert.Equal("services.Names", names.Name);
         calls = ["type", "self", "handle", "new"];
         Assert.Equal(calls, names.Calls);
-        SilentService silent = new SilentService(new TestSilent());
+        SilentService<NoContext> silent = new SilentService<NoContext>(new TestSilent());
         Assert.Equal("services.Silent", silent.Name);
         Assert.Empty(silent.Calls);
     }
@@ -45,7 +46,7 @@ public class ServiceTests
     [Fact]
     public async Task HandlesCalls()
     {
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
 
         byte[] request = new GreetRequest { Name = "Ada" }.Encode();
         byte[] response = await Handle(service, "greet", request);
@@ -70,7 +71,7 @@ public class ServiceTests
     [Fact]
     public async Task FailsCalls()
     {
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
 
         // a call the service doesn't have, which is case-sensitive & isn't a reserved name
         string[] missing = ["missing", "Greet", "farewell"];
@@ -96,12 +97,12 @@ public class ServiceTests
         Assert.Equal(ServiceErrorReason.BadRequest, error.Reason);
         Assert.Null(error.Detail);
 
-        SilentService silent = new SilentService(new TestSilent());
+        SilentService<NoContext> silent = new SilentService<NoContext>(new TestSilent());
         error = await Fail(Handle(silent, "anything", []));
         Assert.Equal(ServiceErrorReason.NotFound, error.Reason);
 
         // any other exception of the call is thrown as it is
-        NamesService broken = new NamesService(new BrokenNames());
+        NamesService<NoContext> broken = new NamesService<NoContext>(new BrokenNames());
         byte[] one = [1, 0, 0, 0];
         InvalidOperationException exception =
             await Assert.ThrowsAsync<InvalidOperationException>(() => Handle(broken, "type", one));
@@ -117,9 +118,9 @@ public class ServiceTests
     public async Task HandlesJsonCalls(string call, string request, string response)
     {
         // the request & the response are in their JSON text, where a `u64` is text
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
         byte[] found = await service.HandleAsync(
-            call, Format.Json, Encoding.UTF8.GetBytes(request), CancellationToken.None);
+            default, call, Format.Json, Encoding.UTF8.GetBytes(request), CancellationToken.None);
         Assert.Equal(response, Encoding.UTF8.GetString(found));
     }
 
@@ -130,9 +131,9 @@ public class ServiceTests
     public async Task FailsJsonCalls(string call, string request)
     {
         // a request that isn't a value of the type
-        GreeterService service = new GreeterService(new TestGreeter());
+        GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
         Task<byte[]> response = service.HandleAsync(
-            call, Format.Json, Encoding.UTF8.GetBytes(request), CancellationToken.None);
+            default, call, Format.Json, Encoding.UTF8.GetBytes(request), CancellationToken.None);
         Assert.Equal(ServiceErrorReason.BadRequest, (await Fail(response)).Reason);
     }
 
@@ -224,7 +225,7 @@ public class ServiceTests
     [InlineData("new", 5u)]
     public async Task HandlesCallsNamedLikeKeywords(string call, uint response)
     {
-        NamesService service = new NamesService(new TestNames());
+        NamesService<NoContext> service = new NamesService<NoContext>(new TestNames());
         byte[] one = [1, 0, 0, 0];
         byte[] found = await Handle(service, call, one);
         Assert.Equal(response, BinaryPrimitives.ReadUInt32LittleEndian(found));
@@ -236,15 +237,15 @@ public class ServiceTests
         string service, string call, string format, string request, string? response, int status)
     {
         Format callFormat = Format.FromName(format) ?? throw new ArgumentException(format);
-        IService dispatcher = service switch
+        IService<NoContext> dispatcher = service switch
         {
-            "services.Greeter" => new GreeterService(new TestGreeter()),
-            "services.Names" => new NamesService(new TestNames()),
-            "services.Silent" => new SilentService(new TestSilent()),
+            "services.Greeter" => new GreeterService<NoContext>(new TestGreeter()),
+            "services.Names" => new NamesService<NoContext>(new TestNames()),
+            "services.Silent" => new SilentService<NoContext>(new TestSilent()),
             _ => throw new ArgumentException(service),
         };
         Task<byte[]> found = dispatcher.HandleAsync(
-            call, callFormat, Bytes(callFormat, request), CancellationToken.None);
+            default, call, callFormat, Bytes(callFormat, request), CancellationToken.None);
         if (response is null)
         {
             Assert.Equal(status, (await Fail(found)).Reason.StatusCode);
@@ -258,7 +259,7 @@ public class ServiceTests
     [Fact]
     public async Task RoutesCalls()
     {
-        ServiceRouter router = new ServiceRouter(new GreeterService(new TestGreeter()));
+        ServiceRouter router = new ServiceRouter(new GreeterService<NoContext>(new TestGreeter()));
 
         byte[] point = new Point { X = 5, Y = 6 }.Encode();
         HttpReply reply = await Post(router, "/services.Greeter/step", point);
@@ -282,7 +283,7 @@ public class ServiceTests
         Assert.Equal("Method Not Allowed", Encoding.UTF8.GetString(reply.Body));
 
         // an exception that isn't a service exception, without its message
-        ServiceRouter broken = new ServiceRouter(new NamesService(new BrokenNames()));
+        ServiceRouter broken = new ServiceRouter(new NamesService<NoContext>(new BrokenNames()));
         reply = await Post(broken, "/services.Names/type", [1, 0, 0, 0]);
         Assert.Equal(500, reply.StatusCode);
         Assert.Equal("Internal Server Error", Encoding.UTF8.GetString(reply.Body));
@@ -291,8 +292,9 @@ public class ServiceTests
     [Fact]
     public async Task RoutesCallsOfServices()
     {
-        GreeterService greeter = new GreeterService(new TestGreeter());
-        ServiceRouter router = new ServiceRouter(greeter, new NamesService(new TestNames()));
+        GreeterService<NoContext> greeter = new GreeterService<NoContext>(new TestGreeter());
+        NamesService<NoContext> names = new NamesService<NoContext>(new TestNames());
+        ServiceRouter router = new ServiceRouter(greeter, names);
         byte[] one = [1, 0, 0, 0];
         byte[] two = [2, 0, 0, 0];
         Assert.Equal(two, (await Post(router, "/services.Names/type", one)).Body);
@@ -305,7 +307,7 @@ public class ServiceTests
     [Fact]
     public async Task RoutesFormats()
     {
-        ServiceRouter router = new ServiceRouter(new GreeterService(new TestGreeter()));
+        ServiceRouter router = new ServiceRouter(new GreeterService<NoContext>(new TestGreeter()));
         byte[] point = new Point { X = 5, Y = 6 }.Encode();
         byte[] stepped = [6, 0, 0, 0, 7, 0, 0, 0];
         byte[] json = Encoding.UTF8.GetBytes("{\"x\":5,\"y\":6}");
@@ -364,12 +366,46 @@ public class ServiceTests
         Assert.Equal(400, invalid.StatusCode);
     }
 
+    [Fact]
+    public async Task RoutesAuthorization()
+    {
+        NamesService<uint> names = new NamesService<uint>(new AddingNames());
+        ServiceRouter<uint> router = new ServiceRouter<uint>(new NumberKeys(), names);
+        byte[] one = [1, 0, 0, 0];
+
+        // the context of a call is from its authorizer, which gets the call
+        (string Call, string? Key, int Status, byte[] Body)[] calls =
+        [
+            ("type", "10", 200, [11, 0, 0, 0]),
+            ("new", "100", 200, [101, 0, 0, 0]),
+            ("type", null, 401, "Unauthorized"u8.ToArray()),
+            ("type", "ten", 401, "Unauthorized"u8.ToArray()),
+            ("new", "10", 403, "Forbidden"u8.ToArray()),
+            ("missing", "10", 404, "Not Found"u8.ToArray()),
+        ];
+        foreach ((string call, string? key, int status, byte[] body) in calls)
+        {
+            HttpReply reply = await PostWithKey(router, $"/services.Names/{call}", key, one);
+            Assert.Equal(status, reply.StatusCode);
+            Assert.Equal(body, reply.Body);
+        }
+
+        // a call is authorized before its format is checked & its request is decoded
+        string[] targets = ["/services.Names/type", "/services.Names/type?fmt=yml"];
+        foreach (string target in targets)
+        {
+            Assert.Equal(401, (await PostWithKey(router, target, null, [1])).StatusCode);
+        }
+        HttpReply invalid = await PostWithKey(router, "/services.Names/type", "10", [1]);
+        Assert.Equal(400, invalid.StatusCode);
+    }
+
     /// <summary>
     /// Handles the <paramref name="call"/> with the binary <paramref name="request"/>.
     /// </summary>
-    private static Task<byte[]> Handle(IService service, string call, byte[] request)
+    private static Task<byte[]> Handle(IService<NoContext> service, string call, byte[] request)
     {
-        return service.HandleAsync(call, Format.Binary, request, CancellationToken.None);
+        return service.HandleAsync(default, call, Format.Binary, request, CancellationToken.None);
     }
 
     /// <summary>
@@ -393,6 +429,27 @@ public class ServiceTests
     }
 
     /// <summary>
+    /// Posts the <paramref name="request"/> with the <paramref name="key"/> to a target.
+    /// </summary>
+    /// <remarks>
+    /// The key is in the <c>authorization</c> header, whose name is in lower case like in HTTP/2.
+    /// </remarks>
+    private static Task<HttpReply> PostWithKey<TContext>(
+        ServiceRouter<TContext> router, string target, string? key, byte[] request)
+    {
+        int start = target.IndexOf('?', StringComparison.Ordinal);
+        string path = start < 0 ? target : target[..start];
+        string? query = start < 0 ? null : target[start..];
+        Dictionary<string, string> headers = new Dictionary<string, string>();
+        if (key is not null)
+        {
+            headers.Add("authorization", key);
+        }
+        HttpRequestHead head = new HttpRequestHead("POST", path, query, headers);
+        return router.RouteAsync(head, request, CancellationToken.None);
+    }
+
+    /// <summary>
     /// Gets the bytes of the <paramref name="text"/> of a vector in the <paramref name="format"/>.
     /// </summary>
     private static byte[] Bytes(Format format, string text)
@@ -403,26 +460,29 @@ public class ServiceTests
     /// <summary>
     /// The greeter of the tests.
     /// </summary>
-    private sealed class TestGreeter : IGreeter
+    private sealed class TestGreeter : IGreeter<NoContext>
     {
         public Task<GreetResponse> GreetAsync(
-            GreetRequest request, CancellationToken cancellationToken)
+            NoContext context, GreetRequest request, CancellationToken cancellationToken)
         {
             string name = request.Name ?? throw new ServiceException(ServiceErrorReason.BadRequest);
             return Task.FromResult(new GreetResponse { Greeting = $"Hello, {name}!" });
         }
 
-        public Task<Point> StepAsync(Point request, CancellationToken cancellationToken)
+        public Task<Point> StepAsync(
+            NoContext context, Point request, CancellationToken cancellationToken)
         {
             return Task.FromResult(new Point { X = request.X + 1, Y = request.Y + 1 });
         }
 
-        public Task<Color?> ColorAsync(ushort request, CancellationToken cancellationToken)
+        public Task<Color?> ColorAsync(
+            NoContext context, ushort request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request == 0 ? null : (Color?)request);
         }
 
-        public Task<ulong> SumAsync(List<uint> request, CancellationToken cancellationToken)
+        public Task<ulong> SumAsync(
+            NoContext context, List<uint> request, CancellationToken cancellationToken)
         {
             ulong sum = 0;
             foreach (uint number in request)
@@ -436,24 +496,28 @@ public class ServiceTests
     /// <summary>
     /// The service with calls named like keywords and like the members of its dispatcher.
     /// </summary>
-    private sealed class TestNames : INames
+    private sealed class TestNames : INames<NoContext>
     {
-        public Task<uint> TypeAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> TypeAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request + 1);
         }
 
-        public Task<uint> SelfAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> SelfAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request + 2);
         }
 
-        public Task<uint> HandleAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> HandleAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request + 3);
         }
 
-        public Task<uint> NewAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> NewAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromResult(request + 4);
         }
@@ -462,29 +526,33 @@ public class ServiceTests
     /// <summary>
     /// The service without calls of the tests.
     /// </summary>
-    private sealed class TestSilent : ISilent;
+    private sealed class TestSilent : ISilent<NoContext>;
 
     /// <summary>
     /// A service whose calls fail with an exception that isn't a service exception.
     /// </summary>
-    private sealed class BrokenNames : INames
+    private sealed class BrokenNames : INames<NoContext>
     {
-        public Task<uint> TypeAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> TypeAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             throw new InvalidOperationException("broken");
         }
 
-        public Task<uint> SelfAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> SelfAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromException<uint>(new InvalidOperationException("broken"));
         }
 
-        public Task<uint> HandleAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> HandleAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromException<uint>(new InvalidOperationException("broken"));
         }
 
-        public Task<uint> NewAsync(uint request, CancellationToken cancellationToken)
+        public Task<uint> NewAsync(
+            NoContext context, uint request, CancellationToken cancellationToken)
         {
             return Task.FromException<uint>(new InvalidOperationException("broken"));
         }
@@ -493,19 +561,74 @@ public class ServiceTests
     /// <summary>
     /// A runtime service with a call that fails with the <paramref name="error"/>.
     /// </summary>
-    private sealed class FailingService(ServiceException error) : IService
+    private sealed class FailingService(ServiceException error) : IService<NoContext>
     {
         public string Name => "tests.Failing";
 
         public IReadOnlyList<string> Calls => ["fail"];
 
         public Task<byte[]> HandleAsync(
+            NoContext context,
             string call,
             Format format,
             ReadOnlyMemory<byte> request,
             CancellationToken cancellationToken)
         {
             return Task.FromException<byte[]>(error);
+        }
+    }
+
+    /// <summary>
+    /// The service of the tests with a context, which is the number its calls add to a request.
+    /// </summary>
+    private sealed class AddingNames : INames<uint>
+    {
+        public Task<uint> TypeAsync(uint context, uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request + context);
+        }
+
+        public Task<uint> SelfAsync(uint context, uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request + context);
+        }
+
+        public Task<uint> HandleAsync(uint context, uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request + context);
+        }
+
+        public Task<uint> NewAsync(uint context, uint request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(request + context);
+        }
+    }
+
+    /// <summary>
+    /// The authorizer of the tests, whose key is the number that is the context.
+    /// </summary>
+    /// <remarks>
+    /// The <c>new</c> call needs a key of at least 100.
+    /// </remarks>
+    private sealed class NumberKeys : IAuthorizer<uint>
+    {
+        public Task<uint> AuthorizeAsync(
+            string service,
+            string call,
+            HttpRequestHead request,
+            CancellationToken cancellationToken)
+        {
+            Assert.Equal("services.Names", service);
+            if (!request.Headers.TryGetValue("Authorization", out string? text)
+                || !uint.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out uint key))
+            {
+                throw new ServiceException(ServiceErrorReason.Unauthorized);
+            }
+            if (call == "new" && key < 100)
+            {
+                throw new ServiceException(ServiceErrorReason.Forbidden);
+            }
+            return Task.FromResult(key);
         }
     }
 }

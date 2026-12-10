@@ -69,10 +69,11 @@ const bytes: Uint8Array = Order.encode({ items: pp.mapList(rows, (row: Row): Ite
 
 A service is an interface with an async method for each call, & a class that dispatches the calls to an implementation.
 The class of a `Greeter` is a `GreeterService`, which is a `pp.Service`, & `pp.fetchHandler` serves it over HTTP.
+Each method gets the context of its call & its request, & the context is `void` unless the service is authorized.
 
 ```ts
 const greeter: Greeter = {
-  async greet(request: GreetRequest): Promise<GreetResponse> {
+  async greet(_context: void, request: GreetRequest): Promise<GreetResponse> {
     if (request.name === undefined) {
       throw new pp.ServiceError('BadRequest', 'expected a name');
     }
@@ -87,6 +88,28 @@ A call is a `POST` to `/{service}/{call}`, such as `/services.Greeter/greet`, wi
 Its format is the `fmt` query parameter (`binary` or `json`), or else the `Content-Type`, or else binary.
 A `pp.ServiceError` is its HTTP status, & any other error is a `500`.
 The handler is a function of a `Request` to a `Response`, so Deno, Bun & workers serve it as it is.
+
+`pp.authorizedFetchHandler` runs an authorizer before each call, which gets the context of the call from its request.
+It gets the names of the service & the call, & throws a `pp.ServiceError` like `Unauthorized` to reject the call.
+A call that isn't authorized isn't read.
+
+```ts
+const authorize: pp.Authorize<User> = async (_service: string, _call: string, request: Request): Promise<User> => {
+  const user: User | undefined = await findUser(request.headers.get('authorization'));
+  if (user === undefined) {
+    throw new pp.ServiceError('Unauthorized');
+  }
+  return user;
+};
+
+const userGreeter: Greeter<User> = {
+  async greet(user: User, request: GreetRequest): Promise<GreetResponse> {
+    return { greeting: `Hello, ${request.name ?? user.name}!` };
+  },
+};
+
+Deno.serve(pp.authorizedFetchHandler(new GreeterService(userGreeter), authorize));
+```
 
 ## Runtimes
 

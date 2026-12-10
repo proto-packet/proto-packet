@@ -23,33 +23,33 @@ namespace ProtoPacket.Test.Services;
 /// }
 /// </code>
 /// </summary>
-public interface INames
+public interface INames<TContext>
 {
     /// <summary>
     /// A call named like a keyword.
     /// </summary>
-    global::System.Threading.Tasks.Task<uint> TypeAsync(uint request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<uint> TypeAsync(TContext context, uint request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// A call named like a keyword that can't be raw.
     /// </summary>
-    global::System.Threading.Tasks.Task<uint> SelfAsync(uint request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<uint> SelfAsync(TContext context, uint request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// A call named like the function of the wrapper that handles a call.
     /// </summary>
-    global::System.Threading.Tasks.Task<uint> HandleAsync(uint request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<uint> HandleAsync(TContext context, uint request, global::System.Threading.CancellationToken cancellationToken);
 
     /// <summary>
     /// A call named like the constructor of the wrapper.
     /// </summary>
-    global::System.Threading.Tasks.Task<uint> NewAsync(uint request, global::System.Threading.CancellationToken cancellationToken);
+    global::System.Threading.Tasks.Task<uint> NewAsync(TContext context, uint request, global::System.Threading.CancellationToken cancellationToken);
 }
 
 /// <summary>
-/// An implementation of <see cref="INames"/> as a runtime service.
+/// An implementation of <see cref="INames{TContext}"/> as a runtime service.
 /// </summary>
-public sealed class NamesService : global::ProtoPacket.Services.IService
+public sealed class NamesService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
     /// The names of the calls.
@@ -57,9 +57,9 @@ public sealed class NamesService : global::ProtoPacket.Services.IService
     private static readonly global::System.Collections.Generic.IReadOnlyList<string> CallNames = ["type", "self", "handle", "new"];
 
     /// <summary>
-    /// Creates a new <see cref="NamesService"/> of the <paramref name="service"/>.
+    /// Creates a new <see cref="NamesService{TContext}"/> of the <paramref name="service"/>.
     /// </summary>
-    public NamesService(global::ProtoPacket.Test.Services.INames service)
+    public NamesService(global::ProtoPacket.Test.Services.INames<TContext> service)
     {
         global::System.ArgumentNullException.ThrowIfNull(service);
         Service = service;
@@ -68,7 +68,7 @@ public sealed class NamesService : global::ProtoPacket.Services.IService
     /// <summary>
     /// Gets the implementation of the service.
     /// </summary>
-    public global::ProtoPacket.Test.Services.INames Service { get; }
+    public global::ProtoPacket.Test.Services.INames<TContext> Service { get; }
 
     /// <summary>
     /// Gets the name of the service: its mod path and its type name.
@@ -81,20 +81,20 @@ public sealed class NamesService : global::ProtoPacket.Services.IService
     public global::System.Collections.Generic.IReadOnlyList<string> Calls => CallNames;
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/> in the <paramref name="format"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and the <paramref name="request"/> in the <paramref name="format"/>.
     /// </summary>
-    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
+    public global::System.Threading.Tasks.Task<byte[]> HandleAsync(TContext context, string call, global::ProtoPacket.Services.Format format, global::System.ReadOnlyMemory<byte> request, global::System.Threading.CancellationToken cancellationToken)
     {
         switch (call)
         {
             case "type":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.TypeAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.TypeAsync, context, format, request, cancellationToken);
             case "self":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.SelfAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.SelfAsync, context, format, request, cancellationToken);
             case "handle":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.HandleAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.HandleAsync, context, format, request, cancellationToken);
             case "new":
-                return global::ProtoPacket.Services.ServiceCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.NewAsync, format, request, cancellationToken);
+                return global::ProtoPacket.Services.ServiceCalls.CallAsync<TContext, uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Service.NewAsync, context, format, request, cancellationToken);
             default:
                 return global::ProtoPacket.Services.ServiceCalls.NotFoundAsync();
         }

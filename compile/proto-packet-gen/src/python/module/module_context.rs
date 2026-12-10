@@ -1,7 +1,7 @@
 use crate::python::{PyExpr, PythonGenerator};
 use crate::{ProjectLayout, ProjectLevels, TypeLevels, import_aliases};
 use proto_packet_tree::{
-    LinkedProject, ModPath, ModPathRef, QualifiedName, TypeDec, TypeTag, WithTypeName,
+    LinkedProject, ModPath, ModPathRef, QualifiedName, SchemaFile, TypeDec, TypeTag, WithTypeName,
 };
 use std::collections::BTreeMap;
 
@@ -72,6 +72,13 @@ impl<'a> ModuleContext<'a> {
     /// Gets the mod path of the module.
     pub(crate) fn mod_path(&self) -> &'a ModPath {
         self.mod_path
+    }
+
+    /// Gets the schema file of the module.
+    pub(crate) fn schema_file(&self) -> &'a SchemaFile {
+        self.project
+            .schema_file_with_mod_path(self.mod_path.value())
+            .expect("the module must be in the project")
     }
 
     /// Gets the names of the files or the folders of each imported module, with its alias.

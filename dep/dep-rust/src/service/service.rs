@@ -9,19 +9,25 @@ use std::future::Future;
 /// - The request & the response are encoded like any other value, with no length.
 /// - They can also be in another format.
 pub trait Service: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+
     /// The name of the service, which is its mod path & its type name. (ex: `services.Greeter`)
     const NAME: &'static str;
 
     /// The names of the calls.
     const CALLS: &'static [&'static str];
 
-    /// Handles the `call` with the `request` in the `format`. Gets the response in that format.
+    /// Handles the `call` with its `context` & the `request` in the `format`.
+    ///
+    /// Gets the response in that format.
     ///
     /// # Errors
     /// - There is no such call, or the format isn't supported.
     /// - The request is invalid, or the call fails.
     fn handle(
         &self,
+        context: &Self::Context,
         call: &str,
         format: Format,
         request: &[u8],

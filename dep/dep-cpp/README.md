@@ -102,15 +102,18 @@ A builder holds a boxed builder with a `std::reference_wrapper`, so a builder ca
 A `service` is an abstract class with a pure virtual function for each call, in the header of the service.
 Its dispatcher `{Name}Service` holds a reference to an implementation, as a `proto_packet::Service`.
 
+Both are templates of the type of the context of a call, which is `std::monostate` by default.
+A call gets its context, like the user who made it, before its request.
+
 ```cpp
 #include <greeting/greeter.hpp>
 
 using app::model::greeting::GreetRequest;
 using app::model::greeting::GreetResponse;
 
-class Greeter final : public app::model::greeting::Greeter {
+class Greeter final : public app::model::greeting::Greeter<> {
 public:
-    proto_packet::ServiceResult<GreetResponse> greet(GreetRequest request) override {
+    proto_packet::ServiceResult<GreetResponse> greet(const std::monostate&, GreetRequest request) override {
         if (!request.name) {
             return proto_packet::ServiceError(proto_packet::ServiceErrorReason::BadRequest, "no name");
         }
@@ -123,7 +126,7 @@ public:
 Greeter greeter;
 const app::model::greeting::GreeterService service(greeter);
 const proto_packet::ServiceResult<std::vector<std::uint8_t>> response =
-    service.handle("greet", proto_packet::Format::Binary, request);
+    service.handle({}, "greet", proto_packet::Format::Binary, request);
 ```
 
 A call fails with a `proto_packet::ServiceError`: one of the reasons of HTTP, with a message.
@@ -137,6 +140,26 @@ A call fails with a `proto_packet::ServiceError`: one of the reasons of HTTP, wi
 - The format is the `fmt` query parameter, or else the `Content-Type`, or else binary. (ex: `?fmt=json`)
 - An error is its status, with its reason phrase & its message as the body.
 - An exception of a call is `500 Internal Server Error`, without its message.
+
+A service with a context is handled with an authorizer, which gets the context of each call:
+
+```cpp
+proto_packet::ServiceResult<User> authorize(std::string_view service, std::string_view call,
+                                            const proto_packet::HttpRequest& request) {
+    const std::optional<std::string_view> key = request.header("Authorization");
+    if (!key) {
+        return proto_packet::ServiceErrorReason::Unauthorized;
+    }
+    return find_user(*key);
+}
+
+const proto_packet::HttpResponse response = proto_packet::handle_http(service, authorize, request);
+```
+
+- The authorizer gets the name of the service, the name of the call & the request.
+- A call is authorized before its format is checked & its request is decoded.
+- The response to a call that isn't authorized is the error of the authorizer. (ex: `Unauthorized`)
+- The context is default-constructible, since a `ServiceResult` holds a value even with an error.
 
 ## Compilers
 

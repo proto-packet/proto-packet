@@ -8,5 +8,7 @@ package services
  * ```
  * service Silent {}
  * ```
+ *
+ * @param C the type of the context of a call, which the transport gives it
  */
-interface Silent
+interface Silent<C>

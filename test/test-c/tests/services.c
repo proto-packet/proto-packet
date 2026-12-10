@@ -14,12 +14,14 @@
 
 /** Greets the name, & fails with `BadRequest` without one. */
 static pp_error greeter_greet(
+    void *state,
     void *context,
     const test_services_GreetRequest *request,
     pp_arena *arena,
     test_services_GreetResponse *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     if (!request->name.present) {
         return pp_service_fail(error, PP_REASON_BAD_REQUEST, NULL);
@@ -40,12 +42,14 @@ static pp_error greeter_greet(
 
 /** Moves the point by one in both coordinates. */
 static pp_error greeter_step(
+    void *state,
     void *context,
     const test_structs_nested_Point *request,
     pp_arena *arena,
     test_structs_nested_Point *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -56,12 +60,14 @@ static pp_error greeter_step(
 
 /** Gets the color with the tag number, or no color for 0. */
 static pp_error greeter_color(
+    void *state,
     void *context,
     const uint16_t *request,
     pp_arena *arena,
     test_Option_enums_colors_Color *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -72,12 +78,14 @@ static pp_error greeter_color(
 
 /** Adds the numbers. */
 static pp_error greeter_sum(
+    void *state,
     void *context,
     const test_List_u32 *request,
     pp_arena *arena,
     uint64_t *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -102,12 +110,14 @@ static const test_services_Greeter greeter = {
 
 /** Adds 1. */
 static pp_error keywords_type(
+    void *state,
     void *context,
     const uint32_t *request,
     pp_arena *arena,
     uint32_t *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -117,12 +127,14 @@ static pp_error keywords_type(
 
 /** Adds 2. */
 static pp_error keywords_self(
+    void *state,
     void *context,
     const uint32_t *request,
     pp_arena *arena,
     uint32_t *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -132,12 +144,14 @@ static pp_error keywords_self(
 
 /** Adds 3. */
 static pp_error keywords_handle(
+    void *state,
     void *context,
     const uint32_t *request,
     pp_arena *arena,
     uint32_t *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -147,12 +161,14 @@ static pp_error keywords_handle(
 
 /** Adds 4. */
 static pp_error keywords_new(
+    void *state,
     void *context,
     const uint32_t *request,
     pp_arena *arena,
     uint32_t *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -162,7 +178,7 @@ static pp_error keywords_new(
 
 /** The service with calls named like keywords & like functions of the tests. */
 static const test_services_Names keywords = {
-    .context = NULL,
+    .state = NULL,
     .type = keywords_type,
     .self = keywords_self,
     .handle = keywords_handle,
@@ -172,6 +188,65 @@ static const test_services_Names keywords = {
 /** The service without calls of the tests. */
 static const test_services_Silent silent = {NULL};
 
+/* Adding Names */
+
+/** Adds the number that is the `context`. */
+static pp_error adding_call(
+    void *state,
+    void *context,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_service_error *error
+) {
+    (void)state;
+    (void)arena;
+    (void)error;
+    *response = *request + *(const uint32_t *)context;
+    return PP_OK;
+}
+
+/** The service of the tests with a context, which is the number its calls add to a request. */
+static const test_services_Names adding =
+    {NULL, adding_call, adding_call, adding_call, adding_call};
+
+/**
+ * Authorizes a call of `services.Names` whose key, the `Authorization` header, is its context.
+ *
+ * The `new` call needs a key of at least 100.
+ */
+static pp_error number_keys(
+    void *state,
+    const char *service,
+    const char *call,
+    const pp_http_request *request,
+    pp_arena *arena,
+    void **context,
+    pp_service_error *error
+) {
+    (void)state;
+    CHECK(strcmp(service, "services.Names") == 0);
+    const char *key = pp_http_find_header(request, "authorization");
+    if (key == NULL) {
+        return pp_service_fail(error, PP_REASON_UNAUTHORIZED, NULL);
+    }
+    char *end = NULL;
+    unsigned long number = strtoul(key, &end, 10);
+    if (end == key || *end != '\0' || number > UINT32_MAX) {
+        return pp_service_fail(error, PP_REASON_UNAUTHORIZED, NULL);
+    }
+    if (strcmp(call, "new") == 0 && number < 100) {
+        return pp_service_fail(error, PP_REASON_FORBIDDEN, NULL);
+    }
+    uint32_t *found = pp_arena_alloc(arena, sizeof *found, _Alignof(uint32_t));
+    if (found == NULL) {
+        return PP_ERROR_OUT_OF_MEMORY;
+    }
+    *found = (uint32_t)number;
+    *context = found;
+    return PP_OK;
+}
+
 /* Failures */
 
 /** How a call of a failing service fails: its result, & its error when it is a service error. */
@@ -180,18 +255,20 @@ typedef struct failure {
     pp_service_error error;
 } failure;
 
-/** Fails as the `failure` that is the `context` says. */
+/** Fails as the `failure` that is the `state` says. */
 static pp_error failing_call(
+    void *state,
     void *context,
     const uint32_t *request,
     pp_arena *arena,
     uint32_t *response,
     pp_service_error *error
 ) {
+    (void)context;
     (void)request;
     (void)arena;
     *response = 0;
-    const failure *how = context;
+    const failure *how = state;
     if (how->result == PP_ERROR_SERVICE) {
         return pp_service_fail(error, how->error.reason, how->error.message);
     }
@@ -200,12 +277,14 @@ static pp_error failing_call(
 
 /** Greets with text that isn't UTF-8, which can't be encoded. */
 static pp_error greet_badly(
+    void *state,
     void *context,
     const test_services_GreetRequest *request,
     pp_arena *arena,
     test_services_GreetResponse *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)request;
     (void)arena;
@@ -218,14 +297,33 @@ static pp_error greet_badly(
 
 /* Lookup */
 
-/** Gets the request. */
-static pp_error lookup_context(
+/** Gets the request & 2. */
+static pp_error lookup_state(
+    void *state,
     void *context,
     const uint8_t *request,
     pp_arena *arena,
     uint8_t *response,
     pp_service_error *error
 ) {
+    (void)state;
+    (void)context;
+    (void)arena;
+    (void)error;
+    *response = (uint8_t)(*request + 2);
+    return PP_OK;
+}
+
+/** Gets the request. */
+static pp_error lookup_context(
+    void *state,
+    void *context,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_service_error *error
+) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -235,12 +333,14 @@ static pp_error lookup_context(
 
 /** Gets the request & 1. */
 static pp_error lookup_int(
+    void *state,
     void *context,
     const uint8_t *request,
     pp_arena *arena,
     uint8_t *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -250,12 +350,14 @@ static pp_error lookup_int(
 
 /** Gets the request. */
 static pp_error lookup_find(
+    void *state,
     void *context,
     const double *request,
     pp_arena *arena,
     double *response,
     pp_service_error *error
 ) {
+    (void)state;
     (void)context;
     (void)arena;
     (void)error;
@@ -265,8 +367,9 @@ static pp_error lookup_find(
 
 /** The service renamed in C of the tests. */
 static const names_Lookup lookup = {
-    .context = NULL,
-    .context_ = lookup_context,
+    .state = NULL,
+    .state_ = lookup_state,
+    .context = lookup_context,
     .int_ = lookup_int,
     .find = lookup_find,
 };
@@ -306,7 +409,7 @@ static void services_check_call(
     pp_bytes response;
     pp_service_error error;
     pp_error result =
-        pp_service_handle(service, call, format, request, len, &arena, &response, &error);
+        pp_service_handle(service, NULL, call, format, request, len, &arena, &response, &error);
     if (CHECK_OK(result)) {
         if (!CHECK(services_is_bytes(response.data, response.len, expected, expected_len))) {
             (void)fprintf(stderr, "  call: %s\n", call);
@@ -351,7 +454,7 @@ static void services_check_error(
     pp_bytes response;
     pp_service_error error;
     pp_error result =
-        pp_service_handle(service, call, format, request, len, &arena, &response, &error);
+        pp_service_handle(service, NULL, call, format, request, len, &arena, &response, &error);
     if (CHECK_ERROR(result, PP_ERROR_SERVICE)) {
         bool is_message = message == NULL
             ? error.message == NULL
@@ -411,6 +514,7 @@ static void test_calls(void) {
     CHECK_OK(test_services_GreetRequest_encode_arena(&request, &arena, &bytes));
     CHECK_OK(test_services_Greeter_handle(
         &greeter,
+        NULL,
         "greet",
         PP_FORMAT_BINARY,
         bytes.data,
@@ -511,7 +615,7 @@ static void test_implementation_errors(void) {
     pp_bytes response;
     pp_service_error error;
     CHECK_ERROR(
-        pp_service_handle(&service, "type", binary, one, 4, &arena, &response, &error),
+        pp_service_handle(&service, NULL, "type", binary, one, 4, &arena, &response, &error),
         PP_ERROR_INVALID_UTF8
     );
     pp_arena_free(&arena);
@@ -536,6 +640,7 @@ static void test_implementation_errors(void) {
 static void test_call_memory(void) {
     pp_service service = test_services_Greeter_service(&greeter);
     const uint8_t point[] = {1, 0, 0, 0, 2, 0, 0, 0};
+    const pp_format binary = PP_FORMAT_BINARY;
     pp_bytes response;
     pp_service_error error;
 
@@ -544,19 +649,19 @@ static void test_call_memory(void) {
     pp_arena arena;
     pp_arena_init_buffer(&arena, buffer, sizeof buffer);
     CHECK_ERROR(
-        pp_service_handle(&service, "step", PP_FORMAT_BINARY, point, 8, &arena, &response, &error),
+        pp_service_handle(&service, NULL, "step", binary, point, 8, &arena, &response, &error),
         PP_ERROR_OUT_OF_MEMORY
     );
     CHECK_ERROR(
-        pp_service_handle(&service, "step", PP_FORMAT_BINARY, point, 8, NULL, &response, &error),
+        pp_service_handle(&service, NULL, "step", binary, point, 8, NULL, &response, &error),
         PP_ERROR_NULL
     );
     CHECK_ERROR(
-        pp_service_handle(&service, NULL, PP_FORMAT_BINARY, point, 8, &arena, &response, &error),
+        pp_service_handle(&service, NULL, NULL, binary, point, 8, &arena, &response, &error),
         PP_ERROR_NULL
     );
     CHECK_ERROR(
-        pp_service_handle(NULL, "step", PP_FORMAT_BINARY, point, 8, &arena, &response, &error),
+        pp_service_handle(NULL, NULL, "step", binary, point, 8, &arena, &response, &error),
         PP_ERROR_NULL
     );
     CHECK_ERROR(pp_service_fail(NULL, PP_REASON_CONFLICT, NULL), PP_ERROR_NULL);
@@ -614,9 +719,17 @@ static void test_json_floats(void) {
     pp_service_error error;
     double read = 0;
     const uint8_t *request = (const uint8_t *)json;
-    CHECK_OK(
-        pp_service_handle(&service, "get", PP_FORMAT_JSON, request, len, &arena, &response, &error)
-    );
+    CHECK_OK(pp_service_handle(
+        &service,
+        NULL,
+        "get",
+        PP_FORMAT_JSON,
+        request,
+        len,
+        &arena,
+        &response,
+        &error
+    ));
     CHECK_OK(pp_read_json(&pp_f64_type, (const char *)response.data, response.len, &arena, &read));
     CHECK(read == value);
     pp_arena_free(&arena);
@@ -669,11 +782,13 @@ static void test_calls_named_like_keywords(void) {
 
 /** A service & a call renamed in C keep their names in the schema. */
 static void test_renames(void) {
-    const char *const calls[] = {"context", "int", "get"};
-    services_check_info(&names_Lookup_info, "names.Finder", calls, 3);
+    const char *const calls[] = {"state", "context", "int", "get"};
+    services_check_info(&names_Lookup_info, "names.Finder", calls, 4);
     pp_service service = names_Lookup_service(&lookup);
     const uint8_t seven[] = {7};
     const uint8_t eight[] = {8};
+    const uint8_t nine[] = {9};
+    services_check_call(&service, "state", PP_FORMAT_BINARY, seven, 1, nine, 1);
     services_check_call(&service, "context", PP_FORMAT_BINARY, seven, 1, seven, 1);
     services_check_call(&service, "int", PP_FORMAT_BINARY, seven, 1, eight, 1);
     services_check_json_call(&service, "get", "1.5", "1.5");
@@ -726,6 +841,7 @@ static void services_check_vector(
     pp_service_error error;
     pp_error result = pp_service_handle(
         service,
+        NULL,
         call,
         format,
         request_bytes,
@@ -817,8 +933,31 @@ static pp_error services_post(
     pp_arena *arena,
     pp_http_response *response
 ) {
-    pp_http_request request = {"POST", path, query, content_type, {body, len}};
+    pp_http_request request = {"POST", path, query, content_type, {body, len}, 0, NULL};
     return pp_http_handle(service, &request, arena, response);
+}
+
+/**
+ * Posts the `len` bytes of the `body` to the `path` & the `query` of the `service`, with the `key`.
+ *
+ * - The `key` is the `Authorization` header when it isn't `NULL`.
+ * - The `authorizer` authorizes the call, & the `response` is in the `arena`.
+ */
+static pp_error services_post_with_key(
+    const pp_service *service,
+    const pp_http_authorizer *authorizer,
+    const char *path,
+    const char *query,
+    const char *key,
+    const void *body,
+    size_t len,
+    pp_arena *arena,
+    pp_http_response *response
+) {
+    const pp_http_header headers[] = {{"Accept", "*/*"}, {"Authorization", key}};
+    size_t count = key == NULL ? 1 : 2;
+    pp_http_request request = {"POST", path, query, NULL, {body, len}, count, headers};
+    return pp_http_handle_authorized(service, authorizer, &request, arena, response);
 }
 
 /** Checks that the `response` is the `status`, with the `content_type` & the `body`. */
@@ -879,7 +1018,7 @@ static void test_routes(void) {
     }
 
     // another method on the path of a call, & on a path that isn't a call
-    pp_http_request request = {"GET", path, NULL, NULL, {NULL, 0}};
+    pp_http_request request = {"GET", path, NULL, NULL, {NULL, 0}, 0, NULL};
     CHECK_ERROR(pp_http_handle(&service, &request, &arena, &response), PP_ERROR_SERVICE);
     services_check_response(&response, 405, SERVICES_TEXT, "Method Not Allowed");
     request.path = "/services.Greeter/missing";
@@ -965,6 +1104,98 @@ static void test_route_formats(void) {
         PP_ERROR_SERVICE
     );
     CHECK(response.status == 400);
+    pp_arena_free(&arena);
+}
+
+/** The context of a call is from its authorizer, which gets the call. */
+static void test_route_authorization(void) {
+    pp_service service = test_services_Names_service(&adding);
+    const pp_http_authorizer authorizer = {NULL, number_keys};
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_http_response response;
+    const uint8_t one[] = {1, 0, 0, 0};
+
+    typedef struct key_case {
+        const char *call;
+        const char *key;
+        uint16_t status;
+        const char *body;
+    } key_case;
+
+    const key_case cases[] = {
+        {"type", "10", 200, "\x0B\x00\x00\x00"},
+        {"new", "100", 200, "\x65\x00\x00\x00"},
+        {"type", NULL, 401, "Unauthorized"},
+        {"type", "ten", 401, "Unauthorized"},
+        {"new", "10", 403, "Forbidden"},
+        {"missing", "10", 404, "Not Found"},
+    };
+    for (size_t i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+        const key_case *c = &cases[i];
+        char path[64];
+        (void)snprintf(path, sizeof path, "/services.Names/%s", c->call);
+        pp_error result = services_post_with_key(
+            &service,
+            &authorizer,
+            path,
+            NULL,
+            c->key,
+            one,
+            4,
+            &arena,
+            &response
+        );
+        CHECK(result == (c->status == 200 ? PP_OK : PP_ERROR_SERVICE));
+        bool is_body = c->status == 200
+            ? services_is_bytes(response.body.data, response.body.len, c->body, 4)
+            : services_is_text(response.body, c->body);
+        if (!CHECK(response.status == c->status && is_body)) {
+            (void)fprintf(stderr, "  call: %s, key: %s\n", c->call, c->key == NULL ? "" : c->key);
+        }
+    }
+
+    // a call is authorized before its format is checked & its request is read
+    const char *path = "/services.Names/type";
+    const char *const queries[] = {NULL, "fmt=yml"};
+    for (size_t i = 0; i < 2; i++) {
+        CHECK_ERROR(
+            services_post_with_key(
+                &service,
+                &authorizer,
+                path,
+                queries[i],
+                NULL,
+                one,
+                1,
+                &arena,
+                &response
+            ),
+            PP_ERROR_SERVICE
+        );
+        CHECK(response.status == 401);
+    }
+    CHECK_ERROR(
+        services_post_with_key(&service, &authorizer, path, NULL, "10", one, 1, &arena, &response),
+        PP_ERROR_SERVICE
+    );
+    CHECK(response.status == 400);
+
+    // an authorizer without a function gives each call a `NULL` context
+    const pp_http_authorizer none = {NULL, NULL};
+    pp_service keywords_service = test_services_Names_service(&keywords);
+    CHECK_OK(services_post_with_key(
+        &keywords_service,
+        &none,
+        path,
+        NULL,
+        NULL,
+        one,
+        4,
+        &arena,
+        &response
+    ));
+    CHECK(response.status == 200);
     pp_arena_free(&arena);
 }
 
@@ -1093,6 +1324,7 @@ const test_case service_tests[] = {
     {"vectors", test_vectors},
     {"routes", test_routes},
     {"route_formats", test_route_formats},
+    {"route_authorization", test_route_authorization},
     {"error_reasons", test_error_reasons},
     {"other_errors", test_other_errors},
 };

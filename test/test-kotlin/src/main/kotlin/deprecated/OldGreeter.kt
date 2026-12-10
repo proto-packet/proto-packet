@@ -13,14 +13,16 @@ import io.github.protopacket.service.ServiceException
  *     greet: u8 returns u8;
  * }
  * ```
+ *
+ * @param C the type of the context of a call, which the transport gives it
  */
 @Deprecated("Deprecated in the schema.")
 @Suppress("DEPRECATION")
-interface OldGreeter {
+interface OldGreeter<C> {
     /**
      * Greets.
      *
      * @throws ServiceException if the call fails
      */
-    @Throws(ServiceException::class) fun greet(request: Byte): Byte
+    @Throws(ServiceException::class) fun greet(context: C, request: Byte): Byte
 }

@@ -6,7 +6,7 @@ import asyncio
 import inspect
 import json
 import unittest
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Mapping
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -51,43 +51,43 @@ REASONS: list[tuple[pp.ServiceErrorReason, int, str]] = [
 """Each reason of an error, with its HTTP status code & its reason phrase."""
 
 
-class TestGreeter(Greeter):
+class TestGreeter(Greeter[None]):
     """The greeter of the tests."""
 
-    async def greet(self, request: GreetRequest) -> GreetResponse:
+    async def greet(self, context: None, request: GreetRequest) -> GreetResponse:
         if request.name is None:
             raise pp.ServiceError(pp.ServiceErrorReason.BAD_REQUEST)
         return GreetResponse(greeting=f"Hello, {request.name}!")
 
-    async def step(self, request: Point) -> Point:
+    async def step(self, context: None, request: Point) -> Point:
         return Point(request.x + 1, request.y + 1)
 
-    async def color(self, request: int) -> Color | int | None:
+    async def color(self, context: None, request: int) -> Color | int | None:
         if request == 0:
             return None
         return Color(request) if request in Color else request
 
-    async def sum(self, request: tuple[int, ...]) -> int:
+    async def sum(self, context: None, request: tuple[int, ...]) -> int:
         return sum(request)
 
 
-class TestNames(Names):
+class TestNames(Names[None]):
     """The service with calls named like keywords & like functions of the tests."""
 
-    async def type(self, request: int) -> int:
+    async def type(self, context: None, request: int) -> int:
         return request + 1
 
-    async def self(self, request: int) -> int:
+    async def self(self, context: None, request: int) -> int:
         return request + 2
 
-    async def handle(self, request: int) -> int:
+    async def handle(self, context: None, request: int) -> int:
         return request + 3
 
-    async def new(self, request: int) -> int:
+    async def new(self, context: None, request: int) -> int:
         return request + 4
 
 
-class TestSilent(Silent):
+class TestSilent(Silent[None]):
     """The service without calls of the tests."""
 
 
@@ -97,49 +97,83 @@ class FailingNames(TestNames):
     def __init__(self, error: Exception | None) -> None:
         self.error: Exception | None = error
 
-    async def type(self, request: int) -> int:
+    async def type(self, context: None, request: int) -> int:
         if self.error is None:
             return -request
         raise self.error
 
 
-class TestCommands(keywords.Commands):
+class AddingNames(Names[int]):
+    """The service of the tests with a context, which is the number its calls add to a request."""
+
+    async def type(self, context: int, request: int) -> int:
+        return request + context
+
+    async def self(self, context: int, request: int) -> int:
+        return request + context
+
+    async def handle(self, context: int, request: int) -> int:
+        return request + context
+
+    async def new(self, context: int, request: int) -> int:
+        return request + context
+
+
+async def number_keys(service: str, call: str, scope: Mapping[str, Any]) -> int:
+    """The authorizer of the tests, whose key is the number that is the context.
+
+    - The `new` call needs a key of at least 100.
+    """
+    assert service == "services.Names", service
+    key: bytes = dict(scope["headers"]).get(b"authorization", b"")
+    if not key.isdigit():
+        raise pp.ServiceError(pp.ServiceErrorReason.UNAUTHORIZED)
+    number: int = int(key)
+    if call == "new" and number < 100:
+        raise pp.ServiceError(pp.ServiceErrorReason.FORBIDDEN)
+    return number
+
+
+class TestCommands(keywords.Commands[None]):
     """The service with calls named like Python keywords & like names its class uses."""
 
-    async def ping(self, request: int) -> int:
+    async def ping(self, context: None, request: int) -> int:
         return request
 
-    async def import_(self, request: int) -> int | None:
+    async def import_(self, context: None, request: int) -> int | None:
         return None if request == 0 else request
 
-    async def abc_(self, request: int) -> int:
+    async def abc_(self, context: None, request: int) -> int:
         return request + 1
 
-    async def int_(self, request: int) -> int:
+    async def int_(self, context: None, request: int) -> int:
         return -request
 
-    async def get_value(self, request: int) -> int:
+    async def get_value(self, context: None, request: int) -> int:
         return request * 2
 
+    async def context(self, context: None, request: keywords.C) -> keywords.C:
+        return keywords.C(request.value + 1)
 
-class TestFinder(renames.Finder):
+
+class TestFinder(renames.Finder[None]):
     """The renamed service of the tests, which swaps the coordinates."""
 
-    async def find(self, request: renames.Point) -> renames.Point:
+    async def find(self, context: None, request: renames.Point) -> renames.Point:
         return renames.Point(request.y, request.first)
 
 
 def handle(
-    service: pp.Service,
+    service: pp.Service[None],
     call: str,
     request: bytes,
     format: pp.Format = pp.Format.BINARY,
 ) -> bytes:
     """Handles the `call` with the `request` in the `format` with the `service`."""
-    return asyncio.run(service.handle(call, format, request))
+    return asyncio.run(service.handle(None, call, format, request))
 
 
-def handle_json(service: pp.Service, call: str, request: str) -> str:
+def handle_json(service: pp.Service[None], call: str, request: str) -> str:
     """Handles the `call` with the JSON `request` with the `service`. Gets the JSON response."""
     return handle(service, call, request.encode(), pp.Format.JSON).decode()
 
@@ -176,12 +210,18 @@ def post(
     *,
     method: str = "POST",
     content_type: bytes | None = None,
+    authorization: bytes | None = None,
 ) -> Response:
     """Sends the `body` to the `target` of the `app`, which is a path & an optional query.
 
     - The body is sent in two parts, the first byte & the rest.
     """
     path, _, query = target.partition("?")
+    headers: list[tuple[bytes, bytes]] = []
+    if content_type is not None:
+        headers.append((b"content-type", content_type))
+    if authorization is not None:
+        headers.append((b"authorization", authorization))
     scope: dict[str, Any] = {
         "type": "http",
         "asgi": {"version": "3.0"},
@@ -192,7 +232,7 @@ def post(
         "raw_path": path.encode(),
         "query_string": query.encode(),
         "root_path": "",
-        "headers": [] if content_type is None else [(b"content-type", content_type)],
+        "headers": headers,
     }
     parts: list[dict[str, Any]] = [
         {"type": "http.request", "body": body[:1], "more_body": True},
@@ -212,8 +252,7 @@ def post(
     except Exception as raised:
         error = raised
     start, end = sent
-    headers: dict[bytes, bytes] = dict(start["headers"])
-    return Response(start["status"], headers, end["body"], error)
+    return Response(start["status"], dict(start["headers"]), end["body"], error)
 
 
 class TestServices(unittest.TestCase):
@@ -221,7 +260,7 @@ class TestServices(unittest.TestCase):
 
     def check_error(
         self,
-        service: pp.Service,
+        service: pp.Service[None],
         call: str,
         request: bytes,
         reason: pp.ServiceErrorReason,
@@ -381,7 +420,9 @@ class TestServices(unittest.TestCase):
         """
         service = keywords.CommandsService(TestCommands())
         self.assertEqual(service.NAME, "keywords.Commands")
-        self.assertEqual(service.CALLS, ("ping", "import", "abc", "int", "getValue"))
+        self.assertEqual(
+            service.CALLS, ("ping", "import", "abc", "int", "getValue", "context")
+        )
         test_cases: list[tuple[str, bytes, bytes]] = [
             ("ping", b"\x07", b"\x07"),
             # an optional `u8` has a presence byte
@@ -390,6 +431,8 @@ class TestServices(unittest.TestCase):
             ("abc", b"\x07", b"\x08"),
             ("int", le32(7), (-7).to_bytes(4, "little", signed=True)),
             ("getValue", b"\x07", b"\x0e"),
+            # a call named like the context, with a struct named like the type of the context
+            ("context", b"\x07", b"\x08"),
         ]
         for call, request, response in test_cases:
             with self.subTest(call=call, request=request):
@@ -416,7 +459,7 @@ class TestServices(unittest.TestCase):
 
     def test_vectors(self) -> None:
         """Each shared call gives exactly the response or the status of the Rust code."""
-        services: dict[str, pp.Service] = {
+        services: dict[str, pp.Service[None]] = {
             "services.Greeter": GreeterService(TestGreeter()),
             "services.Names": NamesService(TestNames()),
             "services.Silent": SilentService(TestSilent()),
@@ -427,7 +470,7 @@ class TestServices(unittest.TestCase):
         for vector in vectors:
             with self.subTest(vector=vector):
                 format = pp.Format(vector["format"])
-                service: pp.Service = services[vector["service"]]
+                service: pp.Service[None] = services[vector["service"]]
                 request: bytes = vector_bytes(format, vector["request"])
                 if "response" in vector:
                     expected: bytes = vector_bytes(format, vector["response"])
@@ -475,6 +518,32 @@ class TestServices(unittest.TestCase):
         self.assertEqual(response.status, 500)
         self.assertEqual(response.body, b"Internal Server Error")
         self.assertIsInstance(response.error, KeyError)
+
+    def test_route_authorization(self) -> None:
+        """The context of a call is from its authorizer, which gets the service & the call."""
+        app: App = pp.asgi_app(NamesService(AddingNames()), authorize=number_keys)
+        test_cases: list[tuple[str, bytes | None, int, bytes]] = [
+            ("type", b"10", 200, le32(11)),
+            ("new", b"100", 200, le32(101)),
+            ("type", None, 401, b"Unauthorized"),
+            ("type", b"ten", 401, b"Unauthorized"),
+            ("new", b"10", 403, b"Forbidden"),
+            ("missing", b"10", 404, b"Not Found"),
+        ]
+        for call, key, status, body in test_cases:
+            with self.subTest(call=call, key=key):
+                target: str = f"/services.Names/{call}"
+                response: Response = post(app, target, le32(1), authorization=key)
+                self.assertEqual((response.status, response.body), (status, body))
+                self.assertIsNone(response.error)
+
+        # a call is authorized before its format is checked & its request is read
+        for target in ["/services.Names/type", "/services.Names/type?fmt=yml"]:
+            with self.subTest(target=target):
+                response = post(app, target, b"\x01")
+                self.assertEqual(response.status, 401)
+        response = post(app, "/services.Names/type", b"\x01", authorization=b"10")
+        self.assertEqual(response.status, 400)
 
     def test_route_body_limits(self) -> None:
         """A request of more than the body limit is `413 Content Too Large`."""

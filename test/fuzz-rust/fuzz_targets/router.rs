@@ -102,7 +102,7 @@ fn expected_format(query: Option<&str>, content_type: &[u8]) -> Option<Format> {
 /// - An error of the service is its response.
 fn check_call<S>(service: &S, call: &str, query: &[u8], content_type: &[u8], body: &[u8])
 where
-    S: Service,
+    S: Service<Context = ()>,
 {
     let Some(request) = request::<S>(call, query, content_type, body) else {
         return;

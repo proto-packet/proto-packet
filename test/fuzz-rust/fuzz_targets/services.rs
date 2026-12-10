@@ -28,7 +28,7 @@ fn reason(response: &Result<Vec<u8>, ServiceError>) -> Option<ServiceErrorReason
 /// - A binary request & the JSON of the request get the same response, or fail the same.
 fn check_call<S, Request, Response>(service: &S, call: &str, bytes: &[u8])
 where
-    S: Service,
+    S: Service<Context = ()>,
     Request: Element + Serial,
     Response: Element + Serial,
 {
@@ -60,7 +60,7 @@ where
 /// - A name that isn't a call of the service isn't found.
 fn check_names<S>(service: &S, bytes: &[u8])
 where
-    S: Service,
+    S: Service<Context = ()>,
 {
     if let Ok(name) = std::str::from_utf8(bytes) {
         let _: Option<Format> = Format::from_name(name).or(Format::from_media_type(name));

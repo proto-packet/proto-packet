@@ -12,9 +12,13 @@
 /// }
 /// ```
 pub trait Finder: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+
     /// The `get` call.
     fn find(
         &self,
+        context: &Self::Context,
         request: u32,
     ) -> impl std::future::Future<Output = Result<u32, proto_packet::service::ServiceError>> + Send;
 }
@@ -46,12 +50,15 @@ impl<S> FinderService<S> {
 }
 
 impl<S: self::Finder> proto_packet::service::Service for FinderService<S> {
+    type Context = <S as self::Finder>::Context;
+
     const NAME: &'static str = "renames.Lookup";
 
     const CALLS: &'static [&'static str] = &["get"];
 
     async fn handle(
         &self,
+        context: &Self::Context,
         call: &str,
         format: proto_packet::service::Format,
         request: &[u8],
@@ -59,7 +66,8 @@ impl<S: self::Finder> proto_packet::service::Service for FinderService<S> {
         match call {
             "get" => {
                 let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u32 = <S as self::Finder>::find(&self.service, request).await?;
+                let response: u32 =
+                    <S as self::Finder>::find(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),

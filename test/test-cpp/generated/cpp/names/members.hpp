@@ -4,9 +4,11 @@
 
 #include <proto_packet/service.hpp>
 
+#include "context.hpp"
+
 namespace app::model::names {
 
-/// A service with calls named like C++ keywords & like the functions of its dispatcher.
+/// A service with calls named like C++ keywords, like the functions of its dispatcher & like its context.
 ///
 /// ```pps
 /// service Members {
@@ -24,37 +26,45 @@ namespace app::model::names {
 ///
 ///     // A call named like the function of the dispatcher that gets the implementation.
 ///     service: u32 returns u32;
+///
+///     // A call named like the context, of a type named like the type of the context.
+///     context: names.Context returns names.Context;
 /// }
 /// ```
+template <typename Context = std::monostate>
 class Members {
 public:
     virtual ~Members() = default;
 
     /// A call named like a keyword.
-    virtual proto_packet::ServiceResult<std::uint32_t> delete_(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> delete_(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like a macro.
-    virtual proto_packet::ServiceResult<std::uint32_t> assert_(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> assert_(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like the function of the dispatcher that gets the name of the service.
-    virtual proto_packet::ServiceResult<std::uint32_t> name(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> name(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like the function of the dispatcher that gets the names of the calls.
-    virtual proto_packet::ServiceResult<std::uint32_t> calls(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> calls(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like the function of the dispatcher that gets the implementation.
-    virtual proto_packet::ServiceResult<std::uint32_t> service(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> service(const Context& context, std::uint32_t request) = 0;
+
+    /// A call named like the context, of a type named like the type of the context.
+    virtual proto_packet::ServiceResult<::app::model::names::Context> context(const Context& context, ::app::model::names::Context request) = 0;
 };
 
 /// An implementation of `Members` as a runtime service.
-class MembersService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class MembersService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `MembersService` of the `service`, which outlives it.
-    explicit MembersService(::app::model::names::Members& service) noexcept
+    explicit MembersService(::app::model::names::Members<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::app::model::names::Members& service() const noexcept {
+    ::app::model::names::Members<Context>& service() const noexcept {
         return service_;
     }
 
@@ -63,31 +73,34 @@ public:
     }
 
     std::span<const std::string_view> calls() const noexcept override {
-        static constexpr std::array<std::string_view, 5> names = {"delete", "assert", "name", "calls", "service"};
+        static constexpr std::array<std::string_view, 6> names = {"delete", "assert", "name", "calls", "service", "context"};
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "delete") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::app::model::names::Members::delete_);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Members<Context>::delete_);
         }
         if (call == "assert") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::app::model::names::Members::assert_);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Members<Context>::assert_);
         }
         if (call == "name") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::app::model::names::Members::name);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Members<Context>::name);
         }
         if (call == "calls") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::app::model::names::Members::calls);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Members<Context>::calls);
         }
         if (call == "service") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::app::model::names::Members::service);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Members<Context>::service);
+        }
+        if (call == "context") {
+            return proto_packet::handle_call<proto_packet::codec::Type<::app::model::names::Context>, proto_packet::codec::Type<::app::model::names::Context>>(context, format, request, service_, &::app::model::names::Members<Context>::context);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::app::model::names::Members& service_;
+    ::app::model::names::Members<Context>& service_;
 };
 
 } // namespace app::model::names

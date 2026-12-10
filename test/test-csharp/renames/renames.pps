@@ -63,6 +63,11 @@ variant Value {
     };
 }
 
+// A struct named like the type parameter of the context of a service.
+struct TContext {
+    value: u32;
+}
+
 // A service renamed in C#, with a renamed call.
 service Lookup {
     config csharp.name = "Finder";
@@ -71,4 +76,7 @@ service Lookup {
     get: u32 returns u32 {
         config csharp.name = "find";
     };
+
+    // A call named like the context parameter, with the struct named like its type parameter.
+    context: TContext returns TContext;
 }

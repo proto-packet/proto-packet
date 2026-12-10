@@ -16,7 +16,10 @@ namespace ProtoPacket.Services;
 /// <item>They can also be in another format.</item>
 /// </list>
 /// </remarks>
-public interface IService
+/// <typeparam name="TContext">
+/// The context of a call, which the transport gives it. (ex: the user who made it)
+/// </typeparam>
+public interface IService<TContext>
 {
     /// <summary>
     /// Gets the name: the mod path and the type name of the service. (ex: <c>services.Greeter</c>)
@@ -29,7 +32,7 @@ public interface IService
     IReadOnlyList<string> Calls { get; }
 
     /// <summary>
-    /// Handles the <paramref name="call"/> with the <paramref name="request"/>.
+    /// Handles the <paramref name="call"/> with its <paramref name="context"/> and its request.
     /// </summary>
     /// <returns>The response, in the <paramref name="format"/> of the request.</returns>
     /// <exception cref="ServiceException">
@@ -42,6 +45,7 @@ public interface IService
     /// Any other exception of the call is thrown as it is.
     /// </remarks>
     Task<byte[]> HandleAsync(
+        TContext context,
         string call,
         Format format,
         ReadOnlyMemory<byte> request,

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <cstdint>
 #include <fstream>
 #include <initializer_list>
@@ -7,13 +8,16 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <proto_packet/service.hpp>
 
 #include "enums/colors/color.hpp"
+#include "names/context.hpp"
 #include "names/finder.hpp"
 #include "names/members.hpp"
 #include "services/greet_request.hpp"
@@ -24,12 +28,15 @@
 #include "structs/nested/point.hpp"
 #include "test.hpp"
 
+using app::model::names::Context;
 using app::model::names::Finder;
 using app::model::names::FinderService;
 using app::model::names::Members;
 using app::model::names::MembersService;
 using enums::colors::Color;
 using proto_packet::Format;
+using proto_packet::HttpHeader;
+using proto_packet::HttpRequest;
 using proto_packet::HttpResponse;
 using proto_packet::ServiceError;
 using proto_packet::ServiceErrorReason;
@@ -47,9 +54,9 @@ namespace {
 using Bytes = std::vector<std::uint8_t>;
 
 /// The greeter of the tests.
-class TestGreeter : public services::Greeter {
+class TestGreeter : public services::Greeter<> {
 public:
-    ServiceResult<GreetResponse> greet(GreetRequest request) override {
+    ServiceResult<GreetResponse> greet(const std::monostate&, GreetRequest request) override {
         if (!request.name) {
             return ServiceErrorReason::BadRequest;
         }
@@ -58,18 +65,20 @@ public:
         return response;
     }
 
-    ServiceResult<Point> step(Point request) override {
+    ServiceResult<Point> step(const std::monostate&, Point request) override {
         return Point{.x = request.x + 1, .y = request.y + 1};
     }
 
-    ServiceResult<std::optional<Color>> color(std::uint16_t request) override {
+    ServiceResult<std::optional<Color>> color(const std::monostate&,
+                                              std::uint16_t request) override {
         if (request == 0) {
             return std::optional<Color>();
         }
         return std::optional<Color>(static_cast<Color>(request));
     }
 
-    ServiceResult<std::uint64_t> sum(std::vector<std::uint32_t> request) override {
+    ServiceResult<std::uint64_t> sum(const std::monostate&,
+                                     std::vector<std::uint32_t> request) override {
         std::uint64_t total = 0;
         for (const std::uint32_t number : request) {
             total += number;
@@ -81,63 +90,109 @@ public:
 /// A greeter of the tests whose `step` throws an exception that isn't a service error.
 class ThrowingGreeter final : public TestGreeter {
 public:
-    ServiceResult<Point> step(Point) override {
+    ServiceResult<Point> step(const std::monostate&, Point) override {
         throw std::runtime_error("broken");
     }
 };
 
 /// The service of the tests with calls named like keywords & like the functions of its wrapper.
-class TestNames final : public services::Names {
+class TestNames final : public services::Names<> {
 public:
-    ServiceResult<std::uint32_t> type(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> type(const std::monostate&, std::uint32_t request) override {
         return request + 1;
     }
 
-    ServiceResult<std::uint32_t> self(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> self(const std::monostate&, std::uint32_t request) override {
         return request + 2;
     }
 
-    ServiceResult<std::uint32_t> handle(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> handle(const std::monostate&, std::uint32_t request) override {
         return request + 3;
     }
 
-    ServiceResult<std::uint32_t> new_(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> new_(const std::monostate&, std::uint32_t request) override {
         return request + 4;
     }
 };
 
+/// The service of the tests with a context, which is the number its calls add to a request.
+class AddingNames final : public services::Names<std::uint32_t> {
+public:
+    ServiceResult<std::uint32_t> type(const std::uint32_t& context,
+                                      std::uint32_t request) override {
+        return request + context;
+    }
+
+    ServiceResult<std::uint32_t> self(const std::uint32_t& context,
+                                      std::uint32_t request) override {
+        return request + context;
+    }
+
+    ServiceResult<std::uint32_t> handle(const std::uint32_t& context,
+                                        std::uint32_t request) override {
+        return request + context;
+    }
+
+    ServiceResult<std::uint32_t> new_(const std::uint32_t& context,
+                                      std::uint32_t request) override {
+        return request + context;
+    }
+};
+
+/// The authorizer of the tests, whose key is the number that is the context.
+///
+/// # Note
+/// - The `new` call needs a key of at least 100.
+ServiceResult<std::uint32_t> authorize_number_key(std::string_view service, std::string_view call,
+                                                  const HttpRequest& request) {
+    CHECK_EQ(service, std::string_view("services.Names"));
+    const std::optional<std::string_view> key = request.header("authorization");
+    std::uint32_t number = 0;
+    if (!key || std::from_chars(key->data(), key->data() + key->size(), number).ec != std::errc()) {
+        return ServiceErrorReason::Unauthorized;
+    }
+    if (call == "new" && number < 100) {
+        return ServiceErrorReason::Forbidden;
+    }
+    return number;
+}
+
 /// The service of the tests without calls.
-class TestSilent final : public services::Silent {};
+class TestSilent final : public services::Silent<> {};
 
 /// The service of the tests that is renamed in C++.
-class TestFinder final : public Finder {
+class TestFinder final : public Finder<> {
 public:
-    ServiceResult<std::uint32_t> find(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> find(const std::monostate&, std::uint32_t request) override {
         return request * 2;
     }
 };
 
-/// The service of the tests with calls named like C++ keywords & the functions of its dispatcher.
-class TestMembers final : public Members {
+/// The service of the tests with calls named like C++ keywords, the functions of its dispatcher & its context.
+class TestMembers final : public Members<> {
 public:
-    ServiceResult<std::uint32_t> delete_(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> delete_(const std::monostate&, std::uint32_t request) override {
         return request + 1;
     }
 
-    ServiceResult<std::uint32_t> assert_(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> assert_(const std::monostate&, std::uint32_t request) override {
         return request + 2;
     }
 
-    ServiceResult<std::uint32_t> name(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> name(const std::monostate&, std::uint32_t request) override {
         return request + 3;
     }
 
-    ServiceResult<std::uint32_t> calls(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> calls(const std::monostate&, std::uint32_t request) override {
         return request + 4;
     }
 
-    ServiceResult<std::uint32_t> service(std::uint32_t request) override {
+    ServiceResult<std::uint32_t> service(const std::monostate&, std::uint32_t request) override {
         return request + 5;
+    }
+
+    ServiceResult<Context> context(const std::monostate&, Context request) override {
+        return Context{.value = request.value + 6};
     }
 };
 
@@ -174,19 +229,19 @@ ServiceErrorReason reason_of(const ServiceResult<T>& result) {
 }
 
 /// Handles the `call` with the binary `request` with the `service`.
-ServiceResult<Bytes> handle_binary(const proto_packet::Service& service, std::string_view call,
+ServiceResult<Bytes> handle_binary(const proto_packet::Service<>& service, std::string_view call,
                                    const Bytes& request) {
-    return service.handle(call, Format::Binary, request);
+    return service.handle({}, call, Format::Binary, request);
 }
 
 /// Handles the `call` with the JSON `request` with the `service`.
-ServiceResult<Bytes> handle_json(const proto_packet::Service& service, std::string_view call,
+ServiceResult<Bytes> handle_json(const proto_packet::Service<>& service, std::string_view call,
                                  std::string_view request) {
-    return service.handle(call, Format::Json, bytes_of(request));
+    return service.handle({}, call, Format::Json, bytes_of(request));
 }
 
 /// Handles the HTTP request with the `method` of the `body` to the `path` of the `service`.
-HttpResponse send(const proto_packet::Service& service, std::string_view method,
+HttpResponse send(const proto_packet::Service<>& service, std::string_view method,
                   std::string_view path, std::string_view query,
                   std::optional<std::string_view> content_type, const Bytes& body) {
     return proto_packet::handle_http(service, {
@@ -199,10 +254,28 @@ HttpResponse send(const proto_packet::Service& service, std::string_view method,
 }
 
 /// Handles the HTTP `POST` of the `body` to the `path` of the `service`.
-HttpResponse post(const proto_packet::Service& service, std::string_view path,
+HttpResponse post(const proto_packet::Service<>& service, std::string_view path,
                   std::string_view query, std::optional<std::string_view> content_type,
                   const Bytes& body) {
     return send(service, "POST", path, query, content_type, body);
+}
+
+/// Handles the HTTP `POST` of the `body` to the `path` of the `service` with the `key`, once the test authorizer authorizes it.
+HttpResponse post_with_key(const proto_packet::Service<std::uint32_t>& service,
+                           std::string_view path, std::string_view query,
+                           std::optional<std::string_view> key, const Bytes& body) {
+    std::vector<HttpHeader> headers;
+    if (key) {
+        headers.push_back({.name = "Authorization", .value = *key});
+    }
+    return proto_packet::handle_http(service, authorize_number_key,
+                                     {
+                                         .method = "POST",
+                                         .path = path,
+                                         .query = query,
+                                         .headers = headers,
+                                         .body = body,
+                                     });
 }
 
 /// A vector of `test/vectors/services.jsonl`.
@@ -423,6 +496,11 @@ TEST(service_calls_named_like_keywords) {
         CHECK_EQ(value_of(handle_binary(members_service, call, {1, 0, 0, 0})),
                  (Bytes{response, 0, 0, 0}));
     }
+
+    // a call named like the context, of a type named like the type of the context
+    const Bytes context =
+        value_of(handle_binary(members_service, "context", encoded(Context{.value = 1})));
+    CHECK(*proto_packet::decode<Context>(context) == (Context{.value = 7}));
 }
 
 /// A service renamed in C++ has the name of its schema type, & its calls have their schema names.
@@ -443,7 +521,7 @@ TEST(service_vectors) {
     const GreeterService greeter_service(greeter);
     const NamesService names_service(names);
     const SilentService silent_service(silent);
-    const std::array<const proto_packet::Service*, 3> services = {
+    const std::array<const proto_packet::Service<>*, 3> services = {
         &greeter_service,
         &names_service,
         &silent_service,
@@ -456,14 +534,14 @@ TEST(service_vectors) {
     while (std::getline(file, line)) {
         const ServiceVector vector = read_service_vector(line);
         const auto* const service = std::ranges::find(
-            services, std::string_view(vector.service), &proto_packet::Service::name);
+            services, std::string_view(vector.service), &proto_packet::Service<>::name);
         if (service == services.end()) {
             failures += "\n  no test service " + vector.service;
             continue;
         }
         const Format format = proto_packet::format_from_name(vector.format).value_or(Format::Binary);
         const ServiceResult<Bytes> found =
-            (*service)->handle(vector.call, format, vector_bytes(format, vector.request));
+            (*service)->handle({}, vector.call, format, vector_bytes(format, vector.request));
         try {
             if (vector.response) {
                 CHECK_EQ(value_of(found), vector_bytes(format, *vector.response));
@@ -518,7 +596,7 @@ TEST(service_routes) {
     CHECK_EQ(text_of(error.body), std::string("Internal Server Error"));
     bool is_thrown = false;
     try {
-        static_cast<void>(broken.handle("step", Format::Binary, encoded(Point{})));
+        static_cast<void>(broken.handle({}, "step", Format::Binary, encoded(Point{})));
     } catch (const std::runtime_error&) {
         is_thrown = true;
     }
@@ -574,4 +652,35 @@ TEST(service_route_formats) {
 
     // a JSON request that isn't valid
     CHECK_EQ(post(service, path, "fmt=json", {}, point).status, 400);
+}
+
+/// A call is authorized before it is handled, & its authorizer gets the context of the call.
+TEST(service_route_authorization) {
+    AddingNames names;
+    const NamesService service(names);
+    const Bytes one = {1, 0, 0, 0};
+
+    // the context of a call is from its authorizer, which gets the call
+    const std::array<std::tuple<std::string_view, std::optional<std::string_view>, int, Bytes>, 6>
+        cases = {{
+            {"type", "10", 200, {11, 0, 0, 0}},
+            {"new", "100", 200, {101, 0, 0, 0}},
+            {"type", std::nullopt, 401, bytes_of("Unauthorized")},
+            {"type", "ten", 401, bytes_of("Unauthorized")},
+            {"new", "10", 403, bytes_of("Forbidden")},
+            {"missing", "10", 404, bytes_of("Not Found")},
+        }};
+    for (const auto& [call, key, status, body] : cases) {
+        const std::string path = "/services.Names/" + std::string(call);
+        const HttpResponse found = post_with_key(service, path, {}, key, one);
+        CHECK_EQ(found.status, status);
+        CHECK_EQ(found.body, body);
+    }
+
+    // a call is authorized before its format is checked & its request is read
+    const std::string_view path = "/services.Names/type";
+    for (const std::string_view query : {"", "fmt=yml"}) {
+        CHECK_EQ(post_with_key(service, path, query, std::nullopt, {1}).status, 401);
+    }
+    CHECK_EQ(post_with_key(service, path, {}, "10", {1}).status, 400);
 }

@@ -472,7 +472,7 @@ impl FileContext<'_> {
     }
 
     /// Checks if the `text` uses the `name`, as a whole word.
-    fn uses(text: &str, name: &str) -> bool {
+    pub(crate) fn uses(text: &str, name: &str) -> bool {
         text.match_indices(name).any(|(index, _): (usize, &str)| {
             let before: Option<char> = text[..index].chars().next_back();
             let after: Option<char> = text[index + name.len()..].chars().next();

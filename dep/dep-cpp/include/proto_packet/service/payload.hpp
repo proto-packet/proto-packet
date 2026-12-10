@@ -57,7 +57,7 @@ ServiceResult<std::vector<std::uint8_t>> encode_response(Format format,
     return result;
 }
 
-/// Handles a call with the `request` in the `format`, with the `call` function of the `service`.
+/// Handles a call with the `context` & the `request` in the `format`, with the `call` of the `service`.
 ///
 /// # Note
 /// - The request is a value of the codec `Q`, & the response is a value of the codec `R`.
@@ -66,15 +66,15 @@ ServiceResult<std::vector<std::uint8_t>> encode_response(Format format,
 /// - `BadRequest`: the `request` isn't a value of its type.
 /// - The error of the call.
 /// - `InternalServerError`: the response can't be encoded.
-template <typename Q, typename R, typename S>
+template <typename Q, typename R, typename S, typename Context>
 ServiceResult<std::vector<std::uint8_t>>
-handle_call(Format format, Bytes request, S& service,
-            ServiceResult<typename R::Value> (S::*call)(typename Q::Value)) {
+handle_call(const Context& context, Format format, Bytes request, S& service,
+            ServiceResult<typename R::Value> (S::*call)(const Context&, typename Q::Value)) {
     ServiceResult<typename Q::Value> value = decode_request<Q>(format, request);
     if (!value) {
         return value.error();
     }
-    const ServiceResult<typename R::Value> response = (service.*call)(std::move(*value));
+    const ServiceResult<typename R::Value> response = (service.*call)(context, std::move(*value));
     if (!response) {
         return response.error();
     }

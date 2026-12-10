@@ -21,34 +21,53 @@ import io.github.protopacket.service.ServiceException;
  *
  *     // A call named like a final function of every object.
  *     wait: u64 returns u64;
+ *
+ *     // A call of the type named like the type of the context.
+ *     mark: renames.C returns renames.C;
  * }
  * }</pre>
+ *
+ * @param <C> the type of the context of a call, which the transport gives it
  */
-public interface Finder {
+public interface Finder<C> {
     /**
      * A renamed call.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    Vec3 locate(Vec3 request) throws ServiceException;
+    Vec3 locate(C context, Vec3 request) throws ServiceException;
 
     /**
      * A call named like a keyword.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    int default_(int request) throws ServiceException;
+    int default_(C context, int request) throws ServiceException;
 
     /**
      * A call named like a final function of every object.
      *
+     * @param context the context of the call
      * @param request the request
      * @return the response
      * @throws ServiceException if the call fails
      */
-    long wait_(long request) throws ServiceException;
+    long wait_(C context, long request) throws ServiceException;
+
+    /**
+     * A call of the type named like the type of the context.
+     *
+     * @param context the context of the call
+     * @param request the request
+     * @return the response
+     * @throws ServiceException if the call fails
+     */
+    io.github.protopacket.test.renames.C mark(
+            C context, io.github.protopacket.test.renames.C request) throws ServiceException;
 }

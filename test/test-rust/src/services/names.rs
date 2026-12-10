@@ -17,27 +17,34 @@
 /// }
 /// ```
 pub trait Names: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+
     /// The `type` call.
     fn r#type(
         &self,
+        context: &Self::Context,
         request: u32,
     ) -> impl std::future::Future<Output = Result<u32, proto_packet::service::ServiceError>> + Send;
 
     /// The `self` call.
     fn self_(
         &self,
+        context: &Self::Context,
         request: u32,
     ) -> impl std::future::Future<Output = Result<u32, proto_packet::service::ServiceError>> + Send;
 
     /// The `handle` call.
     fn handle(
         &self,
+        context: &Self::Context,
         request: u32,
     ) -> impl std::future::Future<Output = Result<u32, proto_packet::service::ServiceError>> + Send;
 
     /// The `new` call.
     fn new_(
         &self,
+        context: &Self::Context,
         request: u32,
     ) -> impl std::future::Future<Output = Result<u32, proto_packet::service::ServiceError>> + Send;
 }
@@ -69,12 +76,15 @@ impl<S> NamesService<S> {
 }
 
 impl<S: self::Names> proto_packet::service::Service for NamesService<S> {
+    type Context = <S as self::Names>::Context;
+
     const NAME: &'static str = "services.Names";
 
     const CALLS: &'static [&'static str] = &["type", "self", "handle", "new"];
 
     async fn handle(
         &self,
+        context: &Self::Context,
         call: &str,
         format: proto_packet::service::Format,
         request: &[u8],
@@ -82,22 +92,26 @@ impl<S: self::Names> proto_packet::service::Service for NamesService<S> {
         match call {
             "type" => {
                 let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u32 = <S as self::Names>::r#type(&self.service, request).await?;
+                let response: u32 =
+                    <S as self::Names>::r#type(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "self" => {
                 let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u32 = <S as self::Names>::self_(&self.service, request).await?;
+                let response: u32 =
+                    <S as self::Names>::self_(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "handle" => {
                 let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u32 = <S as self::Names>::handle(&self.service, request).await?;
+                let response: u32 =
+                    <S as self::Names>::handle(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "new" => {
                 let request: u32 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u32 = <S as self::Names>::new_(&self.service, request).await?;
+                let response: u32 =
+                    <S as self::Names>::new_(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),

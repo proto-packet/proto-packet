@@ -11,9 +11,13 @@
 /// }
 /// ```
 pub trait Pinger: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+
     /// The `ping` call.
     fn ping(
         &self,
+        context: &Self::Context,
         request: u8,
     ) -> impl std::future::Future<Output = Result<u8, proto_packet::service::ServiceError>> + Send;
 
@@ -21,6 +25,7 @@ pub trait Pinger: Send + Sync {
     #[deprecated]
     fn old_ping(
         &self,
+        context: &Self::Context,
         request: u8,
     ) -> impl std::future::Future<Output = Result<u8, proto_packet::service::ServiceError>> + Send;
 }
@@ -52,12 +57,15 @@ impl<S> PingerService<S> {
 }
 
 impl<S: self::Pinger> proto_packet::service::Service for PingerService<S> {
+    type Context = <S as self::Pinger>::Context;
+
     const NAME: &'static str = "deprecated.Pinger";
 
     const CALLS: &'static [&'static str] = &["ping", "old_ping"];
 
     async fn handle(
         &self,
+        context: &Self::Context,
         call: &str,
         format: proto_packet::service::Format,
         request: &[u8],
@@ -65,12 +73,14 @@ impl<S: self::Pinger> proto_packet::service::Service for PingerService<S> {
         match call {
             "ping" => {
                 let request: u8 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u8 = <S as self::Pinger>::ping(&self.service, request).await?;
+                let response: u8 =
+                    <S as self::Pinger>::ping(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             "old_ping" => {
                 let request: u8 = proto_packet::support::decode_serial_request(format, request)?;
-                let response: u8 = <S as self::Pinger>::old_ping(&self.service, request).await?;
+                let response: u8 =
+                    <S as self::Pinger>::old_ping(&self.service, context, request).await?;
                 proto_packet::support::encode_serial_response(format, &response)
             }
             _ => Err(proto_packet::service::ServiceErrorReason::NotFound.into()),

@@ -49,6 +49,12 @@ enum ValueCode {
         /// The lines of its doc comment.
         doc: Vec<String>,
 
+        /// The type parameter of the context. (ex: `C`)
+        context: String,
+
+        /// The type of the implementation. (ex: `Greeter<C>`)
+        implementation: String,
+
         /// The declaration.
         class: String,
     },
@@ -86,10 +92,15 @@ impl FileContext<'_> {
     }
 
     /// Generates the code of the `type_dec`.
+    ///
+    /// # Note
+    /// - The doc comment of a service has the type parameter of its context.
     fn gen_type_code(&mut self, type_dec: &TypeDec) -> TypeCode {
         let name: String = self.generator.type_name(type_dec);
         let mut declaration: ScriptCode = ScriptCode::default();
-        declaration.docs(&Docs::of_type(type_dec));
+        if !matches!(type_dec, TypeDec::Service(_)) {
+            declaration.docs(&Docs::of_type(type_dec));
+        }
         let mut forms: Option<FormsCode> = None;
         let value: ValueCode = match type_dec {
             TypeDec::Struct(structure) => {
@@ -124,11 +135,20 @@ impl FileContext<'_> {
                 ValueCode::Codec { codec_type, codec }
             }
             TypeDec::Service(service) => {
-                self.gen_service_type(&mut declaration, name.as_str(), service);
+                let context: String = self.context_param(name.as_str(), service);
+                let docs: Docs = Docs::of_type(type_dec);
+                declaration.doc(&Self::service_doc(&docs, context.as_str(), service));
+                self.gen_service_type(&mut declaration, name.as_str(), context.as_str(), service);
                 ValueCode::Dispatcher {
                     name: self.generator.service_class_name(service),
                     doc: Self::service_class_doc(name.as_str(), service),
-                    class: self.gen_service_class(name.as_str(), service),
+                    class: self.gen_service_class(name.as_str(), context.as_str(), service),
+                    implementation: Self::implementation_type(
+                        name.as_str(),
+                        context.as_str(),
+                        service,
+                    ),
+                    context,
                 }
             }
         };
@@ -235,9 +255,20 @@ impl FileContext<'_> {
                         code.lines(forms.declarations.as_str());
                     }
                 }
-                ValueCode::Dispatcher { name, doc, .. } => {
+                ValueCode::Dispatcher {
+                    name,
+                    doc,
+                    context,
+                    implementation,
+                    ..
+                } => {
                     code.doc(doc.as_slice());
-                    Self::gen_declared_service_class(&mut code, type_code.name.as_str(), name);
+                    Self::gen_declared_service_class(
+                        &mut code,
+                        implementation.as_str(),
+                        context.as_str(),
+                        name,
+                    );
                 }
             }
         }

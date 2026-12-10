@@ -69,7 +69,13 @@ service Lookup {
     };
 }
 
-// A service with calls named like C++ keywords & like the functions of its dispatcher.
+// A struct named like the context of a service.
+struct Context {
+    // A field.
+    value: u32;
+}
+
+// A service with calls named like C++ keywords, like the functions of its dispatcher & like its context.
 service Members {
     // A call named like a keyword.
     delete: u32 returns u32;
@@ -85,4 +91,7 @@ service Members {
 
     // A call named like the function of the dispatcher that gets the implementation.
     service: u32 returns u32;
+
+    // A call named like the context, of a type named like the type of the context.
+    context: Context returns Context;
 }

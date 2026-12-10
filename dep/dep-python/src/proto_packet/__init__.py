@@ -3,10 +3,11 @@
 - A struct, a message & a variant is a `Packet`, which encodes, decodes & has JSON text.
 - Its encoded bytes are read in place by its `Ref`, & are set by its `Mut` & its `Buf`.
 - A wrapper of an implementation of a service is a `Service`, which `asgi_app` serves.
+- An `Authorize` function of `asgi_app` gets the context of each call.
 - The `support` module is for the generated code.
 """
 
-from proto_packet._asgi import DEFAULT_BODY_LIMIT, asgi_app
+from proto_packet._asgi import DEFAULT_BODY_LIMIT, Authorize, asgi_app
 from proto_packet._codec import MAX_NESTED_LEVELS
 from proto_packet._errors import DecodeError, EncodeError, JsonError, Reason
 from proto_packet._forms import (
@@ -57,6 +58,7 @@ from proto_packet._views import (
 __all__ = [
     "DEFAULT_BODY_LIMIT",
     "MAX_NESTED_LEVELS",
+    "Authorize",
     "BitsRef",
     "Date",
     "DecodeError",

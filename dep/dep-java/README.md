@@ -62,12 +62,13 @@ byte[] line = new LineBuilder(buf, new PointBuilder(3, 4)).encode();
 
 ## Services
 
-A `service Greeter` is an interface `Greeter`, with a function for each call, & a class
-`GreeterService` that wraps an implementation as a `Service`. A call takes a request in a `Format`,
-binary or JSON, & gives the response or throws a `ServiceException` with its `ServiceErrorReason`.
+A `service Greeter` is an interface `Greeter<C>`, with a function for each call, & a class
+`GreeterService<C>` that wraps an implementation as a `Service<C>`. A call takes its context `C` &
+a request in a `Format`, binary or JSON, & gives the response or throws a `ServiceException` with
+its `ServiceErrorReason`.
 
 ```java
-Service service = new GreeterService(new MyGreeter());
+Service<Void> service = new GreeterService<>(new MyGreeter());
 HttpServer server = HttpServer.create(new InetSocketAddress(8080), 0);
 server.createContext("/", new ServiceHttpHandler(service));
 server.start();
@@ -75,3 +76,12 @@ server.start();
 
 A call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet?fmt=json`) The `HttpRouter`
 maps a request of any other server to its response.
+
+An `Authorizer<C>` gets the context of a call from its request, or rejects it with a
+`ServiceException`. (ex: `UNAUTHORIZED`) It runs before the request is read, & a service without
+one has a `Void` context.
+
+```java
+Authorizer<User> authorizer = (service, call, exchange) -> users.find(exchange);
+server.createContext("/", new ServiceHttpHandler(new GreeterService<>(new MyGreeter()), authorizer));
+```

@@ -1,3 +1,4 @@
+use crate::escape;
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PyType, PythonGenerator};
 use proto_packet_tree::{Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithTypeName};
 
@@ -18,12 +19,20 @@ struct CallPlan<'a> {
 }
 
 impl PythonGenerator {
+    //! Constants
+
+    /// The type parameter of a service, which is the type of the context of its calls.
+    const CONTEXT_PARAM: &str = "C";
+}
+
+impl PythonGenerator {
     //! Gen Service
 
     /// Adds the code of the `service` to the `sections`.
     ///
     /// # Note
     /// - A service is an abstract class with an async method for each call.
+    /// - It is generic in the type of the context of a call, which each method gets.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
     pub(crate) fn gen_service(
         &self,
@@ -33,6 +42,7 @@ impl PythonGenerator {
         type_dec: &TypeDec,
     ) {
         let class: String = self.class_name(service);
+        let param: String = self.context_param(context);
         let calls: Vec<CallPlan<'_>> = service
             .calls()
             .iter()
@@ -40,11 +50,24 @@ impl PythonGenerator {
             .collect();
         sections
             .classes
-            .push(self.service_class(context, &class, &calls, type_dec));
+            .push(self.service_class(context, &class, &param, &calls, type_dec));
         let name: String = format!("{}.{}", context.mod_path(), service.type_name());
         sections
             .classes
-            .push(self.service_wrapper_class(service, &class, &name, &calls));
+            .push(self.service_wrapper_class(service, &class, &param, &name, &calls));
+    }
+
+    /// Gets the type parameter of the services of the module of the `context`. (ex: `C`)
+    ///
+    /// # Note
+    /// - A type of the module named like it would be hidden by it, so it gets a trailing `_`.
+    fn context_param(&self, context: &ModuleContext<'_>) -> String {
+        let is_class: bool = context
+            .schema_file()
+            .type_decs()
+            .iter()
+            .any(|type_dec: &TypeDec| self.class_name(type_dec) == Self::CONTEXT_PARAM);
+        escape(Self::CONTEXT_PARAM, is_class)
     }
 
     /// Gets the plan of the `call` of the service with the `class` name.
@@ -75,41 +98,56 @@ impl PythonGenerator {
     /// Gets the abstract class with the `class` name, with a method for each of the `calls`.
     ///
     /// # Note
+    /// - The class is generic in the type `param` of the context of a call.
     /// - A service without calls is a plain class, since an abstract class has abstract methods.
     fn service_class(
         &self,
         context: &ModuleContext<'_>,
         class: &str,
+        param: &str,
         calls: &[CallPlan<'_>],
         type_dec: &TypeDec,
     ) -> PyCode {
-        let base: &str = if calls.is_empty() { "" } else { "(abc.ABC)" };
+        let name: String = format!("{class}[{param}]");
         let mut code: PyCode = PyCode::default();
-        code.block(
-            format!("class {class}{base}:").as_str(),
-            |code: &mut PyCode| {
-                self.add_type_docs(code, type_dec);
-                code.blank();
-                code.line("__slots__ = ()");
-                for call in calls {
-                    code.blank();
-                    self.gen_call_method(code, context, call);
-                }
-            },
-        );
+        if calls.is_empty() {
+            code.line(format!("class {name}:"));
+        } else {
+            code.class_header(name.as_str(), &["abc.ABC".to_string()]);
+        }
+        code.indent();
+        self.add_type_docs(&mut code, type_dec);
+        code.blank();
+        code.line("__slots__ = ()");
+        for call in calls {
+            code.blank();
+            self.gen_call_method(&mut code, context, param, call);
+        }
+        code.dedent();
         code
     }
 
     /// Adds the abstract async method of the `call` to the `code`.
     ///
     /// # Note
+    /// - The method gets the context of the call, of the type `param`, & then the request.
     /// - A method without docs has `...` as its body.
-    fn gen_call_method(&self, code: &mut PyCode, context: &ModuleContext<'_>, call: &CallPlan<'_>) {
+    fn gen_call_method(
+        &self,
+        code: &mut PyCode,
+        context: &ModuleContext<'_>,
+        param: &str,
+        call: &CallPlan<'_>,
+    ) {
         let docs: Vec<String> = self.member_doc_lines(call.call);
         let body: &str = if docs.is_empty() { " ..." } else { "" };
         let request: PyType = self.native_type(context, call.call.request());
         let response: PyType = self.native_type(context, call.call.response());
-        let params: Vec<String> = vec!["self".to_string(), format!("request: {}", request.flat())];
+        let params: Vec<String> = vec![
+            "self".to_string(),
+            format!("context: {param}"),
+            format!("request: {}", request.flat()),
+        ];
         code.line("@abc.abstractmethod");
         code.header(
             format!("async def {}", call.method).as_str(),
@@ -130,31 +168,34 @@ impl PythonGenerator {
     /// # Note
     /// - The wrapper is the runtime service with the `name`. (ex: `services.Greeter`)
     /// - The `name` is the mod path & the type name in the schema, so a rename doesn't change it.
+    /// - The wrapper is generic in the type `param` of the context, like the service.
     fn service_wrapper_class(
         &self,
         service: &Service,
         class: &str,
+        param: &str,
         name: &str,
         calls: &[CallPlan<'_>],
     ) -> PyCode {
         let wrapper: String = self.service_wrapper_name(service);
         let mut code: PyCode = PyCode::default();
         code.line("@dataclasses.dataclass(frozen=True, slots=True)");
-        code.block(
-            format!("class {wrapper}(pp.Service):").as_str(),
-            |code: &mut PyCode| {
-                let docs: String = format!("An implementation of `{class}` as a runtime service.");
-                self.add_made_class_docs(code, docs, service);
-                code.blank();
-                code.line(format!("NAME = \"{name}\""));
-                code.assign("CALLS", &self.calls_tuple(calls));
-                code.blank();
-                code.line(format!("service: {class}"));
-                code.docstring(&["The implementation of the service.".to_string()]);
-                code.blank();
-                self.gen_service_handle(code, calls);
-            },
+        code.class_header(
+            format!("{wrapper}[{param}]").as_str(),
+            &[format!("pp.Service[{param}]")],
         );
+        code.indent();
+        let docs: String = format!("An implementation of `{class}` as a runtime service.");
+        self.add_made_class_docs(&mut code, docs, service);
+        code.blank();
+        code.line(format!("NAME = \"{name}\""));
+        code.assign("CALLS", &self.calls_tuple(calls));
+        code.blank();
+        code.line(format!("service: {class}[{param}]"));
+        code.docstring(&["The implementation of the service.".to_string()]);
+        code.blank();
+        self.gen_service_handle(&mut code, param, calls);
+        code.dedent();
         code
     }
 
@@ -173,12 +214,16 @@ impl PythonGenerator {
     /// Adds the method of the wrapper that handles a call of the `calls`.
     ///
     /// # Note
+    /// - The context of the call is of the type `param`.
     /// - A call that the service doesn't have is `NOT_FOUND`.
-    fn gen_service_handle(&self, code: &mut PyCode, calls: &[CallPlan<'_>]) {
-        let params: Vec<String> = ["self", "call: str", "format: pp.Format", "request: bytes"]
-            .iter()
-            .map(|param: &&str| param.to_string())
-            .collect();
+    fn gen_service_handle(&self, code: &mut PyCode, param: &str, calls: &[CallPlan<'_>]) {
+        let params: Vec<String> = vec![
+            "self".to_string(),
+            format!("context: {param}"),
+            "call: str".to_string(),
+            "format: pp.Format".to_string(),
+            "request: bytes".to_string(),
+        ];
         code.header("async def handle", &params, " -> bytes:");
         code.indent();
         let not_found: &str = "raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)";
@@ -201,6 +246,7 @@ impl PythonGenerator {
     /// Gets the code that handles the `call` with the method of the implementation.
     ///
     /// # Note
+    /// - The method gets the context of the call.
     /// - The request is decoded, & the response is encoded, in the format of the call.
     fn handle_call(&self, call: &CallPlan<'_>) -> PyExpr {
         PyExpr::call(
@@ -209,6 +255,7 @@ impl PythonGenerator {
                 PyExpr::atom(format!("self.service.{}", call.method)),
                 PyExpr::atom(call.request.as_str()),
                 PyExpr::atom(call.response.as_str()),
+                PyExpr::atom("context"),
                 PyExpr::atom("format"),
                 PyExpr::atom("request"),
             ],

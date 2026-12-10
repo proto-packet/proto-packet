@@ -69,9 +69,57 @@ static bool pp_find_format(const pp_http_request *request, pp_format *format) {
     return pp_format_from_media_type(content_type, media_type_len, format);
 }
 
+/** Checks if the `a` & the `b` are the same text, ignoring the case of ASCII letters. */
+static bool pp_is_same_name(const char *a, const char *b) {
+    for (; *a != '\0' && *b != '\0'; a++, b++) {
+        if (pp_ascii_lower(*a) != pp_ascii_lower(*b)) {
+            return false;
+        }
+    }
+    return *a == *b;
+}
+
+const char *pp_http_find_header(const pp_http_request *request, const char *name) {
+    if (request == NULL || name == NULL || request->headers == NULL) {
+        return NULL;
+    }
+    for (size_t i = 0; i < request->header_count; i++) {
+        const pp_http_header *header = &request->headers[i];
+        if (header->name != NULL && pp_is_same_name(header->name, name)) {
+            return header->value;
+        }
+    }
+    return NULL;
+}
+
+/**
+ * Authorizes the `call` of the `service` with the `authorizer`, & gets its `context`.
+ *
+ * Without an authorizer, or its function, the context is `NULL`.
+ */
+static pp_error pp_http_authorize(
+    const pp_http_authorizer *authorizer,
+    const char *service,
+    const char *call,
+    const pp_http_request *request,
+    pp_arena *arena,
+    void **context,
+    pp_service_error *error
+) {
+    *context = NULL;
+    if (authorizer == NULL || authorizer->authorize == NULL) {
+        return PP_OK;
+    }
+    if (arena == NULL) {
+        return PP_ERROR_NULL;
+    }
+    return authorizer->authorize(authorizer->state, service, call, request, arena, context, error);
+}
+
 /** Handles the call of the `request`, & sets the body of the `response` when it succeeds. */
 static pp_error pp_http_call(
     const pp_service *service,
+    const pp_http_authorizer *authorizer,
     const pp_http_request *request,
     pp_arena *arena,
     pp_http_response *response,
@@ -88,13 +136,20 @@ static pp_error pp_http_call(
     if (strcmp(request->method, "POST") != 0) {
         return pp_service_fail(error, PP_REASON_METHOD_NOT_ALLOWED, NULL);
     }
+    const char *name = service->info->name;
+    void *context;
+    pp_error result = pp_http_authorize(authorizer, name, call, request, arena, &context, error);
+    if (result != PP_OK) {
+        return result;
+    }
     pp_format format;
     if (!pp_find_format(request, &format)) {
         return pp_service_fail(error, PP_REASON_UNSUPPORTED_MEDIA_TYPE, NULL);
     }
     const pp_bytes *body = &request->body;
-    pp_error result = pp_service_handle(
+    result = pp_service_handle(
         service,
+        context,
         call,
         format,
         body->data,
@@ -158,6 +213,16 @@ pp_error pp_http_handle(
     pp_arena *arena,
     pp_http_response *response
 ) {
+    return pp_http_handle_authorized(service, NULL, request, arena, response);
+}
+
+pp_error pp_http_handle_authorized(
+    const pp_service *service,
+    const pp_http_authorizer *authorizer,
+    const pp_http_request *request,
+    pp_arena *arena,
+    pp_http_response *response
+) {
     if (response == NULL) {
         return PP_ERROR_NULL;
     }
@@ -165,6 +230,6 @@ pp_error pp_http_handle(
     response->body.data = NULL;
     response->body.len = 0;
     pp_service_error error = {PP_REASON_INTERNAL_SERVER_ERROR, NULL};
-    pp_error result = pp_http_call(service, request, arena, response, &error);
+    pp_error result = pp_http_call(service, authorizer, request, arena, response, &error);
     return result == PP_OK ? PP_OK : pp_http_error(result, &error, arena, response);
 }

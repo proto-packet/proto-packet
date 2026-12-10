@@ -4,7 +4,10 @@
 /// // A service without calls.
 /// service Silent {}
 /// ```
-pub trait Silent: Send + Sync {}
+pub trait Silent: Send + Sync {
+    /// The context of a call, which the transport gives it. (ex: the user who made it)
+    type Context: Send + Sync;
+}
 
 /// An implementation of [Silent] as a runtime service.
 #[must_use]
@@ -33,12 +36,15 @@ impl<S> SilentService<S> {
 }
 
 impl<S: self::Silent> proto_packet::service::Service for SilentService<S> {
+    type Context = <S as self::Silent>::Context;
+
     const NAME: &'static str = "services.Silent";
 
     const CALLS: &'static [&'static str] = &[];
 
     async fn handle(
         &self,
+        _context: &Self::Context,
         _call: &str,
         _format: proto_packet::service::Format,
         _request: &[u8],

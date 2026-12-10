@@ -49,7 +49,7 @@ class GreetResponse(pp.Message):
     unknown_fields: tuple[pp.UnknownField, ...] = ()
 
 
-class Greeter(abc.ABC):
+class Greeter[C](abc.ABC):
     """A greeter.
 
     ```pps
@@ -74,39 +74,46 @@ class Greeter(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def greet(self, request: GreetRequest) -> GreetResponse:
+    async def greet(self, context: C, request: GreetRequest) -> GreetResponse:
         """Greets the name. (a message request & response)"""
 
     @abc.abstractmethod
-    async def step(self, request: _nested.Point) -> _nested.Point:
+    async def step(self, context: C, request: _nested.Point) -> _nested.Point:
         """Moves the point by one in both coordinates. (a struct request & response)"""
 
     @abc.abstractmethod
-    async def color(self, request: int) -> _colors.Color | int | None:
+    async def color(self, context: C, request: int) -> _colors.Color | int | None:
         """Gets the color with the tag number. (a number request & an optional enum response)"""
 
     @abc.abstractmethod
-    async def sum(self, request: tuple[int, ...]) -> int:
+    async def sum(self, context: C, request: tuple[int, ...]) -> int:
         """Adds the numbers. (a list request)"""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class GreeterService(pp.Service):
+class GreeterService[C](pp.Service[C]):
     """An implementation of `Greeter` as a runtime service."""
 
     NAME = "services.Greeter"
     CALLS = ("greet", "step", "color", "sum")
 
-    service: Greeter
+    service: Greeter[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "greet":
                 return await pps.handle_call(
                     self.service.greet,
                     _GreetRequest,
                     _GreetResponse,
+                    context,
                     format,
                     request,
                 )
@@ -115,6 +122,7 @@ class GreeterService(pp.Service):
                     self.service.step,
                     _nested__Point,
                     _nested__Point,
+                    context,
                     format,
                     request,
                 )
@@ -123,6 +131,7 @@ class GreeterService(pp.Service):
                     self.service.color,
                     pps.U16,
                     _Greeter__color_response,
+                    context,
                     format,
                     request,
                 )
@@ -131,6 +140,7 @@ class GreeterService(pp.Service):
                     self.service.sum,
                     _Greeter__sum_request,
                     pps.U64,
+                    context,
                     format,
                     request,
                 )
@@ -138,7 +148,7 @@ class GreeterService(pp.Service):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
-class Names(abc.ABC):
+class Names[C](abc.ABC):
     """A service with calls named like keywords & like the functions of its wrapper.
 
     ```pps
@@ -161,39 +171,46 @@ class Names(abc.ABC):
     __slots__ = ()
 
     @abc.abstractmethod
-    async def type(self, request: int) -> int:
+    async def type(self, context: C, request: int) -> int:
         """A call named like a keyword."""
 
     @abc.abstractmethod
-    async def self(self, request: int) -> int:
+    async def self(self, context: C, request: int) -> int:
         """A call named like a keyword that can't be raw."""
 
     @abc.abstractmethod
-    async def handle(self, request: int) -> int:
+    async def handle(self, context: C, request: int) -> int:
         """A call named like the function of the wrapper that handles a call."""
 
     @abc.abstractmethod
-    async def new(self, request: int) -> int:
+    async def new(self, context: C, request: int) -> int:
         """A call named like the constructor of the wrapper."""
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class NamesService(pp.Service):
+class NamesService[C](pp.Service[C]):
     """An implementation of `Names` as a runtime service."""
 
     NAME = "services.Names"
     CALLS = ("type", "self", "handle", "new")
 
-    service: Names
+    service: Names[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         match call:
             case "type":
                 return await pps.handle_call(
                     self.service.type,
                     pps.U32,
                     pps.U32,
+                    context,
                     format,
                     request,
                 )
@@ -202,6 +219,7 @@ class NamesService(pp.Service):
                     self.service.self,
                     pps.U32,
                     pps.U32,
+                    context,
                     format,
                     request,
                 )
@@ -210,6 +228,7 @@ class NamesService(pp.Service):
                     self.service.handle,
                     pps.U32,
                     pps.U32,
+                    context,
                     format,
                     request,
                 )
@@ -218,6 +237,7 @@ class NamesService(pp.Service):
                     self.service.new,
                     pps.U32,
                     pps.U32,
+                    context,
                     format,
                     request,
                 )
@@ -225,7 +245,7 @@ class NamesService(pp.Service):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
-class Silent:
+class Silent[C]:
     """A service without calls.
 
     ```pps
@@ -237,16 +257,22 @@ class Silent:
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
-class SilentService(pp.Service):
+class SilentService[C](pp.Service[C]):
     """An implementation of `Silent` as a runtime service."""
 
     NAME = "services.Silent"
     CALLS = ()
 
-    service: Silent
+    service: Silent[C]
     """The implementation of the service."""
 
-    async def handle(self, call: str, format: pp.Format, request: bytes) -> bytes:
+    async def handle(
+        self,
+        context: C,
+        call: str,
+        format: pp.Format,
+        request: bytes,
+    ) -> bytes:
         raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 

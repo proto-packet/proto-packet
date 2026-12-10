@@ -9,7 +9,11 @@ mod service_error;
 mod service_error_reason;
 
 #[cfg(feature = "axum")]
+pub use authorize::*;
+#[cfg(feature = "axum")]
 pub use router::*;
 
+#[cfg(feature = "axum")]
+mod authorize;
 #[cfg(feature = "axum")]
 mod router;

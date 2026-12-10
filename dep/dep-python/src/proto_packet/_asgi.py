@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Coroutine, MutableMapping
-from typing import Any, Final
+from typing import Any, Final, cast, overload
 
 from proto_packet._service import Format, Service, ServiceError, ServiceErrorReason
 
@@ -12,6 +12,14 @@ type AsgiMessage = MutableMapping[str, Any]
 type Receive = Callable[[], Awaitable[AsgiMessage]]
 type Send = Callable[[AsgiMessage], Awaitable[None]]
 type AsgiApp = Callable[[Scope, Receive, Send], Coroutine[Any, Any, None]]
+
+type Authorize[C] = Callable[[str, str, Scope], Awaitable[C]]
+"""An authorizer of the calls of a service, which gets the context of a call from its request.
+
+- It gets the name of the service, the name of the call & the ASGI scope of the request.
+- It raises a `ServiceError`, like `UNAUTHORIZED` or `FORBIDDEN`, if the call isn't authorized.
+- It runs before the request is read, so a call that isn't authorized isn't decoded.
+"""
 
 _FORMAT_PARAM: Final = "fmt"
 """The query parameter with the name of the format of a call."""
@@ -23,36 +31,68 @@ DEFAULT_BODY_LIMIT: Final = 2 * 1024 * 1024
 """The most bytes of a request that `asgi_app` reads by default, which is axum's default."""
 
 
-def asgi_app(service: Service, *, body_limit: int = DEFAULT_BODY_LIMIT) -> AsgiApp:
-    """Creates the ASGI application of the `service`.
+@overload
+def asgi_app(
+    service: Service[None], *, body_limit: int = DEFAULT_BODY_LIMIT
+) -> AsgiApp: ...
 
+
+@overload
+def asgi_app[C](
+    service: Service[C],
+    *,
+    authorize: Authorize[C],
+    body_limit: int = DEFAULT_BODY_LIMIT,
+) -> AsgiApp: ...
+
+
+def asgi_app[C](
+    service: Service[C],
+    *,
+    authorize: Authorize[C] | None = None,
+    body_limit: int = DEFAULT_BODY_LIMIT,
+) -> AsgiApp:
+    """Creates the ASGI application of the `service`, with the `authorize` function of its calls.
+
+    - Without `authorize`, every call is authorized & its context is `None`.
     - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
     - Another path is `NOT_FOUND`, & another method is `METHOD_NOT_ALLOWED`.
     - The request is the body, & so is the response.
     - The `Content-Type` of the request is the format of the request & the response.
     - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
     - The format is binary without either.
-    - A format that isn't supported is `UNSUPPORTED_MEDIA_TYPE`.
+    - A call is authorized first, then a format that isn't supported is `UNSUPPORTED_MEDIA_TYPE`.
     - An error is its HTTP status, with its reason phrase & its message as the body.
     - Any other exception is a 500 without its message, & is raised again for the server to log.
     - A request of more than `body_limit` bytes is `413 Content Too Large`.
     - The lifespan events are completed, & any other scope is ignored.
     """
     calls: dict[str, str] = {f"/{service.NAME}/{call}": call for call in service.CALLS}
+    # without `authorize`, the overloads make the context `None`
+    authorizer: Authorize[C] = (
+        cast(Authorize[C], _authorize_all) if authorize is None else authorize
+    )
 
     async def app(scope: Scope, receive: Receive, send: Send) -> None:
         match scope["type"]:
             case "http":
                 call: str | None = calls.get(scope["path"])
-                await _serve(service, call, body_limit, scope, receive, send)
+                await _serve(
+                    service, authorizer, call, body_limit, scope, receive, send
+                )
             case "lifespan":
                 await _lifespan(receive, send)
 
     return app
 
 
-async def _serve(
-    service: Service,
+async def _authorize_all(service: str, call: str, scope: Scope) -> None:
+    """Authorizes every call, whose context is `None`."""
+
+
+async def _serve[C](
+    service: Service[C],
+    authorize: Authorize[C],
     call: str | None,
     body_limit: int,
     scope: Scope,
@@ -61,6 +101,7 @@ async def _serve(
 ) -> None:
     """Serves the HTTP request of the `scope` with the `call` of the `service`, if it is one.
 
+    - The call is served once `authorize` gets its context.
     - The request has at most `body_limit` bytes.
     """
     if call is None:
@@ -72,6 +113,14 @@ async def _serve(
             send, ServiceError(ServiceErrorReason.METHOD_NOT_ALLOWED), allow
         )
         return
+    try:
+        context: C = await authorize(service.NAME, call, scope)
+    except ServiceError as error:
+        await _send_error(send, error)
+        return
+    except Exception:
+        await _send_error(send, ServiceError(ServiceErrorReason.INTERNAL_SERVER_ERROR))
+        raise
     format: Format | None = _call_format(scope)
     if format is None:
         await _send_error(send, ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE))
@@ -83,7 +132,7 @@ async def _serve(
         await _send(send, 413, _TEXT, b"Content Too Large")
         return
     try:
-        response: bytes = await service.handle(call, format, request)
+        response: bytes = await service.handle(context, call, format, request)
     except ServiceError as error:
         await _send_error(send, error)
         return

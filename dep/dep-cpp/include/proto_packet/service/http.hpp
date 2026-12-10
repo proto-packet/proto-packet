@@ -3,11 +3,14 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <span>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include <proto_packet/detail/bytes.hpp>
@@ -17,6 +20,15 @@
 #include <proto_packet/service/service_result.hpp>
 
 namespace proto_packet {
+
+/// A header of an HTTP request.
+struct HttpHeader {
+    /// The name, in any case. (ex: `Authorization`)
+    std::string_view name;
+
+    /// The value.
+    std::string_view value;
+};
 
 /// An HTTP request of a call of a service.
 struct HttpRequest {
@@ -32,8 +44,21 @@ struct HttpRequest {
     /// The `Content-Type` header, if the request has one.
     std::optional<std::string_view> content_type;
 
+    /// The other headers, which an authorizer can read. (ex: `Authorization`)
+    std::span<const HttpHeader> headers;
+
     /// The body.
     Bytes body;
+
+    /// Gets the value of the first of the `headers` with the `name`, whose case is ignored.
+    std::optional<std::string_view> header(std::string_view name) const noexcept {
+        for (const HttpHeader& found : headers) {
+            if (detail::equal_ignoring_ascii_case(found.name, name)) {
+                return found.value;
+            }
+        }
+        return std::nullopt;
+    }
 };
 
 /// An HTTP response of a call of a service.
@@ -59,7 +84,8 @@ namespace proto_packet::detail {
 inline constexpr std::string_view format_param_prefix = "fmt=";
 
 /// Gets the call of the `service` that the `path` is the path of. (ex: `greet` of `/a.B/greet`)
-inline std::optional<std::string_view> path_call(const Service& service, std::string_view path) {
+template <typename Context>
+std::optional<std::string_view> path_call(const Service<Context>& service, std::string_view path) {
     const std::string_view name = service.name();
     if (slice(path, 0, 1) != "/" || slice(path, 1, name.size()) != name ||
         slice(path, name.size() + 1, 1) != "/") {
@@ -131,18 +157,27 @@ inline HttpResponse http_response(const ServiceError& error) {
     };
 }
 
-/// Handles the HTTP `request` of a call of the `service`, without a transport.
+/// Handles the HTTP `request` of a call of the `service`, once the `authorizer` authorizes it.
+///
+/// The `authorizer` gets the context of a call from the name of the service, the name of the call & the `request`.
+/// It fails with an error like `Unauthorized` or `Forbidden` for a call that isn't authorized.
 ///
 /// # Note
+/// - It handles a call without a transport.
 /// - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
 /// - The request is the body, & so is the response.
 /// - The `fmt` query parameter is the format when it is given. (ex: `?fmt=json`)
 /// - Without it, the `Content-Type` of the request is the format, & without either it is binary.
-/// - A format that isn't supported is `UnsupportedMediaType`.
 /// - A path that isn't a call is `NotFound`, & another method of a call is `MethodNotAllowed`.
+/// - A call is authorized next, so a call that isn't authorized has neither its format nor its request read.
+/// - A format that isn't supported is `UnsupportedMediaType`.
 /// - An error is its HTTP status, with its reason phrase & its message as the body.
-/// - An exception of the call is `InternalServerError`, without its message.
-inline HttpResponse handle_http(const Service& service, const HttpRequest& request) {
+/// - An exception of the authorizer or the call is `InternalServerError`, without its message.
+template <typename Context, typename A>
+    requires std::is_invocable_r_v<ServiceResult<Context>, const A&, std::string_view,
+                                   std::string_view, const HttpRequest&>
+HttpResponse handle_http(const Service<Context>& service, const A& authorizer,
+                         const HttpRequest& request) {
     const std::optional<std::string_view> call = detail::path_call(service, request.path);
     if (!call) {
         return http_response(ServiceErrorReason::NotFound);
@@ -150,13 +185,17 @@ inline HttpResponse handle_http(const Service& service, const HttpRequest& reque
     if (request.method != "POST") {
         return http_response(ServiceErrorReason::MethodNotAllowed);
     }
-    const std::optional<Format> format = detail::call_format(request.query, request.content_type);
-    if (!format) {
-        return http_response(ServiceErrorReason::UnsupportedMediaType);
-    }
     try {
+        const ServiceResult<Context> context = std::invoke(authorizer, service.name(), *call, request);
+        if (!context) {
+            return http_response(context.error());
+        }
+        const std::optional<Format> format = detail::call_format(request.query, request.content_type);
+        if (!format) {
+            return http_response(ServiceErrorReason::UnsupportedMediaType);
+        }
         ServiceResult<std::vector<std::uint8_t>> response =
-            service.handle(*call, *format, request.body);
+            service.handle(*context, *call, *format, request.body);
         if (!response) {
             return http_response(response.error());
         }
@@ -168,6 +207,17 @@ inline HttpResponse handle_http(const Service& service, const HttpRequest& reque
     } catch (...) {
         return http_response(ServiceErrorReason::InternalServerError);
     }
+}
+
+/// Handles the HTTP `request` of a call of the `service`, which has no context.
+///
+/// # Note
+/// - It is the `handle_http` of an authorizer that authorizes every call.
+inline HttpResponse handle_http(const Service<>& service, const HttpRequest& request) {
+    const auto authorize_all = [](std::string_view, std::string_view, const HttpRequest&) {
+        return std::monostate();
+    };
+    return handle_http(service, authorize_all, request);
 }
 
 } // namespace proto_packet

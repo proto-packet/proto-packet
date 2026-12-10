@@ -202,11 +202,13 @@ input, & fails on bytes that aren't the one encoding of a value, like the Rust r
 
 ## Services
 
-A service is a C struct of a function for each call, & a `context` that each call gets. A call
-reads its request & writes its response, which is in the arena it gets.
+A service is a C struct of a function for each call, & a `state` that each call gets. A call also
+gets the `context` its transport gives it, like the user who made it. It reads its request & writes
+its response, which is in the arena it gets.
 
 ```c
 static pp_error greet(
+    void *state,
     void *context,
     const app_GreetRequest *request,
     pp_arena *arena,
@@ -220,19 +222,24 @@ static pp_error greet(
     return PP_OK;
 }
 
-static const app_Greeter greeter = {.context = NULL, .greet = greet};
+static const app_Greeter greeter = {.state = NULL, .greet = greet};
 ```
 
 A call returns `PP_OK`, `PP_ERROR_SERVICE` with the `pp_service_error` it set, or another error,
 which is passed on as it is.
 
-- `app_Greeter_handle` calls the call with a name, with its request & its response encoded in a
-  `pp_format`: the binary format or JSON. A request that can't be decoded is a `Bad Request`, & a
-  call that isn't one of the service is a `Not Found`.
+- `app_Greeter_handle` calls the call with a name & a context, with its request & its response
+  encoded in a `pp_format`: the binary format or JSON. A request that can't be decoded is a
+  `Bad Request`, & a call that isn't one of the service is a `Not Found`.
 - `app_Greeter_service` gets the `pp_service` of the struct: its `pp_service_info` & the struct.
 - `pp_http_handle` maps an HTTP request of a `pp_service` to its response, without a server: a
   `POST` to `/{service}/{call}`, in the format of the `fmt` parameter or of the content type. The
-  caller reads the request from its server & writes the response to it.
+  caller reads the request from its server & writes the response to it. Each call gets a `NULL`
+  context.
+- `pp_http_handle_authorized` authorizes each call with a `pp_http_authorizer` first, which gets
+  the name of the service, the name of the call & the HTTP request, & sets the context of the call
+  or fails it, like with `Unauthorized` or `Forbidden`. A call that isn't authorized isn't read, &
+  `pp_http_find_header` finds a header of the request, like its key.
 - A call whose function is `NULL` is a `Not Implemented`.
 
 ## Design

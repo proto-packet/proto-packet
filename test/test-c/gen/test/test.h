@@ -50727,11 +50727,12 @@ static inline pp_error test_variants_shapes_ShapeTwoBuf_set_polygon(
  * ```
  */
 typedef struct test_deprecated_OldGreeter {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 
     /** Greets. */
     pp_error (*greet)(
+        void *state,
         void *context,
         const uint8_t *request,
         pp_arena *arena,
@@ -50751,6 +50752,7 @@ static inline pp_service test_deprecated_OldGreeter_service(
 
 static inline pp_error test_deprecated_OldGreeter_handle(
     const test_deprecated_OldGreeter *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -50760,7 +50762,7 @@ static inline pp_error test_deprecated_OldGreeter_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&test_deprecated_OldGreeter_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 /**
@@ -50777,11 +50779,12 @@ static inline pp_error test_deprecated_OldGreeter_handle(
  * ```
  */
 typedef struct test_deprecated_Pinger {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 
     /** Pings. */
     pp_error (*ping)(
+        void *state,
         void *context,
         const uint8_t *request,
         pp_arena *arena,
@@ -50795,6 +50798,7 @@ typedef struct test_deprecated_Pinger {
      * @deprecated
      */
     pp_error (*old_ping)(
+        void *state,
         void *context,
         const uint8_t *request,
         pp_arena *arena,
@@ -50812,6 +50816,7 @@ static inline pp_service test_deprecated_Pinger_service(const test_deprecated_Pi
 
 static inline pp_error test_deprecated_Pinger_handle(
     const test_deprecated_Pinger *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -50821,7 +50826,7 @@ static inline pp_error test_deprecated_Pinger_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&test_deprecated_Pinger_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 /**
@@ -50839,11 +50844,12 @@ static inline pp_error test_deprecated_Pinger_handle(
  * ```
  */
 typedef struct test_renames_Lookup {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 
     /** A call renamed in Rust. */
     pp_error (*get)(
+        void *state,
         void *context,
         const uint32_t *request,
         pp_arena *arena,
@@ -50861,6 +50867,7 @@ static inline pp_service test_renames_Lookup_service(const test_renames_Lookup *
 
 static inline pp_error test_renames_Lookup_handle(
     const test_renames_Lookup *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -50870,7 +50877,7 @@ static inline pp_error test_renames_Lookup_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&test_renames_Lookup_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 /**
@@ -50895,11 +50902,12 @@ static inline pp_error test_renames_Lookup_handle(
  * ```
  */
 typedef struct test_services_Greeter {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 
     /** Greets the name. (a message request & response) */
     pp_error (*greet)(
+        void *state,
         void *context,
         const test_services_GreetRequest *request,
         pp_arena *arena,
@@ -50909,6 +50917,7 @@ typedef struct test_services_Greeter {
 
     /** Moves the point by one in both coordinates. (a struct request & response) */
     pp_error (*step)(
+        void *state,
         void *context,
         const test_structs_nested_Point *request,
         pp_arena *arena,
@@ -50918,6 +50927,7 @@ typedef struct test_services_Greeter {
 
     /** Gets the color with the tag number. (a number request & an optional enum response) */
     pp_error (*color)(
+        void *state,
         void *context,
         const uint16_t *request,
         pp_arena *arena,
@@ -50927,6 +50937,7 @@ typedef struct test_services_Greeter {
 
     /** Adds the numbers. (a list request) */
     pp_error (*sum)(
+        void *state,
         void *context,
         const test_List_u32 *request,
         pp_arena *arena,
@@ -50944,6 +50955,7 @@ static inline pp_service test_services_Greeter_service(const test_services_Greet
 
 static inline pp_error test_services_Greeter_handle(
     const test_services_Greeter *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -50953,7 +50965,7 @@ static inline pp_error test_services_Greeter_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&test_services_Greeter_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 /**
@@ -50976,11 +50988,12 @@ static inline pp_error test_services_Greeter_handle(
  * ```
  */
 typedef struct test_services_Names {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 
     /** A call named like a keyword. */
     pp_error (*type)(
+        void *state,
         void *context,
         const uint32_t *request,
         pp_arena *arena,
@@ -50990,6 +51003,7 @@ typedef struct test_services_Names {
 
     /** A call named like a keyword that can't be raw. */
     pp_error (*self)(
+        void *state,
         void *context,
         const uint32_t *request,
         pp_arena *arena,
@@ -50999,6 +51013,7 @@ typedef struct test_services_Names {
 
     /** A call named like the function of the wrapper that handles a call. */
     pp_error (*handle)(
+        void *state,
         void *context,
         const uint32_t *request,
         pp_arena *arena,
@@ -51008,6 +51023,7 @@ typedef struct test_services_Names {
 
     /** A call named like the constructor of the wrapper. */
     pp_error (*new_)(
+        void *state,
         void *context,
         const uint32_t *request,
         pp_arena *arena,
@@ -51025,6 +51041,7 @@ static inline pp_service test_services_Names_service(const test_services_Names *
 
 static inline pp_error test_services_Names_handle(
     const test_services_Names *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -51034,7 +51051,7 @@ static inline pp_error test_services_Names_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&test_services_Names_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 /**
@@ -51045,8 +51062,8 @@ static inline pp_error test_services_Names_handle(
  * ```
  */
 typedef struct test_services_Silent {
-    /** The context of the implementation, which each call gets. */
-    void *context;
+    /** The state of the implementation, which each call gets. */
+    void *state;
 } test_services_Silent;
 
 extern const pp_service_info test_services_Silent_info;
@@ -51058,6 +51075,7 @@ static inline pp_service test_services_Silent_service(const test_services_Silent
 
 static inline pp_error test_services_Silent_handle(
     const test_services_Silent *service,
+    void *context,
     const char *call,
     pp_format format,
     const uint8_t *request,
@@ -51067,7 +51085,7 @@ static inline pp_error test_services_Silent_handle(
     pp_service_error *error
 ) {
     pp_service runtime = {&test_services_Silent_info, service};
-    return pp_service_handle(&runtime, call, format, request, len, arena, response, error);
+    return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
 #ifdef __cplusplus

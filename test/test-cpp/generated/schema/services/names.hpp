@@ -23,32 +23,34 @@ namespace services {
 ///     new: u32 returns u32;
 /// }
 /// ```
+template <typename Context = std::monostate>
 class Names {
 public:
     virtual ~Names() = default;
 
     /// A call named like a keyword.
-    virtual proto_packet::ServiceResult<std::uint32_t> type(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> type(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like a keyword that can't be raw.
-    virtual proto_packet::ServiceResult<std::uint32_t> self(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> self(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like the function of the wrapper that handles a call.
-    virtual proto_packet::ServiceResult<std::uint32_t> handle(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> handle(const Context& context, std::uint32_t request) = 0;
 
     /// A call named like the constructor of the wrapper.
-    virtual proto_packet::ServiceResult<std::uint32_t> new_(std::uint32_t request) = 0;
+    virtual proto_packet::ServiceResult<std::uint32_t> new_(const Context& context, std::uint32_t request) = 0;
 };
 
 /// An implementation of `Names` as a runtime service.
-class NamesService : public proto_packet::Service {
+template <typename Context = std::monostate>
+class NamesService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `NamesService` of the `service`, which outlives it.
-    explicit NamesService(::services::Names& service) noexcept
+    explicit NamesService(::services::Names<Context>& service) noexcept
         : service_(service) {}
 
     /// Gets the implementation of the service.
-    ::services::Names& service() const noexcept {
+    ::services::Names<Context>& service() const noexcept {
         return service_;
     }
 
@@ -61,24 +63,24 @@ public:
         return names;
     }
 
-    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
+    proto_packet::ServiceResult<std::vector<std::uint8_t>> handle(const Context& context, std::string_view call, proto_packet::Format format, proto_packet::Bytes request) const override {
         if (call == "type") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::services::Names::type);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::services::Names<Context>::type);
         }
         if (call == "self") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::services::Names::self);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::services::Names<Context>::self);
         }
         if (call == "handle") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::services::Names::handle);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::services::Names<Context>::handle);
         }
         if (call == "new") {
-            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(format, request, service_, &::services::Names::new_);
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::services::Names<Context>::new_);
         }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
-    ::services::Names& service_;
+    ::services::Names<Context>& service_;
 };
 
 } // namespace services
