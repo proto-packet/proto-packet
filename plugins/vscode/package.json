@@ -1,0 +1,82 @@
+{
+  "name": "proto-packet",
+  "displayName": "ProtoPacket",
+  "description": "ProtoPacket schema files, from the language server of the packet compiler.",
+  "version": "0.1.0",
+  "publisher": "proto-packet",
+  "license": "MIT",
+  "homepage": "https://github.com/proto-packet/proto-packet/tree/master/plugins/vscode",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/proto-packet/proto-packet.git",
+    "directory": "plugins/vscode"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "pps",
+        "aliases": [
+          "ProtoPacket Schema",
+          "pps"
+        ],
+        "extensions": [
+          ".pps"
+        ],
+        "configuration": "./textmate/language-configuration.json",
+        "icon": {
+          "light": "./icons/schema-file.svg",
+          "dark": "./icons/schema-file-dark.svg"
+        }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pps",
+        "scopeName": "source.pps",
+        "path": "./textmate/syntaxes/pps.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "protoPacket.restart",
+        "title": "Restart Language Server",
+        "category": "ProtoPacket"
+      }
+    ],
+    "configuration": {
+      "title": "ProtoPacket",
+      "properties": {
+        "protoPacket.compilerPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "The path of the `packet` compiler. Empty finds it on the `PATH` or in `~/.cargo/bin`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "prettier --check . && tsc",
+    "bundle": "esbuild src/extension.ts --bundle --outfile=out/extension.js --format=cjs --platform=node --target=node20 --external:vscode --minify",
+    "package": "vsce package --no-dependencies --out build/proto-packet.vsix"
+  },
+  "dependencies": {
+    "vscode-languageclient": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}

@@ -1,6 +1,6 @@
 # Runs the build on each pull request & on `master`, with a job for each part of `build.sh` & one
-# for the JetBrains plugin. The build formats the code & regenerates the generated code, so it
-# fails if it changes a file.
+# for each plugin. The build formats the code & regenerates the generated code, so it fails if it
+# changes a file.
 name: Build
 
 on:
@@ -89,3 +89,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: plugins/jetbrains/build.sh
+
+  # The VS Code extension, checked, bundled & packaged
+  vscode:
+    name: Build (vscode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25
+      - name: Build
+        run: plugins/vscode/build.sh

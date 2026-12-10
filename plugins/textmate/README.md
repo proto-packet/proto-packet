@@ -3,7 +3,8 @@
 This bundle holds what an editor needs of ProtoPacket schema files before the language server
 colors them.
 
-It has the layout of a VS Code extension, which JetBrains IDEs & VS Code both read.
+It has the layout of a VS Code extension, which JetBrains IDEs read. The VS Code extension in
+`../vscode` ships its configuration & its grammar.
 
 - `package.json`: the language & its file extension.
 - `language-configuration.json`: the comments & the brackets.
