@@ -1,0 +1,8 @@
+# Only the bundle, the TextMate bundle, the icons & the docs are packaged
+**
+!package.json
+!out/extension.js
+!textmate/**
+!icons/**
+!README.md
+!LICENSE
