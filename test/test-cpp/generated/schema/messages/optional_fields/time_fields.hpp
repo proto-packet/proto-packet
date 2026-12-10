@@ -112,33 +112,30 @@ inline void TimeFieldsBuf::clear_five() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::TimeFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Option<NanotimeCodec>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<NanotimeCodec>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = Option<MicrotimeCodec>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<MicrotimeCodec>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = Option<MillitimeCodec>::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<MillitimeCodec>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = Option<DateCodec>::measure(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<DateCodec>>(*value.four, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = Option<DurationCodec>::measure(*value.five, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<DurationCodec>>(*value.five, size.add(5)); error != Error::None) {
             return error;
         }
     }
@@ -174,10 +171,7 @@ inline std::uint8_t* Type<::messages::optional_fields::TimeFields>::write(const 
     return writer.finish();
 }
 
-inline Error Type<::messages::optional_fields::TimeFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::TimeFields>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -187,19 +181,19 @@ inline Error Type<::messages::optional_fields::TimeFields>::read(Bytes bytes, Va
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Option<NanotimeCodec>::read(field, value.one.emplace(), levels);
+                return read_value<Option<NanotimeCodec>>(field, value.one.emplace());
             }
             case 2: {
-                return Option<MicrotimeCodec>::read(field, value.two.emplace(), levels);
+                return read_value<Option<MicrotimeCodec>>(field, value.two.emplace());
             }
             case 3: {
-                return Option<MillitimeCodec>::read(field, value.three.emplace(), levels);
+                return read_value<Option<MillitimeCodec>>(field, value.three.emplace());
             }
             case 4: {
-                return Option<DateCodec>::read(field, value.four.emplace(), levels);
+                return read_value<Option<DateCodec>>(field, value.four.emplace());
             }
             case 5: {
-                return Option<DurationCodec>::read(field, value.five.emplace(), levels);
+                return read_value<Option<DurationCodec>>(field, value.five.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -251,10 +245,7 @@ inline Error Type<::messages::optional_fields::TimeFields>::write_json(JsonWrite
     return Error::None;
 }
 
-inline Error Type<::messages::optional_fields::TimeFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::TimeFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -263,59 +254,56 @@ inline Error Type<::messages::optional_fields::TimeFields>::read_json(JsonReader
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<NanotimeCodec>>(in, value.one, levels);
+            return read_json_slot<Option<NanotimeCodec>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<NanotimeCodec>>(in, value.one, levels);
+            return read_json_encoded_slot<Option<NanotimeCodec>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<Option<MicrotimeCodec>>(in, value.two, levels);
+            return read_json_slot<Option<MicrotimeCodec>>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Option<MicrotimeCodec>>(in, value.two, levels);
+            return read_json_encoded_slot<Option<MicrotimeCodec>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<Option<MillitimeCodec>>(in, value.three, levels);
+            return read_json_slot<Option<MillitimeCodec>>(in, value.three);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Option<MillitimeCodec>>(in, value.three, levels);
+            return read_json_encoded_slot<Option<MillitimeCodec>>(in, value.three);
         }
         if (key == "four") {
-            return read_json_slot<Option<DateCodec>>(in, value.four, levels);
+            return read_json_slot<Option<DateCodec>>(in, value.four);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Option<DateCodec>>(in, value.four, levels);
+            return read_json_encoded_slot<Option<DateCodec>>(in, value.four);
         }
         if (key == "five") {
-            return read_json_slot<Option<DurationCodec>>(in, value.five, levels);
+            return read_json_slot<Option<DurationCodec>>(in, value.five);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Option<DurationCodec>>(in, value.five, levels);
+            return read_json_encoded_slot<Option<DurationCodec>>(in, value.five);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::optional_fields::TimeFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::TimeFields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Option<NanotimeCodec>>(field, levels);
+                return check_value<Option<NanotimeCodec>>(field);
             }
             case 2: {
-                return check_value<Option<MicrotimeCodec>>(field, levels);
+                return check_value<Option<MicrotimeCodec>>(field);
             }
             case 3: {
-                return check_value<Option<MillitimeCodec>>(field, levels);
+                return check_value<Option<MillitimeCodec>>(field);
             }
             case 4: {
-                return check_value<Option<DateCodec>>(field, levels);
+                return check_value<Option<DateCodec>>(field);
             }
             case 5: {
-                return check_value<Option<DurationCodec>>(field, levels);
+                return check_value<Option<DurationCodec>>(field);
             }
             default: {
                 return Error::None;
@@ -324,33 +312,30 @@ inline Error Type<::messages::optional_fields::TimeFields>::validate(Bytes bytes
     });
 }
 
-inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::TimeFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Option<NanotimeCodec>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<NanotimeCodec>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Option<MicrotimeCodec>>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<MicrotimeCodec>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Option<MillitimeCodec>>(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<MillitimeCodec>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<Option<DateCodec>>(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<DateCodec>>(*value.four, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_source<Option<DurationCodec>>(*value.five, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<DurationCodec>>(*value.five, size.add(5)); error != Error::None) {
             return error;
         }
     }

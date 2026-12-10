@@ -79,15 +79,12 @@ inline proto_packet::Error PointBuf::set_y(std::uint32_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::nested::Point>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::Point>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U32::measure(value.x, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.x, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U32::measure(value.y, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.y, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -100,21 +97,18 @@ inline std::uint8_t* Type<::structs::nested::Point>::write(const Value& value, s
     return out + 8;
 }
 
-inline Error Type<::structs::nested::Point>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::nested::Point>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U32>(p, value.x); error != Error::None) {
         return error;
     }
-    if (const Error error = U32::read_fixed(p, value.x, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U32::read_fixed(p + 4, value.y, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U32>(p + 4, value.y); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::nested::Point>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::nested::Point>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::nested::Point>::write_json(JsonWriter& out, const Value& value) {
@@ -132,17 +126,14 @@ inline Error Type<::structs::nested::Point>::write_json(JsonWriter& out, const V
     return Error::None;
 }
 
-inline Error Type<::structs::nested::Point>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::nested::Point>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "x") {
-            return read_json_field<U32>(in, value.x, seen[0], levels);
+            return read_json_field<U32>(in, value.x, seen[0]);
         }
         if (key == "y") {
-            return read_json_field<U32>(in, value.y, seen[1], levels);
+            return read_json_field<U32>(in, value.y, seen[1]);
         }
         return in.skip();
     });
@@ -152,21 +143,18 @@ inline Error Type<::structs::nested::Point>::read_json(JsonReader& in, Value& va
     return check_seen(seen);
 }
 
-inline Error Type<::structs::nested::Point>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::nested::Point>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U32>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U32>(p + 4, levels); error != Error::None) {
+    if (const Error error = check_fixed<U32>(p + 4); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::nested::Point>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::nested::Point>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

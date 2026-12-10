@@ -218,10 +218,7 @@ inline void ManyBitsBuf::clear_ten() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::layout::ManyBits>::measure(const Value&, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::ManyBits>::measure(const Value&, std::size_t& len) {
     len += 2;
     return Error::None;
 }
@@ -232,10 +229,7 @@ inline std::uint8_t* Type<::structs::layout::ManyBits>::write(const Value& value
     return out + 2;
 }
 
-inline Error Type<::structs::layout::ManyBits>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::ManyBits>::read_fixed(const std::uint8_t* p, Value& value) {
     value.one = (p[0] & 1) != 0;
     value.two = (p[0] & 2) != 0;
     value.three = (p[0] & 4) != 0;
@@ -254,8 +248,8 @@ inline Error Type<::structs::layout::ManyBits>::read_fixed(const std::uint8_t* p
     return Error::None;
 }
 
-inline Error Type<::structs::layout::ManyBits>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::layout::ManyBits>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::layout::ManyBits>::write_json(JsonWriter& out, const Value& value) {
@@ -315,42 +309,39 @@ inline Error Type<::structs::layout::ManyBits>::write_json(JsonWriter& out, cons
     return Error::None;
 }
 
-inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value& value) {
     value.ten.reset();
     std::array<bool, 9> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Bool>(in, value.one, seen[0], levels);
+            return read_json_field<Bool>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<Bool>(in, value.two, seen[1], levels);
+            return read_json_field<Bool>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<Bool>(in, value.three, seen[2], levels);
+            return read_json_field<Bool>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_field<Bool>(in, value.four, seen[3], levels);
+            return read_json_field<Bool>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_field<Bool>(in, value.five, seen[4], levels);
+            return read_json_field<Bool>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_field<Bool>(in, value.six, seen[5], levels);
+            return read_json_field<Bool>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_field<Bool>(in, value.seven, seen[6], levels);
+            return read_json_field<Bool>(in, value.seven, seen[6]);
         }
         if (key == "eight") {
-            return read_json_field<Bool>(in, value.eight, seen[7], levels);
+            return read_json_field<Bool>(in, value.eight, seen[7]);
         }
         if (key == "nine") {
-            return read_json_field<Bool>(in, value.nine, seen[8], levels);
+            return read_json_field<Bool>(in, value.nine, seen[8]);
         }
         if (key == "ten") {
-            return read_json_slot<Bool>(in, value.ten, levels);
+            return read_json_slot<Bool>(in, value.ten);
         }
         return in.skip();
     });
@@ -360,10 +351,7 @@ inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value&
     return check_seen(seen);
 }
 
-inline Error Type<::structs::layout::ManyBits>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::ManyBits>::validate_fixed(const std::uint8_t* p) {
     if (const Error error = check_bit_slot((p[1] & 2) != 0, (p[1] & 4) != 0); error != Error::None) {
         return error;
     }
@@ -373,8 +361,8 @@ inline Error Type<::structs::layout::ManyBits>::validate_fixed(const std::uint8_
     return Error::None;
 }
 
-inline Error Type<::structs::layout::ManyBits>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::layout::ManyBits>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

@@ -367,7 +367,6 @@ class _EnumFields__Codec(pps.StructCodec[EnumFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> EnumFields:
-        pps.check_level(levels)
         pps.check_size(s, e, 7)
         one_, two_, three_, four_ = _EnumFields__S0.unpack_from(b, s)
         two_ = _colors__Color.of(two_) if two_ else None
@@ -379,7 +378,6 @@ class _EnumFields__Codec(pps.StructCodec[EnumFields]):
         )
 
     def encode(self, v: EnumFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         two_ = 0 if v.two is None else _colors__Color.raw(v.two)
         out += _EnumFields__S0.pack(
             _colors__Color.raw(v.one),
@@ -393,39 +391,37 @@ class _EnumCollections__Codec(pps.StructCodec[EnumCollections]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> EnumCollections:
-        pps.check_level(levels)
         pps.check_header(s, e, 15)
         bits, e0 = _EnumCollections__S0.unpack_from(b, s + 10)
         if bits >> 1:
             pps.invalid_bits()
         p = pps.tail(s + 11, e, (e0,))
         if bits & 1:
-            four_ = _EnumCollections__four.decode(b, s + 6, s + 10, levels - 1)
+            four_ = _EnumCollections__four.decode(b, s + 6, s + 10, levels)
         else:
             four_ = pps.zeros(b, s + 6, s + 10)
         return EnumCollections(
-            _EnumCollections__one.decode(b, p[0], p[1], levels - 1),
-            _EnumCollections__two.decode(b, s, s + 6, levels - 1),
-            _EnumCollections__three.decode(b, p[1], p[2], levels - 1),
+            _EnumCollections__one.decode(b, p[0], p[1], levels),
+            _EnumCollections__two.decode(b, s, s + 6, levels),
+            _EnumCollections__three.decode(b, p[1], p[2], levels),
             four_,
         )
 
     def encode(self, v: EnumCollections, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.four is not None:
             bits |= 1
-        _EnumCollections__two.encode(v.two, out, levels - 1)
+        _EnumCollections__two.encode(v.two, out, levels)
         if v.four is None:
             out += bytes(4)
         else:
-            _EnumCollections__four.encode(v.four, out, levels - 1)
+            _EnumCollections__four.encode(v.four, out, levels)
         out += _EnumCollections__S0.pack(bits, 0)
         t = start + 11
-        _EnumCollections__one.encode(v.one, out, levels - 1)
+        _EnumCollections__one.encode(v.one, out, levels)
         e0 = len(out) - t
-        _EnumCollections__three.encode(v.three, out, levels - 1)
+        _EnumCollections__three.encode(v.three, out, levels)
         _EnumCollections__E.pack_into(out, t, e0)
         pps.check_len(out, start)
 
@@ -434,7 +430,6 @@ class _EnumMessage__Codec(pps.MessageCodec[EnumMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> EnumMessage:
-        pps.check_level(levels)
         one_ = None
         two_ = None
         three_ = None
@@ -442,11 +437,11 @@ class _EnumMessage__Codec(pps.MessageCodec[EnumMessage]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = _colors__Color.decode(b, fs, fe, levels - 1)
+                    one_ = _colors__Color.decode(b, fs, fe, levels)
                 case 2:
-                    two_ = _EnumMessage__two.decode(b, fs, fe, levels - 1)
+                    two_ = _EnumMessage__two.decode(b, fs, fe, levels)
                 case 3:
-                    three_ = _EnumMessage__three.decode(b, fs, fe, levels - 1)
+                    three_ = _EnumMessage__three.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return EnumMessage(
@@ -466,13 +461,13 @@ class _EnumMessage__Codec(pps.MessageCodec[EnumMessage]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _colors__Color.encode(v.one, out, levels - 1)
+            _colors__Color.encode(v.one, out, levels)
             w.end()
         if v.two is not None:
-            _EnumMessage__two.encode(v.two, out, levels - 1)
+            _EnumMessage__two.encode(v.two, out, levels)
             w.end()
         if v.three is not None:
-            _EnumMessage__three.encode(v.three, out, levels - 1)
+            _EnumMessage__three.encode(v.three, out, levels)
             w.end()
         w.finish()
 

@@ -168,68 +168,65 @@ inline proto_packet::Error IntegerCasesBuf::set_ten(std::optional<proto_packet::
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = Option<U8>::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<U8>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = Option<U16>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<U16>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = Option<U32>::measure(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<U32>>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = Option<U64>::measure(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<U64>>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = Option<U128>::measure(std::get<4>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<U128>>(std::get<4>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 5: {
-            if (const Error error = Option<I8>::measure(std::get<5>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<I8>>(std::get<5>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 6: {
-            if (const Error error = Option<I16>::measure(std::get<6>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<I16>>(std::get<6>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 7: {
-            if (const Error error = Option<I32>::measure(std::get<7>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<I32>>(std::get<7>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 8: {
-            if (const Error error = Option<I64>::measure(std::get<8>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<I64>>(std::get<8>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 9: {
-            if (const Error error = Option<I128>::measure(std::get<9>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<I128>>(std::get<9>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -286,10 +283,7 @@ inline std::uint8_t* Type<::variants::optional_cases::IntegerCases>::write(const
     }
 }
 
-inline Error Type<::variants::optional_cases::IntegerCases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::IntegerCases>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -297,34 +291,34 @@ inline Error Type<::variants::optional_cases::IntegerCases>::read(Bytes bytes, V
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return Option<U8>::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<Option<U8>>(rest, value.value.emplace<0>().value);
         }
         case 2: {
-            return Option<U16>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Option<U16>>(rest, value.value.emplace<1>().value);
         }
         case 3: {
-            return Option<U32>::read(rest, value.value.emplace<2>().value, levels);
+            return read_value<Option<U32>>(rest, value.value.emplace<2>().value);
         }
         case 4: {
-            return Option<U64>::read(rest, value.value.emplace<3>().value, levels);
+            return read_value<Option<U64>>(rest, value.value.emplace<3>().value);
         }
         case 5: {
-            return Option<U128>::read(rest, value.value.emplace<4>().value, levels);
+            return read_value<Option<U128>>(rest, value.value.emplace<4>().value);
         }
         case 6: {
-            return Option<I8>::read(rest, value.value.emplace<5>().value, levels);
+            return read_value<Option<I8>>(rest, value.value.emplace<5>().value);
         }
         case 7: {
-            return Option<I16>::read(rest, value.value.emplace<6>().value, levels);
+            return read_value<Option<I16>>(rest, value.value.emplace<6>().value);
         }
         case 8: {
-            return Option<I32>::read(rest, value.value.emplace<7>().value, levels);
+            return read_value<Option<I32>>(rest, value.value.emplace<7>().value);
         }
         case 9: {
-            return Option<I64>::read(rest, value.value.emplace<8>().value, levels);
+            return read_value<Option<I64>>(rest, value.value.emplace<8>().value);
         }
         case 10: {
-            return Option<I128>::read(rest, value.value.emplace<9>().value, levels);
+            return read_value<Option<I128>>(rest, value.value.emplace<9>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<10>());
@@ -421,10 +415,7 @@ inline Error Type<::variants::optional_cases::IntegerCases>::write_json(JsonWrit
     }
 }
 
-inline Error Type<::variants::optional_cases::IntegerCases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::IntegerCases>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -435,45 +426,45 @@ inline Error Type<::variants::optional_cases::IntegerCases>::read_json(JsonReade
     }
     Error error = Error::None;
     if (key == "One") {
-        error = Option<U8>::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<Option<U8>>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<Option<U8>>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<Option<U8>>(value.value.emplace<0>().value);
     } else if (key == "Two") {
-        error = Option<U16>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Option<U16>>(in, value.value.emplace<1>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<Option<U16>>(value.value.emplace<1>().value, levels);
+        error = reader.read_encoded<Option<U16>>(value.value.emplace<1>().value);
     } else if (key == "Three") {
-        error = Option<U32>::read_json(in, value.value.emplace<2>().value, levels);
+        error = read_json_value<Option<U32>>(in, value.value.emplace<2>().value);
     } else if (key == "3") {
-        error = reader.read_encoded<Option<U32>>(value.value.emplace<2>().value, levels);
+        error = reader.read_encoded<Option<U32>>(value.value.emplace<2>().value);
     } else if (key == "Four") {
-        error = Option<U64>::read_json(in, value.value.emplace<3>().value, levels);
+        error = read_json_value<Option<U64>>(in, value.value.emplace<3>().value);
     } else if (key == "4") {
-        error = reader.read_encoded<Option<U64>>(value.value.emplace<3>().value, levels);
+        error = reader.read_encoded<Option<U64>>(value.value.emplace<3>().value);
     } else if (key == "Five") {
-        error = Option<U128>::read_json(in, value.value.emplace<4>().value, levels);
+        error = read_json_value<Option<U128>>(in, value.value.emplace<4>().value);
     } else if (key == "5") {
-        error = reader.read_encoded<Option<U128>>(value.value.emplace<4>().value, levels);
+        error = reader.read_encoded<Option<U128>>(value.value.emplace<4>().value);
     } else if (key == "Six") {
-        error = Option<I8>::read_json(in, value.value.emplace<5>().value, levels);
+        error = read_json_value<Option<I8>>(in, value.value.emplace<5>().value);
     } else if (key == "6") {
-        error = reader.read_encoded<Option<I8>>(value.value.emplace<5>().value, levels);
+        error = reader.read_encoded<Option<I8>>(value.value.emplace<5>().value);
     } else if (key == "Seven") {
-        error = Option<I16>::read_json(in, value.value.emplace<6>().value, levels);
+        error = read_json_value<Option<I16>>(in, value.value.emplace<6>().value);
     } else if (key == "7") {
-        error = reader.read_encoded<Option<I16>>(value.value.emplace<6>().value, levels);
+        error = reader.read_encoded<Option<I16>>(value.value.emplace<6>().value);
     } else if (key == "Eight") {
-        error = Option<I32>::read_json(in, value.value.emplace<7>().value, levels);
+        error = read_json_value<Option<I32>>(in, value.value.emplace<7>().value);
     } else if (key == "8") {
-        error = reader.read_encoded<Option<I32>>(value.value.emplace<7>().value, levels);
+        error = reader.read_encoded<Option<I32>>(value.value.emplace<7>().value);
     } else if (key == "Nine") {
-        error = Option<I64>::read_json(in, value.value.emplace<8>().value, levels);
+        error = read_json_value<Option<I64>>(in, value.value.emplace<8>().value);
     } else if (key == "9") {
-        error = reader.read_encoded<Option<I64>>(value.value.emplace<8>().value, levels);
+        error = reader.read_encoded<Option<I64>>(value.value.emplace<8>().value);
     } else if (key == "Ten") {
-        error = Option<I128>::read_json(in, value.value.emplace<9>().value, levels);
+        error = read_json_value<Option<I128>>(in, value.value.emplace<9>().value);
     } else if (key == "10") {
-        error = reader.read_encoded<Option<I128>>(value.value.emplace<9>().value, levels);
+        error = reader.read_encoded<Option<I128>>(value.value.emplace<9>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<10>());
     }
@@ -483,10 +474,7 @@ inline Error Type<::variants::optional_cases::IntegerCases>::read_json(JsonReade
     return reader.close();
 }
 
-inline Error Type<::variants::optional_cases::IntegerCases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::IntegerCases>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -494,34 +482,34 @@ inline Error Type<::variants::optional_cases::IntegerCases>::validate(Bytes byte
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Option<U8>>(rest, levels);
+            return check_value<Option<U8>>(rest);
         }
         case 2: {
-            return check_value<Option<U16>>(rest, levels);
+            return check_value<Option<U16>>(rest);
         }
         case 3: {
-            return check_value<Option<U32>>(rest, levels);
+            return check_value<Option<U32>>(rest);
         }
         case 4: {
-            return check_value<Option<U64>>(rest, levels);
+            return check_value<Option<U64>>(rest);
         }
         case 5: {
-            return check_value<Option<U128>>(rest, levels);
+            return check_value<Option<U128>>(rest);
         }
         case 6: {
-            return check_value<Option<I8>>(rest, levels);
+            return check_value<Option<I8>>(rest);
         }
         case 7: {
-            return check_value<Option<I16>>(rest, levels);
+            return check_value<Option<I16>>(rest);
         }
         case 8: {
-            return check_value<Option<I32>>(rest, levels);
+            return check_value<Option<I32>>(rest);
         }
         case 9: {
-            return check_value<Option<I64>>(rest, levels);
+            return check_value<Option<I64>>(rest);
         }
         case 10: {
-            return check_value<Option<I128>>(rest, levels);
+            return check_value<Option<I128>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -529,68 +517,65 @@ inline Error Type<::variants::optional_cases::IntegerCases>::validate(Bytes byte
     }
 }
 
-inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::IntegerCases>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Option<U8>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<U8>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Option<U16>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<U16>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Option<U32>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<U32>>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<Option<U64>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<U64>>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = measure_source<Option<U128>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<U128>>(std::get<4>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 5: {
-            if (const Error error = measure_source<Option<I8>>(std::get<5>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<I8>>(std::get<5>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 6: {
-            if (const Error error = measure_source<Option<I16>>(std::get<6>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<I16>>(std::get<6>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 7: {
-            if (const Error error = measure_source<Option<I32>>(std::get<7>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<I32>>(std::get<7>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 8: {
-            if (const Error error = measure_source<Option<I64>>(std::get<8>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<I64>>(std::get<8>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 9: {
-            if (const Error error = measure_source<Option<I128>>(std::get<9>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<I128>>(std::get<9>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

@@ -91,23 +91,20 @@ inline void EnumMessageBuf::clear_three() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::enums::fields::EnumMessage>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Enum<::enums::colors::Color>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Enum<::enums::colors::Color>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = List<Enum<::enums::colors::Color>>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<List<Enum<::enums::colors::Color>>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
@@ -135,10 +132,7 @@ inline std::uint8_t* Type<::enums::fields::EnumMessage>::write(const Value& valu
     return writer.finish();
 }
 
-inline Error Type<::enums::fields::EnumMessage>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumMessage>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -146,13 +140,13 @@ inline Error Type<::enums::fields::EnumMessage>::read(Bytes bytes, Value& value,
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Enum<::enums::colors::Color>::read(field, value.one.emplace(), levels);
+                return read_value<Enum<::enums::colors::Color>>(field, value.one.emplace());
             }
             case 2: {
-                return List<Enum<::enums::colors::Color>>::read(field, value.two.emplace(), levels);
+                return read_value<List<Enum<::enums::colors::Color>>>(field, value.two.emplace());
             }
             case 3: {
-                return MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>::read(field, value.three.emplace(), levels);
+                return read_value<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(field, value.three.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -190,51 +184,45 @@ inline Error Type<::enums::fields::EnumMessage>::write_json(JsonWriter& out, con
     return Error::None;
 }
 
-inline Error Type<::enums::fields::EnumMessage>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumMessage>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Enum<::enums::colors::Color>>(in, value.one, levels);
+            return read_json_slot<Enum<::enums::colors::Color>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Enum<::enums::colors::Color>>(in, value.one, levels);
+            return read_json_encoded_slot<Enum<::enums::colors::Color>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<List<Enum<::enums::colors::Color>>>(in, value.two, levels);
+            return read_json_slot<List<Enum<::enums::colors::Color>>>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<List<Enum<::enums::colors::Color>>>(in, value.two, levels);
+            return read_json_encoded_slot<List<Enum<::enums::colors::Color>>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(in, value.three, levels);
+            return read_json_slot<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(in, value.three);
         }
         if (key == "3") {
-            return read_json_encoded_slot<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(in, value.three, levels);
+            return read_json_encoded_slot<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(in, value.three);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::enums::fields::EnumMessage>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumMessage>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Enum<::enums::colors::Color>>(field, levels);
+                return check_value<Enum<::enums::colors::Color>>(field);
             }
             case 2: {
-                return check_value<List<Enum<::enums::colors::Color>>>(field, levels);
+                return check_value<List<Enum<::enums::colors::Color>>>(field);
             }
             case 3: {
-                return check_value<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(field, levels);
+                return check_value<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(field);
             }
             default: {
                 return Error::None;
@@ -243,23 +231,20 @@ inline Error Type<::enums::fields::EnumMessage>::validate(Bytes bytes, int level
     });
 }
 
-inline Error Type<::enums::fields::EnumMessage>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::enums::fields::EnumMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Enum<::enums::colors::Color>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Enum<::enums::colors::Color>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<List<Enum<::enums::colors::Color>>>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<List<Enum<::enums::colors::Color>>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }

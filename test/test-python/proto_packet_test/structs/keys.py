@@ -435,7 +435,6 @@ class _Pair__Codec(pps.StructCodec[Pair]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Pair:
-        pps.check_level(levels)
         pps.check_size(s, e, 4)
         first_, second_, bits = _Pair__S0.unpack_from(b, s)
         if bits >> 1:
@@ -444,7 +443,6 @@ class _Pair__Codec(pps.StructCodec[Pair]):
         return Pair(first_, second_)
 
     def encode(self, v: Pair, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.first is not None:
             bits |= 1
@@ -456,16 +454,14 @@ class _Labeled__Codec(pps.StructCodec[Labeled]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
-        pps.check_level(levels)
         pps.check_header(s, e, 1)
         (number_,) = _Labeled__S0.unpack_from(b, s)
-        return Labeled(_nested__Label.decode(b, s + 1, e, levels - 1), number_)
+        return Labeled(_nested__Label.decode(b, s + 1, e, levels), number_)
 
     def encode(self, v: Labeled, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _Labeled__S0.pack(v.number)
-        _nested__Label.encode(v.label, out, levels - 1)
+        _nested__Label.encode(v.label, out, levels)
         pps.check_len(out, start)
 
 
@@ -473,47 +469,45 @@ class _KeyOrder__Codec(pps.StructCodec[KeyOrder]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> KeyOrder:
-        pps.check_level(levels)
         pps.check_header(s, e, 36)
         e0, e1, e2, e3, e4, e5, e6, e7, e8 = _KeyOrder__S0.unpack_from(b, s)
         p = pps.tail(s, e, (e0, e1, e2, e3, e4, e5, e6, e7, e8))
         return KeyOrder(
-            _KeyOrder__signed.decode(b, p[0], p[1], levels - 1),
-            _KeyOrder__chars.decode(b, p[1], p[2], levels - 1),
-            _KeyOrder__floats.decode(b, p[2], p[3], levels - 1),
-            _KeyOrder__dates.decode(b, p[3], p[4], levels - 1),
-            _KeyOrder__ids.decode(b, p[4], p[5], levels - 1),
-            _KeyOrder__lists.decode(b, p[5], p[6], levels - 1),
-            _KeyOrder__arrays.decode(b, p[6], p[7], levels - 1),
-            _KeyOrder__maps.decode(b, p[7], p[8], levels - 1),
-            _KeyOrder__pairs.decode(b, p[8], p[9], levels - 1),
-            _KeyOrder__labeled.decode(b, p[9], p[10], levels - 1),
+            _KeyOrder__signed.decode(b, p[0], p[1], levels),
+            _KeyOrder__chars.decode(b, p[1], p[2], levels),
+            _KeyOrder__floats.decode(b, p[2], p[3], levels),
+            _KeyOrder__dates.decode(b, p[3], p[4], levels),
+            _KeyOrder__ids.decode(b, p[4], p[5], levels),
+            _KeyOrder__lists.decode(b, p[5], p[6], levels),
+            _KeyOrder__arrays.decode(b, p[6], p[7], levels),
+            _KeyOrder__maps.decode(b, p[7], p[8], levels),
+            _KeyOrder__pairs.decode(b, p[8], p[9], levels),
+            _KeyOrder__labeled.decode(b, p[9], p[10], levels),
         )
 
     def encode(self, v: KeyOrder, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         out += _KeyOrder__S0.pack(0, 0, 0, 0, 0, 0, 0, 0, 0)
         t = start
-        _KeyOrder__signed.encode(v.signed, out, levels - 1)
+        _KeyOrder__signed.encode(v.signed, out, levels)
         e0 = len(out) - t
-        _KeyOrder__chars.encode(v.chars, out, levels - 1)
+        _KeyOrder__chars.encode(v.chars, out, levels)
         e1 = len(out) - t
-        _KeyOrder__floats.encode(v.floats, out, levels - 1)
+        _KeyOrder__floats.encode(v.floats, out, levels)
         e2 = len(out) - t
-        _KeyOrder__dates.encode(v.dates, out, levels - 1)
+        _KeyOrder__dates.encode(v.dates, out, levels)
         e3 = len(out) - t
-        _KeyOrder__ids.encode(v.ids, out, levels - 1)
+        _KeyOrder__ids.encode(v.ids, out, levels)
         e4 = len(out) - t
-        _KeyOrder__lists.encode(v.lists, out, levels - 1)
+        _KeyOrder__lists.encode(v.lists, out, levels)
         e5 = len(out) - t
-        _KeyOrder__arrays.encode(v.arrays, out, levels - 1)
+        _KeyOrder__arrays.encode(v.arrays, out, levels)
         e6 = len(out) - t
-        _KeyOrder__maps.encode(v.maps, out, levels - 1)
+        _KeyOrder__maps.encode(v.maps, out, levels)
         e7 = len(out) - t
-        _KeyOrder__pairs.encode(v.pairs, out, levels - 1)
+        _KeyOrder__pairs.encode(v.pairs, out, levels)
         e8 = len(out) - t
-        _KeyOrder__labeled.encode(v.labeled, out, levels - 1)
+        _KeyOrder__labeled.encode(v.labeled, out, levels)
         _KeyOrder__E.pack_into(out, t, e0, e1, e2, e3, e4, e5, e6, e7, e8)
         pps.check_len(out, start)
 

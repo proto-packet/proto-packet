@@ -4,6 +4,7 @@ using ProtoPacket.Test.Enums.Colors;
 using ProtoPacket.Test.Enums.Fields;
 using ProtoPacket.Test.Messages.Versions;
 using Shape = ProtoPacket.Test.Structs.OptionalValues_.Shape;
+using ShapeBuilder = ProtoPacket.Test.Structs.OptionalValues_.ShapeBuilder;
 using Xunit;
 
 namespace ProtoPacket.Test.Tests;
@@ -88,7 +89,15 @@ public class UnknownTests
             () => EnumFields.Decode(Convert.FromHexString("00000000000100"))).Reason);
         Assert.Equal(PacketError.InvalidVariant, Assert.Throws<PacketException>(
             () => Shape.Decode([0, 0, 1])).Reason);
-        Assert.Equal(PacketError.InvalidVariant, Assert.Throws<PacketException>(
-            () => new Shape.Unrecognized(0, [1]).Encode()).Reason);
+        Assert.Throws<ArgumentException>(() => new Shape.Unrecognized(0, [1]));
+        Assert.Throws<ArgumentException>(() => new ShapeBuilder.Unrecognized(0, new byte[] { 1 }));
+    }
+
+    [Fact]
+    public void RejectsAnUnrecognizedCaseWithAKnownTagNumber()
+    {
+        Assert.Throws<ArgumentException>(() => new Shape.Unrecognized(1, [5, 0, 0, 0]));
+        Assert.Throws<ArgumentException>(
+            () => new ShapeBuilder.Unrecognized(1, new byte[] { 5, 0, 0, 0 }));
     }
 }

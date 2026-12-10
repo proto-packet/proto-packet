@@ -5,7 +5,7 @@ from __future__ import annotations
 import enum
 import operator
 import struct
-from collections.abc import Buffer, Callable
+from collections.abc import Buffer, Callable, Sequence
 from typing import Any, Final, NamedTuple, NoReturn, Self
 
 from proto_packet._codec import (
@@ -287,6 +287,62 @@ _FORWARDED: Final = (
 )
 
 
+class Uncounted[T](Codec[T]):
+    """A type that doesn't count its levels, where a type that counts them holds it.
+
+    - Every value of the type has the `most` levels, so they are checked in place of counting them.
+    - The `levels` are passed on as they are.
+    """
+
+    __slots__ = ("_codec", "_most")
+
+    def __init__(self, codec: Codec[T], most: int) -> None:
+        super().__init__(
+            codec.size,
+            is_bit=codec.is_bit,
+            is_never_zero=codec.is_never_zero,
+            is_optional=codec.is_optional,
+            is_text_key=codec.is_text_key,
+            natural=codec.natural,
+        )
+        self._codec: Codec[T] = codec
+        self._most: int = most
+
+    def decode(self, b: bytes, s: int, e: int, levels: int) -> T:
+        if levels < self._most:
+            decode_error(Reason.NESTED_TOO_DEEP)
+        return self._codec.decode(b, s, e, levels)
+
+    def encode(self, v: T, out: bytearray, levels: int) -> None:
+        if levels < self._most:
+            encode_error(Reason.NESTED_TOO_DEEP)
+        self._codec.encode(v, out, levels)
+
+    def key(self, v: T) -> Any:
+        return self._codec.key(v)
+
+    def write_json(self, v: T, out: list[str]) -> None:
+        self._codec.write_json(v, out)
+
+    def read_json(self, j: Any, levels: int) -> T:
+        if levels < self._most:
+            fail(f"a value nests more than {MAX_NESTED_LEVELS} levels")
+        return self._codec.read_json(j, levels)
+
+    def read(self, m: memoryview, s: int, e: int) -> Any:
+        return self._codec.read(m, s, e)
+
+    def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[T, ...]:
+        if s < e and levels < self._most:
+            decode_error(Reason.NESTED_TOO_DEEP)
+        return self._codec.decode_packed(b, s, e, levels)
+
+    def encode_packed(self, values: Sequence[T], out: bytearray, levels: int) -> None:
+        if values and levels < self._most:
+            encode_error(Reason.NESTED_TOO_DEEP)
+        self._codec.encode_packed(values, out, levels)
+
+
 class EnumCodec[E: enum.IntEnum](Codec[E | int]):
     """An enum: the `u16` of its tag number, where a tag the enum doesn't know stays an `int`.
 
@@ -487,9 +543,13 @@ def _key_of(fields: tuple[Field, ...], v: object) -> tuple[Any, ...]:
 
 
 class PacketCodec[T](Codec[T]):
-    """A struct, a message or a variant, whose bytes its `Ref` class reads in place."""
+    """A struct, a message or a variant, whose bytes its `Ref` class reads in place.
 
-    __slots__ = ("_cls", "_ref")
+    - A type that is `counted` needs one of its levels, & gives one less to its values.
+    - Only a type that can run out of levels counts them. (see `Uncounted`)
+    """
+
+    __slots__ = ("_cls", "_counted", "_ref")
 
     def __init__(
         self,
@@ -498,10 +558,12 @@ class PacketCodec[T](Codec[T]):
         size: int | None,
         *,
         is_variant: bool = False,
+        counted: bool = False,
     ) -> None:
         super().__init__(size, is_never_zero=is_variant)
         self._cls: type[T] = cls
         self._ref: type[Any] = ref
+        self._counted: bool = counted
         ref._codec = self
         register(self, cls)
 
@@ -519,9 +581,15 @@ class StructCodec[T](PacketCodec[T]):
     __slots__ = ("_by_name", "_ends", "_entries", "_fields")
 
     def __init__(
-        self, cls: type[T], ref: type[Any], size: int | None, ends: int = 0
+        self,
+        cls: type[T],
+        ref: type[Any],
+        size: int | None,
+        ends: int = 0,
+        *,
+        counted: bool = False,
     ) -> None:
-        super().__init__(cls, ref, size)
+        super().__init__(cls, ref, size, counted=counted)
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
         self._ends: int = ends
@@ -541,8 +609,9 @@ class StructCodec[T](PacketCodec[T]):
 
     def read_json(self, j: Any, levels: int) -> T:
         name: str = self._cls.__qualname__
-        enter_level(levels, name)
-        levels -= 1
+        if self._counted:
+            enter_level(levels, name)
+            levels -= 1
         fields: tuple[Field, ...] = self._fields
         if type(j) is list:
             if len(j) != len(fields):
@@ -582,8 +651,8 @@ class MessageCodec[M: Message](PacketCodec[M]):
 
     __slots__ = ("_by_name", "_by_tag", "_fields", "_tags")
 
-    def __init__(self, cls: type[M], ref: type[Any]) -> None:
-        super().__init__(cls, ref, None)
+    def __init__(self, cls: type[M], ref: type[Any], *, counted: bool = False) -> None:
+        super().__init__(cls, ref, None, counted=counted)
         self._fields: tuple[Field, ...] = ()
         self._by_name: dict[str, int] = {}
         self._by_tag: dict[str, int] = {}
@@ -597,7 +666,8 @@ class MessageCodec[M: Message](PacketCodec[M]):
         self._tags = frozenset(field.tag for field in fields)
 
     def encode(self, v: M, out: bytearray, levels: int) -> None:
-        check_encode_level(levels)
+        if self._counted:
+            check_encode_level(levels)
         if not getattr(v, "unknown_fields", ()):
             self.encode_fields(v, out, levels)
             return
@@ -642,8 +712,9 @@ class MessageCodec[M: Message](PacketCodec[M]):
 
     def read_json(self, j: Any, levels: int) -> M:
         name: str = self._cls.__qualname__
-        enter_level(levels, name)
-        levels -= 1
+        if self._counted:
+            enter_level(levels, name)
+            levels -= 1
         fields: tuple[Field, ...] = self._fields
         values: list[Any] = [None] * len(fields)
         unknown: list[UnknownField] = []
@@ -719,8 +790,10 @@ class VariantCodec[V](PacketCodec[V]):
         cls: type[V],
         unrecognized: Callable[[int, bytes], V],
         ref: type[Any],
+        *,
+        counted: bool = False,
     ) -> None:
-        super().__init__(cls, ref, None, is_variant=True)
+        super().__init__(cls, ref, None, is_variant=True, counted=counted)
         self._unrecognized: Callable[[int, bytes], V] = unrecognized
         self._by_tag: dict[int, Case] = {}
         self._by_name: dict[str, Case] = {}
@@ -738,7 +811,9 @@ class VariantCodec[V](PacketCodec[V]):
                 register(self, case.cls)
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> V:
-        check_level(levels)
+        if self._counted:
+            check_level(levels)
+            levels -= 1
         if e - s < 2:
             decode_error(Reason.TOO_SHORT, f"expected at least 2 bytes, got {e - s}")
         if e - s > MAX_LEN:
@@ -753,11 +828,13 @@ class VariantCodec[V](PacketCodec[V]):
             check_size(s + 2, e, 0)
             value: V = case.cls()
             return value
-        decoded: V = case.cls(case.codec.decode(b, s + 2, e, levels - 1))
+        decoded: V = case.cls(case.codec.decode(b, s + 2, e, levels))
         return decoded
 
     def encode(self, v: V, out: bytearray, levels: int) -> None:
-        check_encode_level(levels)
+        if self._counted:
+            check_encode_level(levels)
+            levels -= 1
         case: Case | None = self._by_class.get(type(v))
         start: int = len(out)
         if case is None and isinstance(v, self._ref):
@@ -774,7 +851,7 @@ class VariantCodec[V](PacketCodec[V]):
             out += case.tag_bytes
             if case.codec is not None:
                 case_value: Any = v
-                case.codec.encode(case_value.value, out, levels - 1)
+                case.codec.encode(case_value.value, out, levels)
         check_len(out, start)
 
     def _unrecognized_parts(self, v: V) -> tuple[int, bytes]:
@@ -810,8 +887,9 @@ class VariantCodec[V](PacketCodec[V]):
 
     def read_json(self, j: Any, levels: int) -> V:
         name: str = self._cls.__qualname__
-        enter_level(levels, name)
-        levels -= 1
+        if self._counted:
+            enter_level(levels, name)
+            levels -= 1
         if type(j) is str:
             text: str = j
             case: Case | None = self._by_name.get(text)

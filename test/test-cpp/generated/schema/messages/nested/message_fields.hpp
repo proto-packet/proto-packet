@@ -98,18 +98,15 @@ inline proto_packet::Error MessageFieldsBuf::set_three(std::uint32_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::nested::MessageFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::nested::MessageFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 5;
-    if (const Error error = Type<::messages::nested::Label>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::messages::nested::Label>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Type<::messages::nested::Label>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::messages::nested::Label>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U32::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -128,25 +125,22 @@ inline std::uint8_t* Type<::messages::nested::MessageFields>::write(const Value&
     return entries.out();
 }
 
-inline Error Type<::messages::nested::MessageFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::nested::MessageFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 9); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U32::read_fixed(p, value.three, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U32>(p, value.three); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[4], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(5), 2);
-    if (const Error error = entries.read<Type<::messages::nested::Label>>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<Type<::messages::nested::Label>>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<Type<::messages::nested::Label>>(value.two, (p[4] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<Type<::messages::nested::Label>>(value.two, (p[4] & 1) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -174,21 +168,18 @@ inline Error Type<::messages::nested::MessageFields>::write_json(JsonWriter& out
     return Error::None;
 }
 
-inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Type<::messages::nested::Label>>(in, value.one, seen[0], levels);
+            return read_json_field<Type<::messages::nested::Label>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Type<::messages::nested::Label>>(in, value.two, levels);
+            return read_json_slot<Type<::messages::nested::Label>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_field<U32>(in, value.three, seen[1], levels);
+            return read_json_field<U32>(in, value.three, seen[1]);
         }
         return in.skip();
     });
@@ -198,42 +189,36 @@ inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, 
     return check_seen(seen);
 }
 
-inline Error Type<::messages::nested::MessageFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::nested::MessageFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 9); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<U32>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U32>(p); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[4], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(5), 2);
-    if (const Error error = check_entry<Type<::messages::nested::Label>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Type<::messages::nested::Label>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<Type<::messages::nested::Label>>(entries, (p[4] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<Type<::messages::nested::Label>>(entries, (p[4] & 1) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::messages::nested::MessageFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::nested::MessageFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 5;
-    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::messages::nested::Label>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Type<::messages::nested::Label>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::messages::nested::Label>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<U32>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<U32>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

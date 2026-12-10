@@ -107,18 +107,15 @@ inline proto_packet::Error GeneralFieldsBuf::set_four(std::string_view value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::fields::GeneralFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::GeneralFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = UuidCodec::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<UuidCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Char::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Char>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = String::measure(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<String>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -137,26 +134,23 @@ inline std::uint8_t* Type<::structs::fields::GeneralFields>::write(const Value& 
     return entries.out();
 }
 
-inline Error Type<::structs::fields::GeneralFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::GeneralFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 21); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
     value.one = (p[20] & 1) != 0;
-    if (const Error error = UuidCodec::read_fixed(p, value.two, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<UuidCodec>(p, value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = Char::read_fixed(p + 16, value.three, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Char>(p + 16, value.three); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[20], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(21), 1);
-    if (const Error error = entries.read<String>(value.four, levels); error != Error::None) {
+    if (const Error error = entries.read<String>(value.four); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -187,23 +181,20 @@ inline Error Type<::structs::fields::GeneralFields>::write_json(JsonWriter& out,
     return Error::None;
 }
 
-inline Error Type<::structs::fields::GeneralFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::GeneralFields>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Bool>(in, value.one, seen[0], levels);
+            return read_json_field<Bool>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<UuidCodec>(in, value.two, seen[1], levels);
+            return read_json_field<UuidCodec>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<Char>(in, value.three, seen[2], levels);
+            return read_json_field<Char>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_field<String>(in, value.four, seen[3], levels);
+            return read_json_field<String>(in, value.four, seen[3]);
         }
         return in.skip();
     });
@@ -213,42 +204,36 @@ inline Error Type<::structs::fields::GeneralFields>::read_json(JsonReader& in, V
     return check_seen(seen);
 }
 
-inline Error Type<::structs::fields::GeneralFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::GeneralFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 21); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<UuidCodec>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<UuidCodec>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Char>(p + 16, levels); error != Error::None) {
+    if (const Error error = check_fixed<Char>(p + 16); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[20], 1); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(21), 1);
-    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<String>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::GeneralFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::GeneralFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_source<UuidCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<UuidCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Char>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Char>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<String>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<String>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

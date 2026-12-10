@@ -69,12 +69,9 @@ inline void NamedFieldsBuf::clear_one() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_fields::NamedFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::NamedFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot<Type<::structs::optional_fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Type<::structs::optional_fields::GeneralFields>>(value.one, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -91,10 +88,7 @@ inline std::uint8_t* Type<::structs::optional_fields::NamedFields>::write(const 
     return entries.out();
 }
 
-inline Error Type<::structs::optional_fields::NamedFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::NamedFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 1); error != Error::None) {
         return error;
     }
@@ -103,7 +97,7 @@ inline Error Type<::structs::optional_fields::NamedFields>::read(Bytes bytes, Va
         return error;
     }
     EntryReader entries(bytes.subspan(1), 1);
-    if (const Error error = entries.read_slot<Type<::structs::optional_fields::GeneralFields>>(value.one, (p[0] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<Type<::structs::optional_fields::GeneralFields>>(value.one, (p[0] & 1) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -123,23 +117,17 @@ inline Error Type<::structs::optional_fields::NamedFields>::write_json(JsonWrite
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::NamedFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::NamedFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Type<::structs::optional_fields::GeneralFields>>(in, value.one, levels);
+            return read_json_slot<Type<::structs::optional_fields::GeneralFields>>(in, value.one);
         }
         return in.skip();
     });
 }
 
-inline Error Type<::structs::optional_fields::NamedFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::NamedFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 1); error != Error::None) {
         return error;
     }
@@ -148,18 +136,15 @@ inline Error Type<::structs::optional_fields::NamedFields>::validate(Bytes bytes
         return error;
     }
     EntryReader entries(bytes.subspan(1), 1);
-    if (const Error error = check_entry_slot<Type<::structs::optional_fields::GeneralFields>>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<Type<::structs::optional_fields::GeneralFields>>(entries, (p[0] & 1) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::NamedFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot_source<Type<::structs::optional_fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Type<::structs::optional_fields::GeneralFields>>(value.one, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

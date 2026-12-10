@@ -230,10 +230,10 @@ inline Error Type<::levels::structs::Branch>::measure(const Value& value, std::s
     if (const Error error = measure_slot<Array<Type<::levels::structs::Bud>, 2>>(value.pair, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::levels::structs::Bud>>::measure(value.buds, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(value.buds, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = MapCodec<U8, Type<::levels::structs::Bud>>::measure(value.labels, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<U8, Type<::levels::structs::Bud>>>(value.labels, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = measure_slot<Boxed<Type<::levels::structs::Branch>>>(value.next, size, levels); error != Error::None) {

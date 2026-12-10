@@ -101,15 +101,12 @@ inline void FloatFieldsBuf::clear_two() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_fields::FloatFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::FloatFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot<F32>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<F32>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<F64>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<F64>(value.two, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -123,14 +120,11 @@ inline std::uint8_t* Type<::structs::optional_fields::FloatFields>::write(const 
     return out + 13;
 }
 
-inline Error Type<::structs::optional_fields::FloatFields>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::optional_fields::FloatFields>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_slot<F32>(p, value.one, (p[12] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<F32>(p, value.one, (p[12] & 1) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = read_fixed_slot<F64>(p + 4, value.two, (p[12] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<F64>(p + 4, value.two, (p[12] & 2) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[12], 2); error != Error::None) {
@@ -139,8 +133,8 @@ inline Error Type<::structs::optional_fields::FloatFields>::read_fixed(const std
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::FloatFields>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::optional_fields::FloatFields>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::optional_fields::FloatFields>::write_json(JsonWriter& out, const Value& value) {
@@ -164,31 +158,25 @@ inline Error Type<::structs::optional_fields::FloatFields>::write_json(JsonWrite
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::FloatFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::FloatFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<F32>(in, value.one, levels);
+            return read_json_slot<F32>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<F64>(in, value.two, levels);
+            return read_json_slot<F64>(in, value.two);
         }
         return in.skip();
     });
 }
 
-inline Error Type<::structs::optional_fields::FloatFields>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::optional_fields::FloatFields>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed_slot<F32>(p, (p[12] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<F32>(p, (p[12] & 1) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed_slot<F64>(p + 4, (p[12] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<F64>(p + 4, (p[12] & 2) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[12], 2); error != Error::None) {
@@ -197,8 +185,8 @@ inline Error Type<::structs::optional_fields::FloatFields>::validate_fixed(const
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::FloatFields>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::optional_fields::FloatFields>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

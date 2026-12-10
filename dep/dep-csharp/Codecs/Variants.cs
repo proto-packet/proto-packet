@@ -64,16 +64,28 @@ public static class Variants
     }
 
     /// <summary>
+    /// Checks the <paramref name="tagNumber"/> of an unknown case isn't 0 or one of the <paramref name="known"/> tag numbers.
+    /// </summary>
+    /// <exception cref="ArgumentException">The tag number is 0, or is known.</exception>
+    public static void CheckUnrecognized(ushort tagNumber, params ReadOnlySpan<ushort> known)
+    {
+        if (tagNumber == 0)
+        {
+            throw new ArgumentException("a tag number is never 0", nameof(tagNumber));
+        }
+        if (known.Contains(tagNumber))
+        {
+            throw new ArgumentException(
+                $"the tag number {tagNumber} is of a known case", nameof(tagNumber));
+        }
+    }
+
+    /// <summary>
     /// Writes the tag number and the encoded <paramref name="value"/> of an unknown case.
     /// </summary>
-    /// <exception cref="PacketException">The tag number is 0.</exception>
     public static void WriteUnrecognized(
         ref PacketWriter writer, ushort tag, ReadOnlySpan<byte> value)
     {
-        if (tag == 0)
-        {
-            throw new PacketException(PacketError.InvalidVariant);
-        }
         writer.WriteU16(tag);
         writer.WriteBytes(value);
     }

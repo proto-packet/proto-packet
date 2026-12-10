@@ -62,12 +62,9 @@ proto_packet::Error BoxedPointsBuf::set_points(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::boxing::BoxedPoints>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedPoints>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = List<Type<::boxing::BoxedPoint>>::measure(value.points, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::boxing::BoxedPoint>>>(value.points, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -83,12 +80,9 @@ inline std::uint8_t* Type<::boxing::BoxedPoints>::write(const Value& value, std:
     return entries.out();
 }
 
-inline Error Type<::boxing::BoxedPoints>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedPoints>::read(Bytes bytes, Value& value) {
     EntryReader entries(bytes.subspan(0), 1);
-    if (const Error error = entries.read<List<Type<::boxing::BoxedPoint>>>(value.points, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::boxing::BoxedPoint>>>(value.points); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -104,14 +98,11 @@ inline Error Type<::boxing::BoxedPoints>::write_json(JsonWriter& out, const Valu
     return Error::None;
 }
 
-inline Error Type<::boxing::BoxedPoints>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedPoints>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "points") {
-            return read_json_field<List<Type<::boxing::BoxedPoint>>>(in, value.points, seen[0], levels);
+            return read_json_field<List<Type<::boxing::BoxedPoint>>>(in, value.points, seen[0]);
         }
         return in.skip();
     });
@@ -121,23 +112,17 @@ inline Error Type<::boxing::BoxedPoints>::read_json(JsonReader& in, Value& value
     return check_seen(seen);
 }
 
-inline Error Type<::boxing::BoxedPoints>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedPoints>::validate(Bytes bytes) {
     EntryReader entries(bytes.subspan(0), 1);
-    if (const Error error = check_entry<List<Type<::boxing::BoxedPoint>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::boxing::BoxedPoint>>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::boxing::BoxedPoints>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedPoints>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = measure_source<List<Type<::boxing::BoxedPoint>>>(value.points, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::boxing::BoxedPoint>>>(value.points, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

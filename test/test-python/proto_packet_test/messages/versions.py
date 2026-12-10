@@ -230,14 +230,13 @@ class _VersionOne__Codec(pps.MessageCodec[VersionOne]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VersionOne:
-        pps.check_level(levels)
         id_ = None
         name_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 2:
-                    id_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    id_ = pps.U32.decode(b, fs, fe, levels)
                 case 4:
                     name_ = pps.to_str(b, fs, fe)
                 case _:
@@ -256,7 +255,7 @@ class _VersionOne__Codec(pps.MessageCodec[VersionOne]):
             tags.append(4)
         w = pps.MessageWriter(out, tags)
         if v.id is not None:
-            pps.U32.encode(v.id, out, levels - 1)
+            pps.U32.encode(v.id, out, levels)
             w.end()
         if v.name is not None:
             out += pps.str_bytes(v.name)
@@ -268,7 +267,6 @@ class _VersionTwo__Codec(pps.MessageCodec[VersionTwo]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> VersionTwo:
-        pps.check_level(levels)
         is_new_ = None
         id_ = None
         score_ = None
@@ -278,15 +276,15 @@ class _VersionTwo__Codec(pps.MessageCodec[VersionTwo]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    is_new_ = pps.BOOL.decode(b, fs, fe, levels - 1)
+                    is_new_ = pps.BOOL.decode(b, fs, fe, levels)
                 case 2:
-                    id_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    id_ = pps.U32.decode(b, fs, fe, levels)
                 case 3:
-                    score_ = pps.F32.decode(b, fs, fe, levels - 1)
+                    score_ = pps.F32.decode(b, fs, fe, levels)
                 case 4:
                     name_ = pps.to_str(b, fs, fe)
                 case 5:
-                    notes_ = _VersionTwo__notes.decode(b, fs, fe, levels - 1)
+                    notes_ = _VersionTwo__notes.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return VersionTwo(
@@ -312,19 +310,19 @@ class _VersionTwo__Codec(pps.MessageCodec[VersionTwo]):
             tags.append(5)
         w = pps.MessageWriter(out, tags)
         if v.is_new is not None:
-            pps.BOOL.encode(v.is_new, out, levels - 1)
+            pps.BOOL.encode(v.is_new, out, levels)
             w.end()
         if v.id is not None:
-            pps.U32.encode(v.id, out, levels - 1)
+            pps.U32.encode(v.id, out, levels)
             w.end()
         if v.score is not None:
-            pps.F32.encode(v.score, out, levels - 1)
+            pps.F32.encode(v.score, out, levels)
             w.end()
         if v.name is not None:
             out += pps.str_bytes(v.name)
             w.end()
         if v.notes is not None:
-            _VersionTwo__notes.encode(v.notes, out, levels - 1)
+            _VersionTwo__notes.encode(v.notes, out, levels)
             w.end()
         w.finish()
 

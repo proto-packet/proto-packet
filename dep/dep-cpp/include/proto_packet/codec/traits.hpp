@@ -29,6 +29,7 @@ inline constexpr std::size_t end_size = 4;
 ///   - `read_fixed(p, value, levels)` reads the `value` of a fixed-size type at `p`.
 ///   - `write_json(out, value)` & `read_json(in, value, levels)` write & read its JSON.
 ///   - `write_key(out, value)` & `read_key(text, value)` write & read a JSON key, if it is text.
+/// - A codec that doesn't take the levels has these functions without them. (see `with_levels`)
 struct Traits {
     /// Checks if every value has the same size, which can be 0.
     static constexpr bool is_fixed = false;
@@ -53,6 +54,16 @@ struct Traits {
 
     /// Checks if the values are ordered by their encoded bytes. (ex: a message)
     static constexpr bool is_ordered_by_bytes = false;
+
+    /// Checks if the functions take the levels left for a value.
+    ///
+    /// # Note
+    /// - A struct, a message or a variant whose values can't run out of levels doesn't take them.
+    /// - Where a type that counts levels holds one, its most levels are checked once instead.
+    static constexpr bool takes_levels = true;
+
+    /// The most levels of a value of a type that doesn't take them, counting itself.
+    static constexpr int most_levels = 0;
 };
 
 /// The traits of a fixed-size type of `N` bytes.
@@ -73,18 +84,6 @@ struct VariantTraits : Traits {
     static constexpr bool is_ordered_by_bytes = true;
 };
 
-/// Reads the value of the fixed-size codec `C` from exactly the `bytes`.
-template <typename C>
-Error read_exact(Bytes bytes, typename C::Value& value, int levels) {
-    if (bytes.size() < C::size) {
-        return Error::TooShort;
-    }
-    if (bytes.size() > C::size) {
-        return Error::TooLong;
-    }
-    return C::read_fixed(bytes.data(), value, levels);
-}
-
 /// Checks that a value of a struct, a message or a variant has a level left. Gets the rest.
 inline Error enter_level(int& levels) noexcept {
     if (levels <= 0) {
@@ -92,6 +91,76 @@ inline Error enter_level(int& levels) noexcept {
     }
     --levels;
     return Error::None;
+}
+
+/// Checks that the `levels` left fit each value of the codec `C`, which doesn't take them.
+template <typename C>
+constexpr Error check_levels(int levels) noexcept {
+    return C::most_levels > levels ? Error::NestedTooDeep : Error::None;
+}
+
+/// Calls a function of the codec `C` with `call(levels...)`, which has the `levels` left.
+///
+/// # Note
+/// - A codec that doesn't take the levels is called without them.
+/// - Its most levels are checked instead.
+template <typename C, typename F>
+Error with_levels(int levels, const F& call) {
+    if constexpr (C::takes_levels) {
+        return call(levels);
+    } else {
+        if (const Error error = check_levels<C>(levels); error != Error::None) {
+            return error;
+        }
+        return call();
+    }
+}
+
+/// Adds the length of the `value` of the codec `C` to `len`, with the `levels` left for it.
+///
+/// # Note
+/// - The `value` is a value of the codec, or a builder of one.
+template <typename C, typename V>
+Error measure_value(const V& value, std::size_t& len, int levels = max_levels) {
+    return with_levels<C>(levels, [&](auto... left) {
+        return C::measure(value, len, left...);
+    });
+}
+
+/// Reads the `value` of the codec `C` from exactly the `bytes`, with the `levels` left for it.
+template <typename C>
+Error read_value(Bytes bytes, typename C::Value& value, int levels = max_levels) {
+    return with_levels<C>(levels, [&](auto... left) {
+        return C::read(bytes, value, left...);
+    });
+}
+
+/// Reads the `value` of the fixed-size codec `C` at `p`, with the `levels` left for it.
+template <typename C>
+Error read_fixed_value(const std::uint8_t* p, typename C::Value& value, int levels = max_levels) {
+    return with_levels<C>(levels, [&](auto... left) {
+        return C::read_fixed(p, value, left...);
+    });
+}
+
+/// Reads the JSON `value` of the codec `C`, with the `levels` left for it.
+template <typename C>
+Error read_json_value(JsonReader& in, typename C::Value& value, int levels = max_levels) {
+    return with_levels<C>(levels, [&](auto... left) {
+        return C::read_json(in, value, left...);
+    });
+}
+
+/// Reads the value of the fixed-size codec `C` from exactly the `bytes`.
+template <typename C>
+Error read_exact(Bytes bytes, typename C::Value& value, int levels = max_levels) {
+    if (bytes.size() < C::size) {
+        return Error::TooShort;
+    }
+    if (bytes.size() > C::size) {
+        return Error::TooLong;
+    }
+    return read_fixed_value<C>(bytes.data(), value, levels);
 }
 
 /// Checks that the `len` of a variable-size value is at most `u32::MAX` bytes.

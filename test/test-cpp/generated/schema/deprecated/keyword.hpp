@@ -63,10 +63,7 @@ inline proto_packet::Error KeywordBuf::set_deprecated(bool value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::deprecated::Keyword>::measure(const Value&, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Keyword>::measure(const Value&, std::size_t& len) {
     len += 1;
     return Error::None;
 }
@@ -76,10 +73,7 @@ inline std::uint8_t* Type<::deprecated::Keyword>::write(const Value& value, std:
     return out + 1;
 }
 
-inline Error Type<::deprecated::Keyword>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Keyword>::read_fixed(const std::uint8_t* p, Value& value) {
     value.deprecated = (p[0] & 1) != 0;
     if (const Error error = check_padding(p[0], 1); error != Error::None) {
         return error;
@@ -87,8 +81,8 @@ inline Error Type<::deprecated::Keyword>::read_fixed(const std::uint8_t* p, Valu
     return Error::None;
 }
 
-inline Error Type<::deprecated::Keyword>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::deprecated::Keyword>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::deprecated::Keyword>::write_json(JsonWriter& out, const Value& value) {
@@ -101,14 +95,11 @@ inline Error Type<::deprecated::Keyword>::write_json(JsonWriter& out, const Valu
     return Error::None;
 }
 
-inline Error Type<::deprecated::Keyword>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Keyword>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "deprecated") {
-            return read_json_field<Bool>(in, value.deprecated, seen[0], levels);
+            return read_json_field<Bool>(in, value.deprecated, seen[0]);
         }
         return in.skip();
     });
@@ -118,18 +109,15 @@ inline Error Type<::deprecated::Keyword>::read_json(JsonReader& in, Value& value
     return check_seen(seen);
 }
 
-inline Error Type<::deprecated::Keyword>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::deprecated::Keyword>::validate_fixed(const std::uint8_t* p) {
     if (const Error error = check_padding(p[0], 1); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::deprecated::Keyword>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::deprecated::Keyword>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

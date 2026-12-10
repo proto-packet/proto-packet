@@ -62,12 +62,9 @@ proto_packet::Error NamedFieldsBuf::set_one(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::fields::NamedFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::NamedFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Type<::structs::fields::GeneralFields>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::structs::fields::GeneralFields>>(value.one, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -83,12 +80,9 @@ inline std::uint8_t* Type<::structs::fields::NamedFields>::write(const Value& va
     return entries.out();
 }
 
-inline Error Type<::structs::fields::NamedFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::NamedFields>::read(Bytes bytes, Value& value) {
     EntryReader entries(bytes.subspan(0), 1);
-    if (const Error error = entries.read<Type<::structs::fields::GeneralFields>>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<Type<::structs::fields::GeneralFields>>(value.one); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -104,14 +98,11 @@ inline Error Type<::structs::fields::NamedFields>::write_json(JsonWriter& out, c
     return Error::None;
 }
 
-inline Error Type<::structs::fields::NamedFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::NamedFields>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Type<::structs::fields::GeneralFields>>(in, value.one, seen[0], levels);
+            return read_json_field<Type<::structs::fields::GeneralFields>>(in, value.one, seen[0]);
         }
         return in.skip();
     });
@@ -121,23 +112,17 @@ inline Error Type<::structs::fields::NamedFields>::read_json(JsonReader& in, Val
     return check_seen(seen);
 }
 
-inline Error Type<::structs::fields::NamedFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::NamedFields>::validate(Bytes bytes) {
     EntryReader entries(bytes.subspan(0), 1);
-    if (const Error error = check_entry<Type<::structs::fields::GeneralFields>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Type<::structs::fields::GeneralFields>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::NamedFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = measure_source<Type<::structs::fields::GeneralFields>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Type<::structs::fields::GeneralFields>>(value.one, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

@@ -147,18 +147,15 @@ inline void GeneralFieldsBuf::clear_four() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_fields::GeneralFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::GeneralFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot<UuidCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<UuidCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Char>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Char>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<String>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<String>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -177,10 +174,7 @@ inline std::uint8_t* Type<::structs::optional_fields::GeneralFields>::write(cons
     return entries.out();
 }
 
-inline Error Type<::structs::optional_fields::GeneralFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::GeneralFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 21); error != Error::None) {
         return error;
     }
@@ -188,17 +182,17 @@ inline Error Type<::structs::optional_fields::GeneralFields>::read(Bytes bytes, 
     if (const Error error = read_bit_slot(value.one, (p[20] & 1) != 0, (p[20] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<UuidCodec>(p, value.two, (p[20] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<UuidCodec>(p, value.two, (p[20] & 4) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<Char>(p + 16, value.three, (p[20] & 8) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<Char>(p + 16, value.three, (p[20] & 8) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[20], 5); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(21), 1);
-    if (const Error error = entries.read_slot<String>(value.four, (p[20] & 16) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<String>(value.four, (p[20] & 16) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -239,35 +233,29 @@ inline Error Type<::structs::optional_fields::GeneralFields>::write_json(JsonWri
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::GeneralFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::GeneralFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
     value.four.reset();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Bool>(in, value.one, levels);
+            return read_json_slot<Bool>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<UuidCodec>(in, value.two, levels);
+            return read_json_slot<UuidCodec>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<Char>(in, value.three, levels);
+            return read_json_slot<Char>(in, value.three);
         }
         if (key == "four") {
-            return read_json_slot<String>(in, value.four, levels);
+            return read_json_slot<String>(in, value.four);
         }
         return in.skip();
     });
 }
 
-inline Error Type<::structs::optional_fields::GeneralFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::GeneralFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 21); error != Error::None) {
         return error;
     }
@@ -275,34 +263,31 @@ inline Error Type<::structs::optional_fields::GeneralFields>::validate(Bytes byt
     if (const Error error = check_bit_slot((p[20] & 1) != 0, (p[20] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<UuidCodec>(p, (p[20] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<UuidCodec>(p, (p[20] & 4) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<Char>(p + 16, (p[20] & 8) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<Char>(p + 16, (p[20] & 8) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[20], 5); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(21), 1);
-    if (const Error error = check_entry_slot<String>(entries, (p[20] & 16) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<String>(entries, (p[20] & 16) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::GeneralFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::GeneralFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot_source<UuidCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<UuidCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Char>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Char>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<String>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<String>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

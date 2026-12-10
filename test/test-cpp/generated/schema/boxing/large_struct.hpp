@@ -63,12 +63,9 @@ inline proto_packet::Error LargeStructBuf::set_large(std::span<const std::uint8_
 
 namespace proto_packet::codec {
 
-inline Error Type<::boxing::LargeStruct>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeStruct>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Boxed<Array<U8, 4194304>>::measure(value.large, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Boxed<Array<U8, 4194304>>>(value.large, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -80,18 +77,15 @@ inline std::uint8_t* Type<::boxing::LargeStruct>::write(const Value& value, std:
     return out + 4194304;
 }
 
-inline Error Type<::boxing::LargeStruct>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = Boxed<Array<U8, 4194304>>::read_fixed(p, value.large, levels); error != Error::None) {
+inline Error Type<::boxing::LargeStruct>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<Boxed<Array<U8, 4194304>>>(p, value.large); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::boxing::LargeStruct>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::boxing::LargeStruct>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::boxing::LargeStruct>::write_json(JsonWriter& out, const Value& value) {
@@ -104,14 +98,11 @@ inline Error Type<::boxing::LargeStruct>::write_json(JsonWriter& out, const Valu
     return Error::None;
 }
 
-inline Error Type<::boxing::LargeStruct>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeStruct>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "large") {
-            return read_json_field<Boxed<Array<U8, 4194304>>>(in, value.large, seen[0], levels);
+            return read_json_field<Boxed<Array<U8, 4194304>>>(in, value.large, seen[0]);
         }
         return in.skip();
     });
@@ -121,26 +112,20 @@ inline Error Type<::boxing::LargeStruct>::read_json(JsonReader& in, Value& value
     return check_seen(seen);
 }
 
-inline Error Type<::boxing::LargeStruct>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<Boxed<Array<U8, 4194304>>>(p, levels); error != Error::None) {
+inline Error Type<::boxing::LargeStruct>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<Boxed<Array<U8, 4194304>>>(p); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::boxing::LargeStruct>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::boxing::LargeStruct>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
-inline Error Type<::boxing::LargeStruct>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::LargeStruct>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(value.large, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(value.large, size); error != Error::None) {
         return error;
     }
     len += size;

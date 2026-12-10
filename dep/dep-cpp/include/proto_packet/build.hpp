@@ -333,14 +333,19 @@ struct Sources;
 /// # Note
 /// - A source is the value, its builder, its ref or a buf, & the sources of what it holds.
 /// - A ref or a buf is checked again only when it is nested, since it can be out of levels.
+/// - A ref or a buf of a type that doesn't take the levels only has its most levels checked.
 template <typename C, typename S>
-Error measure_source(const S& source, std::size_t& len, int levels) {
+Error measure_source(const S& source, std::size_t& len, int levels = max_levels) {
     if constexpr (std::is_same_v<S, typename C::Value>) {
-        return C::measure(source, len, levels);
+        return measure_value<C>(source, len, levels);
     } else if constexpr (EncodedSource<C, S>) {
         const Bytes bytes = source_bytes<C>(source);
         len += bytes.size();
-        return levels < max_levels ? check_value<C>(bytes, levels) : Error::None;
+        if constexpr (C::takes_levels) {
+            return levels < max_levels ? check_value<C>(bytes, levels) : Error::None;
+        } else {
+            return check_levels<C>(levels);
+        }
     } else {
         return Sources<C>::measure(source, len, levels);
     }
@@ -370,7 +375,8 @@ std::uint8_t* write_source(const S& source, std::uint8_t* out) {
 /// # Note
 /// - The field has a presence bit, so an absent one is zeros if it has a fixed size.
 template <typename C, typename S>
-Error measure_slot_source(const std::optional<S>& source, std::size_t& len, int levels) {
+Error measure_slot_source(const std::optional<S>& source, std::size_t& len,
+                          int levels = max_levels) {
     if (source) {
         return measure_source<C>(*source, len, levels);
     }
@@ -529,7 +535,7 @@ template <typename C>
 struct Sources {
     template <typename S>
     static Error measure(const S& source, std::size_t& len, int levels) {
-        return C::measure(source, len, levels);
+        return measure_value<C>(source, len, levels);
     }
 
     template <typename S>

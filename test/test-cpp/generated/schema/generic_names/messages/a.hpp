@@ -60,13 +60,10 @@ inline void ABuf::clear_one() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::generic_names::messages::A>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::generic_names::messages::A>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = U8::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
@@ -86,16 +83,13 @@ inline std::uint8_t* Type<::generic_names::messages::A>::write(const Value& valu
     return writer.finish();
 }
 
-inline Error Type<::generic_names::messages::A>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::generic_names::messages::A>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return U8::read(field, value.one.emplace(), levels);
+                return read_value<U8>(field, value.one.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -119,31 +113,25 @@ inline Error Type<::generic_names::messages::A>::write_json(JsonWriter& out, con
     return Error::None;
 }
 
-inline Error Type<::generic_names::messages::A>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::generic_names::messages::A>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<U8>(in, value.one, levels);
+            return read_json_slot<U8>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U8>(in, value.one, levels);
+            return read_json_encoded_slot<U8>(in, value.one);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::generic_names::messages::A>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::generic_names::messages::A>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<U8>(field, levels);
+                return check_value<U8>(field);
             }
             default: {
                 return Error::None;
@@ -152,13 +140,10 @@ inline Error Type<::generic_names::messages::A>::validate(Bytes bytes, int level
     });
 }
 
-inline Error Type<::generic_names::messages::A>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::generic_names::messages::A>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<U8>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }

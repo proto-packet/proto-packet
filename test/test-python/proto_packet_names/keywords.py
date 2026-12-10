@@ -451,7 +451,6 @@ class _Keywords__Codec(pps.StructCodec[Keywords]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Keywords:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
         lambda__, encode__, int__, global__, bits = _Keywords__S0.unpack_from(b, s)
         if bits >> 1:
@@ -459,7 +458,6 @@ class _Keywords__Codec(pps.StructCodec[Keywords]):
         return Keywords(lambda__, encode__, int__, bits & 1 != 0, global__)
 
     def encode(self, v: Keywords, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         bits = 0
         if v.pp_:
             bits |= 1
@@ -470,7 +468,6 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> KeywordMessage:
-        pps.check_level(levels)
         import__ = None
         unknown_fields__ = None
         from_json__ = None
@@ -478,9 +475,9 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    import__ = _Keywords.decode(b, fs, fe, levels - 1)
+                    import__ = _Keywords.decode(b, fs, fe, levels)
                 case 2:
-                    unknown_fields__ = pps.U8.decode(b, fs, fe, levels - 1)
+                    unknown_fields__ = pps.U8.decode(b, fs, fe, levels)
                 case 3:
                     from_json__ = pps.to_str(b, fs, fe)
                 case _:
@@ -502,10 +499,10 @@ class _KeywordMessage__Codec(pps.MessageCodec[KeywordMessage]):
             tags.append(3)
         w = pps.MessageWriter(out, tags)
         if v.import_ is not None:
-            _Keywords.encode(v.import_, out, levels - 1)
+            _Keywords.encode(v.import_, out, levels)
             w.end()
         if v.unknown_fields_ is not None:
-            pps.U8.encode(v.unknown_fields_, out, levels - 1)
+            pps.U8.encode(v.unknown_fields_, out, levels)
             w.end()
         if v.from_json_ is not None:
             out += pps.str_bytes(v.from_json_)

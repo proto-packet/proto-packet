@@ -1,5 +1,5 @@
 use crate::Docs;
-use crate::cpp::{CppGenerator, FunctionDef, Indented, ProjectContext};
+use crate::cpp::{CodecLevels, CppGenerator, FunctionDef, Indented, ProjectContext};
 use code_gen::{Block, EmptyLine, Literal, Statement, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, TypeDec, WithComments, WithDeprecated};
 
@@ -37,6 +37,15 @@ impl CppGenerator {
 impl CppGenerator {
     //! Codec Functions
 
+    /// Gets the levels of the codec of the type with the linked `name`.
+    pub(crate) fn codec_levels(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+    ) -> CodecLevels {
+        CodecLevels::new(cx.levels().named_levels(name))
+    }
+
     /// Gets the body of the declaration of the codec of the type with the linked `name`.
     ///
     /// # Note
@@ -52,6 +61,7 @@ impl CppGenerator {
         has_builder: bool,
     ) -> Block {
         let cpp_type: String = self.qualified_name(cx, name);
+        let levels: CodecLevels = self.codec_levels(cx, name);
         let mut block: Block = Block::default()
             .with_semi(format!("using Value = {cpp_type}"))
             .with_semi(format!("using Ref = {cpp_type}Ref"));
@@ -59,6 +69,10 @@ impl CppGenerator {
             block.add_semi(format!("using Builder = {cpp_type}Builder"));
         }
         block.add_empty_line();
+        if let Some(traits) = levels.traits() {
+            block.add_statement(traits);
+            block.add_empty_line();
+        }
         if let Some(tags) = tags {
             let tags: Vec<String> = tags.iter().map(u16::to_string).collect();
             block.add_semi(format!(
@@ -68,61 +82,93 @@ impl CppGenerator {
             ));
             block.add_empty_line();
         }
-        block.add_statement(self.codec_function_decs(is_fixed));
+        block.add_statement(self.codec_function_decs(is_fixed, levels));
+        let param: &str = levels.param();
         if is_fixed {
-            block.add_semi("static Error validate_fixed(const std::uint8_t* p, int levels)");
+            block.add_semi(format!(
+                "static Error validate_fixed(const std::uint8_t* p{param})"
+            ));
         }
-        block.add_semi("static Error validate(Bytes bytes, int levels)");
+        block.add_semi(format!("static Error validate(Bytes bytes{param})"));
         if has_builder {
-            block.add_semi(
-                "static Error measure(const Builder& value, std::size_t& len, int levels)",
-            );
+            block.add_semi(format!(
+                "static Error measure(const Builder& value, std::size_t& len{param})"
+            ));
             block.add_semi("static std::uint8_t* write(const Builder& value, std::uint8_t* out)");
         }
         block
     }
 
-    /// Gets the declarations of the functions of a codec, after its `Value` type.
+    /// Gets the declarations of the functions of a codec with the `levels`, after its `Value` type.
     ///
     /// # Note
     /// - A fixed-size type reads a value at a pointer too.
-    pub(crate) fn codec_function_decs(&self, is_fixed: bool) -> Block {
+    pub(crate) fn codec_function_decs(&self, is_fixed: bool, levels: CodecLevels) -> Block {
+        let param: &str = levels.param();
         let mut block: Block = Block::default();
-        block.add_semi("static Error measure(const Value& value, std::size_t& len, int levels)");
+        block.add_semi(format!(
+            "static Error measure(const Value& value, std::size_t& len{param})"
+        ));
         block.add_semi("static std::uint8_t* write(const Value& value, std::uint8_t* out)");
         if is_fixed {
-            block.add_semi(
-                "static Error read_fixed(const std::uint8_t* p, Value& value, int levels)",
-            );
+            block.add_semi(format!(
+                "static Error read_fixed(const std::uint8_t* p, Value& value{param})"
+            ));
         }
-        block.add_semi("static Error read(Bytes bytes, Value& value, int levels)");
+        block.add_semi(format!(
+            "static Error read(Bytes bytes, Value& value{param})"
+        ));
         block.add_semi("static Error write_json(JsonWriter& out, const Value& value)");
-        block.add_semi("static Error read_json(JsonReader& in, Value& value, int levels)");
+        block.add_semi(format!(
+            "static Error read_json(JsonReader& in, Value& value{param})"
+        ));
         block
+    }
+
+    /// Adds the parameter of the `levels` to the `function`, if its codec takes them.
+    fn with_levels_param(&self, function: FunctionDef, levels: CodecLevels) -> FunctionDef {
+        if levels.is_counted() {
+            function.with_param("int", "levels")
+        } else {
+            function
+        }
     }
 
     /// Gets the definition of the function with the `name` of the codec of the C++ type
     /// `cpp_type`, which checks encoded bytes: `validate` or `validate_fixed`.
-    pub(crate) fn validate_function(&self, cpp_type: &str, name: &str, body: Block) -> FunctionDef {
+    pub(crate) fn validate_function(
+        &self,
+        cpp_type: &str,
+        name: &str,
+        levels: CodecLevels,
+        body: Block,
+    ) -> FunctionDef {
         let (param_type, param): (&str, &str) = if name == "validate" {
             ("Bytes", "bytes")
         } else {
             ("const std::uint8_t*", "p")
         };
-        FunctionDef::new(format!("inline Error Type<{cpp_type}>::{name}"))
-            .with_param(param_type, param)
-            .with_param("int", "levels")
-            .with_body(body)
+        let function: FunctionDef =
+            FunctionDef::new(format!("inline Error Type<{cpp_type}>::{name}"))
+                .with_param(param_type, param);
+        self.with_levels_param(function, levels).with_body(body)
     }
 
     /// Gets the definition of the function with the `name` of the codec of the C++ type
     /// `cpp_type`, which encodes a builder: `measure` or `write`.
-    pub(crate) fn builder_function(&self, cpp_type: &str, name: &str, body: Block) -> FunctionDef {
+    pub(crate) fn builder_function(
+        &self,
+        cpp_type: &str,
+        name: &str,
+        levels: CodecLevels,
+        body: Block,
+    ) -> FunctionDef {
         let function: FunctionDef = if name == "measure" {
-            FunctionDef::new(format!("inline Error Type<{cpp_type}>::measure"))
-                .with_param("const Builder&", "value")
-                .with_param("std::size_t&", "len")
-                .with_param("int", "levels")
+            let function: FunctionDef =
+                FunctionDef::new(format!("inline Error Type<{cpp_type}>::measure"))
+                    .with_param("const Builder&", "value")
+                    .with_param("std::size_t&", "len");
+            self.with_levels_param(function, levels)
         } else {
             FunctionDef::new(format!("inline std::uint8_t* Type<{cpp_type}>::write"))
                 .with_param("const Builder&", "value")
@@ -135,18 +181,21 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A builder's value is any source of a value. (see `proto_packet::codec::measure_source`)
+    /// - The `levels` are of the codec of the type that holds the value.
     pub(crate) fn measure_call(
         &self,
         codec: &str,
         value: &str,
         len: &str,
         is_source: bool,
+        levels: CodecLevels,
     ) -> String {
-        if is_source {
-            format!("measure_source<{codec}>({value}, {len}, levels)")
+        let function: &str = if is_source {
+            "measure_source"
         } else {
-            format!("{codec}::measure({value}, {len}, levels)")
-        }
+            "measure_value"
+        };
+        format!("{function}<{codec}>({value}, {len}{})", levels.arg())
     }
 
     /// Gets the call that writes the `value` of the `codec` at `out`.
@@ -165,14 +214,24 @@ impl CppGenerator {
     }
 
     /// Gets the definition of the codec function with the `name` of the C++ type `cpp_type`.
-    pub(crate) fn codec_function(&self, cpp_type: &str, name: &str, body: Block) -> FunctionDef {
+    ///
+    /// # Note
+    /// - A function that measures or reads a value takes the `levels` if the codec takes them.
+    pub(crate) fn codec_function(
+        &self,
+        cpp_type: &str,
+        name: &str,
+        levels: CodecLevels,
+        body: Block,
+    ) -> FunctionDef {
+        let levels_param: &str = if levels.is_counted() { "levels" } else { "" };
         let (result, params): (&str, [(&str, &str); 3]) = match name {
             "measure" => (
                 "Error",
                 [
                     ("const Value&", "value"),
                     ("std::size_t&", "len"),
-                    ("int", "levels"),
+                    ("int", levels_param),
                 ],
             ),
             "write" => (
@@ -188,12 +247,16 @@ impl CppGenerator {
                 [
                     ("const std::uint8_t*", "p"),
                     ("Value&", "value"),
-                    ("int", "levels"),
+                    ("int", levels_param),
                 ],
             ),
             "read" => (
                 "Error",
-                [("Bytes", "bytes"), ("Value&", "value"), ("int", "levels")],
+                [
+                    ("Bytes", "bytes"),
+                    ("Value&", "value"),
+                    ("int", levels_param),
+                ],
             ),
             "write_json" => (
                 "Error",
@@ -204,7 +267,7 @@ impl CppGenerator {
                 [
                     ("JsonReader&", "in"),
                     ("Value&", "value"),
-                    ("int", "levels"),
+                    ("int", levels_param),
                 ],
             ),
         };

@@ -127,24 +127,21 @@ inline proto_packet::Error FunctionNamesBuf::set_into(std::uint8_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::names::FunctionNames>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::names::FunctionNames>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U8::measure(value.new_, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.new_, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.decode, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.decode, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.as_bytes, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.as_bytes, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.min, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.min, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.into, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.into, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -160,30 +157,27 @@ inline std::uint8_t* Type<::structs::names::FunctionNames>::write(const Value& v
     return out + 5;
 }
 
-inline Error Type<::structs::names::FunctionNames>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::names::FunctionNames>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U8>(p, value.new_); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p, value.new_, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 1, value.decode); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 1, value.decode, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 2, value.as_bytes); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 2, value.as_bytes, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 3, value.min); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p + 3, value.min, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U8::read_fixed(p + 4, value.into, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 4, value.into); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::names::FunctionNames>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::names::FunctionNames>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::names::FunctionNames>::write_json(JsonWriter& out, const Value& value) {
@@ -216,26 +210,23 @@ inline Error Type<::structs::names::FunctionNames>::write_json(JsonWriter& out, 
     return Error::None;
 }
 
-inline Error Type<::structs::names::FunctionNames>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::names::FunctionNames>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "new") {
-            return read_json_field<U8>(in, value.new_, seen[0], levels);
+            return read_json_field<U8>(in, value.new_, seen[0]);
         }
         if (key == "decode") {
-            return read_json_field<U8>(in, value.decode, seen[1], levels);
+            return read_json_field<U8>(in, value.decode, seen[1]);
         }
         if (key == "as_bytes") {
-            return read_json_field<U8>(in, value.as_bytes, seen[2], levels);
+            return read_json_field<U8>(in, value.as_bytes, seen[2]);
         }
         if (key == "min") {
-            return read_json_field<U8>(in, value.min, seen[3], levels);
+            return read_json_field<U8>(in, value.min, seen[3]);
         }
         if (key == "into") {
-            return read_json_field<U8>(in, value.into, seen[4], levels);
+            return read_json_field<U8>(in, value.into, seen[4]);
         }
         return in.skip();
     });
@@ -245,30 +236,27 @@ inline Error Type<::structs::names::FunctionNames>::read_json(JsonReader& in, Va
     return check_seen(seen);
 }
 
-inline Error Type<::structs::names::FunctionNames>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::names::FunctionNames>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 1); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 2); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 2, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 3); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p + 3, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U8>(p + 4, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 4); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::names::FunctionNames>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::names::FunctionNames>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

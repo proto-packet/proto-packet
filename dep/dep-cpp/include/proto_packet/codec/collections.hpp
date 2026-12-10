@@ -50,7 +50,8 @@ struct Elements {
             const bool has_ends = !E::is_fixed || (is_list && E::size == 0);
             std::size_t total = has_ends ? end_size * (count - 1) + (is_list ? 4 : 0) : 0;
             for (const Value& value : values) {
-                if (const Error error = E::measure(value, total, levels); error != Error::None) {
+                if (const Error error = measure_value<E>(value, total, levels);
+                    error != Error::None) {
                     return error;
                 }
             }
@@ -140,14 +141,15 @@ struct Elements {
             }
             for (std::size_t i = 0; i < count; ++i) {
                 const std::uint8_t* p = bytes.data() + i * E::size;
-                if (const Error error = E::read_fixed(p, slot(i), levels); error != Error::None) {
+                if (const Error error = read_fixed_value<E>(p, slot(i), levels);
+                    error != Error::None) {
                     return error;
                 }
             }
             return Error::None;
         } else {
             return read_entries(bytes, count, [&](std::size_t i, Bytes entry) {
-                return E::read(entry, slot(i), levels);
+                return read_value<E>(entry, slot(i), levels);
             });
         }
     }
@@ -184,7 +186,7 @@ struct Elements {
             }
             values.resize(count);
             return read_entries(rest, count, [&](std::size_t i, Bytes entry) {
-                return E::read(entry, values[i], levels);
+                return read_value<E>(entry, values[i], levels);
             });
         }
     }
@@ -260,7 +262,7 @@ struct List : Traits {
         } else {
             return Seq::read_json(in, [&](JsonReader& reader) {
                 typename E::Value element{};
-                if (const Error error = E::read_json(reader, element, levels);
+                if (const Error error = read_json_value<E>(reader, element, levels);
                     error != Error::None) {
                     return error;
                 }
@@ -312,7 +314,8 @@ struct SetCodec : Traits {
         value.clear();
         return Seq::read_json(in, [&](JsonReader& reader) {
             typename E::Value element{};
-            if (const Error error = E::read_json(reader, element, levels); error != Error::None) {
+            if (const Error error = read_json_value<E>(reader, element, levels);
+                error != Error::None) {
                 return error;
             }
             return value.insert(std::move(element)).second ? Error::None : Error::RepeatedKey;
@@ -489,7 +492,7 @@ struct MapCodec : Traits {
             return error == Error::None ? Error::InvalidJson : error;
         }
         typename K::Value key{};
-        if (const Error error = K::read_json(in, key, levels); error != Error::None) {
+        if (const Error error = read_json_value<K>(in, key, levels); error != Error::None) {
             return error;
         }
         if (const Error error = in.next_element(more); error != Error::None || !more) {
@@ -507,7 +510,7 @@ struct MapCodec : Traits {
     /// Reads the JSON value of the `key` & adds the entry. Fails if the `key` is there.
     static Error add(JsonReader& in, K::Value&& key, Value& value, int levels) {
         typename V::Value element{};
-        if (const Error error = V::read_json(in, element, levels); error != Error::None) {
+        if (const Error error = read_json_value<V>(in, element, levels); error != Error::None) {
             return error;
         }
         if (!value.emplace(std::move(key), std::move(element)).second) {
@@ -584,7 +587,7 @@ struct Array : Traits {
                 if (i == N) {
                     return Error::InvalidJson;
                 }
-                return E::read_json(reader, value[i++], levels);
+                return read_json_value<E>(reader, value[i++], levels);
             });
             if (error != Error::None) {
                 return error;
@@ -617,7 +620,7 @@ struct Option : Traits {
             len += E::is_fixed ? E::size : 0;
             return Error::None;
         }
-        return E::measure(*value, len, levels);
+        return measure_value<E>(*value, len, levels);
     }
 
     static std::uint8_t* write(const Value& value, std::uint8_t* out) {
@@ -645,7 +648,7 @@ struct Option : Traits {
             const std::uint8_t presence = bytes[0];
             const Bytes rest = bytes.subspan(1);
             if (presence == 1) {
-                return E::read(rest, value.emplace(), levels);
+                return read_value<E>(rest, value.emplace(), levels);
             }
             if (presence != 0) {
                 return Error::InvalidOptional;
@@ -662,7 +665,7 @@ struct Option : Traits {
                 value.reset();
                 return Error::None;
             }
-            return E::read(bytes, value.emplace(), levels);
+            return read_value<E>(bytes, value.emplace(), levels);
         }
     }
 
@@ -692,24 +695,29 @@ struct Option : Traits {
                 if (value) {
                     return Error::InvalidJson;
                 }
-                return E::read_json(reader, value.emplace(), levels);
+                return read_json_value<E>(reader, value.emplace(), levels);
             });
         } else {
             if (in.null()) {
                 return Error::None;
             }
-            return E::read_json(in, value.emplace(), levels);
+            return read_json_value<E>(in, value.emplace(), levels);
         }
     }
 };
 
 /// A `box` of a value of `E`, which has the bytes & the JSON of the value.
+///
+/// # Note
+/// - It takes the levels, & passes them on to the `E` if it takes them too.
 template <typename E>
 struct Boxed : E {
     using Value = Box<typename E::Value>;
 
+    static constexpr bool takes_levels = true;
+
     static Error measure(const Value& value, std::size_t& len, int levels) {
-        return E::measure(*value, len, levels);
+        return measure_value<E>(*value, len, levels);
     }
 
     static std::uint8_t* write(const Value& value, std::uint8_t* out) {
@@ -717,11 +725,11 @@ struct Boxed : E {
     }
 
     static Error read_fixed(const std::uint8_t* p, Value& value, int levels) {
-        return E::read_fixed(p, *value, levels);
+        return read_fixed_value<E>(p, *value, levels);
     }
 
     static Error read(Bytes bytes, Value& value, int levels) {
-        return E::read(bytes, *value, levels);
+        return read_value<E>(bytes, *value, levels);
     }
 
     static Error write_json(JsonWriter& out, const Value& value) {
@@ -729,7 +737,7 @@ struct Boxed : E {
     }
 
     static Error read_json(JsonReader& in, Value& value, int levels) {
-        return E::read_json(in, *value, levels);
+        return read_json_value<E>(in, *value, levels);
     }
 };
 

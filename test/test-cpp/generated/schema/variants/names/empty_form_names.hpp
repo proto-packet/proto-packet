@@ -77,10 +77,7 @@ inline void EmptyFormNamesBuf::set_view() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::names::EmptyFormNames>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::names::EmptyFormNames>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 2: {
@@ -114,10 +111,7 @@ inline std::uint8_t* Type<::variants::names::EmptyFormNames>::write(const Value&
     }
 }
 
-inline Error Type<::variants::names::EmptyFormNames>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::names::EmptyFormNames>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -155,10 +149,7 @@ inline Error Type<::variants::names::EmptyFormNames>::write_json(JsonWriter& out
     }
 }
 
-inline Error Type<::variants::names::EmptyFormNames>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::names::EmptyFormNames>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -197,10 +188,7 @@ inline Error Type<::variants::names::EmptyFormNames>::read_json(JsonReader& in, 
     return reader.close();
 }
 
-inline Error Type<::variants::names::EmptyFormNames>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::names::EmptyFormNames>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -217,10 +205,7 @@ inline Error Type<::variants::names::EmptyFormNames>::validate(Bytes bytes, int 
     }
 }
 
-inline Error Type<::variants::names::EmptyFormNames>::measure(const Builder&, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::names::EmptyFormNames>::measure(const Builder&, std::size_t& len) {
     len += 2;
     return Error::None;
 }

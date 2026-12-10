@@ -1,6 +1,6 @@
 use crate::cpp::{
-    Check, CppGenerator, FormsCode, FunctionDef, Indented, ProjectContext, Specialization,
-    TypeCode, VariantStruct,
+    Check, CodecLevels, CppGenerator, FormsCode, FunctionDef, Indented, ProjectContext,
+    Specialization, TypeCode, VariantStruct,
 };
 use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
 use code_gen::{Block, Statement, WithStatements};
@@ -74,23 +74,51 @@ impl CppGenerator {
             Box::new(self.equal_operator(cpp_name, self.variant_equal(&members))),
             Box::new(self.compare_operator(cpp_name, self.compare_by_bytes(cpp_type.as_str()))),
         ];
+        let levels: CodecLevels = self.codec_levels(cx, name);
         let mut functions: Vec<FunctionDef> = vec![
-            self.codec_function(&cpp_type, "measure", self.variant_measure(&members)),
-            self.codec_function(&cpp_type, "write", self.variant_write(&members)),
-            self.codec_function(&cpp_type, "read", self.variant_read(&members)),
-            self.codec_function(&cpp_type, "write_json", self.variant_write_json(&members)),
-            self.codec_function(&cpp_type, "read_json", self.variant_read_json(&members)),
-            self.validate_function(&cpp_type, "validate", self.variant_validate(&members)),
+            self.codec_function(
+                &cpp_type,
+                "measure",
+                levels,
+                self.variant_measure(&members, levels),
+            ),
+            self.codec_function(&cpp_type, "write", levels, self.variant_write(&members)),
+            self.codec_function(
+                &cpp_type,
+                "read",
+                levels,
+                self.variant_read(&members, levels),
+            ),
+            self.codec_function(
+                &cpp_type,
+                "write_json",
+                levels,
+                self.variant_write_json(&members),
+            ),
+            self.codec_function(
+                &cpp_type,
+                "read_json",
+                levels,
+                self.variant_read_json(&members, levels),
+            ),
+            self.validate_function(
+                &cpp_type,
+                "validate",
+                levels,
+                self.variant_validate(&members, levels),
+            ),
         ];
         if has_builder {
             functions.push(self.builder_function(
                 &cpp_type,
                 "measure",
-                self.variant_builder_measure(&members),
+                levels,
+                self.variant_builder_measure(&members, levels),
             ));
             functions.push(self.builder_function(
                 &cpp_type,
                 "write",
+                levels,
                 self.variant_builder_write(&members),
             ));
         }
@@ -113,8 +141,6 @@ impl CppGenerator {
     ///
     /// # Note
     /// - The case is a `std::variant` of the structs, & the case the variant doesn't know.
-    /// - A default value has the first case with a default value.
-    /// - The first case is given when its value has a default, which Clang 18 with libstdc++ needs.
     fn variant_struct(
         &self,
         cx: &ProjectContext,
@@ -139,14 +165,33 @@ impl CppGenerator {
         ))
         .with_access(Access::Public)
         .with_comment(" The case.");
-        match cx.default_case(name) {
-            Some(0) if !self.case_has_default_value(cx, &variant.cases()[0]) => {}
-            Some(index) => member.set_default_value(format!("{}{{}}", members[index].ident)),
-            None if !members.is_empty() => member.set_default_value("proto_packet::UnknownCase{}"),
-            None => {}
+        if let Some(value) = self.variant_initializer(cx, name, variant) {
+            member.set_default_value(value);
         }
         VariantStruct::new(Self::LANGUAGE.type_name(type_dec), cases, member)
             .with_comments(self.type_docs(type_dec))
+    }
+
+    /// Gets the initializer of the value of the `variant` with the linked `name`, if it has one.
+    ///
+    /// # Note
+    /// - A default value has the first case with a default value.
+    /// - The first case is given when its value has a default, which Clang 18 with libstdc++ needs.
+    /// - A variant without such a case is a case it doesn't know.
+    /// - The initializer needs the types the cases hold to be complete. (see `variant_includes`)
+    pub(crate) fn variant_initializer(
+        &self,
+        cx: &ProjectContext,
+        name: QualifiedNameRef<'_>,
+        variant: &Variant,
+    ) -> Option<String> {
+        let cases: &[VariantCase] = variant.cases();
+        match cx.default_case(name) {
+            Some(0) if !self.case_has_default_value(cx, &cases[0]) => None,
+            Some(index) => Some(format!("{}{{}}", self.case_ident(&cases[index]))),
+            None if !cases.is_empty() => Some("proto_packet::UnknownCase{}".to_string()),
+            None => None,
+        }
     }
 
     /// Checks if the value of the `case` has a default value in its struct. (ex: `value = {}`)
@@ -221,14 +266,13 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A variant is the tag number of its case, then its value.
-    fn variant_measure(&self, members: &[VariantMember<'_>]) -> Block {
+    fn variant_measure(&self, members: &[VariantMember<'_>], levels: CodecLevels) -> Block {
         let mut switch: SwitchStatement = SwitchStatement::from("value.value.index()");
         for (index, member) in members.iter().enumerate() {
             if let Some(codec) = &member.codec {
+                let value: String = format!("std::get<{index}>(value.value).value");
                 switch.add_switch_case(SwitchCase::from(index.to_string()).with_statement(
-                    Check::new(format!(
-                        "{codec}::measure(std::get<{index}>(value.value).value, size, levels)"
-                    )),
+                    Check::new(self.measure_call(codec, &value, "size", false, levels)),
                 ));
             }
         }
@@ -241,8 +285,8 @@ impl CppGenerator {
         if self.has_empty_cases(members) {
             switch.add_switch_case(SwitchCase::default());
         }
-        Block::default()
-            .with_statement(Check::new("enter_level(levels)"))
+        levels
+            .enter()
             .with_semi("std::size_t size = 2")
             .with_statement(switch)
             .with_statement(Check::new("check_size(size)"))
@@ -302,13 +346,14 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A case with a tag the variant doesn't know is kept.
-    fn variant_read(&self, members: &[VariantMember<'_>]) -> Block {
+    fn variant_read(&self, members: &[VariantMember<'_>], levels: CodecLevels) -> Block {
         let mut switch: SwitchStatement = SwitchStatement::from("tag");
         for (index, member) in members.iter().enumerate() {
             let mut case: SwitchCase = SwitchCase::from(member.tag.to_string()).with_break(false);
             match &member.codec {
                 Some(codec) => case.add_semi(format!(
-                    "return {codec}::read(rest, value.value.emplace<{index}>().value, levels)"
+                    "return read_value<{codec}>(rest, value.value.emplace<{index}>().value{})",
+                    levels.arg()
                 )),
                 None => {
                     case.add_semi(format!("value.value.emplace<{index}>()"));
@@ -325,8 +370,8 @@ impl CppGenerator {
                 ))
                 .with_break(false),
         );
-        Block::default()
-            .with_statement(Check::new("enter_level(levels)"))
+        levels
+            .enter()
             .with_semi("std::uint16_t tag = 0")
             .with_statement(Check::new("read_tag(bytes, tag)"))
             .with_semi("const Bytes rest = bytes.subspan(2)")
@@ -337,19 +382,21 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A case with a tag the variant doesn't know can have any bytes, but its tag can't be 0.
-    fn variant_validate(&self, members: &[VariantMember<'_>]) -> Block {
+    fn variant_validate(&self, members: &[VariantMember<'_>], levels: CodecLevels) -> Block {
         let cases: Vec<(String, String)> = members
             .iter()
             .map(|member: &VariantMember<'_>| {
                 let statement: String = match &member.codec {
-                    Some(codec) => format!("return check_value<{codec}>(rest, levels)"),
+                    Some(codec) => {
+                        format!("return check_value<{codec}>(rest{})", levels.arg())
+                    }
                     None => "return read_empty_case(rest)".to_string(),
                 };
                 (member.tag.to_string(), statement)
             })
             .collect();
-        let mut block: Block = Block::default()
-            .with_statement(Check::new("enter_level(levels)"))
+        let mut block: Block = levels
+            .enter()
             .with_semi("std::uint16_t tag = 0")
             .with_statement(Check::new("read_tag(bytes, tag)"));
         if !members.is_empty() {
@@ -362,8 +409,8 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A builder has a case the variant has, so a case without a value is only its tag.
-    fn variant_builder_measure(&self, members: &[VariantMember<'_>]) -> Block {
-        let block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+    fn variant_builder_measure(&self, members: &[VariantMember<'_>], levels: CodecLevels) -> Block {
+        let block: Block = levels.enter();
         if !members
             .iter()
             .any(|member: &VariantMember<'_>| member.codec.is_some())
@@ -374,10 +421,9 @@ impl CppGenerator {
         for (index, member) in members.iter().enumerate() {
             if let Some(codec) = &member.codec {
                 let value: String = format!("std::get<{index}>(value.value).value");
-                switch
-                    .add_switch_case(SwitchCase::from(index.to_string()).with_statement(
-                        Check::new(self.measure_call(codec, &value, "size", true)),
-                    ));
+                switch.add_switch_case(SwitchCase::from(index.to_string()).with_statement(
+                    Check::new(self.measure_call(codec, &value, "size", true, levels)),
+                ));
             }
         }
         switch.add_switch_case(SwitchCase::default());
@@ -474,9 +520,10 @@ impl CppGenerator {
     /// # Note
     /// - A case is by its name, or by its tag number with its encoded value in base 64.
     /// - A case without a value can be its name alone, or have a `null` value.
-    fn variant_read_json(&self, members: &[VariantMember<'_>]) -> Block {
-        let mut block: Block = Block::default()
-            .with_statement(Check::new("enter_level(levels)"))
+    fn variant_read_json(&self, members: &[VariantMember<'_>], levels: CodecLevels) -> Block {
+        let arg: &str = levels.arg();
+        let mut block: Block = levels
+            .enter()
             .with_semi("CaseReader reader(in)")
             .with_statement(Check::new("reader.open()"));
         if !members.is_empty() {
@@ -510,10 +557,10 @@ impl CppGenerator {
                 is_first = false;
                 let read: Block = match (&member.codec, is_tag) {
                     (Some(codec), false) => Block::default().with_semi(format!(
-                        "error = {codec}::read_json(in, {emplace}.value, levels)"
+                        "error = read_json_value<{codec}>(in, {emplace}.value{arg})"
                     )),
                     (Some(codec), true) => Block::default().with_semi(format!(
-                        "error = reader.read_encoded<{codec}>({emplace}.value, levels)"
+                        "error = reader.read_encoded<{codec}>({emplace}.value{arg})"
                     )),
                     (None, false) => Block::default()
                         .with_semi(emplace.as_str())

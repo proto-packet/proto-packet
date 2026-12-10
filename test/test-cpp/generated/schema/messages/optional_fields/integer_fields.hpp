@@ -177,58 +177,55 @@ inline void IntegerFieldsBuf::clear_ten() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::optional_fields::IntegerFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::IntegerFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Option<U8>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<U8>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = Option<U16>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<U16>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = Option<U32>::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<U32>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = Option<U64>::measure(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<U64>>(*value.four, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = Option<U128>::measure(*value.five, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<U128>>(*value.five, size.add(5)); error != Error::None) {
             return error;
         }
     }
     if (value.six) {
-        if (const Error error = Option<I8>::measure(*value.six, size.add(6), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<I8>>(*value.six, size.add(6)); error != Error::None) {
             return error;
         }
     }
     if (value.seven) {
-        if (const Error error = Option<I16>::measure(*value.seven, size.add(7), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<I16>>(*value.seven, size.add(7)); error != Error::None) {
             return error;
         }
     }
     if (value.eight) {
-        if (const Error error = Option<I32>::measure(*value.eight, size.add(8), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<I32>>(*value.eight, size.add(8)); error != Error::None) {
             return error;
         }
     }
     if (value.nine) {
-        if (const Error error = Option<I64>::measure(*value.nine, size.add(9), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<I64>>(*value.nine, size.add(9)); error != Error::None) {
             return error;
         }
     }
     if (value.ten) {
-        if (const Error error = Option<I128>::measure(*value.ten, size.add(10), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<I128>>(*value.ten, size.add(10)); error != Error::None) {
             return error;
         }
     }
@@ -284,10 +281,7 @@ inline std::uint8_t* Type<::messages::optional_fields::IntegerFields>::write(con
     return writer.finish();
 }
 
-inline Error Type<::messages::optional_fields::IntegerFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::IntegerFields>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -302,34 +296,34 @@ inline Error Type<::messages::optional_fields::IntegerFields>::read(Bytes bytes,
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Option<U8>::read(field, value.one.emplace(), levels);
+                return read_value<Option<U8>>(field, value.one.emplace());
             }
             case 2: {
-                return Option<U16>::read(field, value.two.emplace(), levels);
+                return read_value<Option<U16>>(field, value.two.emplace());
             }
             case 3: {
-                return Option<U32>::read(field, value.three.emplace(), levels);
+                return read_value<Option<U32>>(field, value.three.emplace());
             }
             case 4: {
-                return Option<U64>::read(field, value.four.emplace(), levels);
+                return read_value<Option<U64>>(field, value.four.emplace());
             }
             case 5: {
-                return Option<U128>::read(field, value.five.emplace(), levels);
+                return read_value<Option<U128>>(field, value.five.emplace());
             }
             case 6: {
-                return Option<I8>::read(field, value.six.emplace(), levels);
+                return read_value<Option<I8>>(field, value.six.emplace());
             }
             case 7: {
-                return Option<I16>::read(field, value.seven.emplace(), levels);
+                return read_value<Option<I16>>(field, value.seven.emplace());
             }
             case 8: {
-                return Option<I32>::read(field, value.eight.emplace(), levels);
+                return read_value<Option<I32>>(field, value.eight.emplace());
             }
             case 9: {
-                return Option<I64>::read(field, value.nine.emplace(), levels);
+                return read_value<Option<I64>>(field, value.nine.emplace());
             }
             case 10: {
-                return Option<I128>::read(field, value.ten.emplace(), levels);
+                return read_value<Option<I128>>(field, value.ten.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -416,10 +410,7 @@ inline Error Type<::messages::optional_fields::IntegerFields>::write_json(JsonWr
     return Error::None;
 }
 
-inline Error Type<::messages::optional_fields::IntegerFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::IntegerFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -433,104 +424,101 @@ inline Error Type<::messages::optional_fields::IntegerFields>::read_json(JsonRea
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<U8>>(in, value.one, levels);
+            return read_json_slot<Option<U8>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<U8>>(in, value.one, levels);
+            return read_json_encoded_slot<Option<U8>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<Option<U16>>(in, value.two, levels);
+            return read_json_slot<Option<U16>>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Option<U16>>(in, value.two, levels);
+            return read_json_encoded_slot<Option<U16>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<Option<U32>>(in, value.three, levels);
+            return read_json_slot<Option<U32>>(in, value.three);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Option<U32>>(in, value.three, levels);
+            return read_json_encoded_slot<Option<U32>>(in, value.three);
         }
         if (key == "four") {
-            return read_json_slot<Option<U64>>(in, value.four, levels);
+            return read_json_slot<Option<U64>>(in, value.four);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Option<U64>>(in, value.four, levels);
+            return read_json_encoded_slot<Option<U64>>(in, value.four);
         }
         if (key == "five") {
-            return read_json_slot<Option<U128>>(in, value.five, levels);
+            return read_json_slot<Option<U128>>(in, value.five);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Option<U128>>(in, value.five, levels);
+            return read_json_encoded_slot<Option<U128>>(in, value.five);
         }
         if (key == "six") {
-            return read_json_slot<Option<I8>>(in, value.six, levels);
+            return read_json_slot<Option<I8>>(in, value.six);
         }
         if (key == "6") {
-            return read_json_encoded_slot<Option<I8>>(in, value.six, levels);
+            return read_json_encoded_slot<Option<I8>>(in, value.six);
         }
         if (key == "seven") {
-            return read_json_slot<Option<I16>>(in, value.seven, levels);
+            return read_json_slot<Option<I16>>(in, value.seven);
         }
         if (key == "7") {
-            return read_json_encoded_slot<Option<I16>>(in, value.seven, levels);
+            return read_json_encoded_slot<Option<I16>>(in, value.seven);
         }
         if (key == "eight") {
-            return read_json_slot<Option<I32>>(in, value.eight, levels);
+            return read_json_slot<Option<I32>>(in, value.eight);
         }
         if (key == "8") {
-            return read_json_encoded_slot<Option<I32>>(in, value.eight, levels);
+            return read_json_encoded_slot<Option<I32>>(in, value.eight);
         }
         if (key == "nine") {
-            return read_json_slot<Option<I64>>(in, value.nine, levels);
+            return read_json_slot<Option<I64>>(in, value.nine);
         }
         if (key == "9") {
-            return read_json_encoded_slot<Option<I64>>(in, value.nine, levels);
+            return read_json_encoded_slot<Option<I64>>(in, value.nine);
         }
         if (key == "ten") {
-            return read_json_slot<Option<I128>>(in, value.ten, levels);
+            return read_json_slot<Option<I128>>(in, value.ten);
         }
         if (key == "10") {
-            return read_json_encoded_slot<Option<I128>>(in, value.ten, levels);
+            return read_json_encoded_slot<Option<I128>>(in, value.ten);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::optional_fields::IntegerFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::IntegerFields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Option<U8>>(field, levels);
+                return check_value<Option<U8>>(field);
             }
             case 2: {
-                return check_value<Option<U16>>(field, levels);
+                return check_value<Option<U16>>(field);
             }
             case 3: {
-                return check_value<Option<U32>>(field, levels);
+                return check_value<Option<U32>>(field);
             }
             case 4: {
-                return check_value<Option<U64>>(field, levels);
+                return check_value<Option<U64>>(field);
             }
             case 5: {
-                return check_value<Option<U128>>(field, levels);
+                return check_value<Option<U128>>(field);
             }
             case 6: {
-                return check_value<Option<I8>>(field, levels);
+                return check_value<Option<I8>>(field);
             }
             case 7: {
-                return check_value<Option<I16>>(field, levels);
+                return check_value<Option<I16>>(field);
             }
             case 8: {
-                return check_value<Option<I32>>(field, levels);
+                return check_value<Option<I32>>(field);
             }
             case 9: {
-                return check_value<Option<I64>>(field, levels);
+                return check_value<Option<I64>>(field);
             }
             case 10: {
-                return check_value<Option<I128>>(field, levels);
+                return check_value<Option<I128>>(field);
             }
             default: {
                 return Error::None;
@@ -539,58 +527,55 @@ inline Error Type<::messages::optional_fields::IntegerFields>::validate(Bytes by
     });
 }
 
-inline Error Type<::messages::optional_fields::IntegerFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::IntegerFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Option<U8>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<U8>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Option<U16>>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<U16>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Option<U32>>(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<U32>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<Option<U64>>(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<U64>>(*value.four, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_source<Option<U128>>(*value.five, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<U128>>(*value.five, size.add(5)); error != Error::None) {
             return error;
         }
     }
     if (value.six) {
-        if (const Error error = measure_source<Option<I8>>(*value.six, size.add(6), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<I8>>(*value.six, size.add(6)); error != Error::None) {
             return error;
         }
     }
     if (value.seven) {
-        if (const Error error = measure_source<Option<I16>>(*value.seven, size.add(7), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<I16>>(*value.seven, size.add(7)); error != Error::None) {
             return error;
         }
     }
     if (value.eight) {
-        if (const Error error = measure_source<Option<I32>>(*value.eight, size.add(8), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<I32>>(*value.eight, size.add(8)); error != Error::None) {
             return error;
         }
     }
     if (value.nine) {
-        if (const Error error = measure_source<Option<I64>>(*value.nine, size.add(9), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<I64>>(*value.nine, size.add(9)); error != Error::None) {
             return error;
         }
     }
     if (value.ten) {
-        if (const Error error = measure_source<Option<I128>>(*value.ten, size.add(10), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<I128>>(*value.ten, size.add(10)); error != Error::None) {
             return error;
         }
     }

@@ -133,14 +133,14 @@ class FruitBuf(pp.VariantBuf[Fruit, FruitView], FruitRef):
         self._set_case(5, value)
 
 
-_Fruit = pps.VariantCodec(Fruit, FruitUnrecognized, FruitRef)
+_Fruit = pps.VariantCodec(Fruit, FruitUnrecognized, FruitRef, counted=True)
 
 _structs__Bud = pps.Lazy(lambda: _structs.Bud, 5)
 _structs__Leaf = pps.Lazy(lambda: _structs.Leaf, 4)
 
 _Fruit.define(
     pps.Case("Seed", 1, FruitSeed, pps.U32),
-    pps.Case("Leaf", 2, FruitLeaf, _structs__Leaf),
+    pps.Case("Leaf", 2, FruitLeaf, pps.Uncounted(_structs__Leaf, 1)),
     pps.Case("Bud", 3, FruitBud, _structs__Bud),
     pps.Case("Buds", 4, FruitBuds, pps.ListCodec(_structs__Bud)),
     pps.Case("Inner", 5, FruitInner, _Fruit),

@@ -315,7 +315,6 @@ class _Label__Codec(pps.MessageCodec[Label]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Label:
-        pps.check_level(levels)
         text_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
@@ -354,13 +353,13 @@ class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    one_ = _nested__Point.decode(b, fs, fe, levels - 1)
+                    one_ = _NamedFields__one.decode(b, fs, fe, levels - 1)
                 case 2:
-                    two_ = _types__SpecialTypes.decode(b, fs, fe, levels - 1)
+                    two_ = _NamedFields__two.decode(b, fs, fe, levels - 1)
                 case 3:
-                    three_ = _Label.decode(b, fs, fe, levels - 1)
+                    three_ = _NamedFields__three.decode(b, fs, fe, levels - 1)
                 case 4:
-                    four_ = _empty__Empty.decode(b, fs, fe, levels - 1)
+                    four_ = _NamedFields__four.decode(b, fs, fe, levels - 1)
                 case 5:
                     five_ = _NamedFields.decode(b, fs, fe, levels - 1)
                 case _:
@@ -388,16 +387,16 @@ class _NamedFields__Codec(pps.MessageCodec[NamedFields]):
             tags.append(5)
         w = pps.MessageWriter(out, tags)
         if v.one is not None:
-            _nested__Point.encode(v.one, out, levels - 1)
+            _NamedFields__one.encode(v.one, out, levels - 1)
             w.end()
         if v.two is not None:
-            _types__SpecialTypes.encode(v.two, out, levels - 1)
+            _NamedFields__two.encode(v.two, out, levels - 1)
             w.end()
         if v.three is not None:
-            _Label.encode(v.three, out, levels - 1)
+            _NamedFields__three.encode(v.three, out, levels - 1)
             w.end()
         if v.four is not None:
-            _empty__Empty.encode(v.four, out, levels - 1)
+            _NamedFields__four.encode(v.four, out, levels - 1)
             w.end()
         if v.five is not None:
             _NamedFields.encode(v.five, out, levels - 1)
@@ -409,42 +408,44 @@ class _MessageFields__Codec(pps.StructCodec[MessageFields]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> MessageFields:
-        pps.check_level(levels)
         pps.check_header(s, e, 9)
         three_, bits, e0 = _MessageFields__S0.unpack_from(b, s)
         if bits >> 1:
             pps.invalid_bits()
         p = pps.tail(s + 5, e, (e0,))
         if bits & 1:
-            two_ = _Label.decode(b, p[1], p[2], levels - 1)
+            two_ = _Label.decode(b, p[1], p[2], levels)
         else:
             two_ = pps.empty(p[1], p[2])
-        return MessageFields(_Label.decode(b, p[0], p[1], levels - 1), two_, three_)
+        return MessageFields(_Label.decode(b, p[0], p[1], levels), two_, three_)
 
     def encode(self, v: MessageFields, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
         bits = 0
         if v.two is not None:
             bits |= 1
         out += _MessageFields__S0.pack(v.three, bits, 0)
         t = start + 5
-        _Label.encode(v.one, out, levels - 1)
+        _Label.encode(v.one, out, levels)
         e0 = len(out) - t
         if v.two is not None:
-            _Label.encode(v.two, out, levels - 1)
+            _Label.encode(v.two, out, levels)
         _MessageFields__E.pack_into(out, t, e0)
         pps.check_len(out, start)
 
 
 _Label = _Label__Codec(Label, LabelRef)
-_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef)
+_NamedFields = _NamedFields__Codec(NamedFields, NamedFieldsRef, counted=True)
 _MessageFields = _MessageFields__Codec(MessageFields, MessageFieldsRef, None, 5)
 
 _empty__Empty = pps.Lazy(lambda: _empty.Empty, 0)
 _nested__Point = pps.Lazy(lambda: _nested.Point, 8)
 _types__SpecialTypes = pps.Lazy(lambda: _types.SpecialTypes, None)
 
+_NamedFields__one = pps.Uncounted(_nested__Point, 1)
+_NamedFields__two = pps.Uncounted(_types__SpecialTypes, 1)
+_NamedFields__three = pps.Uncounted(_Label, 1)
+_NamedFields__four = pps.Uncounted(_empty__Empty, 1)
 _MessageFields__S0 = struct.Struct("<IBI")
 _MessageFields__E = struct.Struct("<1I")
 
@@ -452,10 +453,10 @@ _Label.define(
     pps.Field("text", "text", pps.STRING, tag=1),
 )
 _NamedFields.define(
-    pps.Field("one", "one", _nested__Point, tag=1),
-    pps.Field("two", "two", _types__SpecialTypes, tag=2),
-    pps.Field("three", "three", _Label, tag=3),
-    pps.Field("four", "four", _empty__Empty, tag=4),
+    pps.Field("one", "one", _NamedFields__one, tag=1),
+    pps.Field("two", "two", _NamedFields__two, tag=2),
+    pps.Field("three", "three", _NamedFields__three, tag=3),
+    pps.Field("four", "four", _NamedFields__four, tag=4),
     pps.Field("five", "five", _NamedFields, tag=5),
 )
 _MessageFields.define(

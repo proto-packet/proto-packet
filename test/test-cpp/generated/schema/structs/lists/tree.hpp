@@ -81,10 +81,10 @@ inline Error Type<::structs::lists::Tree>::measure(const Value& value, std::size
         return error;
     }
     std::size_t size = 0;
-    if (const Error error = U32::measure(value.value, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.value, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::lists::Tree>>::measure(value.children, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::lists::Tree>>>(value.children, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -109,7 +109,7 @@ inline Error Type<::structs::lists::Tree>::read(Bytes bytes, Value& value, int l
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U32::read_fixed(p, value.value, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U32>(p, value.value, levels); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(4), 1);

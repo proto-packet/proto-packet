@@ -67,12 +67,9 @@ proto_packet::Error NodeLinkBuf::set_node(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::renames::NodeLink>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::NodeLink>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Type<::renames::Node>::measure(value.node, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::renames::Node>>(value.node, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -84,18 +81,15 @@ inline std::uint8_t* Type<::renames::NodeLink>::write(const Value& value, std::u
     return out + 1;
 }
 
-inline Error Type<::renames::NodeLink>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = Type<::renames::Node>::read_fixed(p, value.node, levels); error != Error::None) {
+inline Error Type<::renames::NodeLink>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<Type<::renames::Node>>(p, value.node); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::renames::NodeLink>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::renames::NodeLink>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::renames::NodeLink>::write_json(JsonWriter& out, const Value& value) {
@@ -108,14 +102,11 @@ inline Error Type<::renames::NodeLink>::write_json(JsonWriter& out, const Value&
     return Error::None;
 }
 
-inline Error Type<::renames::NodeLink>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::renames::NodeLink>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 1> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "node") {
-            return read_json_field<Type<::renames::Node>>(in, value.node, seen[0], levels);
+            return read_json_field<Type<::renames::Node>>(in, value.node, seen[0]);
         }
         return in.skip();
     });
@@ -125,18 +116,15 @@ inline Error Type<::renames::NodeLink>::read_json(JsonReader& in, Value& value, 
     return check_seen(seen);
 }
 
-inline Error Type<::renames::NodeLink>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<Type<::renames::Node>>(p, levels); error != Error::None) {
+inline Error Type<::renames::NodeLink>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<Type<::renames::Node>>(p); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::renames::NodeLink>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::renames::NodeLink>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

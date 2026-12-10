@@ -69,13 +69,11 @@ class _None___Codec(pps.StructCodec[None_]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> None_:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
         (from__,) = _None___S0.unpack_from(b, s)
         return None_(from__)
 
     def encode(self, v: None_, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _None___S0.pack(v.from_)
 
 

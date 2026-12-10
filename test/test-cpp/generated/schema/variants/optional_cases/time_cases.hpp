@@ -113,38 +113,35 @@ inline proto_packet::Error TimeCasesBuf::set_five(std::optional<proto_packet::Du
 
 namespace proto_packet::codec {
 
-inline Error Type<::variants::optional_cases::TimeCases>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::TimeCases>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = Option<NanotimeCodec>::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<NanotimeCodec>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = Option<MicrotimeCodec>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<MicrotimeCodec>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = Option<MillitimeCodec>::measure(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<MillitimeCodec>>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = Option<DateCodec>::measure(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<DateCodec>>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = Option<DurationCodec>::measure(std::get<4>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Option<DurationCodec>>(std::get<4>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -186,10 +183,7 @@ inline std::uint8_t* Type<::variants::optional_cases::TimeCases>::write(const Va
     }
 }
 
-inline Error Type<::variants::optional_cases::TimeCases>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::TimeCases>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -197,19 +191,19 @@ inline Error Type<::variants::optional_cases::TimeCases>::read(Bytes bytes, Valu
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return Option<NanotimeCodec>::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<Option<NanotimeCodec>>(rest, value.value.emplace<0>().value);
         }
         case 2: {
-            return Option<MicrotimeCodec>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Option<MicrotimeCodec>>(rest, value.value.emplace<1>().value);
         }
         case 3: {
-            return Option<MillitimeCodec>::read(rest, value.value.emplace<2>().value, levels);
+            return read_value<Option<MillitimeCodec>>(rest, value.value.emplace<2>().value);
         }
         case 4: {
-            return Option<DateCodec>::read(rest, value.value.emplace<3>().value, levels);
+            return read_value<Option<DateCodec>>(rest, value.value.emplace<3>().value);
         }
         case 5: {
-            return Option<DurationCodec>::read(rest, value.value.emplace<4>().value, levels);
+            return read_value<Option<DurationCodec>>(rest, value.value.emplace<4>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<5>());
@@ -266,10 +260,7 @@ inline Error Type<::variants::optional_cases::TimeCases>::write_json(JsonWriter&
     }
 }
 
-inline Error Type<::variants::optional_cases::TimeCases>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::TimeCases>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -280,25 +271,25 @@ inline Error Type<::variants::optional_cases::TimeCases>::read_json(JsonReader& 
     }
     Error error = Error::None;
     if (key == "One") {
-        error = Option<NanotimeCodec>::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<Option<NanotimeCodec>>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<Option<NanotimeCodec>>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<Option<NanotimeCodec>>(value.value.emplace<0>().value);
     } else if (key == "Two") {
-        error = Option<MicrotimeCodec>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Option<MicrotimeCodec>>(in, value.value.emplace<1>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<Option<MicrotimeCodec>>(value.value.emplace<1>().value, levels);
+        error = reader.read_encoded<Option<MicrotimeCodec>>(value.value.emplace<1>().value);
     } else if (key == "Three") {
-        error = Option<MillitimeCodec>::read_json(in, value.value.emplace<2>().value, levels);
+        error = read_json_value<Option<MillitimeCodec>>(in, value.value.emplace<2>().value);
     } else if (key == "3") {
-        error = reader.read_encoded<Option<MillitimeCodec>>(value.value.emplace<2>().value, levels);
+        error = reader.read_encoded<Option<MillitimeCodec>>(value.value.emplace<2>().value);
     } else if (key == "Four") {
-        error = Option<DateCodec>::read_json(in, value.value.emplace<3>().value, levels);
+        error = read_json_value<Option<DateCodec>>(in, value.value.emplace<3>().value);
     } else if (key == "4") {
-        error = reader.read_encoded<Option<DateCodec>>(value.value.emplace<3>().value, levels);
+        error = reader.read_encoded<Option<DateCodec>>(value.value.emplace<3>().value);
     } else if (key == "Five") {
-        error = Option<DurationCodec>::read_json(in, value.value.emplace<4>().value, levels);
+        error = read_json_value<Option<DurationCodec>>(in, value.value.emplace<4>().value);
     } else if (key == "5") {
-        error = reader.read_encoded<Option<DurationCodec>>(value.value.emplace<4>().value, levels);
+        error = reader.read_encoded<Option<DurationCodec>>(value.value.emplace<4>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<5>());
     }
@@ -308,10 +299,7 @@ inline Error Type<::variants::optional_cases::TimeCases>::read_json(JsonReader& 
     return reader.close();
 }
 
-inline Error Type<::variants::optional_cases::TimeCases>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::TimeCases>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -319,19 +307,19 @@ inline Error Type<::variants::optional_cases::TimeCases>::validate(Bytes bytes, 
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<Option<NanotimeCodec>>(rest, levels);
+            return check_value<Option<NanotimeCodec>>(rest);
         }
         case 2: {
-            return check_value<Option<MicrotimeCodec>>(rest, levels);
+            return check_value<Option<MicrotimeCodec>>(rest);
         }
         case 3: {
-            return check_value<Option<MillitimeCodec>>(rest, levels);
+            return check_value<Option<MillitimeCodec>>(rest);
         }
         case 4: {
-            return check_value<Option<DateCodec>>(rest, levels);
+            return check_value<Option<DateCodec>>(rest);
         }
         case 5: {
-            return check_value<Option<DurationCodec>>(rest, levels);
+            return check_value<Option<DurationCodec>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -339,38 +327,35 @@ inline Error Type<::variants::optional_cases::TimeCases>::validate(Bytes bytes, 
     }
 }
 
-inline Error Type<::variants::optional_cases::TimeCases>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::variants::optional_cases::TimeCases>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<Option<NanotimeCodec>>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<NanotimeCodec>>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Option<MicrotimeCodec>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<MicrotimeCodec>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = measure_source<Option<MillitimeCodec>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<MillitimeCodec>>(std::get<2>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = measure_source<Option<DateCodec>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<DateCodec>>(std::get<3>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 4: {
-            if (const Error error = measure_source<Option<DurationCodec>>(std::get<4>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Option<DurationCodec>>(std::get<4>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

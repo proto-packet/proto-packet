@@ -45,7 +45,7 @@ impl CSharpGenerator {
         for case in &cases {
             class.add_nested_type(self.case_class(context, type_path, case));
         }
-        class.add_nested_type(self.unrecognized_class(type_path));
+        class.add_nested_type(self.unrecognized_class(type_path, &cases));
         let codec: Struct = self.gen_variant_codec(context, &cases, &names);
         vec![
             class.to_code(),
@@ -110,20 +110,16 @@ impl CSharpGenerator {
         class
     }
 
-    /// Creates the class of a case that the variant with the C# `type_path` doesn't know.
-    fn unrecognized_class(&self, type_path: &str) -> Class {
+    /// Creates the class of a case that the variant with the C# `type_path` & the `cases` doesn't
+    /// know.
+    fn unrecognized_class(&self, type_path: &str, cases: &[VariantCaseContext]) -> Class {
         Class::from("Unrecognized")
             .with_comment(" A case that the type doesn't know, with its tag number and its value.")
             .with_access(Access::Public)
             .with_modifier(Modifier::Sealed)
             .with_base_type(type_path)
             .with_constructor(
-                Constructor::from("Unrecognized")
-                    .with_comment(
-                        " Creates the case with the <paramref name=\"tagNumber\"/> and the \
-                         encoded <paramref name=\"value\"/>.",
-                    )
-                    .with_access(Access::Public)
+                self.unrecognized_constructor(cases)
                     .with_param(("tagNumber", "ushort"))
                     .with_param(("value", "byte[]"))
                     .with_semi("TagNumber = tagNumber")
@@ -139,6 +135,31 @@ impl CSharpGenerator {
                     .with_comment(" Gets the encoded value.")
                     .with_access(Access::Public),
             )
+    }
+
+    /// Creates the constructor of a case that the variant with the `cases` doesn't know.
+    ///
+    /// # Note
+    /// - It throws for a tag number of 0 or of one of the `cases`, which would read as another case.
+    pub(crate) fn unrecognized_constructor(&self, cases: &[VariantCaseContext]) -> Constructor {
+        let known: String = cases
+            .iter()
+            .map(|case: &VariantCaseContext| format!(", {}", case.tag_number()))
+            .collect();
+        Constructor::from("Unrecognized")
+            .with_comment(
+                " Creates the case with the <paramref name=\"tagNumber\"/> and the encoded \
+                 <paramref name=\"value\"/>.",
+            )
+            .with_comment(
+                " Throws an <see cref=\"global::System.ArgumentException\"/> if the tag number is 0 \
+                 or of a known case.",
+            )
+            .with_access(Access::Public)
+            .with_semi(format!(
+                "{}.CheckUnrecognized(tagNumber{known})",
+                Self::VARIANTS
+            ))
     }
 
     /// Generates the codec of a variant with the `cases` & the `names`.

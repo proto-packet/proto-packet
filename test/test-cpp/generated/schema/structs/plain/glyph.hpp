@@ -95,18 +95,15 @@ inline proto_packet::Error GlyphBuf::set_id(proto_packet::Uuid value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::plain::Glyph>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::Glyph>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Char::measure(value.character, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Char>(value.character, size); error != Error::None) {
         return error;
     }
-    if (const Error error = F64::measure(value.width, size, levels); error != Error::None) {
+    if (const Error error = measure_value<F64>(value.width, size); error != Error::None) {
         return error;
     }
-    if (const Error error = UuidCodec::measure(value.id, size, levels); error != Error::None) {
+    if (const Error error = measure_value<UuidCodec>(value.id, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -120,24 +117,21 @@ inline std::uint8_t* Type<::structs::plain::Glyph>::write(const Value& value, st
     return out + 28;
 }
 
-inline Error Type<::structs::plain::Glyph>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::plain::Glyph>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<Char>(p, value.character); error != Error::None) {
         return error;
     }
-    if (const Error error = Char::read_fixed(p, value.character, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<F64>(p + 4, value.width); error != Error::None) {
         return error;
     }
-    if (const Error error = F64::read_fixed(p + 4, value.width, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = UuidCodec::read_fixed(p + 12, value.id, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<UuidCodec>(p + 12, value.id); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::plain::Glyph>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::plain::Glyph>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::plain::Glyph>::write_json(JsonWriter& out, const Value& value) {
@@ -160,20 +154,17 @@ inline Error Type<::structs::plain::Glyph>::write_json(JsonWriter& out, const Va
     return Error::None;
 }
 
-inline Error Type<::structs::plain::Glyph>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::plain::Glyph>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "character") {
-            return read_json_field<Char>(in, value.character, seen[0], levels);
+            return read_json_field<Char>(in, value.character, seen[0]);
         }
         if (key == "width") {
-            return read_json_field<F64>(in, value.width, seen[1], levels);
+            return read_json_field<F64>(in, value.width, seen[1]);
         }
         if (key == "id") {
-            return read_json_field<UuidCodec>(in, value.id, seen[2], levels);
+            return read_json_field<UuidCodec>(in, value.id, seen[2]);
         }
         return in.skip();
     });
@@ -183,24 +174,21 @@ inline Error Type<::structs::plain::Glyph>::read_json(JsonReader& in, Value& val
     return check_seen(seen);
 }
 
-inline Error Type<::structs::plain::Glyph>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::plain::Glyph>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<Char>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Char>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<F64>(p + 4); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<F64>(p + 4, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<UuidCodec>(p + 12, levels); error != Error::None) {
+    if (const Error error = check_fixed<UuidCodec>(p + 12); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::plain::Glyph>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::plain::Glyph>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

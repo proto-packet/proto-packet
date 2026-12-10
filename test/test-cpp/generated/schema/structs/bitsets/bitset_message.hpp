@@ -61,13 +61,10 @@ inline void BitsetMessageBuf::clear_one() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = BitsetCodec::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<BitsetCodec>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
@@ -87,16 +84,13 @@ inline std::uint8_t* Type<::structs::bitsets::BitsetMessage>::write(const Value&
     return writer.finish();
 }
 
-inline Error Type<::structs::bitsets::BitsetMessage>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetMessage>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return BitsetCodec::read(field, value.one.emplace(), levels);
+                return read_value<BitsetCodec>(field, value.one.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -120,31 +114,25 @@ inline Error Type<::structs::bitsets::BitsetMessage>::write_json(JsonWriter& out
     return Error::None;
 }
 
-inline Error Type<::structs::bitsets::BitsetMessage>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetMessage>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<BitsetCodec>(in, value.one, levels);
+            return read_json_slot<BitsetCodec>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<BitsetCodec>(in, value.one, levels);
+            return read_json_encoded_slot<BitsetCodec>(in, value.one);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::structs::bitsets::BitsetMessage>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetMessage>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<BitsetCodec>(field, levels);
+                return check_value<BitsetCodec>(field);
             }
             default: {
                 return Error::None;
@@ -153,13 +141,10 @@ inline Error Type<::structs::bitsets::BitsetMessage>::validate(Bytes bytes, int 
     });
 }
 
-inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<BitsetCodec>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<BitsetCodec>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }

@@ -1,0 +1,53 @@
+// A variant without cases, which has no default value.
+variant Never {}
+
+// A struct that the variants hold only in boxes & collections.
+struct Leaf {
+    // The value.
+    value: u32;
+}
+
+// A struct without a default value, which holds a leaf in a box.
+struct Blocked {
+    // A field without a default value.
+    never: Never;
+
+    // A boxed leaf.
+    leaf: box Leaf;
+}
+
+// A variant whose default case boxes a leaf, after a case without a default value.
+variant BoxedDefault {
+    // A case without a default value.
+    Empty: Never = 1;
+
+    // The default case.
+    Boxed: box Leaf = 2;
+}
+
+// A variant whose default case is a list of leaves, after a case without a default value.
+variant ListDefault {
+    // A case without a default value.
+    Empty: Never = 1;
+
+    // The default case.
+    Leaves: []Leaf = 2;
+}
+
+// A variant whose first case is its default case, with a case of a map of leaves.
+variant NumberDefault {
+    // The default case.
+    Number: u32 = 1;
+
+    // A map of leaves.
+    Leaves: map<u8, Leaf> = 2;
+}
+
+// A variant without a default case, with a case that holds a leaf in a box.
+variant UnknownDefault {
+    // A case without a default value.
+    Empty: Never = 1;
+
+    // A case without a default value either, which holds a leaf in a box.
+    Blocked: Blocked = 2;
+}

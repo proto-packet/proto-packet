@@ -9,8 +9,14 @@ impl PythonGenerator {
     /// # Note
     /// - The header is written in order: its segments, & the fields in whole bytes between them.
     /// - The ends are written as zeros, & set once the tail is written.
+    /// - A struct without fields writes no bytes, so its body is `pass` when it has no level check.
     pub(crate) fn gen_struct_encode(&self, code: &mut PyCode, plan: &StructPlan<'_>) {
-        code.line("pps.check_encode_level(levels)");
+        if plan.levels.is_counted() {
+            code.line("pps.check_encode_level(levels)");
+        } else if plan.fields.is_empty() {
+            code.line("pass");
+            return;
+        }
         let is_variable: bool = !plan.layout.is_fixed_size();
         if is_variable {
             code.line("start = len(out)");
@@ -175,7 +181,7 @@ impl PythonGenerator {
             vec![
                 PyExpr::atom(value),
                 PyExpr::atom("out"),
-                PyExpr::atom("levels - 1"),
+                self.levels_arg(field.is_nested),
             ],
         )
     }

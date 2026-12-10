@@ -86,15 +86,12 @@ proto_packet::Error HolderBuf::set_renamed(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::app::model::class_::Holder>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::class_::Holder>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = Type<::app::model::names::Keywords>::measure(value.keywords, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::app::model::names::Keywords>>(value.keywords, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::app::model::names::Moved>::measure(value.renamed, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::app::model::names::Moved>>(value.renamed, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -107,21 +104,18 @@ inline std::uint8_t* Type<::app::model::class_::Holder>::write(const Value& valu
     return out + 12;
 }
 
-inline Error Type<::app::model::class_::Holder>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::app::model::class_::Holder>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<Type<::app::model::names::Keywords>>(p, value.keywords); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::app::model::names::Keywords>::read_fixed(p, value.keywords, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = Type<::app::model::names::Moved>::read_fixed(p + 4, value.renamed, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Type<::app::model::names::Moved>>(p + 4, value.renamed); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::app::model::class_::Holder>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::app::model::class_::Holder>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::app::model::class_::Holder>::write_json(JsonWriter& out, const Value& value) {
@@ -139,17 +133,14 @@ inline Error Type<::app::model::class_::Holder>::write_json(JsonWriter& out, con
     return Error::None;
 }
 
-inline Error Type<::app::model::class_::Holder>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::class_::Holder>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "keywords") {
-            return read_json_field<Type<::app::model::names::Keywords>>(in, value.keywords, seen[0], levels);
+            return read_json_field<Type<::app::model::names::Keywords>>(in, value.keywords, seen[0]);
         }
         if (key == "renamed") {
-            return read_json_field<Type<::app::model::names::Moved>>(in, value.renamed, seen[1], levels);
+            return read_json_field<Type<::app::model::names::Moved>>(in, value.renamed, seen[1]);
         }
         return in.skip();
     });
@@ -159,21 +150,18 @@ inline Error Type<::app::model::class_::Holder>::read_json(JsonReader& in, Value
     return check_seen(seen);
 }
 
-inline Error Type<::app::model::class_::Holder>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::app::model::class_::Holder>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<Type<::app::model::names::Keywords>>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Type<::app::model::names::Keywords>>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<Type<::app::model::names::Moved>>(p + 4, levels); error != Error::None) {
+    if (const Error error = check_fixed<Type<::app::model::names::Moved>>(p + 4); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::app::model::class_::Holder>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::app::model::class_::Holder>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

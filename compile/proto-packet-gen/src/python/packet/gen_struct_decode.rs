@@ -9,7 +9,9 @@ impl PythonGenerator {
     /// # Note
     /// - The segments are unpacked into local variables, & then the fields are made from them.
     pub(crate) fn gen_struct_decode(&self, code: &mut PyCode, plan: &StructPlan<'_>) {
-        code.line("pps.check_level(levels)");
+        if plan.levels.is_counted() {
+            code.line("pps.check_level(levels)");
+        }
         let size: usize = plan.layout.size();
         if plan.layout.is_fixed_size() {
             code.line(format!("pps.check_size(s, e, {size})"));
@@ -217,7 +219,7 @@ impl PythonGenerator {
                 PyExpr::atom("b"),
                 PyExpr::atom(start),
                 PyExpr::atom(end),
-                PyExpr::atom("levels - 1"),
+                self.levels_arg(field.is_nested),
             ],
         )
     }

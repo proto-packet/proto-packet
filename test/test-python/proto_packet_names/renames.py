@@ -323,13 +323,11 @@ class _Point__Codec(pps.StructCodec[Point]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Point:
-        pps.check_level(levels)
         pps.check_size(s, e, 8)
         first_, y_ = _Point__S0.unpack_from(b, s)
         return Point(first_, y_)
 
     def encode(self, v: Point, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Point__S0.pack(v.first, v.y)
 
 
@@ -337,7 +335,6 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
-        pps.check_level(levels)
         title_ = None
         point_ = None
         unknown: list[pp.UnknownField] = []
@@ -346,7 +343,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
                 case 1:
                     title_ = pps.to_str(b, fs, fe)
                 case 2:
-                    point_ = _Point.decode(b, fs, fe, levels - 1)
+                    point_ = _Point.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Labeled(
@@ -366,7 +363,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
             out += pps.str_bytes(v.title)
             w.end()
         if v.point is not None:
-            _Point.encode(v.point, out, levels - 1)
+            _Point.encode(v.point, out, levels)
             w.end()
         w.finish()
 

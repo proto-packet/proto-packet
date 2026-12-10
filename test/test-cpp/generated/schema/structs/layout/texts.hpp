@@ -83,18 +83,15 @@ inline proto_packet::Error TextsBuf::set_three(std::string_view value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::layout::Texts>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Texts>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 8;
-    if (const Error error = String::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<String>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = String::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<String>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = String::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<String>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -112,21 +109,18 @@ inline std::uint8_t* Type<::structs::layout::Texts>::write(const Value& value, s
     return entries.out();
 }
 
-inline Error Type<::structs::layout::Texts>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Texts>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 8); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(0), 3);
-    if (const Error error = entries.read<String>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<String>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<String>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<String>(value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<String>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<String>(value.three); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -152,20 +146,17 @@ inline Error Type<::structs::layout::Texts>::write_json(JsonWriter& out, const V
     return Error::None;
 }
 
-inline Error Type<::structs::layout::Texts>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Texts>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<String>(in, value.one, seen[0], levels);
+            return read_json_field<String>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<String>(in, value.two, seen[1], levels);
+            return read_json_field<String>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<String>(in, value.three, seen[2], levels);
+            return read_json_field<String>(in, value.three, seen[2]);
         }
         return in.skip();
     });
@@ -175,38 +166,32 @@ inline Error Type<::structs::layout::Texts>::read_json(JsonReader& in, Value& va
     return check_seen(seen);
 }
 
-inline Error Type<::structs::layout::Texts>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Texts>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 8); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(0), 3);
-    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<String>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<String>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<String>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<String>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::layout::Texts>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::layout::Texts>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 8;
-    if (const Error error = measure_source<String>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<String>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<String>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<String>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<String>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<String>(value.three, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

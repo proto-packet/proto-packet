@@ -1,5 +1,5 @@
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PyType, PythonGenerator};
-use proto_packet_tree::{Service, ServiceCall, TypeDec, WithCallName, WithTypeName};
+use proto_packet_tree::{Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithTypeName};
 
 /// The plan of a call of a service.
 #[derive(Debug)]
@@ -51,6 +51,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - A codec created by a call is added to the constants of the `sections`, by a name.
+    /// - A request & a response are in no type, so they have every level.
     fn call_plan<'a>(
         &self,
         context: &ModuleContext<'_>,
@@ -61,10 +62,12 @@ impl PythonGenerator {
         let method: String = self.call_method(call);
         let request_name: String = format!("{method}_request");
         let response_name: String = format!("{method}_response");
+        let request: &TypeTag = call.request();
+        let response: &TypeTag = call.response();
         CallPlan {
             call,
-            request: self.field_codec(context, sections, class, &request_name, call.request()),
-            response: self.field_codec(context, sections, class, &response_name, call.response()),
+            request: self.field_codec(context, sections, class, &request_name, request, false),
+            response: self.field_codec(context, sections, class, &response_name, response, false),
             method,
         }
     }

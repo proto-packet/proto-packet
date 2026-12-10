@@ -1,5 +1,7 @@
 use crate::cpp::{CppGenerator, ProjectContext};
-use crate::{ProjectLayout, fixed_point_names};
+use crate::{
+    ProjectLayout, ProjectLevels, fixed_point_names, member_types, named_type_by_value, named_types,
+};
 use proto_packet_tree::{
     GeneralType, LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, Variant, VariantCase,
     WithTypeName, WithTypeTag,
@@ -13,10 +15,14 @@ impl CppGenerator {
     pub(crate) fn project_context(&self, project: &LinkedProject) -> ProjectContext {
         let layout: ProjectLayout = ProjectLayout::new(project);
         let self_built: BTreeSet<QualifiedName> = self.self_built_types(project, &layout);
+        let variant_includes: BTreeMap<QualifiedName, BTreeSet<QualifiedName>> =
+            self.variant_includes(project, &layout);
         ProjectContext::new(
             layout,
+            ProjectLevels::new(project),
             self.type_names(project),
             self.default_cases(project),
+            variant_includes,
             self.first_cases(project),
             self_built,
         )
@@ -177,5 +183,101 @@ impl CppGenerator {
             | TypeTag::Map { .. }
             | TypeTag::Option { .. } => true,
         }
+    }
+}
+
+impl CppGenerator {
+    //! Variant Includes
+
+    /// Gets the types the declaration header of each variant of the `project` can include.
+    ///
+    /// # Note
+    /// - The initializer of the value of a variant needs each type its cases hold to be complete.
+    /// - That is each type they hold through other types too, & through boxes & collections.
+    /// - A type that leads back to the variant by value can't be included before it.
+    /// - A type leads back through the included types too, so no headers include each other.
+    fn variant_includes(
+        &self,
+        project: &LinkedProject,
+        layout: &ProjectLayout,
+    ) -> BTreeMap<QualifiedName, BTreeSet<QualifiedName>> {
+        let held: BTreeMap<QualifiedName, BTreeSet<QualifiedName>> = project
+            .type_decs()
+            .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| {
+                matches!(type_dec, TypeDec::Variant(_))
+            })
+            .map(|(name, type_dec): (QualifiedName, &TypeDec)| {
+                let mut types: BTreeSet<QualifiedName> = self.held_types(project, layout, type_dec);
+                types.remove(&name);
+                (name, types)
+            })
+            .collect();
+        held.iter()
+            .map(
+                |(name, types): (&QualifiedName, &BTreeSet<QualifiedName>)| {
+                    let includes: BTreeSet<QualifiedName> = types
+                        .iter()
+                        .filter(|dep: &&QualifiedName| {
+                            !self.leads_to(project, layout, &held, dep, name)
+                        })
+                        .cloned()
+                        .collect();
+                    (name.clone(), includes)
+                },
+            )
+            .collect()
+    }
+
+    /// Gets the types the `type_dec` holds, through the types it holds too, but the enums.
+    fn held_types(
+        &self,
+        project: &LinkedProject,
+        layout: &ProjectLayout,
+        type_dec: &TypeDec,
+    ) -> BTreeSet<QualifiedName> {
+        let mut held: BTreeSet<QualifiedName> = BTreeSet::default();
+        let mut next: Vec<&TypeDec> = vec![type_dec];
+        while let Some(type_dec) = next.pop() {
+            for (type_tag, _) in member_types(type_dec) {
+                for name in named_types(type_tag) {
+                    if !layout.enums().contains(name) && held.insert(name.clone()) {
+                        next.extend(project.type_dec_with_name(name.to_ref()));
+                    }
+                }
+            }
+        }
+        held
+    }
+
+    /// Checks if the type `from` leads to `to`, by the types held by value & the `includes`.
+    fn leads_to(
+        &self,
+        project: &LinkedProject,
+        layout: &ProjectLayout,
+        includes: &BTreeMap<QualifiedName, BTreeSet<QualifiedName>>,
+        from: &QualifiedName,
+        to: &QualifiedName,
+    ) -> bool {
+        let mut is_seen: BTreeSet<&QualifiedName> = BTreeSet::default();
+        let mut next: Vec<&QualifiedName> = vec![from];
+        while let Some(name) = next.pop() {
+            if name == to {
+                return true;
+            }
+            if !is_seen.insert(name) {
+                continue;
+            }
+            if let Some(type_dec) = project.type_dec_with_name(name.to_ref()) {
+                for (type_tag, is_boxed) in member_types(type_dec) {
+                    if !layout.is_held_boxed(is_boxed, type_tag)
+                        && let Some(held) = named_type_by_value(type_tag)
+                    {
+                        next.push(held);
+                    }
+                }
+            }
+            next.extend(includes.get(name).into_iter().flatten());
+        }
+        false
     }
 }

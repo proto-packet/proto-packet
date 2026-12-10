@@ -90,7 +90,7 @@ inline Error Type<::boxing::Chain>::measure(const Value& value, std::size_t& len
     std::size_t size = 2;
     switch (value.value.index()) {
         case 1: {
-            if (const Error error = Boxed<Type<::boxing::Link>>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::boxing::Link>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -141,7 +141,7 @@ inline Error Type<::boxing::Chain>::read(Bytes bytes, Value& value, int levels) 
             return read_empty_case(rest);
         }
         case 2: {
-            return Boxed<Type<::boxing::Link>>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Boxed<Type<::boxing::Link>>>(rest, value.value.emplace<1>().value, levels);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<2>());
@@ -194,7 +194,7 @@ inline Error Type<::boxing::Chain>::read_json(JsonReader& in, Value& value, int 
         value.value.emplace<0>();
         error = reader.read_encoded_empty();
     } else if (key == "Next") {
-        error = Boxed<Type<::boxing::Link>>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Boxed<Type<::boxing::Link>>>(in, value.value.emplace<1>().value, levels);
     } else if (key == "2") {
         error = reader.read_encoded<Boxed<Type<::boxing::Link>>>(value.value.emplace<1>().value, levels);
     } else {

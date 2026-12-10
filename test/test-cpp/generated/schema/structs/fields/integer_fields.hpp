@@ -207,39 +207,36 @@ inline proto_packet::Error IntegerFieldsBuf::set_ten(proto_packet::i128 value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::fields::IntegerFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::IntegerFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U8::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U16::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U16>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U32::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U64::measure(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U64>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U128::measure(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U128>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = I8::measure(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<I8>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = I16::measure(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<I16>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = I32::measure(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<I32>(value.eight, size); error != Error::None) {
         return error;
     }
-    if (const Error error = I64::measure(value.nine, size, levels); error != Error::None) {
+    if (const Error error = measure_value<I64>(value.nine, size); error != Error::None) {
         return error;
     }
-    if (const Error error = I128::measure(value.ten, size, levels); error != Error::None) {
+    if (const Error error = measure_value<I128>(value.ten, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -260,45 +257,42 @@ inline std::uint8_t* Type<::structs::fields::IntegerFields>::write(const Value& 
     return out + 62;
 }
 
-inline Error Type<::structs::fields::IntegerFields>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::fields::IntegerFields>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U8>(p, value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p, value.one, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U16>(p + 1, value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = U16::read_fixed(p + 1, value.two, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U32>(p + 3, value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = U32::read_fixed(p + 3, value.three, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U64>(p + 7, value.four); error != Error::None) {
         return error;
     }
-    if (const Error error = U64::read_fixed(p + 7, value.four, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U128>(p + 15, value.five); error != Error::None) {
         return error;
     }
-    if (const Error error = U128::read_fixed(p + 15, value.five, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<I8>(p + 31, value.six); error != Error::None) {
         return error;
     }
-    if (const Error error = I8::read_fixed(p + 31, value.six, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<I16>(p + 32, value.seven); error != Error::None) {
         return error;
     }
-    if (const Error error = I16::read_fixed(p + 32, value.seven, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<I32>(p + 34, value.eight); error != Error::None) {
         return error;
     }
-    if (const Error error = I32::read_fixed(p + 34, value.eight, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<I64>(p + 38, value.nine); error != Error::None) {
         return error;
     }
-    if (const Error error = I64::read_fixed(p + 38, value.nine, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = I128::read_fixed(p + 46, value.ten, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<I128>(p + 46, value.ten); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::IntegerFields>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::fields::IntegerFields>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::fields::IntegerFields>::write_json(JsonWriter& out, const Value& value) {
@@ -356,41 +350,38 @@ inline Error Type<::structs::fields::IntegerFields>::write_json(JsonWriter& out,
     return Error::None;
 }
 
-inline Error Type<::structs::fields::IntegerFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::IntegerFields>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<U8>(in, value.one, seen[0], levels);
+            return read_json_field<U8>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<U16>(in, value.two, seen[1], levels);
+            return read_json_field<U16>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<U32>(in, value.three, seen[2], levels);
+            return read_json_field<U32>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_field<U64>(in, value.four, seen[3], levels);
+            return read_json_field<U64>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_field<U128>(in, value.five, seen[4], levels);
+            return read_json_field<U128>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_field<I8>(in, value.six, seen[5], levels);
+            return read_json_field<I8>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_field<I16>(in, value.seven, seen[6], levels);
+            return read_json_field<I16>(in, value.seven, seen[6]);
         }
         if (key == "eight") {
-            return read_json_field<I32>(in, value.eight, seen[7], levels);
+            return read_json_field<I32>(in, value.eight, seen[7]);
         }
         if (key == "nine") {
-            return read_json_field<I64>(in, value.nine, seen[8], levels);
+            return read_json_field<I64>(in, value.nine, seen[8]);
         }
         if (key == "ten") {
-            return read_json_field<I128>(in, value.ten, seen[9], levels);
+            return read_json_field<I128>(in, value.ten, seen[9]);
         }
         return in.skip();
     });
@@ -400,45 +391,42 @@ inline Error Type<::structs::fields::IntegerFields>::read_json(JsonReader& in, V
     return check_seen(seen);
 }
 
-inline Error Type<::structs::fields::IntegerFields>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::fields::IntegerFields>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<U16>(p + 1); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U16>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<U32>(p + 3); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U32>(p + 3, levels); error != Error::None) {
+    if (const Error error = check_fixed<U64>(p + 7); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U64>(p + 7, levels); error != Error::None) {
+    if (const Error error = check_fixed<U128>(p + 15); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U128>(p + 15, levels); error != Error::None) {
+    if (const Error error = check_fixed<I8>(p + 31); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<I8>(p + 31, levels); error != Error::None) {
+    if (const Error error = check_fixed<I16>(p + 32); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<I16>(p + 32, levels); error != Error::None) {
+    if (const Error error = check_fixed<I32>(p + 34); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<I32>(p + 34, levels); error != Error::None) {
+    if (const Error error = check_fixed<I64>(p + 38); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<I64>(p + 38, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<I128>(p + 46, levels); error != Error::None) {
+    if (const Error error = check_fixed<I128>(p + 46); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::IntegerFields>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::fields::IntegerFields>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

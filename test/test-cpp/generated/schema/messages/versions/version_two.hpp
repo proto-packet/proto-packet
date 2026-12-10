@@ -113,33 +113,30 @@ inline void VersionTwoBuf::clear_notes() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.is_new) {
-        if (const Error error = Bool::measure(*value.is_new, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Bool>(*value.is_new, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.id) {
-        if (const Error error = U32::measure(*value.id, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<U32>(*value.id, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.score) {
-        if (const Error error = F32::measure(*value.score, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<F32>(*value.score, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.name) {
-        if (const Error error = String::measure(*value.name, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.name, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.notes) {
-        if (const Error error = List<String>::measure(*value.notes, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_value<List<String>>(*value.notes, size.add(5)); error != Error::None) {
             return error;
         }
     }
@@ -175,10 +172,7 @@ inline std::uint8_t* Type<::messages::versions::VersionTwo>::write(const Value& 
     return writer.finish();
 }
 
-inline Error Type<::messages::versions::VersionTwo>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionTwo>::read(Bytes bytes, Value& value) {
     value.is_new.reset();
     value.id.reset();
     value.score.reset();
@@ -188,19 +182,19 @@ inline Error Type<::messages::versions::VersionTwo>::read(Bytes bytes, Value& va
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Bool::read(field, value.is_new.emplace(), levels);
+                return read_value<Bool>(field, value.is_new.emplace());
             }
             case 2: {
-                return U32::read(field, value.id.emplace(), levels);
+                return read_value<U32>(field, value.id.emplace());
             }
             case 3: {
-                return F32::read(field, value.score.emplace(), levels);
+                return read_value<F32>(field, value.score.emplace());
             }
             case 4: {
-                return String::read(field, value.name.emplace(), levels);
+                return read_value<String>(field, value.name.emplace());
             }
             case 5: {
-                return List<String>::read(field, value.notes.emplace(), levels);
+                return read_value<List<String>>(field, value.notes.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -252,10 +246,7 @@ inline Error Type<::messages::versions::VersionTwo>::write_json(JsonWriter& out,
     return Error::None;
 }
 
-inline Error Type<::messages::versions::VersionTwo>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionTwo>::read_json(JsonReader& in, Value& value) {
     value.is_new.reset();
     value.id.reset();
     value.score.reset();
@@ -264,59 +255,56 @@ inline Error Type<::messages::versions::VersionTwo>::read_json(JsonReader& in, V
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "is_new") {
-            return read_json_slot<Bool>(in, value.is_new, levels);
+            return read_json_slot<Bool>(in, value.is_new);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Bool>(in, value.is_new, levels);
+            return read_json_encoded_slot<Bool>(in, value.is_new);
         }
         if (key == "id") {
-            return read_json_slot<U32>(in, value.id, levels);
+            return read_json_slot<U32>(in, value.id);
         }
         if (key == "2") {
-            return read_json_encoded_slot<U32>(in, value.id, levels);
+            return read_json_encoded_slot<U32>(in, value.id);
         }
         if (key == "score") {
-            return read_json_slot<F32>(in, value.score, levels);
+            return read_json_slot<F32>(in, value.score);
         }
         if (key == "3") {
-            return read_json_encoded_slot<F32>(in, value.score, levels);
+            return read_json_encoded_slot<F32>(in, value.score);
         }
         if (key == "name") {
-            return read_json_slot<String>(in, value.name, levels);
+            return read_json_slot<String>(in, value.name);
         }
         if (key == "4") {
-            return read_json_encoded_slot<String>(in, value.name, levels);
+            return read_json_encoded_slot<String>(in, value.name);
         }
         if (key == "notes") {
-            return read_json_slot<List<String>>(in, value.notes, levels);
+            return read_json_slot<List<String>>(in, value.notes);
         }
         if (key == "5") {
-            return read_json_encoded_slot<List<String>>(in, value.notes, levels);
+            return read_json_encoded_slot<List<String>>(in, value.notes);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::versions::VersionTwo>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionTwo>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Bool>(field, levels);
+                return check_value<Bool>(field);
             }
             case 2: {
-                return check_value<U32>(field, levels);
+                return check_value<U32>(field);
             }
             case 3: {
-                return check_value<F32>(field, levels);
+                return check_value<F32>(field);
             }
             case 4: {
-                return check_value<String>(field, levels);
+                return check_value<String>(field);
             }
             case 5: {
-                return check_value<List<String>>(field, levels);
+                return check_value<List<String>>(field);
             }
             default: {
                 return Error::None;
@@ -325,33 +313,30 @@ inline Error Type<::messages::versions::VersionTwo>::validate(Bytes bytes, int l
     });
 }
 
-inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.is_new) {
-        if (const Error error = measure_source<Bool>(*value.is_new, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Bool>(*value.is_new, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.id) {
-        if (const Error error = measure_source<U32>(*value.id, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<U32>(*value.id, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.score) {
-        if (const Error error = measure_source<F32>(*value.score, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<F32>(*value.score, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.name) {
-        if (const Error error = measure_source<String>(*value.name, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.name, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.notes) {
-        if (const Error error = measure_source<List<String>>(*value.notes, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_source<List<String>>(*value.notes, size.add(5)); error != Error::None) {
             return error;
         }
     }

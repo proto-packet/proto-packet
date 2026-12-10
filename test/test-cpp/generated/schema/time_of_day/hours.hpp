@@ -79,15 +79,12 @@ inline proto_packet::Error HoursBuf::set_closes(proto_packet::TimeOfDay value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::time_of_day::Hours>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::Hours>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = TimeOfDayCodec::measure(value.opens, size, levels); error != Error::None) {
+    if (const Error error = measure_value<TimeOfDayCodec>(value.opens, size); error != Error::None) {
         return error;
     }
-    if (const Error error = TimeOfDayCodec::measure(value.closes, size, levels); error != Error::None) {
+    if (const Error error = measure_value<TimeOfDayCodec>(value.closes, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -100,21 +97,18 @@ inline std::uint8_t* Type<::time_of_day::Hours>::write(const Value& value, std::
     return out + 16;
 }
 
-inline Error Type<::time_of_day::Hours>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::time_of_day::Hours>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<TimeOfDayCodec>(p, value.opens); error != Error::None) {
         return error;
     }
-    if (const Error error = TimeOfDayCodec::read_fixed(p, value.opens, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = TimeOfDayCodec::read_fixed(p + 8, value.closes, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<TimeOfDayCodec>(p + 8, value.closes); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::time_of_day::Hours>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::time_of_day::Hours>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::time_of_day::Hours>::write_json(JsonWriter& out, const Value& value) {
@@ -132,17 +126,14 @@ inline Error Type<::time_of_day::Hours>::write_json(JsonWriter& out, const Value
     return Error::None;
 }
 
-inline Error Type<::time_of_day::Hours>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::Hours>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "opens") {
-            return read_json_field<TimeOfDayCodec>(in, value.opens, seen[0], levels);
+            return read_json_field<TimeOfDayCodec>(in, value.opens, seen[0]);
         }
         if (key == "closes") {
-            return read_json_field<TimeOfDayCodec>(in, value.closes, seen[1], levels);
+            return read_json_field<TimeOfDayCodec>(in, value.closes, seen[1]);
         }
         return in.skip();
     });
@@ -152,21 +143,18 @@ inline Error Type<::time_of_day::Hours>::read_json(JsonReader& in, Value& value,
     return check_seen(seen);
 }
 
-inline Error Type<::time_of_day::Hours>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::time_of_day::Hours>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<TimeOfDayCodec>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<TimeOfDayCodec>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<TimeOfDayCodec>(p + 8, levels); error != Error::None) {
+    if (const Error error = check_fixed<TimeOfDayCodec>(p + 8); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::time_of_day::Hours>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::time_of_day::Hours>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

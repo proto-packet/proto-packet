@@ -112,25 +112,25 @@ inline Error Type<::boxing::Expression>::measure(const Value& value, std::size_t
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = I64::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<I64>(std::get<0>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = Boxed<Type<::boxing::Expression>>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Type<::boxing::Expression>>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 2: {
-            if (const Error error = Boxed<Array<Type<::boxing::Expression>, 2>>::measure(std::get<2>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
         }
         case 3: {
-            if (const Error error = List<Type<::boxing::Expression>>::measure(std::get<3>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<List<Type<::boxing::Expression>>>(std::get<3>(value.value).value, size, levels); error != Error::None) {
                 return error;
             }
             break;
@@ -180,16 +180,16 @@ inline Error Type<::boxing::Expression>::read(Bytes bytes, Value& value, int lev
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return I64::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<I64>(rest, value.value.emplace<0>().value, levels);
         }
         case 2: {
-            return Boxed<Type<::boxing::Expression>>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Boxed<Type<::boxing::Expression>>>(rest, value.value.emplace<1>().value, levels);
         }
         case 3: {
-            return Boxed<Array<Type<::boxing::Expression>, 2>>::read(rest, value.value.emplace<2>().value, levels);
+            return read_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(rest, value.value.emplace<2>().value, levels);
         }
         case 4: {
-            return List<Type<::boxing::Expression>>::read(rest, value.value.emplace<3>().value, levels);
+            return read_value<List<Type<::boxing::Expression>>>(rest, value.value.emplace<3>().value, levels);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<4>());
@@ -252,19 +252,19 @@ inline Error Type<::boxing::Expression>::read_json(JsonReader& in, Value& value,
     }
     Error error = Error::None;
     if (key == "Number") {
-        error = I64::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<I64>(in, value.value.emplace<0>().value, levels);
     } else if (key == "1") {
         error = reader.read_encoded<I64>(value.value.emplace<0>().value, levels);
     } else if (key == "Negate") {
-        error = Boxed<Type<::boxing::Expression>>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Boxed<Type<::boxing::Expression>>>(in, value.value.emplace<1>().value, levels);
     } else if (key == "2") {
         error = reader.read_encoded<Boxed<Type<::boxing::Expression>>>(value.value.emplace<1>().value, levels);
     } else if (key == "Pair") {
-        error = Boxed<Array<Type<::boxing::Expression>, 2>>::read_json(in, value.value.emplace<2>().value, levels);
+        error = read_json_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(in, value.value.emplace<2>().value, levels);
     } else if (key == "3") {
         error = reader.read_encoded<Boxed<Array<Type<::boxing::Expression>, 2>>>(value.value.emplace<2>().value, levels);
     } else if (key == "All") {
-        error = List<Type<::boxing::Expression>>::read_json(in, value.value.emplace<3>().value, levels);
+        error = read_json_value<List<Type<::boxing::Expression>>>(in, value.value.emplace<3>().value, levels);
     } else if (key == "4") {
         error = reader.read_encoded<List<Type<::boxing::Expression>>>(value.value.emplace<3>().value, levels);
     } else {

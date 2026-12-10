@@ -73,18 +73,15 @@ inline void FloatFieldsBuf::clear_two() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::optional_fields::FloatFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::FloatFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Option<F32>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<F32>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = Option<F64>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<F64>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
@@ -108,20 +105,17 @@ inline std::uint8_t* Type<::messages::optional_fields::FloatFields>::write(const
     return writer.finish();
 }
 
-inline Error Type<::messages::optional_fields::FloatFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::FloatFields>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Option<F32>::read(field, value.one.emplace(), levels);
+                return read_value<Option<F32>>(field, value.one.emplace());
             }
             case 2: {
-                return Option<F64>::read(field, value.two.emplace(), levels);
+                return read_value<Option<F64>>(field, value.two.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -152,41 +146,35 @@ inline Error Type<::messages::optional_fields::FloatFields>::write_json(JsonWrit
     return Error::None;
 }
 
-inline Error Type<::messages::optional_fields::FloatFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::FloatFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<F32>>(in, value.one, levels);
+            return read_json_slot<Option<F32>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<F32>>(in, value.one, levels);
+            return read_json_encoded_slot<Option<F32>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<Option<F64>>(in, value.two, levels);
+            return read_json_slot<Option<F64>>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Option<F64>>(in, value.two, levels);
+            return read_json_encoded_slot<Option<F64>>(in, value.two);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::optional_fields::FloatFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::FloatFields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Option<F32>>(field, levels);
+                return check_value<Option<F32>>(field);
             }
             case 2: {
-                return check_value<Option<F64>>(field, levels);
+                return check_value<Option<F64>>(field);
             }
             default: {
                 return Error::None;
@@ -195,18 +183,15 @@ inline Error Type<::messages::optional_fields::FloatFields>::validate(Bytes byte
     });
 }
 
-inline Error Type<::messages::optional_fields::FloatFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::FloatFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Option<F32>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<F32>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Option<F64>>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<F64>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }

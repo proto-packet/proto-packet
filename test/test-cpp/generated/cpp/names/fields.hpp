@@ -73,18 +73,15 @@ inline void FieldsBuf::clear_delete() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::app::model::names::Fields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Fields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.unknown_fields_) {
-        if (const Error error = U8::measure(*value.unknown_fields_, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.unknown_fields_, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.delete_) {
-        if (const Error error = String::measure(*value.delete_, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.delete_, size.add(2)); error != Error::None) {
             return error;
         }
     }
@@ -108,20 +105,17 @@ inline std::uint8_t* Type<::app::model::names::Fields>::write(const Value& value
     return writer.finish();
 }
 
-inline Error Type<::app::model::names::Fields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Fields>::read(Bytes bytes, Value& value) {
     value.unknown_fields_.reset();
     value.delete_.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return U8::read(field, value.unknown_fields_.emplace(), levels);
+                return read_value<U8>(field, value.unknown_fields_.emplace());
             }
             case 2: {
-                return String::read(field, value.delete_.emplace(), levels);
+                return read_value<String>(field, value.delete_.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -152,41 +146,35 @@ inline Error Type<::app::model::names::Fields>::write_json(JsonWriter& out, cons
     return Error::None;
 }
 
-inline Error Type<::app::model::names::Fields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Fields>::read_json(JsonReader& in, Value& value) {
     value.unknown_fields_.reset();
     value.delete_.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "unknown_fields") {
-            return read_json_slot<U8>(in, value.unknown_fields_, levels);
+            return read_json_slot<U8>(in, value.unknown_fields_);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U8>(in, value.unknown_fields_, levels);
+            return read_json_encoded_slot<U8>(in, value.unknown_fields_);
         }
         if (key == "delete") {
-            return read_json_slot<String>(in, value.delete_, levels);
+            return read_json_slot<String>(in, value.delete_);
         }
         if (key == "2") {
-            return read_json_encoded_slot<String>(in, value.delete_, levels);
+            return read_json_encoded_slot<String>(in, value.delete_);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::app::model::names::Fields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Fields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<U8>(field, levels);
+                return check_value<U8>(field);
             }
             case 2: {
-                return check_value<String>(field, levels);
+                return check_value<String>(field);
             }
             default: {
                 return Error::None;
@@ -195,18 +183,15 @@ inline Error Type<::app::model::names::Fields>::validate(Bytes bytes, int levels
     });
 }
 
-inline Error Type<::app::model::names::Fields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Fields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.unknown_fields_) {
-        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.delete_) {
-        if (const Error error = measure_source<String>(*value.delete_, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.delete_, size.add(2)); error != Error::None) {
             return error;
         }
     }

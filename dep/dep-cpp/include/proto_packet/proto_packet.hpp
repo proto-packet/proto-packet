@@ -58,7 +58,7 @@ Result<std::vector<std::uint8_t>> encode(const T& value) {
 template <typename T>
 Result<std::size_t> encoded_len(const T& value) {
     std::size_t len = 0;
-    if (const Error error = codec::Type<T>::measure(value, len, codec::max_levels);
+    if (const Error error = codec::measure_value<codec::Type<T>>(value, len);
         error != Error::None) {
         return error;
     }
@@ -72,7 +72,7 @@ Result<std::size_t> encoded_len(const T& value) {
 /// - The value nests more than 64 levels.
 template <typename T>
 Error decode(Bytes bytes, T& value) {
-    return codec::Type<T>::read(bytes, value, codec::max_levels);
+    return codec::read_value<codec::Type<T>>(bytes, value);
 }
 
 /// Decodes the `bytes`, which are exactly an encoded value of the generated type `T`.

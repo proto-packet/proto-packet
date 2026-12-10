@@ -1,3 +1,4 @@
+use crate::TypeLevels;
 use crate::python::{ModuleContext, ModuleSections, PyCode, PyExpr, PyType, PythonGenerator};
 use proto_packet_tree::{TypeDec, Variant, VariantCase, WithCaseName};
 
@@ -38,17 +39,31 @@ impl PythonGenerator {
             .classes
             .push(self.unrecognized_class(&class, &unrecognized));
         self.gen_variant_forms(context, sections, variant, type_dec);
-        sections.codecs.push((
-            format!("_{class}"),
-            PyExpr::call(
-                "pps.VariantCodec",
-                vec![
-                    PyExpr::atom(class.as_str()),
-                    PyExpr::atom(unrecognized),
-                    PyExpr::atom(format!("{class}Ref")),
-                ],
-            ),
-        ));
+        self.gen_variant_codec(context, sections, variant, &class, &unrecognized);
+    }
+
+    /// Adds the codec of the `variant` with the `class` to the `sections`, & defines its cases.
+    ///
+    /// # Note
+    /// - The `unrecognized` class is the class of the unrecognized case.
+    fn gen_variant_codec(
+        &self,
+        context: &ModuleContext<'_>,
+        sections: &mut ModuleSections,
+        variant: &Variant,
+        class: &str,
+        unrecognized: &str,
+    ) {
+        let levels: TypeLevels = context.type_dec_levels(variant);
+        let mut args: Vec<PyExpr> = vec![
+            PyExpr::atom(class),
+            PyExpr::atom(unrecognized),
+            PyExpr::atom(format!("{class}Ref")),
+        ];
+        args.extend(self.counted_arg(levels));
+        sections
+            .codecs
+            .push((format!("_{class}"), PyExpr::call("pps.VariantCodec", args)));
         let cases: Vec<PyExpr> = variant
             .cases()
             .iter()
@@ -59,7 +74,7 @@ impl PythonGenerator {
                     PyExpr::atom(self.case_class_name(variant, case)),
                 ];
                 if let Some(type_tag) = case.type_tag() {
-                    args.push(self.codec(context, type_tag));
+                    args.push(self.codec(context, type_tag, levels.is_counted()));
                 }
                 PyExpr::call("pps.Case", args)
             })

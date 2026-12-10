@@ -60,13 +60,10 @@ inline void TimeOfDayMessageBuf::clear_one() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::time_of_day::TimeOfDayMessage>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::TimeOfDayMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = TimeOfDayCodec::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<TimeOfDayCodec>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
@@ -86,16 +83,13 @@ inline std::uint8_t* Type<::time_of_day::TimeOfDayMessage>::write(const Value& v
     return writer.finish();
 }
 
-inline Error Type<::time_of_day::TimeOfDayMessage>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::TimeOfDayMessage>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return TimeOfDayCodec::read(field, value.one.emplace(), levels);
+                return read_value<TimeOfDayCodec>(field, value.one.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -119,31 +113,25 @@ inline Error Type<::time_of_day::TimeOfDayMessage>::write_json(JsonWriter& out, 
     return Error::None;
 }
 
-inline Error Type<::time_of_day::TimeOfDayMessage>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::TimeOfDayMessage>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<TimeOfDayCodec>(in, value.one, levels);
+            return read_json_slot<TimeOfDayCodec>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<TimeOfDayCodec>(in, value.one, levels);
+            return read_json_encoded_slot<TimeOfDayCodec>(in, value.one);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::time_of_day::TimeOfDayMessage>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::TimeOfDayMessage>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<TimeOfDayCodec>(field, levels);
+                return check_value<TimeOfDayCodec>(field);
             }
             default: {
                 return Error::None;
@@ -152,13 +140,10 @@ inline Error Type<::time_of_day::TimeOfDayMessage>::validate(Bytes bytes, int le
     });
 }
 
-inline Error Type<::time_of_day::TimeOfDayMessage>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::time_of_day::TimeOfDayMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<TimeOfDayCodec>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<TimeOfDayCodec>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }

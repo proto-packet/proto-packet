@@ -149,15 +149,18 @@ struct Type<::messages::versions::VersionOne> : MessageTraits {
     using Ref = ::messages::versions::VersionOneRef;
     using Builder = ::messages::versions::VersionOneBuilder;
 
+    static constexpr bool takes_levels = false;
+    static constexpr int most_levels = 1;
+
     static constexpr std::array<std::uint16_t, 2> tags = {2, 4};
 
-    static Error measure(const Value& value, std::size_t& len, int levels);
+    static Error measure(const Value& value, std::size_t& len);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);
-    static Error read(Bytes bytes, Value& value, int levels);
+    static Error read(Bytes bytes, Value& value);
     static Error write_json(JsonWriter& out, const Value& value);
-    static Error read_json(JsonReader& in, Value& value, int levels);
-    static Error validate(Bytes bytes, int levels);
-    static Error measure(const Builder& value, std::size_t& len, int levels);
+    static Error read_json(JsonReader& in, Value& value);
+    static Error validate(Bytes bytes);
+    static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 

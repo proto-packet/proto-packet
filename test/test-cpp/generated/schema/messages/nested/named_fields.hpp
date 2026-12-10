@@ -128,27 +128,27 @@ inline Error Type<::messages::nested::NamedFields>::measure(const Value& value, 
     }
     MessageSize size;
     if (value.one) {
-        if (const Error error = Type<::structs::nested::Point>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.one, size.add(1), levels); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = Type<::structs::types::SpecialTypes>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::structs::types::SpecialTypes>>(*value.two, size.add(2), levels); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = Type<::messages::nested::Label>::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::messages::nested::Label>>(*value.three, size.add(3), levels); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = Type<::structs::empty::Empty>::measure(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.four, size.add(4), levels); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = Boxed<Type<::messages::nested::NamedFields>>::measure(*value.five, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Type<::messages::nested::NamedFields>>>(*value.five, size.add(5), levels); error != Error::None) {
             return error;
         }
     }
@@ -197,19 +197,19 @@ inline Error Type<::messages::nested::NamedFields>::read(Bytes bytes, Value& val
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Type<::structs::nested::Point>::read(field, value.one.emplace(), levels);
+                return read_value<Type<::structs::nested::Point>>(field, value.one.emplace(), levels);
             }
             case 2: {
-                return Type<::structs::types::SpecialTypes>::read(field, value.two.emplace(), levels);
+                return read_value<Type<::structs::types::SpecialTypes>>(field, value.two.emplace(), levels);
             }
             case 3: {
-                return Type<::messages::nested::Label>::read(field, value.three.emplace(), levels);
+                return read_value<Type<::messages::nested::Label>>(field, value.three.emplace(), levels);
             }
             case 4: {
-                return Type<::structs::empty::Empty>::read(field, value.four.emplace(), levels);
+                return read_value<Type<::structs::empty::Empty>>(field, value.four.emplace(), levels);
             }
             case 5: {
-                return Boxed<Type<::messages::nested::NamedFields>>::read(field, value.five.emplace(), levels);
+                return read_value<Boxed<Type<::messages::nested::NamedFields>>>(field, value.five.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);

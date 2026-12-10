@@ -73,18 +73,15 @@ inline void VersionOneBuf::clear_name() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::versions::VersionOne>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionOne>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.id) {
-        if (const Error error = U32::measure(*value.id, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<U32>(*value.id, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.name) {
-        if (const Error error = String::measure(*value.name, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.name, size.add(4)); error != Error::None) {
             return error;
         }
     }
@@ -108,20 +105,17 @@ inline std::uint8_t* Type<::messages::versions::VersionOne>::write(const Value& 
     return writer.finish();
 }
 
-inline Error Type<::messages::versions::VersionOne>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionOne>::read(Bytes bytes, Value& value) {
     value.id.reset();
     value.name.reset();
     value.unknown_fields.clear();
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 2: {
-                return U32::read(field, value.id.emplace(), levels);
+                return read_value<U32>(field, value.id.emplace());
             }
             case 4: {
-                return String::read(field, value.name.emplace(), levels);
+                return read_value<String>(field, value.name.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -152,41 +146,35 @@ inline Error Type<::messages::versions::VersionOne>::write_json(JsonWriter& out,
     return Error::None;
 }
 
-inline Error Type<::messages::versions::VersionOne>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionOne>::read_json(JsonReader& in, Value& value) {
     value.id.reset();
     value.name.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "id") {
-            return read_json_slot<U32>(in, value.id, levels);
+            return read_json_slot<U32>(in, value.id);
         }
         if (key == "2") {
-            return read_json_encoded_slot<U32>(in, value.id, levels);
+            return read_json_encoded_slot<U32>(in, value.id);
         }
         if (key == "name") {
-            return read_json_slot<String>(in, value.name, levels);
+            return read_json_slot<String>(in, value.name);
         }
         if (key == "4") {
-            return read_json_encoded_slot<String>(in, value.name, levels);
+            return read_json_encoded_slot<String>(in, value.name);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::versions::VersionOne>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionOne>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 2: {
-                return check_value<U32>(field, levels);
+                return check_value<U32>(field);
             }
             case 4: {
-                return check_value<String>(field, levels);
+                return check_value<String>(field);
             }
             default: {
                 return Error::None;
@@ -195,18 +183,15 @@ inline Error Type<::messages::versions::VersionOne>::validate(Bytes bytes, int l
     });
 }
 
-inline Error Type<::messages::versions::VersionOne>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::versions::VersionOne>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.id) {
-        if (const Error error = measure_source<U32>(*value.id, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<U32>(*value.id, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.name) {
-        if (const Error error = measure_source<String>(*value.name, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.name, size.add(4)); error != Error::None) {
             return error;
         }
     }

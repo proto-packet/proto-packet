@@ -79,15 +79,12 @@ inline proto_packet::Error FloatFieldsBuf::set_two(double value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::fields::FloatFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::FloatFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = F32::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<F32>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = F64::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<F64>(value.two, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -100,21 +97,18 @@ inline std::uint8_t* Type<::structs::fields::FloatFields>::write(const Value& va
     return out + 12;
 }
 
-inline Error Type<::structs::fields::FloatFields>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::fields::FloatFields>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<F32>(p, value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = F32::read_fixed(p, value.one, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = F64::read_fixed(p + 4, value.two, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<F64>(p + 4, value.two); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::FloatFields>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::fields::FloatFields>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::fields::FloatFields>::write_json(JsonWriter& out, const Value& value) {
@@ -132,17 +126,14 @@ inline Error Type<::structs::fields::FloatFields>::write_json(JsonWriter& out, c
     return Error::None;
 }
 
-inline Error Type<::structs::fields::FloatFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::fields::FloatFields>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<F32>(in, value.one, seen[0], levels);
+            return read_json_field<F32>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<F64>(in, value.two, seen[1], levels);
+            return read_json_field<F64>(in, value.two, seen[1]);
         }
         return in.skip();
     });
@@ -152,21 +143,18 @@ inline Error Type<::structs::fields::FloatFields>::read_json(JsonReader& in, Val
     return check_seen(seen);
 }
 
-inline Error Type<::structs::fields::FloatFields>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::fields::FloatFields>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<F32>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<F32>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<F64>(p + 4, levels); error != Error::None) {
+    if (const Error error = check_fixed<F64>(p + 4); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::fields::FloatFields>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::fields::FloatFields>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

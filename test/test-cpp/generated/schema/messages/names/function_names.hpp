@@ -151,48 +151,45 @@ inline void FunctionNamesBuf::clear_into() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::names::FunctionNames>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::names::FunctionNames>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.default_) {
-        if (const Error error = U8::measure(*value.default_, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.default_, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.new_) {
-        if (const Error error = U8::measure(*value.new_, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.new_, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.validate) {
-        if (const Error error = U8::measure(*value.validate, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.validate, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.as_bytes) {
-        if (const Error error = U8::measure(*value.as_bytes, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.as_bytes, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.unknown_fields_) {
-        if (const Error error = U8::measure(*value.unknown_fields_, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.unknown_fields_, size.add(5)); error != Error::None) {
             return error;
         }
     }
     if (value.encode_to_vec) {
-        if (const Error error = U8::measure(*value.encode_to_vec, size.add(6), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.encode_to_vec, size.add(6)); error != Error::None) {
             return error;
         }
     }
     if (value.min) {
-        if (const Error error = U8::measure(*value.min, size.add(7), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.min, size.add(7)); error != Error::None) {
             return error;
         }
     }
     if (value.into) {
-        if (const Error error = U8::measure(*value.into, size.add(8), levels); error != Error::None) {
+        if (const Error error = measure_value<U8>(*value.into, size.add(8)); error != Error::None) {
             return error;
         }
     }
@@ -240,10 +237,7 @@ inline std::uint8_t* Type<::messages::names::FunctionNames>::write(const Value& 
     return writer.finish();
 }
 
-inline Error Type<::messages::names::FunctionNames>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::names::FunctionNames>::read(Bytes bytes, Value& value) {
     value.default_.reset();
     value.new_.reset();
     value.validate.reset();
@@ -256,28 +250,28 @@ inline Error Type<::messages::names::FunctionNames>::read(Bytes bytes, Value& va
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return U8::read(field, value.default_.emplace(), levels);
+                return read_value<U8>(field, value.default_.emplace());
             }
             case 2: {
-                return U8::read(field, value.new_.emplace(), levels);
+                return read_value<U8>(field, value.new_.emplace());
             }
             case 3: {
-                return U8::read(field, value.validate.emplace(), levels);
+                return read_value<U8>(field, value.validate.emplace());
             }
             case 4: {
-                return U8::read(field, value.as_bytes.emplace(), levels);
+                return read_value<U8>(field, value.as_bytes.emplace());
             }
             case 5: {
-                return U8::read(field, value.unknown_fields_.emplace(), levels);
+                return read_value<U8>(field, value.unknown_fields_.emplace());
             }
             case 6: {
-                return U8::read(field, value.encode_to_vec.emplace(), levels);
+                return read_value<U8>(field, value.encode_to_vec.emplace());
             }
             case 7: {
-                return U8::read(field, value.min.emplace(), levels);
+                return read_value<U8>(field, value.min.emplace());
             }
             case 8: {
-                return U8::read(field, value.into.emplace(), levels);
+                return read_value<U8>(field, value.into.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -350,10 +344,7 @@ inline Error Type<::messages::names::FunctionNames>::write_json(JsonWriter& out,
     return Error::None;
 }
 
-inline Error Type<::messages::names::FunctionNames>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::names::FunctionNames>::read_json(JsonReader& in, Value& value) {
     value.default_.reset();
     value.new_.reset();
     value.validate.reset();
@@ -365,61 +356,58 @@ inline Error Type<::messages::names::FunctionNames>::read_json(JsonReader& in, V
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "default") {
-            return read_json_slot<U8>(in, value.default_, levels);
+            return read_json_slot<U8>(in, value.default_);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U8>(in, value.default_, levels);
+            return read_json_encoded_slot<U8>(in, value.default_);
         }
         if (key == "new") {
-            return read_json_slot<U8>(in, value.new_, levels);
+            return read_json_slot<U8>(in, value.new_);
         }
         if (key == "2") {
-            return read_json_encoded_slot<U8>(in, value.new_, levels);
+            return read_json_encoded_slot<U8>(in, value.new_);
         }
         if (key == "validate") {
-            return read_json_slot<U8>(in, value.validate, levels);
+            return read_json_slot<U8>(in, value.validate);
         }
         if (key == "3") {
-            return read_json_encoded_slot<U8>(in, value.validate, levels);
+            return read_json_encoded_slot<U8>(in, value.validate);
         }
         if (key == "as_bytes") {
-            return read_json_slot<U8>(in, value.as_bytes, levels);
+            return read_json_slot<U8>(in, value.as_bytes);
         }
         if (key == "4") {
-            return read_json_encoded_slot<U8>(in, value.as_bytes, levels);
+            return read_json_encoded_slot<U8>(in, value.as_bytes);
         }
         if (key == "unknown_fields") {
-            return read_json_slot<U8>(in, value.unknown_fields_, levels);
+            return read_json_slot<U8>(in, value.unknown_fields_);
         }
         if (key == "5") {
-            return read_json_encoded_slot<U8>(in, value.unknown_fields_, levels);
+            return read_json_encoded_slot<U8>(in, value.unknown_fields_);
         }
         if (key == "encode_to_vec") {
-            return read_json_slot<U8>(in, value.encode_to_vec, levels);
+            return read_json_slot<U8>(in, value.encode_to_vec);
         }
         if (key == "6") {
-            return read_json_encoded_slot<U8>(in, value.encode_to_vec, levels);
+            return read_json_encoded_slot<U8>(in, value.encode_to_vec);
         }
         if (key == "min") {
-            return read_json_slot<U8>(in, value.min, levels);
+            return read_json_slot<U8>(in, value.min);
         }
         if (key == "7") {
-            return read_json_encoded_slot<U8>(in, value.min, levels);
+            return read_json_encoded_slot<U8>(in, value.min);
         }
         if (key == "into") {
-            return read_json_slot<U8>(in, value.into, levels);
+            return read_json_slot<U8>(in, value.into);
         }
         if (key == "8") {
-            return read_json_encoded_slot<U8>(in, value.into, levels);
+            return read_json_encoded_slot<U8>(in, value.into);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1:
@@ -430,7 +418,7 @@ inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes, int l
             case 6:
             case 7:
             case 8: {
-                return check_value<U8>(field, levels);
+                return check_value<U8>(field);
             }
             default: {
                 return Error::None;
@@ -439,48 +427,45 @@ inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes, int l
     });
 }
 
-inline Error Type<::messages::names::FunctionNames>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::names::FunctionNames>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.default_) {
-        if (const Error error = measure_source<U8>(*value.default_, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.default_, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.new_) {
-        if (const Error error = measure_source<U8>(*value.new_, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.new_, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.validate) {
-        if (const Error error = measure_source<U8>(*value.validate, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.validate, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.as_bytes) {
-        if (const Error error = measure_source<U8>(*value.as_bytes, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.as_bytes, size.add(4)); error != Error::None) {
             return error;
         }
     }
     if (value.unknown_fields_) {
-        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(5)); error != Error::None) {
             return error;
         }
     }
     if (value.encode_to_vec) {
-        if (const Error error = measure_source<U8>(*value.encode_to_vec, size.add(6), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.encode_to_vec, size.add(6)); error != Error::None) {
             return error;
         }
     }
     if (value.min) {
-        if (const Error error = measure_source<U8>(*value.min, size.add(7), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.min, size.add(7)); error != Error::None) {
             return error;
         }
     }
     if (value.into) {
-        if (const Error error = measure_source<U8>(*value.into, size.add(8), levels); error != Error::None) {
+        if (const Error error = measure_source<U8>(*value.into, size.add(8)); error != Error::None) {
             return error;
         }
     }

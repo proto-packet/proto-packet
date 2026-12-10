@@ -19,8 +19,11 @@ _FORMAT_PARAM: Final = "fmt"
 _TEXT: Final = b"text/plain; charset=utf-8"
 """The media type of the body of an error."""
 
+DEFAULT_BODY_LIMIT: Final = 2 * 1024 * 1024
+"""The most bytes of a request that `asgi_app` reads by default, which is axum's default."""
 
-def asgi_app(service: Service) -> AsgiApp:
+
+def asgi_app(service: Service, *, body_limit: int = DEFAULT_BODY_LIMIT) -> AsgiApp:
     """Creates the ASGI application of the `service`.
 
     - Each call is a `POST` to `/{name}/{call}`. (ex: `/services.Greeter/greet`)
@@ -32,6 +35,7 @@ def asgi_app(service: Service) -> AsgiApp:
     - A format that isn't supported is `UNSUPPORTED_MEDIA_TYPE`.
     - An error is its HTTP status, with its reason phrase & its message as the body.
     - Any other exception is a 500 without its message, & is raised again for the server to log.
+    - A request of more than `body_limit` bytes is `413 Content Too Large`.
     - The lifespan events are completed, & any other scope is ignored.
     """
     calls: dict[str, str] = {f"/{service.NAME}/{call}": call for call in service.CALLS}
@@ -40,7 +44,7 @@ def asgi_app(service: Service) -> AsgiApp:
         match scope["type"]:
             case "http":
                 call: str | None = calls.get(scope["path"])
-                await _serve(service, call, scope, receive, send)
+                await _serve(service, call, body_limit, scope, receive, send)
             case "lifespan":
                 await _lifespan(receive, send)
 
@@ -48,9 +52,17 @@ def asgi_app(service: Service) -> AsgiApp:
 
 
 async def _serve(
-    service: Service, call: str | None, scope: Scope, receive: Receive, send: Send
+    service: Service,
+    call: str | None,
+    body_limit: int,
+    scope: Scope,
+    receive: Receive,
+    send: Send,
 ) -> None:
-    """Serves the HTTP request of the `scope` with the `call` of the `service`, if it is one."""
+    """Serves the HTTP request of the `scope` with the `call` of the `service`, if it is one.
+
+    - The request has at most `body_limit` bytes.
+    """
     if call is None:
         await _send_error(send, ServiceError(ServiceErrorReason.NOT_FOUND))
         return
@@ -64,8 +76,11 @@ async def _serve(
     if format is None:
         await _send_error(send, ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE))
         return
-    request: bytes | None = await _read_body(receive)
+    request: bytes | None = await _read_body(receive, body_limit)
     if request is None:
+        return
+    if len(request) > body_limit:
+        await _send(send, 413, _TEXT, b"Content Too Large")
         return
     try:
         response: bytes = await service.handle(call, format, request)
@@ -105,15 +120,18 @@ def _media_type_format(content_type: bytes) -> Format | None:
     return Format.from_media_type(media_type.decode("ascii"))
 
 
-async def _read_body(receive: Receive) -> bytes | None:
-    """Reads the body of a request, or gets `None` if the client disconnects first."""
+async def _read_body(receive: Receive, limit: int) -> bytes | None:
+    """Reads the body of a request, or gets `None` if the client disconnects first.
+
+    - The reading stops once the body has more than `limit` bytes.
+    """
     body: bytearray = bytearray()
     while True:
         message: AsgiMessage = await receive()
         if message["type"] != "http.request":
             return None
         body += message.get("body", b"")
-        if not message.get("more_body", False):
+        if not message.get("more_body", False) or len(body) > limit:
             return bytes(body)
 
 

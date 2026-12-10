@@ -45,12 +45,11 @@ class _Empty__Codec(pps.StructCodec[Empty]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Empty:
-        pps.check_level(levels)
         pps.check_size(s, e, 0)
         return Empty()
 
     def encode(self, v: Empty, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
+        pass
 
 
 _Empty = _Empty__Codec(Empty, EmptyRef, 0)

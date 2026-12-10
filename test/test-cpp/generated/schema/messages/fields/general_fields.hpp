@@ -99,28 +99,25 @@ inline void GeneralFieldsBuf::clear_four() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::fields::GeneralFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::GeneralFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Bool::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Bool>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = UuidCodec::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<UuidCodec>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = Char::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Char>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = String::measure(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<String>(*value.four, size.add(4)); error != Error::None) {
             return error;
         }
     }
@@ -152,10 +149,7 @@ inline std::uint8_t* Type<::messages::fields::GeneralFields>::write(const Value&
     return writer.finish();
 }
 
-inline Error Type<::messages::fields::GeneralFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::GeneralFields>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -164,16 +158,16 @@ inline Error Type<::messages::fields::GeneralFields>::read(Bytes bytes, Value& v
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Bool::read(field, value.one.emplace(), levels);
+                return read_value<Bool>(field, value.one.emplace());
             }
             case 2: {
-                return UuidCodec::read(field, value.two.emplace(), levels);
+                return read_value<UuidCodec>(field, value.two.emplace());
             }
             case 3: {
-                return Char::read(field, value.three.emplace(), levels);
+                return read_value<Char>(field, value.three.emplace());
             }
             case 4: {
-                return String::read(field, value.four.emplace(), levels);
+                return read_value<String>(field, value.four.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -218,10 +212,7 @@ inline Error Type<::messages::fields::GeneralFields>::write_json(JsonWriter& out
     return Error::None;
 }
 
-inline Error Type<::messages::fields::GeneralFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::GeneralFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -229,50 +220,47 @@ inline Error Type<::messages::fields::GeneralFields>::read_json(JsonReader& in, 
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Bool>(in, value.one, levels);
+            return read_json_slot<Bool>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Bool>(in, value.one, levels);
+            return read_json_encoded_slot<Bool>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<UuidCodec>(in, value.two, levels);
+            return read_json_slot<UuidCodec>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<UuidCodec>(in, value.two, levels);
+            return read_json_encoded_slot<UuidCodec>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<Char>(in, value.three, levels);
+            return read_json_slot<Char>(in, value.three);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Char>(in, value.three, levels);
+            return read_json_encoded_slot<Char>(in, value.three);
         }
         if (key == "four") {
-            return read_json_slot<String>(in, value.four, levels);
+            return read_json_slot<String>(in, value.four);
         }
         if (key == "4") {
-            return read_json_encoded_slot<String>(in, value.four, levels);
+            return read_json_encoded_slot<String>(in, value.four);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::fields::GeneralFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::GeneralFields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Bool>(field, levels);
+                return check_value<Bool>(field);
             }
             case 2: {
-                return check_value<UuidCodec>(field, levels);
+                return check_value<UuidCodec>(field);
             }
             case 3: {
-                return check_value<Char>(field, levels);
+                return check_value<Char>(field);
             }
             case 4: {
-                return check_value<String>(field, levels);
+                return check_value<String>(field);
             }
             default: {
                 return Error::None;
@@ -281,28 +269,25 @@ inline Error Type<::messages::fields::GeneralFields>::validate(Bytes bytes, int 
     });
 }
 
-inline Error Type<::messages::fields::GeneralFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::fields::GeneralFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Bool>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Bool>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<UuidCodec>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<UuidCodec>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Char>(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<Char>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<String>(*value.four, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_source<String>(*value.four, size.add(4)); error != Error::None) {
             return error;
         }
     }

@@ -1,5 +1,5 @@
 use crate::cpp::{
-    Check, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
+    Check, CodecLevels, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
     Specialization, TypeCode, uses,
 };
 use crate::{FieldLayout, FieldPresence, StructBit, StructLayout};
@@ -54,6 +54,7 @@ impl CppGenerator {
         let cpp_type: String = self.qualified_name(cx, name);
         let layout: StructLayout = StructLayout::new(cx.layout(), structure);
         let members: Vec<StructMember<'_>> = self.struct_members(cx, structure, &layout);
+        let levels: CodecLevels = self.codec_levels(cx, name);
         let is_plain: bool = cx.is_self_built(name);
         let mut native: Vec<Box<dyn Statement>> =
             vec![Box::new(self.struct_class(cx, type_dec, structure))];
@@ -72,16 +73,18 @@ impl CppGenerator {
             Box::new(self.compare_operator(cpp_name, self.struct_compare(&members))),
         ];
         let mut functions: Vec<Box<dyn Statement>> =
-            self.struct_functions(cpp_type.as_str(), &layout, &members);
+            self.struct_functions(cpp_type.as_str(), &layout, &members, levels);
         if !is_plain {
             functions.push(Box::new(self.builder_function(
                 &cpp_type,
                 "measure",
-                self.struct_measure(&layout, &members, true),
+                levels,
+                self.struct_measure(&layout, &members, true, levels),
             )));
             functions.push(Box::new(self.builder_function(
                 &cpp_type,
                 "write",
+                levels,
                 self.struct_write(&layout, &members, true),
             )));
         }
@@ -216,61 +219,81 @@ impl CppGenerator {
 impl CppGenerator {
     //! Struct Codec Functions
 
-    /// Gets the definitions of the functions of the codec of a struct.
+    /// Gets the definitions of the functions of the codec of a struct with the `levels`.
     fn struct_functions(
         &self,
         cpp_type: &str,
         layout: &StructLayout,
         members: &[StructMember<'_>],
+        levels: CodecLevels,
     ) -> Vec<Box<dyn Statement>> {
+        let arg: &str = levels.arg();
         let mut functions: Vec<FunctionDef> = vec![
             self.codec_function(
                 cpp_type,
                 "measure",
-                self.struct_measure(layout, members, false),
+                levels,
+                self.struct_measure(layout, members, false, levels),
             ),
-            self.codec_function(cpp_type, "write", self.struct_write(layout, members, false)),
+            self.codec_function(
+                cpp_type,
+                "write",
+                levels,
+                self.struct_write(layout, members, false),
+            ),
         ];
         if layout.is_fixed_size() {
             functions.push(self.codec_function(
                 cpp_type,
                 "read_fixed",
-                self.struct_read(layout, members),
+                levels,
+                self.struct_read(layout, members, levels),
             ));
             functions.push(self.codec_function(
                 cpp_type,
                 "read",
-                Block::default().with_semi("return read_exact<Type>(bytes, value, levels)"),
+                levels,
+                Block::default().with_semi(format!("return read_exact<Type>(bytes, value{arg})")),
             ));
         } else {
             functions.push(self.codec_function(
                 cpp_type,
                 "read",
-                self.struct_read(layout, members),
+                levels,
+                self.struct_read(layout, members, levels),
             ));
         }
         functions.push(self.codec_function(
             cpp_type,
             "write_json",
+            levels,
             self.struct_write_json(members),
         ));
-        functions.push(self.codec_function(cpp_type, "read_json", self.struct_read_json(members)));
+        functions.push(self.codec_function(
+            cpp_type,
+            "read_json",
+            levels,
+            self.struct_read_json(members, levels),
+        ));
         if layout.is_fixed_size() {
             functions.push(self.validate_function(
                 cpp_type,
                 "validate_fixed",
-                self.struct_validate(layout, members),
+                levels,
+                self.struct_validate(layout, members, levels),
             ));
             functions.push(self.validate_function(
                 cpp_type,
                 "validate",
-                Block::default().with_semi("return check_exact<Type>(bytes, levels)"),
+                levels,
+                Block::default().with_semi(format!("return check_exact<Type>(bytes{arg})")),
             ));
         } else {
             functions.push(self.validate_function(
                 cpp_type,
                 "validate",
-                self.struct_validate(layout, members),
+                levels,
+                self.struct_validate(layout, members, levels),
             ));
         }
         functions
@@ -291,8 +314,9 @@ impl CppGenerator {
         layout: &StructLayout,
         members: &[StructMember<'_>],
         is_source: bool,
+        levels: CodecLevels,
     ) -> Block {
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+        let mut block: Block = levels.enter();
         if members
             .iter()
             .all(|member: &StructMember<'_>| matches!(member.layout, FieldLayout::Bit { .. }))
@@ -315,7 +339,7 @@ impl CppGenerator {
             let value: String = format!("value.{}", member.ident);
             block.add_statement(Check::new(match member.presence {
                 FieldPresence::Required => {
-                    self.measure_call(&member.codec, &value, "size", is_source)
+                    self.measure_call(&member.codec, &value, "size", is_source, levels)
                 }
                 FieldPresence::Bit { .. } => {
                     let function: &str = if is_source {
@@ -323,10 +347,14 @@ impl CppGenerator {
                     } else {
                         "measure_slot"
                     };
-                    format!("{function}<{}>({value}, size, levels)", member.codec)
+                    format!(
+                        "{function}<{}>({value}, size{})",
+                        member.codec,
+                        levels.arg()
+                    )
                 }
                 FieldPresence::Zero | FieldPresence::Empty => {
-                    self.measure_call(&member.slot_codec, &value, "size", is_source)
+                    self.measure_call(&member.slot_codec, &value, "size", is_source, levels)
                 }
             }));
         }
@@ -442,8 +470,14 @@ impl CppGenerator {
     /// # Note
     /// - A fixed-size struct is read at the pointer `p`, & any other from its `bytes`.
     /// - The unused bits of the last byte of the bits are zeros.
-    fn struct_read(&self, layout: &StructLayout, members: &[StructMember<'_>]) -> Block {
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+    fn struct_read(
+        &self,
+        layout: &StructLayout,
+        members: &[StructMember<'_>],
+        levels: CodecLevels,
+    ) -> Block {
+        let arg: &str = levels.arg();
+        let mut block: Block = levels.enter();
         let is_fixed: bool = layout.is_fixed_size();
         if !is_fixed && layout.size() > 0 {
             block.add_statement(Check::new(format!(
@@ -460,16 +494,17 @@ impl CppGenerator {
                 (FieldLayout::Bytes { offset, .. }, presence) => {
                     let at: String = self.at("p", offset);
                     block.add_statement(Check::new(match presence {
-                        FieldPresence::Required => {
-                            format!("{}::read_fixed({at}, value.{ident}, levels)", member.codec)
-                        }
+                        FieldPresence::Required => format!(
+                            "read_fixed_value<{}>({at}, value.{ident}{arg})",
+                            member.codec
+                        ),
                         FieldPresence::Bit { offset, bit } => format!(
-                            "read_fixed_slot<{}>({at}, value.{ident}, {}, levels)",
+                            "read_fixed_slot<{}>({at}, value.{ident}, {}{arg})",
                             member.codec,
                             self.bit_test(offset, bit)
                         ),
                         FieldPresence::Zero | FieldPresence::Empty => format!(
-                            "{}::read_fixed({at}, value.{ident}, levels)",
+                            "read_fixed_value<{}>({at}, value.{ident}{arg})",
                             member.slot_codec
                         ),
                     }));
@@ -503,15 +538,15 @@ impl CppGenerator {
                 let ident: &str = member.ident.as_str();
                 block.add_statement(Check::new(match member.presence {
                     FieldPresence::Required => {
-                        format!("entries.read<{}>(value.{ident}, levels)", member.codec)
+                        format!("entries.read<{}>(value.{ident}{arg})", member.codec)
                     }
                     FieldPresence::Bit { offset, bit } => format!(
-                        "entries.read_slot<{}>(value.{ident}, {}, levels)",
+                        "entries.read_slot<{}>(value.{ident}, {}{arg})",
                         member.codec,
                         self.bit_test(offset, bit)
                     ),
                     FieldPresence::Zero | FieldPresence::Empty => {
-                        format!("entries.read<{}>(value.{ident}, levels)", member.slot_codec)
+                        format!("entries.read<{}>(value.{ident}{arg})", member.slot_codec)
                     }
                 }));
             }
@@ -523,11 +558,17 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A fixed-size struct is checked at the pointer `p`, & any other in its `bytes`.
-    fn struct_validate(&self, layout: &StructLayout, members: &[StructMember<'_>]) -> Block {
+    fn struct_validate(
+        &self,
+        layout: &StructLayout,
+        members: &[StructMember<'_>],
+        levels: CodecLevels,
+    ) -> Block {
+        let arg: &str = levels.arg();
         let is_fixed: bool = layout.is_fixed_size();
         let mut checks: Block = Block::default();
         for member in members {
-            if let Some(check) = self.header_check(member) {
+            if let Some(check) = self.header_check(member, levels) {
                 checks.add_statement(check);
             }
         }
@@ -544,21 +585,21 @@ impl CppGenerator {
                 if matches!(member.layout, FieldLayout::Tail { .. }) {
                     checks.add_statement(Check::new(match member.presence {
                         FieldPresence::Required => {
-                            format!("check_entry<{}>(entries, levels)", member.codec)
+                            format!("check_entry<{}>(entries{arg})", member.codec)
                         }
                         FieldPresence::Bit { offset, bit } => format!(
-                            "check_entry_slot<{}>(entries, {}, levels)",
+                            "check_entry_slot<{}>(entries, {}{arg})",
                             member.codec,
                             self.bit_test(offset, bit)
                         ),
                         FieldPresence::Zero | FieldPresence::Empty => {
-                            format!("check_entry<{}>(entries, levels)", member.slot_codec)
+                            format!("check_entry<{}>(entries{arg})", member.slot_codec)
                         }
                     }));
                 }
             }
         }
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+        let mut block: Block = levels.enter();
         if !is_fixed && layout.size() > 0 {
             block.add_statement(Check::new(format!(
                 "check_header(bytes, {})",
@@ -571,22 +612,23 @@ impl CppGenerator {
         block.with_statement(checks).with_semi("return Error::None")
     }
 
-    /// Gets the check of the `member` in the header of a struct, if it has one.
-    fn header_check(&self, member: &StructMember<'_>) -> Option<Check> {
+    /// Gets the check of the `member` in the header of a struct with the `levels`, if it has one.
+    fn header_check(&self, member: &StructMember<'_>, levels: CodecLevels) -> Option<Check> {
+        let arg: &str = levels.arg();
         match (member.layout, member.presence) {
             (FieldLayout::Bytes { offset, .. }, presence) => {
                 let at: String = self.at("p", offset);
                 Some(Check::new(match presence {
                     FieldPresence::Required => {
-                        format!("check_fixed<{}>({at}, levels)", member.codec)
+                        format!("check_fixed<{}>({at}{arg})", member.codec)
                     }
                     FieldPresence::Bit { offset, bit } => format!(
-                        "check_fixed_slot<{}>({at}, {}, levels)",
+                        "check_fixed_slot<{}>({at}, {}{arg})",
                         member.codec,
                         self.bit_test(offset, bit)
                     ),
                     FieldPresence::Zero | FieldPresence::Empty => {
-                        format!("check_fixed<{}>({at}, levels)", member.slot_codec)
+                        format!("check_fixed<{}>({at}{arg})", member.slot_codec)
                     }
                 }))
             }
@@ -668,8 +710,9 @@ impl CppGenerator {
     /// # Note
     /// - A field the struct doesn't have is skipped.
     /// - A field that isn't optional must be there once.
-    fn struct_read_json(&self, members: &[StructMember<'_>]) -> Block {
-        let mut block: Block = Block::default().with_statement(Check::new("enter_level(levels)"));
+    fn struct_read_json(&self, members: &[StructMember<'_>], levels: CodecLevels) -> Block {
+        let arg: &str = levels.arg();
+        let mut block: Block = levels.enter();
         let mut required: usize = 0;
         let mut keys: Block = Block::default();
         for member in members {
@@ -678,12 +721,12 @@ impl CppGenerator {
             if member.presence.is_optional() {
                 block.add_semi(format!("value.{ident}.reset()"));
                 keys.add_semi(format!(
-                    "    return read_json_slot<{}>(in, value.{ident}, levels)",
+                    "    return read_json_slot<{}>(in, value.{ident}{arg})",
                     member.codec
                 ));
             } else {
                 keys.add_semi(format!(
-                    "    return read_json_field<{}>(in, value.{ident}, seen[{required}], levels)",
+                    "    return read_json_field<{}>(in, value.{ident}, seen[{required}]{arg})",
                     member.codec
                 ));
                 required += 1;

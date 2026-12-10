@@ -108,3 +108,4 @@ app = pp.asgi_app(GreeterService(MyGreeter()))
 - A call fails with a `pp.ServiceError`, whose `pp.ServiceErrorReason` is an HTTP status.
 - `pp.asgi_app` is an ASGI app: a call is a `POST` to `/{NAME}/{call}`, & the body is the request.
 - The format is the `fmt` query parameter, else the `Content-Type`, else binary. (ex: `?fmt=json`)
+- A request has at most `pp.DEFAULT_BODY_LIMIT` bytes, or the `body_limit` given to `asgi_app`.

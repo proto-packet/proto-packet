@@ -182,24 +182,21 @@ inline void TimeFieldsBuf::clear_five() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_fields::TimeFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::TimeFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_slot<NanotimeCodec>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<NanotimeCodec>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<MicrotimeCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<MicrotimeCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<MillitimeCodec>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<MillitimeCodec>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<DateCodec>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<DateCodec>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<DurationCodec>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<DurationCodec>(value.five, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -216,23 +213,20 @@ inline std::uint8_t* Type<::structs::optional_fields::TimeFields>::write(const V
     return out + 37;
 }
 
-inline Error Type<::structs::optional_fields::TimeFields>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::optional_fields::TimeFields>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_slot<NanotimeCodec>(p, value.one, (p[36] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<NanotimeCodec>(p, value.one, (p[36] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<MicrotimeCodec>(p + 8, value.two, (p[36] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<MicrotimeCodec>(p + 8, value.two, (p[36] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<MillitimeCodec>(p + 16, value.three, (p[36] & 4) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<MillitimeCodec>(p + 16, value.three, (p[36] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<DateCodec>(p + 24, value.four, (p[36] & 8) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<DateCodec>(p + 24, value.four, (p[36] & 8) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = read_fixed_slot<DurationCodec>(p + 28, value.five, (p[36] & 16) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<DurationCodec>(p + 28, value.five, (p[36] & 16) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[36], 5); error != Error::None) {
@@ -241,8 +235,8 @@ inline Error Type<::structs::optional_fields::TimeFields>::read_fixed(const std:
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::TimeFields>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::optional_fields::TimeFields>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::optional_fields::TimeFields>::write_json(JsonWriter& out, const Value& value) {
@@ -287,10 +281,7 @@ inline Error Type<::structs::optional_fields::TimeFields>::write_json(JsonWriter
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::TimeFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_fields::TimeFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -298,41 +289,38 @@ inline Error Type<::structs::optional_fields::TimeFields>::read_json(JsonReader&
     value.five.reset();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<NanotimeCodec>(in, value.one, levels);
+            return read_json_slot<NanotimeCodec>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<MicrotimeCodec>(in, value.two, levels);
+            return read_json_slot<MicrotimeCodec>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<MillitimeCodec>(in, value.three, levels);
+            return read_json_slot<MillitimeCodec>(in, value.three);
         }
         if (key == "four") {
-            return read_json_slot<DateCodec>(in, value.four, levels);
+            return read_json_slot<DateCodec>(in, value.four);
         }
         if (key == "five") {
-            return read_json_slot<DurationCodec>(in, value.five, levels);
+            return read_json_slot<DurationCodec>(in, value.five);
         }
         return in.skip();
     });
 }
 
-inline Error Type<::structs::optional_fields::TimeFields>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::optional_fields::TimeFields>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed_slot<NanotimeCodec>(p, (p[36] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<NanotimeCodec>(p, (p[36] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<MicrotimeCodec>(p + 8, (p[36] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<MicrotimeCodec>(p + 8, (p[36] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<MillitimeCodec>(p + 16, (p[36] & 4) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<MillitimeCodec>(p + 16, (p[36] & 4) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<DateCodec>(p + 24, (p[36] & 8) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<DateCodec>(p + 24, (p[36] & 8) != 0, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed_slot<DurationCodec>(p + 28, (p[36] & 16) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<DurationCodec>(p + 28, (p[36] & 16) != 0); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[36], 5); error != Error::None) {
@@ -341,8 +329,8 @@ inline Error Type<::structs::optional_fields::TimeFields>::validate_fixed(const 
     return Error::None;
 }
 
-inline Error Type<::structs::optional_fields::TimeFields>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::optional_fields::TimeFields>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

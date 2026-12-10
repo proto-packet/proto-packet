@@ -4,6 +4,7 @@ mod gen_codec_methods;
 mod gen_docs;
 mod gen_enum;
 mod gen_forms;
+mod gen_levels;
 mod gen_message;
 mod gen_service;
 mod gen_struct;

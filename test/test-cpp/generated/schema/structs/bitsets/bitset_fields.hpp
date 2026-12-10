@@ -106,21 +106,18 @@ proto_packet::Error BitsetFieldsBuf::set_four(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::bitsets::BitsetFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 13;
-    if (const Error error = BitsetCodec::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<BitsetCodec>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<BitsetCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<BitsetCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<BitsetCodec>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<BitsetCodec>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = MapCodec<BitsetCodec, BitsetCodec>::measure(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<BitsetCodec, BitsetCodec>>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -140,10 +137,7 @@ inline std::uint8_t* Type<::structs::bitsets::BitsetFields>::write(const Value& 
     return entries.out();
 }
 
-inline Error Type<::structs::bitsets::BitsetFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 13); error != Error::None) {
         return error;
     }
@@ -152,16 +146,16 @@ inline Error Type<::structs::bitsets::BitsetFields>::read(Bytes bytes, Value& va
         return error;
     }
     EntryReader entries(bytes.subspan(1), 4);
-    if (const Error error = entries.read<BitsetCodec>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<BitsetCodec>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<BitsetCodec>(value.two, (p[0] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<BitsetCodec>(value.two, (p[0] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<BitsetCodec>>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<List<BitsetCodec>>(value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<MapCodec<BitsetCodec, BitsetCodec>>(value.four, levels); error != Error::None) {
+    if (const Error error = entries.read<MapCodec<BitsetCodec, BitsetCodec>>(value.four); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -194,24 +188,21 @@ inline Error Type<::structs::bitsets::BitsetFields>::write_json(JsonWriter& out,
     return Error::None;
 }
 
-inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<BitsetCodec>(in, value.one, seen[0], levels);
+            return read_json_field<BitsetCodec>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<BitsetCodec>(in, value.two, levels);
+            return read_json_slot<BitsetCodec>(in, value.two);
         }
         if (key == "three") {
-            return read_json_field<List<BitsetCodec>>(in, value.three, seen[1], levels);
+            return read_json_field<List<BitsetCodec>>(in, value.three, seen[1]);
         }
         if (key == "four") {
-            return read_json_field<MapCodec<BitsetCodec, BitsetCodec>>(in, value.four, seen[2], levels);
+            return read_json_field<MapCodec<BitsetCodec, BitsetCodec>>(in, value.four, seen[2]);
         }
         return in.skip();
     });
@@ -221,10 +212,7 @@ inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, V
     return check_seen(seen);
 }
 
-inline Error Type<::structs::bitsets::BitsetFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 13); error != Error::None) {
         return error;
     }
@@ -233,36 +221,33 @@ inline Error Type<::structs::bitsets::BitsetFields>::validate(Bytes bytes, int l
         return error;
     }
     EntryReader entries(bytes.subspan(1), 4);
-    if (const Error error = check_entry<BitsetCodec>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<BitsetCodec>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<BitsetCodec>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<BitsetCodec>(entries, (p[0] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<BitsetCodec>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<BitsetCodec>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<MapCodec<BitsetCodec, BitsetCodec>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<MapCodec<BitsetCodec, BitsetCodec>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::bitsets::BitsetFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::bitsets::BitsetFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 13;
-    if (const Error error = measure_source<BitsetCodec>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<BitsetCodec>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<BitsetCodec>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<BitsetCodec>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<BitsetCodec>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<BitsetCodec>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<BitsetCodec, BitsetCodec>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<BitsetCodec, BitsetCodec>>(value.four, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

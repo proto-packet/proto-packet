@@ -450,13 +450,11 @@ class _Leaf__Codec(pps.StructCodec[Leaf]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Leaf:
-        pps.check_level(levels)
         pps.check_size(s, e, 4)
         (value_,) = _Leaf__S0.unpack_from(b, s)
         return Leaf(value_)
 
     def encode(self, v: Leaf, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Leaf__S0.pack(v.value)
 
 
@@ -464,13 +462,11 @@ class _Twig__Codec(pps.StructCodec[Twig]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Twig:
-        pps.check_level(levels)
         pps.check_size(s, e, 4)
-        return Twig(_Leaf.decode(b, s, s + 4, levels - 1))
+        return Twig(_Leaf.decode(b, s, s + 4, levels))
 
     def encode(self, v: Twig, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
-        _Leaf.encode(v.leaf, out, levels - 1)
+        _Leaf.encode(v.leaf, out, levels)
 
 
 class _Bud__Codec(pps.StructCodec[Bud]):
@@ -483,7 +479,7 @@ class _Bud__Codec(pps.StructCodec[Bud]):
         if bits >> 1:
             pps.invalid_bits()
         if bits & 1:
-            leaf_ = _Leaf.decode(b, s, s + 4, levels - 1)
+            leaf_ = _Bud__leaf.decode(b, s, s + 4, levels - 1)
         else:
             leaf_ = pps.zeros(b, s, s + 4)
         return Bud(leaf_)
@@ -496,7 +492,7 @@ class _Bud__Codec(pps.StructCodec[Bud]):
         if v.leaf is None:
             out += bytes(4)
         else:
-            _Leaf.encode(v.leaf, out, levels - 1)
+            _Bud__leaf.encode(v.leaf, out, levels - 1)
         out += _Bud__S0.pack(bits)
 
 
@@ -504,18 +500,16 @@ class _Pot__Codec(pps.StructCodec[Pot]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Pot:
-        pps.check_level(levels)
         pps.check_header(s, e, 5)
         return Pot(
-            _Bud.decode(b, s, s + 5, levels - 1),
-            _Pot__buds.decode(b, s + 5, e, levels - 1),
+            _Bud.decode(b, s, s + 5, levels),
+            _Pot__buds.decode(b, s + 5, e, levels),
         )
 
     def encode(self, v: Pot, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         start = len(out)
-        _Bud.encode(v.bud, out, levels - 1)
-        _Pot__buds.encode(v.buds, out, levels - 1)
+        _Bud.encode(v.bud, out, levels)
+        _Pot__buds.encode(v.buds, out, levels)
         pps.check_len(out, start)
 
 
@@ -530,11 +524,11 @@ class _Branch__Codec(pps.StructCodec[Branch]):
             pps.invalid_bits()
         p = pps.tail(s + 24, e, (e0, e1))
         if bits & 1:
-            leaf_ = _Leaf.decode(b, s, s + 4, levels - 1)
+            leaf_ = _Branch__leaf.decode(b, s, s + 4, levels - 1)
         else:
             leaf_ = pps.zeros(b, s, s + 4)
         if bits & 2:
-            twig_ = _Twig.decode(b, s + 4, s + 8, levels - 1)
+            twig_ = _Branch__twig.decode(b, s + 4, s + 8, levels - 1)
         else:
             twig_ = pps.zeros(b, s + 4, s + 8)
         if bits & 4:
@@ -576,11 +570,11 @@ class _Branch__Codec(pps.StructCodec[Branch]):
         if v.leaf is None:
             out += bytes(4)
         else:
-            _Leaf.encode(v.leaf, out, levels - 1)
+            _Branch__leaf.encode(v.leaf, out, levels - 1)
         if v.twig is None:
             out += bytes(4)
         else:
-            _Twig.encode(v.twig, out, levels - 1)
+            _Branch__twig.encode(v.twig, out, levels - 1)
         if v.bud is None:
             out += bytes(5)
         else:
@@ -603,13 +597,16 @@ class _Branch__Codec(pps.StructCodec[Branch]):
 
 _Leaf = _Leaf__Codec(Leaf, LeafRef, 4)
 _Twig = _Twig__Codec(Twig, TwigRef, 4)
-_Bud = _Bud__Codec(Bud, BudRef, 5)
+_Bud = _Bud__Codec(Bud, BudRef, 5, counted=True)
 _Pot = _Pot__Codec(Pot, PotRef, None, 5)
-_Branch = _Branch__Codec(Branch, BranchRef, None, 24)
+_Branch = _Branch__Codec(Branch, BranchRef, None, 24, counted=True)
 
 _Leaf__S0 = struct.Struct("<I")
+_Bud__leaf = pps.Uncounted(_Leaf, 1)
 _Bud__S0 = struct.Struct("<B")
 _Pot__buds = pps.ListCodec(_Bud)
+_Branch__leaf = pps.Uncounted(_Leaf, 1)
+_Branch__twig = pps.Uncounted(_Twig, 2)
 _Branch__pair = pps.ArrayCodec(_Bud, 2)
 _Branch__buds = pps.ListCodec(_Bud)
 _Branch__labels = pps.MapCodec(pps.U8, _Bud)
@@ -623,15 +620,15 @@ _Twig.define(
     pps.Field("leaf", "leaf", _Leaf, at=0),
 )
 _Bud.define(
-    pps.Field("leaf", "leaf", _Leaf, optional=True, at=0, flag=32),
+    pps.Field("leaf", "leaf", _Bud__leaf, optional=True, at=0, flag=32),
 )
 _Pot.define(
     pps.Field("bud", "bud", _Bud, at=0),
     pps.Field("buds", "buds", _Pot__buds, entry=0),
 )
 _Branch.define(
-    pps.Field("leaf", "leaf", _Leaf, optional=True, at=0, flag=184),
-    pps.Field("twig", "twig", _Twig, optional=True, at=4, flag=185),
+    pps.Field("leaf", "leaf", _Branch__leaf, optional=True, at=0, flag=184),
+    pps.Field("twig", "twig", _Branch__twig, optional=True, at=4, flag=185),
     pps.Field("bud", "bud", _Bud, optional=True, at=8, flag=186),
     pps.Field("pair", "pair", _Branch__pair, optional=True, at=13, flag=187),
     pps.Field("buds", "buds", _Branch__buds, entry=0),

@@ -190,16 +190,15 @@ class _EdgeTags__Codec(pps.MessageCodec[EdgeTags]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> EdgeTags:
-        pps.check_level(levels)
         min_ = None
         max_ = None
         unknown: list[pp.UnknownField] = []
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    min_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    min_ = pps.U32.decode(b, fs, fe, levels)
                 case 65535:
-                    max_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    max_ = pps.U32.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return EdgeTags(
@@ -216,10 +215,10 @@ class _EdgeTags__Codec(pps.MessageCodec[EdgeTags]):
             tags.append(65535)
         w = pps.MessageWriter(out, tags)
         if v.min is not None:
-            pps.U32.encode(v.min, out, levels - 1)
+            pps.U32.encode(v.min, out, levels)
             w.end()
         if v.max is not None:
-            pps.U32.encode(v.max, out, levels - 1)
+            pps.U32.encode(v.max, out, levels)
             w.end()
         w.finish()
 
@@ -228,7 +227,6 @@ class _UnorderedTags__Codec(pps.MessageCodec[UnorderedTags]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> UnorderedTags:
-        pps.check_level(levels)
         one_ = None
         two_ = None
         three_ = None

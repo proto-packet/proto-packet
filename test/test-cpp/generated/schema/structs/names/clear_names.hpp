@@ -79,15 +79,12 @@ inline proto_packet::Error ClearNamesBuf::set_clear_name(std::uint8_t value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::names::ClearNames>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::names::ClearNames>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 0;
-    if (const Error error = U8::measure(value.name, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.name, size); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::measure(value.clear_name, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U8>(value.clear_name, size); error != Error::None) {
         return error;
     }
     len += size;
@@ -100,21 +97,18 @@ inline std::uint8_t* Type<::structs::names::ClearNames>::write(const Value& valu
     return out + 2;
 }
 
-inline Error Type<::structs::names::ClearNames>::read_fixed(const std::uint8_t* p, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::names::ClearNames>::read_fixed(const std::uint8_t* p, Value& value) {
+    if (const Error error = read_fixed_value<U8>(p, value.name); error != Error::None) {
         return error;
     }
-    if (const Error error = U8::read_fixed(p, value.name, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = U8::read_fixed(p + 1, value.clear_name, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U8>(p + 1, value.clear_name); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::names::ClearNames>::read(Bytes bytes, Value& value, int levels) {
-    return read_exact<Type>(bytes, value, levels);
+inline Error Type<::structs::names::ClearNames>::read(Bytes bytes, Value& value) {
+    return read_exact<Type>(bytes, value);
 }
 
 inline Error Type<::structs::names::ClearNames>::write_json(JsonWriter& out, const Value& value) {
@@ -132,17 +126,14 @@ inline Error Type<::structs::names::ClearNames>::write_json(JsonWriter& out, con
     return Error::None;
 }
 
-inline Error Type<::structs::names::ClearNames>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::names::ClearNames>::read_json(JsonReader& in, Value& value) {
     std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "name") {
-            return read_json_field<U8>(in, value.name, seen[0], levels);
+            return read_json_field<U8>(in, value.name, seen[0]);
         }
         if (key == "clear_name") {
-            return read_json_field<U8>(in, value.clear_name, seen[1], levels);
+            return read_json_field<U8>(in, value.clear_name, seen[1]);
         }
         return in.skip();
     });
@@ -152,21 +143,18 @@ inline Error Type<::structs::names::ClearNames>::read_json(JsonReader& in, Value
     return check_seen(seen);
 }
 
-inline Error Type<::structs::names::ClearNames>::validate_fixed(const std::uint8_t* p, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
+inline Error Type<::structs::names::ClearNames>::validate_fixed(const std::uint8_t* p) {
+    if (const Error error = check_fixed<U8>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<U8>(p, levels); error != Error::None) {
-        return error;
-    }
-    if (const Error error = check_fixed<U8>(p + 1, levels); error != Error::None) {
+    if (const Error error = check_fixed<U8>(p + 1); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::names::ClearNames>::validate(Bytes bytes, int levels) {
-    return check_exact<Type>(bytes, levels);
+inline Error Type<::structs::names::ClearNames>::validate(Bytes bytes) {
+    return check_exact<Type>(bytes);
 }
 
 } // namespace proto_packet::codec

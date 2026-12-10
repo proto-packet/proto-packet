@@ -162,33 +162,30 @@ proto_packet::Error ListFieldsBuf::set_eight(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::lists::ListFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::lists::ListFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 29;
-    if (const Error error = List<U32>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<U32>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Bool>::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Bool>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<String>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<String>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::nested::Point>>::measure(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::nested::Point>>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::types::SpecialTypes>>::measure(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::types::SpecialTypes>>>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<List<U8>>::measure(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<List<U8>>>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<List<U16>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<List<U16>>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Type<::structs::empty::Empty>>::measure(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Type<::structs::empty::Empty>>>(value.eight, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -212,10 +209,7 @@ inline std::uint8_t* Type<::structs::lists::ListFields>::write(const Value& valu
     return entries.out();
 }
 
-inline Error Type<::structs::lists::ListFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::lists::ListFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 29); error != Error::None) {
         return error;
     }
@@ -224,28 +218,28 @@ inline Error Type<::structs::lists::ListFields>::read(Bytes bytes, Value& value,
         return error;
     }
     EntryReader entries(bytes.subspan(1), 8);
-    if (const Error error = entries.read<List<U32>>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<List<U32>>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Bool>>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Bool>>(value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<String>>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<List<String>>(value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::nested::Point>>>(value.four, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::nested::Point>>>(value.four); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::types::SpecialTypes>>>(value.five, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::types::SpecialTypes>>>(value.five); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<List<U8>>>(value.six, levels); error != Error::None) {
+    if (const Error error = entries.read<List<List<U8>>>(value.six); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<List<U16>>(value.seven, (p[0] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<List<U16>>(value.seven, (p[0] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Type<::structs::empty::Empty>>>(value.eight, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Type<::structs::empty::Empty>>>(value.eight); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -298,36 +292,33 @@ inline Error Type<::structs::lists::ListFields>::write_json(JsonWriter& out, con
     return Error::None;
 }
 
-inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value& value) {
     value.seven.reset();
     std::array<bool, 7> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<List<U32>>(in, value.one, seen[0], levels);
+            return read_json_field<List<U32>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<List<Bool>>(in, value.two, seen[1], levels);
+            return read_json_field<List<Bool>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<List<String>>(in, value.three, seen[2], levels);
+            return read_json_field<List<String>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_field<List<Type<::structs::nested::Point>>>(in, value.four, seen[3], levels);
+            return read_json_field<List<Type<::structs::nested::Point>>>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_field<List<Type<::structs::types::SpecialTypes>>>(in, value.five, seen[4], levels);
+            return read_json_field<List<Type<::structs::types::SpecialTypes>>>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_field<List<List<U8>>>(in, value.six, seen[5], levels);
+            return read_json_field<List<List<U8>>>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_slot<List<U16>>(in, value.seven, levels);
+            return read_json_slot<List<U16>>(in, value.seven);
         }
         if (key == "eight") {
-            return read_json_field<List<Type<::structs::empty::Empty>>>(in, value.eight, seen[6], levels);
+            return read_json_field<List<Type<::structs::empty::Empty>>>(in, value.eight, seen[6]);
         }
         return in.skip();
     });
@@ -337,10 +328,7 @@ inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value
     return check_seen(seen);
 }
 
-inline Error Type<::structs::lists::ListFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::lists::ListFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 29); error != Error::None) {
         return error;
     }
@@ -349,60 +337,57 @@ inline Error Type<::structs::lists::ListFields>::validate(Bytes bytes, int level
         return error;
     }
     EntryReader entries(bytes.subspan(1), 8);
-    if (const Error error = check_entry<List<U32>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<U32>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Bool>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Bool>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<String>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<String>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::nested::Point>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::nested::Point>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::types::SpecialTypes>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::types::SpecialTypes>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<List<U8>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<List<U8>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<List<U16>>(entries, (p[0] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<List<U16>>(entries, (p[0] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Type<::structs::empty::Empty>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Type<::structs::empty::Empty>>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::lists::ListFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::lists::ListFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 29;
-    if (const Error error = measure_source<List<U32>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<U32>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Bool>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Bool>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<String>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<String>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::nested::Point>>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::types::SpecialTypes>>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::types::SpecialTypes>>>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<List<U8>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<List<U8>>>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<List<U16>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<List<U16>>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Type<::structs::empty::Empty>>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Type<::structs::empty::Empty>>>(value.eight, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

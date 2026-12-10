@@ -1,0 +1,7 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A field named like the JVM getter of another field.
+struct Point {
+    x: u8;
+    get_x: u8;
+}

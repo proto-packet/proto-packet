@@ -151,24 +151,21 @@ inline proto_packet::Error BoxedFieldsBuf::set_five(::boxing::Color value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::boxing::BoxedFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedFields>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = Boxed<Type<::boxing::Point>>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Boxed<Type<::boxing::Point>>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Boxed<Type<::boxing::Point>>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Boxed<Type<::boxing::Point>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Boxed<Array<U16, 3>>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Boxed<Array<U16, 3>>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Boxed<Array<String, 2>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Boxed<Array<String, 2>>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Enum<::boxing::Color>::measure(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Enum<::boxing::Color>>(value.five, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -189,31 +186,28 @@ inline std::uint8_t* Type<::boxing::BoxedFields>::write(const Value& value, std:
     return entries.out();
 }
 
-inline Error Type<::boxing::BoxedFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedFields>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 25); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = Boxed<Type<::boxing::Point>>::read_fixed(p, value.one, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Boxed<Type<::boxing::Point>>>(p, value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = read_fixed_slot<Boxed<Type<::boxing::Point>>>(p + 8, value.two, (p[24] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<Boxed<Type<::boxing::Point>>>(p + 8, value.two, (p[24] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = Boxed<Array<U16, 3>>::read_fixed(p + 16, value.three, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Boxed<Array<U16, 3>>>(p + 16, value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = Enum<::boxing::Color>::read_fixed(p + 22, value.five, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Enum<::boxing::Color>>(p + 22, value.five); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[24], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(25), 1);
-    if (const Error error = entries.read_slot<Boxed<Array<String, 2>>>(value.four, (p[24] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<Boxed<Array<String, 2>>>(value.four, (p[24] & 2) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -253,28 +247,25 @@ inline Error Type<::boxing::BoxedFields>::write_json(JsonWriter& out, const Valu
     return Error::None;
 }
 
-inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     value.four.reset();
     std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<Boxed<Type<::boxing::Point>>>(in, value.one, seen[0], levels);
+            return read_json_field<Boxed<Type<::boxing::Point>>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Boxed<Type<::boxing::Point>>>(in, value.two, levels);
+            return read_json_slot<Boxed<Type<::boxing::Point>>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_field<Boxed<Array<U16, 3>>>(in, value.three, seen[1], levels);
+            return read_json_field<Boxed<Array<U16, 3>>>(in, value.three, seen[1]);
         }
         if (key == "four") {
-            return read_json_slot<Boxed<Array<String, 2>>>(in, value.four, levels);
+            return read_json_slot<Boxed<Array<String, 2>>>(in, value.four);
         }
         if (key == "five") {
-            return read_json_field<Enum<::boxing::Color>>(in, value.five, seen[2], levels);
+            return read_json_field<Enum<::boxing::Color>>(in, value.five, seen[2]);
         }
         return in.skip();
     });
@@ -284,54 +275,48 @@ inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value
     return check_seen(seen);
 }
 
-inline Error Type<::boxing::BoxedFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedFields>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 25); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed<Boxed<Type<::boxing::Point>>>(p, levels); error != Error::None) {
+    if (const Error error = check_fixed<Boxed<Type<::boxing::Point>>>(p); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed_slot<Boxed<Type<::boxing::Point>>>(p + 8, (p[24] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<Boxed<Type<::boxing::Point>>>(p + 8, (p[24] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Boxed<Array<U16, 3>>>(p + 16, levels); error != Error::None) {
+    if (const Error error = check_fixed<Boxed<Array<U16, 3>>>(p + 16); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Enum<::boxing::Color>>(p + 22, levels); error != Error::None) {
+    if (const Error error = check_fixed<Enum<::boxing::Color>>(p + 22); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[24], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(25), 1);
-    if (const Error error = check_entry_slot<Boxed<Array<String, 2>>>(entries, (p[24] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<Boxed<Array<String, 2>>>(entries, (p[24] & 2) != 0); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::boxing::BoxedFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::boxing::BoxedFields>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 1;
-    if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Boxed<Type<::boxing::Point>>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Boxed<Type<::boxing::Point>>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Boxed<Type<::boxing::Point>>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Boxed<Array<U16, 3>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Boxed<Array<U16, 3>>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Boxed<Array<String, 2>>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Boxed<Array<String, 2>>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Enum<::boxing::Color>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Enum<::boxing::Color>>(value.five, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

@@ -6,7 +6,7 @@
 - The `support` module is for the generated code.
 """
 
-from proto_packet._asgi import asgi_app
+from proto_packet._asgi import DEFAULT_BODY_LIMIT, asgi_app
 from proto_packet._codec import MAX_NESTED_LEVELS
 from proto_packet._errors import DecodeError, EncodeError, JsonError, Reason
 from proto_packet._forms import (
@@ -55,6 +55,7 @@ from proto_packet._views import (
 )
 
 __all__ = [
+    "DEFAULT_BODY_LIMIT",
     "MAX_NESTED_LEVELS",
     "BitsRef",
     "Date",

@@ -82,20 +82,17 @@ inline proto_packet::Error ChoiceBuf::set_shade(::app::model::names::Tone value)
 
 namespace proto_packet::codec {
 
-inline Error Type<::app::model::names::Choice>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Choice>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = U32::measure(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<U32>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = Enum<::app::model::names::Tone>::measure(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_value<Enum<::app::model::names::Tone>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
@@ -128,10 +125,7 @@ inline std::uint8_t* Type<::app::model::names::Choice>::write(const Value& value
     }
 }
 
-inline Error Type<::app::model::names::Choice>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Choice>::read(Bytes bytes, Value& value) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -139,10 +133,10 @@ inline Error Type<::app::model::names::Choice>::read(Bytes bytes, Value& value, 
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return U32::read(rest, value.value.emplace<0>().value, levels);
+            return read_value<U32>(rest, value.value.emplace<0>().value);
         }
         case 2: {
-            return Enum<::app::model::names::Tone>::read(rest, value.value.emplace<1>().value, levels);
+            return read_value<Enum<::app::model::names::Tone>>(rest, value.value.emplace<1>().value);
         }
         default: {
             return read_unknown_case(tag, rest, value.value.emplace<2>());
@@ -175,10 +169,7 @@ inline Error Type<::app::model::names::Choice>::write_json(JsonWriter& out, cons
     }
 }
 
-inline Error Type<::app::model::names::Choice>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Choice>::read_json(JsonReader& in, Value& value) {
     CaseReader reader(in);
     if (const Error error = reader.open(); error != Error::None) {
         return error;
@@ -189,13 +180,13 @@ inline Error Type<::app::model::names::Choice>::read_json(JsonReader& in, Value&
     }
     Error error = Error::None;
     if (key == "Number") {
-        error = U32::read_json(in, value.value.emplace<0>().value, levels);
+        error = read_json_value<U32>(in, value.value.emplace<0>().value);
     } else if (key == "1") {
-        error = reader.read_encoded<U32>(value.value.emplace<0>().value, levels);
+        error = reader.read_encoded<U32>(value.value.emplace<0>().value);
     } else if (key == "Shade") {
-        error = Enum<::app::model::names::Tone>::read_json(in, value.value.emplace<1>().value, levels);
+        error = read_json_value<Enum<::app::model::names::Tone>>(in, value.value.emplace<1>().value);
     } else if (key == "2") {
-        error = reader.read_encoded<Enum<::app::model::names::Tone>>(value.value.emplace<1>().value, levels);
+        error = reader.read_encoded<Enum<::app::model::names::Tone>>(value.value.emplace<1>().value);
     } else {
         error = reader.read_unknown(value.value.emplace<2>());
     }
@@ -205,10 +196,7 @@ inline Error Type<::app::model::names::Choice>::read_json(JsonReader& in, Value&
     return reader.close();
 }
 
-inline Error Type<::app::model::names::Choice>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Choice>::validate(Bytes bytes) {
     std::uint16_t tag = 0;
     if (const Error error = read_tag(bytes, tag); error != Error::None) {
         return error;
@@ -216,10 +204,10 @@ inline Error Type<::app::model::names::Choice>::validate(Bytes bytes, int levels
     const Bytes rest = bytes.subspan(2);
     switch (tag) {
         case 1: {
-            return check_value<U32>(rest, levels);
+            return check_value<U32>(rest);
         }
         case 2: {
-            return check_value<Enum<::app::model::names::Tone>>(rest, levels);
+            return check_value<Enum<::app::model::names::Tone>>(rest);
         }
         default: {
             return check_unknown_case(tag);
@@ -227,20 +215,17 @@ inline Error Type<::app::model::names::Choice>::validate(Bytes bytes, int levels
     }
 }
 
-inline Error Type<::app::model::names::Choice>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::app::model::names::Choice>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
         case 0: {
-            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<U32>(std::get<0>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;
         }
         case 1: {
-            if (const Error error = measure_source<Enum<::app::model::names::Tone>>(std::get<1>(value.value).value, size, levels); error != Error::None) {
+            if (const Error error = measure_source<Enum<::app::model::names::Tone>>(std::get<1>(value.value).value, size); error != Error::None) {
                 return error;
             }
             break;

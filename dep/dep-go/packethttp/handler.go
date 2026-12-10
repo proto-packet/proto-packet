@@ -15,6 +15,9 @@ import (
 // formatParam is the query parameter with the name of the format of a call.
 const formatParam = "fmt"
 
+// DefaultBodyLimit is the most bytes of a request that Handler reads, which is axum's default.
+const DefaultBodyLimit = 2 << 20
+
 // Handler creates the HTTP handler of the service.
 //
 //   - Each call is a POST to /{name}/{call}. (ex: /services.Greeter/greet)
@@ -25,9 +28,15 @@ const formatParam = "fmt"
 //   - A format that isn't supported is UnsupportedMediaType.
 //   - An error is its HTTP status, with its reason phrase & its message as the body.
 //   - An error that isn't a *protopacket.ServiceError is InternalServerError, without its message.
-//   - The body has no limit, so wrap the handler with http.MaxBytesHandler for one.
+//   - A request of more than DefaultBodyLimit bytes is 413 Content Too Large.
 func Handler(service protopacket.Service) http.Handler {
-	h := &handler{service: service, calls: make(map[string]string)}
+	return HandlerWithBodyLimit(service, DefaultBodyLimit)
+}
+
+// HandlerWithBodyLimit creates the HTTP handler of the service, like Handler, with the limit as
+// the most bytes of a request.
+func HandlerWithBodyLimit(service protopacket.Service, limit int64) http.Handler {
+	h := &handler{service: service, limit: limit, calls: make(map[string]string)}
 	for _, call := range service.Calls() {
 		h.calls["/"+service.Name()+"/"+call] = call
 	}
@@ -37,6 +46,9 @@ func Handler(service protopacket.Service) http.Handler {
 // handler is the HTTP handler of a service.
 type handler struct {
 	service protopacket.Service
+
+	// limit is the most bytes of a request.
+	limit int64
 
 	// calls are the calls of the service by their paths.
 	calls map[string]string
@@ -54,8 +66,12 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonMethodNotAllowed})
 		return
 	}
-	request, err := io.ReadAll(r.Body)
-	if err != nil {
+	request, err := io.ReadAll(http.MaxBytesReader(w, r.Body, h.limit))
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		writeText(w, http.StatusRequestEntityTooLarge, "Content Too Large")
+		return
+	} else if err != nil {
 		writeError(w, &protopacket.ServiceError{
 			Reason:  protopacket.ReasonBadRequest,
 			Message: protopacket.Some(err.Error()),
@@ -124,7 +140,12 @@ func writeError(w http.ResponseWriter, err error) {
 	if message, ok := serviceErr.Message.Get(); ok {
 		body += ": " + message
 	}
+	writeText(w, serviceErr.Reason.StatusCode(), body)
+}
+
+// writeText writes the status, with the body as plain text.
+func writeText(w http.ResponseWriter, status int, body string) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.WriteHeader(serviceErr.Reason.StatusCode())
+	w.WriteHeader(status)
 	io.WriteString(w, body)
 }

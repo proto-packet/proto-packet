@@ -1,6 +1,6 @@
-use crate::is_byte;
 use crate::python::{ModuleContext, PyExpr, PyType, PythonGenerator};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use crate::{TypeLevels, is_byte};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType, TypeTag};
 
 impl PythonGenerator {
     //! Native Types
@@ -92,19 +92,27 @@ impl PythonGenerator {
     //! Codecs
 
     /// Gets the code of the codec of a value of the `type_tag`. (ex: `pps.ListCodec(pps.U8)`)
-    pub(crate) fn codec(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyExpr {
+    ///
+    /// # Note
+    /// - The value is in a type that counts its levels when `counted`.
+    pub(crate) fn codec(
+        &self,
+        context: &ModuleContext<'_>,
+        type_tag: &TypeTag,
+        counted: bool,
+    ) -> PyExpr {
         match type_tag {
             TypeTag::General(general) => PyExpr::atom(self.general_codec(*general)),
             TypeTag::Integer(integer) => PyExpr::atom(self.integer_codec(*integer)),
             TypeTag::Float(FloatType::Float32) => PyExpr::atom("pps.F32"),
             TypeTag::Float(FloatType::Float64) => PyExpr::atom("pps.F64"),
             TypeTag::Time(time) => PyExpr::atom(self.time_codec(*time)),
-            TypeTag::Named(name) => PyExpr::atom(context.codec_ref(name)),
+            TypeTag::Named(name) => self.named_codec(context, type_tag, name, counted),
             TypeTag::List { base } => {
                 if is_byte(base) {
                     PyExpr::atom("pps.BYTES")
                 } else {
-                    PyExpr::call("pps.ListCodec", vec![self.codec(context, base)])
+                    PyExpr::call("pps.ListCodec", vec![self.codec(context, base, counted)])
                 }
             }
             TypeTag::Array { len, base } => {
@@ -112,17 +120,45 @@ impl PythonGenerator {
                 if is_byte(base) {
                     PyExpr::call("pps.FixedBytesCodec", vec![len])
                 } else {
-                    PyExpr::call("pps.ArrayCodec", vec![self.codec(context, base), len])
+                    let base: PyExpr = self.codec(context, base, counted);
+                    PyExpr::call("pps.ArrayCodec", vec![base, len])
                 }
             }
-            TypeTag::Set { base } => PyExpr::call("pps.SetCodec", vec![self.codec(context, base)]),
+            TypeTag::Set { base } => {
+                PyExpr::call("pps.SetCodec", vec![self.codec(context, base, counted)])
+            }
             TypeTag::Map { key, value } => PyExpr::call(
                 "pps.MapCodec",
-                vec![self.codec(context, key), self.codec(context, value)],
+                vec![
+                    self.codec(context, key, counted),
+                    self.codec(context, value, counted),
+                ],
             ),
             TypeTag::Option { base } => {
-                PyExpr::call("pps.OptionCodec", vec![self.codec(context, base)])
+                PyExpr::call("pps.OptionCodec", vec![self.codec(context, base, counted)])
             }
+        }
+    }
+
+    /// Gets the code of the codec of a value of the named `type_tag` with the `name`.
+    ///
+    /// # Note
+    /// - The value is in a type that counts its levels when `counted`.
+    /// - In it, a type that can nest but doesn't count its levels has its most levels checked.
+    fn named_codec(
+        &self,
+        context: &ModuleContext<'_>,
+        type_tag: &TypeTag,
+        name: &QualifiedName,
+        counted: bool,
+    ) -> PyExpr {
+        let codec: PyExpr = PyExpr::atom(context.codec_ref(name));
+        let levels: TypeLevels = context.type_levels(type_tag);
+        match levels.most() {
+            Some(most) if counted && levels.is_nesting() && !levels.is_counted() => {
+                PyExpr::call("pps.Uncounted", vec![codec, PyExpr::atom(most.to_string())])
+            }
+            _ => codec,
         }
     }
 

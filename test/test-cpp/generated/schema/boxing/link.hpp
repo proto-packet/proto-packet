@@ -83,10 +83,10 @@ inline Error Type<::boxing::Link>::measure(const Value& value, std::size_t& len,
         return error;
     }
     std::size_t size = 0;
-    if (const Error error = U32::measure(value.value, size, levels); error != Error::None) {
+    if (const Error error = measure_value<U32>(value.value, size, levels); error != Error::None) {
         return error;
     }
-    if (const Error error = Type<::boxing::Chain>::measure(value.rest, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Type<::boxing::Chain>>(value.rest, size, levels); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -111,7 +111,7 @@ inline Error Type<::boxing::Link>::read(Bytes bytes, Value& value, int levels) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = U32::read_fixed(p, value.value, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<U32>(p, value.value, levels); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(4), 1);

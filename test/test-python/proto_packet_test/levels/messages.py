@@ -168,9 +168,9 @@ class _Vine__Codec(pps.MessageCodec[Vine]):
         for tag, fs, fe in pps.message_fields(b, s, e):
             match tag:
                 case 1:
-                    length_ = pps.U32.decode(b, fs, fe, levels - 1)
+                    length_ = pps.U32.decode(b, fs, fe, levels)
                 case 2:
-                    leaf_ = _structs__Leaf.decode(b, fs, fe, levels - 1)
+                    leaf_ = _Vine__leaf.decode(b, fs, fe, levels - 1)
                 case 3:
                     bud_ = _structs__Bud.decode(b, fs, fe, levels - 1)
                 case 4:
@@ -202,10 +202,10 @@ class _Vine__Codec(pps.MessageCodec[Vine]):
             tags.append(5)
         w = pps.MessageWriter(out, tags)
         if v.length is not None:
-            pps.U32.encode(v.length, out, levels - 1)
+            pps.U32.encode(v.length, out, levels)
             w.end()
         if v.leaf is not None:
-            _structs__Leaf.encode(v.leaf, out, levels - 1)
+            _Vine__leaf.encode(v.leaf, out, levels - 1)
             w.end()
         if v.bud is not None:
             _structs__Bud.encode(v.bud, out, levels - 1)
@@ -219,16 +219,17 @@ class _Vine__Codec(pps.MessageCodec[Vine]):
         w.finish()
 
 
-_Vine = _Vine__Codec(Vine, VineRef)
+_Vine = _Vine__Codec(Vine, VineRef, counted=True)
 
 _structs__Bud = pps.Lazy(lambda: _structs.Bud, 5)
 _structs__Leaf = pps.Lazy(lambda: _structs.Leaf, 4)
 
+_Vine__leaf = pps.Uncounted(_structs__Leaf, 1)
 _Vine__buds = pps.ListCodec(_structs__Bud)
 
 _Vine.define(
     pps.Field("length", "length", pps.U32, tag=1),
-    pps.Field("leaf", "leaf", _structs__Leaf, tag=2),
+    pps.Field("leaf", "leaf", _Vine__leaf, tag=2),
     pps.Field("bud", "bud", _structs__Bud, tag=3),
     pps.Field("buds", "buds", _Vine__buds, tag=4),
     pps.Field("next", "next", _Vine, tag=5),

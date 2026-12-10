@@ -179,33 +179,30 @@ proto_packet::Error OptionalValuesBuf::set_eight(const S& value) {
 
 namespace proto_packet::codec {
 
-inline Error Type<::structs::optional_values::OptionalValues>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_values::OptionalValues>::measure(const Value& value, std::size_t& len) {
     std::size_t size = 21;
-    if (const Error error = List<Option<U32>>::measure(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Option<U32>>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Array<Option<String>, 3>::measure(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<Option<String>, 3>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = MapCodec<Option<U8>, Option<String>>::measure(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_value<MapCodec<Option<U8>, Option<String>>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Option<U8>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Option<U8>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot<Option<String>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot<Option<String>>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Option<Enum<::structs::optional_values::Color>>>::measure(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = List<Option<Type<::structs::optional_values::Shape>>>::measure(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_value<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = Array<Option<Bool>, 2>::measure(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_value<Array<Option<Bool>, 2>>(value.eight, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {
@@ -229,40 +226,37 @@ inline std::uint8_t* Type<::structs::optional_values::OptionalValues>::write(con
     return entries.out();
 }
 
-inline Error Type<::structs::optional_values::OptionalValues>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_values::OptionalValues>::read(Bytes bytes, Value& value) {
     if (const Error error = check_header(bytes, 27); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = read_fixed_slot<Option<U8>>(p, value.four, (p[6] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = read_fixed_slot<Option<U8>>(p, value.four, (p[6] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = Array<Option<Bool>, 2>::read_fixed(p + 2, value.eight, levels); error != Error::None) {
+    if (const Error error = read_fixed_value<Array<Option<Bool>, 2>>(p + 2, value.eight); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[6], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(7), 6);
-    if (const Error error = entries.read<List<Option<U32>>>(value.one, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Option<U32>>>(value.one); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<Array<Option<String>, 3>>(value.two, levels); error != Error::None) {
+    if (const Error error = entries.read<Array<Option<String>, 3>>(value.two); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<MapCodec<Option<U8>, Option<String>>>(value.three, levels); error != Error::None) {
+    if (const Error error = entries.read<MapCodec<Option<U8>, Option<String>>>(value.three); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read_slot<Option<String>>(value.five, (p[6] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = entries.read_slot<Option<String>>(value.five, (p[6] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Option<Enum<::structs::optional_values::Color>>>>(value.six); error != Error::None) {
         return error;
     }
-    if (const Error error = entries.read<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, levels); error != Error::None) {
+    if (const Error error = entries.read<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven); error != Error::None) {
         return error;
     }
     return Error::None;
@@ -317,37 +311,34 @@ inline Error Type<::structs::optional_values::OptionalValues>::write_json(JsonWr
     return Error::None;
 }
 
-inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonReader& in, Value& value) {
     value.four.reset();
     value.five.reset();
     std::array<bool, 6> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_field<List<Option<U32>>>(in, value.one, seen[0], levels);
+            return read_json_field<List<Option<U32>>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_field<Array<Option<String>, 3>>(in, value.two, seen[1], levels);
+            return read_json_field<Array<Option<String>, 3>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_field<MapCodec<Option<U8>, Option<String>>>(in, value.three, seen[2], levels);
+            return read_json_field<MapCodec<Option<U8>, Option<String>>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<Option<U8>>(in, value.four, levels);
+            return read_json_slot<Option<U8>>(in, value.four);
         }
         if (key == "five") {
-            return read_json_slot<Option<String>>(in, value.five, levels);
+            return read_json_slot<Option<String>>(in, value.five);
         }
         if (key == "six") {
-            return read_json_field<List<Option<Enum<::structs::optional_values::Color>>>>(in, value.six, seen[3], levels);
+            return read_json_field<List<Option<Enum<::structs::optional_values::Color>>>>(in, value.six, seen[3]);
         }
         if (key == "seven") {
-            return read_json_field<List<Option<Type<::structs::optional_values::Shape>>>>(in, value.seven, seen[4], levels);
+            return read_json_field<List<Option<Type<::structs::optional_values::Shape>>>>(in, value.seven, seen[4]);
         }
         if (key == "eight") {
-            return read_json_field<Array<Option<Bool>, 2>>(in, value.eight, seen[5], levels);
+            return read_json_field<Array<Option<Bool>, 2>>(in, value.eight, seen[5]);
         }
         return in.skip();
     });
@@ -357,72 +348,66 @@ inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonRea
     return check_seen(seen);
 }
 
-inline Error Type<::structs::optional_values::OptionalValues>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_values::OptionalValues>::validate(Bytes bytes) {
     if (const Error error = check_header(bytes, 27); error != Error::None) {
         return error;
     }
     const std::uint8_t* p = bytes.data();
-    if (const Error error = check_fixed_slot<Option<U8>>(p, (p[6] & 1) != 0, levels); error != Error::None) {
+    if (const Error error = check_fixed_slot<Option<U8>>(p, (p[6] & 1) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_fixed<Array<Option<Bool>, 2>>(p + 2, levels); error != Error::None) {
+    if (const Error error = check_fixed<Array<Option<Bool>, 2>>(p + 2); error != Error::None) {
         return error;
     }
     if (const Error error = check_padding(p[6], 2); error != Error::None) {
         return error;
     }
     EntryReader entries(bytes.subspan(7), 6);
-    if (const Error error = check_entry<List<Option<U32>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Option<U32>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<Array<Option<String>, 3>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<Array<Option<String>, 3>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<MapCodec<Option<U8>, Option<String>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<MapCodec<Option<U8>, Option<String>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry_slot<Option<String>>(entries, (p[6] & 2) != 0, levels); error != Error::None) {
+    if (const Error error = check_entry_slot<Option<String>>(entries, (p[6] & 2) != 0); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Option<Enum<::structs::optional_values::Color>>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Option<Enum<::structs::optional_values::Color>>>>(entries); error != Error::None) {
         return error;
     }
-    if (const Error error = check_entry<List<Option<Type<::structs::optional_values::Shape>>>>(entries, levels); error != Error::None) {
+    if (const Error error = check_entry<List<Option<Type<::structs::optional_values::Shape>>>>(entries); error != Error::None) {
         return error;
     }
     return Error::None;
 }
 
-inline Error Type<::structs::optional_values::OptionalValues>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::structs::optional_values::OptionalValues>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 21;
-    if (const Error error = measure_source<List<Option<U32>>>(value.one, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Option<U32>>>(value.one, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Option<String>, 3>>(value.two, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<Option<String>, 3>>(value.two, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<MapCodec<Option<U8>, Option<String>>>(value.three, size, levels); error != Error::None) {
+    if (const Error error = measure_source<MapCodec<Option<U8>, Option<String>>>(value.three, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Option<U8>>(value.four, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Option<U8>>(value.four, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_slot_source<Option<String>>(value.five, size, levels); error != Error::None) {
+    if (const Error error = measure_slot_source<Option<String>>(value.five, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Option<Enum<::structs::optional_values::Color>>>>(value.six, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, size, levels); error != Error::None) {
+    if (const Error error = measure_source<List<Option<Type<::structs::optional_values::Shape>>>>(value.seven, size); error != Error::None) {
         return error;
     }
-    if (const Error error = measure_source<Array<Option<Bool>, 2>>(value.eight, size, levels); error != Error::None) {
+    if (const Error error = measure_source<Array<Option<Bool>, 2>>(value.eight, size); error != Error::None) {
         return error;
     }
     if (const Error error = check_size(size); error != Error::None) {

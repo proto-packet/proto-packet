@@ -319,6 +319,7 @@ impl CppGenerator {
     /// # Note
     /// - A type is complete when it is held by value, so the C++ type needs its definition.
     /// - A collection or a box can hold a type that is only declared.
+    /// - The initializer of the value of a variant needs the types it can include complete.
     fn type_deps(
         &self,
         cx: &ProjectContext,
@@ -333,6 +334,13 @@ impl CppGenerator {
             if !cx.layout().is_held_boxed(is_boxed, type_tag)
                 && let Some(dep) = named_type_by_value(type_tag)
             {
+                deps.insert(dep.clone(), true);
+            }
+        }
+        if let TypeDec::Variant(variant) = type_dec
+            && self.variant_initializer(cx, name, variant).is_some()
+        {
+            for dep in cx.variant_includes(name) {
                 deps.insert(dep.clone(), true);
             }
         }

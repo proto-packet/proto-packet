@@ -526,13 +526,11 @@ class _Node__Codec(pps.StructCodec[Node]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Node:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
         (value_,) = _Node__S0.unpack_from(b, s)
         return Node(value_)
 
     def encode(self, v: Node, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Node__S0.pack(v.value)
 
 
@@ -540,26 +538,22 @@ class _NodeLink__Codec(pps.StructCodec[NodeLink]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> NodeLink:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
-        return NodeLink(_Node.decode(b, s, s + 1, levels - 1))
+        return NodeLink(_Node.decode(b, s, s + 1, levels))
 
     def encode(self, v: NodeLink, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
-        _Node.encode(v.node, out, levels - 1)
+        _Node.encode(v.node, out, levels)
 
 
 class _Coords__Codec(pps.StructCodec[Coords]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Coords:
-        pps.check_level(levels)
         pps.check_size(s, e, 12)
         x_, y_, set_y_ = _Coords__S0.unpack_from(b, s)
         return Coords(x_, y_, set_y_)
 
     def encode(self, v: Coords, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Coords__S0.pack(v.x, v.y, v.set_y)
 
 
@@ -567,7 +561,6 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Labeled:
-        pps.check_level(levels)
         name_ = None
         link_ = None
         unknown: list[pp.UnknownField] = []
@@ -576,7 +569,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
                 case 1:
                     name_ = pps.to_str(b, fs, fe)
                 case 2:
-                    link_ = _NodeLink.decode(b, fs, fe, levels - 1)
+                    link_ = _NodeLink.decode(b, fs, fe, levels)
                 case _:
                     unknown.append(pp.UnknownField(tag, b[fs:fe]))
         return Labeled(
@@ -596,7 +589,7 @@ class _Labeled__Codec(pps.MessageCodec[Labeled]):
             out += pps.str_bytes(v.name)
             w.end()
         if v.link is not None:
-            _NodeLink.encode(v.link, out, levels - 1)
+            _NodeLink.encode(v.link, out, levels)
             w.end()
         w.finish()
 
@@ -605,13 +598,11 @@ class _Camel__Codec(pps.StructCodec[Camel]):
     __slots__ = ()
 
     def decode(self, b: bytes, s: int, e: int, levels: int) -> Camel:
-        pps.check_level(levels)
         pps.check_size(s, e, 1)
         (foo_bar_,) = _Camel__S0.unpack_from(b, s)
         return Camel(foo_bar_)
 
     def encode(self, v: Camel, out: bytearray, levels: int) -> None:
-        pps.check_encode_level(levels)
         out += _Camel__S0.pack(v.foo_bar)
 
 

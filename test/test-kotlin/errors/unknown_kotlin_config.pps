@@ -1,0 +1,8 @@
+// error: G_UNKNOWN_CONFIG
+
+// A config of the Kotlin generator that it doesn't have.
+struct Point {
+    config kotlin.package = "other";
+
+    x: i32;
+}

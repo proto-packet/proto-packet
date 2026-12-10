@@ -125,27 +125,27 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
     }
     MessageSize size;
     if (value.length) {
-        if (const Error error = U32::measure(*value.length, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<U32>(*value.length, size.add(1), levels); error != Error::None) {
             return error;
         }
     }
     if (value.leaf) {
-        if (const Error error = Type<::levels::structs::Leaf>::measure(*value.leaf, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::levels::structs::Leaf>>(*value.leaf, size.add(2), levels); error != Error::None) {
             return error;
         }
     }
     if (value.bud) {
-        if (const Error error = Type<::levels::structs::Bud>::measure(*value.bud, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Type<::levels::structs::Bud>>(*value.bud, size.add(3), levels); error != Error::None) {
             return error;
         }
     }
     if (value.buds) {
-        if (const Error error = List<Type<::levels::structs::Bud>>::measure(*value.buds, size.add(4), levels); error != Error::None) {
+        if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(*value.buds, size.add(4), levels); error != Error::None) {
             return error;
         }
     }
     if (value.next) {
-        if (const Error error = Boxed<Type<::levels::messages::Vine>>::measure(*value.next, size.add(5), levels); error != Error::None) {
+        if (const Error error = measure_value<Boxed<Type<::levels::messages::Vine>>>(*value.next, size.add(5), levels); error != Error::None) {
             return error;
         }
     }
@@ -194,19 +194,19 @@ inline Error Type<::levels::messages::Vine>::read(Bytes bytes, Value& value, int
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return U32::read(field, value.length.emplace(), levels);
+                return read_value<U32>(field, value.length.emplace(), levels);
             }
             case 2: {
-                return Type<::levels::structs::Leaf>::read(field, value.leaf.emplace(), levels);
+                return read_value<Type<::levels::structs::Leaf>>(field, value.leaf.emplace(), levels);
             }
             case 3: {
-                return Type<::levels::structs::Bud>::read(field, value.bud.emplace(), levels);
+                return read_value<Type<::levels::structs::Bud>>(field, value.bud.emplace(), levels);
             }
             case 4: {
-                return List<Type<::levels::structs::Bud>>::read(field, value.buds.emplace(), levels);
+                return read_value<List<Type<::levels::structs::Bud>>>(field, value.buds.emplace(), levels);
             }
             case 5: {
-                return Boxed<Type<::levels::messages::Vine>>::read(field, value.next.emplace(), levels);
+                return read_value<Boxed<Type<::levels::messages::Vine>>>(field, value.next.emplace(), levels);
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);

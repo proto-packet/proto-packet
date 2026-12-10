@@ -87,23 +87,20 @@ inline void ListFieldsBuf::clear_three() {
 
 namespace proto_packet::codec {
 
-inline Error Type<::messages::optional_fields::ListFields>::measure(const Value& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::ListFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = Option<Array<U8, 3>>::measure(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<Array<U8, 3>>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = Option<List<U8>>::measure(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<List<U8>>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = Option<MapCodec<String, U8>>::measure(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_value<Option<MapCodec<String, U8>>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
@@ -131,10 +128,7 @@ inline std::uint8_t* Type<::messages::optional_fields::ListFields>::write(const 
     return writer.finish();
 }
 
-inline Error Type<::messages::optional_fields::ListFields>::read(Bytes bytes, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::ListFields>::read(Bytes bytes, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
@@ -142,13 +136,13 @@ inline Error Type<::messages::optional_fields::ListFields>::read(Bytes bytes, Va
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return Option<Array<U8, 3>>::read(field, value.one.emplace(), levels);
+                return read_value<Option<Array<U8, 3>>>(field, value.one.emplace());
             }
             case 2: {
-                return Option<List<U8>>::read(field, value.two.emplace(), levels);
+                return read_value<Option<List<U8>>>(field, value.two.emplace());
             }
             case 3: {
-                return Option<MapCodec<String, U8>>::read(field, value.three.emplace(), levels);
+                return read_value<Option<MapCodec<String, U8>>>(field, value.three.emplace());
             }
             default: {
                 return add_unknown_field(tag, field, value.unknown_fields);
@@ -186,51 +180,45 @@ inline Error Type<::messages::optional_fields::ListFields>::write_json(JsonWrite
     return Error::None;
 }
 
-inline Error Type<::messages::optional_fields::ListFields>::read_json(JsonReader& in, Value& value, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::ListFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
     value.three.reset();
     value.unknown_fields.clear();
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<Array<U8, 3>>>(in, value.one, levels);
+            return read_json_slot<Option<Array<U8, 3>>>(in, value.one);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<Array<U8, 3>>>(in, value.one, levels);
+            return read_json_encoded_slot<Option<Array<U8, 3>>>(in, value.one);
         }
         if (key == "two") {
-            return read_json_slot<Option<List<U8>>>(in, value.two, levels);
+            return read_json_slot<Option<List<U8>>>(in, value.two);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Option<List<U8>>>(in, value.two, levels);
+            return read_json_encoded_slot<Option<List<U8>>>(in, value.two);
         }
         if (key == "three") {
-            return read_json_slot<Option<MapCodec<String, U8>>>(in, value.three, levels);
+            return read_json_slot<Option<MapCodec<String, U8>>>(in, value.three);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Option<MapCodec<String, U8>>>(in, value.three, levels);
+            return read_json_encoded_slot<Option<MapCodec<String, U8>>>(in, value.three);
         }
         return read_json_unknown_field(in, key, value.unknown_fields);
     });
 }
 
-inline Error Type<::messages::optional_fields::ListFields>::validate(Bytes bytes, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::ListFields>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t tag, Bytes field) {
         switch (tag) {
             case 1: {
-                return check_value<Option<Array<U8, 3>>>(field, levels);
+                return check_value<Option<Array<U8, 3>>>(field);
             }
             case 2: {
-                return check_value<Option<List<U8>>>(field, levels);
+                return check_value<Option<List<U8>>>(field);
             }
             case 3: {
-                return check_value<Option<MapCodec<String, U8>>>(field, levels);
+                return check_value<Option<MapCodec<String, U8>>>(field);
             }
             default: {
                 return Error::None;
@@ -239,23 +227,20 @@ inline Error Type<::messages::optional_fields::ListFields>::validate(Bytes bytes
     });
 }
 
-inline Error Type<::messages::optional_fields::ListFields>::measure(const Builder& value, std::size_t& len, int levels) {
-    if (const Error error = enter_level(levels); error != Error::None) {
-        return error;
-    }
+inline Error Type<::messages::optional_fields::ListFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Option<Array<U8, 3>>>(*value.one, size.add(1), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<Array<U8, 3>>>(*value.one, size.add(1)); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Option<List<U8>>>(*value.two, size.add(2), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<List<U8>>>(*value.two, size.add(2)); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Option<MapCodec<String, U8>>>(*value.three, size.add(3), levels); error != Error::None) {
+        if (const Error error = measure_source<Option<MapCodec<String, U8>>>(*value.three, size.add(3)); error != Error::None) {
             return error;
         }
     }
