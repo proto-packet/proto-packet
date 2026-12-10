@@ -1,0 +1,8 @@
+# Built
+build/
+node_modules/
+out/
+
+# Copied by `build.sh`
+LICENSE
+textmate/
