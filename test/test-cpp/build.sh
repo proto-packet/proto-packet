@@ -70,12 +70,32 @@ for compiler in "${compilers[@]}"; do
     "$build/tests"
 done
 
-# Lint: the runtime, the generated code & the tests, with the commands of the first build
+# Lint: the runtime & the generated code in one file of their headers, & the tests
+# - It uses the commands of the Clang build, & a build without Clang isn't linted.
+# - The tests include the runtime & the generated code as system headers, so they aren't linted again.
 # - On macOS, a clang-tidy that isn't Apple's finds the standard headers in the SDK.
-tidy_args=()
-if command -v xcrun >/dev/null; then
-    tidy_args+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)")
+clang_build=""
+for compiler in "${compilers[@]}"; do
+    if "$compiler" --version | grep -q clang; then
+        clang_build="$BUILD_DIR/${compiler//\//_}"
+        break
+    fi
+done
+if [[ -n "$clang_build" ]]; then
+    tidy=("$CLANG_TIDY" --quiet --config-file="$DEP_DIR/.clang-tidy")
+    if command -v xcrun >/dev/null; then
+        tidy+=("--extra-arg=-isysroot$(xcrun --show-sdk-path)")
+    fi
+    headers="$BUILD_DIR/headers/all.cpp"
+    find "$DEP_DIR/include" "$CPP_DIR/generated" -name '*.hpp' | LC_ALL=C sort |
+        sed 's|.*|#include "&"|' >"$headers"
+    "${tidy[@]}" "$headers" -- -std=c++20 -I"$DEP_DIR/include" -I"$CPP_DIR/generated/schema" \
+        -I"$CPP_DIR/generated/cpp" &
+    lint_headers=$!
+    find "$CPP_DIR/src" -name '*.cpp' -print0 |
+        xargs -0 -P 8 -n 1 "${tidy[@]}" -p "$clang_build" \
+            "--extra-arg-before=-isystem$DEP_DIR/include" \
+            "--extra-arg-before=-isystem$CPP_DIR/generated/schema" \
+            "--extra-arg-before=-isystem$CPP_DIR/generated/cpp"
+    wait "$lint_headers"
 fi
-find "$CPP_DIR/src" -name '*.cpp' -print0 |
-    xargs -0 -P 8 -n 1 "$CLANG_TIDY" --quiet --config-file="$DEP_DIR/.clang-tidy" \
-        -p "$BUILD_DIR/${compilers[0]//\//_}" ${tidy_args[@]+"${tidy_args[@]}"}

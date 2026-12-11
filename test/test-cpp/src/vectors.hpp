@@ -1,7 +1,9 @@
 #pragma once
 
 #include <cstdint>
+#include <span>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include "forms.hpp"
@@ -24,6 +26,14 @@ struct Checks {
     /// The check of each two vectors. (see [check_setters])
     PairCheck pair = nullptr;
 };
+
+/// The checks of a type, with its qualified schema name.
+using NamedChecks = std::pair<std::string_view, Checks>;
+
+// The checks of the structs, the messages & the variants, in files that compile in parallel.
+std::span<const NamedChecks> struct_checks();
+std::span<const NamedChecks> message_checks();
+std::span<const NamedChecks> variant_checks();
 
 /// Gets the checks of the vectors of the type with the qualified schema `name`, or none.
 const Checks* vector_checks(std::string_view name);
