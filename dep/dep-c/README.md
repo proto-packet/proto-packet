@@ -264,14 +264,14 @@ pp_error result = app_GreeterClient_greet(&client, &request, &arena, &response, 
   Its `format` is set before its transport is gotten, like `PP_FORMAT_JSON` for JSON.
 
 The library `proto_packet_curl` has the HTTP transport, & is built when CMake finds libcurl. It
-posts each call to a server that answers like `pp_http_handle`.
+posts each call in its format to a server that answers like `pp_http_handle`.
 
 ```c
 #include "proto_packet_curl.h"
 
 curl_global_init(CURL_GLOBAL_DEFAULT);
 pp_http_header headers[] = {{"Authorization", "Bearer abc"}};
-pp_curl_transport http = {"https://example.com/api", 1, headers, NULL};
+pp_curl_transport http = {"https://example.com/api", 1, headers, NULL, PP_FORMAT_BINARY};
 app_GreeterClient client = {pp_curl_transport_get(&http)};
 ```
 

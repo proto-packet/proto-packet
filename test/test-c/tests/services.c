@@ -1571,7 +1571,7 @@ static void test_http_clients(void) {
     pp_client_error error;
 
     // a call goes to the server, & its headers go with it
-    pp_curl_transport transport = {http.url, 0, NULL, NULL};
+    pp_curl_transport transport = {http.url, 0, NULL, NULL, PP_FORMAT_BINARY};
     test_services_GreeterClient greeter_client = {pp_curl_transport_get(&transport)};
     test_structs_nested_Point point = {1, 2};
     test_structs_nested_Point stepped;
@@ -1583,7 +1583,7 @@ static void test_http_clients(void) {
     CHECK_OK(test_services_GreeterClient_sum(&greeter_client, &list, &arena, &sum, &error));
     CHECK(sum == 6);
     const pp_http_header key[] = {{"Authorization", "10"}};
-    pp_curl_transport keyed = {http.url, 1, key, curl_easy_init()};
+    pp_curl_transport keyed = {http.url, 1, key, curl_easy_init(), PP_FORMAT_BINARY};
     test_services_NamesClient client = {pp_curl_transport_get(&keyed)};
     uint32_t one = 1;
     uint32_t found = 0;
@@ -1609,10 +1609,26 @@ static void test_http_clients(void) {
         raw.call(&transport, "services.Greeter", "missing", NULL, 0, &arena, &response, &error);
     services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
 
+    // a call in JSON, & its error
+    pp_curl_transport json = {http.url, 0, NULL, NULL, PP_FORMAT_JSON};
+    test_services_GreeterClient json_client = {pp_curl_transport_get(&json)};
+    CHECK_OK(test_services_GreeterClient_step(&json_client, &point, &arena, &stepped, &error));
+    CHECK(stepped.x == 2 && stepped.y == 3);
+    CHECK_OK(test_services_GreeterClient_sum(&json_client, &list, &arena, &sum, &error));
+    CHECK(sum == 6);
+    test_services_GreetRequest nameless = {{false, {NULL, 0}}, {NULL, 0}};
+    test_services_GreetResponse greeting;
+    result = test_services_GreeterClient_greet(&json_client, &nameless, &arena, &greeting, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+    pp_transport raw_json = pp_curl_transport_get(&json);
+    const uint8_t text[] = {'[', '1', ']'};
+    result = raw_json.call(&json, "services.Greeter", "step", text, 3, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+
     // a status that isn't a reason, & a server that isn't there
     result = raw.call(&transport, "services.Greeter", "teapot", NULL, 0, &arena, &response, &error);
     services_check_transport_error(result, &error, "unexpected status: 418");
-    pp_curl_transport closed = {"http://127.0.0.1:1/", 0, NULL, NULL};
+    pp_curl_transport closed = {"http://127.0.0.1:1/", 0, NULL, NULL, PP_FORMAT_BINARY};
     test_services_GreeterClient closed_client = {pp_curl_transport_get(&closed)};
     result = test_services_GreeterClient_step(&closed_client, &point, &arena, &stepped, &error);
     services_check_transport_error(result, &error, NULL);
