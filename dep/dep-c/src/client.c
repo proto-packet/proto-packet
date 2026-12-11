@@ -48,6 +48,7 @@ pp_error pp_client_call(
     error->cause = PP_OK;
     error->service.reason = PP_REASON_INTERNAL_SERVER_ERROR;
     error->service.message = NULL;
+    error->message = NULL;
     pp_bytes encoded = {NULL, 0};
     pp_error result = pp_encode_arena(call->request, request, arena, &encoded);
     result = pp_client_value_error(result, PP_CLIENT_INVALID_REQUEST, error);

@@ -1252,6 +1252,9 @@ typedef struct pp_client_error {
 
     /** The error the service answered with, when the kind is `PP_CLIENT_SERVICE`. */
     pp_service_error service;
+
+    /** The text of why the transport failed, or `NULL`. It is static or in the arena of the call. */
+    const char *message;
 } pp_client_error;
 
 /** Sets the `error` to the `kind` & the `cause`, & gets `PP_ERROR_CLIENT`. */
