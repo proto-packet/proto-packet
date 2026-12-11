@@ -42,9 +42,9 @@ typedef struct server {
 } server;
 
 /** Starts the `server` of the `handler`, & gets whether it started. */
-bool server_start(server *server, server_handler handler, void *state);
+bool server_start(server *http, server_handler handler, void *state);
 
 /** Stops the `server`, & waits for its thread. */
-void server_stop(server *server);
+void server_stop(server *http);
 
 #endif

@@ -164,13 +164,13 @@ static void server_respond(int connection, const pp_http_response *response) {
 }
 
 /** Answers the request of the `connection` with the handler of the `server`. */
-static void server_serve(server *server, int connection) {
+static void server_serve(server *http, int connection) {
     server_request *read = malloc(sizeof *read);
     if (read != NULL && server_read(connection, read)) {
         pp_arena arena;
         pp_arena_init(&arena);
         pp_http_response response = {500, NULL, {NULL, 0}};
-        server->handler(server->state, &read->request, &arena, &response);
+        http->handler(http->state, &read->request, &arena, &response);
         server_respond(connection, &response);
         pp_arena_free(&arena);
     }
@@ -184,27 +184,27 @@ static void server_serve(server *server, int connection) {
 
 /** Serves each connection until the `server` that is the `state` is stopped. */
 static void *server_run(void *state) {
-    server *server = state;
-    struct pollfd listening = {server->socket, POLLIN, 0};
-    while (!atomic_load(&server->stopped)) {
+    server *http = state;
+    struct pollfd listening = {http->socket, POLLIN, 0};
+    while (!atomic_load(&http->stopped)) {
         if (poll(&listening, 1, 20) <= 0) {
             continue;
         }
-        int connection = accept(server->socket, NULL, NULL);
+        int connection = accept(http->socket, NULL, NULL);
         if (connection >= 0) {
-            server_serve(server, connection);
+            server_serve(http, connection);
             close(connection);
         }
     }
     return NULL;
 }
 
-bool server_start(server *server, server_handler handler, void *state) {
-    server->handler = handler;
-    server->state = state;
-    atomic_init(&server->stopped, false);
-    server->socket = socket(AF_INET, SOCK_STREAM, 0);
-    if (server->socket < 0) {
+bool server_start(server *http, server_handler handler, void *state) {
+    http->handler = handler;
+    http->state = state;
+    atomic_init(&http->stopped, false);
+    http->socket = socket(AF_INET, SOCK_STREAM, 0);
+    if (http->socket < 0) {
         return false;
     }
     struct sockaddr_in address;
@@ -212,23 +212,23 @@ bool server_start(server *server, server_handler handler, void *state) {
     address.sin_family = AF_INET;
     (void)inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
     socklen_t len = sizeof address;
-    if (bind(server->socket, (struct sockaddr *)&address, len) != 0 ||
-        listen(server->socket, 16) != 0 ||
-        getsockname(server->socket, (struct sockaddr *)&address, &len) != 0) {
-        close(server->socket);
+    if (bind(http->socket, (struct sockaddr *)&address, len) != 0 ||
+        listen(http->socket, 16) != 0 ||
+        getsockname(http->socket, (struct sockaddr *)&address, &len) != 0) {
+        close(http->socket);
         return false;
     }
     unsigned port = ntohs(address.sin_port);
-    (void)snprintf(server->url, sizeof server->url, "http://127.0.0.1:%u", port);
-    if (pthread_create(&server->thread, NULL, server_run, server) != 0) {
-        close(server->socket);
+    (void)snprintf(http->url, sizeof http->url, "http://127.0.0.1:%u", port);
+    if (pthread_create(&http->thread, NULL, server_run, http) != 0) {
+        close(http->socket);
         return false;
     }
     return true;
 }
 
-void server_stop(server *server) {
-    atomic_store(&server->stopped, true);
-    (void)pthread_join(server->thread, NULL);
-    close(server->socket);
+void server_stop(server *http) {
+    atomic_store(&http->stopped, true);
+    (void)pthread_join(http->thread, NULL);
+    close(http->socket);
 }
