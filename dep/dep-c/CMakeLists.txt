@@ -23,3 +23,13 @@ add_library(
 target_include_directories(proto_packet PUBLIC include)
 target_compile_features(proto_packet PUBLIC c_std_11)
 set_target_properties(proto_packet PROPERTIES C_EXTENSIONS OFF)
+
+# The HTTP transport of clients, with libcurl when it is found.
+find_package(CURL QUIET)
+if(CURL_FOUND)
+    add_library(proto_packet_curl src/curl.c)
+    target_link_libraries(proto_packet_curl PUBLIC proto_packet CURL::libcurl)
+    # Without the type checks of libcurl, whose macros make each `curl_easy_setopt` a large block
+    target_compile_definitions(proto_packet_curl PRIVATE CURL_DISABLE_TYPECHECK)
+    set_target_properties(proto_packet_curl PROPERTIES C_EXTENSIONS OFF)
+endif()

@@ -1,7 +1,9 @@
 #include "tests.h"
 
 #include "packet.h"
+#include "server.h"
 
+#include <proto_packet_curl.h>
 #include <stdlib.h>
 
 /** The most bytes of a line of the service vectors, & of the bytes of a request or a response. */
@@ -1518,6 +1520,109 @@ static void test_client_errors(void) {
     pp_arena_free(&arena);
 }
 
+/** Checks that the `result` & the `error` of a call are a transport error with the `message`. */
+static void services_check_transport_error(
+    pp_error result,
+    const pp_client_error *error,
+    const char *message
+) {
+    if (CHECK_ERROR(result, PP_ERROR_CLIENT)) {
+        CHECK(
+            error->kind == PP_CLIENT_TRANSPORT && error->message != NULL &&
+            (message == NULL || strcmp(error->message, message) == 0)
+        );
+    }
+}
+
+/**
+ * Answers a request of the HTTP clients.
+ *
+ * - `services.Names` adds the key of its authorizer, & `services.Greeter` greets.
+ * - `services.Greeter/teapot` answers with a status that isn't a reason.
+ */
+static void services_route(
+    void *state,
+    const pp_http_request *request,
+    pp_arena *arena,
+    pp_http_response *response
+) {
+    (void)state;
+    pp_service names = test_services_Names_service(&adding);
+    pp_http_authorizer authorizer = {NULL, number_keys};
+    pp_service greeter_service = test_services_Greeter_service(&greeter);
+    if (strncmp(request->path, "/services.Names/", 16) == 0) {
+        (void)pp_http_handle_authorized(&names, &authorizer, request, arena, response);
+    } else if (strcmp(request->path, "/services.Greeter/teapot") == 0) {
+        *response = (pp_http_response){418, SERVICES_TEXT, {NULL, 0}};
+    } else {
+        (void)pp_http_handle(&greeter_service, request, arena, response);
+    }
+}
+
+/** A client over HTTP posts each call to the server, & gets its response or its error. */
+static void test_http_clients(void) {
+    server http;
+    if (!CHECK(server_start(&http, services_route, NULL))) {
+        return;
+    }
+    CHECK(curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+
+    // a call goes to the server, & its headers go with it
+    pp_curl_transport transport = {http.url, 0, NULL, NULL};
+    test_services_GreeterClient greeter_client = {pp_curl_transport_get(&transport)};
+    test_structs_nested_Point point = {1, 2};
+    test_structs_nested_Point stepped;
+    CHECK_OK(test_services_GreeterClient_step(&greeter_client, &point, &arena, &stepped, &error));
+    CHECK(stepped.x == 2 && stepped.y == 3);
+    uint32_t numbers[] = {1, 2, 3};
+    test_List_u32 list = {numbers, 3};
+    uint64_t sum = 0;
+    CHECK_OK(test_services_GreeterClient_sum(&greeter_client, &list, &arena, &sum, &error));
+    CHECK(sum == 6);
+    const pp_http_header key[] = {{"Authorization", "10"}};
+    pp_curl_transport keyed = {http.url, 1, key, curl_easy_init()};
+    test_services_NamesClient client = {pp_curl_transport_get(&keyed)};
+    uint32_t one = 1;
+    uint32_t found = 0;
+    CHECK_OK(test_services_NamesClient_type(&client, &one, &arena, &found, &error));
+    CHECK(found == 11);
+    CHECK_OK(test_services_NamesClient_self(&client, &one, &arena, &found, &error));
+    CHECK(found == 11);
+
+    // an error is the reason of its status, with its message from the body
+    pp_error result = test_services_NamesClient_new_(&client, &one, &arena, &found, &error);
+    services_check_client_reason(result, &error, PP_REASON_FORBIDDEN);
+    test_services_NamesClient unkeyed = {pp_curl_transport_get(&transport)};
+    result = test_services_NamesClient_type(&unkeyed, &one, &arena, &found, &error);
+    services_check_client_reason(result, &error, PP_REASON_UNAUTHORIZED);
+    pp_transport raw = pp_curl_transport_get(&transport);
+    const uint8_t short_point[] = {1};
+    pp_bytes response;
+    result =
+        raw.call(&transport, "services.Greeter", "step", short_point, 1, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+    CHECK(error.service.message != NULL && strcmp(error.service.message, "too short") == 0);
+    result =
+        raw.call(&transport, "services.Greeter", "missing", NULL, 0, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
+
+    // a status that isn't a reason, & a server that isn't there
+    result = raw.call(&transport, "services.Greeter", "teapot", NULL, 0, &arena, &response, &error);
+    services_check_transport_error(result, &error, "unexpected status: 418");
+    pp_curl_transport closed = {"http://127.0.0.1:1/", 0, NULL, NULL};
+    test_services_GreeterClient closed_client = {pp_curl_transport_get(&closed)};
+    result = test_services_GreeterClient_step(&closed_client, &point, &arena, &stepped, &error);
+    services_check_transport_error(result, &error, NULL);
+
+    curl_easy_cleanup(keyed.handle);
+    curl_global_cleanup();
+    pp_arena_free(&arena);
+    server_stop(&http);
+}
+
 const test_case service_tests[] = {
     {"names", test_names},
     {"calls", test_calls},
@@ -1538,6 +1643,7 @@ const test_case service_tests[] = {
     {"clients", test_clients},
     {"json_clients", test_json_clients},
     {"client_errors", test_client_errors},
+    {"http_clients", test_http_clients},
 };
 
 const size_t service_test_count = sizeof service_tests / sizeof service_tests[0];

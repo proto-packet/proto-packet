@@ -1,6 +1,6 @@
 # Runs the build on each pull request & on `master`, with a job for each part of `build.sh` & one
 # for each plugin. The build formats the code & regenerates the generated code, so it fails if it
-# changes a file.
+# changes a file. C++ has a job for each compiler, since one builds for a long time.
 name: Build
 
 on:
@@ -10,12 +10,18 @@ on:
 
 jobs:
   build:
-    name: Build (${{ matrix.part }})
+    name: Build (${{ matrix.part }}${{ matrix.compilers && format(', {0}', matrix.compilers) || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        part: [rust, c, cpp, csharp, go, java, javascript, kotlin, python, typescript]
+        part: [rust, c, csharp, go, java, javascript, kotlin, python, typescript]
+        # C++: the lint runs with the Clang build
+        include:
+          - part: cpp
+            compilers: clang++
+          - part: cpp
+            compilers: g++
     # No debug info, which keeps the cache of the target folders small enough for the runner's disk
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
@@ -37,6 +43,9 @@ jobs:
             test/fuzz-rust
             test/test-lsp
 
+      # C: the HTTP transport of clients needs libcurl & its headers
+      - if: matrix.part == 'c'
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
       # C & C++: the runner has gcc, clang & CMake, but an older clang-format & clang-tidy
       - if: matrix.part == 'c' || matrix.part == 'cpp'
         run: pipx install clang-format==22.1.8 && pipx install clang-tidy==22.1.8
@@ -67,7 +76,9 @@ jobs:
 
       - name: Build
         run: ./build.sh ${{ matrix.part }}
-      # C: built with gcc above, & with clang here (C++ builds with both by itself)
+        env:
+          COMPILERS: ${{ matrix.compilers }}
+      # C: built with gcc above, & with clang here (C++ has a job for each)
       - if: matrix.part == 'c'
         name: Build with Clang
         run: CC=clang CXX=clang++ ./build.sh c

@@ -8,8 +8,12 @@ if(PP_SANITIZE)
     add_link_options(-fsanitize=address,undefined)
 endif()
 
-# Runtime
+# Runtime: with the HTTP transport, which the tests call a server of their own with
 add_subdirectory(../../dep/dep-c proto_packet)
+if(NOT TARGET proto_packet_curl)
+    message(FATAL_ERROR "the tests need libcurl, for the HTTP transport")
+endif()
+find_package(Threads REQUIRED)
 
 # Tests
 add_executable(
@@ -25,6 +29,7 @@ add_executable(
     tests/memory.c
     tests/messages.c
     tests/names.c
+    tests/server.c
     tests/services.c
     tests/structs.c
     tests/support.c
@@ -32,12 +37,13 @@ add_executable(
     tests/vectors.c
 )
 target_include_directories(test_c PRIVATE gen/names gen/test tests)
-target_link_libraries(test_c PRIVATE proto_packet)
+target_link_libraries(test_c PRIVATE proto_packet_curl Threads::Threads)
 target_compile_definitions(
     test_c
     PRIVATE
     PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
     PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
+    _POSIX_C_SOURCE=200809L
 )
 set_target_properties(test_c PROPERTIES C_STANDARD 11 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)
 
@@ -60,6 +66,7 @@ set(
     -Wvla
 )
 target_compile_options(proto_packet PRIVATE ${PP_WARNINGS})
+target_compile_options(proto_packet_curl PRIVATE ${PP_WARNINGS})
 target_compile_options(test_c PRIVATE ${PP_WARNINGS})
 
 enable_testing()
