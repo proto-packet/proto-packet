@@ -87,13 +87,15 @@ server.createContext("/", new ServiceHttpHandler(new GreeterService<>(new MyGree
 ```
 
 A service with calls also has a class `GreeterClient`, with a function for each call that takes the
-request & gives the response. It makes its calls in the binary format through a `Transport`, & a
-call that fails throws a `ClientException` with its `Kind`: `INVALID_REQUEST`, `TRANSPORT`,
-`SERVICE` (with the `ServiceException`) or `INVALID_RESPONSE`.
+request & gives the response. It makes its calls through a `Transport`, in the `Format` of the
+transport, which is binary unless it says. A call that fails throws a `ClientException` with its
+`Kind`: `INVALID_REQUEST`, `TRANSPORT`, `SERVICE` (with the `ServiceException`) or
+`INVALID_RESPONSE`.
 
 - A `LocalTransport` calls a `Service<C>` in the same process, with the same context every call.
 - An `HttpTransport` posts a call to its `/{name}/{call}` with an `HttpClient`, & a status that is
   a `ServiceErrorReason` is a `SERVICE` error with the message from the body.
+- Each sets its format on a copy with `withFormat`. (ex: `Format.JSON`)
 
 ```java
 HttpTransport transport = new HttpTransport("https://example.com").withHeader("Authorization", key);

@@ -5,7 +5,7 @@ use reqwest::{Client, Response};
 /// A transport that calls a service over HTTP, like its router serves it.
 ///
 /// # Note
-/// - Each call is a `POST` of its request to `{url}/{name}/{call}`.
+/// - Each call is a `POST` of its request to `{url}/{name}/{call}`, with the media type of its format.
 /// - An error is the reason of its status, with the body after its reason phrase as its message.
 /// - A status that isn't a reason is a `Transport` error.
 /// - An `https` URL needs a TLS feature of reqwest.
@@ -14,6 +14,7 @@ pub struct HttpTransport {
     client: Client,
     url: String,
     headers: HeaderMap,
+    format: Format,
 }
 
 impl HttpTransport {
@@ -40,6 +41,7 @@ impl HttpTransport {
             client,
             url,
             headers: HeaderMap::default(),
+            format: Format::Binary,
         }
     }
 
@@ -48,9 +50,19 @@ impl HttpTransport {
         self.headers.insert(name, value);
         self
     }
+
+    /// Sets the `format` of the requests & the responses, which is binary by default.
+    pub const fn with_format(mut self, format: Format) -> Self {
+        self.format = format;
+        self
+    }
 }
 
 impl Transport for HttpTransport {
+    fn format(&self) -> Format {
+        self.format
+    }
+
     async fn call(
         &self,
         service: &str,
@@ -61,7 +73,7 @@ impl Transport for HttpTransport {
             .client
             .post(format!("{}/{service}/{call}", self.url))
             .headers(self.headers.clone())
-            .header(CONTENT_TYPE, Format::Binary.media_type())
+            .header(CONTENT_TYPE, self.format.media_type())
             .body(request)
             .send()
             .await

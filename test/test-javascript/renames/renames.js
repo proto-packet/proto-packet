@@ -488,24 +488,35 @@ export class FinderClient {
 
   /** Makes the `get` call. */
   async find(request) {
-    const response = await this.#transport.call('renames.Lookup', 'get', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'renames.Lookup',
+      'get',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 
   /** Makes the `to_string` call. */
   async toString_(request) {
-    const response = await this.#transport.call('renames.Lookup', 'to_string', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'renames.Lookup',
+      'to_string',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 
   /** Makes the `constructor` call. */
   async constructor_(request) {
+    const format = pp.transportFormat(this.#transport);
     const response = await this.#transport.call(
       'renames.Lookup',
       'constructor',
-      pp.encodeClientRequest(pp.u32, request),
+      pp.encodeClientRequest(pp.u32, format, request),
     );
-    return pp.decodeClientResponse(pp.u32, response);
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 }
 
@@ -614,7 +625,12 @@ export class ContextsClient {
 
   /** Makes the `context` call. */
   async context(request) {
-    const response = await this.#transport.call('renames.Contexts', 'context', pp.encodeClientRequest(C, request));
-    return pp.decodeClientResponse(C, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'renames.Contexts',
+      'context',
+      pp.encodeClientRequest(C, format, request),
+    );
+    return pp.decodeClientResponse(C, format, response);
   }
 }

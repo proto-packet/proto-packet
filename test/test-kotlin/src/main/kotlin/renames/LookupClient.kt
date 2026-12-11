@@ -5,6 +5,7 @@ package renames
 import io.github.protopacket.codec.Payloads
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
+import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
 
 /** A client of [Lookup], which makes its calls through a transport. */
@@ -19,12 +20,13 @@ class LookupClient(
      */
     @Throws(ClientException::class)
     fun get(request: Int): Int {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "renames.Lookup",
                 "get",
-                Payloads.encodeClientRequest(Scalars.U32, request),
+                Payloads.encodeClientRequest(Scalars.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, response)
+        return Payloads.decodeClientResponse(Scalars.U32, format, response)
     }
 }

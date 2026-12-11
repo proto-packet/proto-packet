@@ -7,7 +7,8 @@ import (
 
 // Transport sends the calls of a client to their service, & gets their responses.
 //
-// The request & the response are binary.
+// The request & the response are in the format of the transport.
+// A transport that isn't a FormatTransport is binary.
 // The generated client of a Greeter is a *GreeterClient, which NewGreeterClient creates with a transport.
 type Transport interface {
 	// Call calls the call of the service with the request. (ex: services.Greeter & greet)
@@ -18,19 +19,43 @@ type Transport interface {
 	Call(ctx context.Context, service, call string, request []byte) ([]byte, error)
 }
 
+// FormatTransport is a transport that gives the format of its requests & its responses.
+type FormatTransport interface {
+	Transport
+
+	// Format gets the format of the requests & the responses.
+	Format() Format
+}
+
+// errUnsupportedFormat is the error of a request in a format the runtime doesn't have.
+var errUnsupportedFormat = errors.New("unsupported format")
+
 // LocalTransport is a transport that calls a service in this process, with the ctx of each call.
 //
 // A call of another service is NotFound.
 type LocalTransport struct {
 	service Service
+
+	// format is the format of the requests & the responses.
+	format Format
 }
 
-// NewLocalTransport creates a new [LocalTransport] of the service.
+// NewLocalTransport creates a new [LocalTransport] of the service, in the binary format.
 func NewLocalTransport(service Service) *LocalTransport {
 	return &LocalTransport{service: service}
 }
 
-// Call calls the call of the service with the request, in the binary format.
+// WithFormat gets a copy of the transport that calls in the format.
+func (t *LocalTransport) WithFormat(format Format) *LocalTransport {
+	return &LocalTransport{service: t.service, format: format}
+}
+
+// Format gets the format of the requests & the responses.
+func (t *LocalTransport) Format() Format {
+	return t.format
+}
+
+// Call calls the call of the service with the request, in the format of the transport.
 //
 // An error of the service is a ClientService error, with the error of the call as it is.
 func (t *LocalTransport) Call(
@@ -42,7 +67,7 @@ func (t *LocalTransport) Call(
 		notFound := &ServiceError{Reason: ReasonNotFound}
 		return nil, &ClientError{Kind: ClientService, Err: notFound}
 	}
-	response, err := t.service.Handle(ctx, call, FormatBinary, request)
+	response, err := t.service.Handle(ctx, call, t.format, request)
 	if err != nil {
 		return nil, &ClientError{Kind: ClientService, Err: err}
 	}
@@ -56,19 +81,24 @@ func (t *LocalTransport) Call(
 //   - ClientTransport or ClientService: the error of the transport.
 //   - ClientInvalidResponse: the response isn't a valid value of the type.
 //
-// The fns encode the request & decode the response.
+// The fns encode the request & decode the response, in binary & in JSON.
+// The request & the response are in the format of the transport.
 // An error of the transport that isn't a *ClientError is a ClientTransport error.
 func MakeCall[T any](
 	ctx context.Context,
 	transport Transport,
 	service, call string,
 	encode func(e *Encoder),
+	encodeJSON func(w *JSONWriter),
 	decode func(b []byte, resp *T) error,
+	decodeJSON func(r *JSONReader, resp *T),
 ) (T, error) {
 	var zero T
-	e := NewEncoder(nil)
-	encode(&e)
-	request, err := e.Finish(nil)
+	format := FormatBinary
+	if t, ok := transport.(FormatTransport); ok {
+		format = t.Format()
+	}
+	request, err := encodeRequest(format, encode, encodeJSON)
 	if err != nil {
 		return zero, &ClientError{Kind: ClientInvalidRequest, Err: err}
 	}
@@ -80,8 +110,34 @@ func MakeCall[T any](
 		return zero, &ClientError{Kind: ClientTransport, Err: err}
 	}
 	var resp T
-	if err := decode(response, &resp); err != nil {
+	if format == FormatJSON {
+		r := NewJSONReader(response)
+		decodeJSON(&r, &resp)
+		err = r.Finish()
+	} else {
+		err = decode(response, &resp)
+	}
+	if err != nil {
 		return zero, &ClientError{Kind: ClientInvalidResponse, Err: err}
 	}
 	return resp, nil
+}
+
+// encodeRequest encodes the request of a call in the format, with the fns that encode the type.
+func encodeRequest(
+	format Format,
+	encode func(e *Encoder),
+	encodeJSON func(w *JSONWriter),
+) ([]byte, error) {
+	switch format {
+	case FormatBinary:
+		e := NewEncoder(nil)
+		encode(&e)
+		return e.Finish(nil)
+	case FormatJSON:
+		w := NewJSONWriter(nil)
+		encodeJSON(&w)
+		return w.Finish(nil)
+	}
+	return nil, errUnsupportedFormat
 }

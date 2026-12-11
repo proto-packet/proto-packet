@@ -111,7 +111,7 @@ public static class ServiceCalls
     /// Gets the UTF-8 JSON text of the <paramref name="value"/>.
     /// </summary>
     /// <exception cref="PacketException">The value can't be written.</exception>
-    private static byte[] EncodeJson<T, TCodec>(T value)
+    internal static byte[] EncodeJson<T, TCodec>(T value)
         where TCodec : ICodec<T>
     {
         using JsonWriter writer = new JsonWriter();

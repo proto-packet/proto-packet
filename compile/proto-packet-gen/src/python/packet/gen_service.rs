@@ -277,7 +277,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - Its docs name the service class with the `class` name.
-    /// - The client makes each call through a transport of the runtime, in the binary format.
+    /// - The client makes each call through a transport of the runtime, in the format of the transport.
     /// - A call is made to the runtime service with the `name`. (ex: `services.Greeter`)
     fn service_client_class(
         &self,
@@ -310,6 +310,7 @@ impl PythonGenerator {
     ///
     /// # Note
     /// - The method takes the request, & gets the response.
+    /// - The request & the response are in the format of the transport.
     /// - A deprecated call has a deprecated method.
     fn gen_client_call(
         &self,

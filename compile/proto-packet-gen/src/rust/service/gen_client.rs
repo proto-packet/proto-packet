@@ -13,7 +13,7 @@ impl RustGenerator {
     /// Generates the client of the `service` with the `name`, & its impl blocks.
     ///
     /// # Note
-    /// - The client makes each call through a transport of the runtime, in the binary format.
+    /// - The client makes each call through a transport of the runtime, in the format of the transport.
     pub(crate) fn gen_service_client(
         &self,
         project_context: &ProjectContext,
@@ -89,6 +89,7 @@ impl RustGenerator {
     /// Generates the function of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
+    /// - The request & the response are in the format of the transport.
     /// - A request that can't be encoded is an `InvalidRequest` error.
     /// - A response that can't be decoded is an `InvalidResponse` error.
     fn gen_client_call(
@@ -108,22 +109,31 @@ impl RustGenerator {
                 self.rust_type(project_context, call.response()),
                 Self::SERVICE
             ));
+        let (encode, decode): (&str, &str) = if self.is_serde() {
+            (
+                "encode_serial_client_request",
+                "decode_serial_client_response",
+            )
+        } else {
+            ("encode_client_request", "decode_client_response")
+        };
         let function: Function = Function::from(signature)
             .with_comment(format!(" Makes the `{}` call.", call.call_name()))
             .with_access(Access::Public)
             .with_async(true)
             .with_semi(format!(
-                "let request: Vec<u8> = {}::encode_client_request(&request)?",
+                "let format: {}::Format = self.transport.format()",
+                Self::SERVICE
+            ))
+            .with_semi(format!(
+                "let request: Vec<u8> = {}::{encode}(format, &request)?",
                 Self::SUPPORT
             ))
             .with_semi(format!(
                 "let response: Vec<u8> = self.transport.call(\"{name}\", \"{}\", request).await?",
                 call.call_name()
             ))
-            .with_literal(format!(
-                "{}::decode_client_response(&response)",
-                Self::SUPPORT
-            ));
+            .with_literal(format!("{}::{decode}(format, &response)", Self::SUPPORT));
         self.with_deprecated(function, call.is_deprecated())
     }
 }

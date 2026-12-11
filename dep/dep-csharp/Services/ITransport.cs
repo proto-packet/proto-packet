@@ -8,10 +8,15 @@ namespace ProtoPacket.Services;
 /// A transport of the calls of a client, which sends a call to its service and gets its response.
 /// </summary>
 /// <remarks>
-/// The request and the response are binary.
+/// The request and the response are in the format of the transport.
 /// </remarks>
 public interface ITransport
 {
+    /// <summary>
+    /// Gets the format of the requests and the responses, which is binary unless the transport says.
+    /// </summary>
+    Format Format => Format.Binary;
+
     /// <summary>
     /// Calls the <paramref name="call"/> of the <paramref name="service"/> with the request.
     /// </summary>

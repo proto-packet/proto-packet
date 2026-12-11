@@ -1266,7 +1266,7 @@ typedef struct pp_transport {
      * Calls the `call` of the `service` with the `len` bytes of the `request`, & sets the `response`.
      *
      * - The `service` & the `call` are the names in the schema. (ex: `services.Greeter` & `greet`)
-     * - The request & the response are binary.
+     * - The request & the response are in the `format` of the transport.
      * - The response is static or in the `arena` of the call.
      * - A call fails with `PP_ERROR_CLIENT` & sets the `error`, or fails with another error.
      * - Its kind is `PP_CLIENT_TRANSPORT` or `PP_CLIENT_SERVICE`.
@@ -1281,12 +1281,16 @@ typedef struct pp_transport {
         pp_bytes *response,
         pp_client_error *error
     );
+
+    /** The format of the requests & the responses, which is binary when it is left out. */
+    pp_format format;
 } pp_transport;
 
 /**
  * Makes the call `index` of the service of the `info` through the `transport`.
  *
  * - The `request` & the `response` are the C values of the types of the call.
+ * - The request & the response are encoded in the format of the `transport`.
  * - The encoded request, the response & its decoded value are in the `arena`.
  * - A call fails with `PP_ERROR_CLIENT` & sets the `error`, or fails with another error.
  * - `PP_CLIENT_INVALID_REQUEST`: the request can't be encoded.
@@ -1311,12 +1315,16 @@ typedef struct pp_local_transport {
 
     /** The context of every call, which can be `NULL`. */
     void *context;
+
+    /** The format of the requests & the responses, which is binary when it is left out. */
+    pp_format format;
 } pp_local_transport;
 
 /**
  * Gets the transport of the `local` transport, which must outlive it.
  *
- * - Each call is handled with `pp_service_handle`, in the binary format.
+ * - Each call is handled with `pp_service_handle`, in the format of the `local` transport.
+ * - The format is set before the transport is gotten, which copies it.
  * - A call of another service is `NotFound`.
  */
 pp_transport pp_local_transport_get(pp_local_transport *local);

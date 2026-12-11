@@ -140,41 +140,49 @@ impl<T: proto_packet::service::Transport> NamesClient<T> {
 
     /// Makes the `type` call.
     pub async fn r#type(&self, request: u32) -> Result<u32, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Names", "type", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `self` call.
     pub async fn self_(&self, request: u32) -> Result<u32, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Names", "self", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `handle` call.
     pub async fn handle(&self, request: u32) -> Result<u32, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Names", "handle", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `new` call.
     pub async fn new_(&self, request: u32) -> Result<u32, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Names", "new", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 }

@@ -7,8 +7,13 @@ import dataclasses
 import enum
 
 from proto_packet._codec import Codec
-from proto_packet._errors import DecodeError, EncodeError
-from proto_packet._packet import decode_value, encode_value
+from proto_packet._errors import DecodeError, EncodeError, JsonError
+from proto_packet._packet import (
+    decode_value,
+    encode_value,
+    json_value,
+    read_json_value,
+)
 from proto_packet._service import Format, Service, ServiceError, ServiceErrorReason
 
 
@@ -59,10 +64,15 @@ class ClientError(Exception):
 class Transport(abc.ABC):
     """A transport of the calls of a client, which sends a call to its service & gets its response.
 
-    - The request & the response are binary.
+    - The request & the response are in the format of the transport.
     """
 
     __slots__ = ()
+
+    @property
+    def format(self) -> Format:
+        """The format of the requests & the responses, which is binary unless the transport says."""
+        return Format.BINARY
 
     @abc.abstractmethod
     async def call(self, service: str, call: str, request: bytes) -> bytes:
@@ -89,12 +99,15 @@ class LocalTransport[C](Transport):
     context: C
     """The context of every call."""
 
+    format: Format = Format.BINARY
+    """The format of the requests & the responses."""
+
     async def call(self, service: str, call: str, request: bytes) -> bytes:
         if service != self.service.NAME:
             not_found = ServiceError(ServiceErrorReason.NOT_FOUND)
             raise ClientError.from_service_error(not_found)
         try:
-            return await self.service.handle(self.context, call, Format.BINARY, request)
+            return await self.service.handle(self.context, call, self.format, request)
         except ServiceError as error:
             raise ClientError.from_service_error(error) from error
 
@@ -110,15 +123,22 @@ async def make_call[Q, R](
     """Makes the `call` of the `service` with the `request` through the `transport`.
 
     - The request is encoded with the `request_codec`, & the response decoded with the other.
+    - The request & the response are in the format of the `transport`.
     - Raises an `INVALID_REQUEST` `ClientError` if the `request` can't be encoded.
     - Raises an `INVALID_RESPONSE` `ClientError` if the response isn't a value of the type.
     """
+    format: Format = transport.format
     try:
-        encoded: bytes = encode_value(request_codec, request)
+        if format is Format.JSON:
+            encoded: bytes = json_value(request_codec, request).encode()
+        else:
+            encoded = encode_value(request_codec, request)
     except EncodeError as error:
         raise ClientError(ClientErrorKind.INVALID_REQUEST, str(error)) from error
     response: bytes = await transport.call(service, call, encoded)
     try:
+        if format is Format.JSON:
+            return read_json_value(response_codec, response)
         return decode_value(response_codec, response)
-    except DecodeError as error:
+    except (DecodeError, JsonError) as error:
         raise ClientError(ClientErrorKind.INVALID_RESPONSE, str(error)) from error

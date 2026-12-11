@@ -1664,7 +1664,7 @@ func (s *LookupService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
-// LookupClient is a client of [Lookup], which makes its calls through a transport.
+// LookupClient is a client of [Lookup], which makes its calls through a transport in its format.
 type LookupClient struct {
 	transport protopacket.Transport
 }
@@ -1684,12 +1684,18 @@ func (c *LookupClient) Get(ctx context.Context, request uint32) (uint32, error) 
 		func(e *protopacket.Encoder) {
 			e.Uint32(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint32) error {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			(*resp) = protopacket.DecodeUint32(b)
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint32) {
+			(*resp) = uint32(r.Uint(32))
 		},
 	)
 }

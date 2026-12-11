@@ -3,10 +3,19 @@ package io.github.protopacket.service;
 /**
  * A transport of the calls of a client, which sends a call to its service and gets its response.
  *
- * <p>The request and the response are binary.
+ * <p>The request and the response are in the format of the transport.
  */
 @FunctionalInterface
 public interface Transport {
+
+    /**
+     * Gets the format of the requests and the responses, which is binary unless the transport says.
+     *
+     * @return the format
+     */
+    default Format format() {
+        return Format.BINARY;
+    }
 
     /**
      * Makes a call of a service with its request. (ex: {@code services.Greeter} and {@code greet})

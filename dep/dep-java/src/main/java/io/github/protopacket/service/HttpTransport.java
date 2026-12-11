@@ -20,9 +20,10 @@ import java.util.TreeMap;
  *
  * <ul>
  *   <li>Each call is a {@code POST} of its request to {@code {url}/{name}/{call}}.
+ *   <li>The content type of a call is the media type of the format.
  *   <li>An error is the reason of its status, with the body after its reason phrase as its message.
  *   <li>A status that isn't a reason is a {@code TRANSPORT} error.
- *   <li>A transport is immutable, so a header is set on a copy.
+ *   <li>A transport is immutable, so a header or the format is set on a copy.
  * </ul>
  */
 public final class HttpTransport implements Transport {
@@ -35,6 +36,9 @@ public final class HttpTransport implements Transport {
 
     /** The headers of every call, by their names in any case. */
     private final SortedMap<String, String> headers;
+
+    /** The format of the requests and the responses. */
+    private final Format format;
 
     /**
      * Creates a new transport of the services at a URL, which calls with a new client.
@@ -54,7 +58,7 @@ public final class HttpTransport implements Transport {
      * @throws IllegalArgumentException if the URL isn't a URI
      */
     public HttpTransport(HttpClient client, String url) {
-        this(client, trimSlashes(url), Collections.emptySortedMap());
+        this(client, trimSlashes(url), Collections.emptySortedMap(), Format.BINARY);
         URI.create(this.url);
     }
 
@@ -64,11 +68,14 @@ public final class HttpTransport implements Transport {
      * @param client the client
      * @param url the URL, without a trailing {@code /}
      * @param headers the immutable headers
+     * @param format the format
      */
-    private HttpTransport(HttpClient client, String url, SortedMap<String, String> headers) {
+    private HttpTransport(
+            HttpClient client, String url, SortedMap<String, String> headers, Format format) {
         this.client = Objects.requireNonNull(client);
         this.url = url;
         this.headers = headers;
+        this.format = Objects.requireNonNull(format);
     }
 
     /**
@@ -83,7 +90,23 @@ public final class HttpTransport implements Transport {
         headers.putAll(this.headers);
         headers.remove(Objects.requireNonNull(name));
         headers.put(name, Objects.requireNonNull(value));
-        return new HttpTransport(this.client, this.url, Collections.unmodifiableSortedMap(headers));
+        return new HttpTransport(
+                this.client, this.url, Collections.unmodifiableSortedMap(headers), this.format);
+    }
+
+    /**
+     * Gets a copy of the transport in a format.
+     *
+     * @param format the format of the requests and the responses
+     * @return the copy
+     */
+    public HttpTransport withFormat(Format format) {
+        return new HttpTransport(this.client, this.url, this.headers, format);
+    }
+
+    @Override
+    public Format format() {
+        return this.format;
     }
 
     @Override
@@ -97,7 +120,7 @@ public final class HttpTransport implements Transport {
         for (Map.Entry<String, String> header : this.headers.entrySet()) {
             builder.header(header.getKey(), header.getValue());
         }
-        builder.setHeader("Content-Type", Format.BINARY.mediaType());
+        builder.setHeader("Content-Type", this.format.mediaType());
         builder.POST(HttpRequest.BodyPublishers.ofByteArray(request));
         HttpResponse<byte[]> response;
         try {

@@ -16,6 +16,33 @@
 #include <proto_packet/service/service_result.hpp>
 #include <proto_packet/service/transport.hpp>
 
+namespace proto_packet::detail {
+
+/// Encodes the `value` of the codec `C` in the `format` to the `payload`, which it replaces.
+template <typename C>
+Error encode_payload(Format format, const typename C::Value& value,
+                     std::vector<std::uint8_t>& payload) {
+    if (format == Format::Json) {
+        std::string text;
+        const Error error = codec::write_json_to<C>(value, text);
+        payload.assign(text.begin(), text.end());
+        return error;
+    }
+    return codec::encode_to<C>(value, payload);
+}
+
+/// Decodes the `payload` in the `format` into the `value` of the codec `C`.
+template <typename C>
+Error decode_payload(Format format, Bytes payload, typename C::Value& value) {
+    if (format == Format::Json) {
+        const std::string_view text(reinterpret_cast<const char*>(payload.data()), payload.size());
+        return codec::read_json_from<C>(text, value);
+    }
+    return codec::read_value<C>(payload, value);
+}
+
+} // namespace proto_packet::detail
+
 namespace proto_packet {
 
 /// Decodes the `request` of a call in the `format`, as a value of the codec `C`.
@@ -25,14 +52,8 @@ namespace proto_packet {
 template <typename C>
 ServiceResult<typename C::Value> decode_request(Format format, Bytes request) {
     ServiceResult<typename C::Value> result(std::in_place);
-    Error error = Error::None;
-    if (format == Format::Json) {
-        const std::string_view text(reinterpret_cast<const char*>(request.data()), request.size());
-        error = codec::read_json_from<C>(text, *result);
-    } else {
-        error = codec::read_value<C>(request, *result);
-    }
-    if (error != Error::None) {
+    if (const Error error = detail::decode_payload<C>(format, request, *result);
+        error != Error::None) {
         return ServiceError(ServiceErrorReason::BadRequest, std::string(message(error)));
     }
     return result;
@@ -46,15 +67,8 @@ template <typename C>
 ServiceResult<std::vector<std::uint8_t>> encode_response(Format format,
                                                          const typename C::Value& response) {
     ServiceResult<std::vector<std::uint8_t>> result(std::in_place);
-    Error error = Error::None;
-    if (format == Format::Json) {
-        std::string text;
-        error = codec::write_json_to<C>(response, text);
-        result->assign(text.begin(), text.end());
-    } else {
-        error = codec::encode_to<C>(response, *result);
-    }
-    if (error != Error::None) {
+    if (const Error error = detail::encode_payload<C>(format, response, *result);
+        error != Error::None) {
         return ServiceError(ServiceErrorReason::InternalServerError, std::string(message(error)));
     }
     return result;
@@ -88,6 +102,7 @@ handle_call(const Context& context, Format format, Bytes request, S& service,
 ///
 /// # Note
 /// - The request is a value of the codec `Q`, & the response is a value of the codec `R`.
+/// - The request & the response are in the format of the `transport`.
 ///
 /// # Errors
 /// - `InvalidRequest`: the `request` can't be encoded.
@@ -97,8 +112,10 @@ template <typename Q, typename R>
 ClientResult<typename R::Value> make_call(const Transport& transport, std::string_view service,
                                           std::string_view call,
                                           const typename Q::Value& request) {
+    const Format format = transport.format();
     std::vector<std::uint8_t> bytes;
-    if (const Error error = codec::encode_to<Q>(request, bytes); error != Error::None) {
+    if (const Error error = detail::encode_payload<Q>(format, request, bytes);
+        error != Error::None) {
         return ClientError::invalid_request(error);
     }
     const ClientResult<std::vector<std::uint8_t>> response = transport.call(service, call, bytes);
@@ -106,7 +123,8 @@ ClientResult<typename R::Value> make_call(const Transport& transport, std::strin
         return response.error();
     }
     ClientResult<typename R::Value> result(std::in_place);
-    if (const Error error = codec::read_value<R>(*response, *result); error != Error::None) {
+    if (const Error error = detail::decode_payload<R>(format, *response, *result);
+        error != Error::None) {
         return ClientError::invalid_response(error);
     }
     return result;

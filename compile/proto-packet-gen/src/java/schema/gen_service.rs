@@ -258,7 +258,7 @@ impl JavaGenerator {
     /// Generates the client of the `service`, with a function for each call.
     ///
     /// # Note
-    /// - It makes each call through a transport of the runtime, in the binary format.
+    /// - It makes each call through a transport of the runtime, in the format of the transport.
     /// - A function takes the request & gives the response, or throws a `ClientException`.
     /// - Its only members are its fields & a function of each call, so no name of a call clashes.
     pub(crate) fn gen_service_client(
@@ -325,6 +325,7 @@ impl JavaGenerator {
     /// Generates the function of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
+    /// - The request & the response are in the format of the transport.
     /// - A request that can't be encoded is an `INVALID_REQUEST` error.
     /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
     fn gen_client_call(
@@ -336,6 +337,7 @@ impl JavaGenerator {
         function_name: &str,
         transport: &str,
     ) -> Function {
+        let format: String = file.local("format");
         let request: String = file.local("request");
         let response: String = file.local("response");
         let exception: String = file.rt("service.ClientException");
@@ -370,13 +372,17 @@ impl JavaGenerator {
         .with_comment(" @return the response")
         .with_comment(format!(" @throws {exception} if the call fails"))
         .with_semi(format!(
+            "{} {format} = this.{transport}.format()",
+            file.rt("service.Format")
+        ))
+        .with_semi(format!(
             "byte[] {response} = this.{transport}.call({}, {}, \
-             {payloads}.encodeClientRequest({request_codec}, {request}))",
+             {payloads}.encodeClientRequest({request_codec}, {format}, {request}))",
             self.string_literal(name.value()),
             self.string_literal(call.call_name().value())
         ))
         .with_semi(format!(
-            "return {payloads}.decodeClientResponse({response_codec}, {response})"
+            "return {payloads}.decodeClientResponse({response_codec}, {format}, {response})"
         ));
         if call.is_deprecated() {
             self.add_deprecated(&mut function);

@@ -15,13 +15,13 @@ from proto_packet._service import Format, ServiceError, ServiceErrorReason
 class HttpTransport(Transport):
     """A transport that calls a service over HTTP, like `asgi_app` serves it.
 
-    - Each call is a `POST` of its request to `{url}/{name}/{call}`.
+    - Each call is a `POST` of its request to `{url}/{name}/{call}`, with the media type of its format.
     - An error is the reason of its status, with the body after its reason phrase as its message.
     - A status that isn't a reason is a `TRANSPORT` error, & so is any status but 200 that isn't an error.
     - A call is made with `urllib` in a thread, so it doesn't block the event loop.
     """
 
-    __slots__ = ("_headers", "_opener", "_url")
+    __slots__ = ("_format", "_headers", "_opener", "_url")
 
     def __init__(
         self, url: str, *, opener: urllib.request.OpenerDirector | None = None
@@ -35,14 +35,32 @@ class HttpTransport(Transport):
             urllib.request.build_opener() if opener is None else opener
         )
         self._headers: Mapping[str, str] = {}
+        self._format: Format = Format.BINARY
+
+    @property
+    def format(self) -> Format:
+        return self._format
 
     def with_header(self, name: str, value: str) -> HttpTransport:
         """Gets a copy of the transport that sends the header with the `name` & the `value` with every call.
 
         - A header of the same name is replaced. (ex: `Authorization`)
         """
-        transport: HttpTransport = HttpTransport(self._url, opener=self._opener)
+        transport: HttpTransport = self._copy()
         transport._headers = {**self._headers, name: value}
+        return transport
+
+    def with_format(self, format: Format) -> HttpTransport:
+        """Gets a copy of the transport that makes its calls in the `format`, which is binary by default."""
+        transport: HttpTransport = self._copy()
+        transport._format = format
+        return transport
+
+    def _copy(self) -> HttpTransport:
+        """Gets a copy of the transport."""
+        transport: HttpTransport = HttpTransport(self._url, opener=self._opener)
+        transport._headers = self._headers
+        transport._format = self._format
         return transport
 
     async def call(self, service: str, call: str, request: bytes) -> bytes:
@@ -53,7 +71,7 @@ class HttpTransport(Transport):
         """Posts the `request` to the `url`. Gets the body of the response."""
         headers: dict[str, str] = {
             **self._headers,
-            "Content-Type": Format.BINARY.media_type,
+            "Content-Type": self._format.media_type,
         }
         http_request = urllib.request.Request(
             url, data=request, headers=headers, method="POST"

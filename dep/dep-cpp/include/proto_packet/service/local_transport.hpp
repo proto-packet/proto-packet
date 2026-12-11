@@ -25,8 +25,15 @@ template <typename Context = std::monostate>
 class LocalTransport final : public Transport {
 public:
     /// Creates a new `LocalTransport` of the `service`, which outlives it, with the `context` of its calls.
-    LocalTransport(const Service<Context>& service, Context context)
-        : service_(service), context_(std::move(context)) {}
+    ///
+    /// The `format` of the requests & the responses is binary by default.
+    LocalTransport(const Service<Context>& service, Context context,
+                   Format format = Format::Binary)
+        : service_(service), context_(std::move(context)), format_(format) {}
+
+    Format format() const noexcept override {
+        return format_;
+    }
 
     ClientResult<std::vector<std::uint8_t>> call(std::string_view service, std::string_view call,
                                                  Bytes request) const override {
@@ -34,7 +41,7 @@ public:
             return ServiceErrorReason::NotFound;
         }
         ServiceResult<std::vector<std::uint8_t>> response =
-            service_.handle(context_, call, Format::Binary, request);
+            service_.handle(context_, call, format_, request);
         if (!response) {
             return response.error();
         }
@@ -44,6 +51,7 @@ public:
 private:
     const Service<Context>& service_;
     Context context_;
+    Format format_;
 };
 
 } // namespace proto_packet

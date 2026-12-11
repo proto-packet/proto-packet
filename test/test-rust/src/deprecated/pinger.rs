@@ -109,22 +109,26 @@ impl<T: proto_packet::service::Transport> PingerClient<T> {
 
     /// Makes the `ping` call.
     pub async fn ping(&self, request: u8) -> Result<u8, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("deprecated.Pinger", "ping", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `old_ping` call.
     #[deprecated]
     pub async fn old_ping(&self, request: u8) -> Result<u8, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("deprecated.Pinger", "old_ping", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 }

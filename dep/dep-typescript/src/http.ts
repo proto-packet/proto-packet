@@ -143,13 +143,16 @@ export interface HttpTransportOptions {
 
   /** The function that fetches the response of a request, which is the global `fetch` by default. */
   readonly fetch?: ((request: Request) => Promise<Response>) | undefined;
+
+  /** The format of the requests & the responses, which is binary by default. */
+  readonly format?: Format | undefined;
 }
 
 /**
  * Creates a transport that calls the services at the `url` over HTTP, like a fetch handler serves them.
  *
  * - The `url` is the base of the paths of the calls. (ex: `https://example.com/api`)
- * - Each call is a `POST` of its request to `{url}/{service}/{call}`.
+ * - Each call is a `POST` of its request to `{url}/{service}/{call}`, with the media type of its format.
  * - An error is the reason of its status, with the body after its reason phrase as its message.
  * - A status that isn't a reason is a `Transport` error.
  */
@@ -157,10 +160,12 @@ export function httpTransport(url: string, options: HttpTransportOptions = {}): 
   const base: string = url.replace(/\/+$/, '');
   const fetch: (request: Request) => Promise<Response> =
     options.fetch ?? ((request: Request): Promise<Response> => globalThis.fetch(request));
+  const format: Format = options.format ?? 'binary';
   return {
+    format,
     async call(service: string, call: string, request: Uint8Array): Promise<Uint8Array> {
       const headers: Headers = new Headers(options.headers);
-      headers.set('content-type', formatMediaType('binary'));
+      headers.set('content-type', formatMediaType(format));
       let status: number;
       let body: Uint8Array;
       try {

@@ -24,6 +24,7 @@ import {
   type ServiceErrorReason,
   statusCode,
   type Transport,
+  transportFormat,
 } from 'proto-packet';
 import {
   C,
@@ -256,9 +257,9 @@ async function postWithKey(
   return handler(new Request('http://localhost' + path, { method: 'POST', headers, body }));
 }
 
-/** Creates the transport of the tests that answers every call with the `response`. */
-function fixedTransport(response: Uint8Array): Transport {
-  return { call: (): Promise<Uint8Array> => Promise.resolve(response) };
+/** Creates the transport of the tests that answers every call with the `response`, in the `format`. */
+function fixedTransport(format: Format, response: Uint8Array): Transport {
+  return { format, call: (): Promise<Uint8Array> => Promise.resolve(response) };
 }
 
 /** Checks that the `action` fails with a {@link ClientError} of the `kind`. */
@@ -616,6 +617,28 @@ test('a client makes its calls through a transport', async (): Promise<void> => 
   assert.equal('SilentClient' in (await import('../src/services.ts')), false);
 });
 
+test('a client makes its calls in the format of its transport', async (): Promise<void> => {
+  const transport: LocalTransport = new LocalTransport(new GreeterService(greeter), undefined, 'json');
+  assert.equal(transport.format, 'json');
+  const client: GreeterClient = new GreeterClient(transport);
+
+  // a call is in the format of the transport
+  assert.deepEqual(await client.greet({ name: 'Ada' }), { greeting: 'Hello, Ada!' });
+  assert.deepEqual(await client.step({ x: 1, y: 2 }), { x: 2, y: 3 });
+  assert.equal(await client.color(2), 'Green');
+  assert.equal(await client.sum([1, 2, 3]), 6n);
+  await rejectsClientReason(client.greet({}), 'BadRequest');
+
+  // a transport without a format is binary
+  const binary: Transport = { call: (): Promise<Uint8Array> => Promise.resolve(Point.encode({ x: 2, y: 3 })) };
+  assert.equal(transportFormat(binary), 'binary');
+  assert.deepEqual(await new GreeterClient(binary).step({ x: 1, y: 2 }), { x: 2, y: 3 });
+
+  // a response that isn't JSON of the type
+  const fixed: GreeterClient = new GreeterClient(fixedTransport('json', UTF8.encode('{"x":1}')));
+  await rejectsKind(fixed.step({ x: 1, y: 2 }), 'InvalidResponse');
+});
+
 test('a client fails with a client error', async (): Promise<void> => {
   // a local transport gives every call the same context
   const transport: LocalTransport<number> = new LocalTransport(new NamesService(new AddingNames()), 10);
@@ -626,7 +649,7 @@ test('a client fails with a client error', async (): Promise<void> => {
   await rejectsClientReason(transport.call('services.Names', 'missing', new Uint8Array()), 'NotFound');
 
   // a request that can't be encoded, & a response that isn't a value of the type
-  const client: GreeterClient = new GreeterClient(fixedTransport(Uint8Array.of(1, 2, 3)));
+  const client: GreeterClient = new GreeterClient(fixedTransport('binary', Uint8Array.of(1, 2, 3)));
   await rejectsKind(client.color(0x10000), 'InvalidRequest');
   await rejectsKind(client.step({ x: 1, y: 2 }), 'InvalidResponse');
 
@@ -653,6 +676,16 @@ test('a client calls a service over HTTP', async (): Promise<void> => {
   const step: Promise<Uint8Array> = transport.call('services.Greeter', 'step', Uint8Array.of(1));
   await rejectsClientReason(step, 'BadRequest', 'expected at least 8 bytes, got 1');
   await rejectsClientReason(transport.call('services.Greeter', 'missing', new Uint8Array()), 'NotFound');
+
+  // a call in JSON, & its error
+  const json: Transport = httpTransport('http://localhost', { fetch, format: 'json' });
+  assert.equal(json.format, 'json');
+  const jsonClient: GreeterClient = new GreeterClient(json);
+  assert.deepEqual(await jsonClient.step({ x: 1, y: 2 }), { x: 2, y: 3 });
+  assert.equal(await jsonClient.sum([1, 2, 3]), 6n);
+  await rejectsClientReason(jsonClient.greet({}), 'BadRequest');
+  const jsonStep: Promise<Uint8Array> = json.call('services.Greeter', 'step', UTF8.encode('[1]'));
+  await rejectsClientReason(jsonStep, 'BadRequest', 'expected an array of 2 fields, got 1');
 
   // a status that isn't a reason, & a call that doesn't reach the service
   await rejectsKind(transport.call('services.Greeter', 'teapot', new Uint8Array()), 'Transport');

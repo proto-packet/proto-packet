@@ -5,6 +5,7 @@ package deprecated
 import io.github.protopacket.codec.Payloads
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
+import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
 
 /** A client of [Pinger], which makes its calls through a transport. */
@@ -19,13 +20,14 @@ class PingerClient(
      */
     @Throws(ClientException::class)
     fun ping(request: Byte): Byte {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "deprecated.Pinger",
                 "ping",
-                Payloads.encodeClientRequest(Scalars.U8, request),
+                Payloads.encodeClientRequest(Scalars.U8, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U8, response)
+        return Payloads.decodeClientResponse(Scalars.U8, format, response)
     }
 
     /**
@@ -36,12 +38,13 @@ class PingerClient(
     @Throws(ClientException::class)
     @Deprecated("Deprecated in the schema.")
     fun oldPing(request: Byte): Byte {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "deprecated.Pinger",
                 "old_ping",
-                Payloads.encodeClientRequest(Scalars.U8, request),
+                Payloads.encodeClientRequest(Scalars.U8, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U8, response)
+        return Payloads.decodeClientResponse(Scalars.U8, format, response)
     }
 }

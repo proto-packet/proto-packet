@@ -14,7 +14,7 @@ import (
 
 // Transport is a protopacket.Transport that calls services over HTTP, like Handler serves them.
 //
-//   - Each call is a POST of its request to {url}/{service}/{call}.
+//   - Each call is a POST of its request to {url}/{service}/{call}, with the media type of its format.
 //   - An error is the reason of its status, with the body after its reason phrase as its message.
 //   - A status that isn't a reason is a ClientTransport error.
 type Transport struct {
@@ -25,11 +25,14 @@ type Transport struct {
 
 	// header is the header of every call.
 	header http.Header
+
+	// format is the format of the requests & the responses.
+	format protopacket.Format
 }
 
 // NewTransport creates a new [Transport] of the services at the url. (ex: https://example.com/api)
 //
-// It calls with http.DefaultClient.
+// It calls with http.DefaultClient, in the binary format.
 func NewTransport(url string) *Transport {
 	return NewTransportWithClient(http.DefaultClient, url)
 }
@@ -47,10 +50,22 @@ func NewTransportWithClient(client *http.Client, url string) *Transport {
 func (t *Transport) WithHeader(name, value string) *Transport {
 	header := t.header.Clone()
 	header.Set(name, value)
-	return &Transport{client: t.client, url: t.url, header: header}
+	return &Transport{client: t.client, url: t.url, header: header, format: t.format}
 }
 
-// Call calls the call of the service with the request.
+// WithFormat gets a copy of the transport that calls in the format.
+//
+// The service answers in the format of the request.
+func (t *Transport) WithFormat(format protopacket.Format) *Transport {
+	return &Transport{client: t.client, url: t.url, header: t.header, format: format}
+}
+
+// Format gets the format of the requests & the responses.
+func (t *Transport) Format() protopacket.Format {
+	return t.format
+}
+
+// Call calls the call of the service with the request, in the format of the transport.
 func (t *Transport) Call(
 	ctx context.Context,
 	service, call string,
@@ -64,7 +79,7 @@ func (t *Transport) Call(
 	for name, values := range t.header {
 		r.Header[name] = values
 	}
-	r.Header.Set("Content-Type", protopacket.FormatBinary.MediaType())
+	r.Header.Set("Content-Type", t.format.MediaType())
 	response, err := t.client.Do(r)
 	if err != nil {
 		return nil, &protopacket.ClientError{Kind: protopacket.ClientTransport, Err: err}

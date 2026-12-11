@@ -7,7 +7,7 @@ impl FileContext<'_> {
     /// Generates the client of the `service` with the interface `name`.
     ///
     /// # Note
-    /// - The client makes each call through a transport of the runtime, in the binary format.
+    /// - The client makes each call through a transport of the runtime, in the format of the transport.
     /// - Its transport is a private field, so no call can be named like it.
     /// - A service without calls has no client.
     pub(crate) fn gen_service_client(
@@ -86,6 +86,7 @@ impl FileContext<'_> {
     ///
     /// # Note
     /// - The method encodes the request, makes the call through the transport & decodes the response.
+    /// - The request & the response are in the format of the transport.
     /// - A request that can't be encoded is an `InvalidRequest` error.
     /// - A response that can't be decoded is an `InvalidResponse` error.
     fn gen_client_call(&mut self, code: &mut ScriptCode, service: &Service, call: &ServiceCall) {
@@ -106,10 +107,11 @@ impl FileContext<'_> {
             code.line(format!("{request},"));
             code.reopen(format!("){response} {{"));
         }
+        code.line("const format = pp.transportFormat(this.#transport);");
         let request_codec: String = self.codec(call.request());
         let encode: ScriptExpr = ScriptExpr::call(
             "pp.encodeClientRequest",
-            &[request_codec.as_str(), "request"],
+            &[request_codec.as_str(), "format", "request"],
         );
         let args: Vec<ScriptExpr> = vec![
             ScriptExpr::text(self.service_name(service)),
@@ -122,7 +124,7 @@ impl FileContext<'_> {
         let response_codec: String = self.codec(call.response());
         let decode: ScriptExpr = ScriptExpr::call(
             "pp.decodeClientResponse",
-            &[response_codec.as_str(), "response"],
+            &[response_codec.as_str(), "format", "response"],
         );
         code.expr("return ", &decode, ";");
         code.close("}");

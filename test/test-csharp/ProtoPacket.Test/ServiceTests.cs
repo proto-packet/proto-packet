@@ -434,6 +434,38 @@ public class ServiceTests
     }
 
     [Fact]
+    public async Task CallsJsonClients()
+    {
+        GreeterService<NoContext> service = new GreeterService<NoContext>(new TestGreeter());
+        LocalTransport<NoContext> transport = new LocalTransport(service).WithFormat(Format.Json);
+        Assert.Equal(Format.Json, transport.Format);
+        GreeterClient client = new GreeterClient(transport);
+        CancellationToken none = CancellationToken.None;
+
+        // a call is in the format of the transport
+        GreetResponse response = await client.GreetAsync(new GreetRequest { Name = "Ada" }, none);
+        Assert.Equal("Hello, Ada!", response.Greeting);
+        Point point = new Point { X = 1, Y = 2 };
+        Assert.Equal(new Point { X = 2, Y = 3 }, await client.StepAsync(point, none));
+        Assert.Equal(Color.Green, await client.ColorAsync(2, none));
+        Assert.Equal(6UL, await client.SumAsync([1, 2, 3], none));
+        ServiceErrorReason reason = await ClientReason(client.GreetAsync(new GreetRequest(), none));
+        Assert.Equal(ServiceErrorReason.BadRequest, reason);
+
+        // a response that isn't JSON of the type
+        client = new GreeterClient(new FixedTransport(Format.Json, "{\"x\":1}"u8.ToArray()));
+        ClientException error =
+            await Assert.ThrowsAsync<ClientException>(() => client.StepAsync(point, none));
+        Assert.Equal(ClientErrorKind.InvalidResponse, error.Kind);
+        Assert.IsType<PacketException>(error.InnerException);
+
+        // a format that isn't a case
+        client = new GreeterClient(new FixedTransport((Format)2, []));
+        error = await Assert.ThrowsAsync<ClientException>(() => client.StepAsync(point, none));
+        Assert.Equal(ClientErrorKind.InvalidRequest, error.Kind);
+    }
+
+    [Fact]
     public async Task FailsClientCalls()
     {
         // a local transport gives every call the same context
@@ -450,7 +482,7 @@ public class ServiceTests
         Assert.Equal(ServiceErrorReason.NotFound, await ClientReason(found));
 
         // a response that isn't a value of the type
-        GreeterClient client = new GreeterClient(new FixedTransport([1, 2, 3]));
+        GreeterClient client = new GreeterClient(new FixedTransport(Format.Binary, [1, 2, 3]));
         Point point = new Point { X = 1, Y = 2 };
         ClientException error =
             await Assert.ThrowsAsync<ClientException>(() => client.StepAsync(point, none));
@@ -490,6 +522,16 @@ public class ServiceTests
         Assert.Equal("expected 8 bytes, got 1", serviceError.Detail);
         Task<byte[]> found = transport.CallAsync("services.Greeter", "missing", truncated, none);
         Assert.Equal(ServiceErrorReason.NotFound, await ClientReason(found));
+
+        // a call in JSON, & its error
+        HttpTransport json = transport.WithFormat(Format.Json);
+        GreeterClient jsonClient = new GreeterClient(json);
+        Assert.Equal(new Point { X = 2, Y = 3 }, await jsonClient.StepAsync(point, none));
+        Assert.Equal(6UL, await jsonClient.SumAsync([1, 2, 3], none));
+        Task<GreetResponse> nameless = jsonClient.GreetAsync(new GreetRequest(), none);
+        Assert.Equal(ServiceErrorReason.BadRequest, await ClientReason(nameless));
+        found = json.CallAsync("services.Greeter", "step", truncated, none);
+        Assert.Equal(ServiceErrorReason.BadRequest, await ClientReason(found));
 
         // a status that isn't a reason
         error = await Assert.ThrowsAsync<ClientException>(
@@ -747,8 +789,13 @@ public class ServiceTests
     /// <summary>
     /// The transport of the tests that answers every call with the same <paramref name="response"/>.
     /// </summary>
-    private sealed class FixedTransport(byte[] response) : ITransport
+    /// <remarks>
+    /// The response is in the <paramref name="format"/>.
+    /// </remarks>
+    private sealed class FixedTransport(Format format, byte[] response) : ITransport
     {
+        public Format Format => format;
+
         public Task<byte[]> CallAsync(
             string service,
             string call,

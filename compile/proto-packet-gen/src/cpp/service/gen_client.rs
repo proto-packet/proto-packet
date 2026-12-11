@@ -18,7 +18,7 @@ impl CppGenerator {
     /// Gets the client of the `service` with the linked `name`.
     ///
     /// # Note
-    /// - It holds a reference to a transport of the runtime, which makes each call in the binary format.
+    /// - It holds a reference to a transport of the runtime, & makes each call in the format of the transport.
     /// - It isn't a template, since a call through a transport has no context.
     pub(crate) fn client_class(
         &self,

@@ -1353,7 +1353,7 @@ static void services_check_client_reason(
 
 /** A client makes each call through its transport, & gets its response or its error. */
 static void test_clients(void) {
-    pp_local_transport local = {test_services_Greeter_service(&greeter), NULL};
+    pp_local_transport local = {test_services_Greeter_service(&greeter), NULL, PP_FORMAT_BINARY};
     test_services_GreeterClient client = {pp_local_transport_get(&local)};
     pp_arena arena;
     pp_arena_init(&arena);
@@ -1391,7 +1391,7 @@ static void test_clients(void) {
     services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
 
     // the functions of a client are named like the members of the service
-    pp_local_transport names = {test_services_Names_service(&keywords), NULL};
+    pp_local_transport names = {test_services_Names_service(&keywords), NULL, PP_FORMAT_BINARY};
     test_services_NamesClient names_client = {pp_local_transport_get(&names)};
     uint32_t one = 1;
     uint32_t found[4] = {0, 0, 0, 0};
@@ -1403,6 +1403,56 @@ static void test_clients(void) {
     pp_arena_free(&arena);
 }
 
+/** A client makes each call in the format of its transport. */
+static void test_json_clients(void) {
+    pp_local_transport local = {test_services_Greeter_service(&greeter), NULL, PP_FORMAT_JSON};
+    pp_transport transport = pp_local_transport_get(&local);
+    CHECK(transport.format == PP_FORMAT_JSON);
+    test_services_GreeterClient client = {transport};
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+
+    // a call is in the format of the transport
+    test_services_GreetRequest request = {{true, {"Ada", 3}}, {NULL, 0}};
+    test_services_GreetResponse greeting;
+    if (CHECK_OK(test_services_GreeterClient_greet(&client, &request, &arena, &greeting, &error))) {
+        pp_string text = greeting.greeting.value;
+        CHECK(
+            greeting.greeting.present && services_is_bytes(text.data, text.len, "Hello, Ada!", 11)
+        );
+    }
+    test_structs_nested_Point point = {1, 2};
+    test_structs_nested_Point stepped;
+    CHECK_OK(test_services_GreeterClient_step(&client, &point, &arena, &stepped, &error));
+    CHECK(stepped.x == 2 && stepped.y == 3);
+    uint16_t tag = 2;
+    test_Option_enums_colors_Color color;
+    CHECK_OK(test_services_GreeterClient_color(&client, &tag, &arena, &color, &error));
+    CHECK(color.present && color.value == test_enums_colors_Color_Green);
+    uint32_t numbers[] = {1, 2, 3};
+    test_List_u32 list = {numbers, 3};
+    uint64_t sum = 0;
+    CHECK_OK(test_services_GreeterClient_sum(&client, &list, &arena, &sum, &error));
+    CHECK(sum == 6);
+    test_services_GreetRequest nameless = {{false, {NULL, 0}}, {NULL, 0}};
+    pp_error result =
+        test_services_GreeterClient_greet(&client, &nameless, &arena, &greeting, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+
+    // a response that isn't JSON of the type
+    const char *json = "{\"x\":1}";
+    pp_bytes fixed = {(const uint8_t *)json, strlen(json)};
+    test_services_GreeterClient fixed_client = {{&fixed, fixed_call, PP_FORMAT_JSON}};
+    CHECK_ERROR(
+        test_services_GreeterClient_step(&fixed_client, &point, &arena, &stepped, &error),
+        PP_ERROR_CLIENT
+    );
+    CHECK(error.kind == PP_CLIENT_INVALID_RESPONSE && error.cause == PP_ERROR_JSON_MISSING_FIELD);
+    CHECK(stepped.x == 0 && stepped.y == 0);
+    pp_arena_free(&arena);
+}
+
 /** A client fails with the kind of its error. */
 static void test_client_errors(void) {
     pp_arena arena;
@@ -1411,7 +1461,7 @@ static void test_client_errors(void) {
 
     // a local transport gives every call the same context
     uint32_t ten = 10;
-    pp_local_transport local = {test_services_Names_service(&adding), &ten};
+    pp_local_transport local = {test_services_Names_service(&adding), &ten, PP_FORMAT_BINARY};
     pp_transport transport = pp_local_transport_get(&local);
     test_services_NamesClient client = {transport};
     uint32_t one = 1;
@@ -1439,7 +1489,11 @@ static void test_client_errors(void) {
     services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
 
     // a request that can't be encoded
-    pp_local_transport greeter_local = {test_services_Greeter_service(&greeter), NULL};
+    pp_local_transport greeter_local = {
+        test_services_Greeter_service(&greeter),
+        NULL,
+        PP_FORMAT_BINARY,
+    };
     test_services_GreeterClient greeter_client = {pp_local_transport_get(&greeter_local)};
     test_services_GreetRequest bad_name = {{true, {"\xFF", 1}}, {NULL, 0}};
     test_services_GreetResponse greeting;
@@ -1452,7 +1506,7 @@ static void test_client_errors(void) {
     // a response that isn't a value of the type
     const uint8_t bytes[] = {1, 2, 3};
     pp_bytes fixed = {bytes, 3};
-    test_services_GreeterClient fixed_client = {{&fixed, fixed_call}};
+    test_services_GreeterClient fixed_client = {{&fixed, fixed_call, PP_FORMAT_BINARY}};
     test_structs_nested_Point point = {1, 2};
     test_structs_nested_Point stepped;
     CHECK_ERROR(
@@ -1482,6 +1536,7 @@ const test_case service_tests[] = {
     {"error_reasons", test_error_reasons},
     {"other_errors", test_other_errors},
     {"clients", test_clients},
+    {"json_clients", test_json_clients},
     {"client_errors", test_client_errors},
 };
 

@@ -19,6 +19,7 @@ export {
   encodeClientRequest,
   LocalTransport,
   type Transport,
+  transportFormat,
 } from './client.ts';
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';

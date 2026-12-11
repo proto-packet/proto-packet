@@ -162,7 +162,7 @@ const proto_packet::HttpResponse response = proto_packet::handle_http(service, a
 - The context is default-constructible, since a `ServiceResult` holds a value even with an error.
 
 A service with calls also has a client `{Name}Client`, which makes each call through a `proto_packet::Transport`.
-It holds a reference to the transport, & a call takes its request & gets its response, in the binary format.
+It holds a reference to the transport, & a call takes its request & gets its response, in the format of the transport.
 
 ```cpp
 const app::model::greeting::GreeterService service(greeter);
@@ -181,7 +181,9 @@ A call of a client fails with a `proto_packet::ClientError`, whose kind is why:
 | `Service`         | The service answered with an error, which is its `service_error`. |
 | `InvalidResponse` | Its response can't be decoded.                                    |
 
+- A transport has a `format`, which is binary unless the transport says.
 - A `proto_packet::LocalTransport` calls a service in this process, with the same context for every call.
+- A local transport takes a format after the context, & is binary without one.
 - A call of another service through a local transport is `NotFound`.
 
 ## Compilers

@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * The requests and the responses of the calls of a service, which are values of any type.
  *
- * <p>A value is encoded with no length, or is its JSON text in UTF-8. A client's are binary.
+ * <p>A value is encoded with no length, or is its JSON text in UTF-8.
  */
 public final class Payloads {
 
@@ -39,15 +39,7 @@ public final class Payloads {
     public static <T> T decodeRequest(Codec<T> codec, Format format, byte[] request)
             throws ServiceException {
         try {
-            return switch (format) {
-                case BINARY -> codec.decode(request, 0, request.length, Packet.MAX_NESTED_LEVELS);
-                case JSON -> {
-                    JsonReader reader = new JsonReader(utf8(request));
-                    T value = codec.readJson(reader);
-                    reader.end();
-                    yield value;
-                }
-            };
+            return decode(codec, format, request);
         } catch (DecodeException | JsonException error) {
             throw new ServiceException(ServiceErrorReason.BAD_REQUEST, error.getMessage());
         }
@@ -67,18 +59,7 @@ public final class Payloads {
     public static <T> byte[] encodeResponse(Codec<T> codec, Format format, T response)
             throws ServiceException {
         try {
-            return switch (format) {
-                case BINARY -> {
-                    Writer writer = new Writer();
-                    codec.encode(response, writer);
-                    yield writer.toByteArray();
-                }
-                case JSON -> {
-                    JsonWriter writer = new JsonWriter();
-                    codec.writeJson(response, writer);
-                    yield writer.toString().getBytes(StandardCharsets.UTF_8);
-                }
-            };
+            return encode(codec, format, response);
         } catch (EncodeException error) {
             throw new ServiceException(
                     ServiceErrorReason.INTERNAL_SERVER_ERROR, error.getMessage());
@@ -86,19 +67,19 @@ public final class Payloads {
     }
 
     /**
-     * Encodes the request of a call of a client.
+     * Encodes the request of a call of a client in a format.
      *
      * @param codec the codec of the request
+     * @param format the format
      * @param request the request
      * @param <T> the type of the request
      * @return the encoded request
      * @throws ClientException an {@code INVALID_REQUEST} error if the request can't be encoded
      */
-    public static <T> byte[] encodeClientRequest(Codec<T> codec, T request) throws ClientException {
+    public static <T> byte[] encodeClientRequest(Codec<T> codec, Format format, T request)
+            throws ClientException {
         try {
-            Writer writer = new Writer();
-            codec.encode(request, writer);
-            return writer.toByteArray();
+            return encode(codec, format, request);
         } catch (EncodeException error) {
             throw new ClientException(
                     ClientException.Kind.INVALID_REQUEST, error.getMessage(), error);
@@ -106,23 +87,72 @@ public final class Payloads {
     }
 
     /**
-     * Decodes the response of a call of a client.
+     * Decodes the response of a call of a client in a format.
      *
      * @param codec the codec of the response
+     * @param format the format
      * @param response the encoded response
      * @param <T> the type of the response
      * @return the response
      * @throws ClientException an {@code INVALID_RESPONSE} error if the response is not a value of
      *     the type
      */
-    public static <T> T decodeClientResponse(Codec<T> codec, byte[] response)
+    public static <T> T decodeClientResponse(Codec<T> codec, Format format, byte[] response)
             throws ClientException {
         try {
-            return codec.decode(response, 0, response.length, Packet.MAX_NESTED_LEVELS);
-        } catch (DecodeException error) {
+            return decode(codec, format, response);
+        } catch (DecodeException | JsonException error) {
             throw new ClientException(
                     ClientException.Kind.INVALID_RESPONSE, error.getMessage(), error);
         }
+    }
+
+    /**
+     * Encodes a value in a format.
+     *
+     * @param codec the codec of the value
+     * @param format the format
+     * @param value the value
+     * @param <T> the type of the value
+     * @return the encoded value
+     */
+    private static <T> byte[] encode(Codec<T> codec, Format format, T value) {
+        return switch (format) {
+            case BINARY -> {
+                Writer writer = new Writer();
+                codec.encode(value, writer);
+                yield writer.toByteArray();
+            }
+            case JSON -> {
+                JsonWriter writer = new JsonWriter();
+                codec.writeJson(value, writer);
+                yield writer.toString().getBytes(StandardCharsets.UTF_8);
+            }
+        };
+    }
+
+    /**
+     * Decodes a value in a format.
+     *
+     * @param codec the codec of the value
+     * @param format the format
+     * @param bytes the encoded value
+     * @param <T> the type of the value
+     * @return the value
+     * @throws DecodeException if the binary is not a value of the type
+     * @throws JsonException if the JSON is not a value of the type
+     */
+    private static <T> T decode(Codec<T> codec, Format format, byte[] bytes)
+            throws DecodeException, JsonException {
+        return switch (format) {
+            case BINARY -> codec.decode(bytes, 0, bytes.length, Packet.MAX_NESTED_LEVELS);
+            case JSON -> {
+                JsonReader reader = new JsonReader(utf8(bytes));
+                T value = codec.readJson(reader);
+                reader.end();
+                yield value;
+            }
+        };
     }
 
     /**

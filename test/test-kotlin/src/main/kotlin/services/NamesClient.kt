@@ -5,6 +5,7 @@ package services
 import io.github.protopacket.codec.Payloads
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
+import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
 
 /** A client of [Names], which makes its calls through a transport. */
@@ -19,13 +20,14 @@ class NamesClient(
      */
     @Throws(ClientException::class)
     fun type(request: Int): Int {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Names",
                 "type",
-                Payloads.encodeClientRequest(Scalars.U32, request),
+                Payloads.encodeClientRequest(Scalars.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, response)
+        return Payloads.decodeClientResponse(Scalars.U32, format, response)
     }
 
     /**
@@ -35,13 +37,14 @@ class NamesClient(
      */
     @Throws(ClientException::class)
     fun self(request: Int): Int {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Names",
                 "self",
-                Payloads.encodeClientRequest(Scalars.U32, request),
+                Payloads.encodeClientRequest(Scalars.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, response)
+        return Payloads.decodeClientResponse(Scalars.U32, format, response)
     }
 
     /**
@@ -51,13 +54,14 @@ class NamesClient(
      */
     @Throws(ClientException::class)
     fun handle(request: Int): Int {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Names",
                 "handle",
-                Payloads.encodeClientRequest(Scalars.U32, request),
+                Payloads.encodeClientRequest(Scalars.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, response)
+        return Payloads.decodeClientResponse(Scalars.U32, format, response)
     }
 
     /**
@@ -67,12 +71,13 @@ class NamesClient(
      */
     @Throws(ClientException::class)
     fun new(request: Int): Int {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Names",
                 "new",
-                Payloads.encodeClientRequest(Scalars.U32, request),
+                Payloads.encodeClientRequest(Scalars.U32, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U32, response)
+        return Payloads.decodeClientResponse(Scalars.U32, format, response)
     }
 }
