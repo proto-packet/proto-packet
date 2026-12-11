@@ -24,7 +24,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A header is named by the snake case of its type, so `HTTPServer` & `HttpServer` conflict.
-    /// - A service also makes its dispatcher. (ex: `GreeterService`)
+    /// - A service also makes its dispatcher & its client. (ex: `GreeterService`)
     /// - A struct, a message or a variant also makes its forms. (ex: `PointRef`)
     /// - A builder is named even for a type that is its own builder, so a change doesn't rename.
     /// - A service can't be named like its context, which is a template parameter of its class.
@@ -60,6 +60,7 @@ impl CppGenerator {
                     }
                     if matches!(type_dec, TypeDec::Service(_)) {
                         names.push(self.dispatcher_name(cpp_name));
+                        names.push(self.client_name(cpp_name));
                     }
                     names
                         .into_iter()

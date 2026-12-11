@@ -43,10 +43,11 @@ impl PythonGenerator {
         "uuid",
     ];
 
-    /// The names a call can't have, since the class of its service uses them.
+    /// The names a call can't have, since the class of its service or its client uses them.
     ///
     /// # Note
     /// - A method would hide a type or a module the annotations & decorators after it use.
+    /// - A method of the client would hide its transport. (`transport`)
     const RESERVED_CALLS: &[&str] = &[
         "abc",
         "bool",
@@ -56,6 +57,7 @@ impl PythonGenerator {
         "int",
         "pp",
         "str",
+        "transport",
         "tuple",
         "uuid",
     ];

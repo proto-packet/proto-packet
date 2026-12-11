@@ -15,11 +15,12 @@ The code of a version of the compiler needs the same version of this crate.
 
 ## Features
 
-| Feature | Turns On                                                                                        |
-|---------|-------------------------------------------------------------------------------------------------|
-| `serde` | The `serial` module & serde for the runtime's types, which code generated with `--serde` needs. |
-| `json`  | `serde`, & JSON requests & responses for services, with floats read exactly.                    |
-| `axum`  | `service::router`, `service::Authorize`, & `ServiceError` as an axum response.                  |
+| Feature   | Turns On                                                                                        |
+|-----------|-------------------------------------------------------------------------------------------------|
+| `serde`   | The `serial` module & serde for the runtime's types, which code generated with `--serde` needs. |
+| `json`    | `serde`, & JSON requests & responses for services, with floats read exactly.                    |
+| `axum`    | `service::router`, `service::Authorize`, & `ServiceError` as an axum response.                  |
+| `reqwest` | `service::HttpTransport`, which calls the services of clients over HTTP.                        |
 
 No feature is on by default.
 

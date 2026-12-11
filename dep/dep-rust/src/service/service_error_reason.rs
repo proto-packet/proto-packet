@@ -49,6 +49,32 @@ pub enum ServiceErrorReason {
 }
 
 impl ServiceErrorReason {
+    //! Construction
+
+    /// Gets the reason with the HTTP `status_code`.
+    #[must_use]
+    pub const fn from_status_code(status_code: u16) -> Option<Self> {
+        match status_code {
+            400 => Some(Self::BadRequest),
+            401 => Some(Self::Unauthorized),
+            403 => Some(Self::Forbidden),
+            404 => Some(Self::NotFound),
+            405 => Some(Self::MethodNotAllowed),
+            408 => Some(Self::RequestTimeout),
+            409 => Some(Self::Conflict),
+            415 => Some(Self::UnsupportedMediaType),
+            429 => Some(Self::TooManyRequests),
+            500 => Some(Self::InternalServerError),
+            501 => Some(Self::NotImplemented),
+            502 => Some(Self::BadGateway),
+            503 => Some(Self::ServiceUnavailable),
+            504 => Some(Self::GatewayTimeout),
+            _ => None,
+        }
+    }
+}
+
+impl ServiceErrorReason {
     //! Properties
 
     /// Gets the HTTP status code.

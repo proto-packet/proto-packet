@@ -56,6 +56,8 @@ const char *pp_error_text(pp_error error) {
             return "a JSON name is not a case";
         case PP_ERROR_SERVICE:
             return "a call failed with a service error";
+        case PP_ERROR_CLIENT:
+            return "a call failed with a client error";
     }
     return "unknown error";
 }

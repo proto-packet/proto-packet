@@ -112,3 +112,20 @@ app = pp.asgi_app(GreeterService(MyGreeter()))
 - The `authorize` function given to `asgi_app` gets the name of the service & the call, & the ASGI scope.
 - It gets the context of the call, or raises a `pp.ServiceError`. (ex: `UNAUTHORIZED`)
 - A call is authorized before its request is read, & without `authorize` its context is `None`.
+
+```python
+import asyncio
+
+import proto_packet as pp
+from schema.greetings import GreeterClient, GreetRequest
+
+client = GreeterClient(pp.HttpTransport("https://example.com/api"))
+response = asyncio.run(client.greet(GreetRequest(name="Ada")))
+```
+
+- A service with calls has a client, with an async method for each call that takes the request.
+- A client makes its calls through a `pp.Transport`, which sends the binary request & gets the response.
+- `pp.LocalTransport` calls a `pp.Service` in this process, with the same context for every call.
+- `pp.HttpTransport` posts a call to an `asgi_app`, with `urllib` in a thread, & `with_header` adds a header.
+- A call fails with a `pp.ClientError`, whose `pp.ClientErrorKind` says what went wrong.
+- A `SERVICE` error has the `pp.ServiceError` the service answered with as its `service_error`.

@@ -9,7 +9,8 @@
 
 ## Services
 
-- Add generated clients of the services in every language.
+- Add an HTTP transport of clients in C & C++. (ex: libcurl)
+- Add JSON as an option of clients.
 
 ## C
 

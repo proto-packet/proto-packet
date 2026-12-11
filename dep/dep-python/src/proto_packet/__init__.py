@@ -4,10 +4,12 @@
 - Its encoded bytes are read in place by its `Ref`, & are set by its `Mut` & its `Buf`.
 - A wrapper of an implementation of a service is a `Service`, which `asgi_app` serves.
 - An `Authorize` function of `asgi_app` gets the context of each call.
+- A client makes its calls through a `Transport`, such as a `LocalTransport` or an `HttpTransport`.
 - The `support` module is for the generated code.
 """
 
 from proto_packet._asgi import DEFAULT_BODY_LIMIT, Authorize, asgi_app
+from proto_packet._client import ClientError, ClientErrorKind, LocalTransport, Transport
 from proto_packet._codec import MAX_NESTED_LEVELS
 from proto_packet._errors import DecodeError, EncodeError, JsonError, Reason
 from proto_packet._forms import (
@@ -20,6 +22,7 @@ from proto_packet._forms import (
     VariantBuf,
     VariantRef,
 )
+from proto_packet._http_transport import HttpTransport
 from proto_packet._packet import (
     Message,
     Packet,
@@ -60,15 +63,19 @@ __all__ = [
     "MAX_NESTED_LEVELS",
     "Authorize",
     "BitsRef",
+    "ClientError",
+    "ClientErrorKind",
     "Date",
     "DecodeError",
     "Duration",
     "EncodeError",
     "Format",
     "FrozenMap",
+    "HttpTransport",
     "JsonError",
     "ListRef",
     "ListView",
+    "LocalTransport",
     "MapRef",
     "MapView",
     "MappedList",
@@ -94,6 +101,7 @@ __all__ = [
     "StructMut",
     "StructRef",
     "TimeOfDay",
+    "Transport",
     "UnknownField",
     "Variant",
     "VariantBuf",

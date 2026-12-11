@@ -9,6 +9,7 @@ use std::path::PathBuf;
 /// - Each schema file is a module, with a type & a codec of the same name for each type.
 /// - The codec has the code of the type, & the runtime package `proto-packet` has the rest.
 /// - A service is an interface, & a class that dispatches its calls to an implementation.
+/// - A service with calls has a client, which makes its calls through a transport.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct ScriptGenerator {

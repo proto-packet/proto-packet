@@ -90,16 +90,21 @@ pub(crate) trait JvmGenerator {
     /// Gets the name of the class of the `service` that is a runtime service. (ex: `GreeterService`)
     fn service_class_name(&self, service: &Service) -> String;
 
+    /// Gets the name of the client of the `service`. (ex: `GreeterClient`)
+    fn service_client_name(&self, service: &Service) -> String;
+
     /// Gets the names of the types the `type_dec` makes in its package.
     ///
     /// # Note
-    /// - A service makes its interface & its class that is a runtime service.
+    /// - A service makes its interface, its class that is a runtime service & its client.
+    /// - The name of the client is taken even when a service without calls has no client.
     /// - A struct, a message or a variant makes its forms. (ex: `PointRef`)
     fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
         let name: String = self.type_dec_name(type_dec);
         let mut names: Vec<String> = vec![name.clone()];
         if let TypeDec::Service(service) = type_dec {
             names.push(self.service_class_name(service));
+            names.push(self.service_client_name(service));
         }
         for form in Form::of(type_dec) {
             names.push(form.name(name.as_str()));

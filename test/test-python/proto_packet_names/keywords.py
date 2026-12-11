@@ -180,6 +180,9 @@ class Commands[C_](abc.ABC):
 
         // A call named like the context of a call, whose types are named like the type of the context.
         context: keywords.C returns keywords.C;
+
+        // A call named like the transport of the client.
+        transport: u8 returns u8;
     }
     ```
     """
@@ -209,13 +212,17 @@ class Commands[C_](abc.ABC):
     async def context(self, context: C_, request: C) -> C:
         """A call named like the context of a call, whose types are named like the type of the context."""
 
+    @abc.abstractmethod
+    async def transport_(self, context: C_, request: int) -> int:
+        """A call named like the transport of the client."""
+
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class CommandsService[C_](pp.Service[C_]):
     """An implementation of `Commands` as a runtime service."""
 
     NAME = "keywords.Commands"
-    CALLS = ("ping", "import", "abc", "int", "getValue", "context")
+    CALLS = ("ping", "import", "abc", "int", "getValue", "context", "transport")
 
     service: Commands[C_]
     """The implementation of the service."""
@@ -282,8 +289,102 @@ class CommandsService[C_](pp.Service[C_]):
                     format,
                     request,
                 )
+            case "transport":
+                return await pps.handle_call(
+                    self.service.transport_,
+                    pps.U8,
+                    pps.U8,
+                    context,
+                    format,
+                    request,
+                )
             case _:
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class CommandsClient:
+    """A client of `Commands`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def ping(self, request: int) -> int:
+        """Makes the `ping` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "ping",
+            pps.U8,
+            pps.U8,
+            request,
+        )
+
+    async def import_(self, request: int) -> int | None:
+        """Makes the `import` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "import",
+            pps.U8,
+            _Commands__import__response,
+            request,
+        )
+
+    async def abc_(self, request: int) -> int:
+        """Makes the `abc` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "abc",
+            pps.U8,
+            pps.U8,
+            request,
+        )
+
+    async def int_(self, request: int) -> int:
+        """Makes the `int` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "int",
+            pps.I32,
+            pps.I32,
+            request,
+        )
+
+    async def get_value(self, request: int) -> int:
+        """Makes the `getValue` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "getValue",
+            pps.U8,
+            pps.U8,
+            request,
+        )
+
+    async def context(self, request: C) -> C:
+        """Makes the `context` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "context",
+            _C,
+            _C,
+            request,
+        )
+
+    async def transport_(self, request: int) -> int:
+        """Makes the `transport` call."""
+        return await pps.make_call(
+            self.transport,
+            "keywords.Commands",
+            "transport",
+            pps.U8,
+            pps.U8,
+            request,
+        )
 
 
 class KeywordsView(typing.Protocol):

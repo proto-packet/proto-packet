@@ -9,16 +9,18 @@ use axum::http::request::Parts;
 use axum::http::{Request, StatusCode};
 use axum::response::IntoResponse;
 use proto_packet::service::{
-    Authorize, Format, Service, ServiceError, ServiceErrorReason, authorized_router, router,
+    Authorize, ClientError, Format, HttpTransport, LocalTransport, Service, ServiceError,
+    ServiceErrorReason, Transport, authorized_router, router,
 };
 use proto_packet::types::Float64;
 use proto_packet_test::enums::colors::Color;
 use proto_packet_test::services::{
     GreetRequest, GreetRequestBuf, GreetRequestRef, GreetRequestView, GreetResponse,
-    GreetResponseBuf, GreetResponseRef, GreetResponseView, Greeter, GreeterService, Names,
-    NamesService, Silent, SilentService,
+    GreetResponseBuf, GreetResponseRef, GreetResponseView, Greeter, GreeterClient, GreeterService,
+    Names, NamesClient, NamesService, Silent, SilentService,
 };
 use proto_packet_test::structs::nested::Point;
+use std::net::SocketAddr;
 use std::num::NonZeroU16;
 use std::sync::Arc;
 use support::run;
@@ -138,6 +140,21 @@ impl Authorize for NumberKeys {
     }
 }
 
+/// The transport of the tests that answers every call with the same response.
+#[derive(Debug, Default)]
+struct FixedTransport(Vec<u8>);
+
+impl Transport for FixedTransport {
+    async fn call(
+        &self,
+        _service: &str,
+        _call: &str,
+        _request: Vec<u8>,
+    ) -> Result<Vec<u8>, ClientError> {
+        Ok(self.0.clone())
+    }
+}
+
 /// Handles the `call` with the binary `request` with the `service`.
 fn handle<S>(service: &S, call: &str, request: &[u8]) -> Result<Vec<u8>, ServiceError>
 where
@@ -243,6 +260,26 @@ async fn post_with_key(
         status,
         to_bytes(response.into_body(), usize::MAX).await.unwrap(),
     )
+}
+
+/// Gets the reason of the service error of the `result`.
+///
+/// # Panics
+/// Panics if the error isn't from the service.
+fn client_reason<T>(result: Result<T, ClientError>) -> Result<T, ServiceErrorReason> {
+    result.map_err(|error: ClientError| match error {
+        ClientError::Service(error) => error.reason(),
+        error => panic!("expected a service error: {error}"),
+    })
+}
+
+/// Serves the `router` on a local port. Gets the URL of its services.
+async fn serve(router: Router) -> String {
+    let listener: tokio::net::TcpListener =
+        tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address: SocketAddr = listener.local_addr().unwrap();
+    tokio::spawn(async move { axum::serve(listener, router).await.unwrap() });
+    format!("http://{address}/")
 }
 
 #[test]
@@ -626,4 +663,112 @@ async fn route_authorization() {
     }
     let (status, _) = post_with_key(router, "/services.Names/type", Some("10"), vec![1]).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[test]
+fn clients() {
+    let transport = LocalTransport::new(GreeterService::new(TestGreeter), ());
+    let client: GreeterClient<_> = GreeterClient::new(transport);
+
+    let request: GreetRequest = GreetRequest::default().with_name(Some("Ada".to_string()));
+    let response: GreetResponse = run(client.greet(request)).unwrap();
+    assert_eq!(response.greeting(), Some("Hello, Ada!"));
+    assert_eq!(
+        run(client.step(Point::new(1, 2))).unwrap(),
+        Point::new(2, 3)
+    );
+    assert_eq!(run(client.color(2)).unwrap(), Some(Color::Green));
+    assert_eq!(run(client.color(0)).unwrap(), None);
+    assert_eq!(run(client.sum(vec![1, 2, 3])).unwrap(), 6);
+
+    // an error of the call
+    let bad_request: ServiceErrorReason = ServiceErrorReason::BadRequest;
+    assert_eq!(
+        client_reason(run(client.greet(GreetRequest::default()))),
+        Err(bad_request)
+    );
+
+    // the calls of a client are named like the functions of the trait
+    let transport = LocalTransport::new(NamesService::new(TestNames), ());
+    let client: NamesClient<_> = NamesClient::new(transport);
+    assert_eq!(run(client.r#type(1)).unwrap(), 2);
+    assert_eq!(run(client.self_(1)).unwrap(), 3);
+    assert_eq!(run(client.handle(1)).unwrap(), 4);
+    assert_eq!(run(client.new_(1)).unwrap(), 5);
+}
+
+#[test]
+fn client_errors() {
+    // a local transport gives every call the same context
+    let client: NamesClient<_> =
+        NamesClient::new(LocalTransport::new(NamesService::new(AddingNames), 10));
+    assert_eq!(run(client.r#type(1)).unwrap(), 11);
+    let transport = LocalTransport::new(NamesService::new(AddingNames), 10);
+
+    // a local transport only has its own service
+    let not_found: ServiceErrorReason = ServiceErrorReason::NotFound;
+    let found: Result<Vec<u8>, ClientError> =
+        run(transport.call("services.Greeter", "type", vec![1, 0, 0, 0]));
+    assert_eq!(client_reason(found), Err(not_found));
+    let found: Result<Vec<u8>, ClientError> =
+        run(transport.call("services.Names", "missing", Vec::default()));
+    assert_eq!(client_reason(found), Err(not_found));
+
+    // a response that isn't a value of the type
+    let client: GreeterClient<_> = GreeterClient::new(FixedTransport(vec![1, 2, 3]));
+    let found: Result<Point, ClientError> = run(client.step(Point::new(1, 2)));
+    assert!(
+        matches!(found, Err(ClientError::InvalidResponse(_))),
+        "{found:?}"
+    );
+}
+
+#[tokio::test]
+async fn http_clients() {
+    let names: Router = authorized_router(
+        Arc::new(NamesService::new(AddingNames)),
+        Arc::new(NumberKeys),
+    );
+    let greeter: Router = router(Arc::new(GreeterService::new(TestGreeter)));
+    let teapot: Router = Router::new().route(
+        "/services.Greeter/teapot",
+        axum::routing::post(|| async { StatusCode::IM_A_TEAPOT }),
+    );
+    let url: String = serve(names.merge(greeter).merge(teapot)).await;
+
+    // a call goes to the router, & its headers go with it
+    let transport: HttpTransport = HttpTransport::new(url.as_str());
+    let client: GreeterClient<_> = GreeterClient::new(transport.clone());
+    assert_eq!(
+        client.step(Point::new(1, 2)).await.unwrap(),
+        Point::new(2, 3)
+    );
+    assert_eq!(client.sum(vec![1, 2, 3]).await.unwrap(), 6);
+    let keyed: HttpTransport = transport
+        .clone()
+        .with_header(AUTHORIZATION, "10".parse().unwrap());
+    let client: NamesClient<_> = NamesClient::new(keyed.clone());
+    assert_eq!(client.r#type(1).await.unwrap(), 11);
+
+    // an error is the reason of its status, with its message from the body
+    let forbidden: ServiceErrorReason = ServiceErrorReason::Forbidden;
+    assert_eq!(client_reason(client.new_(1).await), Err(forbidden));
+    let unauthorized: ServiceErrorReason = ServiceErrorReason::Unauthorized;
+    let found: Result<u32, ClientError> = NamesClient::new(transport.clone()).r#type(1).await;
+    assert_eq!(client_reason(found), Err(unauthorized));
+    let found: Result<Vec<u8>, ClientError> =
+        transport.call("services.Greeter", "step", vec![1]).await;
+    let error: ServiceError = found.unwrap_err().service_error().unwrap().clone();
+    assert_eq!(error.reason(), ServiceErrorReason::BadRequest);
+    assert_eq!(error.message(), Some("expected at least 8 bytes, got 1"));
+    let found: Result<Vec<u8>, ClientError> = transport
+        .call("services.Greeter", "missing", Vec::default())
+        .await;
+    assert_eq!(client_reason(found), Err(ServiceErrorReason::NotFound));
+
+    // a status that isn't a reason
+    let found: Result<Vec<u8>, ClientError> = transport
+        .call("services.Greeter", "teapot", Vec::default())
+        .await;
+    assert!(matches!(found, Err(ClientError::Transport(_))), "{found:?}");
 }

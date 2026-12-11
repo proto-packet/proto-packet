@@ -46,12 +46,15 @@ impl ScriptGenerator {
     /// # Note
     /// - A struct, a message, an enum or a variant is a type & a codec with its name.
     /// - A struct, a message or a variant has its forms too. (ex: `PointRef`)
-    /// - A service is an interface with its name, & the class that dispatches its calls.
+    /// - A service is an interface with its name, the class that dispatches its calls & its client.
+    /// - The name of the client is taken even when a service without calls has none.
     pub(crate) fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
         match type_dec {
-            TypeDec::Service(service) => {
-                vec![self.type_name(service), self.service_class_name(service)]
-            }
+            TypeDec::Service(service) => vec![
+                self.type_name(service),
+                self.service_class_name(service),
+                self.service_client_name(service),
+            ],
             _ => std::iter::once(self.type_name(type_dec))
                 .chain(
                     Self::form_suffixes(type_dec)
@@ -91,6 +94,14 @@ impl ScriptGenerator {
     /// - The name is the name of the service, or its rename, with `Service`. (ex: `GreeterService`)
     pub(crate) fn service_class_name(&self, service: &Service) -> String {
         format!("{}Service", self.language().type_name(service))
+    }
+
+    /// Gets the name in the code of the client of the `service`.
+    ///
+    /// # Note
+    /// - The name is the name of the service, or its rename, with `Client`. (ex: `GreeterClient`)
+    pub(crate) fn service_client_name(&self, service: &Service) -> String {
+        format!("{}Client", self.language().type_name(service))
     }
 
     /// Gets the name in the code of the `field`.

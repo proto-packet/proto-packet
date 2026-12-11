@@ -715,6 +715,99 @@ func (s *GreeterService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
+// GreeterClient is a client of [Greeter], which makes its calls through a transport.
+type GreeterClient struct {
+	transport protopacket.Transport
+}
+
+// NewGreeterClient creates a new [GreeterClient].
+func NewGreeterClient(transport protopacket.Transport) *GreeterClient {
+	return &GreeterClient{transport: transport}
+}
+
+// Greet makes the call `greet`.
+func (c *GreeterClient) Greet(ctx context.Context, request GreetRequest) (GreetResponse, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Greeter",
+		"greet",
+		func(e *protopacket.Encoder) {
+			request.EncodePacket(e)
+		},
+		func(b []byte, resp *GreetResponse) error {
+			if err := resp.DecodePacket(b, protopacket.MaxLevels); err != nil {
+				return err
+			}
+			return nil
+		},
+	)
+}
+
+// Step makes the call `step`.
+func (c *GreeterClient) Step(ctx context.Context, request nested.Point) (nested.Point, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Greeter",
+		"step",
+		func(e *protopacket.Encoder) {
+			request.EncodePacket(e)
+		},
+		func(b []byte, resp *nested.Point) error {
+			if err := resp.DecodePacket(b, protopacket.MaxLevels); err != nil {
+				return err
+			}
+			return nil
+		},
+	)
+}
+
+// Color makes the call `color`.
+func (c *GreeterClient) Color(ctx context.Context, request uint16) (protopacket.Option[colors.Color], error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Greeter",
+		"color",
+		func(e *protopacket.Encoder) {
+			e.Uint16(request)
+		},
+		func(b []byte, resp *protopacket.Option[colors.Color]) error {
+			if err := protopacket.CheckLen(b, 2); err != nil {
+				return err
+			}
+			if tag0 := protopacket.DecodeUint16(b); tag0 != 0 {
+				(*resp).Value = colors.Color(tag0)
+				(*resp).Valid = true
+			}
+			return nil
+		},
+	)
+}
+
+// Sum makes the call `sum`.
+func (c *GreeterClient) Sum(ctx context.Context, request []uint32) (uint64, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Greeter",
+		"sum",
+		func(e *protopacket.Encoder) {
+			for i0 := range request {
+				e.Uint32(request[i0])
+			}
+		},
+		func(b []byte, resp *uint64) error {
+			if err := protopacket.CheckLen(b, 8); err != nil {
+				return err
+			}
+			(*resp) = protopacket.DecodeUint64(b)
+			return nil
+		},
+	)
+}
+
 // A service with calls named like keywords & like the functions of its wrapper.
 //
 //	service Names {
@@ -874,6 +967,96 @@ func (s *NamesService) Handle(
 		})
 	}
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// NamesClient is a client of [Names], which makes its calls through a transport.
+type NamesClient struct {
+	transport protopacket.Transport
+}
+
+// NewNamesClient creates a new [NamesClient].
+func NewNamesClient(transport protopacket.Transport) *NamesClient {
+	return &NamesClient{transport: transport}
+}
+
+// Type makes the call `type`.
+func (c *NamesClient) Type(ctx context.Context, request uint32) (uint32, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Names",
+		"type",
+		func(e *protopacket.Encoder) {
+			e.Uint32(request)
+		},
+		func(b []byte, resp *uint32) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			(*resp) = protopacket.DecodeUint32(b)
+			return nil
+		},
+	)
+}
+
+// Self makes the call `self`.
+func (c *NamesClient) Self(ctx context.Context, request uint32) (uint32, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Names",
+		"self",
+		func(e *protopacket.Encoder) {
+			e.Uint32(request)
+		},
+		func(b []byte, resp *uint32) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			(*resp) = protopacket.DecodeUint32(b)
+			return nil
+		},
+	)
+}
+
+// Handle makes the call `handle`.
+func (c *NamesClient) Handle(ctx context.Context, request uint32) (uint32, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Names",
+		"handle",
+		func(e *protopacket.Encoder) {
+			e.Uint32(request)
+		},
+		func(b []byte, resp *uint32) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			(*resp) = protopacket.DecodeUint32(b)
+			return nil
+		},
+	)
+}
+
+// New makes the call `new`.
+func (c *NamesClient) New(ctx context.Context, request uint32) (uint32, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"services.Names",
+		"new",
+		func(e *protopacket.Encoder) {
+			e.Uint32(request)
+		},
+		func(b []byte, resp *uint32) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			(*resp) = protopacket.DecodeUint32(b)
+			return nil
+		},
+	)
 }
 
 // A service without calls.

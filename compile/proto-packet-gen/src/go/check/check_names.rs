@@ -74,6 +74,7 @@ impl GoGenerator {
     /// # Note
     /// - A case that makes the name of a fn or a type of its own enum or variant is reserved.
     /// - The forms of a type are named after it. (ex: `PointRef` & `PointBuf` for `Point`)
+    /// - A service reserves the names of its client, even without calls.
     fn check_package_names(
         errors: NameErrors<'_>,
         schema_file: &SchemaFile,
@@ -146,6 +147,8 @@ impl GoGenerator {
                 for made in [
                     GoNames.service_wrapper_name(name.as_str()),
                     GoNames.service_constructor_name(name.as_str()),
+                    GoNames.service_client_name(name.as_str()),
+                    GoNames.service_client_constructor_name(name.as_str()),
                 ] {
                     names.push(((type_name, None), made));
                 }

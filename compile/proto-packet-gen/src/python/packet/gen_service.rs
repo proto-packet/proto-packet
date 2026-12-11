@@ -34,6 +34,8 @@ impl PythonGenerator {
     /// - A service is an abstract class with an async method for each call.
     /// - It is generic in the type of the context of a call, which each method gets.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
+    /// - A client makes the calls through a transport of the runtime.
+    /// - A service without calls has no client.
     pub(crate) fn gen_service(
         &self,
         context: &ModuleContext<'_>,
@@ -55,6 +57,11 @@ impl PythonGenerator {
         sections
             .classes
             .push(self.service_wrapper_class(service, &class, &param, &name, &calls));
+        if !calls.is_empty() {
+            sections
+                .classes
+                .push(self.service_client_class(context, service, &class, &name, &calls));
+        }
     }
 
     /// Gets the type parameter of the services of the module of the `context`. (ex: `C`)
@@ -260,5 +267,80 @@ impl PythonGenerator {
                 PyExpr::atom("request"),
             ],
         )
+    }
+}
+
+impl PythonGenerator {
+    //! Client
+
+    /// Gets the client class of the `service`, with a method for each of the `calls`.
+    ///
+    /// # Note
+    /// - Its docs name the service class with the `class` name.
+    /// - The client makes each call through a transport of the runtime, in the binary format.
+    /// - A call is made to the runtime service with the `name`. (ex: `services.Greeter`)
+    fn service_client_class(
+        &self,
+        context: &ModuleContext<'_>,
+        service: &Service,
+        class: &str,
+        name: &str,
+        calls: &[CallPlan<'_>],
+    ) -> PyCode {
+        let client: String = self.service_client_name(service);
+        let mut code: PyCode = PyCode::default();
+        code.line("@dataclasses.dataclass(frozen=True, slots=True)");
+        code.line(format!("class {client}:"));
+        code.indent();
+        let docs: String =
+            format!("A client of `{class}`, which makes its calls through a transport.");
+        self.add_made_class_docs(&mut code, docs, service);
+        code.blank();
+        code.line("transport: pp.Transport");
+        code.docstring(&["The transport of the calls.".to_string()]);
+        for call in calls {
+            code.blank();
+            self.gen_client_call(&mut code, context, name, call);
+        }
+        code.dedent();
+        code
+    }
+
+    /// Adds the async method of the client that makes the `call` of the service with the `name`.
+    ///
+    /// # Note
+    /// - The method takes the request, & gets the response.
+    /// - A deprecated call has a deprecated method.
+    fn gen_client_call(
+        &self,
+        code: &mut PyCode,
+        context: &ModuleContext<'_>,
+        name: &str,
+        call: &CallPlan<'_>,
+    ) {
+        let request: PyType = self.native_type(context, call.call.request());
+        let response: PyType = self.native_type(context, call.call.response());
+        let params: Vec<String> = vec!["self".to_string(), format!("request: {}", request.flat())];
+        code.header(
+            format!("async def {}", call.method).as_str(),
+            &params,
+            format!(" -> {}:", response.flat()).as_str(),
+        );
+        code.indent();
+        let docs: String = format!("Makes the `{}` call.", call.call.call_name());
+        self.add_made_class_docs(code, docs, call.call);
+        let make_call: PyExpr = PyExpr::call(
+            "pps.make_call",
+            vec![
+                PyExpr::atom("self.transport"),
+                PyExpr::atom(format!("\"{name}\"")),
+                PyExpr::atom(format!("\"{}\"", call.call.call_name())),
+                PyExpr::atom(call.request.as_str()),
+                PyExpr::atom(call.response.as_str()),
+                PyExpr::atom("request"),
+            ],
+        );
+        code.statement("return await ", &make_call, "");
+        code.dedent();
     }
 }

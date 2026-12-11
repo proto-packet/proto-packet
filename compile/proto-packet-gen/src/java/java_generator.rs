@@ -52,6 +52,10 @@ impl JvmGenerator for JavaGenerator {
     fn service_class_name(&self, service: &Service) -> String {
         format!("{}Service", Self::LANGUAGE.type_name(service))
     }
+
+    fn service_client_name(&self, service: &Service) -> String {
+        format!("{}Client", Self::LANGUAGE.type_name(service))
+    }
 }
 
 impl Generator for JavaGenerator {

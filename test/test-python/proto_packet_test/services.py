@@ -148,6 +148,58 @@ class GreeterService[C](pp.Service[C]):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class GreeterClient:
+    """A client of `Greeter`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def greet(self, request: GreetRequest) -> GreetResponse:
+        """Makes the `greet` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Greeter",
+            "greet",
+            _GreetRequest,
+            _GreetResponse,
+            request,
+        )
+
+    async def step(self, request: _nested.Point) -> _nested.Point:
+        """Makes the `step` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Greeter",
+            "step",
+            _nested__Point,
+            _nested__Point,
+            request,
+        )
+
+    async def color(self, request: int) -> _colors.Color | int | None:
+        """Makes the `color` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Greeter",
+            "color",
+            pps.U16,
+            _Greeter__color_response,
+            request,
+        )
+
+    async def sum(self, request: tuple[int, ...]) -> int:
+        """Makes the `sum` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Greeter",
+            "sum",
+            _Greeter__sum_request,
+            pps.U64,
+            request,
+        )
+
+
 class Names[C](abc.ABC):
     """A service with calls named like keywords & like the functions of its wrapper.
 
@@ -243,6 +295,58 @@ class NamesService[C](pp.Service[C]):
                 )
             case _:
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class NamesClient:
+    """A client of `Names`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def type(self, request: int) -> int:
+        """Makes the `type` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Names",
+            "type",
+            pps.U32,
+            pps.U32,
+            request,
+        )
+
+    async def self(self, request: int) -> int:
+        """Makes the `self` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Names",
+            "self",
+            pps.U32,
+            pps.U32,
+            request,
+        )
+
+    async def handle(self, request: int) -> int:
+        """Makes the `handle` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Names",
+            "handle",
+            pps.U32,
+            pps.U32,
+            request,
+        )
+
+    async def new(self, request: int) -> int:
+        """Makes the `new` call."""
+        return await pps.make_call(
+            self.transport,
+            "services.Names",
+            "new",
+            pps.U32,
+            pps.U32,
+            request,
+        )
 
 
 class Silent[C]:

@@ -29,7 +29,7 @@ impl ScriptGenerator {
     /// Checks that the types of the `schema_file` don't make the same name.
     ///
     /// # Note
-    /// - A service makes the name of its interface & the name of the class that dispatches it.
+    /// - A service makes the names of its interface, the class that dispatches it & its client.
     /// - A struct, a message or a variant makes the names of its forms too. (ex: `PointRef`)
     fn check_type_names(
         &self,

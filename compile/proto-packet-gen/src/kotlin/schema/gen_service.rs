@@ -3,10 +3,10 @@ use crate::kotlin::{CodecConstants, KotlinFile, KotlinGenerator};
 use crate::{Docs, GenError, upper_snake_case};
 use code_gen::WithStatements;
 use code_gen::kotlin::{
-    Class, Function, Interface, KotlinType, Modifier, Object, Property, Signature, SignatureDec,
-    Var, VarInit, WhenCase, WhenStatement, WithAnnotations, WithComments, WithCompanion,
-    WithExpression, WithFunctions, WithGenerics, WithModifiers, WithProperties, WithResult,
-    WithSupertypes, WithVarParams,
+    Access, Class, Function, Interface, KotlinType, Modifier, Object, Property, Signature,
+    SignatureDec, Var, VarInit, WhenCase, WhenStatement, WithAccess, WithAnnotations, WithComments,
+    WithCompanion, WithExpression, WithFunctions, WithGenerics, WithModifiers, WithProperties,
+    WithResult, WithSupertypes, WithVarParams,
 };
 use proto_packet_tree::{
     ModPath, QualifiedName, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
@@ -230,6 +230,137 @@ impl KotlinGenerator {
         calls.add_when_case(WhenCase::from("else").with_expression(not_found));
         Ok(handle.with_statement(calls))
     }
+}
+
+impl KotlinGenerator {
+    //! Service Client
+
+    /// Generates the client of the `service`, with a function for each call.
+    ///
+    /// # Note
+    /// - It makes each call through a transport of the runtime, in the binary format.
+    /// - A function takes the request & gives the response, or throws a `ClientException`.
+    /// - A function can be named like its transport, which is a property.
+    pub(crate) fn gen_service_client(
+        &self,
+        file: &KotlinFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> Result<Class, GenError> {
+        let name: QualifiedName =
+            QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+        let interface_name: String = file.named(&name);
+        let transport: String = file.local("transport");
+        let constants: CodecConstants = CodecConstants::default();
+        let names: Vec<String> = self.call_names(mod_path, service)?;
+        let calls: Vec<Function> = service
+            .calls()
+            .iter()
+            .zip(&names)
+            .map(|(call, call_name): (&ServiceCall, &String)| {
+                self.gen_client_call(file, &constants, &name, call, call_name, &transport)
+            })
+            .collect();
+
+        let mut class: Class = Class::from(file.type_name())
+            .with_comment(format!(
+                " A client of [{interface_name}], which makes its calls through a transport."
+            ))
+            .with_param(
+                Property::from(Var::from((
+                    transport.as_str(),
+                    file.rt("service.Transport").as_str(),
+                )))
+                .with_comment(" The transport of the calls.")
+                .with_access(Access::Private),
+            );
+        for call in calls {
+            class.add_function(call);
+        }
+        let properties: Vec<Property> = self.gen_codec_constants(&constants);
+        if !properties.is_empty() {
+            let mut companion: Object = Object::default();
+            for property in properties {
+                companion.add_property(property);
+            }
+            class.set_companion(companion);
+        }
+        let is_deprecated: bool = service.is_deprecated();
+        if is_deprecated {
+            self.add_deprecated(file, &mut class);
+        }
+        if is_deprecated || file.uses_deprecated() {
+            class.add_annotation(format!("{}(\"DEPRECATION\")", file.kt("Suppress")));
+        }
+        Ok(class)
+    }
+
+    /// Generates the function of the client that makes the `call` of the service with the `name`.
+    ///
+    /// # Note
+    /// - A request that can't be encoded is an `INVALID_REQUEST` error.
+    /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
+    fn gen_client_call(
+        &self,
+        file: &KotlinFile,
+        constants: &CodecConstants,
+        name: &QualifiedName,
+        call: &ServiceCall,
+        function_name: &str,
+        transport: &str,
+    ) -> Function {
+        let request: String = file.local("request");
+        let response: String = file.local("response");
+        let payloads: String = file.rt("codec.Payloads");
+        let hint: String = upper_snake_case(call.call_name().value());
+        let request_codec: String = self.payload_codec(
+            file,
+            constants,
+            format!("{hint}_REQUEST").as_str(),
+            call.request(),
+        );
+        let response_codec: String = self.payload_codec(
+            file,
+            constants,
+            format!("{hint}_RESPONSE").as_str(),
+            call.response(),
+        );
+        let request_type: String = self.ref_type(file, call.request());
+        let bytes: String = file.kt("ByteArray");
+        let mut function: Function = Function::from(
+            Signature::from(function_name)
+                .with_result(self.ref_type(file, call.response()))
+                .with_param(Var::from((request.as_str(), request_type.as_str()))),
+        )
+        .with_comment(format!(" Makes the `{}` call.", call.call_name()))
+        .with_comment("")
+        .with_comment(format!(
+            " @throws {} if the call fails",
+            file.rt("service.ClientException")
+        ))
+        .with_annotation(self.throws(file, "service.ClientException"))
+        .with_statement(VarInit::from((
+            Var::from((response.as_str(), bytes.as_str())),
+            format!(
+                "this.{transport}.call({}, {}, \
+                 {payloads}.encodeClientRequest({request_codec}, {request}))",
+                self.string_literal(name.value()),
+                self.string_literal(call.call_name().value())
+            ),
+        )))
+        .with_literal(format!(
+            "return {payloads}.decodeClientResponse({response_codec}, {response})"
+        ));
+        if call.is_deprecated() {
+            self.add_deprecated(file, &mut function);
+        }
+        function
+    }
+}
+
+impl KotlinGenerator {
+    //! Payloads
 
     /// Gets the expression of the codec of a request or a response of the `type_tag`.
     ///

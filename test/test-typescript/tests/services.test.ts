@@ -4,6 +4,8 @@ import { STATUS_CODES } from 'node:http';
 import { test } from 'node:test';
 import {
   authorizedFetchHandler,
+  ClientError,
+  type ClientErrorKind,
   decodeRequest,
   encodeResponse,
   fetchHandler,
@@ -12,21 +14,35 @@ import {
   formatFromName,
   formatMediaType,
   f64,
+  httpTransport,
+  LocalTransport,
   PacketError,
+  reasonFromStatusCode,
   reasonPhrase,
   type Service,
   ServiceError,
   type ServiceErrorReason,
   statusCode,
+  type Transport,
 } from 'proto-packet';
-import { C, type Contexts, ContextsService, type Finder, FinderService } from '../renames/renames.ts';
+import {
+  C,
+  type Contexts,
+  ContextsClient,
+  ContextsService,
+  type Finder,
+  FinderClient,
+  FinderService,
+} from '../renames/renames.ts';
 import { Color } from '../src/enums/colors.ts';
 import {
   type Greeter,
+  GreeterClient,
   GreeterService,
   GreetRequest,
   GreetResponse,
   type Names,
+  NamesClient,
   NamesService,
   type Silent,
   SilentService,
@@ -240,6 +256,57 @@ async function postWithKey(
   return handler(new Request('http://localhost' + path, { method: 'POST', headers, body }));
 }
 
+/** Creates the transport of the tests that answers every call with the `response`. */
+function fixedTransport(response: Uint8Array): Transport {
+  return { call: (): Promise<Uint8Array> => Promise.resolve(response) };
+}
+
+/** Checks that the `action` fails with a {@link ClientError} of the `kind`. */
+async function rejectsKind(action: Promise<unknown>, kind: ClientErrorKind): Promise<void> {
+  await assert.rejects(action, (error: unknown): boolean => {
+    assert.ok(error instanceof ClientError, String(error));
+    assert.equal(error.kind, kind, error.message);
+    return true;
+  });
+}
+
+/** Checks that the `action` fails with a {@link ClientError} of a service error of the `reason`, & its `message`. */
+async function rejectsClientReason(
+  action: Promise<unknown>,
+  reason: ServiceErrorReason,
+  message: string = '',
+): Promise<void> {
+  await assert.rejects(action, (error: unknown): boolean => {
+    assert.ok(error instanceof ClientError, String(error));
+    const serviceError: ServiceError | undefined = error.serviceError;
+    assert.ok(serviceError !== undefined, error.message);
+    assert.equal(serviceError.reason, reason, error.message);
+    assert.equal(serviceError.message, message);
+    return true;
+  });
+}
+
+/**
+ * Creates the fetch function of the tests, which serves the test services over HTTP in this process.
+ *
+ * - The names are authorized by {@link numberKeys}.
+ * - The `teapot` call of the greeter answers `418`, which isn't the status of a reason.
+ */
+function serve(): (request: Request) => Promise<Response> {
+  const names: (request: Request) => Promise<Response> = authorizedFetchHandler(
+    new NamesService(new AddingNames()),
+    numberKeys,
+  );
+  const greeters: (request: Request) => Promise<Response> = fetchHandler(new GreeterService(greeter));
+  return async (request: Request): Promise<Response> => {
+    const path: string = new URL(request.url).pathname;
+    if (path === '/services.Greeter/teapot') {
+      return new Response(null, { status: 418 });
+    }
+    return path.startsWith('/services.Names/') ? names(request) : greeters(request);
+  };
+}
+
 test('a service has its schema name & the schema names of its calls', (): void => {
   const service: GreeterService = new GreeterService(greeter);
   assert.equal(service.name, 'services.Greeter');
@@ -288,6 +355,7 @@ test('each error reason is an HTTP status, which it is shown as & answered with'
     const code: number = statusCode(reason);
     const phrase: string = reasonPhrase(reason);
     assert.equal(phrase, STATUS_CODES[code], reason);
+    assert.equal(reasonFromStatusCode(code), reason);
 
     // a message says more than the reason
     assert.equal(String(new ServiceError(reason)), `${code} ${phrase}`);
@@ -299,6 +367,7 @@ test('each error reason is an HTTP status, which it is shown as & answered with'
     assert.equal(await response.text(), `${phrase}: why`, reason);
   }
   assert.throws((): unknown => new ServiceError('Teapot' as ServiceErrorReason), PacketError);
+  assert.equal(reasonFromStatusCode(418), undefined);
 });
 
 test('a call fails with a service error', async (): Promise<void> => {
@@ -519,4 +588,76 @@ test('a call over HTTP is authorized, & gets its context from its authorizer', a
     assert.equal((await postWithKey(handler, path, undefined, Uint8Array.of(1))).status, 401, path);
   }
   assert.equal((await postWithKey(handler, '/services.Names/type', '10', Uint8Array.of(1))).status, 400);
+});
+
+test('a client makes its calls through a transport', async (): Promise<void> => {
+  const client: GreeterClient = new GreeterClient(new LocalTransport(new GreeterService(greeter), undefined));
+  assert.deepEqual(await client.greet({ name: 'Ada' }), { greeting: 'Hello, Ada!' });
+  assert.deepEqual(await client.step({ x: 1, y: 2 }), { x: 2, y: 3 });
+  assert.equal(await client.color(2), 'Green');
+  assert.equal(await client.color(0), null);
+  assert.equal(await client.sum([1, 2, 3]), 6n);
+
+  // an error of the call
+  await rejectsClientReason(client.greet({}), 'BadRequest');
+
+  // the calls of a client are named like the methods of the interface
+  const names: NamesClient = new NamesClient(new LocalTransport(new NamesService(new TestNames()), undefined));
+  assert.deepEqual(
+    [await names.type(1), await names.self(1), await names.handle(1), await names.new_(1)],
+    [2, 3, 4, 5],
+  );
+  const finder: FinderClient = new FinderClient(new LocalTransport(new FinderService(new TestFinder()), undefined));
+  assert.deepEqual([await finder.find(1), await finder.toString_(1), await finder.constructor_(1)], [2, 3, 4]);
+  const contexts: ContextsClient = new ContextsClient(new LocalTransport(new ContextsService(new TestContexts()), 10));
+  assert.deepEqual(await contexts.context({ value: 1 }), { value: 11 });
+
+  // a service without calls has no client
+  assert.equal('SilentClient' in (await import('../src/services.ts')), false);
+});
+
+test('a client fails with a client error', async (): Promise<void> => {
+  // a local transport gives every call the same context
+  const transport: LocalTransport<number> = new LocalTransport(new NamesService(new AddingNames()), 10);
+  assert.equal(await new NamesClient(transport).type(1), 11);
+
+  // a local transport only has its own service
+  await rejectsClientReason(transport.call('services.Greeter', 'type', Uint8Array.of(1, 0, 0, 0)), 'NotFound');
+  await rejectsClientReason(transport.call('services.Names', 'missing', new Uint8Array()), 'NotFound');
+
+  // a request that can't be encoded, & a response that isn't a value of the type
+  const client: GreeterClient = new GreeterClient(fixedTransport(Uint8Array.of(1, 2, 3)));
+  await rejectsKind(client.color(0x10000), 'InvalidRequest');
+  await rejectsKind(client.step({ x: 1, y: 2 }), 'InvalidResponse');
+
+  // a kind that isn't a kind, which only JavaScript can give
+  assert.throws((): unknown => new ClientError('Teapot' as ClientErrorKind, new Error()), PacketError);
+});
+
+test('a client calls a service over HTTP', async (): Promise<void> => {
+  const fetch: (request: Request) => Promise<Response> = serve();
+
+  // a call goes to the fetch handler, & its headers go with it
+  const transport: Transport = httpTransport('http://localhost/', { fetch });
+  const client: GreeterClient = new GreeterClient(transport);
+  assert.deepEqual(await client.step({ x: 1, y: 2 }), { x: 2, y: 3 });
+  assert.equal(await client.sum([1, 2, 3]), 6n);
+  const names: NamesClient = new NamesClient(
+    httpTransport('http://localhost', { headers: { authorization: '10' }, fetch }),
+  );
+  assert.equal(await names.type(1), 11);
+
+  // an error is the reason of its status, with its message from the body
+  await rejectsClientReason(names.new_(1), 'Forbidden');
+  await rejectsClientReason(new NamesClient(transport).type(1), 'Unauthorized');
+  const step: Promise<Uint8Array> = transport.call('services.Greeter', 'step', Uint8Array.of(1));
+  await rejectsClientReason(step, 'BadRequest', 'expected at least 8 bytes, got 1');
+  await rejectsClientReason(transport.call('services.Greeter', 'missing', new Uint8Array()), 'NotFound');
+
+  // a status that isn't a reason, & a call that doesn't reach the service
+  await rejectsKind(transport.call('services.Greeter', 'teapot', new Uint8Array()), 'Transport');
+  const unreachable: Transport = httpTransport('http://localhost', {
+    fetch: (): Promise<Response> => Promise.reject(new TypeError('fetch failed')),
+  });
+  await rejectsKind(unreachable.call('services.Greeter', 'step', Point.encode({ x: 1, y: 2 })), 'Transport');
 });

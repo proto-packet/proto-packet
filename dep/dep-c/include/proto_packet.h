@@ -6,6 +6,7 @@
  * - A decoded value, or one read from JSON, points into the `pp_arena` it was read with.
  * - A ref reads valid encoded bytes in place, a buf owns & changes them, & a mut changes a struct's.
  * - A service is a C struct of the functions of its calls, with a `pp_service_info` of them.
+ * - A client of a service makes each call through a `pp_transport`.
  */
 
 #ifndef PROTO_PACKET_H
@@ -117,6 +118,9 @@ typedef enum pp_error {
 
     /** A call of a service failed with the `pp_service_error` it set. */
     PP_ERROR_SERVICE,
+
+    /** A call of a client failed with the `pp_client_error` it set. */
+    PP_ERROR_CLIENT,
 } pp_error;
 
 /** Gets the text of the `error`. (ex: "invalid UTF-8") */
@@ -1220,6 +1224,102 @@ pp_error pp_http_handle_authorized(
     pp_arena *arena,
     pp_http_response *response
 );
+
+/* Clients */
+
+/** The kind of a client error. */
+typedef enum pp_client_error_kind {
+    /** The request can't be encoded. */
+    PP_CLIENT_INVALID_REQUEST,
+
+    /** The call didn't reach the service, or its response didn't come back. */
+    PP_CLIENT_TRANSPORT,
+
+    /** The service answered with an error. */
+    PP_CLIENT_SERVICE,
+
+    /** The response can't be decoded. */
+    PP_CLIENT_INVALID_RESPONSE,
+} pp_client_error_kind;
+
+/** An error of a call of a client. */
+typedef struct pp_client_error {
+    /** The kind. */
+    pp_client_error_kind kind;
+
+    /** The error that failed the call. (ex: `PP_ERROR_INVALID_UTF8` for an invalid request) */
+    pp_error cause;
+
+    /** The error the service answered with, when the kind is `PP_CLIENT_SERVICE`. */
+    pp_service_error service;
+} pp_client_error;
+
+/** Sets the `error` to the `kind` & the `cause`, & gets `PP_ERROR_CLIENT`. */
+pp_error pp_client_fail(pp_client_error *error, pp_client_error_kind kind, pp_error cause);
+
+/** A transport of the calls of a client, which sends a call to its service & gets its response. */
+typedef struct pp_transport {
+    /** The state of the transport, which it gets. */
+    void *state;
+
+    /**
+     * Calls the `call` of the `service` with the `len` bytes of the `request`, & sets the `response`.
+     *
+     * - The `service` & the `call` are the names in the schema. (ex: `services.Greeter` & `greet`)
+     * - The request & the response are binary.
+     * - The response is static or in the `arena` of the call.
+     * - A call fails with `PP_ERROR_CLIENT` & sets the `error`, or fails with another error.
+     * - Its kind is `PP_CLIENT_TRANSPORT` or `PP_CLIENT_SERVICE`.
+     */
+    pp_error (*call)(
+        void *state,
+        const char *service,
+        const char *call,
+        const uint8_t *request,
+        size_t len,
+        pp_arena *arena,
+        pp_bytes *response,
+        pp_client_error *error
+    );
+} pp_transport;
+
+/**
+ * Makes the call `index` of the service of the `info` through the `transport`.
+ *
+ * - The `request` & the `response` are the C values of the types of the call.
+ * - The encoded request, the response & its decoded value are in the `arena`.
+ * - A call fails with `PP_ERROR_CLIENT` & sets the `error`, or fails with another error.
+ * - `PP_CLIENT_INVALID_REQUEST`: the request can't be encoded.
+ * - `PP_CLIENT_INVALID_RESPONSE`: the response isn't a value of its type.
+ * - The arena being out of memory fails as it is.
+ * - The response is all zeros when the call fails.
+ */
+pp_error pp_client_call(
+    const pp_transport *transport,
+    const pp_service_info *info,
+    size_t index,
+    const void *request,
+    pp_arena *arena,
+    void *response,
+    pp_client_error *error
+);
+
+/** A transport that calls a service in this process, with the same context for every call. */
+typedef struct pp_local_transport {
+    /** The service. */
+    pp_service service;
+
+    /** The context of every call, which can be `NULL`. */
+    void *context;
+} pp_local_transport;
+
+/**
+ * Gets the transport of the `local` transport, which must outlive it.
+ *
+ * - Each call is handled with `pp_service_handle`, in the binary format.
+ * - A call of another service is `NotFound`.
+ */
+pp_transport pp_local_transport_get(pp_local_transport *local);
 
 #ifdef __cplusplus
 }

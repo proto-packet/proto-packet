@@ -46,6 +46,9 @@ impl CContext<'_> {
 
     /// Gets the global names the `type_dec` makes: its type, its constants & its functions, & the
     /// C structs & the functions of its forms.
+    ///
+    /// # Note
+    /// - A service also makes its client, & the client's functions when it has calls.
     fn type_dec_global_names(&self, type_dec: &CTypeDec<'_>) -> Vec<String> {
         let name: &str = self.type_dec_name(type_dec);
         let suffixes: &[&str] = match type_dec.type_dec {
@@ -71,6 +74,12 @@ impl CContext<'_> {
         }
         for function in CGenerator::form_functions(self, type_dec) {
             names.push(function.name);
+        }
+        if let TypeDec::Service(_) = type_dec.type_dec {
+            names.push(CGenerator::client_name(name));
+            for call in self.calls(type_dec.type_dec) {
+                names.push(CGenerator::client_function_name(name, &call));
+            }
         }
         names
     }

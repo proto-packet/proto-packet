@@ -98,7 +98,8 @@ impl PythonGenerator {
     /// # Note
     /// - A struct, a message & a variant make the classes of their forms. (ex: `PointRef`)
     /// - A variant makes a class for each of its cases, & one for its unrecognized case.
-    /// - A service makes its class & the class of its wrapper.
+    /// - A service makes its class, the class of its wrapper & the class of its client.
+    /// - The client is reserved even without calls, so adding a call doesn't make a conflict.
     fn class_names(&self, type_dec: &TypeDec) -> Vec<String> {
         let class: String = self.class_name(type_dec);
         let forms = |forms: &[&str]| -> Vec<String> {
@@ -119,7 +120,11 @@ impl PythonGenerator {
                 classes
             }
             TypeDec::Service(service) => {
-                vec![self.class_name(service), self.service_wrapper_name(service)]
+                vec![
+                    self.class_name(service),
+                    self.service_wrapper_name(service),
+                    self.service_client_name(service),
+                ]
             }
         }
     }

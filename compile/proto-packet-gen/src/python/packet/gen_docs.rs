@@ -17,10 +17,10 @@ impl PythonGenerator {
         code.docstring(&Docs::of_type(type_dec).markdown_lines(Self::DEPRECATED));
     }
 
-    /// Adds the docstring of the `line`, of a class a type makes besides its own, to the `code`.
+    /// Adds the docstring of the `line`, of a class or a method a type makes besides its own.
     ///
     /// # Note
-    /// - The class is deprecated if the type `element` is. (ex: the wrapper of a deprecated service)
+    /// - It is deprecated if the `element` is. (ex: the wrapper of a deprecated service)
     pub(crate) fn add_made_class_docs<E>(&self, code: &mut PyCode, line: String, element: &E)
     where
         E: WithDeprecated,

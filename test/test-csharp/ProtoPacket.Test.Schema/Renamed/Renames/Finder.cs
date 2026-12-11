@@ -84,3 +84,39 @@ public sealed class FinderService<TContext> : global::ProtoPacket.Services.IServ
         }
     }
 }
+
+/// <summary>
+/// A client of <see cref="IFinder{TContext}"/>, which makes its calls through a transport.
+/// </summary>
+public sealed class FinderClient
+{
+    /// <summary>
+    /// Creates a new <see cref="FinderClient"/> of the <paramref name="transport"/>.
+    /// </summary>
+    public FinderClient(global::ProtoPacket.Services.ITransport transport)
+    {
+        global::System.ArgumentNullException.ThrowIfNull(transport);
+        Transport = transport;
+    }
+
+    /// <summary>
+    /// Gets the transport of the calls.
+    /// </summary>
+    public global::ProtoPacket.Services.ITransport Transport { get; }
+
+    /// <summary>
+    /// Makes the <c>get</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<uint> FindAsync(uint request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Transport, "renames.Lookup", "get", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>context</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<global::ProtoPacket.Renamed.Renames.TContext> ContextAsync(global::ProtoPacket.Renamed.Renames.TContext request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<global::ProtoPacket.Renamed.Renames.TContext, global::ProtoPacket.Renamed.Renames.TContextCodec, global::ProtoPacket.Renamed.Renames.TContext, global::ProtoPacket.Renamed.Renames.TContextCodec>(Transport, "renames.Lookup", "context", request, cancellationToken);
+    }
+}

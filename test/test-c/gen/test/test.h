@@ -50766,6 +50766,34 @@ static inline pp_error test_deprecated_OldGreeter_handle(
 }
 
 /**
+ * A client of `deprecated.OldGreeter`, which makes its calls through a transport.
+ *
+ * @deprecated
+ */
+typedef struct test_deprecated_OldGreeterClient {
+    pp_transport transport;
+} test_deprecated_OldGreeterClient;
+
+/** Makes the `greet` call. */
+static inline pp_error test_deprecated_OldGreeterClient_greet(
+    const test_deprecated_OldGreeterClient *client,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_deprecated_OldGreeter_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/**
  * A service with a deprecated call.
  *
  * ```pps
@@ -50829,6 +50857,53 @@ static inline pp_error test_deprecated_Pinger_handle(
     return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
+/** A client of `deprecated.Pinger`, which makes its calls through a transport. */
+typedef struct test_deprecated_PingerClient {
+    pp_transport transport;
+} test_deprecated_PingerClient;
+
+/** Makes the `ping` call. */
+static inline pp_error test_deprecated_PingerClient_ping(
+    const test_deprecated_PingerClient *client,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_deprecated_Pinger_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/**
+ * Makes the `old_ping` call.
+ *
+ * @deprecated
+ */
+static inline pp_error test_deprecated_PingerClient_old_ping(
+    const test_deprecated_PingerClient *client,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_deprecated_Pinger_info,
+        1,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
 /**
  * A service renamed in Rust, with a renamed call.
  *
@@ -50878,6 +50953,30 @@ static inline pp_error test_renames_Lookup_handle(
 ) {
     pp_service runtime = {&test_renames_Lookup_info, service};
     return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `renames.Lookup`, which makes its calls through a transport. */
+typedef struct test_renames_LookupClient {
+    pp_transport transport;
+} test_renames_LookupClient;
+
+/** Makes the `get` call. */
+static inline pp_error test_renames_LookupClient_get(
+    const test_renames_LookupClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_renames_Lookup_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
 }
 
 /**
@@ -50968,6 +51067,87 @@ static inline pp_error test_services_Greeter_handle(
     return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
+/** A client of `services.Greeter`, which makes its calls through a transport. */
+typedef struct test_services_GreeterClient {
+    pp_transport transport;
+} test_services_GreeterClient;
+
+/** Makes the `greet` call. */
+static inline pp_error test_services_GreeterClient_greet(
+    const test_services_GreeterClient *client,
+    const test_services_GreetRequest *request,
+    pp_arena *arena,
+    test_services_GreetResponse *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Greeter_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `step` call. */
+static inline pp_error test_services_GreeterClient_step(
+    const test_services_GreeterClient *client,
+    const test_structs_nested_Point *request,
+    pp_arena *arena,
+    test_structs_nested_Point *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Greeter_info,
+        1,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `color` call. */
+static inline pp_error test_services_GreeterClient_color(
+    const test_services_GreeterClient *client,
+    const uint16_t *request,
+    pp_arena *arena,
+    test_Option_enums_colors_Color *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Greeter_info,
+        2,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `sum` call. */
+static inline pp_error test_services_GreeterClient_sum(
+    const test_services_GreeterClient *client,
+    const test_List_u32 *request,
+    pp_arena *arena,
+    uint64_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Greeter_info,
+        3,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
 /**
  * A service with calls named like keywords & like the functions of its wrapper.
  *
@@ -51052,6 +51232,87 @@ static inline pp_error test_services_Names_handle(
 ) {
     pp_service runtime = {&test_services_Names_info, service};
     return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
+}
+
+/** A client of `services.Names`, which makes its calls through a transport. */
+typedef struct test_services_NamesClient {
+    pp_transport transport;
+} test_services_NamesClient;
+
+/** Makes the `type` call. */
+static inline pp_error test_services_NamesClient_type(
+    const test_services_NamesClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Names_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `self` call. */
+static inline pp_error test_services_NamesClient_self(
+    const test_services_NamesClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Names_info,
+        1,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `handle` call. */
+static inline pp_error test_services_NamesClient_handle(
+    const test_services_NamesClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Names_info,
+        2,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `new` call. */
+static inline pp_error test_services_NamesClient_new_(
+    const test_services_NamesClient *client,
+    const uint32_t *request,
+    pp_arena *arena,
+    uint32_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &test_services_Names_info,
+        3,
+        request,
+        arena,
+        response,
+        error
+    );
 }
 
 /**

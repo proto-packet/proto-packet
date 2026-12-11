@@ -261,6 +261,28 @@ class OldGreeterService[C](pp.Service[C]):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class OldGreeterClient:
+    """A client of `OldGreeter`, which makes its calls through a transport.
+
+    Deprecated.
+    """
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def greet(self, request: int) -> int:
+        """Makes the `greet` call."""
+        return await pps.make_call(
+            self.transport,
+            "deprecated.OldGreeter",
+            "greet",
+            pps.U8,
+            pps.U8,
+            request,
+        )
+
+
 class Pinger[C](abc.ABC):
     """A service with a deprecated call.
 
@@ -327,6 +349,39 @@ class PingerService[C](pp.Service[C]):
                 )
             case _:
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class PingerClient:
+    """A client of `Pinger`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def ping(self, request: int) -> int:
+        """Makes the `ping` call."""
+        return await pps.make_call(
+            self.transport,
+            "deprecated.Pinger",
+            "ping",
+            pps.U8,
+            pps.U8,
+            request,
+        )
+
+    async def old_ping(self, request: int) -> int:
+        """Makes the `old_ping` call.
+
+        Deprecated.
+        """
+        return await pps.make_call(
+            self.transport,
+            "deprecated.Pinger",
+            "old_ping",
+            pps.U8,
+            pps.U8,
+            request,
+        )
 
 
 @dataclasses.dataclass(frozen=True, slots=True)

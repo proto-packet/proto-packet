@@ -7,6 +7,7 @@ import io.github.protopacket.Writer;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
+import io.github.protopacket.service.ClientException;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
@@ -18,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 /**
  * The requests and the responses of the calls of a service, which are values of any type.
  *
- * <p>A value is encoded with no length, or is its JSON text in UTF-8.
+ * <p>A value is encoded with no length, or is its JSON text in UTF-8. A client's are binary.
  */
 public final class Payloads {
 
@@ -81,6 +82,46 @@ public final class Payloads {
         } catch (EncodeException error) {
             throw new ServiceException(
                     ServiceErrorReason.INTERNAL_SERVER_ERROR, error.getMessage());
+        }
+    }
+
+    /**
+     * Encodes the request of a call of a client.
+     *
+     * @param codec the codec of the request
+     * @param request the request
+     * @param <T> the type of the request
+     * @return the encoded request
+     * @throws ClientException an {@code INVALID_REQUEST} error if the request can't be encoded
+     */
+    public static <T> byte[] encodeClientRequest(Codec<T> codec, T request) throws ClientException {
+        try {
+            Writer writer = new Writer();
+            codec.encode(request, writer);
+            return writer.toByteArray();
+        } catch (EncodeException error) {
+            throw new ClientException(
+                    ClientException.Kind.INVALID_REQUEST, error.getMessage(), error);
+        }
+    }
+
+    /**
+     * Decodes the response of a call of a client.
+     *
+     * @param codec the codec of the response
+     * @param response the encoded response
+     * @param <T> the type of the response
+     * @return the response
+     * @throws ClientException an {@code INVALID_RESPONSE} error if the response is not a value of
+     *     the type
+     */
+    public static <T> T decodeClientResponse(Codec<T> codec, byte[] response)
+            throws ClientException {
+        try {
+            return codec.decode(response, 0, response.length, Packet.MAX_NESTED_LEVELS);
+        } catch (DecodeException error) {
+            throw new ClientException(
+                    ClientException.Kind.INVALID_RESPONSE, error.getMessage(), error);
         }
     }
 

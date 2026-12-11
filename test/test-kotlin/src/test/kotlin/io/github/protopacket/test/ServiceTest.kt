@@ -5,12 +5,16 @@ import com.sun.net.httpserver.HttpServer
 import enums.colors.Color
 import io.github.protopacket.json.JsonReader
 import io.github.protopacket.service.Authorizer
+import io.github.protopacket.service.ClientException
 import io.github.protopacket.service.Format
 import io.github.protopacket.service.HttpRouter
+import io.github.protopacket.service.HttpTransport
+import io.github.protopacket.service.LocalTransport
 import io.github.protopacket.service.Service
 import io.github.protopacket.service.ServiceErrorReason
 import io.github.protopacket.service.ServiceException
 import io.github.protopacket.service.ServiceHttpHandler
+import io.github.protopacket.service.Transport
 import io.github.protopacket.types.IntList
 import java.net.InetSocketAddress
 import java.net.URI
@@ -29,8 +33,10 @@ import org.junit.jupiter.api.Test
 import services.GreetRequest
 import services.GreetResponse
 import services.Greeter
+import services.GreeterClient
 import services.GreeterService
 import services.Names
+import services.NamesClient
 import services.NamesService
 import services.Silent
 import services.SilentService
@@ -108,7 +114,7 @@ class NumberKeys : Authorizer<Int> {
     }
 }
 
-/** Tests the generated services, the shared service vectors & the HTTP routes. */
+/** Tests the generated services & clients, the shared service vectors & the HTTP routes. */
 class ServiceTest {
 
     /** The router of the greeter of the tests. */
@@ -153,6 +159,17 @@ class ServiceTest {
 
     /** Gets the text of the body of the [response]. */
     private fun text(response: HttpRouter.Response): String = String(response.body())
+
+    /** Gets the client exception of the [kind] of a call the [block] makes. */
+    private fun clientError(kind: ClientException.Kind, block: () -> Unit): ClientException {
+        val error: ClientException = assertThrows(ClientException::class.java) { block() }
+        assertEquals(kind, error.kind(), error.toString())
+        return error
+    }
+
+    /** Gets the reason of the service error of a call the [block] makes. */
+    private fun clientReason(block: () -> Unit): ServiceErrorReason =
+        clientError(ClientException.Kind.SERVICE, block).serviceException().orElseThrow().reason()
 
     @Test
     fun names() {
@@ -570,5 +587,100 @@ class ServiceTest {
                 { byteArrayOf(1, 0, 0, 0) },
             )
         assertArrayEquals(byteArrayOf(11, 0, 0, 0), response.body())
+    }
+
+    @Test
+    fun clients() {
+        val client = GreeterClient(LocalTransport(GreeterService(TestGreeter()), null))
+
+        val response: GreetResponse = client.greet(GreetRequest(name = "Ada"))
+        assertEquals("Hello, Ada!", response.greeting)
+        assertEquals(Point(2, 3), client.step(Point(1, 2)))
+        assertEquals(Optional.of(Color.GREEN), client.color(2))
+        assertEquals(Optional.empty<Color>(), client.color(0))
+        assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+
+        // an error of the call
+        assertEquals(ServiceErrorReason.BAD_REQUEST, clientReason { client.greet(GreetRequest()) })
+
+        // the calls of a client are named like the functions of the interface
+        val names = NamesClient(LocalTransport(NamesService(TestNames()), null))
+        assertEquals(2, names.type(1))
+        assertEquals(3, names.self(1))
+        assertEquals(4, names.handle(1))
+        assertEquals(5, names.new(1))
+    }
+
+    @Test
+    fun clientErrors() {
+        // a local transport gives every call the same context
+        val transport: LocalTransport<Int> = LocalTransport(NamesService(AddingNames()), 10)
+        assertEquals(11, NamesClient(transport).type(1))
+
+        // a local transport only has its own service
+        val notFound: ServiceErrorReason = ServiceErrorReason.NOT_FOUND
+        val one: ByteArray = byteArrayOf(1, 0, 0, 0)
+        assertEquals(notFound, clientReason { transport.call("services.Greeter", "type", one) })
+        assertEquals(notFound, clientReason { transport.call("services.Names", "missing", one) })
+
+        // a response that isn't a value of the type
+        val client = GreeterClient(Transport { _, _, _ -> byteArrayOf(1, 2, 3) })
+        val error: ClientException =
+            clientError(ClientException.Kind.INVALID_RESPONSE) { client.step(Point(1, 2)) }
+        assertEquals("invalid response: not enough bytes", error.toString())
+    }
+
+    @Test
+    fun httpClients() {
+        val server: HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext(
+            "/services.Names/",
+            ServiceHttpHandler(NamesService(AddingNames()), NumberKeys()),
+        )
+        server.createContext(
+            "/services.Greeter/",
+            ServiceHttpHandler(GreeterService(TestGreeter())),
+        )
+        server.createContext("/services.Greeter/teapot") { exchange: HttpExchange ->
+            exchange.use { exchange.sendResponseHeaders(418, -1) }
+        }
+        server.start()
+        try {
+            HttpClient.newHttpClient().use { httpClient: HttpClient ->
+                val url = "http://127.0.0.1:${server.address.port}/"
+
+                // a call goes to the router, & its headers go with it
+                val transport = HttpTransport(httpClient, url)
+                val client = GreeterClient(transport)
+                assertEquals(Point(2, 3), client.step(Point(1, 2)))
+                assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+                val names = NamesClient(transport.withHeader("Authorization", "10"))
+                assertEquals(11, names.type(1))
+
+                // an error is the reason of its status, with its message from the body
+                assertEquals(ServiceErrorReason.FORBIDDEN, clientReason { names.new(1) })
+                val unkeyed = NamesClient(transport)
+                assertEquals(ServiceErrorReason.UNAUTHORIZED, clientReason { unkeyed.type(1) })
+                val error: ServiceException =
+                    clientError(ClientException.Kind.SERVICE) {
+                            transport.call("services.Greeter", "step", byteArrayOf(1))
+                        }
+                        .serviceException()
+                        .orElseThrow()
+                assertEquals(ServiceErrorReason.BAD_REQUEST, error.reason())
+                assertEquals("not enough bytes", error.message)
+                assertEquals(
+                    ServiceErrorReason.NOT_FOUND,
+                    clientReason { transport.call("services.Greeter", "missing", ByteArray(0)) },
+                )
+
+                // a status that isn't a reason
+                clientError(ClientException.Kind.TRANSPORT) {
+                    transport.call("services.Greeter", "teapot", ByteArray(0))
+                }
+            }
+        } finally {
+            server.stop(0)
+        }
     }
 }

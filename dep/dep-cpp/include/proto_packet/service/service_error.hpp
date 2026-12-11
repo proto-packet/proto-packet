@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <initializer_list>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -91,6 +92,23 @@ constexpr std::string_view reason_phrase(ServiceErrorReason reason) noexcept {
             return "Gateway Timeout";
     }
     return {};
+}
+
+/// Gets the reason with the HTTP `status_code`.
+constexpr std::optional<ServiceErrorReason> reason_from_status_code(std::uint16_t status_code) noexcept {
+    for (const ServiceErrorReason reason :
+         {ServiceErrorReason::BadRequest, ServiceErrorReason::Unauthorized,
+          ServiceErrorReason::Forbidden, ServiceErrorReason::NotFound,
+          ServiceErrorReason::MethodNotAllowed, ServiceErrorReason::RequestTimeout,
+          ServiceErrorReason::Conflict, ServiceErrorReason::UnsupportedMediaType,
+          ServiceErrorReason::TooManyRequests, ServiceErrorReason::InternalServerError,
+          ServiceErrorReason::NotImplemented, ServiceErrorReason::BadGateway,
+          ServiceErrorReason::ServiceUnavailable, ServiceErrorReason::GatewayTimeout}) {
+        if (proto_packet::status_code(reason) == status_code) {
+            return reason;
+        }
+    }
+    return std::nullopt;
 }
 
 /// Gets the text of the `reason`, which is its status. (ex: `404 Not Found`)

@@ -63,6 +63,11 @@ impl PythonGenerator {
         self.ident(format!("{}Service", Self::LANGUAGE.type_name(service)).as_str())
     }
 
+    /// Gets the class name of the client of the `service`. (ex: `GreeterClient`)
+    pub(crate) fn service_client_name(&self, service: &Service) -> String {
+        self.ident(format!("{}Client", Self::LANGUAGE.type_name(service)).as_str())
+    }
+
     /// Gets the name of the method of the `call`. (ex: `get_point`)
     pub(crate) fn call_method(&self, call: &ServiceCall) -> String {
         self.call_ident(Self::LANGUAGE.call_name(call))

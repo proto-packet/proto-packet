@@ -73,6 +73,11 @@ impl CppGenerator {
     pub(crate) fn dispatcher_name(&self, name: &str) -> String {
         format!("{name}Service")
     }
+
+    /// Gets the C++ name of the client of the service with the C++ `name`. (ex: `GreeterClient`)
+    pub(crate) fn client_name(&self, name: &str) -> String {
+        format!("{name}Client")
+    }
 }
 
 impl CppGenerator {

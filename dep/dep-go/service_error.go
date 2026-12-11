@@ -51,6 +51,16 @@ const (
 	ReasonGatewayTimeout
 )
 
+// ReasonFromStatusCode gets the reason with the HTTP status code.
+func ReasonFromStatusCode(code int) (ServiceErrorReason, bool) {
+	for reason := ReasonBadRequest; reason <= ReasonGatewayTimeout; reason++ {
+		if reason.StatusCode() == code {
+			return reason, true
+		}
+	}
+	return 0, false
+}
+
 // StatusCode gets the HTTP status code.
 func (r ServiceErrorReason) StatusCode() int {
 	switch r {

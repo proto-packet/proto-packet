@@ -100,3 +100,55 @@ public sealed class NamesService<TContext> : global::ProtoPacket.Services.IServi
         }
     }
 }
+
+/// <summary>
+/// A client of <see cref="INames{TContext}"/>, which makes its calls through a transport.
+/// </summary>
+public sealed class NamesClient
+{
+    /// <summary>
+    /// Creates a new <see cref="NamesClient"/> of the <paramref name="transport"/>.
+    /// </summary>
+    public NamesClient(global::ProtoPacket.Services.ITransport transport)
+    {
+        global::System.ArgumentNullException.ThrowIfNull(transport);
+        Transport = transport;
+    }
+
+    /// <summary>
+    /// Gets the transport of the calls.
+    /// </summary>
+    public global::ProtoPacket.Services.ITransport Transport { get; }
+
+    /// <summary>
+    /// Makes the <c>type</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<uint> TypeAsync(uint request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Transport, "services.Names", "type", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>self</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<uint> SelfAsync(uint request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Transport, "services.Names", "self", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>handle</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<uint> HandleAsync(uint request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Transport, "services.Names", "handle", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>new</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<uint> NewAsync(uint request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Transport, "services.Names", "new", request, cancellationToken);
+    }
+}

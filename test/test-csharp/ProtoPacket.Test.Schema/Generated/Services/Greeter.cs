@@ -102,3 +102,55 @@ public sealed class GreeterService<TContext> : global::ProtoPacket.Services.ISer
         }
     }
 }
+
+/// <summary>
+/// A client of <see cref="IGreeter{TContext}"/>, which makes its calls through a transport.
+/// </summary>
+public sealed class GreeterClient
+{
+    /// <summary>
+    /// Creates a new <see cref="GreeterClient"/> of the <paramref name="transport"/>.
+    /// </summary>
+    public GreeterClient(global::ProtoPacket.Services.ITransport transport)
+    {
+        global::System.ArgumentNullException.ThrowIfNull(transport);
+        Transport = transport;
+    }
+
+    /// <summary>
+    /// Gets the transport of the calls.
+    /// </summary>
+    public global::ProtoPacket.Services.ITransport Transport { get; }
+
+    /// <summary>
+    /// Makes the <c>greet</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Services.GreetResponse> GreetAsync(global::ProtoPacket.Test.Services.GreetRequest request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<global::ProtoPacket.Test.Services.GreetRequest, global::ProtoPacket.Test.Services.GreetRequestCodec, global::ProtoPacket.Test.Services.GreetResponse, global::ProtoPacket.Test.Services.GreetResponseCodec>(Transport, "services.Greeter", "greet", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>step</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Structs.Nested.Point> StepAsync(global::ProtoPacket.Test.Structs.Nested.Point request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec, global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(Transport, "services.Greeter", "step", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>color</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<global::ProtoPacket.Test.Enums.Colors.Color?> ColorAsync(ushort request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Test.Enums.Colors.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>>(Transport, "services.Greeter", "color", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>sum</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<ulong> SumAsync(global::System.Collections.Generic.List<uint> request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<global::System.Collections.Generic.List<uint>, global::ProtoPacket.Codecs.ListCodec<uint, global::ProtoPacket.Codecs.U32Codec>, ulong, global::ProtoPacket.Codecs.U64Codec>(Transport, "services.Greeter", "sum", request, cancellationToken);
+    }
+}

@@ -1664,6 +1664,36 @@ func (s *LookupService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
+// LookupClient is a client of [Lookup], which makes its calls through a transport.
+type LookupClient struct {
+	transport protopacket.Transport
+}
+
+// NewLookupClient creates a new [LookupClient].
+func NewLookupClient(transport protopacket.Transport) *LookupClient {
+	return &LookupClient{transport: transport}
+}
+
+// Get makes the call `get`.
+func (c *LookupClient) Get(ctx context.Context, request uint32) (uint32, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"renames.Lookup",
+		"get",
+		func(e *protopacket.Encoder) {
+			e.Uint32(request)
+		},
+		func(b []byte, resp *uint32) error {
+			if err := protopacket.CheckLen(b, 4); err != nil {
+				return err
+			}
+			(*resp) = protopacket.DecodeUint32(b)
+			return nil
+		},
+	)
+}
+
 // A struct with a mixed-case field renamed to snake case in Rust.
 //
 //	struct Camel {

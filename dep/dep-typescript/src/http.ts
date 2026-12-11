@@ -1,21 +1,26 @@
 /**
- * The HTTP of a service, as a fetch handler: a function of a `Request` to a `Response`.
+ * The HTTP of a service: a fetch handler that serves it, & a transport that calls it.
  *
+ * - A fetch handler is a function of a `Request` to a `Response`.
  * - Deno, Bun & workers serve a fetch handler as it is.
  *
  * @module
  */
 
+import { ClientError, type Transport } from './client.ts';
 import {
   type Format,
   formatFromMediaType,
   formatFromName,
   formatMediaType,
+  reasonFromStatusCode,
   reasonPhrase,
   type Service,
   ServiceError,
+  type ServiceErrorReason,
   statusCode,
 } from './service.ts';
+import { decodeUtf8 } from './text.ts';
 
 /** The query parameter with the name of the format of a call. */
 const FORMAT_PARAM: string = 'fmt';
@@ -129,4 +134,68 @@ function errorResponse(error: ServiceError): Response {
   const phrase: string = reasonPhrase(error.reason);
   const body: string = error.message === '' ? phrase : phrase + ': ' + error.message;
   return new Response(body, { status: statusCode(error.reason) });
+}
+
+/** The options of an HTTP transport. */
+export interface HttpTransportOptions {
+  /** The headers of every call. (ex: `Authorization`) */
+  readonly headers?: Readonly<Record<string, string>> | undefined;
+
+  /** The function that fetches the response of a request, which is the global `fetch` by default. */
+  readonly fetch?: ((request: Request) => Promise<Response>) | undefined;
+}
+
+/**
+ * Creates a transport that calls the services at the `url` over HTTP, like a fetch handler serves them.
+ *
+ * - The `url` is the base of the paths of the calls. (ex: `https://example.com/api`)
+ * - Each call is a `POST` of its request to `{url}/{service}/{call}`.
+ * - An error is the reason of its status, with the body after its reason phrase as its message.
+ * - A status that isn't a reason is a `Transport` error.
+ */
+export function httpTransport(url: string, options: HttpTransportOptions = {}): Transport {
+  const base: string = url.replace(/\/+$/, '');
+  const fetch: (request: Request) => Promise<Response> =
+    options.fetch ?? ((request: Request): Promise<Response> => globalThis.fetch(request));
+  return {
+    async call(service: string, call: string, request: Uint8Array): Promise<Uint8Array> {
+      const headers: Headers = new Headers(options.headers);
+      headers.set('content-type', formatMediaType('binary'));
+      let status: number;
+      let body: Uint8Array;
+      try {
+        const init: RequestInit = { method: 'POST', headers, body: request };
+        const response: Response = await fetch(new Request(base + '/' + service + '/' + call, init));
+        status = response.status;
+        body = new Uint8Array(await response.arrayBuffer());
+      } catch (error: unknown) {
+        throw new ClientError('Transport', error);
+      }
+      if (status === 200) {
+        return body;
+      }
+      throw statusError(status, body);
+    },
+  };
+}
+
+/** Creates the error of a response with the `status` & the `body`, which isn't a success. */
+function statusError(status: number, body: Uint8Array): ClientError {
+  const reason: ServiceErrorReason | undefined = reasonFromStatusCode(status);
+  if (reason === undefined) {
+    return new ClientError('Transport', new Error(`unexpected status: ${status}`));
+  }
+  const prefix: string = reasonPhrase(reason) + ': ';
+  const text: string | undefined = bodyText(body);
+  const message: string = text !== undefined && text.startsWith(prefix) ? text.slice(prefix.length) : '';
+  return new ClientError('Service', new ServiceError(reason, message));
+}
+
+/** Gets the text of the UTF-8 `body` of a response, or `undefined` when it isn't UTF-8. */
+function bodyText(body: Uint8Array): string | undefined {
+  try {
+    return decodeUtf8(body, 0, body.length);
+  } catch {
+    return undefined;
+  }
 }

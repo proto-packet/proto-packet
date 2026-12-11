@@ -9,9 +9,12 @@
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
 #include <proto_packet/error.hpp>
+#include <proto_packet/service/client_error.hpp>
+#include <proto_packet/service/client_result.hpp>
 #include <proto_packet/service/format.hpp>
 #include <proto_packet/service/service_error.hpp>
 #include <proto_packet/service/service_result.hpp>
+#include <proto_packet/service/transport.hpp>
 
 namespace proto_packet {
 
@@ -79,6 +82,34 @@ handle_call(const Context& context, Format format, Bytes request, S& service,
         return response.error();
     }
     return encode_response<R>(format, *response);
+}
+
+/// Makes the `call` of the `service` with the `request` through the `transport`. Gets the response.
+///
+/// # Note
+/// - The request is a value of the codec `Q`, & the response is a value of the codec `R`.
+///
+/// # Errors
+/// - `InvalidRequest`: the `request` can't be encoded.
+/// - The error of the `transport`.
+/// - `InvalidResponse`: the response isn't a value of its type.
+template <typename Q, typename R>
+ClientResult<typename R::Value> make_call(const Transport& transport, std::string_view service,
+                                          std::string_view call,
+                                          const typename Q::Value& request) {
+    std::vector<std::uint8_t> bytes;
+    if (const Error error = codec::encode_to<Q>(request, bytes); error != Error::None) {
+        return ClientError::invalid_request(error);
+    }
+    const ClientResult<std::vector<std::uint8_t>> response = transport.call(service, call, bytes);
+    if (!response) {
+        return response.error();
+    }
+    ClientResult<typename R::Value> result(std::in_place);
+    if (const Error error = codec::read_value<R>(*response, *result); error != Error::None) {
+        return ClientError::invalid_response(error);
+    }
+    return result;
 }
 
 } // namespace proto_packet

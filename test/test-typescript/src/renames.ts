@@ -668,6 +668,22 @@ export class LookupService<C = void> implements pp.Service<C> {
   }
 }
 
+/** A client of {@link Lookup}, which makes its calls through a transport. */
+export class LookupClient {
+  readonly #transport: pp.Transport;
+
+  /** Creates a new {@link LookupClient}. */
+  constructor(transport: pp.Transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `get` call. */
+  async get(request: number): Promise<number> {
+    const response = await this.#transport.call('renames.Lookup', 'get', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+}
+
 /**
  * A struct with a mixed-case field renamed to snake case in Rust.
  *

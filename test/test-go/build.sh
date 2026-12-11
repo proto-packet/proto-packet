@@ -37,7 +37,7 @@ fi
 # Names: the names project is compiled into a module of its own
 # - The module's code uses each name the project should make.
 # - So it only builds when the generated code has them.
-# - Its test checks that a service renamed in Go keeps the names of the schema.
+# - Its test checks that a service renamed in Go, & its client, keep the names of the schema.
 work="$(mktemp -d)"
 "$PACKET" compile --lang go --package example.com/names/gen "$GO_DIR/names" "$work/gen"
 cat >"$work/go.mod" <<EOF
@@ -105,11 +105,12 @@ import (
 	"slices"
 	"testing"
 
+	request "example.com/names/gen/context"
 	"example.com/names/gen/renamed"
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
-// TestRenamedService checks that a service renamed in Go keeps the names of the schema.
+// TestRenamedService checks that a service renamed in Go, & its client, keep the names of the schema.
 func TestRenamedService(t *testing.T) {
 	service := renamed.NewFinderService(finder{})
 	if name := service.Name(); name != "renamed.Lookup" {
@@ -124,6 +125,12 @@ func TestRenamedService(t *testing.T) {
 	}
 	if _, err := service.Handle(context.Background(), "find", protopacket.FormatBinary, nil); err == nil {
 		t.Error("find: no error")
+	}
+
+	// its client makes the calls with the names of the schema
+	client := renamed.NewFinderClient(protopacket.NewLocalTransport(service))
+	if found, err := client.Find(context.Background(), request.Request{Value: 7}); err != nil || found != 7 {
+		t.Errorf("find: %d, %v", found, err)
 	}
 }
 EOF

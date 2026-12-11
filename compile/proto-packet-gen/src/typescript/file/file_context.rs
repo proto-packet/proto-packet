@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 ///
 /// # Note
 /// - It holds the names of the module: its types, its imports & the codecs of its composite types.
-/// - The names of its types include the interface & the class of each service, & the forms.
+/// - The names of its types include the interface, the class & the client of each service, & the forms.
 /// - An imported type has its own name, or its mod path & its name when that is taken.
 #[must_use]
 #[derive(Debug)]

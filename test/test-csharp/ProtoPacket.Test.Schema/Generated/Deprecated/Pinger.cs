@@ -81,3 +81,40 @@ public sealed class PingerService<TContext> : global::ProtoPacket.Services.IServ
         }
     }
 }
+
+/// <summary>
+/// A client of <see cref="IPinger{TContext}"/>, which makes its calls through a transport.
+/// </summary>
+public sealed class PingerClient
+{
+    /// <summary>
+    /// Creates a new <see cref="PingerClient"/> of the <paramref name="transport"/>.
+    /// </summary>
+    public PingerClient(global::ProtoPacket.Services.ITransport transport)
+    {
+        global::System.ArgumentNullException.ThrowIfNull(transport);
+        Transport = transport;
+    }
+
+    /// <summary>
+    /// Gets the transport of the calls.
+    /// </summary>
+    public global::ProtoPacket.Services.ITransport Transport { get; }
+
+    /// <summary>
+    /// Makes the <c>ping</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<byte> PingAsync(byte request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Transport, "deprecated.Pinger", "ping", request, cancellationToken);
+    }
+
+    /// <summary>
+    /// Makes the <c>old_ping</c> call.
+    /// <para>Deprecated.</para>
+    /// </summary>
+    public global::System.Threading.Tasks.Task<byte> OldPingAsync(byte request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Transport, "deprecated.Pinger", "old_ping", request, cancellationToken);
+    }
+}

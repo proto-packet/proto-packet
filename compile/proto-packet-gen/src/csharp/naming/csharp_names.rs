@@ -69,6 +69,11 @@ impl CSharpGenerator {
         format!("{type_ident}Service")
     }
 
+    /// Gets the C# identifier of the client of the service with the C# `type_ident`.
+    pub(crate) fn client_ident(&self, type_ident: &str) -> String {
+        format!("{type_ident}Client")
+    }
+
     /// Gets the C# identifier of the ref of the type with the C# `type_ident`.
     pub(crate) fn ref_ident(&self, type_ident: &str) -> String {
         format!("{type_ident}Ref")
@@ -97,7 +102,7 @@ impl CSharpGenerator {
     /// Gets the C# identifiers of the types of the `type_dec`.
     ///
     /// # Note
-    /// - A service has an interface & a dispatcher. (ex: `IGreeter` & `GreeterService`)
+    /// - A service has an interface, a dispatcher & a client. (ex: `IGreeter` & `GreeterClient`)
     /// - An enum has an enum & a codec. (ex: `Color` & `ColorCodec`)
     /// - A struct, a message or a variant also has its forms. (ex: `PointRef` & `IPointView`)
     /// - Only a struct has a mutable ref.
@@ -108,6 +113,7 @@ impl CSharpGenerator {
                 return vec![
                     self.interface_ident(type_ident),
                     self.dispatcher_ident(type_ident),
+                    self.client_ident(type_ident),
                 ];
             }
             _ => vec![type_ident.to_string(), self.codec_ident(type_ident)],
@@ -211,7 +217,7 @@ impl CSharpGenerator {
     ///
     /// # Note
     /// - An enum has no members.
-    /// - A service escapes its methods, & no member of its dispatcher `XService` is `XService`.
+    /// - A service escapes its methods, & no member of `XService` or `XClient` is named like them.
     pub(crate) fn is_reserved_type_ident(&self, type_dec: &TypeDec) -> bool {
         let ident: &str = self.type_ident(type_dec);
         let members: &[&str] = match type_dec {

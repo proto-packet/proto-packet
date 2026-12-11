@@ -2093,6 +2093,40 @@ func (s *OldGreeterService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
+// OldGreeterClient is a client of [OldGreeter], which makes its calls through a transport.
+//
+// Deprecated: the schema deprecates it.
+type OldGreeterClient struct {
+	transport protopacket.Transport
+}
+
+// NewOldGreeterClient creates a new [OldGreeterClient].
+//
+// Deprecated: the schema deprecates it.
+func NewOldGreeterClient(transport protopacket.Transport) *OldGreeterClient {
+	return &OldGreeterClient{transport: transport}
+}
+
+// Greet makes the call `greet`.
+func (c *OldGreeterClient) Greet(ctx context.Context, request uint8) (uint8, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"deprecated.OldGreeter",
+		"greet",
+		func(e *protopacket.Encoder) {
+			e.Uint8(request)
+		},
+		func(b []byte, resp *uint8) error {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			(*resp) = b[0]
+			return nil
+		},
+	)
+}
+
 // A service with a deprecated call.
 //
 //	service Pinger {
@@ -2192,6 +2226,58 @@ func (s *PingerService) Handle(
 		})
 	}
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
+}
+
+// PingerClient is a client of [Pinger], which makes its calls through a transport.
+type PingerClient struct {
+	transport protopacket.Transport
+}
+
+// NewPingerClient creates a new [PingerClient].
+func NewPingerClient(transport protopacket.Transport) *PingerClient {
+	return &PingerClient{transport: transport}
+}
+
+// Ping makes the call `ping`.
+func (c *PingerClient) Ping(ctx context.Context, request uint8) (uint8, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"deprecated.Pinger",
+		"ping",
+		func(e *protopacket.Encoder) {
+			e.Uint8(request)
+		},
+		func(b []byte, resp *uint8) error {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			(*resp) = b[0]
+			return nil
+		},
+	)
+}
+
+// OldPing makes the call `old_ping`.
+//
+// Deprecated: the schema deprecates it.
+func (c *PingerClient) OldPing(ctx context.Context, request uint8) (uint8, error) {
+	return protopacket.MakeCall(
+		ctx,
+		c.transport,
+		"deprecated.Pinger",
+		"old_ping",
+		func(e *protopacket.Encoder) {
+			e.Uint8(request)
+		},
+		func(b []byte, resp *uint8) error {
+			if err := protopacket.CheckLen(b, 1); err != nil {
+				return err
+			}
+			(*resp) = b[0]
+			return nil
+		},
+	)
 }
 
 // A struct with a field named like the keyword, which isn't deprecated.

@@ -335,6 +335,21 @@ export declare class FinderService<C = void> implements pp.Service<C> {
   handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
+/** A client of {@link Finder}, which makes its calls through a transport. */
+export declare class FinderClient {
+  /** Creates a new {@link FinderClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `get` call. */
+  find(request: number): Promise<number>;
+
+  /** Makes the `to_string` call. */
+  toString_(request: number): Promise<number>;
+
+  /** Makes the `constructor` call. */
+  constructor_(request: number): Promise<number>;
+}
+
 /**
  * A struct named like the type parameter of the context of a service.
  *
@@ -409,4 +424,13 @@ export declare class ContextsService<C_ = void> implements pp.Service<C_> {
   constructor(service: Contexts<C_>);
 
   handle(context: C_, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/** A client of {@link Contexts}, which makes its calls through a transport. */
+export declare class ContextsClient {
+  /** Creates a new {@link ContextsClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `context` call. */
+  context(request: C): Promise<C>;
 }

@@ -71,3 +71,32 @@ public sealed class OldGreeterService<TContext> : global::ProtoPacket.Services.I
         }
     }
 }
+
+/// <summary>
+/// A client of <see cref="IOldGreeter{TContext}"/>, which makes its calls through a transport.
+/// <para>Deprecated.</para>
+/// </summary>
+public sealed class OldGreeterClient
+{
+    /// <summary>
+    /// Creates a new <see cref="OldGreeterClient"/> of the <paramref name="transport"/>.
+    /// </summary>
+    public OldGreeterClient(global::ProtoPacket.Services.ITransport transport)
+    {
+        global::System.ArgumentNullException.ThrowIfNull(transport);
+        Transport = transport;
+    }
+
+    /// <summary>
+    /// Gets the transport of the calls.
+    /// </summary>
+    public global::ProtoPacket.Services.ITransport Transport { get; }
+
+    /// <summary>
+    /// Makes the <c>greet</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<byte> GreetAsync(byte request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<byte, global::ProtoPacket.Codecs.U8Codec, byte, global::ProtoPacket.Codecs.U8Codec>(Transport, "deprecated.OldGreeter", "greet", request, cancellationToken);
+    }
+}

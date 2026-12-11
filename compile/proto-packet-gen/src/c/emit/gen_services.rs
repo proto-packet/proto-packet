@@ -1,4 +1,5 @@
 use crate::c::{CCall, CContext, CGenerator, CTypeDec};
+use proto_packet_tree::WithDeprecated;
 
 impl CGenerator {
     //! Constants
@@ -19,6 +20,8 @@ impl CGenerator {
     /// # Note
     /// - The C struct is an implementation: its state, & the function of each call.
     /// - It holds only pointers, so it goes after the other C structs.
+    /// - A client makes the calls through a transport of the runtime.
+    /// - A service without calls has no client.
     pub(crate) fn write_service(
         &self,
         context: &CContext<'_>,
@@ -26,20 +29,24 @@ impl CGenerator {
         code: &mut String,
     ) {
         let name: &str = context.type_dec_name(service);
+        let calls: Vec<CCall<'_>> = context.calls(service.type_dec);
         code.push('\n');
         self.write_type_doc(service, code);
         code.push_str(&format!("typedef struct {name} {{\n"));
         let doc: String = "The state of the implementation, which each call gets.".to_string();
         self.write_doc(code, 1, &[doc]);
         code.push_str(&format!("{}void *state;\n", Self::INDENT));
-        for call in context.calls(service.type_dec) {
-            self.write_call_member(context, &call, code);
+        for call in &calls {
+            self.write_call_member(context, call, code);
         }
         code.push_str(&format!("}} {name};\n\n"));
         let info: String = format!("extern const pp_service_info {name}_info");
         self.write_declaration(code, 0, info.as_str(), ";");
         self.write_service_function(name, code);
         self.write_handle_function(name, code);
+        if !calls.is_empty() {
+            self.write_client(context, service, &calls, code);
+        }
     }
 
     /// Writes the member of the C struct of a service that is the function of the `call`.
@@ -115,6 +122,106 @@ impl CGenerator {
         let head: String = format!("pp_service {variable} = {{");
         let items: Vec<String> = vec![format!("&{name}_info"), "service".to_string()];
         self.write_list(code, 1, head.as_str(), &items, "};", true);
+    }
+}
+
+impl CGenerator {
+    //! Client
+
+    /// Gets the C name of the client of the service with the C `name`. (ex: `app_GreeterClient`)
+    pub(crate) fn client_name(name: &str) -> String {
+        format!("{name}Client")
+    }
+
+    /// Gets the name of the function that makes the `call` of the service with the C `name`.
+    pub(crate) fn client_function_name(name: &str, call: &CCall<'_>) -> String {
+        format!("{}_{}", Self::client_name(name), call.member)
+    }
+
+    /// Writes the client of the `service` with the `calls`.
+    ///
+    /// # Note
+    /// - The client is a C struct of its transport, & it has a function for each call.
+    fn write_client(
+        &self,
+        context: &CContext<'_>,
+        service: &CTypeDec<'_>,
+        calls: &[CCall<'_>],
+        code: &mut String,
+    ) {
+        let name: &str = context.type_dec_name(service);
+        let client: String = Self::client_name(name);
+        let doc: String = format!(
+            "A client of `{}`, which makes its calls through a transport.",
+            service.schema_name()
+        );
+        code.push('\n');
+        self.write_doc(
+            code,
+            0,
+            &Self::client_doc(doc, service.type_dec.is_deprecated()),
+        );
+        code.push_str(&format!("typedef struct {client} {{\n"));
+        code.push_str(&format!("{}pp_transport transport;\n", Self::INDENT));
+        code.push_str(&format!("}} {client};\n"));
+        for (index, call) in calls.iter().enumerate() {
+            self.write_client_function(context, name, index, call, code);
+        }
+    }
+
+    /// Writes the function that makes the `call` with the `index` of the service with the C `name`.
+    fn write_client_function(
+        &self,
+        context: &CContext<'_>,
+        name: &str,
+        index: usize,
+        call: &CCall<'_>,
+        code: &mut String,
+    ) {
+        let doc: String = format!("Makes the `{}` call.", call.name.value());
+        code.push('\n');
+        self.write_doc(code, 0, &Self::client_doc(doc, call.docs.is_deprecated()));
+        let request: String = format!("const {}", context.declare(&call.request, "*request"));
+        let response: String = context.declare(&call.response, "*response");
+        let params: Vec<String> = Self::params(
+            &format!("const {} *client", Self::client_name(name)),
+            &[
+                request.as_str(),
+                "pp_arena *arena",
+                response.as_str(),
+                "pp_client_error *error",
+            ],
+        );
+        let function: String = Self::client_function_name(name, call);
+        let mut head: String = format!("static inline pp_error {function}(");
+        if head.chars().count() > Self::LINE_LEN {
+            code.push_str("static inline pp_error\n");
+            head = format!("{function}(");
+        }
+        self.write_list(code, 0, head.as_str(), &params, ") {", false);
+        let args: Vec<String> = Self::params(
+            "&client->transport",
+            &[
+                &format!("&{name}_info"),
+                &index.to_string(),
+                "request",
+                "arena",
+                "response",
+                "error",
+            ],
+        );
+        self.write_list(code, 1, "return pp_client_call(", &args, ");", false);
+        code.push_str("}\n");
+    }
+
+    /// Gets the lines of the doc of a part of a client, with the `text` & a deprecated note.
+    fn client_doc(text: String, is_deprecated: bool) -> Vec<String> {
+        let mut lines: Vec<String> = vec![text];
+        if is_deprecated {
+            lines.push(String::default());
+            lines.push("@deprecated".to_string());
+        }
+        lines
     }
 }
 

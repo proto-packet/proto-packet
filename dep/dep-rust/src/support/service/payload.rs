@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::io::{Element, decode, encode_to_vec};
-use crate::service::{Format, ServiceError, ServiceErrorReason};
+use crate::service::{ClientError, Format, ServiceError, ServiceErrorReason};
 
 /// Decodes the `request` of a call in the `format`, for a type without serde forms.
 ///
@@ -82,4 +82,26 @@ where
         #[cfg(not(feature = "json"))]
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }
+}
+
+/// Encodes the `request` of a call of a client.
+///
+/// # Errors
+/// Returns an `InvalidRequest` error if the `request` can't be encoded.
+pub fn encode_client_request<T>(request: &T) -> Result<Vec<u8>, ClientError>
+where
+    T: Element,
+{
+    encode_to_vec(request).map_err(ClientError::InvalidRequest)
+}
+
+/// Decodes the `response` of a call of a client.
+///
+/// # Errors
+/// Returns an `InvalidResponse` error if the `response` isn't a valid value of the type.
+pub fn decode_client_response<T>(response: &[u8]) -> Result<T, ClientError>
+where
+    T: Element,
+{
+    decode(response).map_err(ClientError::InvalidResponse)
 }

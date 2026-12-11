@@ -27,7 +27,7 @@ Each type is a struct of public fields, in the namespace of its mod path, under 
 | `message`     | A struct of `std::optional` fields, & the `unknown_fields` it keeps.      |
 | `variant`     | A struct of a struct for each case, & a `std::variant` of them.           |
 | `enum`        | An `enum class` of `std::uint16_t`, which keeps the tags it doesn't know. |
-| `service`     | An abstract class of its calls, & a dispatcher of them. (see below)       |
+| `service`     | An abstract class of its calls, its dispatcher & its client. (see below)  |
 | `option<T>`   | `std::optional<T>`                                                        |
 | `box T`       | `proto_packet::Box<T>`, which copies its value.                           |
 | `[]T`, `[N]T` | `std::vector<T>`, `std::array<T, N>`                                      |
@@ -160,6 +160,29 @@ const proto_packet::HttpResponse response = proto_packet::handle_http(service, a
 - A call is authorized before its format is checked & its request is decoded.
 - The response to a call that isn't authorized is the error of the authorizer. (ex: `Unauthorized`)
 - The context is default-constructible, since a `ServiceResult` holds a value even with an error.
+
+A service with calls also has a client `{Name}Client`, which makes each call through a `proto_packet::Transport`.
+It holds a reference to the transport, & a call takes its request & gets its response, in the binary format.
+
+```cpp
+const app::model::greeting::GreeterService service(greeter);
+const proto_packet::LocalTransport transport(service, std::monostate());
+const app::model::greeting::GreeterClient client(transport);
+
+const proto_packet::ClientResult<GreetResponse> response = client.greet(request);
+```
+
+A call of a client fails with a `proto_packet::ClientError`, whose kind is why:
+
+| Kind              | The Call                                                          |
+|-------------------|-------------------------------------------------------------------|
+| `InvalidRequest`  | Its request can't be encoded.                                     |
+| `Transport`       | It didn't reach the service, or its response didn't come back.    |
+| `Service`         | The service answered with an error, which is its `service_error`. |
+| `InvalidResponse` | Its response can't be decoded.                                    |
+
+- A `proto_packet::LocalTransport` calls a service in this process, with the same context for every call.
+- A call of another service through a local transport is `NotFound`.
 
 ## Compilers
 

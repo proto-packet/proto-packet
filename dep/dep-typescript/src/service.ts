@@ -1,8 +1,7 @@
 /**
  * The services declared in a schema: the formats of their calls, their errors & what a transport serves.
  *
- * - The generated code dispatches each call of a service to an implementation of its interface.
- * - A request & a response are encoded like any other value, with no length, or are JSON.
+ * - The generated code dispatches each call of a service to an implementation of its interface. * - A request & a response are encoded like any other value, with no length, or are JSON.
  *
  * @module
  */
@@ -80,6 +79,19 @@ const STATUSES: Readonly<Record<ServiceErrorReason, readonly [number, string]>> 
   ServiceUnavailable: [503, 'Service Unavailable'],
   GatewayTimeout: [504, 'Gateway Timeout'],
 };
+
+/** The reason of each HTTP status code. */
+const REASONS: ReadonlyMap<number, ServiceErrorReason> = new Map(
+  (Object.keys(STATUSES) as ServiceErrorReason[]).map((reason: ServiceErrorReason): [number, ServiceErrorReason] => [
+    STATUSES[reason][0],
+    reason,
+  ]),
+);
+
+/** Gets the reason with the HTTP status `code`, or `undefined` when there is none. (ex: `NotFound` of `404`) */
+export function reasonFromStatusCode(code: number): ServiceErrorReason | undefined {
+  return REASONS.get(code);
+}
 
 /** Gets the HTTP status code of the `reason`. (ex: `404`) */
 export function statusCode(reason: ServiceErrorReason): number {

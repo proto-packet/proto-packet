@@ -1,0 +1,7 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct named like the client of a service.
+struct GreeterClient {}
+
+// A service whose client makes the name of the struct.
+service Greeter {}

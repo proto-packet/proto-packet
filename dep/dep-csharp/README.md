@@ -139,6 +139,26 @@ HttpReply reply = await router.RouteAsync(head, body.ToArray(), context.RequestA
 - A call is authorized before its format is checked & its request is decoded.
 - Each service of a router has the context of the router.
 
+Each generated service `X` with calls also has a client `XClient`, which makes each call through an
+`ITransport`, in the binary format. A `LocalTransport` calls a service in this process, with the
+same context for every call, & an `HttpTransport` calls the routes of a `ServiceRouter`.
+
+```csharp
+GreeterClient local = new GreeterClient(new LocalTransport(new GreeterService<NoContext>(new MyGreeter())));
+HttpTransport transport = new HttpTransport(new Uri("https://example.com/api"))
+    .WithHeader("Authorization", "key");
+GreeterClient client = new GreeterClient(transport);
+GreetResponse response = await client.GreetAsync(request, cancellationToken);
+```
+
+- A call fails with a `ClientException`, whose `ClientErrorKind` is one of:
+  - `InvalidRequest`: the request can't be encoded;
+  - `Transport`: the call didn't reach the service, or its response didn't come back;
+  - `Service`: the service answered with an error, which is the `ServiceError`;
+  - `InvalidResponse`: the response can't be decoded.
+- An `HttpTransport` posts to `{url}/{name}/{call}`, & can be given its `HttpClient`.
+- An HTTP status that isn't a `ServiceErrorReason` is a `Transport` error.
+
 The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/runtime).
 
 [license-badge]: https://img.shields.io/badge/License-MIT-blue.svg

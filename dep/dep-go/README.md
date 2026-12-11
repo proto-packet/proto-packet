@@ -23,7 +23,7 @@ Each schema file is a package, in the folder of its mod path under the target fo
 | `[]T`, `set<T>`      | `[]T`, with a set's elements sorted when it is written.                  |
 | `map<K, V>`          | `map[K]V`, or `[]protopacket.Entry[K, V]` for keys Go can't compare.     |
 | `box T`              | `*T`, where `nil` is the zero value, or absent for `box option<T>`.      |
-| `service`            | An interface, with a wrapper that is a `protopacket.Service`.            |
+| `service`            | An interface, with a wrapper that is a `protopacket.Service` & a client. |
 
 ## Values
 
@@ -76,6 +76,22 @@ http.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(
 - A request has at most `DefaultBodyLimit` bytes, or the limit given to `HandlerWithBodyLimit`.
 - `AuthorizedHandler` runs an `Authorizer` before each call, which gets the `ctx` the call runs with.
 - A call that isn't authorized fails with the authorizer's error, before its request is read.
-- It is a package of its own, so a program that doesn't serve HTTP doesn't link `net/http`.
+- It is a package of its own, so a program that doesn't use HTTP doesn't link `net/http`.
+
+A service with calls has a client: `NewGreeterClient` makes a `*GreeterClient` with a
+`protopacket.Transport`, & each of its methods makes a call in binary.
+
+```go
+client := services.NewGreeterClient(packethttp.NewTransport("https://example.com/api"))
+response, err := client.Greet(ctx, request)
+```
+
+- `protopacket.NewLocalTransport` calls a service in this process, with the `ctx` of each call.
+- `packethttp.NewTransport` calls the services that `packethttp` serves, with `http.DefaultClient`.
+- `NewTransportWithClient` calls with another `*http.Client`, & `WithHeader` adds a header to every call.
+- A call fails with a `*protopacket.ClientError`, whose `Kind` is `ClientInvalidRequest`,
+  `ClientTransport`, `ClientService` or `ClientInvalidResponse`.
+- The error of a `ClientService` error is the error of the service, which `errors.As` finds.
+- Over HTTP, an error is the reason of its status, & a status that isn't a reason is `ClientTransport`.
 
 The binary format & JSON are on [protopacket.com](https://protopacket.com).
