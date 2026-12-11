@@ -1,0 +1,52 @@
+/**
+ * The HTTP transport of the clients of the C runtime, with libcurl.
+ *
+ * - It is the library `proto_packet_curl`, which links libcurl & the runtime.
+ * - The program calls `curl_global_init` before the first call, as libcurl needs.
+ */
+
+#ifndef PROTO_PACKET_CURL_H
+#define PROTO_PACKET_CURL_H
+
+#include <curl/curl.h>
+
+#include "proto_packet.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/** A transport that calls the services of a server over HTTP. */
+typedef struct pp_curl_transport {
+    /** The URL of the services. (ex: `https://example.com/api`) */
+    const char *url;
+
+    /** The number of headers. */
+    size_t header_count;
+
+    /** The headers of every call, which can be `NULL` when the `header_count` is 0. */
+    const pp_http_header *headers;
+
+    /**
+     * The handle of every call, or `NULL` for a new handle for each call.
+     *
+     * - A handle keeps its connection for the next call, & has the options the program set.
+     * - A handle makes one call at a time.
+     */
+    CURL *handle;
+} pp_curl_transport;
+
+/**
+ * Gets the transport of the `curl` transport, which must outlive it.
+ *
+ * - A call is a binary `POST` to `{url}/{service}/{call}`, like `pp_http_handle` answers.
+ * - A status that is a reason fails as a service error, with the message after its reason phrase.
+ * - Any other status, & a request that libcurl can't make, fail as a transport error.
+ */
+pp_transport pp_curl_transport_get(pp_curl_transport *curl);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

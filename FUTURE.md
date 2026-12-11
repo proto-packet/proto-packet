@@ -9,7 +9,7 @@
 
 ## Services
 
-- Add an HTTP transport of clients in C & C++. (ex: libcurl)
+- Add an HTTP transport of clients in C++. (ex: libcurl)
 - Add JSON as an option of clients.
 
 ## C
