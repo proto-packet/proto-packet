@@ -6,15 +6,30 @@
  * - Each generated struct, message & variant has its view, its ref & its buf, & each struct its mut too.
  * - Each generated service is an interface & a class that dispatches its calls, which `fetchHandler` serves.
  * - `authorizedFetchHandler` serves one with an authorizer, which gets the context of each call.
+ * - Each generated service with calls has a client, which makes its calls through a `Transport`.
  *
  * @module
  */
 
 export { type Build, type Elements, MappedList, MappedMap, MappedSet, mapList, mapMap, mapSet } from './build.ts';
+export {
+  ClientError,
+  type ClientErrorKind,
+  decodeClientResponse,
+  encodeClientRequest,
+  LocalTransport,
+  type Transport,
+} from './client.ts';
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';
 export { PacketError, type Reason } from './error.ts';
-export { type Authorize, authorizedFetchHandler, fetchHandler } from './http.ts';
+export {
+  type Authorize,
+  authorizedFetchHandler,
+  fetchHandler,
+  type HttpTransportOptions,
+  httpTransport,
+} from './http.ts';
 export { type Json, JsonNumber, JsonObject, parseJson } from './json.ts';
 export { MAX_LEVELS, Reader } from './reader.ts';
 export {
@@ -65,6 +80,7 @@ export {
   formatFromMediaType,
   formatFromName,
   formatMediaType,
+  reasonFromStatusCode,
   reasonPhrase,
   type Service,
   ServiceError,

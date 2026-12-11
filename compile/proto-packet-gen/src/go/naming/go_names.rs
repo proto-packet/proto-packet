@@ -162,6 +162,16 @@ impl GoNames {
     pub(crate) fn service_constructor_name(&self, type_name: &str) -> String {
         format!("New{type_name}Service")
     }
+
+    /// Gets the name of the client of the service with the Go `type_name`. (ex: `GreeterClient`)
+    pub(crate) fn service_client_name(&self, type_name: &str) -> String {
+        format!("{type_name}Client")
+    }
+
+    /// Gets the name of the fn that creates the client of the service with the Go `type_name`.
+    pub(crate) fn service_client_constructor_name(&self, type_name: &str) -> String {
+        format!("New{type_name}Client")
+    }
 }
 
 impl GoNames {

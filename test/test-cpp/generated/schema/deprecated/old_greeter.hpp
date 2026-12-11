@@ -58,4 +58,22 @@ private:
     ::deprecated::OldGreeter<Context>& service_;
 };
 
+/// A client of `OldGreeter`, which makes its calls through a transport.
+///
+/// @deprecated
+class OldGreeterClient {
+public:
+    /// Creates a new `OldGreeterClient` of the `transport`, which outlives it.
+    explicit OldGreeterClient(const proto_packet::Transport& transport) noexcept
+        : transport_(transport) {}
+
+    /// Makes the `greet` call.
+    proto_packet::ClientResult<std::uint8_t> greet(const std::uint8_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U8, proto_packet::codec::U8>(transport_, "deprecated.OldGreeter", "greet", request);
+    }
+
+private:
+    const proto_packet::Transport& transport_;
+};
+
 } // namespace deprecated

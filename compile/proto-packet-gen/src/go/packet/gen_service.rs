@@ -7,7 +7,11 @@ use proto_packet_tree::{
 impl GoFile<'_> {
     //! Service
 
-    /// Writes the service: an interface with a method for each call, & a wrapper that serves it.
+    /// Writes the service: an interface with a method for each call, its wrapper & its client.
+    ///
+    /// # Note
+    /// - The wrapper serves an implementation, & the client makes the calls through a transport.
+    /// - A service without calls has no client.
     pub(crate) fn gen_service(&self, code: &mut GoCode, service: &Service) {
         let type_name: String = GoNames.type_name(service);
         let wrapper: String = GoNames.service_wrapper_name(type_name.as_str());
@@ -15,6 +19,9 @@ impl GoFile<'_> {
         self.gen_service_wrapper(code, type_name.as_str(), wrapper.as_str(), service);
         self.gen_service_names(code, wrapper.as_str(), service);
         self.gen_service_handle(code, wrapper.as_str(), service);
+        if !service.calls().is_empty() {
+            self.gen_service_client(code, type_name.as_str(), service);
+        }
     }
 
     /// Writes the interface, with a method for each call.
@@ -189,5 +196,87 @@ impl GoFile<'_> {
         code.reopen("}, func(w *protopacket.JSONWriter) {");
         self.write_json(code, response, "resp");
         code.close_with("})");
+    }
+}
+
+impl GoFile<'_> {
+    //! Service Client
+
+    /// Writes the client of the service, & the fn that creates it.
+    ///
+    /// # Note
+    /// - The transport is an unexported field, so the method of a call never clashes with it.
+    fn gen_service_client(&self, code: &mut GoCode, type_name: &str, service: &Service) {
+        let client: String = GoNames.service_client_name(type_name);
+        let constructor: String = GoNames.service_client_constructor_name(type_name);
+        let docs: String = format!(
+            "// {client} is a client of [{type_name}], which makes its calls through a transport."
+        );
+        code.blank();
+        code.line(docs.as_str());
+        self.gen_deprecated(code, service.is_deprecated());
+        code.open(format!("type {client} struct {{").as_str());
+        code.line("transport protopacket.Transport");
+        code.close();
+        code.blank();
+        code.line(format!("// {constructor} creates a new [{client}].").as_str());
+        self.gen_deprecated(code, service.is_deprecated());
+        code.open(
+            format!("func {constructor}(transport protopacket.Transport) *{client} {{").as_str(),
+        );
+        code.line(format!("return &{client}{{transport: transport}}").as_str());
+        code.close();
+        let name: QualifiedName =
+            QualifiedName::from_parts(self.mod_path().to_ref(), service.type_name());
+        for call in service.calls() {
+            self.gen_client_call(code, client.as_str(), &name, call);
+        }
+    }
+
+    /// Writes the method of the client that makes the `call` of the service with the `name`.
+    ///
+    /// # Note
+    /// - The method is named like the method of the interface, & takes the same parameters.
+    /// - The runtime encodes the request, & makes the call through the transport.
+    /// - The response is decoded with all the levels.
+    fn gen_client_call(
+        &self,
+        code: &mut GoCode,
+        client: &str,
+        name: &QualifiedName,
+        call: &ServiceCall,
+    ) {
+        let method: String = GoNames.call_name(call);
+        let response: String = self.go_type(call.response());
+        code.blank();
+        code.line(format!("// {method} makes the call `{}`.", call.call_name()).as_str());
+        self.gen_deprecated(code, call.is_deprecated());
+        code.open(
+            format!(
+                "func (c *{client}) {method}(ctx context.Context, request {}) ({response}, error) {{",
+                self.go_type(call.request())
+            )
+            .as_str(),
+        );
+        code.open("return protopacket.MakeCall(");
+        code.line("ctx,");
+        code.line("c.transport,");
+        code.line(format!("\"{name}\",").as_str());
+        code.line(format!("\"{}\",", call.call_name()).as_str());
+        code.start_fn();
+        code.open("func(e *protopacket.Encoder) {");
+        self.encode(code, call.request(), "request");
+        code.close_with("},");
+        let dec: Dec<'_> = Dec {
+            fail: "return ",
+            levels: "protopacket.MaxLevels",
+        };
+        code.start_fn();
+        code.open(format!("func(b []byte, resp *{response}) error {{").as_str());
+        self.decode(code, call.response(), "b", "(*resp)", dec, false);
+        code.line("return nil");
+        code.close_with("},");
+        code.close_with(")");
+        code.close();
     }
 }

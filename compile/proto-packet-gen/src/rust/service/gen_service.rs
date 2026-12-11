@@ -17,6 +17,8 @@ impl RustGenerator {
     /// # Note
     /// - The service is a trait with an async function for each call, & the type of their context.
     /// - A wrapper of an implementation is a service of the runtime, so a transport can serve it.
+    /// - A client makes the calls through a transport of the runtime.
+    /// - A service without calls has no client.
     pub(crate) fn gen_service(
         &self,
         project_context: &ProjectContext,
@@ -33,6 +35,16 @@ impl RustGenerator {
         block.add_statement(self.gen_service_wrapper_properties(service));
         block.add_empty_line();
         block.add_statement(self.gen_service_runtime_impl(project_context, name, service));
+        if !service.calls().is_empty() {
+            let (client, construction, calls) =
+                self.gen_service_client(project_context, name, service);
+            block.add_empty_line();
+            block.add_statement(client);
+            block.add_empty_line();
+            block.add_statement(construction);
+            block.add_empty_line();
+            block.add_statement(calls);
+        }
         vec![(Form::Native, block)]
     }
 

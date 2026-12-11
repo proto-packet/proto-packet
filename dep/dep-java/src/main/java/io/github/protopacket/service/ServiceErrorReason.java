@@ -1,5 +1,7 @@
 package io.github.protopacket.service;
 
+import java.util.Optional;
+
 /** The reason for a service error, which is an HTTP status. */
 public enum ServiceErrorReason {
 
@@ -54,6 +56,21 @@ public enum ServiceErrorReason {
     ServiceErrorReason(int statusCode, String reasonPhrase) {
         this.statusCode = statusCode;
         this.reasonPhrase = reasonPhrase;
+    }
+
+    /**
+     * Gets the reason with an HTTP status code. (ex: {@code 404})
+     *
+     * @param statusCode the status code
+     * @return the reason, or empty if no reason has the status code
+     */
+    public static Optional<ServiceErrorReason> fromStatusCode(int statusCode) {
+        for (ServiceErrorReason reason : values()) {
+            if (reason.statusCode == statusCode) {
+                return Optional.of(reason);
+            }
+        }
+        return Optional.empty();
     }
 
     /**

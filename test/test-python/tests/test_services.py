@@ -1,10 +1,12 @@
-"""The services: their calls in each format, their errors, the shared vectors & the HTTP app."""
+"""The services: their calls in each format, their errors, the shared vectors, the HTTP app & the clients."""
 
 from __future__ import annotations
 
 import asyncio
+import http.server
 import inspect
 import json
+import threading
 import unittest
 from collections.abc import Callable, Coroutine, Mapping
 from pathlib import Path
@@ -18,10 +20,12 @@ from proto_packet_test import deprecated
 from proto_packet_test.enums.colors import Color
 from proto_packet_test.services import (
     Greeter,
+    GreeterClient,
     GreeterService,
     GreetRequest,
     GreetResponse,
     Names,
+    NamesClient,
     NamesService,
     Silent,
     SilentService,
@@ -155,12 +159,25 @@ class TestCommands(keywords.Commands[None]):
     async def context(self, context: None, request: keywords.C) -> keywords.C:
         return keywords.C(request.value + 1)
 
+    async def transport_(self, context: None, request: int) -> int:
+        return request + 2
+
 
 class TestFinder(renames.Finder[None]):
     """The renamed service of the tests, which swaps the coordinates."""
 
     async def find(self, context: None, request: renames.Point) -> renames.Point:
         return renames.Point(request.y, request.first)
+
+
+class FixedTransport(pp.Transport):
+    """The transport of the tests that answers every call with the same `response`."""
+
+    def __init__(self, response: bytes) -> None:
+        self.response: bytes = response
+
+    async def call(self, service: str, call: str, request: bytes) -> bytes:
+        return self.response
 
 
 def handle(
@@ -255,6 +272,45 @@ def post(
     return Response(start["status"], dict(start["headers"]), end["body"], error)
 
 
+def serve(apps: Mapping[str, App]) -> http.server.ThreadingHTTPServer:
+    """Serves the `apps` by the name of their service on a local port, in a thread.
+
+    - Each request is run on the app of its service with `post`.
+    - A `teapot` call of any service is `418 I'm a Teapot`.
+    """
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            body: bytes = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            _, service, call = self.path.split("/", 2)
+            if call == "teapot":
+                self.send_response(418)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            content_type: str | None = self.headers.get("Content-Type")
+            authorization: str | None = self.headers.get("Authorization")
+            response: Response = post(
+                apps[service],
+                self.path,
+                body,
+                content_type=None if content_type is None else content_type.encode(),
+                authorization=None if authorization is None else authorization.encode(),
+            )
+            self.send_response(response.status)
+            for name, value in response.headers.items():
+                self.send_header(name.decode(), value.decode())
+            self.end_headers()
+            self.wfile.write(response.body)
+
+        def log_message(self, format: str, *args: Any) -> None:
+            """Logs nothing, so the tests print nothing."""
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
 class TestServices(unittest.TestCase):
     """The services."""
 
@@ -271,6 +327,25 @@ class TestServices(unittest.TestCase):
             handle(service, call, request, format)
         self.assertEqual(context.exception.reason, reason)
         return context.exception
+
+    def check_client_error(
+        self, call: Coroutine[Any, Any, object], kind: pp.ClientErrorKind
+    ) -> pp.ClientError:
+        """Checks the `call` of a client fails with the `kind` of error. Gets the error."""
+        with self.assertRaises(pp.ClientError) as context:
+            asyncio.run(call)
+        self.assertEqual(context.exception.kind, kind)
+        return context.exception
+
+    def check_client_reason(
+        self, call: Coroutine[Any, Any, object], reason: pp.ServiceErrorReason
+    ) -> pp.ServiceError:
+        """Checks the `call` of a client fails with a service error of the `reason`. Gets it."""
+        error = self.check_client_error(call, pp.ClientErrorKind.SERVICE)
+        service_error: pp.ServiceError | None = error.service_error
+        assert service_error is not None
+        self.assertEqual(service_error.reason, reason)
+        return service_error
 
     def test_names(self) -> None:
         """The name of a service & its calls are their names in the schema, in order."""
@@ -421,7 +496,8 @@ class TestServices(unittest.TestCase):
         service = keywords.CommandsService(TestCommands())
         self.assertEqual(service.NAME, "keywords.Commands")
         self.assertEqual(
-            service.CALLS, ("ping", "import", "abc", "int", "getValue", "context")
+            service.CALLS,
+            ("ping", "import", "abc", "int", "getValue", "context", "transport"),
         )
         test_cases: list[tuple[str, bytes, bytes]] = [
             ("ping", b"\x07", b"\x07"),
@@ -433,11 +509,18 @@ class TestServices(unittest.TestCase):
             ("getValue", b"\x07", b"\x0e"),
             # a call named like the context, with a struct named like the type of the context
             ("context", b"\x07", b"\x08"),
+            ("transport", b"\x07", b"\x09"),
         ]
         for call, request, response in test_cases:
             with self.subTest(call=call, request=request):
                 self.assertEqual(handle(service, call, request), response)
         self.assertEqual(handle_json(service, "import", "0"), "null")
+
+        # the methods of a client are named like the methods of the service
+        client = keywords.CommandsClient(pp.LocalTransport(service, None))
+        self.assertIsNone(asyncio.run(client.import_(0)))
+        self.assertEqual(asyncio.run(client.get_value(7)), 14)
+        self.assertEqual(asyncio.run(client.transport_(7)), 9)
 
         finder = renames.FinderService(TestFinder())
         self.assertEqual(finder.NAME, "renames.Locator")
@@ -634,3 +717,84 @@ class TestServices(unittest.TestCase):
                 {"type": "lifespan.shutdown.complete"},
             ],
         )
+
+    def test_clients(self) -> None:
+        """A client makes each call through its transport, with a request & a response of any type."""
+        transport = pp.LocalTransport(GreeterService(TestGreeter()), None)
+        client = GreeterClient(transport)
+        response: GreetResponse = asyncio.run(client.greet(GreetRequest(name="Ada")))
+        self.assertEqual(response.greeting, "Hello, Ada!")
+        self.assertEqual(asyncio.run(client.step(Point(1, 2))), Point(2, 3))
+        self.assertEqual(asyncio.run(client.color(2)), Color.GREEN)
+        self.assertIsNone(asyncio.run(client.color(0)))
+        self.assertEqual(asyncio.run(client.sum((1, 2, 3))), 6)
+
+        # an error of the call
+        bad_request = pp.ServiceErrorReason.BAD_REQUEST
+        self.check_client_reason(client.greet(GreetRequest()), bad_request)
+
+        # the methods of a client are named like the methods of the service
+        names = NamesClient(pp.LocalTransport(NamesService(TestNames()), None))
+        self.assertEqual(asyncio.run(names.type(1)), 2)
+        self.assertEqual(asyncio.run(names.self(1)), 3)
+        self.assertEqual(asyncio.run(names.handle(1)), 4)
+        self.assertEqual(asyncio.run(names.new(1)), 5)
+
+    def test_client_errors(self) -> None:
+        """A request or a response that isn't valid, & a call of another service, are errors."""
+        # a local transport gives every call the same context
+        transport = pp.LocalTransport(NamesService(AddingNames()), 10)
+        self.assertEqual(asyncio.run(NamesClient(transport).type(1)), 11)
+
+        # a local transport only has its own service
+        not_found = pp.ServiceErrorReason.NOT_FOUND
+        found = transport.call("services.Greeter", "type", le32(1))
+        self.check_client_reason(found, not_found)
+        self.check_client_reason(
+            transport.call("services.Names", "missing", b""), not_found
+        )
+
+        # a request that can't be encoded
+        names = NamesClient(pp.LocalTransport(NamesService(TestNames()), None))
+        invalid_request = pp.ClientErrorKind.INVALID_REQUEST
+        error = self.check_client_error(names.type(-1), invalid_request)
+        self.assertTrue(str(error).startswith("invalid request: out of range: "))
+
+        # a response that isn't a value of the type
+        client = GreeterClient(FixedTransport(b"\x01\x02\x03"))
+        invalid_response = pp.ClientErrorKind.INVALID_RESPONSE
+        self.check_client_error(client.step(Point(1, 2)), invalid_response)
+
+    def test_http_clients(self) -> None:
+        """An HTTP transport posts each call to the ASGI app of its service, with its headers."""
+        names: App = pp.asgi_app(NamesService(AddingNames()), authorize=number_keys)
+        greeter: App = pp.asgi_app(GreeterService(TestGreeter()))
+        server = serve({"services.Names": names, "services.Greeter": greeter})
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        transport = pp.HttpTransport(f"http://127.0.0.1:{server.server_port}/")
+
+        # a call goes to the app, & its headers go with it
+        client = GreeterClient(transport)
+        self.assertEqual(asyncio.run(client.step(Point(1, 2))), Point(2, 3))
+        self.assertEqual(asyncio.run(client.sum((1, 2, 3))), 6)
+        keyed = NamesClient(transport.with_header("Authorization", "10"))
+        self.assertEqual(asyncio.run(keyed.type(1)), 11)
+
+        # an error is the reason of its status, with its message from the body
+        self.check_client_reason(keyed.new(1), pp.ServiceErrorReason.FORBIDDEN)
+        unauthorized = pp.ServiceErrorReason.UNAUTHORIZED
+        self.check_client_reason(NamesClient(transport).type(1), unauthorized)
+        bad_request = pp.ServiceErrorReason.BAD_REQUEST
+        found = transport.call("services.Greeter", "step", b"\x01")
+        error = self.check_client_reason(found, bad_request)
+        self.assertEqual(error.message, "too short: expected 8 bytes, got 1")
+        not_found = pp.ServiceErrorReason.NOT_FOUND
+        self.check_client_reason(
+            transport.call("services.Greeter", "missing", b""), not_found
+        )
+
+        # a status that isn't a reason
+        teapot = transport.call("services.Greeter", "teapot", b"")
+        client_error = self.check_client_error(teapot, pp.ClientErrorKind.TRANSPORT)
+        self.assertEqual(str(client_error), "transport error: unexpected status: 418")

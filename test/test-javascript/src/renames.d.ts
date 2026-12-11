@@ -369,6 +369,15 @@ export declare class LookupService<C = void> implements pp.Service<C> {
   handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
+/** A client of {@link Lookup}, which makes its calls through a transport. */
+export declare class LookupClient {
+  /** Creates a new {@link LookupClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `get` call. */
+  get(request: number): Promise<number>;
+}
+
 /**
  * A struct with a mixed-case field renamed to snake case in Rust.
  *

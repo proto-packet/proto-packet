@@ -11,7 +11,7 @@ impl KotlinGenerator {
     /// Checks that the names of the `project` make Kotlin names that don't conflict.
     ///
     /// # Note
-    /// - A service makes two types: its interface & its class that is a runtime service.
+    /// - A service makes its interface, its class that is a runtime service & its client.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         let context: JvmContext = JvmContext::new(self, project);
         for (mod_path, schema_file) in project.schema_files() {
@@ -94,6 +94,7 @@ impl KotlinGenerator {
     /// - Every class has a companion object, which hides a type named `Companion`.
     /// - A struct, a message or a variant has the files of its forms too.
     /// - A service has the file of its interface & the file of its class that is a runtime service.
+    /// - A service with calls has the file of its client too.
     fn gen_type_dec_files(
         &self,
         context: &JvmContext,
@@ -141,16 +142,26 @@ impl KotlinGenerator {
                     .gen_service(&file, mod_path, type_dec, service)?
                     .to_code();
                 let mut class_file: KotlinFile =
-                    KotlinFile::new(context, package, self.service_class_name(service));
+                    KotlinFile::new(context, package.clone(), self.service_class_name(service));
                 class_file.add_nested(Self::COMPANION);
                 class_file.add_nested(Self::CONTEXT);
                 let class_code: String = self
                     .gen_service_class(&class_file, mod_path, type_dec, service)?
                     .to_code();
-                return Ok(vec![
+                let mut files: Vec<GeneratedFile> = vec![
                     self.gen_file(mod_path, &file, code),
                     self.gen_file(mod_path, &class_file, class_code),
-                ]);
+                ];
+                if !service.calls().is_empty() {
+                    let mut client_file: KotlinFile =
+                        KotlinFile::new(context, package, self.service_client_name(service));
+                    client_file.add_nested(Self::COMPANION);
+                    let client_code: String = self
+                        .gen_service_client(&client_file, mod_path, type_dec, service)?
+                        .to_code();
+                    files.push(self.gen_file(mod_path, &client_file, client_code));
+                }
+                return Ok(files);
             }
         };
         files.push(self.gen_file(mod_path, &file, code));

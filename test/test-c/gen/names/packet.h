@@ -1588,6 +1588,87 @@ static inline pp_error names_Lookup_handle(
     return pp_service_handle(&runtime, context, call, format, request, len, arena, response, error);
 }
 
+/** A client of `names.Finder`, which makes its calls through a transport. */
+typedef struct names_LookupClient {
+    pp_transport transport;
+} names_LookupClient;
+
+/** Makes the `state` call. */
+static inline pp_error names_LookupClient_state_(
+    const names_LookupClient *client,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &names_Lookup_info,
+        0,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `context` call. */
+static inline pp_error names_LookupClient_context(
+    const names_LookupClient *client,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &names_Lookup_info,
+        1,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `int` call. */
+static inline pp_error names_LookupClient_int_(
+    const names_LookupClient *client,
+    const uint8_t *request,
+    pp_arena *arena,
+    uint8_t *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &names_Lookup_info,
+        2,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
+/** Makes the `get` call. */
+static inline pp_error names_LookupClient_find(
+    const names_LookupClient *client,
+    const double *request,
+    pp_arena *arena,
+    double *response,
+    pp_client_error *error
+) {
+    return pp_client_call(
+        &client->transport,
+        &names_Lookup_info,
+        3,
+        request,
+        arena,
+        response,
+        error
+    );
+}
+
 #ifdef __cplusplus
 }
 #endif

@@ -223,6 +223,44 @@ export class GreeterService {
   }
 }
 
+/** A client of {@link Greeter}, which makes its calls through a transport. */
+export class GreeterClient {
+  #transport;
+
+  /** Creates a new {@link GreeterClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `greet` call. */
+  async greet(request) {
+    const response = await this.#transport.call(
+      'services.Greeter',
+      'greet',
+      pp.encodeClientRequest(GreetRequest, request),
+    );
+    return pp.decodeClientResponse(GreetResponse, response);
+  }
+
+  /** Makes the `step` call. */
+  async step(request) {
+    const response = await this.#transport.call('services.Greeter', 'step', pp.encodeClientRequest(Point, request));
+    return pp.decodeClientResponse(Point, response);
+  }
+
+  /** Makes the `color` call. */
+  async color(request) {
+    const response = await this.#transport.call('services.Greeter', 'color', pp.encodeClientRequest(pp.u16, request));
+    return pp.decodeClientResponse(optionColor, response);
+  }
+
+  /** Makes the `sum` call. */
+  async sum(request) {
+    const response = await this.#transport.call('services.Greeter', 'sum', pp.encodeClientRequest(listU32, request));
+    return pp.decodeClientResponse(pp.u64, response);
+  }
+}
+
 /** An implementation of {@link Names} as a runtime service. */
 export class NamesService {
   name = 'services.Names';
@@ -258,6 +296,40 @@ export class NamesService {
       default:
         throw new pp.ServiceError('NotFound');
     }
+  }
+}
+
+/** A client of {@link Names}, which makes its calls through a transport. */
+export class NamesClient {
+  #transport;
+
+  /** Creates a new {@link NamesClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `type` call. */
+  async type(request) {
+    const response = await this.#transport.call('services.Names', 'type', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `self` call. */
+  async self(request) {
+    const response = await this.#transport.call('services.Names', 'self', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `handle` call. */
+  async handle(request) {
+    const response = await this.#transport.call('services.Names', 'handle', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `new` call. */
+  async new_(request) {
+    const response = await this.#transport.call('services.Names', 'new', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
   }
 }
 

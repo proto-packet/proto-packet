@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -196,6 +197,7 @@ public class ServiceTests
         Assert.Equal(code, reason.StatusCode);
         Assert.Equal(phrase, reason.ReasonPhrase);
         Assert.Equal($"{code} {phrase}", reason.Text);
+        Assert.Equal(reason, ServiceErrorReason.FromStatusCode(code));
 
         // a detail says more than the reason
         Assert.Equal($"{code} {phrase}", new ServiceException(reason).Message);
@@ -216,6 +218,9 @@ public class ServiceTests
         // a reason that isn't a case is an internal server error
         ServiceErrorReason other = (ServiceErrorReason)14;
         Assert.Equal("500 Internal Server Error", other.Text);
+
+        // a status that isn't a reason
+        Assert.Null(ServiceErrorReason.FromStatusCode(418));
     }
 
     [Theory]
@@ -400,6 +405,101 @@ public class ServiceTests
         Assert.Equal(400, invalid.StatusCode);
     }
 
+    [Fact]
+    public async Task CallsClients()
+    {
+        LocalTransport transport = new LocalTransport(new GreeterService<NoContext>(new TestGreeter()));
+        GreeterClient client = new GreeterClient(transport);
+        CancellationToken none = CancellationToken.None;
+
+        GreetResponse response = await client.GreetAsync(new GreetRequest { Name = "Ada" }, none);
+        Assert.Equal("Hello, Ada!", response.Greeting);
+        Point point = new Point { X = 1, Y = 2 };
+        Assert.Equal(new Point { X = 2, Y = 3 }, await client.StepAsync(point, none));
+        Assert.Equal(Color.Green, await client.ColorAsync(2, none));
+        Assert.Null(await client.ColorAsync(0, none));
+        Assert.Equal(6UL, await client.SumAsync([1, 2, 3], none));
+
+        // an error of the call
+        ServiceErrorReason reason = await ClientReason(client.GreetAsync(new GreetRequest(), none));
+        Assert.Equal(ServiceErrorReason.BadRequest, reason);
+
+        // the methods of a client are named like those of the interface
+        NamesService<NoContext> service = new NamesService<NoContext>(new TestNames());
+        NamesClient names = new NamesClient(new LocalTransport(service));
+        Assert.Equal(2U, await names.TypeAsync(1, none));
+        Assert.Equal(3U, await names.SelfAsync(1, none));
+        Assert.Equal(4U, await names.HandleAsync(1, none));
+        Assert.Equal(5U, await names.NewAsync(1, none));
+    }
+
+    [Fact]
+    public async Task FailsClientCalls()
+    {
+        // a local transport gives every call the same context
+        NamesService<uint> service = new NamesService<uint>(new AddingNames());
+        LocalTransport<uint> transport = new LocalTransport<uint>(service, 10);
+        CancellationToken none = CancellationToken.None;
+        Assert.Equal(11U, await new NamesClient(transport).TypeAsync(1, none));
+
+        // a local transport only has its own service
+        byte[] one = [1, 0, 0, 0];
+        Task<byte[]> found = transport.CallAsync("services.Greeter", "type", one, none);
+        Assert.Equal(ServiceErrorReason.NotFound, await ClientReason(found));
+        found = transport.CallAsync("services.Names", "missing", one, none);
+        Assert.Equal(ServiceErrorReason.NotFound, await ClientReason(found));
+
+        // a response that isn't a value of the type
+        GreeterClient client = new GreeterClient(new FixedTransport([1, 2, 3]));
+        Point point = new Point { X = 1, Y = 2 };
+        ClientException error =
+            await Assert.ThrowsAsync<ClientException>(() => client.StepAsync(point, none));
+        Assert.Equal(ClientErrorKind.InvalidResponse, error.Kind);
+        Assert.Null(error.ServiceError);
+        Assert.IsType<PacketException>(error.InnerException);
+    }
+
+    [Fact]
+    public async Task CallsHttpClients()
+    {
+        NamesService<uint> service = new NamesService<uint>(new AddingNames());
+        ServiceRouter<uint> names = new ServiceRouter<uint>(new NumberKeys(), service);
+        ServiceRouter greeter = new ServiceRouter(new GreeterService<NoContext>(new TestGreeter()));
+        using HttpClient http = new HttpClient(new RouterHandler(names, greeter));
+        CancellationToken none = CancellationToken.None;
+
+        // a call goes to the router, & its headers go with it
+        HttpTransport transport = new HttpTransport(http, new Uri("http://localhost/api/"));
+        GreeterClient client = new GreeterClient(transport);
+        Point point = new Point { X = 1, Y = 2 };
+        Assert.Equal(new Point { X = 2, Y = 3 }, await client.StepAsync(point, none));
+        Assert.Equal(6UL, await client.SumAsync([1, 2, 3], none));
+        NamesClient keyed = new NamesClient(transport.WithHeader("Authorization", "10"));
+        Assert.Equal(11U, await keyed.TypeAsync(1, none));
+
+        // an error is the reason of its status, with its detail from the body
+        Assert.Equal(ServiceErrorReason.Forbidden, await ClientReason(keyed.NewAsync(1, none)));
+        Task<uint> unkeyed = new NamesClient(transport).TypeAsync(1, none);
+        Assert.Equal(ServiceErrorReason.Unauthorized, await ClientReason(unkeyed));
+        byte[] truncated = [1];
+        ClientException error = await Assert.ThrowsAsync<ClientException>(
+            () => transport.CallAsync("services.Greeter", "step", truncated, none));
+        ServiceException? serviceError = error.ServiceError;
+        Assert.NotNull(serviceError);
+        Assert.Equal(ServiceErrorReason.BadRequest, serviceError.Reason);
+        Assert.Equal("expected 8 bytes, got 1", serviceError.Detail);
+        Task<byte[]> found = transport.CallAsync("services.Greeter", "missing", truncated, none);
+        Assert.Equal(ServiceErrorReason.NotFound, await ClientReason(found));
+
+        // a status that isn't a reason
+        error = await Assert.ThrowsAsync<ClientException>(
+            () => transport.CallAsync("services.Greeter", "teapot", truncated, none));
+        Assert.Equal(ClientErrorKind.Transport, error.Kind);
+
+        // a header of the content isn't a header of a request
+        Assert.Throws<ArgumentException>(() => transport.WithHeader("Content-Type", "text/plain"));
+    }
+
     /// <summary>
     /// Handles the <paramref name="call"/> with the binary <paramref name="request"/>.
     /// </summary>
@@ -414,6 +514,18 @@ public class ServiceTests
     private static Task<ServiceException> Fail(Task<byte[]> task)
     {
         return Assert.ThrowsAsync<ServiceException>(() => task);
+    }
+
+    /// <summary>
+    /// Gets the reason of the service error that the <paramref name="task"/> of a client fails with.
+    /// </summary>
+    private static async Task<ServiceErrorReason> ClientReason<T>(Task<T> task)
+    {
+        ClientException error = await Assert.ThrowsAsync<ClientException>(() => task);
+        Assert.Equal(ClientErrorKind.Service, error.Kind);
+        ServiceException? serviceError = error.ServiceError;
+        Assert.NotNull(serviceError);
+        return serviceError.Reason;
     }
 
     /// <summary>
@@ -629,6 +741,72 @@ public class ServiceTests
                 throw new ServiceException(ServiceErrorReason.Forbidden);
             }
             return Task.FromResult(key);
+        }
+    }
+
+    /// <summary>
+    /// The transport of the tests that answers every call with the same <paramref name="response"/>.
+    /// </summary>
+    private sealed class FixedTransport(byte[] response) : ITransport
+    {
+        public Task<byte[]> CallAsync(
+            string service,
+            string call,
+            ReadOnlyMemory<byte> request,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult(response);
+        }
+    }
+
+    /// <summary>
+    /// The HTTP handler of the tests, which routes a request under <c>/api</c> in this process.
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item>A call of <c>services.Names</c> goes to the <paramref name="names"/> router.</item>
+    /// <item>Any other call goes to the <paramref name="greeter"/> router.</item>
+    /// <item>The <c>teapot</c> call of <c>services.Greeter</c> is answered with <c>418</c>.</item>
+    /// </list>
+    /// </remarks>
+    private sealed class RouterHandler(ServiceRouter<uint> names, ServiceRouter greeter)
+        : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            Uri uri = request.RequestUri ?? throw new ArgumentException("no URI", nameof(request));
+            Assert.StartsWith("/api/", uri.AbsolutePath, StringComparison.Ordinal);
+            string path = uri.AbsolutePath["/api".Length..];
+            if (path == "/services.Greeter/teapot")
+            {
+                return new HttpResponseMessage((HttpStatusCode)418);
+            }
+            Dictionary<string, string> headers = new Dictionary<string, string>();
+            foreach ((string name, IEnumerable<string> values) in request.Headers)
+            {
+                headers.Add(name, string.Join(", ", values));
+            }
+            byte[] body = [];
+            if (request.Content is not null)
+            {
+                foreach ((string name, IEnumerable<string> values) in request.Content.Headers)
+                {
+                    headers.Add(name, string.Join(", ", values));
+                }
+                body = await request.Content.ReadAsByteArrayAsync(cancellationToken);
+            }
+            HttpRequestHead head = new HttpRequestHead(
+                request.Method.Method, path, uri.Query, headers);
+            HttpReply reply = path.StartsWith("/services.Names/", StringComparison.Ordinal)
+                ? await names.RouteAsync(head, body, cancellationToken)
+                : await greeter.RouteAsync(head, body, cancellationToken);
+            HttpResponseMessage response = new HttpResponseMessage((HttpStatusCode)reply.StatusCode)
+            {
+                Content = new ByteArrayContent(reply.Body),
+            };
+            response.Content.Headers.ContentType = MediaTypeHeaderValue.Parse(reply.ContentType);
+            return response;
         }
     }
 }

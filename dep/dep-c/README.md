@@ -242,6 +242,25 @@ which is passed on as it is.
   `pp_http_find_header` finds a header of the request, like its key.
 - A call whose function is `NULL` is a `Not Implemented`.
 
+A service with calls also has a client, which makes each call through a `pp_transport`: a `state`
+& a function that sends the binary request of a call to its service & gets its binary response.
+
+```c
+pp_local_transport local = {app_Greeter_service(&greeter), NULL};
+app_GreeterClient client = {pp_local_transport_get(&local)};
+app_GreetResponse response;
+pp_client_error error;
+pp_error result = app_GreeterClient_greet(&client, &request, &arena, &response, &error);
+```
+
+- The encoded request, the response & its decoded value are in the arena the call gets.
+- A call that fails returns `PP_ERROR_CLIENT`, & sets the `pp_client_error`: its kind, its cause,
+  & the `pp_service_error` when the service answered with one.
+- The kinds are `PP_CLIENT_INVALID_REQUEST`, `PP_CLIENT_TRANSPORT`, `PP_CLIENT_SERVICE` &
+  `PP_CLIENT_INVALID_RESPONSE`. Running out of memory is returned as it is.
+- `pp_local_transport_get` gets the transport of a `pp_local_transport`, which calls its service in
+  this process with the same context for every call. A call of another service is a `Not Found`.
+
 ## Design
 
 The generated code is data: each type has a `pp_type` that describes its C layout & its encoding,

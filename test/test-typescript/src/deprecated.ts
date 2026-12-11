@@ -843,6 +843,30 @@ export class OldGreeterService<C = void> implements pp.Service<C> {
 }
 
 /**
+ * A client of {@link OldGreeter}, which makes its calls through a transport.
+ *
+ * @deprecated
+ */
+export class OldGreeterClient {
+  readonly #transport: pp.Transport;
+
+  /** Creates a new {@link OldGreeterClient}. */
+  constructor(transport: pp.Transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `greet` call. */
+  async greet(request: number): Promise<number> {
+    const response = await this.#transport.call(
+      'deprecated.OldGreeter',
+      'greet',
+      pp.encodeClientRequest(pp.u8, request),
+    );
+    return pp.decodeClientResponse(pp.u8, response);
+  }
+}
+
+/**
  * A service with a deprecated call.
  *
  * ```pps
@@ -896,6 +920,36 @@ export class PingerService<C = void> implements pp.Service<C> {
       default:
         throw new pp.ServiceError('NotFound');
     }
+  }
+}
+
+/** A client of {@link Pinger}, which makes its calls through a transport. */
+export class PingerClient {
+  readonly #transport: pp.Transport;
+
+  /** Creates a new {@link PingerClient}. */
+  constructor(transport: pp.Transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `ping` call. */
+  async ping(request: number): Promise<number> {
+    const response = await this.#transport.call('deprecated.Pinger', 'ping', pp.encodeClientRequest(pp.u8, request));
+    return pp.decodeClientResponse(pp.u8, response);
+  }
+
+  /**
+   * Makes the `old_ping` call.
+   *
+   * @deprecated
+   */
+  async oldPing(request: number): Promise<number> {
+    const response = await this.#transport.call(
+      'deprecated.Pinger',
+      'old_ping',
+      pp.encodeClientRequest(pp.u8, request),
+    );
+    return pp.decodeClientResponse(pp.u8, response);
   }
 }
 

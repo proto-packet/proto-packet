@@ -1310,6 +1310,160 @@ static void test_other_errors(void) {
     pp_arena_free(&arena);
 }
 
+/* Clients */
+
+/** Answers every call with the `pp_bytes` that is the `state`. */
+static pp_error fixed_call(
+    void *state,
+    const char *service,
+    const char *call,
+    const uint8_t *request,
+    size_t len,
+    pp_arena *arena,
+    pp_bytes *response,
+    pp_client_error *error
+) {
+    (void)service;
+    (void)call;
+    (void)request;
+    (void)len;
+    (void)arena;
+    (void)error;
+    *response = *(const pp_bytes *)state;
+    return PP_OK;
+}
+
+/** Checks that the `result` & the `error` of a call are a service error with the `reason`. */
+static void services_check_client_reason(
+    pp_error result,
+    const pp_client_error *error,
+    pp_service_error_reason reason
+) {
+    if (CHECK_ERROR(result, PP_ERROR_CLIENT)) {
+        if (!CHECK(error->kind == PP_CLIENT_SERVICE && error->service.reason == reason)) {
+            (void)fprintf(
+                stderr,
+                "  kind: %d, reason: %d\n",
+                (int)error->kind,
+                (int)error->service.reason
+            );
+        }
+    }
+}
+
+/** A client makes each call through its transport, & gets its response or its error. */
+static void test_clients(void) {
+    pp_local_transport local = {test_services_Greeter_service(&greeter), NULL};
+    test_services_GreeterClient client = {pp_local_transport_get(&local)};
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+
+    test_services_GreetRequest request = {{true, {"Ada", 3}}, {NULL, 0}};
+    test_services_GreetResponse greeting;
+    if (CHECK_OK(test_services_GreeterClient_greet(&client, &request, &arena, &greeting, &error))) {
+        pp_string text = greeting.greeting.value;
+        CHECK(
+            greeting.greeting.present && services_is_bytes(text.data, text.len, "Hello, Ada!", 11)
+        );
+    }
+    test_structs_nested_Point point = {1, 2};
+    test_structs_nested_Point stepped;
+    CHECK_OK(test_services_GreeterClient_step(&client, &point, &arena, &stepped, &error));
+    CHECK(stepped.x == 2 && stepped.y == 3);
+    uint16_t tag = 2;
+    test_Option_enums_colors_Color color;
+    CHECK_OK(test_services_GreeterClient_color(&client, &tag, &arena, &color, &error));
+    CHECK(color.present && color.value == test_enums_colors_Color_Green);
+    tag = 0;
+    CHECK_OK(test_services_GreeterClient_color(&client, &tag, &arena, &color, &error));
+    CHECK(!color.present);
+    uint32_t numbers[] = {1, 2, 3};
+    test_List_u32 list = {numbers, 3};
+    uint64_t sum = 0;
+    CHECK_OK(test_services_GreeterClient_sum(&client, &list, &arena, &sum, &error));
+    CHECK(sum == 6);
+
+    // an error of the call
+    test_services_GreetRequest nameless = {{false, {NULL, 0}}, {NULL, 0}};
+    pp_error result =
+        test_services_GreeterClient_greet(&client, &nameless, &arena, &greeting, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+
+    // the functions of a client are named like the members of the service
+    pp_local_transport names = {test_services_Names_service(&keywords), NULL};
+    test_services_NamesClient names_client = {pp_local_transport_get(&names)};
+    uint32_t one = 1;
+    uint32_t found[4] = {0, 0, 0, 0};
+    CHECK_OK(test_services_NamesClient_type(&names_client, &one, &arena, &found[0], &error));
+    CHECK_OK(test_services_NamesClient_self(&names_client, &one, &arena, &found[1], &error));
+    CHECK_OK(test_services_NamesClient_handle(&names_client, &one, &arena, &found[2], &error));
+    CHECK_OK(test_services_NamesClient_new_(&names_client, &one, &arena, &found[3], &error));
+    CHECK(found[0] == 2 && found[1] == 3 && found[2] == 4 && found[3] == 5);
+    pp_arena_free(&arena);
+}
+
+/** A client fails with the kind of its error. */
+static void test_client_errors(void) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+
+    // a local transport gives every call the same context
+    uint32_t ten = 10;
+    pp_local_transport local = {test_services_Names_service(&adding), &ten};
+    pp_transport transport = pp_local_transport_get(&local);
+    test_services_NamesClient client = {transport};
+    uint32_t one = 1;
+    uint32_t found = 0;
+    CHECK_OK(test_services_NamesClient_type(&client, &one, &arena, &found, &error));
+    CHECK(found == 11);
+
+    // a local transport only has its own service
+    const uint8_t request[] = {1, 0, 0, 0};
+    pp_bytes response;
+    pp_error result = transport.call(
+        transport.state,
+        "services.Greeter",
+        "type",
+        request,
+        4,
+        &arena,
+        &response,
+        &error
+    );
+    services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
+    result =
+        transport
+            .call(transport.state, "services.Names", "missing", NULL, 0, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
+
+    // a request that can't be encoded
+    pp_local_transport greeter_local = {test_services_Greeter_service(&greeter), NULL};
+    test_services_GreeterClient greeter_client = {pp_local_transport_get(&greeter_local)};
+    test_services_GreetRequest bad_name = {{true, {"\xFF", 1}}, {NULL, 0}};
+    test_services_GreetResponse greeting;
+    CHECK_ERROR(
+        test_services_GreeterClient_greet(&greeter_client, &bad_name, &arena, &greeting, &error),
+        PP_ERROR_CLIENT
+    );
+    CHECK(error.kind == PP_CLIENT_INVALID_REQUEST && error.cause == PP_ERROR_INVALID_UTF8);
+
+    // a response that isn't a value of the type
+    const uint8_t bytes[] = {1, 2, 3};
+    pp_bytes fixed = {bytes, 3};
+    test_services_GreeterClient fixed_client = {{&fixed, fixed_call}};
+    test_structs_nested_Point point = {1, 2};
+    test_structs_nested_Point stepped;
+    CHECK_ERROR(
+        test_services_GreeterClient_step(&fixed_client, &point, &arena, &stepped, &error),
+        PP_ERROR_CLIENT
+    );
+    CHECK(error.kind == PP_CLIENT_INVALID_RESPONSE && error.cause == PP_ERROR_TOO_SHORT);
+    CHECK(stepped.x == 0 && stepped.y == 0);
+    pp_arena_free(&arena);
+}
+
 const test_case service_tests[] = {
     {"names", test_names},
     {"calls", test_calls},
@@ -1327,6 +1481,8 @@ const test_case service_tests[] = {
     {"route_authorization", test_route_authorization},
     {"error_reasons", test_error_reasons},
     {"other_errors", test_other_errors},
+    {"clients", test_clients},
+    {"client_errors", test_client_errors},
 };
 
 const size_t service_test_count = sizeof service_tests / sizeof service_tests[0];

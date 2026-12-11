@@ -60,4 +60,20 @@ private:
     ::renames::Lookup<Context>& service_;
 };
 
+/// A client of `Lookup`, which makes its calls through a transport.
+class LookupClient {
+public:
+    /// Creates a new `LookupClient` of the `transport`, which outlives it.
+    explicit LookupClient(const proto_packet::Transport& transport) noexcept
+        : transport_(transport) {}
+
+    /// Makes the `get` call.
+    proto_packet::ClientResult<std::uint32_t> get(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "renames.Lookup", "get", request);
+    }
+
+private:
+    const proto_packet::Transport& transport_;
+};
+
 } // namespace renames

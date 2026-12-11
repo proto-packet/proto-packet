@@ -140,6 +140,16 @@ func numberKeys(t *testing.T) packethttp.Authorizer {
 	}
 }
 
+// fixedTransport is the transport that answers every call with the same response or error.
+type fixedTransport struct {
+	response []byte
+	err      error
+}
+
+func (t fixedTransport) Call(context.Context, string, string, []byte) ([]byte, error) {
+	return t.response, t.err
+}
+
 // handle handles the call with the binary request with the service.
 func handle(service protopacket.Service, call string, request []byte) ([]byte, error) {
 	return service.Handle(context.Background(), call, protopacket.FormatBinary, request)
@@ -167,6 +177,24 @@ func checkServiceError(t *testing.T, call string, err error, want protopacket.Se
 	var serviceErr *protopacket.ServiceError
 	if !errors.As(err, &serviceErr) || *serviceErr != want {
 		t.Errorf("%s: %v, want %v", call, err, &want)
+	}
+}
+
+// checkClientKind checks that the error of the call is a client error of the kind.
+func checkClientKind(t *testing.T, call string, err error, kind protopacket.ClientErrorKind) {
+	t.Helper()
+	var clientErr *protopacket.ClientError
+	if !errors.As(err, &clientErr) || clientErr.Kind != kind {
+		t.Errorf("%s: %v, want kind %d", call, err, kind)
+	}
+}
+
+// checkClientReason checks that the error of the call is a service error with the reason.
+func checkClientReason(t *testing.T, call string, err error, want protopacket.ServiceErrorReason) {
+	t.Helper()
+	checkClientKind(t, call, err, protopacket.ClientService)
+	if reason(err) != want {
+		t.Errorf("%s: %v, want %v", call, err, want)
 	}
 }
 
@@ -678,4 +706,140 @@ func TestServiceRouteAuthorization(t *testing.T) {
 	if status != http.StatusBadRequest {
 		t.Errorf("authorized: %d", status)
 	}
+}
+
+// TestClients checks the calls of clients through a local transport.
+func TestClients(t *testing.T) {
+	ctx := context.Background()
+	greeter := services.NewGreeterService(testGreeter{})
+	client := services.NewGreeterClient(protopacket.NewLocalTransport(greeter))
+
+	greeting, err := client.Greet(ctx, services.GreetRequest{Name: protopacket.Some("Ada")})
+	if err != nil || greeting.Greeting != protopacket.Some("Hello, Ada!") {
+		t.Errorf("greet: %v, %v", greeting.Greeting, err)
+	}
+	point, err := client.Step(ctx, nested.Point{X: 1, Y: 2})
+	if err != nil || point != (nested.Point{X: 2, Y: 3}) {
+		t.Errorf("step: %+v, %v", point, err)
+	}
+	color, err := client.Color(ctx, 2)
+	if err != nil || color != protopacket.Some(colors.ColorGreen) {
+		t.Errorf("color 2: %v, %v", color, err)
+	}
+	color, err = client.Color(ctx, 0)
+	if err != nil || color.Valid {
+		t.Errorf("color 0: %v, %v", color, err)
+	}
+	sum, err := client.Sum(ctx, []uint32{1, 2, 3})
+	if err != nil || sum != 6 {
+		t.Errorf("sum: %d, %v", sum, err)
+	}
+
+	// an error of the call
+	_, err = client.Greet(ctx, services.GreetRequest{})
+	checkClientReason(t, "greet", err, protopacket.ReasonBadRequest)
+
+	// the calls of a client are named like the methods of the interface
+	transport := protopacket.NewLocalTransport(services.NewNamesService(testNames{}))
+	names := services.NewNamesClient(transport)
+	for _, c := range []struct {
+		call     string
+		method   func(context.Context, uint32) (uint32, error)
+		response uint32
+	}{
+		{"type", names.Type, 2},
+		{"self", names.Self, 3},
+		{"handle", names.Handle, 4},
+		{"new", names.New, 5},
+	} {
+		if response, err := c.method(ctx, 1); err != nil || response != c.response {
+			t.Errorf("%s: %d, %v", c.call, response, err)
+		}
+	}
+}
+
+// TestClientErrors checks the calls of clients that fail.
+func TestClientErrors(t *testing.T) {
+	// a local transport calls with the ctx of each call
+	ctx := context.WithValue(context.Background(), keyContext{}, uint32(10))
+	transport := protopacket.NewLocalTransport(services.NewNamesService(addingNames{}))
+	if response, err := services.NewNamesClient(transport).Type(ctx, 1); err != nil || response != 11 {
+		t.Errorf("type: %d, %v", response, err)
+	}
+
+	// a local transport only has its own service
+	_, err := transport.Call(ctx, "services.Greeter", "type", []byte{1, 0, 0, 0})
+	checkClientReason(t, "services.Greeter", err, protopacket.ReasonNotFound)
+	_, err = transport.Call(ctx, "services.Names", "missing", nil)
+	checkClientReason(t, "missing", err, protopacket.ReasonNotFound)
+
+	// an error of a local call, as it is
+	failure := errors.New("failure")
+	failing := protopacket.NewLocalTransport(services.NewGreeterService(failingGreeter{err: failure}))
+	_, err = services.NewGreeterClient(failing).Greet(ctx, services.GreetRequest{})
+	checkClientKind(t, "greet", err, protopacket.ClientService)
+	if !errors.Is(err, failure) {
+		t.Errorf("greet: %v", err)
+	}
+
+	// a response that isn't a value of the type
+	client := services.NewGreeterClient(fixedTransport{response: []byte{1, 2, 3}})
+	_, err = client.Step(ctx, nested.Point{X: 1, Y: 2})
+	checkClientKind(t, "step", err, protopacket.ClientInvalidResponse)
+
+	// an error of a transport that isn't a client error
+	client = services.NewGreeterClient(fixedTransport{err: failure})
+	_, err = client.Step(ctx, nested.Point{X: 1, Y: 2})
+	checkClientKind(t, "step", err, protopacket.ClientTransport)
+	if !errors.Is(err, failure) {
+		t.Errorf("step: %v", err)
+	}
+}
+
+// TestHTTPClients checks the calls of clients over HTTP.
+func TestHTTPClients(t *testing.T) {
+	names := services.NewNamesService(addingNames{})
+	mux := http.NewServeMux()
+	mux.Handle("/services.Names/", packethttp.AuthorizedHandler(names, numberKeys(t)))
+	mux.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(testGreeter{})))
+	mux.HandleFunc("/services.Greeter/teapot", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusTeapot)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+	ctx := context.Background()
+
+	// a call goes to the handler, & the headers of its transport go with it
+	transport := packethttp.NewTransport(server.URL + "/")
+	client := services.NewGreeterClient(transport)
+	point, err := client.Step(ctx, nested.Point{X: 1, Y: 2})
+	if err != nil || point != (nested.Point{X: 2, Y: 3}) {
+		t.Errorf("step: %+v, %v", point, err)
+	}
+	sum, err := client.Sum(ctx, []uint32{1, 2, 3})
+	if err != nil || sum != 6 {
+		t.Errorf("sum: %d, %v", sum, err)
+	}
+	keyed := services.NewNamesClient(transport.WithHeader("Authorization", "10"))
+	if response, err := keyed.Type(ctx, 1); err != nil || response != 11 {
+		t.Errorf("type: %d, %v", response, err)
+	}
+
+	// an error is the reason of its status, with its message from the body
+	_, err = keyed.New(ctx, 1)
+	checkClientReason(t, "new", err, protopacket.ReasonForbidden)
+	_, err = services.NewNamesClient(transport).Type(ctx, 1)
+	checkClientReason(t, "type", err, protopacket.ReasonUnauthorized)
+	_, err = transport.Call(ctx, "services.Greeter", "step", []byte{1})
+	checkClientKind(t, "step", err, protopacket.ClientService)
+	checkServiceError(t, "step", err, protopacket.ServiceError{
+		Reason:  protopacket.ReasonBadRequest,
+		Message: protopacket.Some("expected at least 8 bytes, got 1"),
+	})
+	_, err = transport.Call(ctx, "services.Greeter", "missing", nil)
+	checkClientReason(t, "missing", err, protopacket.ReasonNotFound)
+
+	// a status that isn't a reason
+	_, err = transport.Call(ctx, "services.Greeter", "teapot", nil)
+	checkClientKind(t, "teapot", err, protopacket.ClientTransport)
 }

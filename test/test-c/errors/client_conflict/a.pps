@@ -1,0 +1,7 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A service with a client.
+service Mover {}
+
+// A struct named like the client of the service.
+struct MoverClient {}

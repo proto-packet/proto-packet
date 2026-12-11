@@ -32,18 +32,25 @@ using app::model::names::Context;
 using app::model::names::Finder;
 using app::model::names::FinderService;
 using app::model::names::Members;
+using app::model::names::MembersClient;
 using app::model::names::MembersService;
 using enums::colors::Color;
+using proto_packet::ClientError;
+using proto_packet::ClientErrorKind;
+using proto_packet::ClientResult;
 using proto_packet::Format;
 using proto_packet::HttpHeader;
 using proto_packet::HttpRequest;
 using proto_packet::HttpResponse;
+using proto_packet::LocalTransport;
 using proto_packet::ServiceError;
 using proto_packet::ServiceErrorReason;
 using proto_packet::ServiceResult;
+using services::GreeterClient;
 using services::GreeterService;
 using services::GreetRequest;
 using services::GreetResponse;
+using services::NamesClient;
 using services::NamesService;
 using services::SilentService;
 using structs::nested::Point;
@@ -194,6 +201,24 @@ public:
     ServiceResult<Context> context(const std::monostate&, Context request) override {
         return Context{.value = request.value + 6};
     }
+
+    ServiceResult<std::uint32_t> transport(const std::monostate&, std::uint32_t request) override {
+        return request + 7;
+    }
+};
+
+/// The transport of the tests that answers every call with the same response.
+class FixedTransport final : public proto_packet::Transport {
+public:
+    explicit FixedTransport(Bytes response)
+        : response_(std::move(response)) {}
+
+    ClientResult<Bytes> call(std::string_view, std::string_view, proto_packet::Bytes) const override {
+        return response_;
+    }
+
+private:
+    Bytes response_;
 };
 
 /// Gets the bytes of the `text`.
@@ -226,6 +251,27 @@ template <typename T>
 ServiceErrorReason reason_of(const ServiceResult<T>& result) {
     CHECK(!result.has_value());
     return result.error().reason();
+}
+
+/// Gets the value of the `result` of a client, which has one.
+template <typename T>
+T value_of(ClientResult<T> result) {
+    if (!result) {
+        test::fail(__FILE__, __LINE__, "failed: " + proto_packet::to_string(result.error()));
+    }
+    return *std::move(result);
+}
+
+/// Gets the reason of the error of the service of the `result` of a client, which has one.
+template <typename T>
+ServiceErrorReason reason_of(const ClientResult<T>& result) {
+    CHECK(!result.has_value());
+    const std::optional<ServiceError>& error = result.error().service_error();
+    if (!error) {
+        test::fail(__FILE__, __LINE__,
+                   "expected a service error: " + proto_packet::to_string(result.error()));
+    }
+    return error->reason();
 }
 
 /// Handles the `call` with the binary `request` with the `service`.
@@ -401,6 +447,7 @@ TEST(service_error_reasons) {
         CHECK_EQ(std::to_string(proto_packet::status_code(reason)), std::string(status.substr(0, 3)));
         CHECK_EQ(proto_packet::reason_phrase(reason), phrase);
         CHECK_EQ(proto_packet::to_string(reason), std::string(status));
+        CHECK(proto_packet::reason_from_status_code(proto_packet::status_code(reason)) == reason);
 
         // a message says more than the reason
         CHECK_EQ(proto_packet::to_string(ServiceError(reason)), std::string(status));
@@ -410,6 +457,11 @@ TEST(service_error_reasons) {
         CHECK_EQ(response.status, proto_packet::status_code(reason));
         CHECK_EQ(response.content_type, std::string_view("text/plain; charset=utf-8"));
         CHECK_EQ(text_of(response.body), std::string(phrase) + ": why");
+    }
+
+    // a status that isn't a reason
+    for (const std::uint16_t status : std::array<std::uint16_t, 3>{0, 200, 418}) {
+        CHECK(!proto_packet::reason_from_status_code(status).has_value());
     }
 }
 
@@ -487,12 +539,13 @@ TEST(service_calls_named_like_keywords) {
 
     TestMembers members;
     const MembersService members_service(members);
-    const std::array<std::pair<std::string_view, std::uint8_t>, 5> members_cases = {{
+    const std::array<std::pair<std::string_view, std::uint8_t>, 6> members_cases = {{
         {"delete", 2},
         {"assert", 3},
         {"name", 4},
         {"calls", 5},
         {"service", 6},
+        {"transport", 8},
     }};
     for (const auto& [call, response] : members_cases) {
         CHECK_EQ(value_of(handle_binary(members_service, call, {1, 0, 0, 0})),
@@ -685,4 +738,73 @@ TEST(service_route_authorization) {
         CHECK_EQ(post_with_key(service, path, query, std::nullopt, {1}).status, 401);
     }
     CHECK_EQ(post_with_key(service, path, {}, "10", {1}).status, 400);
+}
+
+/// A client makes its calls through a transport, & a local transport calls a service in this process.
+TEST(clients) {
+    TestGreeter greeter;
+    const GreeterService greeter_service(greeter);
+    const LocalTransport greeter_transport(greeter_service, std::monostate());
+    const GreeterClient client(greeter_transport);
+
+    GreetRequest request;
+    request.name = "Ada";
+    CHECK(value_of(client.greet(request)).greeting == "Hello, Ada!");
+    CHECK(value_of(client.step(Point{.x = 1, .y = 2})) == (Point{.x = 2, .y = 3}));
+    CHECK(value_of(client.color(2)) == std::optional<Color>(Color::Green));
+    CHECK(!value_of(client.color(0)).has_value());
+    CHECK_EQ(value_of(client.sum({1, 2, 3})), std::uint64_t{6});
+
+    // an error of the call
+    CHECK_EQ(reason_of(client.greet(GreetRequest())), ServiceErrorReason::BadRequest);
+
+    // the calls of a client are named like the functions of the abstract class
+    TestNames names;
+    const NamesService names_service(names);
+    const LocalTransport names_transport(names_service, std::monostate());
+    const NamesClient names_client(names_transport);
+    CHECK_EQ(value_of(names_client.type(1)), 2U);
+    CHECK_EQ(value_of(names_client.self(1)), 3U);
+    CHECK_EQ(value_of(names_client.handle(1)), 4U);
+    CHECK_EQ(value_of(names_client.new_(1)), 5U);
+
+    // a call named like the transport of the client
+    TestMembers members;
+    const MembersService members_service(members);
+    const LocalTransport members_transport(members_service, std::monostate());
+    const MembersClient members_client(members_transport);
+    CHECK_EQ(value_of(members_client.delete_(1)), 2U);
+    CHECK_EQ(value_of(members_client.service(1)), 6U);
+    CHECK(value_of(members_client.context(Context{.value = 1})) == (Context{.value = 7}));
+    CHECK_EQ(value_of(members_client.transport(1)), 8U);
+}
+
+/// A call of a client fails with the error of its transport, its service or its response.
+TEST(client_errors) {
+    // a local transport gives every call the same context
+    AddingNames names;
+    const NamesService service(names);
+    const LocalTransport transport(service, std::uint32_t{10});
+    CHECK_EQ(value_of(NamesClient(transport).type(1)), 11U);
+
+    // a local transport only has its own service
+    CHECK_EQ(reason_of(transport.call("services.Greeter", "type", Bytes{1, 0, 0, 0})),
+             ServiceErrorReason::NotFound);
+    CHECK_EQ(reason_of(transport.call("services.Names", "missing", {})),
+             ServiceErrorReason::NotFound);
+
+    // a response that isn't a value of the type
+    const FixedTransport fixed({1, 2, 3});
+    const ClientResult<Point> found = GreeterClient(fixed).step(Point{.x = 1, .y = 2});
+    CHECK(!found.has_value());
+    CHECK(found.error() == ClientError::invalid_response(proto_packet::Error::TooShort));
+    CHECK_EQ(proto_packet::to_string(found.error()), std::string("invalid response: too short"));
+
+    // the text of an error of the transport or the service
+    const ClientError refused = ClientError::transport("connection refused");
+    CHECK(refused.kind() == ClientErrorKind::Transport);
+    CHECK_EQ(proto_packet::to_string(refused), std::string("transport error: connection refused"));
+    const ClientError forbidden = ServiceError(ServiceErrorReason::Forbidden, "no key");
+    CHECK(forbidden.kind() == ClientErrorKind::Service);
+    CHECK_EQ(proto_packet::to_string(forbidden), std::string("403 Forbidden: no key"));
 }

@@ -105,6 +105,14 @@ class ServiceErrorReason(enum.Enum):
     GATEWAY_TIMEOUT = 504
     """504 Gateway Timeout."""
 
+    @classmethod
+    def from_status_code(cls, status_code: int) -> ServiceErrorReason | None:
+        """Gets the reason with the HTTP `status_code`. (ex: `404`)"""
+        try:
+            return cls(status_code)
+        except ValueError:
+            return None
+
     @property
     def status_code(self) -> int:
         """The HTTP status code. (ex: `404`)"""

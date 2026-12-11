@@ -116,6 +116,18 @@ impl FileContext<'_> {
 impl FileContext<'_> {
     //! Service Classes
 
+    /// Gets the string of the name of the `service`, which is its mod path & its type name in the schema.
+    ///
+    /// # Note
+    /// - A transport uses the name. (ex: `'services.Greeter'`)
+    pub(crate) fn service_name(&self, service: &Service) -> String {
+        format!(
+            "'{}.{}'",
+            self.mod_path().value(),
+            service.type_name().value()
+        )
+    }
+
     /// Gets the lines of the doc comment of the class of the `service` with the interface `name`.
     ///
     /// # Note
@@ -211,13 +223,12 @@ impl FileContext<'_> {
         } else {
             ""
         };
-        let service_name: String = format!(
-            "'{}.{}'",
-            self.mod_path().value(),
-            service.type_name().value()
-        );
         let target: String = format!("{readonly}name{} = ", self.annotation(": string"));
-        code.assign(target.as_str(), &ScriptExpr::text(service_name), ";");
+        code.assign(
+            target.as_str(),
+            &ScriptExpr::text(self.service_name(service)),
+            ";",
+        );
         code.blank();
         let calls: Vec<String> = service
             .calls()

@@ -477,6 +477,38 @@ export class FinderService {
   }
 }
 
+/** A client of {@link Finder}, which makes its calls through a transport. */
+export class FinderClient {
+  #transport;
+
+  /** Creates a new {@link FinderClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `get` call. */
+  async find(request) {
+    const response = await this.#transport.call('renames.Lookup', 'get', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `to_string` call. */
+  async toString_(request) {
+    const response = await this.#transport.call('renames.Lookup', 'to_string', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `constructor` call. */
+  async constructor_(request) {
+    const response = await this.#transport.call(
+      'renames.Lookup',
+      'constructor',
+      pp.encodeClientRequest(pp.u32, request),
+    );
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+}
+
 /**
  * A struct named like the type parameter of the context of a service.
  *
@@ -568,5 +600,21 @@ export class ContextsService {
       default:
         throw new pp.ServiceError('NotFound');
     }
+  }
+}
+
+/** A client of {@link Contexts}, which makes its calls through a transport. */
+export class ContextsClient {
+  #transport;
+
+  /** Creates a new {@link ContextsClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `context` call. */
+  async context(request) {
+    const response = await this.#transport.call('renames.Contexts', 'context', pp.encodeClientRequest(C, request));
+    return pp.decodeClientResponse(C, response);
   }
 }

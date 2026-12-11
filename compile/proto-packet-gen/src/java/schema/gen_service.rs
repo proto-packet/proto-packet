@@ -250,6 +250,143 @@ impl JavaGenerator {
         calls.add_switch_case(SwitchCase::default().with_expression(not_found));
         Ok(handle.with_statement(calls))
     }
+}
+
+impl JavaGenerator {
+    //! Service Client
+
+    /// Generates the client of the `service`, with a function for each call.
+    ///
+    /// # Note
+    /// - It makes each call through a transport of the runtime, in the binary format.
+    /// - A function takes the request & gives the response, or throws a `ClientException`.
+    /// - Its only members are its fields & a function of each call, so no name of a call clashes.
+    pub(crate) fn gen_service_client(
+        &self,
+        file: &JavaFile,
+        mod_path: &ModPath,
+        type_dec: &TypeDec,
+        service: &Service,
+    ) -> Result<Class, GenError> {
+        let name: QualifiedName =
+            QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
+        let interface_name: String = file.named(&name);
+        let transport: String = file.local("transport");
+        let transport_type: String = file.rt("service.Transport");
+        let constants: CodecConstants = CodecConstants::default();
+        let names: Vec<String> = self.call_names(mod_path, service)?;
+        let calls: Vec<Function> = service
+            .calls()
+            .iter()
+            .zip(&names)
+            .map(|(call, call_name): (&ServiceCall, &String)| {
+                self.gen_client_call(file, &constants, &name, call, call_name, &transport)
+            })
+            .collect();
+
+        let class_name: &str = file.type_name();
+        let mut class: Class = Class::from(class_name)
+            .with_access(Access::Public)
+            .with_modifier(Modifier::Final)
+            .with_comment(format!(
+                " A client of {{@link {interface_name}}}, which makes its calls through a transport."
+            ));
+        for field in self.gen_codec_constants(&constants) {
+            class.add_field(field);
+        }
+        class.add_field(
+            Field::from((transport.as_str(), transport_type.as_str()))
+                .with_access(Access::Private)
+                .with_modifier(Modifier::Final),
+        );
+        class.add_constructor(
+            Constructor::from(class_name)
+                .with_access(Access::Public)
+                .with_comment(format!(" Creates a new {{@link {class_name}}}."))
+                .with_comment("")
+                .with_comment(format!(" @param {transport} the transport of the calls"))
+                .with_param(Var::from((transport.as_str(), transport_type.as_str())))
+                .with_semi(format!(
+                    "this.{transport} = {}.requireNonNull({transport})",
+                    file.util("Objects")
+                )),
+        );
+        for call in calls {
+            class.add_function(call);
+        }
+        if service.is_deprecated() {
+            self.add_deprecated(&mut class);
+        } else if file.uses_deprecated() {
+            self.add_suppress_deprecation(&mut class);
+        }
+        Ok(class)
+    }
+
+    /// Generates the function of the client that makes the `call` of the service with the `name`.
+    ///
+    /// # Note
+    /// - A request that can't be encoded is an `INVALID_REQUEST` error.
+    /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
+    fn gen_client_call(
+        &self,
+        file: &JavaFile,
+        constants: &CodecConstants,
+        name: &QualifiedName,
+        call: &ServiceCall,
+        function_name: &str,
+        transport: &str,
+    ) -> Function {
+        let request: String = file.local("request");
+        let response: String = file.local("response");
+        let exception: String = file.rt("service.ClientException");
+        let payloads: String = file.rt("codec.Payloads");
+        let hint: String = upper_snake_case(call.call_name().value());
+        let request_codec: String = self.payload_codec(
+            file,
+            constants,
+            format!("{hint}_REQUEST").as_str(),
+            call.request(),
+        );
+        let response_codec: String = self.payload_codec(
+            file,
+            constants,
+            format!("{hint}_RESPONSE").as_str(),
+            call.response(),
+        );
+        let request_type: String = self.value_type(file, call.request());
+        let mut function: Function = Function::from(
+            Signature::from(function_name)
+                .with_result(self.value_type(file, call.response()))
+                .with_param(Var::from((request.as_str(), request_type.as_str())))
+                .with_throws(exception.as_str()),
+        )
+        .with_access(Access::Public)
+        .with_comment(format!(
+            " Makes the <code>{}</code> call.",
+            call.call_name()
+        ))
+        .with_comment("")
+        .with_comment(format!(" @param {request} the request"))
+        .with_comment(" @return the response")
+        .with_comment(format!(" @throws {exception} if the call fails"))
+        .with_semi(format!(
+            "byte[] {response} = this.{transport}.call({}, {}, \
+             {payloads}.encodeClientRequest({request_codec}, {request}))",
+            self.string_literal(name.value()),
+            self.string_literal(call.call_name().value())
+        ))
+        .with_semi(format!(
+            "return {payloads}.decodeClientResponse({response_codec}, {response})"
+        ));
+        if call.is_deprecated() {
+            self.add_deprecated(&mut function);
+        }
+        function
+    }
+}
+
+impl JavaGenerator {
+    //! Payloads
 
     /// Gets the expression of the codec of a request or a response of the `type_tag`.
     ///

@@ -298,6 +298,44 @@ export class GreeterService<C = void> implements pp.Service<C> {
   }
 }
 
+/** A client of {@link Greeter}, which makes its calls through a transport. */
+export class GreeterClient {
+  readonly #transport: pp.Transport;
+
+  /** Creates a new {@link GreeterClient}. */
+  constructor(transport: pp.Transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `greet` call. */
+  async greet(request: GreetRequest): Promise<GreetResponse> {
+    const response = await this.#transport.call(
+      'services.Greeter',
+      'greet',
+      pp.encodeClientRequest(GreetRequest, request),
+    );
+    return pp.decodeClientResponse(GreetResponse, response);
+  }
+
+  /** Makes the `step` call. */
+  async step(request: Point): Promise<Point> {
+    const response = await this.#transport.call('services.Greeter', 'step', pp.encodeClientRequest(Point, request));
+    return pp.decodeClientResponse(Point, response);
+  }
+
+  /** Makes the `color` call. */
+  async color(request: number): Promise<Color | null> {
+    const response = await this.#transport.call('services.Greeter', 'color', pp.encodeClientRequest(pp.u16, request));
+    return pp.decodeClientResponse(optionColor, response);
+  }
+
+  /** Makes the `sum` call. */
+  async sum(request: number[]): Promise<bigint> {
+    const response = await this.#transport.call('services.Greeter', 'sum', pp.encodeClientRequest(listU32, request));
+    return pp.decodeClientResponse(pp.u64, response);
+  }
+}
+
 /**
  * A service with calls named like keywords & like the functions of its wrapper.
  *
@@ -368,6 +406,40 @@ export class NamesService<C = void> implements pp.Service<C> {
       default:
         throw new pp.ServiceError('NotFound');
     }
+  }
+}
+
+/** A client of {@link Names}, which makes its calls through a transport. */
+export class NamesClient {
+  readonly #transport: pp.Transport;
+
+  /** Creates a new {@link NamesClient}. */
+  constructor(transport: pp.Transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `type` call. */
+  async type(request: number): Promise<number> {
+    const response = await this.#transport.call('services.Names', 'type', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `self` call. */
+  async self(request: number): Promise<number> {
+    const response = await this.#transport.call('services.Names', 'self', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `handle` call. */
+  async handle(request: number): Promise<number> {
+    const response = await this.#transport.call('services.Names', 'handle', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+
+  /** Makes the `new` call. */
+  async new_(request: number): Promise<number> {
+    const response = await this.#transport.call('services.Names', 'new', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
   }
 }
 

@@ -1,6 +1,6 @@
-// Package packethttp serves the services of the ProtoPacket runtime over HTTP, with net/http.
+// Package packethttp serves & calls the services of the ProtoPacket runtime over HTTP, with net/http.
 //
-// It is a package of its own, so a program that doesn't serve HTTP doesn't link net/http.
+// It is a package of its own, so a program that doesn't use HTTP doesn't link net/http.
 package packethttp
 
 import (

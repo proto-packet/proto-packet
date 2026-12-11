@@ -129,3 +129,72 @@ impl<S: self::Greeter> proto_packet::service::Service for GreeterService<S> {
         }
     }
 }
+
+/// A client of [Greeter], which makes its calls through a transport.
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct GreeterClient<T> {
+    transport: T,
+}
+
+impl<T> GreeterClient<T> {
+    //! Construction
+
+    /// Creates a new [GreeterClient].
+    pub const fn new(transport: T) -> Self {
+        Self { transport }
+    }
+}
+
+impl<T: proto_packet::service::Transport> GreeterClient<T> {
+    //! Calls
+
+    /// Makes the `greet` call.
+    pub async fn greet(
+        &self,
+        request: crate::services::GreetRequest,
+    ) -> Result<crate::services::GreetResponse, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("services.Greeter", "greet", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+
+    /// Makes the `step` call.
+    pub async fn step(
+        &self,
+        request: crate::structs::nested::Point,
+    ) -> Result<crate::structs::nested::Point, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("services.Greeter", "step", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+
+    /// Makes the `color` call.
+    pub async fn color(
+        &self,
+        request: u16,
+    ) -> Result<Option<crate::enums::colors::Color>, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("services.Greeter", "color", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+
+    /// Makes the `sum` call.
+    pub async fn sum(&self, request: Vec<u32>) -> Result<u64, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("services.Greeter", "sum", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+}

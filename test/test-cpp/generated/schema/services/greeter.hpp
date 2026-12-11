@@ -90,4 +90,35 @@ private:
     ::services::Greeter<Context>& service_;
 };
 
+/// A client of `Greeter`, which makes its calls through a transport.
+class GreeterClient {
+public:
+    /// Creates a new `GreeterClient` of the `transport`, which outlives it.
+    explicit GreeterClient(const proto_packet::Transport& transport) noexcept
+        : transport_(transport) {}
+
+    /// Makes the `greet` call.
+    proto_packet::ClientResult<::services::GreetResponse> greet(const ::services::GreetRequest& request) const {
+        return proto_packet::make_call<proto_packet::codec::Type<::services::GreetRequest>, proto_packet::codec::Type<::services::GreetResponse>>(transport_, "services.Greeter", "greet", request);
+    }
+
+    /// Makes the `step` call.
+    proto_packet::ClientResult<::structs::nested::Point> step(const ::structs::nested::Point& request) const {
+        return proto_packet::make_call<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::nested::Point>>(transport_, "services.Greeter", "step", request);
+    }
+
+    /// Makes the `color` call.
+    proto_packet::ClientResult<std::optional<::enums::colors::Color>> color(const std::uint16_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U16, proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(transport_, "services.Greeter", "color", request);
+    }
+
+    /// Makes the `sum` call.
+    proto_packet::ClientResult<std::uint64_t> sum(const std::vector<std::uint32_t>& request) const {
+        return proto_packet::make_call<proto_packet::codec::List<proto_packet::codec::U32>, proto_packet::codec::U64>(transport_, "services.Greeter", "sum", request);
+    }
+
+private:
+    const proto_packet::Transport& transport_;
+};
+
 } // namespace services

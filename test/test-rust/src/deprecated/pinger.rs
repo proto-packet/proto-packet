@@ -87,3 +87,44 @@ impl<S: self::Pinger> proto_packet::service::Service for PingerService<S> {
         }
     }
 }
+
+/// A client of [Pinger], which makes its calls through a transport.
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct PingerClient<T> {
+    transport: T,
+}
+
+impl<T> PingerClient<T> {
+    //! Construction
+
+    /// Creates a new [PingerClient].
+    pub const fn new(transport: T) -> Self {
+        Self { transport }
+    }
+}
+
+impl<T: proto_packet::service::Transport> PingerClient<T> {
+    //! Calls
+
+    /// Makes the `ping` call.
+    pub async fn ping(&self, request: u8) -> Result<u8, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("deprecated.Pinger", "ping", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+
+    /// Makes the `old_ping` call.
+    #[deprecated]
+    pub async fn old_ping(&self, request: u8) -> Result<u8, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("deprecated.Pinger", "old_ping", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+}

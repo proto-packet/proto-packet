@@ -620,6 +620,30 @@ export class OldGreeterService {
   }
 }
 
+/**
+ * A client of {@link OldGreeter}, which makes its calls through a transport.
+ *
+ * @deprecated
+ */
+export class OldGreeterClient {
+  #transport;
+
+  /** Creates a new {@link OldGreeterClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `greet` call. */
+  async greet(request) {
+    const response = await this.#transport.call(
+      'deprecated.OldGreeter',
+      'greet',
+      pp.encodeClientRequest(pp.u8, request),
+    );
+    return pp.decodeClientResponse(pp.u8, response);
+  }
+}
+
 /** An implementation of {@link Pinger} as a runtime service. */
 export class PingerService {
   name = 'deprecated.Pinger';
@@ -647,6 +671,36 @@ export class PingerService {
       default:
         throw new pp.ServiceError('NotFound');
     }
+  }
+}
+
+/** A client of {@link Pinger}, which makes its calls through a transport. */
+export class PingerClient {
+  #transport;
+
+  /** Creates a new {@link PingerClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `ping` call. */
+  async ping(request) {
+    const response = await this.#transport.call('deprecated.Pinger', 'ping', pp.encodeClientRequest(pp.u8, request));
+    return pp.decodeClientResponse(pp.u8, response);
+  }
+
+  /**
+   * Makes the `old_ping` call.
+   *
+   * @deprecated
+   */
+  async oldPing(request) {
+    const response = await this.#transport.call(
+      'deprecated.Pinger',
+      'old_ping',
+      pp.encodeClientRequest(pp.u8, request),
+    );
+    return pp.decodeClientResponse(pp.u8, response);
   }
 }
 

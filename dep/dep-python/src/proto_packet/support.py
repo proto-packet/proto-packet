@@ -1,5 +1,6 @@
 """The codecs, the checks & the calls the generated code uses, which are not for other code."""
 
+from proto_packet._client import make_call
 from proto_packet._codec import (
     BOOL,
     CHAR,
@@ -129,6 +130,7 @@ __all__ = [
     "encode_response",
     "handle_call",
     "invalid_bits",
+    "make_call",
     "message_fields",
     "str_bytes",
     "tail",

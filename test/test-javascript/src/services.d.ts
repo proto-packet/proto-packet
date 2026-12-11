@@ -150,6 +150,24 @@ export declare class GreeterService<C = void> implements pp.Service<C> {
   handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
 }
 
+/** A client of {@link Greeter}, which makes its calls through a transport. */
+export declare class GreeterClient {
+  /** Creates a new {@link GreeterClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `greet` call. */
+  greet(request: GreetRequest): Promise<GreetResponse>;
+
+  /** Makes the `step` call. */
+  step(request: Point): Promise<Point>;
+
+  /** Makes the `color` call. */
+  color(request: number): Promise<Color | null>;
+
+  /** Makes the `sum` call. */
+  sum(request: number[]): Promise<bigint>;
+}
+
 /**
  * A service with calls named like keywords & like the functions of its wrapper.
  *
@@ -198,6 +216,24 @@ export declare class NamesService<C = void> implements pp.Service<C> {
   constructor(service: Names<C>);
 
   handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/** A client of {@link Names}, which makes its calls through a transport. */
+export declare class NamesClient {
+  /** Creates a new {@link NamesClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `type` call. */
+  type(request: number): Promise<number>;
+
+  /** Makes the `self` call. */
+  self(request: number): Promise<number>;
+
+  /** Makes the `handle` call. */
+  handle(request: number): Promise<number>;
+
+  /** Makes the `new` call. */
+  new_(request: number): Promise<number>;
 }
 
 /**

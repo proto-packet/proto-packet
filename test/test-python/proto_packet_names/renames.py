@@ -190,6 +190,25 @@ class FinderService[C](pp.Service[C]):
                 raise pp.ServiceError(pp.ServiceErrorReason.NOT_FOUND)
 
 
+@dataclasses.dataclass(frozen=True, slots=True)
+class FinderClient:
+    """A client of `Finder`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def find(self, request: Point) -> Point:
+        """Makes the `locate` call."""
+        return await pps.make_call(
+            self.transport,
+            "renames.Locator",
+            "locate",
+            _Point,
+            _Point,
+            request,
+        )
+
+
 class PointView(typing.Protocol):
     """The fields of a `Point`, which any value that encodes as one has. (ex: its `Ref`)"""
 

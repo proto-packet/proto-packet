@@ -72,3 +72,34 @@ impl<S: self::OldGreeter> proto_packet::service::Service for OldGreeterService<S
         }
     }
 }
+
+/// A client of [OldGreeter], which makes its calls through a transport.
+#[must_use]
+#[deprecated]
+#[derive(Clone, Debug)]
+pub struct OldGreeterClient<T> {
+    transport: T,
+}
+
+impl<T> OldGreeterClient<T> {
+    //! Construction
+
+    /// Creates a new [OldGreeterClient].
+    pub const fn new(transport: T) -> Self {
+        Self { transport }
+    }
+}
+
+impl<T: proto_packet::service::Transport> OldGreeterClient<T> {
+    //! Calls
+
+    /// Makes the `greet` call.
+    pub async fn greet(&self, request: u8) -> Result<u8, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("deprecated.OldGreeter", "greet", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+}

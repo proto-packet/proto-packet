@@ -460,6 +460,19 @@ export declare class OldGreeterService<C = void> implements pp.Service<C> {
 }
 
 /**
+ * A client of {@link OldGreeter}, which makes its calls through a transport.
+ *
+ * @deprecated
+ */
+export declare class OldGreeterClient {
+  /** Creates a new {@link OldGreeterClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `greet` call. */
+  greet(request: number): Promise<number>;
+}
+
+/**
  * A service with a deprecated call.
  *
  * ```pps
@@ -499,6 +512,22 @@ export declare class PingerService<C = void> implements pp.Service<C> {
   constructor(service: Pinger<C>);
 
   handle(context: C, call: string, format: pp.Format, request: Uint8Array): Promise<Uint8Array>;
+}
+
+/** A client of {@link Pinger}, which makes its calls through a transport. */
+export declare class PingerClient {
+  /** Creates a new {@link PingerClient}. */
+  constructor(transport: pp.Transport);
+
+  /** Makes the `ping` call. */
+  ping(request: number): Promise<number>;
+
+  /**
+   * Makes the `old_ping` call.
+   *
+   * @deprecated
+   */
+  oldPing(request: number): Promise<number>;
 }
 
 /**

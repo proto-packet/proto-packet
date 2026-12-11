@@ -75,4 +75,7 @@ service Commands {
 
     // A call named like the context of a call, whose types are named like the type of the context.
     context: C returns C;
+
+    // A call named like the transport of the client.
+    transport: u8 returns u8;
 }

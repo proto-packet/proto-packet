@@ -15,8 +15,11 @@ import enums.colors.Color;
 
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.service.Authorizer;
+import io.github.protopacket.service.ClientException;
 import io.github.protopacket.service.Format;
 import io.github.protopacket.service.HttpRouter;
+import io.github.protopacket.service.HttpTransport;
+import io.github.protopacket.service.LocalTransport;
 import io.github.protopacket.service.Service;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
@@ -29,8 +32,10 @@ import org.junit.jupiter.api.function.Executable;
 import services.GreetRequest;
 import services.GreetResponse;
 import services.Greeter;
+import services.GreeterClient;
 import services.GreeterService;
 import services.Names;
+import services.NamesClient;
 import services.NamesService;
 import services.Silent;
 import services.SilentService;
@@ -47,7 +52,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-/** Tests the generated services, the shared service vectors & the HTTP routes. */
+/** Tests the generated services & clients, the shared service vectors & the HTTP routes. */
 class ServiceTest {
 
     /** The greeter of the tests. */
@@ -244,6 +249,27 @@ class ServiceTest {
      */
     private static String text(HttpRouter.Response response) {
         return new String(response.body(), UTF_8);
+    }
+
+    /**
+     * Gets the client exception of a call the {@code executable} makes, of the {@code kind}.
+     *
+     * @return the exception
+     */
+    private static ClientException clientError(ClientException.Kind kind, Executable executable) {
+        ClientException error = assertThrows(ClientException.class, executable);
+        assertEquals(kind, error.kind(), error.toString());
+        return error;
+    }
+
+    /**
+     * Gets the reason of the service error of a call the {@code executable} makes.
+     *
+     * @return the reason
+     */
+    private static ServiceErrorReason clientReason(Executable executable) {
+        ClientException error = clientError(ClientException.Kind.SERVICE, executable);
+        return error.serviceException().orElseThrow().reason();
     }
 
     @Test
@@ -687,5 +713,108 @@ class ServiceTest {
                         (String call) -> 10,
                         () -> new byte[] {1, 0, 0, 0});
         assertArrayEquals(new byte[] {11, 0, 0, 0}, response.body());
+    }
+
+    @Test
+    void clients() throws Exception {
+        GreeterService<Void> greeter = new GreeterService<>(new TestGreeter());
+        GreeterClient client = new GreeterClient(new LocalTransport<>(greeter, null));
+
+        GreetResponse response = client.greet(new GreetRequest().withName("Ada"));
+        assertEquals(Optional.of("Hello, Ada!"), response.greeting());
+        assertEquals(new Point(2, 3), client.step(new Point(1, 2)));
+        assertEquals(Optional.of(Color.GREEN), client.color((short) 2));
+        assertEquals(Optional.empty(), client.color((short) 0));
+        assertEquals(6, client.sum(IntList.of(1, 2, 3)));
+
+        // an error of the call
+        assertEquals(
+                ServiceErrorReason.BAD_REQUEST,
+                clientReason(() -> client.greet(new GreetRequest())));
+
+        // the calls of a client are named like the functions of the interface
+        NamesClient names =
+                new NamesClient(new LocalTransport<>(new NamesService<>(new TestNames()), null));
+        assertEquals(2, names.type(1));
+        assertEquals(3, names.self(1));
+        assertEquals(4, names.handle(1));
+        assertEquals(5, names.new_(1));
+    }
+
+    @Test
+    void clientErrors() throws Exception {
+        // a local transport gives every call the same context
+        LocalTransport<Integer> transport =
+                new LocalTransport<>(new NamesService<>(new AddingNames()), 10);
+        assertEquals(11, new NamesClient(transport).type(1));
+
+        // a local transport only has its own service
+        ServiceErrorReason notFound = ServiceErrorReason.NOT_FOUND;
+        byte[] one = {1, 0, 0, 0};
+        assertEquals(notFound, clientReason(() -> transport.call("services.Greeter", "type", one)));
+        assertEquals(
+                notFound, clientReason(() -> transport.call("services.Names", "missing", one)));
+
+        // a response that isn't a value of the type
+        GreeterClient client = new GreeterClient((service, call, request) -> new byte[] {1, 2, 3});
+        ClientException error =
+                clientError(
+                        ClientException.Kind.INVALID_RESPONSE, () -> client.step(new Point(1, 2)));
+        assertEquals("invalid response: not enough bytes", error.toString());
+    }
+
+    @Test
+    void httpClients() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext(
+                "/services.Names/",
+                new ServiceHttpHandler(new NamesService<>(new AddingNames()), new NumberKeys()));
+        server.createContext(
+                "/services.Greeter/",
+                new ServiceHttpHandler(new GreeterService<>(new TestGreeter())));
+        server.createContext(
+                "/services.Greeter/teapot",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        exchange.sendResponseHeaders(418, -1);
+                    }
+                });
+        server.start();
+        try (HttpClient httpClient = HttpClient.newHttpClient()) {
+            String url = "http://127.0.0.1:" + server.getAddress().getPort() + "/";
+
+            // a call goes to the router, & its headers go with it
+            HttpTransport transport = new HttpTransport(httpClient, url);
+            GreeterClient client = new GreeterClient(transport);
+            assertEquals(new Point(2, 3), client.step(new Point(1, 2)));
+            assertEquals(6, client.sum(IntList.of(1, 2, 3)));
+            NamesClient names = new NamesClient(transport.withHeader("Authorization", "10"));
+            assertEquals(11, names.type(1));
+
+            // an error is the reason of its status, with its message from the body
+            assertEquals(ServiceErrorReason.FORBIDDEN, clientReason(() -> names.new_(1)));
+            NamesClient unkeyed = new NamesClient(transport);
+            assertEquals(ServiceErrorReason.UNAUTHORIZED, clientReason(() -> unkeyed.type(1)));
+            ServiceException error =
+                    clientError(
+                                    ClientException.Kind.SERVICE,
+                                    () ->
+                                            transport.call(
+                                                    "services.Greeter", "step", new byte[] {1}))
+                            .serviceException()
+                            .orElseThrow();
+            assertEquals(ServiceErrorReason.BAD_REQUEST, error.reason());
+            assertEquals("not enough bytes", error.getMessage());
+            assertEquals(
+                    ServiceErrorReason.NOT_FOUND,
+                    clientReason(() -> transport.call("services.Greeter", "missing", new byte[0])));
+
+            // a status that isn't a reason
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () -> transport.call("services.Greeter", "teapot", new byte[0]));
+        } finally {
+            server.stop(0);
+        }
     }
 }

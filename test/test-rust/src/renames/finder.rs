@@ -74,3 +74,33 @@ impl<S: self::Finder> proto_packet::service::Service for FinderService<S> {
         }
     }
 }
+
+/// A client of [Finder], which makes its calls through a transport.
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct FinderClient<T> {
+    transport: T,
+}
+
+impl<T> FinderClient<T> {
+    //! Construction
+
+    /// Creates a new [FinderClient].
+    pub const fn new(transport: T) -> Self {
+        Self { transport }
+    }
+}
+
+impl<T: proto_packet::service::Transport> FinderClient<T> {
+    //! Calls
+
+    /// Makes the `get` call.
+    pub async fn find(&self, request: u32) -> Result<u32, proto_packet::service::ClientError> {
+        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let response: Vec<u8> = self
+            .transport
+            .call("renames.Lookup", "get", request)
+            .await?;
+        proto_packet::support::decode_client_response(&response)
+    }
+}

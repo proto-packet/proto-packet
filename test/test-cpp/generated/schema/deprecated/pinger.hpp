@@ -67,4 +67,27 @@ private:
     ::deprecated::Pinger<Context>& service_;
 };
 
+/// A client of `Pinger`, which makes its calls through a transport.
+class PingerClient {
+public:
+    /// Creates a new `PingerClient` of the `transport`, which outlives it.
+    explicit PingerClient(const proto_packet::Transport& transport) noexcept
+        : transport_(transport) {}
+
+    /// Makes the `ping` call.
+    proto_packet::ClientResult<std::uint8_t> ping(const std::uint8_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U8, proto_packet::codec::U8>(transport_, "deprecated.Pinger", "ping", request);
+    }
+
+    /// Makes the `old_ping` call.
+    ///
+    /// @deprecated
+    proto_packet::ClientResult<std::uint8_t> old_ping(const std::uint8_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U8, proto_packet::codec::U8>(transport_, "deprecated.Pinger", "old_ping", request);
+    }
+
+private:
+    const proto_packet::Transport& transport_;
+};
+
 } // namespace deprecated

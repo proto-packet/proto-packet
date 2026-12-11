@@ -7,6 +7,7 @@ add_library(
     proto_packet
     src/arena.c
     src/buf.c
+    src/client.c
     src/compare.c
     src/decode.c
     src/encode.c

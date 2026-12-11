@@ -17,7 +17,7 @@ of this library. It needs Java 21 & has no dependencies.
 | `io.github.protopacket`         | `Packet`, `PacketEnum`, `Writer` & the decode & encode errors.            |
 | `io.github.protopacket.types`   | The times, `Int128`, `Bitset`, the lists of numbers & `UnknownField`.     |
 | `io.github.protopacket.json`    | The JSON reader & writer, & their error.                                  |
-| `io.github.protopacket.service` | `Service`, `Format`, the service errors & the HTTP routes.                |
+| `io.github.protopacket.service` | `Service`, `Format`, the errors, the HTTP routes & the transports.        |
 | `io.github.protopacket.codec`   | The codecs & the functions the generated code calls, which aren't an API. |
 
 ## Values
@@ -84,4 +84,18 @@ one has a `Void` context.
 ```java
 Authorizer<User> authorizer = (service, call, exchange) -> users.find(exchange);
 server.createContext("/", new ServiceHttpHandler(new GreeterService<>(new MyGreeter()), authorizer));
+```
+
+A service with calls also has a class `GreeterClient`, with a function for each call that takes the
+request & gives the response. It makes its calls in the binary format through a `Transport`, & a
+call that fails throws a `ClientException` with its `Kind`: `INVALID_REQUEST`, `TRANSPORT`,
+`SERVICE` (with the `ServiceException`) or `INVALID_RESPONSE`.
+
+- A `LocalTransport` calls a `Service<C>` in the same process, with the same context every call.
+- An `HttpTransport` posts a call to its `/{name}/{call}` with an `HttpClient`, & a status that is
+  a `ServiceErrorReason` is a `SERVICE` error with the message from the body.
+
+```java
+HttpTransport transport = new HttpTransport("https://example.com").withHeader("Authorization", key);
+GreetResponse response = new GreeterClient(transport).greet(new GreetRequest().withName("Ada"));
 ```

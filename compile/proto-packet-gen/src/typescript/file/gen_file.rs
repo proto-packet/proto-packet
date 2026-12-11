@@ -30,6 +30,15 @@ pub(crate) struct FormsCode {
     pub(crate) declarations: String,
 }
 
+/// The code of the client of a service.
+pub(crate) struct ClientCode {
+    /// The doc comment & the class, which code files have.
+    pub(crate) class: String,
+
+    /// The doc comment & the declaration of the class, which declaration files have.
+    pub(crate) declaration: String,
+}
+
 /// The value beside the type of a type declaration.
 enum ValueCode {
     /// The codec of a struct, a message, an enum or a variant, which has the name of its type.
@@ -41,7 +50,7 @@ enum ValueCode {
         codec: String,
     },
 
-    /// The class that dispatches the calls of a service.
+    /// The class that dispatches the calls of a service, & its client.
     Dispatcher {
         /// The name in the code. (ex: `GreeterService`)
         name: String,
@@ -57,6 +66,9 @@ enum ValueCode {
 
         /// The declaration.
         class: String,
+
+        /// The client, which a service without calls doesn't have.
+        client: Option<ClientCode>,
     },
 }
 
@@ -143,6 +155,7 @@ impl FileContext<'_> {
                     name: self.generator.service_class_name(service),
                     doc: Self::service_class_doc(name.as_str(), service),
                     class: self.gen_service_class(name.as_str(), context.as_str(), service),
+                    client: self.gen_service_client(name.as_str(), service),
                     implementation: Self::implementation_type(
                         name.as_str(),
                         context.as_str(),
@@ -219,13 +232,19 @@ impl FileContext<'_> {
                         code.lines(forms.values.as_str());
                     }
                 }
-                ValueCode::Dispatcher { doc, class, .. } => {
+                ValueCode::Dispatcher {
+                    doc, class, client, ..
+                } => {
                     if is_typed {
                         code.lines(type_code.declaration.as_str());
                         code.blank();
                     }
                     code.doc(doc.as_slice());
                     code.lines(class.as_str());
+                    if let Some(client) = client {
+                        code.blank();
+                        code.lines(client.class.as_str());
+                    }
                 }
             }
         }
@@ -260,6 +279,7 @@ impl FileContext<'_> {
                     doc,
                     context,
                     implementation,
+                    client,
                     ..
                 } => {
                     code.doc(doc.as_slice());
@@ -269,6 +289,10 @@ impl FileContext<'_> {
                         context.as_str(),
                         name,
                     );
+                    if let Some(client) = client {
+                        code.blank();
+                        code.lines(client.declaration.as_str());
+                    }
                 }
             }
         }

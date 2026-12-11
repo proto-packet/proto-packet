@@ -13,10 +13,10 @@ impl CSharpGenerator {
     //! Constants
 
     /// The namespace of the services of the runtime.
-    const SERVICES: &str = "global::ProtoPacket.Services";
+    pub(crate) const SERVICES: &str = "global::ProtoPacket.Services";
 
     /// The type of the token that cancels a call.
-    const CANCELLATION_TOKEN: &str = "global::System.Threading.CancellationToken";
+    pub(crate) const CANCELLATION_TOKEN: &str = "global::System.Threading.CancellationToken";
 
     /// The type of the names of the calls of a service.
     const CALL_NAMES: &str = "global::System.Collections.Generic.IReadOnlyList<string>";
@@ -26,18 +26,20 @@ impl CSharpGenerator {
     /// # Note
     /// - A schema type is always qualified with `global::`, so no type of the schema hides it.
     /// - A method of a call ends with `Async`, so no member of a service is named like it.
-    const CONTEXT: &str = "TContext";
+    pub(crate) const CONTEXT: &str = "TContext";
 }
 
 impl CSharpGenerator {
     //! Service
 
-    /// Generates the interface & the dispatcher of the `service` with the linked `name`.
+    /// Generates the interface, the dispatcher & the client of the `service` with the linked `name`.
     ///
     /// # Note
     /// - The interface has an async method for each call. (ex: `IGreeter<TContext>`)
     /// - The dispatcher is a service of the runtime that calls an implementation of the interface.
     /// - Both are generic over the context of a call, which the transport gives it.
+    /// - The client makes the calls through a transport of the runtime. (ex: `GreeterClient`)
+    /// - A service without calls has no client.
     pub(crate) fn gen_service(
         &self,
         context: &CSharpContext,
@@ -50,7 +52,13 @@ impl CSharpGenerator {
             self.gen_service_interface(context, type_dec, service, interface_ident.as_str());
         let dispatcher: Class =
             self.gen_service_dispatcher(context, name, service, interface_ident.as_str());
-        vec![interface.to_code(), dispatcher.to_code()]
+        let mut types: Vec<String> = vec![interface.to_code(), dispatcher.to_code()];
+        if !service.calls().is_empty() {
+            let client: Class =
+                self.gen_service_client(context, name, service, interface_ident.as_str());
+            types.push(client.to_code());
+        }
+        types
     }
 }
 

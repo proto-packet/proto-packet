@@ -111,6 +111,19 @@ const userGreeter: Greeter<User> = {
 Deno.serve(pp.authorizedFetchHandler(new GreeterService(userGreeter), authorize));
 ```
 
+A service with calls has a client, such as a `GreeterClient`, with an async method for each call that takes its request.
+It makes each call through a `pp.Transport`, which sends the binary request to the service & gets the response back.
+`pp.httpTransport` calls a service that a fetch handler serves, & a `pp.LocalTransport` calls one in the same process.
+
+```ts
+const transport: pp.Transport = pp.httpTransport('https://example.com/api', { headers: { authorization: key } });
+const response: GreetResponse = await new GreeterClient(transport).greet({ name: 'Ada' });
+```
+
+A failed call is a `pp.ClientError`, whose `kind` is `InvalidRequest`, `Transport`, `Service` or `InvalidResponse`.
+The `serviceError` of a `Service` error is the `pp.ServiceError` the service answered with, from the status of its response.
+The HTTP transport sends each call with the global `fetch`, or with its `fetch` option, such as a fetch handler.
+
 ## Runtimes
 
 The package is ES2024 modules with no dependencies, for Node 22 or later & every current browser.

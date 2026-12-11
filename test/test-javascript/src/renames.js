@@ -526,6 +526,22 @@ export class LookupService {
   }
 }
 
+/** A client of {@link Lookup}, which makes its calls through a transport. */
+export class LookupClient {
+  #transport;
+
+  /** Creates a new {@link LookupClient}. */
+  constructor(transport) {
+    this.#transport = transport;
+  }
+
+  /** Makes the `get` call. */
+  async get(request) {
+    const response = await this.#transport.call('renames.Lookup', 'get', pp.encodeClientRequest(pp.u32, request));
+    return pp.decodeClientResponse(pp.u32, response);
+  }
+}
+
 /**
  * A struct with a mixed-case field renamed to snake case in Rust.
  *

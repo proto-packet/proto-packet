@@ -35,7 +35,7 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The names are of its types & of its own module.
-    /// - A service also makes its wrapper.
+    /// - A service also makes its wrapper & its client.
     fn type_dec_names(&self, type_dec: &TypeDec) -> Vec<String> {
         let type_name: &str = Self::LANGUAGE.type_name(type_dec);
         let mut names: Vec<String> = self
@@ -49,7 +49,10 @@ impl RustGenerator {
                     names.push(self.variant_case_ident(type_name, form));
                 }
             }
-            TypeDec::Service(_) => names.push(self.service_wrapper_type_ident(type_name)),
+            TypeDec::Service(_) => {
+                names.push(self.service_wrapper_type_ident(type_name));
+                names.push(self.service_client_type_ident(type_name));
+            }
             TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Enum(_) => {}
         }
         names.push(self.type_dec_mod_ident(type_name));

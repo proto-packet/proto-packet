@@ -75,7 +75,7 @@ struct Context {
     value: u32;
 }
 
-// A service with calls named like C++ keywords, like the functions of its dispatcher & like its context.
+// A service with calls named like C++ keywords, like the members of its dispatcher & its client, & like its context.
 service Members {
     // A call named like a keyword.
     delete: u32 returns u32;
@@ -94,4 +94,7 @@ service Members {
 
     // A call named like the context, of a type named like the type of the context.
     context: Context returns Context;
+
+    // A call named like the transport of the client.
+    transport: u32 returns u32;
 }

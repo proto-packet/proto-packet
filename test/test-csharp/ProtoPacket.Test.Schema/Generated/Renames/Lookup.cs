@@ -74,3 +74,31 @@ public sealed class LookupService<TContext> : global::ProtoPacket.Services.IServ
         }
     }
 }
+
+/// <summary>
+/// A client of <see cref="ILookup{TContext}"/>, which makes its calls through a transport.
+/// </summary>
+public sealed class LookupClient
+{
+    /// <summary>
+    /// Creates a new <see cref="LookupClient"/> of the <paramref name="transport"/>.
+    /// </summary>
+    public LookupClient(global::ProtoPacket.Services.ITransport transport)
+    {
+        global::System.ArgumentNullException.ThrowIfNull(transport);
+        Transport = transport;
+    }
+
+    /// <summary>
+    /// Gets the transport of the calls.
+    /// </summary>
+    public global::ProtoPacket.Services.ITransport Transport { get; }
+
+    /// <summary>
+    /// Makes the <c>get</c> call.
+    /// </summary>
+    public global::System.Threading.Tasks.Task<uint> GetAsync(uint request, global::System.Threading.CancellationToken cancellationToken)
+    {
+        return global::ProtoPacket.Services.ClientCalls.CallAsync<uint, global::ProtoPacket.Codecs.U32Codec, uint, global::ProtoPacket.Codecs.U32Codec>(Transport, "renames.Lookup", "get", request, cancellationToken);
+    }
+}

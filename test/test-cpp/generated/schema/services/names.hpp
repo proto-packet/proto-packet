@@ -83,4 +83,35 @@ private:
     ::services::Names<Context>& service_;
 };
 
+/// A client of `Names`, which makes its calls through a transport.
+class NamesClient {
+public:
+    /// Creates a new `NamesClient` of the `transport`, which outlives it.
+    explicit NamesClient(const proto_packet::Transport& transport) noexcept
+        : transport_(transport) {}
+
+    /// Makes the `type` call.
+    proto_packet::ClientResult<std::uint32_t> type(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "services.Names", "type", request);
+    }
+
+    /// Makes the `self` call.
+    proto_packet::ClientResult<std::uint32_t> self(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "services.Names", "self", request);
+    }
+
+    /// Makes the `handle` call.
+    proto_packet::ClientResult<std::uint32_t> handle(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "services.Names", "handle", request);
+    }
+
+    /// Makes the `new` call.
+    proto_packet::ClientResult<std::uint32_t> new_(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "services.Names", "new", request);
+    }
+
+private:
+    const proto_packet::Transport& transport_;
+};
+
 } // namespace services

@@ -242,6 +242,25 @@ class LookupService[C](pp.Service[C]):
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
+class LookupClient:
+    """A client of `Lookup`, which makes its calls through a transport."""
+
+    transport: pp.Transport
+    """The transport of the calls."""
+
+    async def get(self, request: int) -> int:
+        """Makes the `get` call."""
+        return await pps.make_call(
+            self.transport,
+            "renames.Lookup",
+            "get",
+            pps.U32,
+            pps.U32,
+            request,
+        )
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
 class Camel(pp.Struct):
     """A struct with a mixed-case field renamed to snake case in Rust.
 

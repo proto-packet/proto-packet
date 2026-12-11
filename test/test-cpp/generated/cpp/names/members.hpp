@@ -8,7 +8,7 @@
 
 namespace app::model::names {
 
-/// A service with calls named like C++ keywords, like the functions of its dispatcher & like its context.
+/// A service with calls named like C++ keywords, like the members of its dispatcher & its client, & like its context.
 ///
 /// ```pps
 /// service Members {
@@ -29,6 +29,9 @@ namespace app::model::names {
 ///
 ///     // A call named like the context, of a type named like the type of the context.
 ///     context: names.Context returns names.Context;
+///
+///     // A call named like the transport of the client.
+///     transport: u32 returns u32;
 /// }
 /// ```
 template <typename Context = std::monostate>
@@ -53,6 +56,9 @@ public:
 
     /// A call named like the context, of a type named like the type of the context.
     virtual proto_packet::ServiceResult<::app::model::names::Context> context(const Context& context, ::app::model::names::Context request) = 0;
+
+    /// A call named like the transport of the client.
+    virtual proto_packet::ServiceResult<std::uint32_t> transport(const Context& context, std::uint32_t request) = 0;
 };
 
 /// An implementation of `Members` as a runtime service.
@@ -73,7 +79,7 @@ public:
     }
 
     std::span<const std::string_view> calls() const noexcept override {
-        static constexpr std::array<std::string_view, 6> names = {"delete", "assert", "name", "calls", "service", "context"};
+        static constexpr std::array<std::string_view, 7> names = {"delete", "assert", "name", "calls", "service", "context", "transport"};
         return names;
     }
 
@@ -96,11 +102,60 @@ public:
         if (call == "context") {
             return proto_packet::handle_call<proto_packet::codec::Type<::app::model::names::Context>, proto_packet::codec::Type<::app::model::names::Context>>(context, format, request, service_, &::app::model::names::Members<Context>::context);
         }
+        if (call == "transport") {
+            return proto_packet::handle_call<proto_packet::codec::U32, proto_packet::codec::U32>(context, format, request, service_, &::app::model::names::Members<Context>::transport);
+        }
         return proto_packet::ServiceErrorReason::NotFound;
     }
 
 private:
     ::app::model::names::Members<Context>& service_;
+};
+
+/// A client of `Members`, which makes its calls through a transport.
+class MembersClient {
+public:
+    /// Creates a new `MembersClient` of the `transport`, which outlives it.
+    explicit MembersClient(const proto_packet::Transport& transport) noexcept
+        : transport_(transport) {}
+
+    /// Makes the `delete` call.
+    proto_packet::ClientResult<std::uint32_t> delete_(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "names.Members", "delete", request);
+    }
+
+    /// Makes the `assert` call.
+    proto_packet::ClientResult<std::uint32_t> assert_(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "names.Members", "assert", request);
+    }
+
+    /// Makes the `name` call.
+    proto_packet::ClientResult<std::uint32_t> name(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "names.Members", "name", request);
+    }
+
+    /// Makes the `calls` call.
+    proto_packet::ClientResult<std::uint32_t> calls(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "names.Members", "calls", request);
+    }
+
+    /// Makes the `service` call.
+    proto_packet::ClientResult<std::uint32_t> service(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "names.Members", "service", request);
+    }
+
+    /// Makes the `context` call.
+    proto_packet::ClientResult<::app::model::names::Context> context(const ::app::model::names::Context& request) const {
+        return proto_packet::make_call<proto_packet::codec::Type<::app::model::names::Context>, proto_packet::codec::Type<::app::model::names::Context>>(transport_, "names.Members", "context", request);
+    }
+
+    /// Makes the `transport` call.
+    proto_packet::ClientResult<std::uint32_t> transport(const std::uint32_t& request) const {
+        return proto_packet::make_call<proto_packet::codec::U32, proto_packet::codec::U32>(transport_, "names.Members", "transport", request);
+    }
+
+private:
+    const proto_packet::Transport& transport_;
 };
 
 } // namespace app::model::names

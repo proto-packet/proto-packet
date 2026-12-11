@@ -68,5 +68,30 @@ public static class ServiceErrorReasonExtensions
         /// Gets the text of the HTTP status. (ex: <c>404 Not Found</c>)
         /// </summary>
         public string Text => $"{reason.StatusCode} {reason.ReasonPhrase}";
+
+        /// <summary>
+        /// Gets the reason with the HTTP <paramref name="statusCode"/>. (ex: <c>404</c>)
+        /// </summary>
+        public static ServiceErrorReason? FromStatusCode(int statusCode)
+        {
+            return statusCode switch
+            {
+                400 => ServiceErrorReason.BadRequest,
+                401 => ServiceErrorReason.Unauthorized,
+                403 => ServiceErrorReason.Forbidden,
+                404 => ServiceErrorReason.NotFound,
+                405 => ServiceErrorReason.MethodNotAllowed,
+                408 => ServiceErrorReason.RequestTimeout,
+                409 => ServiceErrorReason.Conflict,
+                415 => ServiceErrorReason.UnsupportedMediaType,
+                429 => ServiceErrorReason.TooManyRequests,
+                500 => ServiceErrorReason.InternalServerError,
+                501 => ServiceErrorReason.NotImplemented,
+                502 => ServiceErrorReason.BadGateway,
+                503 => ServiceErrorReason.ServiceUnavailable,
+                504 => ServiceErrorReason.GatewayTimeout,
+                _ => null,
+            };
+        }
     }
 }

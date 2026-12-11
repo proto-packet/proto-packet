@@ -1,0 +1,9 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A service whose client has the name of a struct.
+service Bad {}
+
+// A struct named like the client of a service.
+struct BadClient {
+    one: u8;
+}
