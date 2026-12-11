@@ -29,5 +29,7 @@ find_package(CURL QUIET)
 if(CURL_FOUND)
     add_library(proto_packet_curl src/curl.c)
     target_link_libraries(proto_packet_curl PUBLIC proto_packet CURL::libcurl)
+    # Without the type checks of libcurl, whose macros make each `curl_easy_setopt` a large block
+    target_compile_definitions(proto_packet_curl PRIVATE CURL_DISABLE_TYPECHECK)
     set_target_properties(proto_packet_curl PROPERTIES C_EXTENSIONS OFF)
 endif()
