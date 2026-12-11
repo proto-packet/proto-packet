@@ -5,6 +5,7 @@ package io.github.protopacket.test.renames;
 import io.github.protopacket.codec.Payloads;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.service.ClientException;
+import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
@@ -32,12 +33,13 @@ public final class FinderClient {
      * @throws ClientException if the call fails
      */
     public Vec3 locate(Vec3 request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "renames.Locator",
                         "find",
-                        Payloads.encodeClientRequest(Vec3.CODEC, request));
-        return Payloads.decodeClientResponse(Vec3.CODEC, response);
+                        Payloads.encodeClientRequest(Vec3.CODEC, format, request));
+        return Payloads.decodeClientResponse(Vec3.CODEC, format, response);
     }
 
     /**
@@ -48,12 +50,13 @@ public final class FinderClient {
      * @throws ClientException if the call fails
      */
     public int default_(int request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "renames.Locator",
                         "default",
-                        Payloads.encodeClientRequest(Scalars.U32, request));
-        return Payloads.decodeClientResponse(Scalars.U32, response);
+                        Payloads.encodeClientRequest(Scalars.U32, format, request));
+        return Payloads.decodeClientResponse(Scalars.U32, format, response);
     }
 
     /**
@@ -64,12 +67,13 @@ public final class FinderClient {
      * @throws ClientException if the call fails
      */
     public long wait_(long request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "renames.Locator",
                         "wait",
-                        Payloads.encodeClientRequest(Scalars.U64, request));
-        return Payloads.decodeClientResponse(Scalars.U64, response);
+                        Payloads.encodeClientRequest(Scalars.U64, format, request));
+        return Payloads.decodeClientResponse(Scalars.U64, format, response);
     }
 
     /**
@@ -80,9 +84,12 @@ public final class FinderClient {
      * @throws ClientException if the call fails
      */
     public C mark(C request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
-                        "renames.Locator", "mark", Payloads.encodeClientRequest(C.CODEC, request));
-        return Payloads.decodeClientResponse(C.CODEC, response);
+                        "renames.Locator",
+                        "mark",
+                        Payloads.encodeClientRequest(C.CODEC, format, request));
+        return Payloads.decodeClientResponse(C.CODEC, format, response);
     }
 }

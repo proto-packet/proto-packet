@@ -537,8 +537,13 @@ export class LookupClient {
 
   /** Makes the `get` call. */
   async get(request) {
-    const response = await this.#transport.call('renames.Lookup', 'get', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'renames.Lookup',
+      'get',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 }
 

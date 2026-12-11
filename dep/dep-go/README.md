@@ -79,7 +79,7 @@ http.Handle("/services.Greeter/", packethttp.Handler(services.NewGreeterService(
 - It is a package of its own, so a program that doesn't use HTTP doesn't link `net/http`.
 
 A service with calls has a client: `NewGreeterClient` makes a `*GreeterClient` with a
-`protopacket.Transport`, & each of its methods makes a call in binary.
+`protopacket.Transport`, & each of its methods makes a call in the format of the transport.
 
 ```go
 client := services.NewGreeterClient(packethttp.NewTransport("https://example.com/api"))
@@ -89,6 +89,8 @@ response, err := client.Greet(ctx, request)
 - `protopacket.NewLocalTransport` calls a service in this process, with the `ctx` of each call.
 - `packethttp.NewTransport` calls the services that `packethttp` serves, with `http.DefaultClient`.
 - `NewTransportWithClient` calls with another `*http.Client`, & `WithHeader` adds a header to every call.
+- Both transports are binary by default, & `WithFormat(protopacket.FormatJSON)` makes their calls in JSON.
+- Another transport is binary, unless it is a `protopacket.FormatTransport` with a `Format` method.
 - A call fails with a `*protopacket.ClientError`, whose `Kind` is `ClientInvalidRequest`,
   `ClientTransport`, `ClientService` or `ClientInvalidResponse`.
 - The error of a `ClientService` error is the error of the service, which `errors.As` finds.

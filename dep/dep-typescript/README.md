@@ -112,8 +112,10 @@ Deno.serve(pp.authorizedFetchHandler(new GreeterService(userGreeter), authorize)
 ```
 
 A service with calls has a client, such as a `GreeterClient`, with an async method for each call that takes its request.
-It makes each call through a `pp.Transport`, which sends the binary request to the service & gets the response back.
+It makes each call through a `pp.Transport`, which sends the request to the service & gets the response back.
 `pp.httpTransport` calls a service that a fetch handler serves, & a `pp.LocalTransport` calls one in the same process.
+A call is in the format of its transport, which is binary by default.
+The `format` option of `pp.httpTransport` sets it, & so does the last argument of a `pp.LocalTransport`. (ex: `'json'`)
 
 ```ts
 const transport: pp.Transport = pp.httpTransport('https://example.com/api', { headers: { authorization: key } });

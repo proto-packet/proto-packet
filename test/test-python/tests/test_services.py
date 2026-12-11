@@ -171,10 +171,15 @@ class TestFinder(renames.Finder[None]):
 
 
 class FixedTransport(pp.Transport):
-    """The transport of the tests that answers every call with the same `response`."""
+    """The transport of the tests that answers every call with the same `response`, in its `format`."""
 
-    def __init__(self, response: bytes) -> None:
+    def __init__(self, format: pp.Format, response: bytes) -> None:
+        self._format: pp.Format = format
         self.response: bytes = response
+
+    @property
+    def format(self) -> pp.Format:
+        return self._format
 
     async def call(self, service: str, call: str, request: bytes) -> bytes:
         return self.response
@@ -740,6 +745,27 @@ class TestServices(unittest.TestCase):
         self.assertEqual(asyncio.run(names.handle(1)), 4)
         self.assertEqual(asyncio.run(names.new(1)), 5)
 
+    def test_json_clients(self) -> None:
+        """A client makes each call in the format of its transport."""
+        service = GreeterService(TestGreeter())
+        transport = pp.LocalTransport(service, None, pp.Format.JSON)
+        self.assertIs(transport.format, pp.Format.JSON)
+        client = GreeterClient(transport)
+
+        # a call is in the format of the transport
+        response: GreetResponse = asyncio.run(client.greet(GreetRequest(name="Ada")))
+        self.assertEqual(response.greeting, "Hello, Ada!")
+        self.assertEqual(asyncio.run(client.step(Point(1, 2))), Point(2, 3))
+        self.assertEqual(asyncio.run(client.color(2)), Color.GREEN)
+        self.assertEqual(asyncio.run(client.sum((1, 2, 3))), 6)
+        bad_request = pp.ServiceErrorReason.BAD_REQUEST
+        self.check_client_reason(client.greet(GreetRequest()), bad_request)
+
+        # a response that isn't JSON of the type
+        client = GreeterClient(FixedTransport(pp.Format.JSON, b'{"x":1}'))
+        invalid_response = pp.ClientErrorKind.INVALID_RESPONSE
+        self.check_client_error(client.step(Point(1, 2)), invalid_response)
+
     def test_client_errors(self) -> None:
         """A request or a response that isn't valid, & a call of another service, are errors."""
         # a local transport gives every call the same context
@@ -761,12 +787,12 @@ class TestServices(unittest.TestCase):
         self.assertTrue(str(error).startswith("invalid request: out of range: "))
 
         # a response that isn't a value of the type
-        client = GreeterClient(FixedTransport(b"\x01\x02\x03"))
+        client = GreeterClient(FixedTransport(pp.Format.BINARY, b"\x01\x02\x03"))
         invalid_response = pp.ClientErrorKind.INVALID_RESPONSE
         self.check_client_error(client.step(Point(1, 2)), invalid_response)
 
     def test_http_clients(self) -> None:
-        """An HTTP transport posts each call to the ASGI app of its service, with its headers."""
+        """An HTTP transport posts each call to the ASGI app of its service, with its headers & in its format."""
         names: App = pp.asgi_app(NamesService(AddingNames()), authorize=number_keys)
         greeter: App = pp.asgi_app(GreeterService(TestGreeter()))
         server = serve({"services.Names": names, "services.Greeter": greeter})
@@ -793,6 +819,15 @@ class TestServices(unittest.TestCase):
         self.check_client_reason(
             transport.call("services.Greeter", "missing", b""), not_found
         )
+
+        # a call in JSON, & its error
+        json_transport = transport.with_format(pp.Format.JSON)
+        client = GreeterClient(json_transport)
+        self.assertEqual(asyncio.run(client.step(Point(1, 2))), Point(2, 3))
+        self.assertEqual(asyncio.run(client.sum((1, 2, 3))), 6)
+        self.check_client_reason(client.greet(GreetRequest()), bad_request)
+        found = json_transport.call("services.Greeter", "step", b"[1]")
+        self.check_client_reason(found, bad_request)
 
         # a status that isn't a reason
         teapot = transport.call("services.Greeter", "teapot", b"")

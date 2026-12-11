@@ -5,6 +5,7 @@ package services;
 import io.github.protopacket.codec.Payloads;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.service.ClientException;
+import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
@@ -32,12 +33,13 @@ public final class NamesClient {
      * @throws ClientException if the call fails
      */
     public int type(int request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Names",
                         "type",
-                        Payloads.encodeClientRequest(Scalars.U32, request));
-        return Payloads.decodeClientResponse(Scalars.U32, response);
+                        Payloads.encodeClientRequest(Scalars.U32, format, request));
+        return Payloads.decodeClientResponse(Scalars.U32, format, response);
     }
 
     /**
@@ -48,12 +50,13 @@ public final class NamesClient {
      * @throws ClientException if the call fails
      */
     public int self(int request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Names",
                         "self",
-                        Payloads.encodeClientRequest(Scalars.U32, request));
-        return Payloads.decodeClientResponse(Scalars.U32, response);
+                        Payloads.encodeClientRequest(Scalars.U32, format, request));
+        return Payloads.decodeClientResponse(Scalars.U32, format, response);
     }
 
     /**
@@ -64,12 +67,13 @@ public final class NamesClient {
      * @throws ClientException if the call fails
      */
     public int handle(int request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Names",
                         "handle",
-                        Payloads.encodeClientRequest(Scalars.U32, request));
-        return Payloads.decodeClientResponse(Scalars.U32, response);
+                        Payloads.encodeClientRequest(Scalars.U32, format, request));
+        return Payloads.decodeClientResponse(Scalars.U32, format, response);
     }
 
     /**
@@ -80,11 +84,12 @@ public final class NamesClient {
      * @throws ClientException if the call fails
      */
     public int new_(int request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Names",
                         "new",
-                        Payloads.encodeClientRequest(Scalars.U32, request));
-        return Payloads.decodeClientResponse(Scalars.U32, response);
+                        Payloads.encodeClientRequest(Scalars.U32, format, request));
+        return Payloads.decodeClientResponse(Scalars.U32, format, response);
     }
 }

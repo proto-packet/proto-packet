@@ -234,30 +234,46 @@ export class GreeterClient {
 
   /** Makes the `greet` call. */
   async greet(request) {
+    const format = pp.transportFormat(this.#transport);
     const response = await this.#transport.call(
       'services.Greeter',
       'greet',
-      pp.encodeClientRequest(GreetRequest, request),
+      pp.encodeClientRequest(GreetRequest, format, request),
     );
-    return pp.decodeClientResponse(GreetResponse, response);
+    return pp.decodeClientResponse(GreetResponse, format, response);
   }
 
   /** Makes the `step` call. */
   async step(request) {
-    const response = await this.#transport.call('services.Greeter', 'step', pp.encodeClientRequest(Point, request));
-    return pp.decodeClientResponse(Point, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Greeter',
+      'step',
+      pp.encodeClientRequest(Point, format, request),
+    );
+    return pp.decodeClientResponse(Point, format, response);
   }
 
   /** Makes the `color` call. */
   async color(request) {
-    const response = await this.#transport.call('services.Greeter', 'color', pp.encodeClientRequest(pp.u16, request));
-    return pp.decodeClientResponse(optionColor, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Greeter',
+      'color',
+      pp.encodeClientRequest(pp.u16, format, request),
+    );
+    return pp.decodeClientResponse(optionColor, format, response);
   }
 
   /** Makes the `sum` call. */
   async sum(request) {
-    const response = await this.#transport.call('services.Greeter', 'sum', pp.encodeClientRequest(listU32, request));
-    return pp.decodeClientResponse(pp.u64, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Greeter',
+      'sum',
+      pp.encodeClientRequest(listU32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u64, format, response);
   }
 }
 
@@ -310,26 +326,46 @@ export class NamesClient {
 
   /** Makes the `type` call. */
   async type(request) {
-    const response = await this.#transport.call('services.Names', 'type', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Names',
+      'type',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 
   /** Makes the `self` call. */
   async self(request) {
-    const response = await this.#transport.call('services.Names', 'self', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Names',
+      'self',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 
   /** Makes the `handle` call. */
   async handle(request) {
-    const response = await this.#transport.call('services.Names', 'handle', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Names',
+      'handle',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 
   /** Makes the `new` call. */
   async new_(request) {
-    const response = await this.#transport.call('services.Names', 'new', pp.encodeClientRequest(pp.u32, request));
-    return pp.decodeClientResponse(pp.u32, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'services.Names',
+      'new',
+      pp.encodeClientRequest(pp.u32, format, request),
+    );
+    return pp.decodeClientResponse(pp.u32, format, response);
   }
 }
 

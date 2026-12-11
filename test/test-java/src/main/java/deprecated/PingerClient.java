@@ -5,6 +5,7 @@ package deprecated;
 import io.github.protopacket.codec.Payloads;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.service.ClientException;
+import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
@@ -32,12 +33,13 @@ public final class PingerClient {
      * @throws ClientException if the call fails
      */
     public byte ping(byte request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "deprecated.Pinger",
                         "ping",
-                        Payloads.encodeClientRequest(Scalars.U8, request));
-        return Payloads.decodeClientResponse(Scalars.U8, response);
+                        Payloads.encodeClientRequest(Scalars.U8, format, request));
+        return Payloads.decodeClientResponse(Scalars.U8, format, response);
     }
 
     /**
@@ -50,11 +52,12 @@ public final class PingerClient {
      */
     @Deprecated
     public byte oldPing(byte request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "deprecated.Pinger",
                         "old_ping",
-                        Payloads.encodeClientRequest(Scalars.U8, request));
-        return Payloads.decodeClientResponse(Scalars.U8, response);
+                        Payloads.encodeClientRequest(Scalars.U8, format, request));
+        return Payloads.decodeClientResponse(Scalars.U8, format, response);
     }
 }

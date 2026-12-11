@@ -857,12 +857,13 @@ export class OldGreeterClient {
 
   /** Makes the `greet` call. */
   async greet(request: number): Promise<number> {
+    const format = pp.transportFormat(this.#transport);
     const response = await this.#transport.call(
       'deprecated.OldGreeter',
       'greet',
-      pp.encodeClientRequest(pp.u8, request),
+      pp.encodeClientRequest(pp.u8, format, request),
     );
-    return pp.decodeClientResponse(pp.u8, response);
+    return pp.decodeClientResponse(pp.u8, format, response);
   }
 }
 
@@ -934,8 +935,13 @@ export class PingerClient {
 
   /** Makes the `ping` call. */
   async ping(request: number): Promise<number> {
-    const response = await this.#transport.call('deprecated.Pinger', 'ping', pp.encodeClientRequest(pp.u8, request));
-    return pp.decodeClientResponse(pp.u8, response);
+    const format = pp.transportFormat(this.#transport);
+    const response = await this.#transport.call(
+      'deprecated.Pinger',
+      'ping',
+      pp.encodeClientRequest(pp.u8, format, request),
+    );
+    return pp.decodeClientResponse(pp.u8, format, response);
   }
 
   /**
@@ -944,12 +950,13 @@ export class PingerClient {
    * @deprecated
    */
   async oldPing(request: number): Promise<number> {
+    const format = pp.transportFormat(this.#transport);
     const response = await this.#transport.call(
       'deprecated.Pinger',
       'old_ping',
-      pp.encodeClientRequest(pp.u8, request),
+      pp.encodeClientRequest(pp.u8, format, request),
     );
-    return pp.decodeClientResponse(pp.u8, response);
+    return pp.decodeClientResponse(pp.u8, format, response);
   }
 }
 

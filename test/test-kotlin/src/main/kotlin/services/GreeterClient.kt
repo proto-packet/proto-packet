@@ -9,6 +9,7 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Payloads
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
+import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
 import io.github.protopacket.types.IntList
 import java.util.Optional
@@ -26,13 +27,14 @@ class GreeterClient(
      */
     @Throws(ClientException::class)
     fun greet(request: GreetRequest): GreetResponse {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Greeter",
                 "greet",
-                Payloads.encodeClientRequest(GreetRequest.CODEC, request),
+                Payloads.encodeClientRequest(GreetRequest.CODEC, format, request),
             )
-        return Payloads.decodeClientResponse(GreetResponse.CODEC, response)
+        return Payloads.decodeClientResponse(GreetResponse.CODEC, format, response)
     }
 
     /**
@@ -42,13 +44,14 @@ class GreeterClient(
      */
     @Throws(ClientException::class)
     fun step(request: Point): Point {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Greeter",
                 "step",
-                Payloads.encodeClientRequest(Point.CODEC, request),
+                Payloads.encodeClientRequest(Point.CODEC, format, request),
             )
-        return Payloads.decodeClientResponse(Point.CODEC, response)
+        return Payloads.decodeClientResponse(Point.CODEC, format, response)
     }
 
     /**
@@ -58,13 +61,14 @@ class GreeterClient(
      */
     @Throws(ClientException::class)
     fun color(request: Short): Optional<Color> {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Greeter",
                 "color",
-                Payloads.encodeClientRequest(Scalars.U16, request),
+                Payloads.encodeClientRequest(Scalars.U16, format, request),
             )
-        return Payloads.decodeClientResponse(COLOR_RESPONSE_CODEC, response)
+        return Payloads.decodeClientResponse(COLOR_RESPONSE_CODEC, format, response)
     }
 
     /**
@@ -74,13 +78,14 @@ class GreeterClient(
      */
     @Throws(ClientException::class)
     fun sum(request: IntList): Long {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "services.Greeter",
                 "sum",
-                Payloads.encodeClientRequest(Lists.U32_LIST, request),
+                Payloads.encodeClientRequest(Lists.U32_LIST, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U64, response)
+        return Payloads.decodeClientResponse(Scalars.U64, format, response)
     }
 
     companion object {

@@ -5,6 +5,7 @@ package io.github.protopacket.test.renames
 import io.github.protopacket.codec.Payloads
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.service.ClientException
+import io.github.protopacket.service.Format
 import io.github.protopacket.service.Transport
 
 /** A client of [Finder], which makes its calls through a transport. */
@@ -19,13 +20,14 @@ class FinderClient(
      */
     @Throws(ClientException::class)
     fun locate(request: Vec3): Vec3 {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "renames.Locator",
                 "find",
-                Payloads.encodeClientRequest(Vec3.CODEC, request),
+                Payloads.encodeClientRequest(Vec3.CODEC, format, request),
             )
-        return Payloads.decodeClientResponse(Vec3.CODEC, response)
+        return Payloads.decodeClientResponse(Vec3.CODEC, format, response)
     }
 
     /**
@@ -35,13 +37,14 @@ class FinderClient(
      */
     @Throws(ClientException::class)
     fun fun_(request: Int): Int {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "renames.Locator",
                 "fun",
-                Payloads.encodeClientRequest(Int.CODEC, request),
+                Payloads.encodeClientRequest(Int.CODEC, format, request),
             )
-        return Payloads.decodeClientResponse(Int.CODEC, response)
+        return Payloads.decodeClientResponse(Int.CODEC, format, response)
     }
 
     /**
@@ -51,13 +54,14 @@ class FinderClient(
      */
     @Throws(ClientException::class)
     fun wait_(request: Long): Long {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "renames.Locator",
                 "wait",
-                Payloads.encodeClientRequest(Scalars.U64, request),
+                Payloads.encodeClientRequest(Scalars.U64, format, request),
             )
-        return Payloads.decodeClientResponse(Scalars.U64, response)
+        return Payloads.decodeClientResponse(Scalars.U64, format, response)
     }
 
     /**
@@ -67,12 +71,13 @@ class FinderClient(
      */
     @Throws(ClientException::class)
     fun mark(request: C): C {
+        val format: Format = this.transport.format()
         val response: ByteArray =
             this.transport.call(
                 "renames.Locator",
                 "mark",
-                Payloads.encodeClientRequest(C.CODEC, request),
+                Payloads.encodeClientRequest(C.CODEC, format, request),
             )
-        return Payloads.decodeClientResponse(C.CODEC, response)
+        return Payloads.decodeClientResponse(C.CODEC, format, response)
     }
 }

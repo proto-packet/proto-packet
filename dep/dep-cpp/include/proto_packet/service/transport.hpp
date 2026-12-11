@@ -6,6 +6,7 @@
 
 #include <proto_packet/detail/bytes.hpp>
 #include <proto_packet/service/client_result.hpp>
+#include <proto_packet/service/format.hpp>
 
 namespace proto_packet {
 
@@ -13,10 +14,15 @@ namespace proto_packet {
 ///
 /// # Note
 /// - The generated client of a `Greeter` is a `GreeterClient`, which makes its calls through one.
-/// - The request & the response are binary.
+/// - The request & the response are in the format of the transport.
 class Transport {
 public:
     virtual ~Transport() = default;
+
+    /// Gets the format of the requests & the responses, which is binary unless the transport says.
+    virtual Format format() const noexcept {
+        return Format::Binary;
+    }
 
     /// Calls the `call` of the `service` with the `request`. (ex: `services.Greeter` & `greet`)
     ///

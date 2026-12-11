@@ -50,7 +50,7 @@ pp_error pp_client_call(
     error->service.message = NULL;
     error->message = NULL;
     pp_bytes encoded = {NULL, 0};
-    pp_error result = pp_encode_arena(call->request, request, arena, &encoded);
+    pp_error result = pp_format_encode(call->request, transport->format, request, arena, &encoded);
     result = pp_client_value_error(result, PP_CLIENT_INVALID_REQUEST, error);
     if (result != PP_OK) {
         return result;
@@ -69,7 +69,8 @@ pp_error pp_client_call(
     if (result != PP_OK) {
         return result;
     }
-    result = pp_decode(call->response, found.data, found.len, arena, response);
+    result =
+        pp_format_decode(call->response, transport->format, found.data, found.len, arena, response);
     return pp_client_value_error(result, PP_CLIENT_INVALID_RESPONSE, error);
 }
 
@@ -102,7 +103,7 @@ static pp_error pp_local_call(
         &local->service,
         local->context,
         call,
-        PP_FORMAT_BINARY,
+        local->format,
         request,
         len,
         arena,
@@ -116,6 +117,7 @@ static pp_error pp_local_call(
 }
 
 pp_transport pp_local_transport_get(pp_local_transport *local) {
-    pp_transport transport = {local, pp_local_call};
+    pp_format format = local == NULL ? PP_FORMAT_BINARY : local->format;
+    pp_transport transport = {local, pp_local_call, format};
     return transport;
 }

@@ -5,6 +5,7 @@ package renames;
 import io.github.protopacket.codec.Payloads;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.service.ClientException;
+import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 
 import java.util.Objects;
@@ -32,11 +33,12 @@ public final class LookupClient {
      * @throws ClientException if the call fails
      */
     public int get(int request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "renames.Lookup",
                         "get",
-                        Payloads.encodeClientRequest(Scalars.U32, request));
-        return Payloads.decodeClientResponse(Scalars.U32, response);
+                        Payloads.encodeClientRequest(Scalars.U32, format, request));
+        return Payloads.decodeClientResponse(Scalars.U32, format, response);
     }
 }

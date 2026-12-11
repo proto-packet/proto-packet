@@ -95,11 +95,13 @@ impl<T: proto_packet::service::Transport> OldGreeterClient<T> {
 
     /// Makes the `greet` call.
     pub async fn greet(&self, request: u8) -> Result<u8, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("deprecated.OldGreeter", "greet", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 }

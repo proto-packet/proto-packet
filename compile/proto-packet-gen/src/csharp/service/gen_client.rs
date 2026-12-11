@@ -19,7 +19,7 @@ impl CSharpGenerator {
     /// Generates the client of the `service` with the linked `name`.
     ///
     /// # Note
-    /// - The client makes each call through a transport of the runtime, in the binary format.
+    /// - The client makes each call through a transport of the runtime, in the format of the transport.
     /// - Its methods are named like those of the interface with the C# `interface_ident`.
     /// - No method is named like a member of the client, since each ends with `Async`.
     pub(crate) fn gen_service_client(
@@ -67,6 +67,7 @@ impl CSharpGenerator {
     /// Generates the method of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
+    /// - The request & the response are in the format of the transport.
     /// - A request that can't be encoded is an `InvalidRequest` error.
     /// - A response that can't be decoded is an `InvalidResponse` error.
     fn gen_client_call(

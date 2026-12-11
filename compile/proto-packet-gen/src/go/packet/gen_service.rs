@@ -210,7 +210,8 @@ impl GoFile<'_> {
         let client: String = GoNames.service_client_name(type_name);
         let constructor: String = GoNames.service_client_constructor_name(type_name);
         let docs: String = format!(
-            "// {client} is a client of [{type_name}], which makes its calls through a transport."
+            "// {client} is a client of [{type_name}], which makes its calls through a transport \
+             in its format."
         );
         code.blank();
         code.line(docs.as_str());
@@ -238,6 +239,7 @@ impl GoFile<'_> {
     /// # Note
     /// - The method is named like the method of the interface, & takes the same parameters.
     /// - The runtime encodes the request, & makes the call through the transport.
+    /// - The request & the response are in the format of the transport, binary or JSON.
     /// - The response is decoded with all the levels.
     fn gen_client_call(
         &self,
@@ -267,6 +269,10 @@ impl GoFile<'_> {
         code.open("func(e *protopacket.Encoder) {");
         self.encode(code, call.request(), "request");
         code.close_with("},");
+        code.start_fn();
+        code.open("func(w *protopacket.JSONWriter) {");
+        self.write_json(code, call.request(), "request");
+        code.close_with("},");
         let dec: Dec<'_> = Dec {
             fail: "return ",
             levels: "protopacket.MaxLevels",
@@ -275,6 +281,10 @@ impl GoFile<'_> {
         code.open(format!("func(b []byte, resp *{response}) error {{").as_str());
         self.decode(code, call.response(), "b", "(*resp)", dec, false);
         code.line("return nil");
+        code.close_with("},");
+        code.start_fn();
+        code.open(format!("func(r *protopacket.JSONReader, resp *{response}) {{").as_str());
+        self.read_json(code, call.response(), "(*resp)");
         code.close_with("},");
         code.close_with(")");
         code.close();

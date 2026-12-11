@@ -190,37 +190,35 @@ static bool pp_find_call(const pp_service_info *info, const char *name, size_t *
     return false;
 }
 
-/** Decodes the `len` bytes of the `request` in the `format` to the `value` of the `type`. */
-static pp_error pp_decode_request(
+pp_error pp_format_decode(
     const pp_type *type,
     pp_format format,
-    const uint8_t *request,
+    const uint8_t *bytes,
     size_t len,
     pp_arena *arena,
     void *value
 ) {
     if (format == PP_FORMAT_JSON) {
-        return pp_read_json(type, (const char *)request, len, arena, value);
+        return pp_read_json(type, (const char *)bytes, len, arena, value);
     }
-    return pp_decode(type, request, len, arena, value);
+    return pp_decode(type, bytes, len, arena, value);
 }
 
-/** Encodes the `value` of the `type` in the `format` to the `response` in the `arena`. */
-static pp_error pp_encode_response(
+pp_error pp_format_encode(
     const pp_type *type,
     pp_format format,
     const void *value,
     pp_arena *arena,
-    pp_bytes *response
+    pp_bytes *bytes
 ) {
     if (format == PP_FORMAT_JSON) {
         pp_string json = {NULL, 0};
         pp_error error = pp_write_json_arena(type, value, arena, &json);
-        response->data = (const uint8_t *)json.data;
-        response->len = json.len;
+        bytes->data = (const uint8_t *)json.data;
+        bytes->len = json.len;
         return error;
     }
-    return pp_encode_arena(type, value, arena, response);
+    return pp_encode_arena(type, value, arena, bytes);
 }
 
 /**
@@ -274,7 +272,7 @@ pp_error pp_service_handle(
     if (request_value == NULL || response_value == NULL) {
         return PP_ERROR_OUT_OF_MEMORY;
     }
-    pp_error result = pp_decode_request(found->request, format, request, len, arena, request_value);
+    pp_error result = pp_format_decode(found->request, format, request, len, arena, request_value);
     result = pp_call_error(result, PP_REASON_BAD_REQUEST, error);
     if (result != PP_OK) {
         return result;
@@ -285,6 +283,6 @@ pp_error pp_service_handle(
     if (result != PP_OK) {
         return result;
     }
-    result = pp_encode_response(found->response, format, response_value, arena, response);
+    result = pp_format_encode(found->response, format, response_value, arena, response);
     return pp_call_error(result, PP_REASON_INTERNAL_SERVER_ERROR, error);
 }

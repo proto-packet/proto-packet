@@ -140,10 +140,15 @@ func numberKeys(t *testing.T) packethttp.Authorizer {
 	}
 }
 
-// fixedTransport is the transport that answers every call with the same response or error.
+// fixedTransport is the transport that answers every call with the same response or error, in its format.
 type fixedTransport struct {
+	format   protopacket.Format
 	response []byte
 	err      error
+}
+
+func (t fixedTransport) Format() protopacket.Format {
+	return t.format
 }
 
 func (t fixedTransport) Call(context.Context, string, string, []byte) ([]byte, error) {
@@ -758,6 +763,42 @@ func TestClients(t *testing.T) {
 	}
 }
 
+// TestJSONClients checks the calls of clients in JSON.
+func TestJSONClients(t *testing.T) {
+	ctx := context.Background()
+	greeter := services.NewGreeterService(testGreeter{})
+	transport := protopacket.NewLocalTransport(greeter).WithFormat(protopacket.FormatJSON)
+	if format := transport.Format(); format != protopacket.FormatJSON {
+		t.Errorf("format: %d", format)
+	}
+	client := services.NewGreeterClient(transport)
+
+	// a call is in the format of the transport
+	greeting, err := client.Greet(ctx, services.GreetRequest{Name: protopacket.Some("Ada")})
+	if err != nil || greeting.Greeting != protopacket.Some("Hello, Ada!") {
+		t.Errorf("greet: %v, %v", greeting.Greeting, err)
+	}
+	point, err := client.Step(ctx, nested.Point{X: 1, Y: 2})
+	if err != nil || point != (nested.Point{X: 2, Y: 3}) {
+		t.Errorf("step: %+v, %v", point, err)
+	}
+	color, err := client.Color(ctx, 2)
+	if err != nil || color != protopacket.Some(colors.ColorGreen) {
+		t.Errorf("color: %v, %v", color, err)
+	}
+	sum, err := client.Sum(ctx, []uint32{1, 2, 3})
+	if err != nil || sum != 6 {
+		t.Errorf("sum: %d, %v", sum, err)
+	}
+	_, err = client.Greet(ctx, services.GreetRequest{})
+	checkClientReason(t, "greet", err, protopacket.ReasonBadRequest)
+
+	// a response that isn't JSON of the type
+	fixed := fixedTransport{format: protopacket.FormatJSON, response: []byte(`{"x":1}`)}
+	_, err = services.NewGreeterClient(fixed).Step(ctx, nested.Point{X: 1, Y: 2})
+	checkClientKind(t, "step", err, protopacket.ClientInvalidResponse)
+}
+
 // TestClientErrors checks the calls of clients that fail.
 func TestClientErrors(t *testing.T) {
 	// a local transport calls with the ctx of each call
@@ -838,6 +879,22 @@ func TestHTTPClients(t *testing.T) {
 	})
 	_, err = transport.Call(ctx, "services.Greeter", "missing", nil)
 	checkClientReason(t, "missing", err, protopacket.ReasonNotFound)
+
+	// a call in JSON, & its error
+	jsonTransport := transport.WithFormat(protopacket.FormatJSON)
+	client = services.NewGreeterClient(jsonTransport)
+	point, err = client.Step(ctx, nested.Point{X: 1, Y: 2})
+	if err != nil || point != (nested.Point{X: 2, Y: 3}) {
+		t.Errorf("JSON step: %+v, %v", point, err)
+	}
+	sum, err = client.Sum(ctx, []uint32{1, 2, 3})
+	if err != nil || sum != 6 {
+		t.Errorf("JSON sum: %d, %v", sum, err)
+	}
+	_, err = client.Greet(ctx, services.GreetRequest{})
+	checkClientReason(t, "JSON greet", err, protopacket.ReasonBadRequest)
+	_, err = jsonTransport.Call(ctx, "services.Greeter", "step", []byte("[1]"))
+	checkClientReason(t, "JSON step", err, protopacket.ReasonBadRequest)
 
 	// a status that isn't a reason
 	_, err = transport.Call(ctx, "services.Greeter", "teapot", nil)

@@ -24,6 +24,7 @@ import io.github.protopacket.service.Service;
 import io.github.protopacket.service.ServiceErrorReason;
 import io.github.protopacket.service.ServiceException;
 import io.github.protopacket.service.ServiceHttpHandler;
+import io.github.protopacket.service.Transport;
 import io.github.protopacket.types.IntList;
 
 import org.junit.jupiter.api.Test;
@@ -742,6 +743,41 @@ class ServiceTest {
     }
 
     @Test
+    void jsonClients() throws Exception {
+        LocalTransport<Void> transport =
+                new LocalTransport<>(new GreeterService<>(new TestGreeter()), null)
+                        .withFormat(Format.JSON);
+        assertEquals(Format.JSON, transport.format());
+        GreeterClient client = new GreeterClient(transport);
+
+        // a call is in the format of the transport
+        GreetResponse response = client.greet(new GreetRequest().withName("Ada"));
+        assertEquals(Optional.of("Hello, Ada!"), response.greeting());
+        assertEquals(new Point(2, 3), client.step(new Point(1, 2)));
+        assertEquals(Optional.of(Color.GREEN), client.color((short) 2));
+        assertEquals(6, client.sum(IntList.of(1, 2, 3)));
+        assertEquals(
+                ServiceErrorReason.BAD_REQUEST,
+                clientReason(() -> client.greet(new GreetRequest())));
+
+        // a response that isn't JSON of the type
+        GreeterClient fixed =
+                new GreeterClient(
+                        new Transport() {
+                            @Override
+                            public Format format() {
+                                return Format.JSON;
+                            }
+
+                            @Override
+                            public byte[] call(String service, String call, byte[] request) {
+                                return "{\"x\":1}".getBytes(UTF_8);
+                            }
+                        });
+        clientError(ClientException.Kind.INVALID_RESPONSE, () -> fixed.step(new Point(1, 2)));
+    }
+
+    @Test
     void clientErrors() throws Exception {
         // a local transport gives every call the same context
         LocalTransport<Integer> transport =
@@ -808,6 +844,19 @@ class ServiceTest {
             assertEquals(
                     ServiceErrorReason.NOT_FOUND,
                     clientReason(() -> transport.call("services.Greeter", "missing", new byte[0])));
+
+            // a call in JSON, & its error
+            HttpTransport json = transport.withFormat(Format.JSON);
+            GreeterClient jsonClient = new GreeterClient(json);
+            assertEquals(new Point(2, 3), jsonClient.step(new Point(1, 2)));
+            assertEquals(6, jsonClient.sum(IntList.of(1, 2, 3)));
+            assertEquals(
+                    ServiceErrorReason.BAD_REQUEST,
+                    clientReason(() -> jsonClient.greet(new GreetRequest())));
+            assertEquals(
+                    ServiceErrorReason.BAD_REQUEST,
+                    clientReason(
+                            () -> json.call("services.Greeter", "step", "[1]".getBytes(UTF_8))));
 
             // a status that isn't a reason
             clientError(

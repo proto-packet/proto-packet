@@ -8,7 +8,7 @@ use std::fmt::{Display, Formatter};
 #[derive(Debug)]
 pub enum ClientError {
     /// The request can't be encoded.
-    InvalidRequest(crate::Error),
+    InvalidRequest(Box<dyn Error + Send + Sync>),
 
     /// The call didn't reach the service, or its response didn't come back.
     Transport(Box<dyn Error + Send + Sync>),
@@ -17,7 +17,7 @@ pub enum ClientError {
     Service(ServiceError),
 
     /// The response can't be decoded.
-    InvalidResponse(crate::Error),
+    InvalidResponse(Box<dyn Error + Send + Sync>),
 }
 
 impl From<ServiceError> for ClientError {
@@ -53,8 +53,9 @@ impl Display for ClientError {
 impl Error for ClientError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
         match self {
-            Self::InvalidRequest(error) | Self::InvalidResponse(error) => Some(error),
-            Self::Transport(error) => Some(error.as_ref()),
+            Self::InvalidRequest(error) | Self::Transport(error) | Self::InvalidResponse(error) => {
+                Some(error.as_ref())
+            }
             Self::Service(error) => Some(error),
         }
     }

@@ -154,12 +154,14 @@ impl<T: proto_packet::service::Transport> GreeterClient<T> {
         &self,
         request: crate::services::GreetRequest,
     ) -> Result<crate::services::GreetResponse, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "greet", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `step` call.
@@ -167,12 +169,14 @@ impl<T: proto_packet::service::Transport> GreeterClient<T> {
         &self,
         request: crate::structs::nested::Point,
     ) -> Result<crate::structs::nested::Point, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "step", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `color` call.
@@ -180,21 +184,25 @@ impl<T: proto_packet::service::Transport> GreeterClient<T> {
         &self,
         request: u16,
     ) -> Result<Option<crate::enums::colors::Color>, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "color", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 
     /// Makes the `sum` call.
     pub async fn sum(&self, request: Vec<u32>) -> Result<u64, proto_packet::service::ClientError> {
-        let request: Vec<u8> = proto_packet::support::encode_client_request(&request)?;
+        let format: proto_packet::service::Format = self.transport.format();
+        let request: Vec<u8> =
+            proto_packet::support::encode_serial_client_request(format, &request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "sum", request)
             .await?;
-        proto_packet::support::decode_client_response(&response)
+        proto_packet::support::decode_serial_client_response(format, &response)
     }
 }

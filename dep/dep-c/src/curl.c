@@ -104,8 +104,8 @@ static pp_error pp_curl_headers(
     struct curl_slist **list
 ) {
     *list = NULL;
-    const char *binary = pp_format_media_type(PP_FORMAT_BINARY);
-    pp_error result = pp_curl_header(list, "Content-Type", binary, arena);
+    const char *media_type = pp_format_media_type(transport->format);
+    pp_error result = pp_curl_header(list, "Content-Type", media_type, arena);
     for (size_t i = 0; result == PP_OK && i < transport->header_count; i++) {
         const pp_http_header *header = &transport->headers[i];
         result = pp_curl_header(list, header->name, header->value, arena);
@@ -261,6 +261,9 @@ static pp_error pp_curl_call(
     }
     response->data = NULL;
     response->len = 0;
+    if (pp_format_media_type(transport->format) == NULL) {
+        return pp_curl_fail(error, "the format of the transport isn't a format");
+    }
     char *url = NULL;
     pp_error result = pp_curl_url(transport->url, service, call, arena, &url);
     struct curl_slist *headers = NULL;
@@ -284,6 +287,7 @@ static pp_error pp_curl_call(
 }
 
 pp_transport pp_curl_transport_get(pp_curl_transport *curl) {
-    pp_transport transport = {curl, pp_curl_call};
+    pp_format format = curl == NULL ? PP_FORMAT_BINARY : curl->format;
+    pp_transport transport = {curl, pp_curl_call, format};
     return transport;
 }

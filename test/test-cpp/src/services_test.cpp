@@ -207,17 +207,22 @@ public:
     }
 };
 
-/// The transport of the tests that answers every call with the same response.
+/// The transport of the tests that answers every call with the same response, in its format.
 class FixedTransport final : public proto_packet::Transport {
 public:
-    explicit FixedTransport(Bytes response)
-        : response_(std::move(response)) {}
+    FixedTransport(Format format, Bytes response)
+        : format_(format), response_(std::move(response)) {}
+
+    Format format() const noexcept override {
+        return format_;
+    }
 
     ClientResult<Bytes> call(std::string_view, std::string_view, proto_packet::Bytes) const override {
         return response_;
     }
 
 private:
+    Format format_;
     Bytes response_;
 };
 
@@ -779,6 +784,30 @@ TEST(clients) {
     CHECK_EQ(value_of(members_client.transport(1)), 8U);
 }
 
+/// A client makes its calls in the format of its transport.
+TEST(json_clients) {
+    TestGreeter greeter;
+    const GreeterService service(greeter);
+    const LocalTransport transport(service, std::monostate(), Format::Json);
+    CHECK(transport.format() == Format::Json);
+    const GreeterClient client(transport);
+
+    // a call is in the format of the transport
+    GreetRequest request;
+    request.name = "Ada";
+    CHECK(value_of(client.greet(request)).greeting == "Hello, Ada!");
+    CHECK(value_of(client.step(Point{.x = 1, .y = 2})) == (Point{.x = 2, .y = 3}));
+    CHECK(value_of(client.color(2)) == std::optional<Color>(Color::Green));
+    CHECK_EQ(value_of(client.sum({1, 2, 3})), std::uint64_t{6});
+    CHECK_EQ(reason_of(client.greet(GreetRequest())), ServiceErrorReason::BadRequest);
+
+    // a response that isn't JSON of the type
+    const FixedTransport fixed(Format::Json, bytes_of(R"({"x":1})"));
+    const ClientResult<Point> found = GreeterClient(fixed).step(Point{.x = 1, .y = 2});
+    CHECK(!found.has_value());
+    CHECK(found.error().kind() == ClientErrorKind::InvalidResponse);
+}
+
 /// A call of a client fails with the error of its transport, its service or its response.
 TEST(client_errors) {
     // a local transport gives every call the same context
@@ -794,7 +823,7 @@ TEST(client_errors) {
              ServiceErrorReason::NotFound);
 
     // a response that isn't a value of the type
-    const FixedTransport fixed({1, 2, 3});
+    const FixedTransport fixed(Format::Binary, {1, 2, 3});
     const ClientResult<Point> found = GreeterClient(fixed).step(Point{.x = 1, .y = 2});
     CHECK(!found.has_value());
     CHECK(found.error() == ClientError::invalid_response(proto_packet::Error::TooShort));

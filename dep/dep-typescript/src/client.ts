@@ -3,14 +3,17 @@
  *
  * - The generated client of a service encodes the request of each call, & decodes its response.
  * - A transport sends the encoded request to the service, & gets the encoded response back.
- * - A request & a response are binary.
+ * - A request & a response are in the format of the transport, which is binary by default.
  *
  * @module
  */
 
 import type { Codec } from './codec.ts';
 import { invalidValue, PacketError } from './error.ts';
-import { type Service, ServiceError } from './service.ts';
+import { parseJson } from './json.ts';
+import { MAX_LEVELS } from './reader.ts';
+import { type Format, type Service, ServiceError } from './service.ts';
+import { decodeUtf8, encodeUtf8 } from './text.ts';
 import { decode, encode } from './types.ts';
 
 /**
@@ -65,9 +68,12 @@ function clientErrorMessage(kind: ClientErrorKind, cause: unknown): string {
 /**
  * A transport of the calls of a client, which sends a call to its service & gets its response.
  *
- * - The request & the response are binary.
+ * - The request & the response are in the format of the transport.
  */
 export interface Transport {
+  /** The format of the requests & the responses, which is binary when it isn't given. */
+  readonly format?: Format | undefined;
+
   /**
    * Calls the `call` of the `service` with the `request`, & gets the response. (ex: `services.Greeter` & `greet`)
    *
@@ -92,10 +98,14 @@ export class LocalTransport<C = void> implements Transport {
   /** The context of every call. */
   private readonly context: C;
 
-  /** Creates a new transport of the `service` with the `context` of its calls. */
-  constructor(service: Service<C>, context: C) {
+  /** The format of the requests & the responses. */
+  readonly format: Format;
+
+  /** Creates a new transport of the `service` with the `context` of its calls, in the `format`. */
+  constructor(service: Service<C>, context: C, format: Format = 'binary') {
     this.service = service;
     this.context = context;
+    this.format = format;
   }
 
   async call(service: string, call: string, request: Uint8Array): Promise<Uint8Array> {
@@ -103,34 +113,53 @@ export class LocalTransport<C = void> implements Transport {
       throw new ClientError('Service', new ServiceError('NotFound'));
     }
     try {
-      return await this.service.handle(this.context, call, 'binary', request);
+      return await this.service.handle(this.context, call, this.format, request);
     } catch (error: unknown) {
       throw error instanceof ServiceError ? new ClientError('Service', error) : error;
     }
   }
 }
 
+/** Gets the format of the `transport`, which is binary when it doesn't give one. */
+export function transportFormat(transport: Transport): Format {
+  return transport.format ?? 'binary';
+}
+
 /**
- * Encodes the `request` of a call of a client with the `codec`.
+ * Encodes the `request` of a call of a client in the `format` with the `codec`.
  *
- * - `InvalidRequest`: the `request` can't be encoded.
+ * - `InvalidRequest`: the `request` can't be encoded, or the `format` isn't a format.
  */
-export function encodeClientRequest<T>(codec: Codec<T>, request: T): Uint8Array {
+export function encodeClientRequest<T>(codec: Codec<T>, format: Format, request: T): Uint8Array {
   try {
-    return encode(codec, request);
+    switch (format) {
+      case 'binary':
+        return encode(codec, request);
+      case 'json':
+        return encodeUtf8(codec.toJson(request));
+      default:
+        throw invalidValue('a format');
+    }
   } catch (error: unknown) {
     throw error instanceof PacketError ? new ClientError('InvalidRequest', error) : error;
   }
 }
 
 /**
- * Decodes the `response` of a call of a client with the `codec`.
+ * Decodes the `response` of a call of a client in the `format` with the `codec`.
  *
- * - `InvalidResponse`: the `response` isn't a valid value of the type.
+ * - `InvalidResponse`: the `response` isn't a valid value of the type, or the `format` isn't a format.
  */
-export function decodeClientResponse<T>(codec: Codec<T>, response: Uint8Array): T {
+export function decodeClientResponse<T>(codec: Codec<T>, format: Format, response: Uint8Array): T {
   try {
-    return decode(codec, response);
+    switch (format) {
+      case 'binary':
+        return decode(codec, response);
+      case 'json':
+        return codec.readJson(parseJson(decodeUtf8(response, 0, response.length)), MAX_LEVELS);
+      default:
+        throw invalidValue('a format');
+    }
   } catch (error: unknown) {
     throw error instanceof PacketError ? new ClientError('InvalidResponse', error) : error;
   }

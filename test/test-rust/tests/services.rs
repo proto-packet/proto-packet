@@ -140,18 +140,22 @@ impl Authorize for NumberKeys {
     }
 }
 
-/// The transport of the tests that answers every call with the same response.
+/// The transport of the tests that answers every call with the same response, in its format.
 #[derive(Debug, Default)]
-struct FixedTransport(Vec<u8>);
+struct FixedTransport(Format, Vec<u8>);
 
 impl Transport for FixedTransport {
+    fn format(&self) -> Format {
+        self.0
+    }
+
     async fn call(
         &self,
         _service: &str,
         _call: &str,
         _request: Vec<u8>,
     ) -> Result<Vec<u8>, ClientError> {
-        Ok(self.0.clone())
+        Ok(self.1.clone())
     }
 }
 
@@ -698,6 +702,39 @@ fn clients() {
 }
 
 #[test]
+fn json_clients() {
+    let transport =
+        LocalTransport::new(GreeterService::new(TestGreeter), ()).with_format(Format::Json);
+    assert_eq!(transport.format(), Format::Json);
+    let client: GreeterClient<_> = GreeterClient::new(transport);
+
+    // a call is in the format of the transport
+    let request: GreetRequest = GreetRequest::default().with_name(Some("Ada".to_string()));
+    let response: GreetResponse = run(client.greet(request)).unwrap();
+    assert_eq!(response.greeting(), Some("Hello, Ada!"));
+    assert_eq!(
+        run(client.step(Point::new(1, 2))).unwrap(),
+        Point::new(2, 3)
+    );
+    assert_eq!(run(client.color(2)).unwrap(), Some(Color::Green));
+    assert_eq!(run(client.sum(vec![1, 2, 3])).unwrap(), 6);
+    let bad_request: ServiceErrorReason = ServiceErrorReason::BadRequest;
+    assert_eq!(
+        client_reason(run(client.greet(GreetRequest::default()))),
+        Err(bad_request)
+    );
+
+    // a response that isn't JSON of the type
+    let client: GreeterClient<_> =
+        GreeterClient::new(FixedTransport(Format::Json, b"{\"x\":1}".to_vec()));
+    let found: Result<Point, ClientError> = run(client.step(Point::new(1, 2)));
+    assert!(
+        matches!(found, Err(ClientError::InvalidResponse(_))),
+        "{found:?}"
+    );
+}
+
+#[test]
 fn client_errors() {
     // a local transport gives every call the same context
     let client: NamesClient<_> =
@@ -715,7 +752,8 @@ fn client_errors() {
     assert_eq!(client_reason(found), Err(not_found));
 
     // a response that isn't a value of the type
-    let client: GreeterClient<_> = GreeterClient::new(FixedTransport(vec![1, 2, 3]));
+    let client: GreeterClient<_> =
+        GreeterClient::new(FixedTransport(Format::Binary, vec![1, 2, 3]));
     let found: Result<Point, ClientError> = run(client.step(Point::new(1, 2)));
     assert!(
         matches!(found, Err(ClientError::InvalidResponse(_))),
@@ -765,6 +803,20 @@ async fn http_clients() {
         .call("services.Greeter", "missing", Vec::default())
         .await;
     assert_eq!(client_reason(found), Err(ServiceErrorReason::NotFound));
+
+    // a call in JSON, & its error
+    let json: HttpTransport = transport.clone().with_format(Format::Json);
+    let client: GreeterClient<_> = GreeterClient::new(json.clone());
+    assert_eq!(
+        client.step(Point::new(1, 2)).await.unwrap(),
+        Point::new(2, 3)
+    );
+    assert_eq!(client.sum(vec![1, 2, 3]).await.unwrap(), 6);
+    let found: Result<GreetResponse, ClientError> = client.greet(GreetRequest::default()).await;
+    assert_eq!(client_reason(found), Err(ServiceErrorReason::BadRequest));
+    let found: Result<Vec<u8>, ClientError> =
+        json.call("services.Greeter", "step", b"[1]".to_vec()).await;
+    assert_eq!(client_reason(found), Err(ServiceErrorReason::BadRequest));
 
     // a status that isn't a reason
     let found: Result<Vec<u8>, ClientError> = transport

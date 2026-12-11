@@ -10,6 +10,7 @@ import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Payloads;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.service.ClientException;
+import io.github.protopacket.service.Format;
 import io.github.protopacket.service.Transport;
 import io.github.protopacket.types.IntList;
 
@@ -43,12 +44,13 @@ public final class GreeterClient {
      * @throws ClientException if the call fails
      */
     public GreetResponse greet(GreetRequest request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Greeter",
                         "greet",
-                        Payloads.encodeClientRequest(GreetRequest.CODEC, request));
-        return Payloads.decodeClientResponse(GreetResponse.CODEC, response);
+                        Payloads.encodeClientRequest(GreetRequest.CODEC, format, request));
+        return Payloads.decodeClientResponse(GreetResponse.CODEC, format, response);
     }
 
     /**
@@ -59,12 +61,13 @@ public final class GreeterClient {
      * @throws ClientException if the call fails
      */
     public Point step(Point request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Greeter",
                         "step",
-                        Payloads.encodeClientRequest(Point.CODEC, request));
-        return Payloads.decodeClientResponse(Point.CODEC, response);
+                        Payloads.encodeClientRequest(Point.CODEC, format, request));
+        return Payloads.decodeClientResponse(Point.CODEC, format, response);
     }
 
     /**
@@ -75,12 +78,13 @@ public final class GreeterClient {
      * @throws ClientException if the call fails
      */
     public Optional<Color> color(short request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Greeter",
                         "color",
-                        Payloads.encodeClientRequest(Scalars.U16, request));
-        return Payloads.decodeClientResponse(COLOR_RESPONSE_CODEC, response);
+                        Payloads.encodeClientRequest(Scalars.U16, format, request));
+        return Payloads.decodeClientResponse(COLOR_RESPONSE_CODEC, format, response);
     }
 
     /**
@@ -91,11 +95,12 @@ public final class GreeterClient {
      * @throws ClientException if the call fails
      */
     public long sum(IntList request) throws ClientException {
+        Format format = this.transport.format();
         byte[] response =
                 this.transport.call(
                         "services.Greeter",
                         "sum",
-                        Payloads.encodeClientRequest(Lists.U32_LIST, request));
-        return Payloads.decodeClientResponse(Scalars.U64, response);
+                        Payloads.encodeClientRequest(Lists.U32_LIST, format, request));
+        return Payloads.decodeClientResponse(Scalars.U64, format, response);
     }
 }

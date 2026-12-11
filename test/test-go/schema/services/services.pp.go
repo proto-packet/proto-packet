@@ -715,7 +715,7 @@ func (s *GreeterService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
-// GreeterClient is a client of [Greeter], which makes its calls through a transport.
+// GreeterClient is a client of [Greeter], which makes its calls through a transport in its format.
 type GreeterClient struct {
 	transport protopacket.Transport
 }
@@ -735,11 +735,17 @@ func (c *GreeterClient) Greet(ctx context.Context, request GreetRequest) (GreetR
 		func(e *protopacket.Encoder) {
 			request.EncodePacket(e)
 		},
+		func(w *protopacket.JSONWriter) {
+			request.EncodeJSON(w)
+		},
 		func(b []byte, resp *GreetResponse) error {
 			if err := resp.DecodePacket(b, protopacket.MaxLevels); err != nil {
 				return err
 			}
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *GreetResponse) {
+			resp.DecodeJSON(r)
 		},
 	)
 }
@@ -754,11 +760,17 @@ func (c *GreeterClient) Step(ctx context.Context, request nested.Point) (nested.
 		func(e *protopacket.Encoder) {
 			request.EncodePacket(e)
 		},
+		func(w *protopacket.JSONWriter) {
+			request.EncodeJSON(w)
+		},
 		func(b []byte, resp *nested.Point) error {
 			if err := resp.DecodePacket(b, protopacket.MaxLevels); err != nil {
 				return err
 			}
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *nested.Point) {
+			resp.DecodeJSON(r)
 		},
 	)
 }
@@ -773,6 +785,9 @@ func (c *GreeterClient) Color(ctx context.Context, request uint16) (protopacket.
 		func(e *protopacket.Encoder) {
 			e.Uint16(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *protopacket.Option[colors.Color]) error {
 			if err := protopacket.CheckLen(b, 2); err != nil {
 				return err
@@ -782,6 +797,12 @@ func (c *GreeterClient) Color(ctx context.Context, request uint16) (protopacket.
 				(*resp).Valid = true
 			}
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *protopacket.Option[colors.Color]) {
+			if !r.Null() {
+				(*resp).Value.DecodeJSON(r)
+				(*resp).Valid = true
+			}
 		},
 	)
 }
@@ -798,12 +819,22 @@ func (c *GreeterClient) Sum(ctx context.Context, request []uint32) (uint64, erro
 				e.Uint32(request[i0])
 			}
 		},
+		func(w *protopacket.JSONWriter) {
+			w.ArrayStart()
+			for i0 := range request {
+				w.Uint(uint64(request[i0]))
+			}
+			w.ArrayEnd()
+		},
 		func(b []byte, resp *uint64) error {
 			if err := protopacket.CheckLen(b, 8); err != nil {
 				return err
 			}
 			(*resp) = protopacket.DecodeUint64(b)
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint64) {
+			(*resp) = r.Uint64()
 		},
 	)
 }
@@ -969,7 +1000,7 @@ func (s *NamesService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
-// NamesClient is a client of [Names], which makes its calls through a transport.
+// NamesClient is a client of [Names], which makes its calls through a transport in its format.
 type NamesClient struct {
 	transport protopacket.Transport
 }
@@ -989,12 +1020,18 @@ func (c *NamesClient) Type(ctx context.Context, request uint32) (uint32, error) 
 		func(e *protopacket.Encoder) {
 			e.Uint32(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint32) error {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			(*resp) = protopacket.DecodeUint32(b)
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint32) {
+			(*resp) = uint32(r.Uint(32))
 		},
 	)
 }
@@ -1009,12 +1046,18 @@ func (c *NamesClient) Self(ctx context.Context, request uint32) (uint32, error) 
 		func(e *protopacket.Encoder) {
 			e.Uint32(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint32) error {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			(*resp) = protopacket.DecodeUint32(b)
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint32) {
+			(*resp) = uint32(r.Uint(32))
 		},
 	)
 }
@@ -1029,12 +1072,18 @@ func (c *NamesClient) Handle(ctx context.Context, request uint32) (uint32, error
 		func(e *protopacket.Encoder) {
 			e.Uint32(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint32) error {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			(*resp) = protopacket.DecodeUint32(b)
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint32) {
+			(*resp) = uint32(r.Uint(32))
 		},
 	)
 }
@@ -1049,12 +1098,18 @@ func (c *NamesClient) New(ctx context.Context, request uint32) (uint32, error) {
 		func(e *protopacket.Encoder) {
 			e.Uint32(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint32) error {
 			if err := protopacket.CheckLen(b, 4); err != nil {
 				return err
 			}
 			(*resp) = protopacket.DecodeUint32(b)
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint32) {
+			(*resp) = uint32(r.Uint(32))
 		},
 	)
 }

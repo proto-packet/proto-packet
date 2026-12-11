@@ -238,7 +238,7 @@ impl KotlinGenerator {
     /// Generates the client of the `service`, with a function for each call.
     ///
     /// # Note
-    /// - It makes each call through a transport of the runtime, in the binary format.
+    /// - It makes each call through a transport of the runtime, in the format of the transport.
     /// - A function takes the request & gives the response, or throws a `ClientException`.
     /// - A function can be named like its transport, which is a property.
     pub(crate) fn gen_service_client(
@@ -299,6 +299,7 @@ impl KotlinGenerator {
     /// Generates the function of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
+    /// - The request & the response are in the format of the transport.
     /// - A request that can't be encoded is an `INVALID_REQUEST` error.
     /// - A response that can't be decoded is an `INVALID_RESPONSE` error.
     fn gen_client_call(
@@ -310,6 +311,7 @@ impl KotlinGenerator {
         function_name: &str,
         transport: &str,
     ) -> Function {
+        let format: String = file.local("format");
         let request: String = file.local("request");
         let response: String = file.local("response");
         let payloads: String = file.rt("codec.Payloads");
@@ -341,16 +343,20 @@ impl KotlinGenerator {
         ))
         .with_annotation(self.throws(file, "service.ClientException"))
         .with_statement(VarInit::from((
+            Var::from((format.as_str(), file.rt("service.Format").as_str())),
+            format!("this.{transport}.format()"),
+        )))
+        .with_statement(VarInit::from((
             Var::from((response.as_str(), bytes.as_str())),
             format!(
                 "this.{transport}.call({}, {}, \
-                 {payloads}.encodeClientRequest({request_codec}, {request}))",
+                 {payloads}.encodeClientRequest({request_codec}, {format}, {request}))",
                 self.string_literal(name.value()),
                 self.string_literal(call.call_name().value())
             ),
         )))
         .with_literal(format!(
-            "return {payloads}.decodeClientResponse({response_codec}, {response})"
+            "return {payloads}.decodeClientResponse({response_codec}, {format}, {response})"
         ));
         if call.is_deprecated() {
             self.add_deprecated(file, &mut function);

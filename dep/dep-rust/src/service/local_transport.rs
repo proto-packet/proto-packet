@@ -11,6 +11,7 @@ where
 {
     service: S,
     context: S::Context,
+    format: Format,
 }
 
 impl<S> LocalTransport<S>
@@ -21,7 +22,17 @@ where
 
     /// Creates a new [LocalTransport] of the `service` with the `context` of its calls.
     pub const fn new(service: S, context: S::Context) -> Self {
-        Self { service, context }
+        Self {
+            service,
+            context,
+            format: Format::Binary,
+        }
+    }
+
+    /// Sets the `format` of the requests & the responses, which is binary by default.
+    pub const fn with_format(mut self, format: Format) -> Self {
+        self.format = format;
+        self
     }
 }
 
@@ -29,6 +40,10 @@ impl<S> Transport for LocalTransport<S>
 where
     S: Service,
 {
+    fn format(&self) -> Format {
+        self.format
+    }
+
     async fn call(
         &self,
         service: &str,
@@ -40,7 +55,7 @@ where
         }
         Ok(self
             .service
-            .handle(&self.context, call, Format::Binary, &request)
+            .handle(&self.context, call, self.format, &request)
             .await?)
     }
 }

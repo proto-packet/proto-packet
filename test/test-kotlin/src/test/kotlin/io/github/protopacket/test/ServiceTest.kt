@@ -612,6 +612,37 @@ class ServiceTest {
     }
 
     @Test
+    fun jsonClients() {
+        val transport: LocalTransport<Void?> =
+            LocalTransport(GreeterService(TestGreeter()), null).withFormat(Format.JSON)
+        assertEquals(Format.JSON, transport.format())
+        val client = GreeterClient(transport)
+
+        // a call is in the format of the transport
+        val response: GreetResponse = client.greet(GreetRequest(name = "Ada"))
+        assertEquals("Hello, Ada!", response.greeting)
+        assertEquals(Point(2, 3), client.step(Point(1, 2)))
+        assertEquals(Optional.of(Color.GREEN), client.color(2))
+        assertEquals(6L, client.sum(IntList.of(1, 2, 3)))
+        assertEquals(ServiceErrorReason.BAD_REQUEST, clientReason { client.greet(GreetRequest()) })
+
+        // a response that isn't JSON of the type
+        val fixed =
+            GreeterClient(
+                object : Transport {
+                    override fun format(): Format = Format.JSON
+
+                    override fun call(
+                        service: String,
+                        call: String,
+                        request: ByteArray,
+                    ): ByteArray = """{"x":1}""".toByteArray()
+                }
+            )
+        clientError(ClientException.Kind.INVALID_RESPONSE) { fixed.step(Point(1, 2)) }
+    }
+
+    @Test
     fun clientErrors() {
         // a local transport gives every call the same context
         val transport: LocalTransport<Int> = LocalTransport(NamesService(AddingNames()), 10)
@@ -672,6 +703,20 @@ class ServiceTest {
                 assertEquals(
                     ServiceErrorReason.NOT_FOUND,
                     clientReason { transport.call("services.Greeter", "missing", ByteArray(0)) },
+                )
+
+                // a call in JSON, & its error
+                val json: HttpTransport = transport.withFormat(Format.JSON)
+                val jsonClient = GreeterClient(json)
+                assertEquals(Point(2, 3), jsonClient.step(Point(1, 2)))
+                assertEquals(6L, jsonClient.sum(IntList.of(1, 2, 3)))
+                assertEquals(
+                    ServiceErrorReason.BAD_REQUEST,
+                    clientReason { jsonClient.greet(GreetRequest()) },
+                )
+                assertEquals(
+                    ServiceErrorReason.BAD_REQUEST,
+                    clientReason { json.call("services.Greeter", "step", "[1]".toByteArray()) },
                 )
 
                 // a status that isn't a reason

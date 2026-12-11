@@ -27,6 +27,11 @@ public class LocalTransport<TContext> : ITransport
     private readonly TContext _context;
 
     /// <summary>
+    /// The format of the requests and the responses.
+    /// </summary>
+    private readonly Format _format;
+
+    /// <summary>
     /// Creates a new transport of the <paramref name="service"/> with the context of its calls.
     /// </summary>
     public LocalTransport(IService<TContext> service, TContext context)
@@ -34,6 +39,28 @@ public class LocalTransport<TContext> : ITransport
         ArgumentNullException.ThrowIfNull(service);
         _service = service;
         _context = context;
+        _format = Format.Binary;
+    }
+
+    /// <summary>
+    /// Creates a new transport with a service, the context of its calls and a format.
+    /// </summary>
+    private LocalTransport(IService<TContext> service, TContext context, Format format)
+    {
+        _service = service;
+        _context = context;
+        _format = format;
+    }
+
+    /// <inheritdoc/>
+    public Format Format => _format;
+
+    /// <summary>
+    /// Gets a copy of this transport in the <paramref name="format"/>, which is binary by default.
+    /// </summary>
+    public LocalTransport<TContext> WithFormat(Format format)
+    {
+        return new LocalTransport<TContext>(_service, _context, format);
     }
 
     /// <inheritdoc/>
@@ -50,7 +77,7 @@ public class LocalTransport<TContext> : ITransport
         try
         {
             return await _service
-                .HandleAsync(_context, call, Format.Binary, request, cancellationToken)
+                .HandleAsync(_context, call, _format, request, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (ServiceException exception)

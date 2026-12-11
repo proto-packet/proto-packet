@@ -142,6 +142,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - The client is a C struct of its transport, & it has a function for each call.
+    /// - A call is in the format of the transport.
     fn write_client(
         &self,
         context: &CContext<'_>,

@@ -6,7 +6,7 @@ using ProtoPacket.Codecs;
 namespace ProtoPacket.Services;
 
 /// <summary>
-/// The requests and the responses of the calls of clients, in the binary format.
+/// The requests and the responses of the calls of clients, in each format.
 /// </summary>
 /// <remarks>
 /// The clients of the generated code make their calls with these.
@@ -14,15 +14,23 @@ namespace ProtoPacket.Services;
 public static class ClientCalls
 {
     /// <summary>
-    /// Encodes the <paramref name="request"/> of a call.
+    /// Encodes the <paramref name="request"/> of a call in the <paramref name="format"/>.
     /// </summary>
-    /// <exception cref="ClientException"><c>InvalidRequest</c>: the request can't be encoded.</exception>
-    public static byte[] EncodeRequest<T, TCodec>(T request)
+    /// <exception cref="ClientException">
+    /// <c>InvalidRequest</c>: the request can't be encoded, or the format isn't a case.
+    /// </exception>
+    public static byte[] EncodeRequest<T, TCodec>(Format format, T request)
         where TCodec : ICodec<T>
     {
         try
         {
-            return Packet.Encode<T, TCodec>(request);
+            return format switch
+            {
+                Format.Binary => Packet.Encode<T, TCodec>(request),
+                Format.Json => ServiceCalls.EncodeJson<T, TCodec>(request),
+                _ => throw new ClientException(
+                    ClientErrorKind.InvalidRequest, $"invalid request: unsupported format {format}"),
+            };
         }
         catch (PacketException exception)
         {
@@ -32,17 +40,23 @@ public static class ClientCalls
     }
 
     /// <summary>
-    /// Decodes the <paramref name="response"/> of a call.
+    /// Decodes the <paramref name="response"/> of a call in the <paramref name="format"/>.
     /// </summary>
     /// <exception cref="ClientException">
-    /// <c>InvalidResponse</c>: the response isn't a value of the type.
+    /// <c>InvalidResponse</c>: the response isn't a value of the type, or the format isn't a case.
     /// </exception>
-    public static T DecodeResponse<T, TCodec>(ReadOnlySpan<byte> response)
+    public static T DecodeResponse<T, TCodec>(Format format, ReadOnlySpan<byte> response)
         where TCodec : ICodec<T>
     {
         try
         {
-            return Packet.Decode<T, TCodec>(response);
+            return format switch
+            {
+                Format.Binary => Packet.Decode<T, TCodec>(response),
+                Format.Json => Packet.FromJson<T, TCodec>(response),
+                _ => throw new ClientException(
+                    ClientErrorKind.InvalidResponse, $"invalid response: unsupported format {format}"),
+            };
         }
         catch (PacketException exception)
         {
@@ -54,6 +68,9 @@ public static class ClientCalls
     /// <summary>
     /// Makes the <paramref name="call"/> of the <paramref name="service"/> through the transport.
     /// </summary>
+    /// <remarks>
+    /// The request and the response are in the format of the transport.
+    /// </remarks>
     /// <param name="transport">The transport.</param>
     /// <param name="service">The name of the service. (ex: <c>services.Greeter</c>)</param>
     /// <param name="call">The name of the call. (ex: <c>greet</c>)</param>
@@ -72,10 +89,11 @@ public static class ClientCalls
         where TResponseCodec : ICodec<TResponse>
     {
         ArgumentNullException.ThrowIfNull(transport);
-        byte[] encoded = EncodeRequest<TRequest, TRequestCodec>(request);
+        Format format = transport.Format;
+        byte[] encoded = EncodeRequest<TRequest, TRequestCodec>(format, request);
         byte[] response = await transport
             .CallAsync(service, call, encoded, cancellationToken)
             .ConfigureAwait(false);
-        return DecodeResponse<TResponse, TResponseCodec>(response);
+        return DecodeResponse<TResponse, TResponseCodec>(format, response);
     }
 }

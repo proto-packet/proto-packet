@@ -242,11 +242,12 @@ which is passed on as it is.
   `pp_http_find_header` finds a header of the request, like its key.
 - A call whose function is `NULL` is a `Not Implemented`.
 
-A service with calls also has a client, which makes each call through a `pp_transport`: a `state`
-& a function that sends the binary request of a call to its service & gets its binary response.
+A service with calls also has a client, which makes each call through a `pp_transport`: a `state`,
+a function that sends the request of a call to its service & gets its response, & the `pp_format`
+of both, which is binary when it is left out.
 
 ```c
-pp_local_transport local = {app_Greeter_service(&greeter), NULL};
+pp_local_transport local = {app_Greeter_service(&greeter), NULL, PP_FORMAT_BINARY};
 app_GreeterClient client = {pp_local_transport_get(&local)};
 app_GreetResponse response;
 pp_client_error error;
@@ -260,16 +261,17 @@ pp_error result = app_GreeterClient_greet(&client, &request, &arena, &response, 
   `PP_CLIENT_INVALID_RESPONSE`. Running out of memory is returned as it is.
 - `pp_local_transport_get` gets the transport of a `pp_local_transport`, which calls its service in
   this process with the same context for every call. A call of another service is a `Not Found`.
+  Its `format` is set before its transport is gotten, like `PP_FORMAT_JSON` for JSON.
 
 The library `proto_packet_curl` has the HTTP transport, & is built when CMake finds libcurl. It
-posts each call to a server that answers like `pp_http_handle`.
+posts each call in its format to a server that answers like `pp_http_handle`.
 
 ```c
 #include "proto_packet_curl.h"
 
 curl_global_init(CURL_GLOBAL_DEFAULT);
 pp_http_header headers[] = {{"Authorization", "Bearer abc"}};
-pp_curl_transport http = {"https://example.com/api", 1, headers, NULL};
+pp_curl_transport http = {"https://example.com/api", 1, headers, NULL, PP_FORMAT_BINARY};
 app_GreeterClient client = {pp_curl_transport_get(&http)};
 ```
 

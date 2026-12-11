@@ -34,12 +34,16 @@ typedef struct pp_curl_transport {
      * - A handle makes one call at a time.
      */
     CURL *handle;
+
+    /** The format of the requests & the responses, which is binary when it is left out. */
+    pp_format format;
 } pp_curl_transport;
 
 /**
  * Gets the transport of the `curl` transport, which must outlive it.
  *
- * - A call is a binary `POST` to `{url}/{service}/{call}`, like `pp_http_handle` answers.
+ * - A call is a `POST` to `{url}/{service}/{call}` with the media type of the format.
+ * - The format is set before the transport is gotten, which copies it.
  * - A status that is a reason fails as a service error, with the message after its reason phrase.
  * - Any other status, & a request that libcurl can't make, fail as a transport error.
  */

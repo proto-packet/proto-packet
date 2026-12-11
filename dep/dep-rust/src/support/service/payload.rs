@@ -84,24 +84,81 @@ where
     }
 }
 
-/// Encodes the `request` of a call of a client.
+/// The text of a client error of JSON without the serde forms of the types.
+const JSON_NEEDS_SERDE: &str = "JSON needs the serde forms of the types";
+
+/// Encodes the `request` of a call of a client in the `format`, for a type without serde forms.
 ///
 /// # Errors
-/// Returns an `InvalidRequest` error if the `request` can't be encoded.
-pub fn encode_client_request<T>(request: &T) -> Result<Vec<u8>, ClientError>
+/// Returns an `InvalidRequest` error if the `request` can't be encoded, or the `format` is JSON.
+pub fn encode_client_request<T>(format: Format, request: &T) -> Result<Vec<u8>, ClientError>
 where
     T: Element,
 {
-    encode_to_vec(request).map_err(ClientError::InvalidRequest)
+    match format {
+        Format::Binary => encode_to_vec(request)
+            .map_err(|error: Error| ClientError::InvalidRequest(Box::new(error))),
+        Format::Json => Err(ClientError::InvalidRequest(JSON_NEEDS_SERDE.into())),
+    }
 }
 
-/// Decodes the `response` of a call of a client.
+/// Decodes the `response` of a call of a client in the `format`, for a type without serde forms.
 ///
 /// # Errors
-/// Returns an `InvalidResponse` error if the `response` isn't a valid value of the type.
-pub fn decode_client_response<T>(response: &[u8]) -> Result<T, ClientError>
+/// Returns an `InvalidResponse` error if the `response` isn't a valid value, or the `format` is JSON.
+pub fn decode_client_response<T>(format: Format, response: &[u8]) -> Result<T, ClientError>
 where
     T: Element,
 {
-    decode(response).map_err(ClientError::InvalidResponse)
+    match format {
+        Format::Binary => {
+            decode(response).map_err(|error: Error| ClientError::InvalidResponse(Box::new(error)))
+        }
+        Format::Json => Err(ClientError::InvalidResponse(JSON_NEEDS_SERDE.into())),
+    }
 }
+
+/// Encodes the `request` of a call of a client in the `format`, for a type with serde forms.
+///
+/// # Errors
+/// Returns an `InvalidRequest` error if the `request` can't be encoded, or the feature of the
+/// `format` isn't enabled.
+#[cfg(feature = "serde")]
+pub fn encode_serial_client_request<T>(format: Format, request: &T) -> Result<Vec<u8>, ClientError>
+where
+    T: Element + crate::serial::Serial,
+{
+    match format {
+        Format::Binary => encode_client_request(format, request),
+        #[cfg(feature = "json")]
+        Format::Json => serde_json::to_vec(&crate::serial::Ser::new(request))
+            .map_err(|error: serde_json::Error| ClientError::InvalidRequest(Box::new(error))),
+        #[cfg(not(feature = "json"))]
+        Format::Json => Err(ClientError::InvalidRequest(JSON_NEEDS_FEATURE.into())),
+    }
+}
+
+/// Decodes the `response` of a call of a client in the `format`, for a type with serde forms.
+///
+/// # Errors
+/// Returns an `InvalidResponse` error if the `response` isn't a valid value of the type, or the
+/// feature of the `format` isn't enabled.
+#[cfg(feature = "serde")]
+pub fn decode_serial_client_response<T>(format: Format, response: &[u8]) -> Result<T, ClientError>
+where
+    T: Element + crate::serial::Serial,
+{
+    match format {
+        Format::Binary => decode_client_response(format, response),
+        #[cfg(feature = "json")]
+        Format::Json => serde_json::from_slice(response)
+            .map(crate::serial::De::into_value)
+            .map_err(|error: serde_json::Error| ClientError::InvalidResponse(Box::new(error))),
+        #[cfg(not(feature = "json"))]
+        Format::Json => Err(ClientError::InvalidResponse(JSON_NEEDS_FEATURE.into())),
+    }
+}
+
+/// The text of a client error of JSON without the `json` feature.
+#[cfg(all(feature = "serde", not(feature = "json")))]
+const JSON_NEEDS_FEATURE: &str = "JSON needs the `json` feature";

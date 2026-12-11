@@ -140,13 +140,15 @@ HttpReply reply = await router.RouteAsync(head, body.ToArray(), context.RequestA
 - Each service of a router has the context of the router.
 
 Each generated service `X` with calls also has a client `XClient`, which makes each call through an
-`ITransport`, in the binary format. A `LocalTransport` calls a service in this process, with the
-same context for every call, & an `HttpTransport` calls the routes of a `ServiceRouter`.
+`ITransport`, in the `Format` of the transport, which is binary by default. A `LocalTransport` calls
+a service in this process, with the same context for every call, & an `HttpTransport` calls the
+routes of a `ServiceRouter`. Each gets a copy in another format with `WithFormat`.
 
 ```csharp
 GreeterClient local = new GreeterClient(new LocalTransport(new GreeterService<NoContext>(new MyGreeter())));
 HttpTransport transport = new HttpTransport(new Uri("https://example.com/api"))
-    .WithHeader("Authorization", "key");
+    .WithHeader("Authorization", "key")
+    .WithFormat(Format.Json);
 GreeterClient client = new GreeterClient(transport);
 GreetResponse response = await client.GreetAsync(request, cancellationToken);
 ```
@@ -157,6 +159,7 @@ GreetResponse response = await client.GreetAsync(request, cancellationToken);
   - `Service`: the service answered with an error, which is the `ServiceError`;
   - `InvalidResponse`: the response can't be decoded.
 - An `HttpTransport` posts to `{url}/{name}/{call}`, & can be given its `HttpClient`.
+- An `HttpTransport` sends the media type of its format as the `Content-Type`.
 - An HTTP status that isn't a `ServiceErrorReason` is a `Transport` error.
 
 The guide to the runtime is at [protopacket.com](https://protopacket.com/csharp/runtime).

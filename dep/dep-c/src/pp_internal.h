@@ -396,4 +396,23 @@ pp_service_error_reason pp_known_reason(pp_service_error_reason reason);
  */
 size_t pp_service_error_text(const char *head, const char *message, char *buffer, size_t capacity);
 
+/** Decodes the `len` `bytes` in the `format` to the `value` of the `type`. */
+pp_error pp_format_decode(
+    const pp_type *type,
+    pp_format format,
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    void *value
+);
+
+/** Encodes the `value` of the `type` in the `format` to the `bytes` in the `arena`. */
+pp_error pp_format_encode(
+    const pp_type *type,
+    pp_format format,
+    const void *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+);
+
 #endif

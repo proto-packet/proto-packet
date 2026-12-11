@@ -2093,7 +2093,7 @@ func (s *OldGreeterService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
-// OldGreeterClient is a client of [OldGreeter], which makes its calls through a transport.
+// OldGreeterClient is a client of [OldGreeter], which makes its calls through a transport in its format.
 //
 // Deprecated: the schema deprecates it.
 type OldGreeterClient struct {
@@ -2117,12 +2117,18 @@ func (c *OldGreeterClient) Greet(ctx context.Context, request uint8) (uint8, err
 		func(e *protopacket.Encoder) {
 			e.Uint8(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint8) error {
 			if err := protopacket.CheckLen(b, 1); err != nil {
 				return err
 			}
 			(*resp) = b[0]
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint8) {
+			(*resp) = uint8(r.Uint(8))
 		},
 	)
 }
@@ -2228,7 +2234,7 @@ func (s *PingerService) Handle(
 	return nil, &protopacket.ServiceError{Reason: protopacket.ReasonNotFound}
 }
 
-// PingerClient is a client of [Pinger], which makes its calls through a transport.
+// PingerClient is a client of [Pinger], which makes its calls through a transport in its format.
 type PingerClient struct {
 	transport protopacket.Transport
 }
@@ -2248,12 +2254,18 @@ func (c *PingerClient) Ping(ctx context.Context, request uint8) (uint8, error) {
 		func(e *protopacket.Encoder) {
 			e.Uint8(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint8) error {
 			if err := protopacket.CheckLen(b, 1); err != nil {
 				return err
 			}
 			(*resp) = b[0]
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint8) {
+			(*resp) = uint8(r.Uint(8))
 		},
 	)
 }
@@ -2270,12 +2282,18 @@ func (c *PingerClient) OldPing(ctx context.Context, request uint8) (uint8, error
 		func(e *protopacket.Encoder) {
 			e.Uint8(request)
 		},
+		func(w *protopacket.JSONWriter) {
+			w.Uint(uint64(request))
+		},
 		func(b []byte, resp *uint8) error {
 			if err := protopacket.CheckLen(b, 1); err != nil {
 				return err
 			}
 			(*resp) = b[0]
 			return nil
+		},
+		func(r *protopacket.JSONReader, resp *uint8) {
+			(*resp) = uint8(r.Uint(8))
 		},
 	)
 }
