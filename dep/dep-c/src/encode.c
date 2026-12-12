@@ -696,14 +696,48 @@ static pp_error pp_encode_box(const pp_type *type, const void *value, pp_writer 
 
 /* Any */
 
-static pp_error pp_encode_any(const pp_type *type, const void *value, pp_writer *w, int levels) {
+/** Encodes the `value` of a struct, a message or a variant by walking the info of its `type`. */
+static pp_error pp_encode_walk(const pp_type *type, const void *value, pp_writer *w, int levels) {
     switch (type->kind) {
         case PP_KIND_STRUCT:
             return pp_encode_struct(type, value, w, levels);
         case PP_KIND_MESSAGE:
             return pp_encode_message(type, value, w, levels);
-        case PP_KIND_VARIANT:
+        default:
             return pp_encode_variant(type, value, w, levels);
+    }
+}
+
+/**
+ * Encodes the `value` of a struct, a message or a variant with the codec of its `type`.
+ *
+ * - A writer that doesn't check has room for the value, which was checked.
+ * - Else the value is measured first, & written only when all of it fits.
+ */
+static pp_error pp_encode_codec(const pp_type *type, const void *value, pp_writer *w, int levels) {
+    if (!w->checks && w->buffer != NULL) {
+        const uint8_t *end = type->codec->write(value, w->buffer + w->pos);
+        w->pos = (size_t)(end - w->buffer);
+        return PP_OK;
+    }
+    size_t len = 0;
+    pp_error error = type->codec->measure(value, levels, &len);
+    if (error == PP_OK && w->buffer != NULL && pp_fits(w, w->pos, len)) {
+        type->codec->write(value, w->buffer + w->pos);
+    }
+    w->pos += len;
+    return error;
+}
+
+static pp_error pp_encode_any(const pp_type *type, const void *value, pp_writer *w, int levels) {
+    switch (type->kind) {
+        case PP_KIND_STRUCT:
+        case PP_KIND_MESSAGE:
+        case PP_KIND_VARIANT:
+            if (type->codec != NULL) {
+                return pp_encode_codec(type, value, w, levels);
+            }
+            return pp_encode_walk(type, value, w, levels);
         case PP_KIND_ARRAY:
             return pp_encode_array(type, value, w, levels);
         case PP_KIND_LIST:
@@ -732,6 +766,55 @@ pp_error pp_encode_value(
     pp_error error = pp_encode_any(type, value, &w, levels);
     *len = w.pos;
     return error;
+}
+
+/* Generated Code */
+
+pp_error pp_check_string(pp_string value, size_t *len) {
+    if (value.len > 0 && value.data == NULL) {
+        return PP_ERROR_NULL;
+    }
+    if (!pp_is_utf8((const uint8_t *)value.data, value.len)) {
+        return PP_ERROR_INVALID_UTF8;
+    }
+    *len += value.len;
+    return PP_OK;
+}
+
+uint8_t *pp_put_bitset(uint8_t *p, pp_bitset value) {
+    pp_writer w = {p, SIZE_MAX, 0, false};
+    (void)pp_encode_bitset(&value, &w);
+    return p + w.pos;
+}
+
+pp_error pp_measure_value(const pp_type *type, const void *value, int levels, size_t *len) {
+    pp_writer w = {NULL, 0, 0, true};
+    pp_error error = pp_encode_any(type, value, &w, levels);
+    if (error == PP_OK) {
+        *len += w.pos;
+    }
+    return error;
+}
+
+uint8_t *pp_put_value(const pp_type *type, const void *value, uint8_t *p) {
+    pp_writer w = {p, SIZE_MAX, 0, false};
+    (void)pp_encode_any(type, value, &w, PP_MAX_NESTED_LEVELS);
+    return p + w.pos;
+}
+
+pp_error pp_walk_measure(const pp_type *type, const void *value, int levels, size_t *len) {
+    pp_writer w = {NULL, 0, 0, true};
+    pp_error error = pp_encode_walk(type, value, &w, levels);
+    if (error == PP_OK) {
+        *len += w.pos;
+    }
+    return error;
+}
+
+uint8_t *pp_walk_write(const pp_type *type, const void *value, uint8_t *p) {
+    pp_writer w = {p, SIZE_MAX, 0, false};
+    (void)pp_encode_walk(type, value, &w, PP_MAX_NESTED_LEVELS);
+    return p + w.pos;
 }
 
 /* Public */

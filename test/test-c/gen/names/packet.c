@@ -5,6 +5,108 @@
 
 #include <stddef.h>
 
+static pp_error my_mod_Item_measure(const void *data, int levels, size_t *len);
+static uint8_t *my_mod_Item_write(const void *data, uint8_t *p);
+static pp_error my_mod_Item_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error my_mod_ModItem_measure(const void *data, int levels, size_t *len);
+static uint8_t *my_mod_ModItem_write(const void *data, uint8_t *p);
+static pp_error my_mod_ModItem_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error names_Vec2_measure(const void *data, int levels, size_t *len);
+static uint8_t *names_Vec2_write(const void *data, uint8_t *p);
+static pp_error names_Vec2_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error names_Labels_measure(const void *data, int levels, size_t *len);
+static uint8_t *names_Labels_write(const void *data, uint8_t *p);
+static pp_error names_Labels_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error names_Choice_measure(const void *data, int levels, size_t *len);
+static uint8_t *names_Choice_write(const void *data, uint8_t *p);
+static pp_error names_Choice_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error names_Camel_measure(const void *data, int levels, size_t *len);
+static uint8_t *names_Camel_write(const void *data, uint8_t *p);
+static pp_error names_Camel_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error my_mod_Item_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *my_mod_Item_write(const void *data, uint8_t *p) {
+    const my_mod_Item *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->value);
+    return p + 1;
+}
+
+static pp_error my_mod_Item_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    my_mod_Item scratch;
+    my_mod_Item *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->value = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec my_mod_Item_codec = {
+    my_mod_Item_measure,
+    my_mod_Item_write,
+    my_mod_Item_read,
+};
+
 static const pp_struct_field my_mod_Item_fields[] = {
     {
         "value",
@@ -28,6 +130,49 @@ const pp_type my_mod_Item_type = {
     1,
     "my.mod.Item",
     &my_mod_Item_info,
+    &my_mod_Item_codec,
+};
+
+static pp_error my_mod_ModItem_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *my_mod_ModItem_write(const void *data, uint8_t *p) {
+    const my_mod_ModItem *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->value);
+    return p + 1;
+}
+
+static pp_error my_mod_ModItem_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    my_mod_ModItem scratch;
+    my_mod_ModItem *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->value = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec my_mod_ModItem_codec = {
+    my_mod_ModItem_measure,
+    my_mod_ModItem_write,
+    my_mod_ModItem_read,
 };
 
 static const pp_struct_field my_mod_ModItem_fields[] = {
@@ -53,7 +198,50 @@ const pp_type my_mod_ModItem_type = {
     1,
     "my_mod.Item",
     &my_mod_ModItem_info,
+    &my_mod_ModItem_codec,
 };
+
+static pp_error names_Vec2_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 9;
+    return PP_OK;
+}
+
+static uint8_t *names_Vec2_write(const void *data, uint8_t *p) {
+    const names_Vec2 *value = data;
+    memset(p, 0, 9);
+    pp_put_i32(p, value->first);
+    pp_put_i32(p + 4, value->int_);
+    pp_put_u8(p + 8, value->errno_);
+    return p + 9;
+}
+
+static pp_error names_Vec2_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    names_Vec2 scratch;
+    names_Vec2 *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 9) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->first = pp_read_i32(p);
+    value->int_ = pp_read_i32(p + 4);
+    value->errno_ = pp_read_u8(p + 8);
+    return PP_OK;
+}
+
+static const pp_codec names_Vec2_codec = {names_Vec2_measure, names_Vec2_write, names_Vec2_read};
 
 static const pp_struct_field names_Vec2_fields[] = {
     {
@@ -100,6 +288,123 @@ const pp_type names_Vec2_type = {
     9,
     "names.Point",
     &names_Vec2_info,
+    &names_Vec2_codec,
+};
+
+static pp_error names_Labels_measure(const void *data, int levels, size_t *len) {
+    const names_Labels *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&names_Labels_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->unknown_fields_.present) {
+        size += 1;
+        count++;
+    }
+    if (value->title.present) {
+        PP_TRY(pp_check_string(value->title.value, &size));
+        count++;
+    }
+    if (value->point.present) {
+        PP_TRY(names_Vec2_measure(&value->point.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *names_Labels_write(const void *data, uint8_t *p) {
+    const names_Labels *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&names_Labels_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->unknown_fields_.present);
+    bits |= pp_tag_bit(2, value->title.present);
+    bits |= pp_tag_bit(3, value->point.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->unknown_fields_.present) {
+        q = pp_put_u8(q, value->unknown_fields_.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->title.present) {
+        q = pp_put_string(q, value->title.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->point.present) {
+        q = names_Vec2_write(&value->point.value, q);
+    }
+    return q;
+}
+
+static pp_error names_Labels_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    names_Labels scratch;
+    names_Labels *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&names_Labels_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->unknown_fields_.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->unknown_fields_.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->title.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->title.value));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->point.present = true;
+        PP_TRY(pp_check_len(entry.len, 9));
+        PP_TRY(names_Vec2_read(entry.data, entry.len, arena, levels - 1, &value->point.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec names_Labels_codec = {
+    names_Labels_measure,
+    names_Labels_write,
+    names_Labels_read,
 };
 
 static const pp_message_field names_Labels_fields[] = {
@@ -122,6 +427,7 @@ const pp_type names_Labels_type = {
     PP_VARIABLE_SIZE,
     "names.Labels",
     &names_Labels_info,
+    &names_Labels_codec,
 };
 
 static const pp_enum_case names_Tone_cases[] = {
@@ -138,6 +444,94 @@ const pp_type names_Tone_type = {
     2,
     "names.Shade",
     &names_Tone_info,
+    NULL,
+};
+
+static pp_error names_Choice_measure(const void *data, int levels, size_t *len) {
+    const names_Choice *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case names_Choice_Tag:
+            size += 1;
+            break;
+        case names_Choice_Unknown:
+            PP_TRY(pp_check_string(value->unknown_, &size));
+            break;
+        case names_Choice_Int:
+            size += 4;
+            break;
+        case names_Choice_Static:
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *names_Choice_write(const void *data, uint8_t *p) {
+    const names_Choice *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case names_Choice_Tag:
+            return pp_put_u8(q, value->tag_);
+        case names_Choice_Unknown:
+            return pp_put_string(q, value->unknown_);
+        case names_Choice_Int:
+            return pp_put_u32(q, value->int_);
+        case names_Choice_Static:
+            return q;
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error names_Choice_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    names_Choice scratch;
+    names_Choice *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case names_Choice_Tag:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->tag_ = pp_read_u8(p + 2);
+            return PP_OK;
+        case names_Choice_Unknown:
+            PP_TRY(pp_load_string(p + 2, n - 2, arena, &value->unknown_));
+            return PP_OK;
+        case names_Choice_Int:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->int_ = pp_read_u32(p + 2);
+            return PP_OK;
+        case names_Choice_Static:
+            return pp_check_len(n, 2);
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec names_Choice_codec = {
+    names_Choice_measure,
+    names_Choice_write,
+    names_Choice_read,
 };
 
 static const pp_variant_case names_Choice_cases[] = {
@@ -160,6 +554,49 @@ const pp_type names_Choice_type = {
     PP_VARIABLE_SIZE,
     "names.Choice",
     &names_Choice_info,
+    &names_Choice_codec,
+};
+
+static pp_error names_Camel_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *names_Camel_write(const void *data, uint8_t *p) {
+    const names_Camel *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->foo_bar);
+    return p + 1;
+}
+
+static pp_error names_Camel_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    names_Camel scratch;
+    names_Camel *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->foo_bar = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec names_Camel_codec = {
+    names_Camel_measure,
+    names_Camel_write,
+    names_Camel_read,
 };
 
 static const pp_struct_field names_Camel_fields[] = {
@@ -185,6 +622,7 @@ const pp_type names_Camel_type = {
     1,
     "names.Camel",
     &names_Camel_info,
+    &names_Camel_codec,
 };
 
 static const pp_option_info Option_names_Vec2_info = {
@@ -200,6 +638,7 @@ const pp_type Option_names_Vec2_type = {
     10,
     "option<names.Point>",
     &Option_names_Vec2_info,
+    NULL,
 };
 
 static const pp_option_info Option_string_info = {
@@ -215,6 +654,7 @@ const pp_type Option_string_type = {
     PP_VARIABLE_SIZE,
     "option<string>",
     &Option_string_info,
+    NULL,
 };
 
 static const pp_option_info Option_u8_info = {
@@ -230,6 +670,7 @@ const pp_type Option_u8_type = {
     2,
     "option<u8>",
     &Option_u8_info,
+    NULL,
 };
 
 static pp_error names_Lookup_call(

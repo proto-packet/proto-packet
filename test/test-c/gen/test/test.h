@@ -14082,15 +14082,17 @@ static inline pp_error test_boxing_PointRef_encode(
 }
 
 static inline int32_t test_boxing_PointRef_get_x(test_boxing_PointRef ref) {
-    int32_t value;
-    pp_ref_struct_field(&test_boxing_Point_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i32(ref.data);
 }
 
 static inline int32_t test_boxing_PointRef_get_y(test_boxing_PointRef ref) {
-    int32_t value;
-    pp_ref_struct_field(&test_boxing_Point_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i32(ref.data + 4);
 }
 
 static inline pp_error test_boxing_PointBuf_new(
@@ -14327,9 +14329,10 @@ static inline test_Option_Array2_stringRef test_boxing_BoxedFieldsRef_get_four(
 static inline test_boxing_Color test_boxing_BoxedFieldsRef_get_five(
     test_boxing_BoxedFieldsRef ref
 ) {
-    test_boxing_Color value;
-    pp_ref_struct_field(&test_boxing_BoxedFields_type, ref.data, ref.len, 4, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u16(ref.data + 22);
 }
 
 static inline pp_error test_boxing_BoxedFieldsBuf_new(
@@ -15009,9 +15012,10 @@ static inline pp_error test_boxing_NodeRef_encode(
 }
 
 static inline uint32_t test_boxing_NodeRef_get_value(test_boxing_NodeRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_boxing_Node_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline test_Option_boxing_NodeRef test_boxing_NodeRef_get_next(test_boxing_NodeRef ref) {
@@ -15220,9 +15224,10 @@ static inline pp_error test_boxing_ForkRef_encode(
 }
 
 static inline uint32_t test_boxing_ForkRef_get_value(test_boxing_ForkRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_boxing_Fork_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline test_Option_Array2_boxing_ForkRef test_boxing_ForkRef_get_branches(
@@ -17117,9 +17122,10 @@ static inline pp_error test_boxing_LinkRef_encode(
 }
 
 static inline uint32_t test_boxing_LinkRef_get_value(test_boxing_LinkRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_boxing_Link_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline test_boxing_ChainRef test_boxing_LinkRef_get_rest(test_boxing_LinkRef ref) {
@@ -17327,9 +17333,10 @@ static inline pp_error test_deprecated_OldPointRef_encode(
 }
 
 static inline uint8_t test_deprecated_OldPointRef_get_x(test_deprecated_OldPointRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&test_deprecated_OldPoint_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_deprecated_OldPointBuf_new(
@@ -17747,15 +17754,17 @@ static inline pp_error test_deprecated_SizesRef_encode(
 }
 
 static inline uint8_t test_deprecated_SizesRef_get_width(test_deprecated_SizesRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&test_deprecated_Sizes_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline uint8_t test_deprecated_SizesRef_get_old_width(test_deprecated_SizesRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&test_deprecated_Sizes_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 1);
 }
 
 static inline test_List_stringRef test_deprecated_SizesRef_get_old_names(
@@ -18655,9 +18664,10 @@ static inline pp_error test_deprecated_KeywordRef_encode(
 }
 
 static inline bool test_deprecated_KeywordRef_get_deprecated(test_deprecated_KeywordRef ref) {
-    bool value;
-    pp_ref_struct_field(&test_deprecated_Keyword_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 0);
 }
 
 static inline pp_error test_deprecated_KeywordBuf_new(
@@ -19349,61 +19359,39 @@ static inline pp_error test_enums_fields_EnumFieldsRef_encode(
 static inline test_enums_colors_Color test_enums_fields_EnumFieldsRef_get_one(
     test_enums_fields_EnumFieldsRef ref
 ) {
-    test_enums_colors_Color value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u16(ref.data);
 }
 
 static inline test_Option_enums_colors_Color test_enums_fields_EnumFieldsRef_get_two(
     test_enums_fields_EnumFieldsRef ref
 ) {
-    test_Option_enums_colors_Color value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    test_Option_enums_colors_Color value = {false, 0};
+    if (ref.data != NULL && pp_read_u16(ref.data + 2) != 0) {
+        value.present = true;
+        value.value = pp_read_u16(ref.data + 2);
+    }
     return value;
 }
 
 static inline uint8_t test_enums_fields_EnumFieldsRef_get_three(
     test_enums_fields_EnumFieldsRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 4);
 }
 
 static inline test_enums_colors_Level test_enums_fields_EnumFieldsRef_get_four(
     test_enums_fields_EnumFieldsRef ref
 ) {
-    test_enums_colors_Level value;
-    pp_ref_struct_field(
-        &test_enums_fields_EnumFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u16(ref.data + 5);
 }
 
 static inline pp_error test_enums_fields_EnumFieldsBuf_new(
@@ -20440,16 +20428,10 @@ static inline pp_error test_generic_names_structs_ARef_encode(
 }
 
 static inline uint8_t test_generic_names_structs_ARef_get_one(test_generic_names_structs_ARef ref) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_generic_names_structs_A_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_generic_names_structs_ABuf_new(
@@ -21566,9 +21548,10 @@ static inline pp_error test_levels_structs_LeafRef_encode(
 }
 
 static inline uint32_t test_levels_structs_LeafRef_get_value(test_levels_structs_LeafRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_levels_structs_Leaf_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline pp_error test_levels_structs_LeafBuf_new(
@@ -26743,16 +26726,10 @@ static inline test_Option_messages_nested_LabelRef test_messages_nested_MessageF
 static inline uint32_t test_messages_nested_MessageFieldsRef_get_three(
     test_messages_nested_MessageFieldsRef ref
 ) {
-    uint32_t value;
-    pp_ref_struct_field(
-        &test_messages_nested_MessageFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline pp_error test_messages_nested_MessageFieldsBuf_new(
@@ -34688,9 +34665,10 @@ static inline pp_error test_renames_NodeRef_encode(
 }
 
 static inline uint8_t test_renames_NodeRef_get_value(test_renames_NodeRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&test_renames_Node_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_renames_NodeBuf_new(
@@ -35090,21 +35068,24 @@ static inline pp_error test_renames_CoordsRef_encode(
 }
 
 static inline uint32_t test_renames_CoordsRef_get_x(test_renames_CoordsRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_renames_Coords_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline uint32_t test_renames_CoordsRef_get_y(test_renames_CoordsRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_renames_Coords_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 4);
 }
 
 static inline uint32_t test_renames_CoordsRef_get_set_y(test_renames_CoordsRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_renames_Coords_type, ref.data, ref.len, 2, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 8);
 }
 
 static inline pp_error test_renames_CoordsBuf_new(
@@ -35781,9 +35762,10 @@ static inline pp_error test_renames_CamelRef_encode(
 }
 
 static inline uint8_t test_renames_CamelRef_get_fooBar(test_renames_CamelRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&test_renames_Camel_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_renames_CamelBuf_new(
@@ -37668,16 +37650,10 @@ static inline pp_error test_structs_fields_GeneralFieldsRef_encode(
 static inline bool test_structs_fields_GeneralFieldsRef_get_one(
     test_structs_fields_GeneralFieldsRef ref
 ) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 20, 0);
 }
 
 static inline pp_uuid test_structs_fields_GeneralFieldsRef_get_two(
@@ -37698,16 +37674,10 @@ static inline pp_uuid test_structs_fields_GeneralFieldsRef_get_two(
 static inline pp_char test_structs_fields_GeneralFieldsRef_get_three(
     test_structs_fields_GeneralFieldsRef ref
 ) {
-    pp_char value;
-    pp_ref_struct_field(
-        &test_structs_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 16);
 }
 
 static inline pp_string test_structs_fields_GeneralFieldsRef_get_four(
@@ -37986,61 +37956,37 @@ static inline pp_error test_structs_fields_IntegerFieldsRef_encode(
 static inline uint8_t test_structs_fields_IntegerFieldsRef_get_one(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline uint16_t test_structs_fields_IntegerFieldsRef_get_two(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    uint16_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u16(ref.data + 1);
 }
 
 static inline uint32_t test_structs_fields_IntegerFieldsRef_get_three(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    uint32_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 3);
 }
 
 static inline uint64_t test_structs_fields_IntegerFieldsRef_get_four(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    uint64_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u64(ref.data + 7);
 }
 
 static inline pp_u128 test_structs_fields_IntegerFieldsRef_get_five(
@@ -38061,61 +38007,37 @@ static inline pp_u128 test_structs_fields_IntegerFieldsRef_get_five(
 static inline int8_t test_structs_fields_IntegerFieldsRef_get_six(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    int8_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i8(ref.data + 31);
 }
 
 static inline int16_t test_structs_fields_IntegerFieldsRef_get_seven(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    int16_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i16(ref.data + 32);
 }
 
 static inline int32_t test_structs_fields_IntegerFieldsRef_get_eight(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    int32_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i32(ref.data + 34);
 }
 
 static inline int64_t test_structs_fields_IntegerFieldsRef_get_nine(
     test_structs_fields_IntegerFieldsRef ref
 ) {
-    int64_t value;
-    pp_ref_struct_field(
-        &test_structs_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i64(ref.data + 38);
 }
 
 static inline pp_i128 test_structs_fields_IntegerFieldsRef_get_ten(
@@ -38527,31 +38449,19 @@ static inline pp_error test_structs_fields_FloatFieldsRef_encode(
 static inline float test_structs_fields_FloatFieldsRef_get_one(
     test_structs_fields_FloatFieldsRef ref
 ) {
-    float value;
-    pp_ref_struct_field(
-        &test_structs_fields_FloatFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0.0F;
+    }
+    return pp_read_f32(ref.data);
 }
 
 static inline double test_structs_fields_FloatFieldsRef_get_two(
     test_structs_fields_FloatFieldsRef ref
 ) {
-    double value;
-    pp_ref_struct_field(
-        &test_structs_fields_FloatFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0.0;
+    }
+    return pp_read_f64(ref.data + 4);
 }
 
 static inline pp_error test_structs_fields_FloatFieldsBuf_new(
@@ -38788,76 +38698,46 @@ static inline pp_error test_structs_fields_TimeFieldsRef_encode(
 static inline pp_nanotime test_structs_fields_TimeFieldsRef_get_one(
     test_structs_fields_TimeFieldsRef ref
 ) {
-    pp_nanotime value;
-    pp_ref_struct_field(
-        &test_structs_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i64(ref.data);
 }
 
 static inline pp_microtime test_structs_fields_TimeFieldsRef_get_two(
     test_structs_fields_TimeFieldsRef ref
 ) {
-    pp_microtime value;
-    pp_ref_struct_field(
-        &test_structs_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i64(ref.data + 8);
 }
 
 static inline pp_millitime test_structs_fields_TimeFieldsRef_get_three(
     test_structs_fields_TimeFieldsRef ref
 ) {
-    pp_millitime value;
-    pp_ref_struct_field(
-        &test_structs_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i64(ref.data + 16);
 }
 
 static inline pp_date test_structs_fields_TimeFieldsRef_get_four(
     test_structs_fields_TimeFieldsRef ref
 ) {
-    pp_date value;
-    pp_ref_struct_field(
-        &test_structs_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i32(ref.data + 24);
 }
 
 static inline pp_duration test_structs_fields_TimeFieldsRef_get_five(
     test_structs_fields_TimeFieldsRef ref
 ) {
-    pp_duration value;
-    pp_ref_struct_field(
-        &test_structs_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i64(ref.data + 28);
 }
 
 static inline pp_error test_structs_fields_TimeFieldsBuf_new(
@@ -39631,15 +39511,19 @@ static inline pp_error test_structs_keys_PairRef_encode(
 }
 
 static inline test_Option_u8 test_structs_keys_PairRef_get_first(test_structs_keys_PairRef ref) {
-    test_Option_u8 value;
-    pp_ref_struct_field(&test_structs_keys_Pair_type, ref.data, ref.len, 0, &value, sizeof value);
+    test_Option_u8 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 3, 0)) {
+        value.present = true;
+        value.value = pp_read_u8(ref.data);
+    }
     return value;
 }
 
 static inline uint16_t test_structs_keys_PairRef_get_second(test_structs_keys_PairRef ref) {
-    uint16_t value;
-    pp_ref_struct_field(&test_structs_keys_Pair_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u16(ref.data + 1);
 }
 
 static inline pp_error test_structs_keys_PairBuf_new(
@@ -39883,16 +39767,10 @@ static inline test_messages_nested_LabelRef test_structs_keys_LabeledRef_get_lab
 }
 
 static inline uint8_t test_structs_keys_LabeledRef_get_number(test_structs_keys_LabeledRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_keys_Labeled_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_structs_keys_LabeledBuf_new(
@@ -40515,134 +40393,76 @@ static inline pp_error test_structs_layout_ManyBitsRef_encode(
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_one(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 0);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_two(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 1);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_three(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 2);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_four(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 3);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_five(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 4);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_six(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 5);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_seven(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 6);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_eight(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 0, 7);
 }
 
 static inline bool test_structs_layout_ManyBitsRef_get_nine(test_structs_layout_ManyBitsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 1, 0);
 }
 
 static inline test_Option_bool test_structs_layout_ManyBitsRef_get_ten(
     test_structs_layout_ManyBitsRef ref
 ) {
-    test_Option_bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_ManyBits_type,
-        ref.data,
-        ref.len,
-        9,
-        &value,
-        sizeof value
-    );
+    test_Option_bool value = {false, false};
+    if (ref.data != NULL && pp_read_bit(ref.data, 1, 1)) {
+        value.present = true;
+        value.value = pp_read_bit(ref.data, 1, 2);
+    }
     return value;
 }
 
@@ -41048,30 +40868,20 @@ static inline pp_error test_structs_layout_FlagsRef_encode(
 }
 
 static inline bool test_structs_layout_FlagsRef_get_set(test_structs_layout_FlagsRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_Flags_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 1, 0);
 }
 
 static inline test_Option_u8 test_structs_layout_FlagsRef_get_count(
     test_structs_layout_FlagsRef ref
 ) {
-    test_Option_u8 value;
-    pp_ref_struct_field(
-        &test_structs_layout_Flags_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    test_Option_u8 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 1, 1)) {
+        value.present = true;
+        value.value = pp_read_u8(ref.data);
+    }
     return value;
 }
 
@@ -41303,16 +41113,10 @@ static inline pp_error test_structs_layout_FlagHolderRef_encode(
 static inline uint8_t test_structs_layout_FlagHolderRef_get_first(
     test_structs_layout_FlagHolderRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_layout_FlagHolder_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline test_structs_layout_FlagsRef test_structs_layout_FlagHolderRef_get_flags(
@@ -41333,16 +41137,10 @@ static inline test_structs_layout_FlagsRef test_structs_layout_FlagHolderRef_get
 static inline bool test_structs_layout_FlagHolderRef_get_last(
     test_structs_layout_FlagHolderRef ref
 ) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_FlagHolder_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 3, 0);
 }
 
 static inline pp_error test_structs_layout_FlagHolderBuf_new(
@@ -41846,16 +41644,10 @@ static inline pp_error test_structs_layout_TextHolderRef_encode(
 static inline uint8_t test_structs_layout_TextHolderRef_get_id(
     test_structs_layout_TextHolderRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_layout_TextHolder_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline test_structs_layout_TextsRef test_structs_layout_TextHolderRef_get_texts(
@@ -42142,16 +41934,10 @@ static inline test_Array2_structs_empty_EmptyRef test_structs_layout_OddArraysRe
 }
 
 static inline bool test_structs_layout_OddArraysRef_get_last(test_structs_layout_OddArraysRef ref) {
-    bool value;
-    pp_ref_struct_field(
-        &test_structs_layout_OddArrays_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return false;
+    }
+    return pp_read_bit(ref.data, 2, 0);
 }
 
 static inline pp_error test_structs_layout_OddArraysBuf_new(
@@ -42775,9 +42561,10 @@ static inline pp_error test_structs_lists_TreeRef_encode(
 }
 
 static inline uint32_t test_structs_lists_TreeRef_get_value(test_structs_lists_TreeRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(&test_structs_lists_Tree_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline test_List_structs_lists_TreeRef test_structs_lists_TreeRef_get_children(
@@ -43349,76 +43136,46 @@ static inline pp_error test_structs_names_FunctionNamesRef_encode(
 static inline uint8_t test_structs_names_FunctionNamesRef_get_new_(
     test_structs_names_FunctionNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline uint8_t test_structs_names_FunctionNamesRef_get_decode(
     test_structs_names_FunctionNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 1);
 }
 
 static inline uint8_t test_structs_names_FunctionNamesRef_get_as_bytes(
     test_structs_names_FunctionNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 2);
 }
 
 static inline uint8_t test_structs_names_FunctionNamesRef_get_min(
     test_structs_names_FunctionNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 3);
 }
 
 static inline uint8_t test_structs_names_FunctionNamesRef_get_into(
     test_structs_names_FunctionNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_FunctionNames_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 4);
 }
 
 static inline pp_error test_structs_names_FunctionNamesBuf_new(
@@ -43715,16 +43472,10 @@ static inline pp_error test_structs_names_KeywordNamesRef_encode(
 static inline uint8_t test_structs_names_KeywordNamesRef_get_option(
     test_structs_names_KeywordNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_KeywordNames_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_structs_names_KeywordNamesBuf_new(
@@ -43941,31 +43692,19 @@ static inline pp_error test_structs_names_ClearNamesRef_encode(
 static inline uint8_t test_structs_names_ClearNamesRef_get_name(
     test_structs_names_ClearNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_ClearNames_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline uint8_t test_structs_names_ClearNamesRef_get_clear_name(
     test_structs_names_ClearNamesRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_names_ClearNames_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 1);
 }
 
 static inline pp_error test_structs_names_ClearNamesBuf_new(
@@ -44198,29 +43937,17 @@ static inline pp_error test_structs_nested_PointRef_encode(
 }
 
 static inline uint32_t test_structs_nested_PointRef_get_x(test_structs_nested_PointRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(
-        &test_structs_nested_Point_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline uint32_t test_structs_nested_PointRef_get_y(test_structs_nested_PointRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(
-        &test_structs_nested_Point_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 4);
 }
 
 static inline pp_error test_structs_nested_PointBuf_new(
@@ -44794,15 +44521,11 @@ static inline pp_error test_structs_optional_fields_GeneralFieldsRef_encode(
 static inline test_Option_bool test_structs_optional_fields_GeneralFieldsRef_get_one(
     test_structs_optional_fields_GeneralFieldsRef ref
 ) {
-    test_Option_bool value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    test_Option_bool value = {false, false};
+    if (ref.data != NULL && pp_read_bit(ref.data, 20, 0)) {
+        value.present = true;
+        value.value = pp_read_bit(ref.data, 20, 1);
+    }
     return value;
 }
 
@@ -44824,15 +44547,11 @@ static inline test_Option_uuid test_structs_optional_fields_GeneralFieldsRef_get
 static inline test_Option_char test_structs_optional_fields_GeneralFieldsRef_get_three(
     test_structs_optional_fields_GeneralFieldsRef ref
 ) {
-    test_Option_char value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_GeneralFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    test_Option_char value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 20, 3)) {
+        value.present = true;
+        value.value = pp_read_u32(ref.data + 16);
+    }
     return value;
 }
 
@@ -45230,60 +44949,44 @@ static inline pp_error test_structs_optional_fields_IntegerFieldsRef_encode(
 static inline test_Option_u8 test_structs_optional_fields_IntegerFieldsRef_get_one(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_u8 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    test_Option_u8 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 0)) {
+        value.present = true;
+        value.value = pp_read_u8(ref.data);
+    }
     return value;
 }
 
 static inline test_Option_u16 test_structs_optional_fields_IntegerFieldsRef_get_two(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_u16 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    test_Option_u16 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 1)) {
+        value.present = true;
+        value.value = pp_read_u16(ref.data + 1);
+    }
     return value;
 }
 
 static inline test_Option_u32 test_structs_optional_fields_IntegerFieldsRef_get_three(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_u32 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    test_Option_u32 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 2)) {
+        value.present = true;
+        value.value = pp_read_u32(ref.data + 3);
+    }
     return value;
 }
 
 static inline test_Option_u64 test_structs_optional_fields_IntegerFieldsRef_get_four(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_u64 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    test_Option_u64 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 3)) {
+        value.present = true;
+        value.value = pp_read_u64(ref.data + 7);
+    }
     return value;
 }
 
@@ -45305,60 +45008,44 @@ static inline test_Option_u128 test_structs_optional_fields_IntegerFieldsRef_get
 static inline test_Option_i8 test_structs_optional_fields_IntegerFieldsRef_get_six(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_i8 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        5,
-        &value,
-        sizeof value
-    );
+    test_Option_i8 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 5)) {
+        value.present = true;
+        value.value = pp_read_i8(ref.data + 31);
+    }
     return value;
 }
 
 static inline test_Option_i16 test_structs_optional_fields_IntegerFieldsRef_get_seven(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_i16 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        6,
-        &value,
-        sizeof value
-    );
+    test_Option_i16 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 6)) {
+        value.present = true;
+        value.value = pp_read_i16(ref.data + 32);
+    }
     return value;
 }
 
 static inline test_Option_i32 test_structs_optional_fields_IntegerFieldsRef_get_eight(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_i32 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        7,
-        &value,
-        sizeof value
-    );
+    test_Option_i32 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 62, 7)) {
+        value.present = true;
+        value.value = pp_read_i32(ref.data + 34);
+    }
     return value;
 }
 
 static inline test_Option_i64 test_structs_optional_fields_IntegerFieldsRef_get_nine(
     test_structs_optional_fields_IntegerFieldsRef ref
 ) {
-    test_Option_i64 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_IntegerFields_type,
-        ref.data,
-        ref.len,
-        8,
-        &value,
-        sizeof value
-    );
+    test_Option_i64 value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 63, 0)) {
+        value.present = true;
+        value.value = pp_read_i64(ref.data + 38);
+    }
     return value;
 }
 
@@ -46028,30 +45715,22 @@ static inline pp_error test_structs_optional_fields_FloatFieldsRef_encode(
 static inline test_Option_f32 test_structs_optional_fields_FloatFieldsRef_get_one(
     test_structs_optional_fields_FloatFieldsRef ref
 ) {
-    test_Option_f32 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_FloatFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    test_Option_f32 value = {false, 0.0F};
+    if (ref.data != NULL && pp_read_bit(ref.data, 12, 0)) {
+        value.present = true;
+        value.value = pp_read_f32(ref.data);
+    }
     return value;
 }
 
 static inline test_Option_f64 test_structs_optional_fields_FloatFieldsRef_get_two(
     test_structs_optional_fields_FloatFieldsRef ref
 ) {
-    test_Option_f64 value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_FloatFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    test_Option_f64 value = {false, 0.0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 12, 1)) {
+        value.present = true;
+        value.value = pp_read_f64(ref.data + 4);
+    }
     return value;
 }
 
@@ -46348,75 +46027,55 @@ static inline pp_error test_structs_optional_fields_TimeFieldsRef_encode(
 static inline test_Option_nanotime test_structs_optional_fields_TimeFieldsRef_get_one(
     test_structs_optional_fields_TimeFieldsRef ref
 ) {
-    test_Option_nanotime value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
+    test_Option_nanotime value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 36, 0)) {
+        value.present = true;
+        value.value = pp_read_i64(ref.data);
+    }
     return value;
 }
 
 static inline test_Option_microtime test_structs_optional_fields_TimeFieldsRef_get_two(
     test_structs_optional_fields_TimeFieldsRef ref
 ) {
-    test_Option_microtime value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    test_Option_microtime value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 36, 1)) {
+        value.present = true;
+        value.value = pp_read_i64(ref.data + 8);
+    }
     return value;
 }
 
 static inline test_Option_millitime test_structs_optional_fields_TimeFieldsRef_get_three(
     test_structs_optional_fields_TimeFieldsRef ref
 ) {
-    test_Option_millitime value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
+    test_Option_millitime value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 36, 2)) {
+        value.present = true;
+        value.value = pp_read_i64(ref.data + 16);
+    }
     return value;
 }
 
 static inline test_Option_date test_structs_optional_fields_TimeFieldsRef_get_four(
     test_structs_optional_fields_TimeFieldsRef ref
 ) {
-    test_Option_date value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        3,
-        &value,
-        sizeof value
-    );
+    test_Option_date value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 36, 3)) {
+        value.present = true;
+        value.value = pp_read_i32(ref.data + 24);
+    }
     return value;
 }
 
 static inline test_Option_duration test_structs_optional_fields_TimeFieldsRef_get_five(
     test_structs_optional_fields_TimeFieldsRef ref
 ) {
-    test_Option_duration value;
-    pp_ref_struct_field(
-        &test_structs_optional_fields_TimeFields_type,
-        ref.data,
-        ref.len,
-        4,
-        &value,
-        sizeof value
-    );
+    test_Option_duration value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 36, 4)) {
+        value.present = true;
+        value.value = pp_read_i64(ref.data + 28);
+    }
     return value;
 }
 
@@ -48164,42 +47823,24 @@ static inline pp_error test_structs_plain_VectorRef_encode(
 }
 
 static inline float test_structs_plain_VectorRef_get_x(test_structs_plain_VectorRef ref) {
-    float value;
-    pp_ref_struct_field(
-        &test_structs_plain_Vector_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0.0F;
+    }
+    return pp_read_f32(ref.data);
 }
 
 static inline float test_structs_plain_VectorRef_get_y(test_structs_plain_VectorRef ref) {
-    float value;
-    pp_ref_struct_field(
-        &test_structs_plain_Vector_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0.0F;
+    }
+    return pp_read_f32(ref.data + 4);
 }
 
 static inline float test_structs_plain_VectorRef_get_z(test_structs_plain_VectorRef ref) {
-    float value;
-    pp_ref_struct_field(
-        &test_structs_plain_Vector_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0.0F;
+    }
+    return pp_read_f32(ref.data + 8);
 }
 
 static inline pp_error test_structs_plain_VectorBuf_new(
@@ -48681,29 +48322,17 @@ static inline pp_error test_structs_plain_WeightedRef_encode(
 }
 
 static inline uint32_t test_structs_plain_WeightedRef_get_id(test_structs_plain_WeightedRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(
-        &test_structs_plain_Weighted_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline float test_structs_plain_WeightedRef_get_weight(test_structs_plain_WeightedRef ref) {
-    float value;
-    pp_ref_struct_field(
-        &test_structs_plain_Weighted_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0.0F;
+    }
+    return pp_read_f32(ref.data + 4);
 }
 
 static inline pp_error test_structs_plain_WeightedBuf_new(
@@ -48924,15 +48553,17 @@ static inline pp_error test_structs_plain_GlyphRef_encode(
 }
 
 static inline pp_char test_structs_plain_GlyphRef_get_character(test_structs_plain_GlyphRef ref) {
-    pp_char value;
-    pp_ref_struct_field(&test_structs_plain_Glyph_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline double test_structs_plain_GlyphRef_get_width(test_structs_plain_GlyphRef ref) {
-    double value;
-    pp_ref_struct_field(&test_structs_plain_Glyph_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0.0;
+    }
+    return pp_read_f64(ref.data + 4);
 }
 
 static inline pp_uuid test_structs_plain_GlyphRef_get_id(test_structs_plain_GlyphRef ref) {
@@ -49173,29 +48804,17 @@ static inline pp_error test_structs_plain_LettersRef_encode(
 }
 
 static inline pp_char test_structs_plain_LettersRef_get_first(test_structs_plain_LettersRef ref) {
-    pp_char value;
-    pp_ref_struct_field(
-        &test_structs_plain_Letters_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data);
 }
 
 static inline pp_char test_structs_plain_LettersRef_get_second(test_structs_plain_LettersRef ref) {
-    pp_char value;
-    pp_ref_struct_field(
-        &test_structs_plain_Letters_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 4);
 }
 
 static inline pp_error test_structs_plain_LettersBuf_new(
@@ -49416,15 +49035,17 @@ static inline pp_error test_structs_plain_WideRef_encode(
 }
 
 static inline double test_structs_plain_WideRef_get_x(test_structs_plain_WideRef ref) {
-    double value;
-    pp_ref_struct_field(&test_structs_plain_Wide_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0.0;
+    }
+    return pp_read_f64(ref.data);
 }
 
 static inline double test_structs_plain_WideRef_get_y(test_structs_plain_WideRef ref) {
-    double value;
-    pp_ref_struct_field(&test_structs_plain_Wide_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0.0;
+    }
+    return pp_read_f64(ref.data + 8);
 }
 
 static inline pp_error test_structs_plain_WideBuf_new(
@@ -49645,29 +49266,17 @@ static inline pp_error test_structs_plain_PaddedRef_encode(
 }
 
 static inline uint8_t test_structs_plain_PaddedRef_get_small(test_structs_plain_PaddedRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_structs_plain_Padded_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline uint32_t test_structs_plain_PaddedRef_get_large(test_structs_plain_PaddedRef ref) {
-    uint32_t value;
-    pp_ref_struct_field(
-        &test_structs_plain_Padded_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u32(ref.data + 1);
 }
 
 static inline pp_error test_structs_plain_PaddedBuf_new(
@@ -50872,15 +50481,17 @@ static inline pp_error test_time_of_day_HoursRef_encode(
 }
 
 static inline pp_timeofday test_time_of_day_HoursRef_get_opens(test_time_of_day_HoursRef ref) {
-    pp_timeofday value;
-    pp_ref_struct_field(&test_time_of_day_Hours_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u64(ref.data);
 }
 
 static inline pp_timeofday test_time_of_day_HoursRef_get_closes(test_time_of_day_HoursRef ref) {
-    pp_timeofday value;
-    pp_ref_struct_field(&test_time_of_day_Hours_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u64(ref.data + 8);
 }
 
 static inline pp_error test_time_of_day_HoursBuf_new(
@@ -51103,30 +50714,20 @@ static inline pp_error test_time_of_day_TimeOfDayFieldsRef_encode(
 static inline pp_timeofday test_time_of_day_TimeOfDayFieldsRef_get_one(
     test_time_of_day_TimeOfDayFieldsRef ref
 ) {
-    pp_timeofday value;
-    pp_ref_struct_field(
-        &test_time_of_day_TimeOfDayFields_type,
-        ref.data,
-        ref.len,
-        0,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u64(ref.data);
 }
 
 static inline test_Option_timeofday test_time_of_day_TimeOfDayFieldsRef_get_two(
     test_time_of_day_TimeOfDayFieldsRef ref
 ) {
-    test_Option_timeofday value;
-    pp_ref_struct_field(
-        &test_time_of_day_TimeOfDayFields_type,
-        ref.data,
-        ref.len,
-        1,
-        &value,
-        sizeof value
-    );
+    test_Option_timeofday value = {false, 0};
+    if (ref.data != NULL && pp_read_bit(ref.data, 32, 0)) {
+        value.present = true;
+        value.value = pp_read_u64(ref.data + 8);
+    }
     return value;
 }
 
@@ -53940,16 +53541,10 @@ static inline test_Option_variants_shapes_ShapeRef test_variants_fields_VariantF
 static inline uint8_t test_variants_fields_VariantFieldsRef_get_three(
     test_variants_fields_VariantFieldsRef ref
 ) {
-    uint8_t value;
-    pp_ref_struct_field(
-        &test_variants_fields_VariantFields_type,
-        ref.data,
-        ref.len,
-        2,
-        &value,
-        sizeof value
-    );
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error test_variants_fields_VariantFieldsBuf_new(

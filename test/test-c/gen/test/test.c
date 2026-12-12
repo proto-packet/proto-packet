@@ -5,6 +5,1728 @@
 
 #include <stddef.h>
 
+static pp_error test_boxing_Point_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Point_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Point_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_BoxedFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_BoxedFields_write(const void *data, uint8_t *p);
+static pp_error test_boxing_BoxedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_BoxedPoint_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_BoxedPoint_write(const void *data, uint8_t *p);
+static pp_error test_boxing_BoxedPoint_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_BoxedPoints_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_BoxedPoints_write(const void *data, uint8_t *p);
+static pp_error test_boxing_BoxedPoints_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_Node_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Node_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Node_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_Fork_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Fork_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Fork_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_BoxedMessage_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_BoxedMessage_write(const void *data, uint8_t *p);
+static pp_error test_boxing_BoxedMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_Tree_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Tree_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Tree_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_BoxedVariant_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_BoxedVariant_write(const void *data, uint8_t *p);
+static pp_error test_boxing_BoxedVariant_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_Expression_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Expression_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Expression_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_LargeStruct_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_LargeStruct_write(const void *data, uint8_t *p);
+static pp_error test_boxing_LargeStruct_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_LargeMessage_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_LargeMessage_write(const void *data, uint8_t *p);
+static pp_error test_boxing_LargeMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_LargeVariant_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_LargeVariant_write(const void *data, uint8_t *p);
+static pp_error test_boxing_LargeVariant_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_Chain_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Chain_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Chain_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_boxing_Link_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_boxing_Link_write(const void *data, uint8_t *p);
+static pp_error test_boxing_Link_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_OldPoint_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_OldPoint_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_OldPoint_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_Holder_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_Holder_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_Holder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_Sizes_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_Sizes_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_Sizes_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_OldLabel_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_OldLabel_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_OldLabel_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_Label_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_Label_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_Label_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_Amount_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_Amount_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_Amount_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_deprecated_Keyword_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_deprecated_Keyword_write(const void *data, uint8_t *p);
+static pp_error test_deprecated_Keyword_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_enums_fields_EnumFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_enums_fields_EnumFields_write(const void *data, uint8_t *p);
+static pp_error test_enums_fields_EnumFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_enums_fields_EnumCollections_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_enums_fields_EnumCollections_write(const void *data, uint8_t *p);
+static pp_error test_enums_fields_EnumCollections_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_enums_fields_EnumMessage_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_enums_fields_EnumMessage_write(const void *data, uint8_t *p);
+static pp_error test_enums_fields_EnumMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_generic_names_messages_A_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_generic_names_messages_A_write(const void *data, uint8_t *p);
+static pp_error test_generic_names_messages_A_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_generic_names_structs_A_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_generic_names_structs_A_write(const void *data, uint8_t *p);
+static pp_error test_generic_names_structs_A_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_generic_names_variants_A_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_generic_names_variants_A_write(const void *data, uint8_t *p);
+static pp_error test_generic_names_variants_A_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_generic_names_variants_E_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_generic_names_variants_E_write(const void *data, uint8_t *p);
+static pp_error test_generic_names_variants_E_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_imports_Aliases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_imports_Aliases_write(const void *data, uint8_t *p);
+static pp_error test_imports_Aliases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_messages_Vine_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_messages_Vine_write(const void *data, uint8_t *p);
+static pp_error test_levels_messages_Vine_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_structs_Leaf_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_structs_Leaf_write(const void *data, uint8_t *p);
+static pp_error test_levels_structs_Leaf_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_structs_Twig_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_structs_Twig_write(const void *data, uint8_t *p);
+static pp_error test_levels_structs_Twig_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_structs_Bud_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_structs_Bud_write(const void *data, uint8_t *p);
+static pp_error test_levels_structs_Bud_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_structs_Pot_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_structs_Pot_write(const void *data, uint8_t *p);
+static pp_error test_levels_structs_Pot_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_structs_Branch_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_structs_Branch_write(const void *data, uint8_t *p);
+static pp_error test_levels_structs_Branch_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_levels_variants_Fruit_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_levels_variants_Fruit_write(const void *data, uint8_t *p);
+static pp_error test_levels_variants_Fruit_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_collections_Entry_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_collections_Entry_write(const void *data, uint8_t *p);
+static pp_error test_messages_collections_Entry_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_collections_Collections_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_collections_Collections_write(const void *data, uint8_t *p);
+static pp_error test_messages_collections_Collections_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_empty_Empty_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_empty_Empty_write(const void *data, uint8_t *p);
+static pp_error test_messages_empty_Empty_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_fields_GeneralFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_fields_IntegerFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_fields_FloatFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_fields_FloatFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_fields_TimeFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_fields_TimeFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_fields_ListFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_fields_ListFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_fields_NamedFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_fields_NamedFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_names_FunctionNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_names_FunctionNames_write(const void *data, uint8_t *p);
+static pp_error test_messages_names_FunctionNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_names_ClearNames_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_names_ClearNames_write(const void *data, uint8_t *p);
+static pp_error test_messages_names_ClearNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_nested_Label_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_nested_Label_write(const void *data, uint8_t *p);
+static pp_error test_messages_nested_Label_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_nested_NamedFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_nested_NamedFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_nested_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_nested_MessageFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_nested_MessageFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_nested_MessageFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_optional_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_optional_fields_GeneralFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_optional_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_optional_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_optional_fields_IntegerFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_optional_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_optional_fields_FloatFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_optional_fields_FloatFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_optional_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_optional_fields_TimeFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_optional_fields_TimeFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_optional_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_optional_fields_ListFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_optional_fields_ListFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_optional_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_optional_fields_NamedFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_optional_fields_NamedFields_write(const void *data, uint8_t *p);
+static pp_error test_messages_optional_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_tags_UnorderedTags_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_tags_UnorderedTags_write(const void *data, uint8_t *p);
+static pp_error test_messages_tags_UnorderedTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_versions_VersionOne_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_versions_VersionOne_write(const void *data, uint8_t *p);
+static pp_error test_messages_versions_VersionOne_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_messages_versions_VersionTwo_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_messages_versions_VersionTwo_write(const void *data, uint8_t *p);
+static pp_error test_messages_versions_VersionTwo_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_big_ints_BigIntFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_numbers_big_ints_BigIntFields_write(const void *data, uint8_t *p);
+static pp_error test_numbers_big_ints_BigIntFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_big_ints_BigIntMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_numbers_big_ints_BigIntMessage_write(const void *data, uint8_t *p);
+static pp_error test_numbers_big_ints_BigIntMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_big_ints_BigIntCase_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_big_ints_BigIntCase_write(const void *data, uint8_t *p);
+static pp_error test_numbers_big_ints_BigIntCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_fixed_Prices_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_fixed_Prices_write(const void *data, uint8_t *p);
+static pp_error test_numbers_fixed_Prices_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_fixed_FixedFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_fixed_FixedFields_write(const void *data, uint8_t *p);
+static pp_error test_numbers_fixed_FixedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_fixed_FixedMessage_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_fixed_FixedMessage_write(const void *data, uint8_t *p);
+static pp_error test_numbers_fixed_FixedMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_fixed_FixedCase_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_fixed_FixedCase_write(const void *data, uint8_t *p);
+static pp_error test_numbers_fixed_FixedCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_floats_Halves_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_floats_Halves_write(const void *data, uint8_t *p);
+static pp_error test_numbers_floats_Halves_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_floats_Quads_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_floats_Quads_write(const void *data, uint8_t *p);
+static pp_error test_numbers_floats_Quads_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_floats_FloatFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_floats_FloatFields_write(const void *data, uint8_t *p);
+static pp_error test_numbers_floats_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_floats_FloatMessage_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_floats_FloatMessage_write(const void *data, uint8_t *p);
+static pp_error test_numbers_floats_FloatMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_floats_FloatCase_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_floats_FloatCase_write(const void *data, uint8_t *p);
+static pp_error test_numbers_floats_FloatCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_probabilities_Odds_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_numbers_probabilities_Odds_write(const void *data, uint8_t *p);
+static pp_error test_numbers_probabilities_Odds_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_probabilities_ProbabilityFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_numbers_probabilities_ProbabilityFields_write(const void *data, uint8_t *p);
+static pp_error test_numbers_probabilities_ProbabilityFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_probabilities_ProbabilityMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_numbers_probabilities_ProbabilityMessage_write(const void *data, uint8_t *p);
+static pp_error test_numbers_probabilities_ProbabilityMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_numbers_probabilities_ProbabilityCase_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_numbers_probabilities_ProbabilityCase_write(const void *data, uint8_t *p);
+static pp_error test_numbers_probabilities_ProbabilityCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_renames_Node_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_renames_Node_write(const void *data, uint8_t *p);
+static pp_error test_renames_Node_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_renames_NodeLink_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_renames_NodeLink_write(const void *data, uint8_t *p);
+static pp_error test_renames_NodeLink_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_renames_Coords_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_renames_Coords_write(const void *data, uint8_t *p);
+static pp_error test_renames_Coords_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_renames_Labeled_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_renames_Labeled_write(const void *data, uint8_t *p);
+static pp_error test_renames_Labeled_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_renames_Value_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_renames_Value_write(const void *data, uint8_t *p);
+static pp_error test_renames_Value_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_renames_Camel_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_renames_Camel_write(const void *data, uint8_t *p);
+static pp_error test_renames_Camel_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_services_GreetRequest_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_services_GreetRequest_write(const void *data, uint8_t *p);
+static pp_error test_services_GreetRequest_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_services_GreetResponse_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_services_GreetResponse_write(const void *data, uint8_t *p);
+static pp_error test_services_GreetResponse_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_arrays_ArrayFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_arrays_ArrayFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_arrays_ArrayFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_bitsets_BitsetFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_bitsets_BitsetFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_bitsets_BitsetFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_bitsets_BitsetMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_bitsets_BitsetMessage_write(const void *data, uint8_t *p);
+static pp_error test_structs_bitsets_BitsetMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_bitsets_BitsetVariant_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_bitsets_BitsetVariant_write(const void *data, uint8_t *p);
+static pp_error test_structs_bitsets_BitsetVariant_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_empty_Empty_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_empty_Empty_write(const void *data, uint8_t *p);
+static pp_error test_structs_empty_Empty_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_fields_GeneralFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_fields_IntegerFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_fields_FloatFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_fields_FloatFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_fields_TimeFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_fields_TimeFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_fields_ListFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_fields_ListFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_fields_NamedFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_fields_NamedFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_keys_Pair_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_keys_Pair_write(const void *data, uint8_t *p);
+static pp_error test_structs_keys_Pair_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_keys_Labeled_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_keys_Labeled_write(const void *data, uint8_t *p);
+static pp_error test_structs_keys_Labeled_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_keys_KeyOrder_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_keys_KeyOrder_write(const void *data, uint8_t *p);
+static pp_error test_structs_keys_KeyOrder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_layout_ManyBits_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_layout_ManyBits_write(const void *data, uint8_t *p);
+static pp_error test_structs_layout_ManyBits_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_layout_Flags_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_layout_Flags_write(const void *data, uint8_t *p);
+static pp_error test_structs_layout_Flags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_layout_FlagHolder_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_layout_FlagHolder_write(const void *data, uint8_t *p);
+static pp_error test_structs_layout_FlagHolder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_layout_Texts_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_layout_Texts_write(const void *data, uint8_t *p);
+static pp_error test_structs_layout_Texts_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_layout_TextHolder_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_layout_TextHolder_write(const void *data, uint8_t *p);
+static pp_error test_structs_layout_TextHolder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_layout_OddArrays_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_layout_OddArrays_write(const void *data, uint8_t *p);
+static pp_error test_structs_layout_OddArrays_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_lists_ListFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_lists_ListFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_lists_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_lists_Tree_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_lists_Tree_write(const void *data, uint8_t *p);
+static pp_error test_structs_lists_Tree_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_maps_MapFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_maps_MapFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_maps_MapFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_names_FunctionNames_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_names_FunctionNames_write(const void *data, uint8_t *p);
+static pp_error test_structs_names_FunctionNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_names_KeywordNames_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_names_KeywordNames_write(const void *data, uint8_t *p);
+static pp_error test_structs_names_KeywordNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_names_ClearNames_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_names_ClearNames_write(const void *data, uint8_t *p);
+static pp_error test_structs_names_ClearNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_nested_Point_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_nested_Point_write(const void *data, uint8_t *p);
+static pp_error test_structs_nested_Point_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_nested_StructFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_nested_StructFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_nested_StructFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_fields_GeneralFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_fields_IntegerFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_fields_FloatFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_fields_FloatFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_fields_TimeFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_fields_TimeFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_fields_ListFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_fields_ListFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_fields_NamedFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_fields_NamedFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_values_Shape_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_values_Shape_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_values_Shape_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_optional_values_OptionalValues_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_structs_optional_values_OptionalValues_write(const void *data, uint8_t *p);
+static pp_error test_structs_optional_values_OptionalValues_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Vector_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Vector_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Vector_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Triangle_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Triangle_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Triangle_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Weighted_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Weighted_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Weighted_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Glyph_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Glyph_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Glyph_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Letters_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Letters_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Letters_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Wide_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Wide_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Wide_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_Padded_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_Padded_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_Padded_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_plain_PlainLists_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_plain_PlainLists_write(const void *data, uint8_t *p);
+static pp_error test_structs_plain_PlainLists_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_sets_SetFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_sets_SetFields_write(const void *data, uint8_t *p);
+static pp_error test_structs_sets_SetFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_structs_types_SpecialTypes_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_structs_types_SpecialTypes_write(const void *data, uint8_t *p);
+static pp_error test_structs_types_SpecialTypes_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_time_of_day_Hours_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_time_of_day_Hours_write(const void *data, uint8_t *p);
+static pp_error test_time_of_day_Hours_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_time_of_day_TimeOfDayFields_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_time_of_day_TimeOfDayFields_write(const void *data, uint8_t *p);
+static pp_error test_time_of_day_TimeOfDayFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_time_of_day_TimeOfDayMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_time_of_day_TimeOfDayMessage_write(const void *data, uint8_t *p);
+static pp_error test_time_of_day_TimeOfDayMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_time_of_day_TimeOfDayCase_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_time_of_day_TimeOfDayCase_write(const void *data, uint8_t *p);
+static pp_error test_time_of_day_TimeOfDayCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_cases_GeneralCases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_cases_GeneralCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_cases_GeneralCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_cases_IntegerCases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_cases_IntegerCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_cases_IntegerCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_cases_FloatCases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_cases_FloatCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_cases_FloatCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_cases_TimeCases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_cases_TimeCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_cases_TimeCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_cases_ListCases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_cases_ListCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_cases_ListCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_cases_NamedCases_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_cases_NamedCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_cases_NamedCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_empty_cases_Value_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_empty_cases_Value_write(const void *data, uint8_t *p);
+static pp_error test_variants_empty_cases_Value_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_empty_cases_Signal_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_empty_cases_Signal_write(const void *data, uint8_t *p);
+static pp_error test_variants_empty_cases_Signal_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_fields_VariantFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_fields_VariantFields_write(const void *data, uint8_t *p);
+static pp_error test_variants_fields_VariantFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_fields_VariantMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_fields_VariantMessage_write(const void *data, uint8_t *p);
+static pp_error test_variants_fields_VariantMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_names_FunctionNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_names_FunctionNames_write(const void *data, uint8_t *p);
+static pp_error test_variants_names_FunctionNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_names_EmptyFormNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_names_EmptyFormNames_write(const void *data, uint8_t *p);
+static pp_error test_variants_names_EmptyFormNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_optional_cases_GeneralCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_optional_cases_GeneralCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_optional_cases_GeneralCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_optional_cases_IntegerCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_optional_cases_IntegerCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_optional_cases_IntegerCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_optional_cases_FloatCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_optional_cases_FloatCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_optional_cases_FloatCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_optional_cases_TimeCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_optional_cases_TimeCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_optional_cases_TimeCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_optional_cases_ListCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_optional_cases_ListCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_optional_cases_ListCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_optional_cases_NamedCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+);
+static uint8_t *test_variants_optional_cases_NamedCases_write(const void *data, uint8_t *p);
+static pp_error test_variants_optional_cases_NamedCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_shapes_Empty_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_shapes_Empty_write(const void *data, uint8_t *p);
+static pp_error test_variants_shapes_Empty_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_shapes_Shape_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_shapes_Shape_write(const void *data, uint8_t *p);
+static pp_error test_variants_shapes_Shape_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error test_variants_shapes_ShapeTwo_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_variants_shapes_ShapeTwo_write(const void *data, uint8_t *p);
+static pp_error test_variants_shapes_ShapeTwo_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
 static const pp_enum_case test_boxing_Color_cases[] = {
     {1, "Red"},
 };
@@ -18,6 +1740,51 @@ const pp_type test_boxing_Color_type = {
     2,
     "boxing.Color",
     &test_boxing_Color_info,
+    NULL,
+};
+
+static pp_error test_boxing_Point_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 8;
+    return PP_OK;
+}
+
+static uint8_t *test_boxing_Point_write(const void *data, uint8_t *p) {
+    const test_boxing_Point *value = data;
+    memset(p, 0, 8);
+    pp_put_i32(p, value->x);
+    pp_put_i32(p + 4, value->y);
+    return p + 8;
+}
+
+static pp_error test_boxing_Point_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_boxing_Point scratch;
+    test_boxing_Point *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->x = pp_read_i32(p);
+    value->y = pp_read_i32(p + 4);
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_Point_codec = {
+    test_boxing_Point_measure,
+    test_boxing_Point_write,
+    test_boxing_Point_read,
 };
 
 static const pp_struct_field test_boxing_Point_fields[] = {
@@ -54,6 +1821,113 @@ const pp_type test_boxing_Point_type = {
     8,
     "boxing.Point",
     &test_boxing_Point_info,
+    &test_boxing_Point_codec,
+};
+
+static pp_error test_boxing_BoxedFields_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_BoxedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 25;
+    PP_TRY(pp_check_box(value->one));
+    PP_TRY(test_boxing_Point_measure(value->one, levels - 1, &checked));
+    if (value->two != NULL) {
+        PP_TRY(test_boxing_Point_measure(value->two, levels - 1, &checked));
+    }
+    PP_TRY(pp_check_box(value->three));
+    PP_TRY(pp_measure_value(&test_Array3_u16_type, value->three, levels - 1, &checked));
+    if (value->four != NULL) {
+        PP_TRY(pp_measure_value(&test_Array2_string_type, value->four, levels - 1, &size));
+    }
+    PP_TRY(pp_check_enum(value->five));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_BoxedFields_write(const void *data, uint8_t *p) {
+    const test_boxing_BoxedFields *value = data;
+    memset(p, 0, 25);
+    uint8_t *q = p + 25;
+    test_boxing_Point_write(value->one, p);
+    if (value->two != NULL) {
+        pp_put_bit(p, 24, 0, true);
+        test_boxing_Point_write(value->two, p + 8);
+    }
+    pp_put_value(&test_Array3_u16_type, value->three, p + 16);
+    if (value->four != NULL) {
+        pp_put_bit(p, 24, 1, true);
+        q = pp_put_value(&test_Array2_string_type, value->four, q);
+    }
+    pp_put_u16(p + 22, value->five);
+    return q;
+}
+
+static pp_error test_boxing_BoxedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_BoxedFields scratch;
+    test_boxing_BoxedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 25) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[24] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 25;
+    size_t ends_len = n - 25;
+    pp_bytes entry;
+    PP_TRY(pp_load_box(
+        arena,
+        sizeof(test_boxing_Point),
+        _Alignof(test_boxing_Point),
+        (void *)&value->one
+    ));
+    PP_TRY(test_boxing_Point_read(p, 8, arena, levels - 1, value->one));
+    if (pp_read_bit(p, 24, 0)) {
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_boxing_Point),
+            _Alignof(test_boxing_Point),
+            (void *)&value->two
+        ));
+        PP_TRY(test_boxing_Point_read(p + 8, 8, arena, levels - 1, value->two));
+    } else {
+        PP_TRY(pp_check_absent(p + 8, 8));
+    }
+    PP_TRY(pp_load_box(arena, sizeof(uint16_t[3]), _Alignof(uint16_t[3]), (void *)&value->three));
+    PP_TRY(pp_load_value(&test_Array3_u16_type, p + 16, 6, arena, levels - 1, value->three));
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    if (pp_read_bit(p, 24, 1)) {
+        PP_TRY(
+            pp_load_box(arena, sizeof(pp_string[2]), _Alignof(pp_string[2]), (void *)&value->four)
+        );
+        PP_TRY(pp_load_value(
+            &test_Array2_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            value->four
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    PP_TRY(pp_load_enum(p + 22, &value->five));
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_BoxedFields_codec = {
+    test_boxing_BoxedFields_measure,
+    test_boxing_BoxedFields_write,
+    test_boxing_BoxedFields_read,
 };
 
 static const pp_struct_field test_boxing_BoxedFields_fields[] = {
@@ -131,6 +2005,57 @@ const pp_type test_boxing_BoxedFields_type = {
     PP_VARIABLE_SIZE,
     "boxing.BoxedFields",
     &test_boxing_BoxedFields_info,
+    &test_boxing_BoxedFields_codec,
+};
+
+static pp_error test_boxing_BoxedPoint_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_BoxedPoint *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(pp_check_box(value->point));
+    PP_TRY(test_boxing_Point_measure(value->point, levels - 1, &checked));
+    *len += 8;
+    return PP_OK;
+}
+
+static uint8_t *test_boxing_BoxedPoint_write(const void *data, uint8_t *p) {
+    const test_boxing_BoxedPoint *value = data;
+    memset(p, 0, 8);
+    test_boxing_Point_write(value->point, p);
+    return p + 8;
+}
+
+static pp_error test_boxing_BoxedPoint_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_BoxedPoint scratch;
+    test_boxing_BoxedPoint *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_box(
+        arena,
+        sizeof(test_boxing_Point),
+        _Alignof(test_boxing_Point),
+        (void *)&value->point
+    ));
+    PP_TRY(test_boxing_Point_read(p, 8, arena, levels - 1, value->point));
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_BoxedPoint_codec = {
+    test_boxing_BoxedPoint_measure,
+    test_boxing_BoxedPoint_write,
+    test_boxing_BoxedPoint_read,
 };
 
 static const pp_struct_field test_boxing_BoxedPoint_fields[] = {
@@ -164,6 +2089,57 @@ const pp_type test_boxing_BoxedPoint_type = {
     8,
     "boxing.BoxedPoint",
     &test_boxing_BoxedPoint_info,
+    &test_boxing_BoxedPoint_codec,
+};
+
+static pp_error test_boxing_BoxedPoints_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_BoxedPoints *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 0;
+    PP_TRY(pp_measure_value(&test_List_boxing_BoxedPoint_type, &value->points, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_BoxedPoints_write(const void *data, uint8_t *p) {
+    const test_boxing_BoxedPoints *value = data;
+    uint8_t *q = p;
+    q = pp_put_value(&test_List_boxing_BoxedPoint_type, &value->points, q);
+    return q;
+}
+
+static pp_error test_boxing_BoxedPoints_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_BoxedPoints scratch;
+    test_boxing_BoxedPoints *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    const uint8_t *ends = p;
+    size_t ends_len = n - 0;
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_value(
+        &test_List_boxing_BoxedPoint_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->points
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_BoxedPoints_codec = {
+    test_boxing_BoxedPoints_measure,
+    test_boxing_BoxedPoints_write,
+    test_boxing_BoxedPoints_read,
 };
 
 static const pp_struct_field test_boxing_BoxedPoints_fields[] = {
@@ -197,6 +2173,74 @@ const pp_type test_boxing_BoxedPoints_type = {
     PP_VARIABLE_SIZE,
     "boxing.BoxedPoints",
     &test_boxing_BoxedPoints_info,
+    &test_boxing_BoxedPoints_codec,
+};
+
+static pp_error test_boxing_Node_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_Node *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 5;
+    if (value->next != NULL) {
+        PP_TRY(test_boxing_Node_measure(value->next, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_Node_write(const void *data, uint8_t *p) {
+    const test_boxing_Node *value = data;
+    memset(p, 0, 5);
+    uint8_t *q = p + 5;
+    pp_put_u32(p, value->value);
+    if (value->next != NULL) {
+        pp_put_bit(p, 4, 0, true);
+        q = test_boxing_Node_write(value->next, q);
+    }
+    return q;
+}
+
+static pp_error test_boxing_Node_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_Node scratch;
+    test_boxing_Node *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[4] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 5;
+    size_t ends_len = n - 5;
+    pp_bytes entry;
+    value->value = pp_read_u32(p);
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    if (pp_read_bit(p, 4, 0)) {
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_boxing_Node),
+            _Alignof(test_boxing_Node),
+            (void *)&value->next
+        ));
+        PP_TRY(test_boxing_Node_read(entry.data, entry.len, arena, levels - 1, value->next));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_Node_codec = {
+    test_boxing_Node_measure,
+    test_boxing_Node_write,
+    test_boxing_Node_read,
 };
 
 static const pp_struct_field test_boxing_Node_fields[] = {
@@ -233,6 +2277,81 @@ const pp_type test_boxing_Node_type = {
     PP_VARIABLE_SIZE,
     "boxing.Node",
     &test_boxing_Node_info,
+    &test_boxing_Node_codec,
+};
+
+static pp_error test_boxing_Fork_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_Fork *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 5;
+    if (value->branches != NULL) {
+        PP_TRY(pp_measure_value(&test_Array2_boxing_Fork_type, value->branches, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_Fork_write(const void *data, uint8_t *p) {
+    const test_boxing_Fork *value = data;
+    memset(p, 0, 5);
+    uint8_t *q = p + 5;
+    pp_put_u32(p, value->value);
+    if (value->branches != NULL) {
+        pp_put_bit(p, 4, 0, true);
+        q = pp_put_value(&test_Array2_boxing_Fork_type, value->branches, q);
+    }
+    return q;
+}
+
+static pp_error test_boxing_Fork_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_Fork scratch;
+    test_boxing_Fork *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[4] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 5;
+    size_t ends_len = n - 5;
+    pp_bytes entry;
+    value->value = pp_read_u32(p);
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    if (pp_read_bit(p, 4, 0)) {
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_boxing_Fork[2]),
+            _Alignof(test_boxing_Fork[2]),
+            (void *)&value->branches
+        ));
+        PP_TRY(pp_load_value(
+            &test_Array2_boxing_Fork_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            value->branches
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_Fork_codec = {
+    test_boxing_Fork_measure,
+    test_boxing_Fork_write,
+    test_boxing_Fork_read,
 };
 
 static const pp_struct_field test_boxing_Fork_fields[] = {
@@ -269,6 +2388,146 @@ const pp_type test_boxing_Fork_type = {
     PP_VARIABLE_SIZE,
     "boxing.Fork",
     &test_boxing_Fork_info,
+    &test_boxing_Fork_codec,
+};
+
+static pp_error test_boxing_BoxedMessage_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_BoxedMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_boxing_BoxedMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one != NULL) {
+        PP_TRY(test_boxing_Point_measure(value->one, levels - 1, &size));
+        count++;
+    }
+    if (value->two != NULL) {
+        PP_TRY(pp_measure_value(&test_Array2_u8_type, value->two, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(
+            &test_OptionBox_boxing_Point_type,
+            (const void *)&value->three.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_boxing_BoxedMessage_write(const void *data, uint8_t *p) {
+    const test_boxing_BoxedMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_boxing_BoxedMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one != NULL);
+    bits |= pp_tag_bit(2, value->two != NULL);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one != NULL) {
+        q = test_boxing_Point_write(value->one, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two != NULL) {
+        q = pp_put_value(&test_Array2_u8_type, value->two, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_OptionBox_boxing_Point_type, (const void *)&value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_boxing_BoxedMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_BoxedMessage scratch;
+    test_boxing_BoxedMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_boxing_BoxedMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        PP_TRY(pp_check_len(entry.len, 8));
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_boxing_Point),
+            _Alignof(test_boxing_Point),
+            (void *)&value->one
+        ));
+        PP_TRY(test_boxing_Point_read(entry.data, entry.len, arena, levels - 1, value->one));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        PP_TRY(pp_load_box(arena, sizeof(uint8_t[2]), _Alignof(uint8_t[2]), (void *)&value->two));
+        PP_TRY(pp_load_value(
+            &test_Array2_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            value->two
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_OptionBox_boxing_Point_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            (void *)&value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_BoxedMessage_codec = {
+    test_boxing_BoxedMessage_measure,
+    test_boxing_BoxedMessage_write,
+    test_boxing_BoxedMessage_read,
 };
 
 static const pp_message_field test_boxing_BoxedMessage_fields[] = {
@@ -296,6 +2555,132 @@ const pp_type test_boxing_BoxedMessage_type = {
     PP_VARIABLE_SIZE,
     "boxing.BoxedMessage",
     &test_boxing_BoxedMessage_info,
+    &test_boxing_BoxedMessage_codec,
+};
+
+static pp_error test_boxing_Tree_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_Tree *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_boxing_Tree_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->value.present) {
+        size += 4;
+        count++;
+    }
+    if (value->left != NULL) {
+        PP_TRY(test_boxing_Tree_measure(value->left, levels - 1, &size));
+        count++;
+    }
+    if (value->right != NULL) {
+        PP_TRY(test_boxing_Tree_measure(value->right, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_boxing_Tree_write(const void *data, uint8_t *p) {
+    const test_boxing_Tree *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_boxing_Tree_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->value.present);
+    bits |= pp_tag_bit(2, value->left != NULL);
+    bits |= pp_tag_bit(3, value->right != NULL);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->value.present) {
+        q = pp_put_u32(q, value->value.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->left != NULL) {
+        q = test_boxing_Tree_write(value->left, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->right != NULL) {
+        q = test_boxing_Tree_write(value->right, q);
+    }
+    return q;
+}
+
+static pp_error test_boxing_Tree_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_Tree scratch;
+    test_boxing_Tree *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_boxing_Tree_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->value.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->value.value = pp_read_u32(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_boxing_Tree),
+            _Alignof(test_boxing_Tree),
+            (void *)&value->left
+        ));
+        PP_TRY(test_boxing_Tree_read(entry.data, entry.len, arena, levels - 1, value->left));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_boxing_Tree),
+            _Alignof(test_boxing_Tree),
+            (void *)&value->right
+        ));
+        PP_TRY(test_boxing_Tree_read(entry.data, entry.len, arena, levels - 1, value->right));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_Tree_codec = {
+    test_boxing_Tree_measure,
+    test_boxing_Tree_write,
+    test_boxing_Tree_read,
 };
 
 static const pp_message_field test_boxing_Tree_fields[] = {
@@ -318,6 +2703,112 @@ const pp_type test_boxing_Tree_type = {
     PP_VARIABLE_SIZE,
     "boxing.Tree",
     &test_boxing_Tree_info,
+    &test_boxing_Tree_codec,
+};
+
+static pp_error test_boxing_BoxedVariant_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_BoxedVariant *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_BoxedVariant_One:
+            PP_TRY(pp_check_box(value->one));
+            PP_TRY(test_boxing_Point_measure(value->one, levels - 1, &size));
+            break;
+        case test_boxing_BoxedVariant_Two:
+            PP_TRY(pp_check_box(value->two));
+            PP_TRY(pp_measure_value(&test_Array2_u8_type, value->two, levels - 1, &size));
+            break;
+        case test_boxing_BoxedVariant_Three:
+            PP_TRY(pp_measure_value(
+                &test_OptionBox_boxing_Point_type,
+                (const void *)&value->three,
+                levels - 1,
+                &size
+            ));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_BoxedVariant_write(const void *data, uint8_t *p) {
+    const test_boxing_BoxedVariant *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_boxing_BoxedVariant_One:
+            return test_boxing_Point_write(value->one, q);
+        case test_boxing_BoxedVariant_Two:
+            return pp_put_value(&test_Array2_u8_type, value->two, q);
+        case test_boxing_BoxedVariant_Three:
+            return pp_put_value(&test_OptionBox_boxing_Point_type, (const void *)&value->three, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_boxing_BoxedVariant_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_BoxedVariant scratch;
+    test_boxing_BoxedVariant *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_BoxedVariant_One:
+            PP_TRY(pp_check_len(n - 2, 8));
+            PP_TRY(pp_load_box(
+                arena,
+                sizeof(test_boxing_Point),
+                _Alignof(test_boxing_Point),
+                (void *)&value->one
+            ));
+            PP_TRY(test_boxing_Point_read(p + 2, n - 2, arena, levels - 1, value->one));
+            return PP_OK;
+        case test_boxing_BoxedVariant_Two:
+            PP_TRY(
+                pp_load_box(arena, sizeof(uint8_t[2]), _Alignof(uint8_t[2]), (void *)&value->two)
+            );
+            PP_TRY(
+                pp_load_value(&test_Array2_u8_type, p + 2, n - 2, arena, levels - 1, value->two)
+            );
+            return PP_OK;
+        case test_boxing_BoxedVariant_Three:
+            PP_TRY(pp_load_value(
+                &test_OptionBox_boxing_Point_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                (void *)&value->three
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_boxing_BoxedVariant_codec = {
+    test_boxing_BoxedVariant_measure,
+    test_boxing_BoxedVariant_write,
+    test_boxing_BoxedVariant_read,
 };
 
 static const pp_variant_case test_boxing_BoxedVariant_cases[] = {
@@ -339,6 +2830,130 @@ const pp_type test_boxing_BoxedVariant_type = {
     PP_VARIABLE_SIZE,
     "boxing.BoxedVariant",
     &test_boxing_BoxedVariant_info,
+    &test_boxing_BoxedVariant_codec,
+};
+
+static pp_error test_boxing_Expression_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_Expression *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_Expression_Number:
+            size += 8;
+            break;
+        case test_boxing_Expression_Negate:
+            PP_TRY(pp_check_box(value->negate));
+            PP_TRY(test_boxing_Expression_measure(value->negate, levels - 1, &size));
+            break;
+        case test_boxing_Expression_Pair:
+            PP_TRY(pp_check_box(value->pair));
+            PP_TRY(pp_measure_value(
+                &test_Array2_boxing_Expression_type,
+                value->pair,
+                levels - 1,
+                &size
+            ));
+            break;
+        case test_boxing_Expression_All:
+            PP_TRY(
+                pp_measure_value(&test_List_boxing_Expression_type, &value->all, levels - 1, &size)
+            );
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_Expression_write(const void *data, uint8_t *p) {
+    const test_boxing_Expression *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_boxing_Expression_Number:
+            return pp_put_i64(q, value->number);
+        case test_boxing_Expression_Negate:
+            return test_boxing_Expression_write(value->negate, q);
+        case test_boxing_Expression_Pair:
+            return pp_put_value(&test_Array2_boxing_Expression_type, value->pair, q);
+        case test_boxing_Expression_All:
+            return pp_put_value(&test_List_boxing_Expression_type, &value->all, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_boxing_Expression_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_Expression scratch;
+    test_boxing_Expression *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_Expression_Number:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->number = pp_read_i64(p + 2);
+            return PP_OK;
+        case test_boxing_Expression_Negate:
+            PP_TRY(pp_load_box(
+                arena,
+                sizeof(test_boxing_Expression),
+                _Alignof(test_boxing_Expression),
+                (void *)&value->negate
+            ));
+            PP_TRY(test_boxing_Expression_read(p + 2, n - 2, arena, levels - 1, value->negate));
+            return PP_OK;
+        case test_boxing_Expression_Pair:
+            PP_TRY(pp_load_box(
+                arena,
+                sizeof(test_boxing_Expression[2]),
+                _Alignof(test_boxing_Expression[2]),
+                (void *)&value->pair
+            ));
+            PP_TRY(pp_load_value(
+                &test_Array2_boxing_Expression_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                value->pair
+            ));
+            return PP_OK;
+        case test_boxing_Expression_All:
+            PP_TRY(pp_load_value(
+                &test_List_boxing_Expression_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->all
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_boxing_Expression_codec = {
+    test_boxing_Expression_measure,
+    test_boxing_Expression_write,
+    test_boxing_Expression_read,
 };
 
 static const pp_variant_case test_boxing_Expression_cases[] = {
@@ -361,6 +2976,57 @@ const pp_type test_boxing_Expression_type = {
     PP_VARIABLE_SIZE,
     "boxing.Expression",
     &test_boxing_Expression_info,
+    &test_boxing_Expression_codec,
+};
+
+static pp_error test_boxing_LargeStruct_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_LargeStruct *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(pp_check_box(value->large));
+    PP_TRY(pp_measure_value(&test_Array4194304_u8_type, value->large, levels - 1, &checked));
+    *len += 4194304;
+    return PP_OK;
+}
+
+static uint8_t *test_boxing_LargeStruct_write(const void *data, uint8_t *p) {
+    const test_boxing_LargeStruct *value = data;
+    memset(p, 0, 4194304);
+    pp_put_value(&test_Array4194304_u8_type, value->large, p);
+    return p + 4194304;
+}
+
+static pp_error test_boxing_LargeStruct_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_LargeStruct scratch;
+    test_boxing_LargeStruct *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4194304) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_box(
+        arena,
+        sizeof(uint8_t[4194304]),
+        _Alignof(uint8_t[4194304]),
+        (void *)&value->large
+    ));
+    PP_TRY(pp_load_value(&test_Array4194304_u8_type, p, 4194304, arena, levels - 1, value->large));
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_LargeStruct_codec = {
+    test_boxing_LargeStruct_measure,
+    test_boxing_LargeStruct_write,
+    test_boxing_LargeStruct_read,
 };
 
 static const pp_struct_field test_boxing_LargeStruct_fields[] = {
@@ -394,6 +3060,103 @@ const pp_type test_boxing_LargeStruct_type = {
     4194304,
     "boxing.LargeStruct",
     &test_boxing_LargeStruct_info,
+    &test_boxing_LargeStruct_codec,
+};
+
+static pp_error test_boxing_LargeMessage_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_LargeMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_boxing_LargeMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->large != NULL) {
+        PP_TRY(pp_measure_value(&test_Array4194304_u8_type, value->large, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_boxing_LargeMessage_write(const void *data, uint8_t *p) {
+    const test_boxing_LargeMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_boxing_LargeMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->large != NULL);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->large != NULL) {
+        q = pp_put_value(&test_Array4194304_u8_type, value->large, q);
+    }
+    return q;
+}
+
+static pp_error test_boxing_LargeMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_LargeMessage scratch;
+    test_boxing_LargeMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_boxing_LargeMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(uint8_t[4194304]),
+            _Alignof(uint8_t[4194304]),
+            (void *)&value->large
+        ));
+        PP_TRY(pp_load_value(
+            &test_Array4194304_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            value->large
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_LargeMessage_codec = {
+    test_boxing_LargeMessage_measure,
+    test_boxing_LargeMessage_write,
+    test_boxing_LargeMessage_read,
 };
 
 static const pp_message_field test_boxing_LargeMessage_fields[] = {
@@ -414,6 +3177,84 @@ const pp_type test_boxing_LargeMessage_type = {
     PP_VARIABLE_SIZE,
     "boxing.LargeMessage",
     &test_boxing_LargeMessage_info,
+    &test_boxing_LargeMessage_codec,
+};
+
+static pp_error test_boxing_LargeVariant_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_LargeVariant *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_LargeVariant_Large:
+            PP_TRY(pp_check_box(value->large));
+            PP_TRY(pp_measure_value(&test_Array4194304_u8_type, value->large, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_LargeVariant_write(const void *data, uint8_t *p) {
+    const test_boxing_LargeVariant *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_boxing_LargeVariant_Large:
+            return pp_put_value(&test_Array4194304_u8_type, value->large, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_boxing_LargeVariant_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_LargeVariant scratch;
+    test_boxing_LargeVariant *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_LargeVariant_Large:
+            PP_TRY(pp_load_box(
+                arena,
+                sizeof(uint8_t[4194304]),
+                _Alignof(uint8_t[4194304]),
+                (void *)&value->large
+            ));
+            PP_TRY(pp_load_value(
+                &test_Array4194304_u8_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                value->large
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_boxing_LargeVariant_codec = {
+    test_boxing_LargeVariant_measure,
+    test_boxing_LargeVariant_write,
+    test_boxing_LargeVariant_read,
 };
 
 static const pp_variant_case test_boxing_LargeVariant_cases[] = {
@@ -433,6 +3274,83 @@ const pp_type test_boxing_LargeVariant_type = {
     PP_VARIABLE_SIZE,
     "boxing.LargeVariant",
     &test_boxing_LargeVariant_info,
+    &test_boxing_LargeVariant_codec,
+};
+
+static pp_error test_boxing_Chain_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_Chain *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_Chain_End:
+            break;
+        case test_boxing_Chain_Next:
+            PP_TRY(pp_check_box(value->next));
+            PP_TRY(test_boxing_Link_measure(value->next, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_Chain_write(const void *data, uint8_t *p) {
+    const test_boxing_Chain *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_boxing_Chain_End:
+            return q;
+        case test_boxing_Chain_Next:
+            return test_boxing_Link_write(value->next, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_boxing_Chain_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_Chain scratch;
+    test_boxing_Chain *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_boxing_Chain_End:
+            return pp_check_len(n, 2);
+        case test_boxing_Chain_Next:
+            PP_TRY(pp_load_box(
+                arena,
+                sizeof(test_boxing_Link),
+                _Alignof(test_boxing_Link),
+                (void *)&value->next
+            ));
+            PP_TRY(test_boxing_Link_read(p + 2, n - 2, arena, levels - 1, value->next));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_boxing_Chain_codec = {
+    test_boxing_Chain_measure,
+    test_boxing_Chain_write,
+    test_boxing_Chain_read,
 };
 
 static const pp_variant_case test_boxing_Chain_cases[] = {
@@ -453,6 +3371,56 @@ const pp_type test_boxing_Chain_type = {
     PP_VARIABLE_SIZE,
     "boxing.Chain",
     &test_boxing_Chain_info,
+    &test_boxing_Chain_codec,
+};
+
+static pp_error test_boxing_Link_measure(const void *data, int levels, size_t *len) {
+    const test_boxing_Link *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 4;
+    PP_TRY(test_boxing_Chain_measure(&value->rest, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_boxing_Link_write(const void *data, uint8_t *p) {
+    const test_boxing_Link *value = data;
+    memset(p, 0, 4);
+    uint8_t *q = p + 4;
+    pp_put_u32(p, value->value);
+    q = test_boxing_Chain_write(&value->rest, q);
+    return q;
+}
+
+static pp_error test_boxing_Link_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_boxing_Link scratch;
+    test_boxing_Link *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 4;
+    size_t ends_len = n - 4;
+    pp_bytes entry;
+    value->value = pp_read_u32(p);
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(test_boxing_Chain_read(entry.data, entry.len, arena, levels - 1, &value->rest));
+    return PP_OK;
+}
+
+static const pp_codec test_boxing_Link_codec = {
+    test_boxing_Link_measure,
+    test_boxing_Link_write,
+    test_boxing_Link_read,
 };
 
 static const pp_struct_field test_boxing_Link_fields[] = {
@@ -489,6 +3457,49 @@ const pp_type test_boxing_Link_type = {
     PP_VARIABLE_SIZE,
     "boxing.Link",
     &test_boxing_Link_info,
+    &test_boxing_Link_codec,
+};
+
+static pp_error test_deprecated_OldPoint_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_deprecated_OldPoint_write(const void *data, uint8_t *p) {
+    const test_deprecated_OldPoint *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->x);
+    return p + 1;
+}
+
+static pp_error test_deprecated_OldPoint_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_deprecated_OldPoint scratch;
+    test_deprecated_OldPoint *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->x = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_deprecated_OldPoint_codec = {
+    test_deprecated_OldPoint_measure,
+    test_deprecated_OldPoint_write,
+    test_deprecated_OldPoint_read,
 };
 
 static const pp_struct_field test_deprecated_OldPoint_fields[] = {
@@ -522,6 +3533,50 @@ const pp_type test_deprecated_OldPoint_type = {
     1,
     "deprecated.OldPoint",
     &test_deprecated_OldPoint_info,
+    &test_deprecated_OldPoint_codec,
+};
+
+static pp_error test_deprecated_Holder_measure(const void *data, int levels, size_t *len) {
+    const test_deprecated_Holder *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(test_deprecated_OldPoint_measure(&value->point, levels - 1, &checked));
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_deprecated_Holder_write(const void *data, uint8_t *p) {
+    const test_deprecated_Holder *value = data;
+    memset(p, 0, 1);
+    test_deprecated_OldPoint_write(&value->point, p);
+    return p + 1;
+}
+
+static pp_error test_deprecated_Holder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_deprecated_Holder scratch;
+    test_deprecated_Holder *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(test_deprecated_OldPoint_read(p, 1, arena, levels - 1, &value->point));
+    return PP_OK;
+}
+
+static const pp_codec test_deprecated_Holder_codec = {
+    test_deprecated_Holder_measure,
+    test_deprecated_Holder_write,
+    test_deprecated_Holder_read,
 };
 
 static const pp_struct_field test_deprecated_Holder_fields[] = {
@@ -555,6 +3610,65 @@ const pp_type test_deprecated_Holder_type = {
     1,
     "deprecated.Holder",
     &test_deprecated_Holder_info,
+    &test_deprecated_Holder_codec,
+};
+
+static pp_error test_deprecated_Sizes_measure(const void *data, int levels, size_t *len) {
+    const test_deprecated_Sizes *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    PP_TRY(pp_measure_value(&test_List_string_type, &value->old_names, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_deprecated_Sizes_write(const void *data, uint8_t *p) {
+    const test_deprecated_Sizes *value = data;
+    memset(p, 0, 2);
+    uint8_t *q = p + 2;
+    pp_put_u8(p, value->width);
+    pp_put_u8(p + 1, value->old_width);
+    q = pp_put_value(&test_List_string_type, &value->old_names, q);
+    return q;
+}
+
+static pp_error test_deprecated_Sizes_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_deprecated_Sizes scratch;
+    test_deprecated_Sizes *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 2;
+    size_t ends_len = n - 2;
+    pp_bytes entry;
+    value->width = pp_read_u8(p);
+    value->old_width = pp_read_u8(p + 1);
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_value(
+        &test_List_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->old_names
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_deprecated_Sizes_codec = {
+    test_deprecated_Sizes_measure,
+    test_deprecated_Sizes_write,
+    test_deprecated_Sizes_read,
 };
 
 static const pp_struct_field test_deprecated_Sizes_fields[] = {
@@ -610,6 +3724,91 @@ const pp_type test_deprecated_Sizes_type = {
     PP_VARIABLE_SIZE,
     "deprecated.Sizes",
     &test_deprecated_Sizes_info,
+    &test_deprecated_Sizes_codec,
+};
+
+static pp_error test_deprecated_OldLabel_measure(const void *data, int levels, size_t *len) {
+    const test_deprecated_OldLabel *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_deprecated_OldLabel_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->text.present) {
+        PP_TRY(pp_check_string(value->text.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_deprecated_OldLabel_write(const void *data, uint8_t *p) {
+    const test_deprecated_OldLabel *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_deprecated_OldLabel_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->text.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->text.present) {
+        q = pp_put_string(q, value->text.value);
+    }
+    return q;
+}
+
+static pp_error test_deprecated_OldLabel_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_deprecated_OldLabel scratch;
+    test_deprecated_OldLabel *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_deprecated_OldLabel_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->text.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->text.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_deprecated_OldLabel_codec = {
+    test_deprecated_OldLabel_measure,
+    test_deprecated_OldLabel_write,
+    test_deprecated_OldLabel_read,
 };
 
 static const pp_message_field test_deprecated_OldLabel_fields[] = {
@@ -630,6 +3829,107 @@ const pp_type test_deprecated_OldLabel_type = {
     PP_VARIABLE_SIZE,
     "deprecated.OldLabel",
     &test_deprecated_OldLabel_info,
+    &test_deprecated_OldLabel_codec,
+};
+
+static pp_error test_deprecated_Label_measure(const void *data, int levels, size_t *len) {
+    const test_deprecated_Label *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_deprecated_Label_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->text.present) {
+        PP_TRY(pp_check_string(value->text.value, &size));
+        count++;
+    }
+    if (value->old_text.present) {
+        PP_TRY(pp_check_string(value->old_text.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_deprecated_Label_write(const void *data, uint8_t *p) {
+    const test_deprecated_Label *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_deprecated_Label_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->text.present);
+    bits |= pp_tag_bit(2, value->old_text.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->text.present) {
+        q = pp_put_string(q, value->text.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->old_text.present) {
+        q = pp_put_string(q, value->old_text.value);
+    }
+    return q;
+}
+
+static pp_error test_deprecated_Label_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_deprecated_Label scratch;
+    test_deprecated_Label *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(&test_deprecated_Label_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->text.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->text.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->old_text.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->old_text.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_deprecated_Label_codec = {
+    test_deprecated_Label_measure,
+    test_deprecated_Label_write,
+    test_deprecated_Label_read,
 };
 
 static const pp_message_field test_deprecated_Label_fields[] = {
@@ -651,6 +3951,7 @@ const pp_type test_deprecated_Label_type = {
     PP_VARIABLE_SIZE,
     "deprecated.Label",
     &test_deprecated_Label_info,
+    &test_deprecated_Label_codec,
 };
 
 static const pp_enum_case test_deprecated_Level_cases[] = {
@@ -667,6 +3968,86 @@ const pp_type test_deprecated_Level_type = {
     2,
     "deprecated.Level",
     &test_deprecated_Level_info,
+    NULL,
+};
+
+static pp_error test_deprecated_Amount_measure(const void *data, int levels, size_t *len) {
+    const test_deprecated_Amount *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_deprecated_Amount_Number:
+            size += 4;
+            break;
+        case test_deprecated_Amount_OldNumber:
+            size += 2;
+            break;
+        case test_deprecated_Amount_Nothing:
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_deprecated_Amount_write(const void *data, uint8_t *p) {
+    const test_deprecated_Amount *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_deprecated_Amount_Number:
+            return pp_put_u32(q, value->number);
+        case test_deprecated_Amount_OldNumber:
+            return pp_put_u16(q, value->old_number);
+        case test_deprecated_Amount_Nothing:
+            return q;
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_deprecated_Amount_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_deprecated_Amount scratch;
+    test_deprecated_Amount *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_deprecated_Amount_Number:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->number = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_deprecated_Amount_OldNumber:
+            PP_TRY(pp_check_len(n - 2, 2));
+            value->old_number = pp_read_u16(p + 2);
+            return PP_OK;
+        case test_deprecated_Amount_Nothing:
+            return pp_check_len(n, 2);
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_deprecated_Amount_codec = {
+    test_deprecated_Amount_measure,
+    test_deprecated_Amount_write,
+    test_deprecated_Amount_read,
 };
 
 static const pp_variant_case test_deprecated_Amount_cases[] = {
@@ -688,6 +4069,52 @@ const pp_type test_deprecated_Amount_type = {
     PP_VARIABLE_SIZE,
     "deprecated.Amount",
     &test_deprecated_Amount_info,
+    &test_deprecated_Amount_codec,
+};
+
+static pp_error test_deprecated_Keyword_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_deprecated_Keyword_write(const void *data, uint8_t *p) {
+    const test_deprecated_Keyword *value = data;
+    memset(p, 0, 1);
+    pp_put_bit(p, 0, 0, value->deprecated);
+    return p + 1;
+}
+
+static pp_error test_deprecated_Keyword_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_deprecated_Keyword scratch;
+    test_deprecated_Keyword *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    value->deprecated = pp_read_bit(p, 0, 0);
+    return PP_OK;
+}
+
+static const pp_codec test_deprecated_Keyword_codec = {
+    test_deprecated_Keyword_measure,
+    test_deprecated_Keyword_write,
+    test_deprecated_Keyword_read,
 };
 
 static const pp_struct_field test_deprecated_Keyword_fields[] = {
@@ -721,6 +4148,7 @@ const pp_type test_deprecated_Keyword_type = {
     1,
     "deprecated.Keyword",
     &test_deprecated_Keyword_info,
+    &test_deprecated_Keyword_codec,
 };
 
 static const pp_enum_info test_enums_cases_NoCases_info = {0, NULL};
@@ -732,6 +4160,7 @@ const pp_type test_enums_cases_NoCases_type = {
     2,
     "enums.cases.NoCases",
     &test_enums_cases_NoCases_info,
+    NULL,
 };
 
 static const pp_enum_case test_enums_cases_OneCase_cases[] = {
@@ -747,6 +4176,7 @@ const pp_type test_enums_cases_OneCase_type = {
     2,
     "enums.cases.OneCase",
     &test_enums_cases_OneCase_info,
+    NULL,
 };
 
 static const pp_enum_case test_enums_cases_ManyCases_cases[] = {
@@ -764,6 +4194,7 @@ const pp_type test_enums_cases_ManyCases_type = {
     2,
     "enums.cases.ManyCases",
     &test_enums_cases_ManyCases_info,
+    NULL,
 };
 
 static const pp_enum_case test_enums_cases_FormNames_cases[] = {
@@ -780,6 +4211,7 @@ const pp_type test_enums_cases_FormNames_type = {
     2,
     "enums.cases.FormNames",
     &test_enums_cases_FormNames_info,
+    NULL,
 };
 
 static const pp_enum_case test_enums_colors_Color_cases[] = {
@@ -797,6 +4229,7 @@ const pp_type test_enums_colors_Color_type = {
     2,
     "enums.colors.Color",
     &test_enums_colors_Color_info,
+    NULL,
 };
 
 static const pp_enum_case test_enums_colors_ColorTwo_cases[] = {
@@ -815,6 +4248,7 @@ const pp_type test_enums_colors_ColorTwo_type = {
     2,
     "enums.colors.ColorTwo",
     &test_enums_colors_ColorTwo_info,
+    NULL,
 };
 
 static const pp_enum_case test_enums_colors_Level_cases[] = {
@@ -832,6 +4266,65 @@ const pp_type test_enums_colors_Level_type = {
     2,
     "enums.colors.Level",
     &test_enums_colors_Level_info,
+    NULL,
+};
+
+static pp_error test_enums_fields_EnumFields_measure(const void *data, int levels, size_t *len) {
+    const test_enums_fields_EnumFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    PP_TRY(pp_check_enum(value->one));
+    if (value->two.present) {
+        PP_TRY(pp_check_enum(value->two.value));
+    }
+    PP_TRY(pp_check_enum(value->four));
+    *len += 7;
+    return PP_OK;
+}
+
+static uint8_t *test_enums_fields_EnumFields_write(const void *data, uint8_t *p) {
+    const test_enums_fields_EnumFields *value = data;
+    memset(p, 0, 7);
+    pp_put_u16(p, value->one);
+    if (value->two.present) {
+        pp_put_u16(p + 2, value->two.value);
+    }
+    pp_put_u8(p + 4, value->three);
+    pp_put_u16(p + 5, value->four);
+    return p + 7;
+}
+
+static pp_error test_enums_fields_EnumFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_enums_fields_EnumFields scratch;
+    test_enums_fields_EnumFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 7) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_enum(p, &value->one));
+    if (pp_read_u16(p + 2) != 0) {
+        value->two.present = true;
+        PP_TRY(pp_load_enum(p + 2, &value->two.value));
+    }
+    value->three = pp_read_u8(p + 4);
+    PP_TRY(pp_load_enum(p + 5, &value->four));
+    return PP_OK;
+}
+
+static const pp_codec test_enums_fields_EnumFields_codec = {
+    test_enums_fields_EnumFields_measure,
+    test_enums_fields_EnumFields_write,
+    test_enums_fields_EnumFields_read,
 };
 
 static const pp_struct_field test_enums_fields_EnumFields_fields[] = {
@@ -898,6 +4391,120 @@ const pp_type test_enums_fields_EnumFields_type = {
     7,
     "enums.fields.EnumFields",
     &test_enums_fields_EnumFields_info,
+    &test_enums_fields_EnumFields_codec,
+};
+
+static pp_error test_enums_fields_EnumCollections_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_enums_fields_EnumCollections *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 15;
+    PP_TRY(pp_measure_value(&test_List_enums_colors_Color_type, &value->one, levels - 1, &size));
+    PP_TRY(
+        pp_measure_value(&test_Array3_enums_colors_Color_type, &value->two, levels - 1, &checked)
+    );
+    PP_TRY(pp_measure_value(
+        &test_Map_enums_colors_Level_enums_colors_Color_type,
+        &value->three,
+        levels - 1,
+        &size
+    ));
+    if (value->four.present) {
+        PP_TRY(pp_measure_value(
+            &test_Array2_enums_colors_Level_type,
+            &value->four.value,
+            levels - 1,
+            &checked
+        ));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_enums_fields_EnumCollections_write(const void *data, uint8_t *p) {
+    const test_enums_fields_EnumCollections *value = data;
+    memset(p, 0, 15);
+    uint8_t *ends = p + 11;
+    uint8_t *q = p + 15;
+    q = pp_put_value(&test_List_enums_colors_Color_type, &value->one, q);
+    pp_put_end(ends, 0, 2, q);
+    pp_put_value(&test_Array3_enums_colors_Color_type, &value->two, p);
+    q = pp_put_value(&test_Map_enums_colors_Level_enums_colors_Color_type, &value->three, q);
+    if (value->four.present) {
+        pp_put_bit(p, 10, 0, true);
+        pp_put_value(&test_Array2_enums_colors_Level_type, &value->four.value, p + 6);
+    }
+    return q;
+}
+
+static pp_error test_enums_fields_EnumCollections_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_enums_fields_EnumCollections scratch;
+    test_enums_fields_EnumCollections *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 15) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[10] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 11;
+    size_t ends_len = n - 11;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(pp_load_value(
+        &test_List_enums_colors_Color_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->one
+    ));
+    PP_TRY(
+        pp_load_value(&test_Array3_enums_colors_Color_type, p, 6, arena, levels - 1, &value->two)
+    );
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    PP_TRY(pp_load_value(
+        &test_Map_enums_colors_Level_enums_colors_Color_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    if (pp_read_bit(p, 10, 0)) {
+        value->four.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array2_enums_colors_Level_type,
+            p + 6,
+            4,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    } else {
+        PP_TRY(pp_check_absent(p + 6, 4));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_enums_fields_EnumCollections_codec = {
+    test_enums_fields_EnumCollections_measure,
+    test_enums_fields_EnumCollections_write,
+    test_enums_fields_EnumCollections_read,
 };
 
 static const pp_struct_field test_enums_fields_EnumCollections_fields[] = {
@@ -964,6 +4571,151 @@ const pp_type test_enums_fields_EnumCollections_type = {
     PP_VARIABLE_SIZE,
     "enums.fields.EnumCollections",
     &test_enums_fields_EnumCollections_info,
+    &test_enums_fields_EnumCollections_codec,
+};
+
+static pp_error test_enums_fields_EnumMessage_measure(const void *data, int levels, size_t *len) {
+    const test_enums_fields_EnumMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_enums_fields_EnumMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_check_enum(value->one.value));
+        size += 2;
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(
+            &test_List_enums_colors_Color_type,
+            &value->two.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(
+            &test_Map_enums_colors_Color_enums_colors_Level_type,
+            &value->three.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_enums_fields_EnumMessage_write(const void *data, uint8_t *p) {
+    const test_enums_fields_EnumMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_enums_fields_EnumMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_u16(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_List_enums_colors_Color_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(
+            &test_Map_enums_colors_Color_enums_colors_Level_type,
+            &value->three.value,
+            q
+        );
+    }
+    return q;
+}
+
+static pp_error test_enums_fields_EnumMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_enums_fields_EnumMessage scratch;
+    test_enums_fields_EnumMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_enums_fields_EnumMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 2));
+        PP_TRY(pp_load_enum(entry.data, &value->one.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_enums_colors_Color_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_enums_colors_Color_enums_colors_Level_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_enums_fields_EnumMessage_codec = {
+    test_enums_fields_EnumMessage_measure,
+    test_enums_fields_EnumMessage_write,
+    test_enums_fields_EnumMessage_read,
 };
 
 static const pp_message_field test_enums_fields_EnumMessage_fields[] = {
@@ -996,6 +4748,92 @@ const pp_type test_enums_fields_EnumMessage_type = {
     PP_VARIABLE_SIZE,
     "enums.fields.EnumMessage",
     &test_enums_fields_EnumMessage_info,
+    &test_enums_fields_EnumMessage_codec,
+};
+
+static pp_error test_generic_names_messages_A_measure(const void *data, int levels, size_t *len) {
+    const test_generic_names_messages_A *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_generic_names_messages_A_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 1;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_generic_names_messages_A_write(const void *data, uint8_t *p) {
+    const test_generic_names_messages_A *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_generic_names_messages_A_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->one.present) {
+        q = pp_put_u8(q, value->one.value);
+    }
+    return q;
+}
+
+static pp_error test_generic_names_messages_A_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_generic_names_messages_A scratch;
+    test_generic_names_messages_A *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_generic_names_messages_A_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->one.value = pp_read_u8(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_generic_names_messages_A_codec = {
+    test_generic_names_messages_A_measure,
+    test_generic_names_messages_A_write,
+    test_generic_names_messages_A_read,
 };
 
 static const pp_message_field test_generic_names_messages_A_fields[] = {
@@ -1016,6 +4854,49 @@ const pp_type test_generic_names_messages_A_type = {
     PP_VARIABLE_SIZE,
     "generic_names.messages.A",
     &test_generic_names_messages_A_info,
+    &test_generic_names_messages_A_codec,
+};
+
+static pp_error test_generic_names_structs_A_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_generic_names_structs_A_write(const void *data, uint8_t *p) {
+    const test_generic_names_structs_A *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->one);
+    return p + 1;
+}
+
+static pp_error test_generic_names_structs_A_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_generic_names_structs_A scratch;
+    test_generic_names_structs_A *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->one = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_generic_names_structs_A_codec = {
+    test_generic_names_structs_A_measure,
+    test_generic_names_structs_A_write,
+    test_generic_names_structs_A_read,
 };
 
 static const pp_struct_field test_generic_names_structs_A_fields[] = {
@@ -1049,6 +4930,71 @@ const pp_type test_generic_names_structs_A_type = {
     1,
     "generic_names.structs.A",
     &test_generic_names_structs_A_info,
+    &test_generic_names_structs_A_codec,
+};
+
+static pp_error test_generic_names_variants_A_measure(const void *data, int levels, size_t *len) {
+    const test_generic_names_variants_A *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_generic_names_variants_A_One:
+            size += 1;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_generic_names_variants_A_write(const void *data, uint8_t *p) {
+    const test_generic_names_variants_A *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_generic_names_variants_A_One:
+            return pp_put_u8(q, value->one);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_generic_names_variants_A_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_generic_names_variants_A scratch;
+    test_generic_names_variants_A *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_generic_names_variants_A_One:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->one = pp_read_u8(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_generic_names_variants_A_codec = {
+    test_generic_names_variants_A_measure,
+    test_generic_names_variants_A_write,
+    test_generic_names_variants_A_read,
 };
 
 static const pp_variant_case test_generic_names_variants_A_cases[] = {
@@ -1068,6 +5014,77 @@ const pp_type test_generic_names_variants_A_type = {
     PP_VARIABLE_SIZE,
     "generic_names.variants.A",
     &test_generic_names_variants_A_info,
+    &test_generic_names_variants_A_codec,
+};
+
+static pp_error test_generic_names_variants_E_measure(const void *data, int levels, size_t *len) {
+    const test_generic_names_variants_E *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_generic_names_variants_E_None:
+            break;
+        case test_generic_names_variants_E_One:
+            size += 1;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_generic_names_variants_E_write(const void *data, uint8_t *p) {
+    const test_generic_names_variants_E *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_generic_names_variants_E_None:
+            return q;
+        case test_generic_names_variants_E_One:
+            return pp_put_u8(q, value->one);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_generic_names_variants_E_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_generic_names_variants_E scratch;
+    test_generic_names_variants_E *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_generic_names_variants_E_None:
+            return pp_check_len(n, 2);
+        case test_generic_names_variants_E_One:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->one = pp_read_u8(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_generic_names_variants_E_codec = {
+    test_generic_names_variants_E_measure,
+    test_generic_names_variants_E_write,
+    test_generic_names_variants_E_read,
 };
 
 static const pp_variant_case test_generic_names_variants_E_cases[] = {
@@ -1088,6 +5105,162 @@ const pp_type test_generic_names_variants_E_type = {
     PP_VARIABLE_SIZE,
     "generic_names.variants.E",
     &test_generic_names_variants_E_info,
+    &test_generic_names_variants_E_codec,
+};
+
+static pp_error test_imports_Aliases_measure(const void *data, int levels, size_t *len) {
+    const test_imports_Aliases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_imports_Aliases_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->empty_struct.present) {
+        PP_TRY(test_structs_empty_Empty_measure(&value->empty_struct.value, levels - 1, &size));
+        count++;
+    }
+    if (value->empty_message.present) {
+        PP_TRY(test_messages_empty_Empty_measure(&value->empty_message.value, levels - 1, &size));
+        count++;
+    }
+    if (value->point.present) {
+        PP_TRY(test_structs_nested_Point_measure(&value->point.value, levels - 1, &size));
+        count++;
+    }
+    if (value->boxing_point.present) {
+        PP_TRY(test_boxing_Point_measure(&value->boxing_point.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_imports_Aliases_write(const void *data, uint8_t *p) {
+    const test_imports_Aliases *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_imports_Aliases_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->empty_struct.present);
+    bits |= pp_tag_bit(2, value->empty_message.present);
+    bits |= pp_tag_bit(3, value->point.present);
+    bits |= pp_tag_bit(4, value->boxing_point.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->empty_struct.present) {
+        q = test_structs_empty_Empty_write(&value->empty_struct.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->empty_message.present) {
+        q = test_messages_empty_Empty_write(&value->empty_message.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->point.present) {
+        q = test_structs_nested_Point_write(&value->point.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->boxing_point.present) {
+        q = test_boxing_Point_write(&value->boxing_point.value, q);
+    }
+    return q;
+}
+
+static pp_error test_imports_Aliases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_imports_Aliases scratch;
+    test_imports_Aliases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0xF) != 0) {
+        return pp_walk_read(&test_imports_Aliases_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->empty_struct.present = true;
+        PP_TRY(pp_check_len(entry.len, 0));
+        PP_TRY(test_structs_empty_Empty_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->empty_struct.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->empty_message.present = true;
+        PP_TRY(test_messages_empty_Empty_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->empty_message.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->point.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        PP_TRY(test_structs_nested_Point_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->point.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->boxing_point.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        PP_TRY(test_boxing_Point_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->boxing_point.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_imports_Aliases_codec = {
+    test_imports_Aliases_measure,
+    test_imports_Aliases_write,
+    test_imports_Aliases_read,
 };
 
 static const pp_message_field test_imports_Aliases_fields[] = {
@@ -1126,6 +5299,183 @@ const pp_type test_imports_Aliases_type = {
     PP_VARIABLE_SIZE,
     "imports.Aliases",
     &test_imports_Aliases_info,
+    &test_imports_Aliases_codec,
+};
+
+static pp_error test_levels_messages_Vine_measure(const void *data, int levels, size_t *len) {
+    const test_levels_messages_Vine *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_levels_messages_Vine_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->length.present) {
+        size += 4;
+        count++;
+    }
+    if (value->leaf.present) {
+        PP_TRY(test_levels_structs_Leaf_measure(&value->leaf.value, levels - 1, &size));
+        count++;
+    }
+    if (value->bud.present) {
+        PP_TRY(test_levels_structs_Bud_measure(&value->bud.value, levels - 1, &size));
+        count++;
+    }
+    if (value->buds.present) {
+        PP_TRY(pp_measure_value(
+            &test_List_levels_structs_Bud_type,
+            &value->buds.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    if (value->next != NULL) {
+        PP_TRY(test_levels_messages_Vine_measure(value->next, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_levels_messages_Vine_write(const void *data, uint8_t *p) {
+    const test_levels_messages_Vine *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_levels_messages_Vine_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->length.present);
+    bits |= pp_tag_bit(2, value->leaf.present);
+    bits |= pp_tag_bit(3, value->bud.present);
+    bits |= pp_tag_bit(4, value->buds.present);
+    bits |= pp_tag_bit(5, value->next != NULL);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->length.present) {
+        q = pp_put_u32(q, value->length.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->leaf.present) {
+        q = test_levels_structs_Leaf_write(&value->leaf.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->bud.present) {
+        q = test_levels_structs_Bud_write(&value->bud.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->buds.present) {
+        q = pp_put_value(&test_List_levels_structs_Bud_type, &value->buds.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->next != NULL) {
+        q = test_levels_messages_Vine_write(value->next, q);
+    }
+    return q;
+}
+
+static pp_error test_levels_messages_Vine_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_levels_messages_Vine scratch;
+    test_levels_messages_Vine *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1F) != 0) {
+        return pp_walk_read(&test_levels_messages_Vine_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->length.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->length.value = pp_read_u32(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->leaf.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        PP_TRY(test_levels_structs_Leaf_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->leaf.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->bud.present = true;
+        PP_TRY(pp_check_len(entry.len, 5));
+        PP_TRY(test_levels_structs_Bud_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->bud.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->buds.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_levels_structs_Bud_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->buds.value
+        ));
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_levels_messages_Vine),
+            _Alignof(test_levels_messages_Vine),
+            (void *)&value->next
+        ));
+        PP_TRY(
+            test_levels_messages_Vine_read(entry.data, entry.len, arena, levels - 1, value->next)
+        );
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_levels_messages_Vine_codec = {
+    test_levels_messages_Vine_measure,
+    test_levels_messages_Vine_write,
+    test_levels_messages_Vine_read,
 };
 
 static const pp_message_field test_levels_messages_Vine_fields[] = {
@@ -1160,6 +5510,49 @@ const pp_type test_levels_messages_Vine_type = {
     PP_VARIABLE_SIZE,
     "levels.messages.Vine",
     &test_levels_messages_Vine_info,
+    &test_levels_messages_Vine_codec,
+};
+
+static pp_error test_levels_structs_Leaf_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 4;
+    return PP_OK;
+}
+
+static uint8_t *test_levels_structs_Leaf_write(const void *data, uint8_t *p) {
+    const test_levels_structs_Leaf *value = data;
+    memset(p, 0, 4);
+    pp_put_u32(p, value->value);
+    return p + 4;
+}
+
+static pp_error test_levels_structs_Leaf_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_levels_structs_Leaf scratch;
+    test_levels_structs_Leaf *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->value = pp_read_u32(p);
+    return PP_OK;
+}
+
+static const pp_codec test_levels_structs_Leaf_codec = {
+    test_levels_structs_Leaf_measure,
+    test_levels_structs_Leaf_write,
+    test_levels_structs_Leaf_read,
 };
 
 static const pp_struct_field test_levels_structs_Leaf_fields[] = {
@@ -1193,6 +5586,50 @@ const pp_type test_levels_structs_Leaf_type = {
     4,
     "levels.structs.Leaf",
     &test_levels_structs_Leaf_info,
+    &test_levels_structs_Leaf_codec,
+};
+
+static pp_error test_levels_structs_Twig_measure(const void *data, int levels, size_t *len) {
+    const test_levels_structs_Twig *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(test_levels_structs_Leaf_measure(&value->leaf, levels - 1, &checked));
+    *len += 4;
+    return PP_OK;
+}
+
+static uint8_t *test_levels_structs_Twig_write(const void *data, uint8_t *p) {
+    const test_levels_structs_Twig *value = data;
+    memset(p, 0, 4);
+    test_levels_structs_Leaf_write(&value->leaf, p);
+    return p + 4;
+}
+
+static pp_error test_levels_structs_Twig_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_levels_structs_Twig scratch;
+    test_levels_structs_Twig *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(test_levels_structs_Leaf_read(p, 4, arena, levels - 1, &value->leaf));
+    return PP_OK;
+}
+
+static const pp_codec test_levels_structs_Twig_codec = {
+    test_levels_structs_Twig_measure,
+    test_levels_structs_Twig_write,
+    test_levels_structs_Twig_read,
 };
 
 static const pp_struct_field test_levels_structs_Twig_fields[] = {
@@ -1226,6 +5663,63 @@ const pp_type test_levels_structs_Twig_type = {
     4,
     "levels.structs.Twig",
     &test_levels_structs_Twig_info,
+    &test_levels_structs_Twig_codec,
+};
+
+static pp_error test_levels_structs_Bud_measure(const void *data, int levels, size_t *len) {
+    const test_levels_structs_Bud *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    if (value->leaf.present) {
+        PP_TRY(test_levels_structs_Leaf_measure(&value->leaf.value, levels - 1, &checked));
+    }
+    *len += 5;
+    return PP_OK;
+}
+
+static uint8_t *test_levels_structs_Bud_write(const void *data, uint8_t *p) {
+    const test_levels_structs_Bud *value = data;
+    memset(p, 0, 5);
+    if (value->leaf.present) {
+        pp_put_bit(p, 4, 0, true);
+        test_levels_structs_Leaf_write(&value->leaf.value, p);
+    }
+    return p + 5;
+}
+
+static pp_error test_levels_structs_Bud_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_levels_structs_Bud scratch;
+    test_levels_structs_Bud *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[4] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    if (pp_read_bit(p, 4, 0)) {
+        value->leaf.present = true;
+        PP_TRY(test_levels_structs_Leaf_read(p, 4, arena, levels - 1, &value->leaf.value));
+    } else {
+        PP_TRY(pp_check_absent(p, 4));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_levels_structs_Bud_codec = {
+    test_levels_structs_Bud_measure,
+    test_levels_structs_Bud_write,
+    test_levels_structs_Bud_read,
 };
 
 static const pp_struct_field test_levels_structs_Bud_fields[] = {
@@ -1259,6 +5753,65 @@ const pp_type test_levels_structs_Bud_type = {
     5,
     "levels.structs.Bud",
     &test_levels_structs_Bud_info,
+    &test_levels_structs_Bud_codec,
+};
+
+static pp_error test_levels_structs_Pot_measure(const void *data, int levels, size_t *len) {
+    const test_levels_structs_Pot *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 5;
+    PP_TRY(test_levels_structs_Bud_measure(&value->bud, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_List_levels_structs_Bud_type, &value->buds, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_levels_structs_Pot_write(const void *data, uint8_t *p) {
+    const test_levels_structs_Pot *value = data;
+    memset(p, 0, 5);
+    uint8_t *q = p + 5;
+    test_levels_structs_Bud_write(&value->bud, p);
+    q = pp_put_value(&test_List_levels_structs_Bud_type, &value->buds, q);
+    return q;
+}
+
+static pp_error test_levels_structs_Pot_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_levels_structs_Pot scratch;
+    test_levels_structs_Pot *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 5;
+    size_t ends_len = n - 5;
+    pp_bytes entry;
+    PP_TRY(test_levels_structs_Bud_read(p, 5, arena, levels - 1, &value->bud));
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_value(
+        &test_List_levels_structs_Bud_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->buds
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_levels_structs_Pot_codec = {
+    test_levels_structs_Pot_measure,
+    test_levels_structs_Pot_write,
+    test_levels_structs_Pot_read,
 };
 
 static const pp_struct_field test_levels_structs_Pot_fields[] = {
@@ -1303,6 +5856,167 @@ const pp_type test_levels_structs_Pot_type = {
     PP_VARIABLE_SIZE,
     "levels.structs.Pot",
     &test_levels_structs_Pot_info,
+    &test_levels_structs_Pot_codec,
+};
+
+static pp_error test_levels_structs_Branch_measure(const void *data, int levels, size_t *len) {
+    const test_levels_structs_Branch *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 32;
+    if (value->leaf.present) {
+        PP_TRY(test_levels_structs_Leaf_measure(&value->leaf.value, levels - 1, &checked));
+    }
+    if (value->twig.present) {
+        PP_TRY(test_levels_structs_Twig_measure(&value->twig.value, levels - 1, &checked));
+    }
+    if (value->bud.present) {
+        PP_TRY(test_levels_structs_Bud_measure(&value->bud.value, levels - 1, &checked));
+    }
+    if (value->pair.present) {
+        PP_TRY(pp_measure_value(
+            &test_Array2_levels_structs_Bud_type,
+            &value->pair.value,
+            levels - 1,
+            &checked
+        ));
+    }
+    PP_TRY(pp_measure_value(&test_List_levels_structs_Bud_type, &value->buds, levels - 1, &size));
+    PP_TRY(
+        pp_measure_value(&test_Map_u8_levels_structs_Bud_type, &value->labels, levels - 1, &size)
+    );
+    if (value->next != NULL) {
+        PP_TRY(test_levels_structs_Branch_measure(value->next, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_levels_structs_Branch_write(const void *data, uint8_t *p) {
+    const test_levels_structs_Branch *value = data;
+    memset(p, 0, 32);
+    uint8_t *ends = p + 24;
+    uint8_t *q = p + 32;
+    if (value->leaf.present) {
+        pp_put_bit(p, 23, 0, true);
+        test_levels_structs_Leaf_write(&value->leaf.value, p);
+    }
+    if (value->twig.present) {
+        pp_put_bit(p, 23, 1, true);
+        test_levels_structs_Twig_write(&value->twig.value, p + 4);
+    }
+    if (value->bud.present) {
+        pp_put_bit(p, 23, 2, true);
+        test_levels_structs_Bud_write(&value->bud.value, p + 8);
+    }
+    if (value->pair.present) {
+        pp_put_bit(p, 23, 3, true);
+        pp_put_value(&test_Array2_levels_structs_Bud_type, &value->pair.value, p + 13);
+    }
+    q = pp_put_value(&test_List_levels_structs_Bud_type, &value->buds, q);
+    pp_put_end(ends, 0, 3, q);
+    q = pp_put_value(&test_Map_u8_levels_structs_Bud_type, &value->labels, q);
+    pp_put_end(ends, 1, 3, q);
+    if (value->next != NULL) {
+        pp_put_bit(p, 23, 4, true);
+        q = test_levels_structs_Branch_write(value->next, q);
+    }
+    return q;
+}
+
+static pp_error test_levels_structs_Branch_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_levels_structs_Branch scratch;
+    test_levels_structs_Branch *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 32) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[23] >> 5) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 24;
+    size_t ends_len = n - 24;
+    PP_TRY(pp_check_ends(ends, ends_len, 2, 8));
+    pp_bytes entry;
+    if (pp_read_bit(p, 23, 0)) {
+        value->leaf.present = true;
+        PP_TRY(test_levels_structs_Leaf_read(p, 4, arena, levels - 1, &value->leaf.value));
+    } else {
+        PP_TRY(pp_check_absent(p, 4));
+    }
+    if (pp_read_bit(p, 23, 1)) {
+        value->twig.present = true;
+        PP_TRY(test_levels_structs_Twig_read(p + 4, 4, arena, levels - 1, &value->twig.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 4, 4));
+    }
+    if (pp_read_bit(p, 23, 2)) {
+        value->bud.present = true;
+        PP_TRY(test_levels_structs_Bud_read(p + 8, 5, arena, levels - 1, &value->bud.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 8, 5));
+    }
+    if (pp_read_bit(p, 23, 3)) {
+        value->pair.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array2_levels_structs_Bud_type,
+            p + 13,
+            10,
+            arena,
+            levels - 1,
+            &value->pair.value
+        ));
+    } else {
+        PP_TRY(pp_check_absent(p + 13, 10));
+    }
+    entry = pp_entry_at(ends, ends_len, 3, 8, 0);
+    PP_TRY(pp_load_value(
+        &test_List_levels_structs_Bud_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->buds
+    ));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 1);
+    PP_TRY(pp_load_value(
+        &test_Map_u8_levels_structs_Bud_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->labels
+    ));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 2);
+    if (pp_read_bit(p, 23, 4)) {
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_levels_structs_Branch),
+            _Alignof(test_levels_structs_Branch),
+            (void *)&value->next
+        ));
+        PP_TRY(
+            test_levels_structs_Branch_read(entry.data, entry.len, arena, levels - 1, value->next)
+        );
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_levels_structs_Branch_codec = {
+    test_levels_structs_Branch_measure,
+    test_levels_structs_Branch_write,
+    test_levels_structs_Branch_read,
 };
 
 static const pp_struct_field test_levels_structs_Branch_fields[] = {
@@ -1402,6 +6116,124 @@ const pp_type test_levels_structs_Branch_type = {
     PP_VARIABLE_SIZE,
     "levels.structs.Branch",
     &test_levels_structs_Branch_info,
+    &test_levels_structs_Branch_codec,
+};
+
+static pp_error test_levels_variants_Fruit_measure(const void *data, int levels, size_t *len) {
+    const test_levels_variants_Fruit *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_levels_variants_Fruit_Seed:
+            size += 4;
+            break;
+        case test_levels_variants_Fruit_Leaf:
+            PP_TRY(test_levels_structs_Leaf_measure(&value->leaf, levels - 1, &size));
+            break;
+        case test_levels_variants_Fruit_Bud:
+            PP_TRY(test_levels_structs_Bud_measure(&value->bud, levels - 1, &size));
+            break;
+        case test_levels_variants_Fruit_Buds:
+            PP_TRY(pp_measure_value(
+                &test_List_levels_structs_Bud_type,
+                &value->buds,
+                levels - 1,
+                &size
+            ));
+            break;
+        case test_levels_variants_Fruit_Inner:
+            PP_TRY(pp_check_box(value->inner));
+            PP_TRY(test_levels_variants_Fruit_measure(value->inner, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_levels_variants_Fruit_write(const void *data, uint8_t *p) {
+    const test_levels_variants_Fruit *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_levels_variants_Fruit_Seed:
+            return pp_put_u32(q, value->seed);
+        case test_levels_variants_Fruit_Leaf:
+            return test_levels_structs_Leaf_write(&value->leaf, q);
+        case test_levels_variants_Fruit_Bud:
+            return test_levels_structs_Bud_write(&value->bud, q);
+        case test_levels_variants_Fruit_Buds:
+            return pp_put_value(&test_List_levels_structs_Bud_type, &value->buds, q);
+        case test_levels_variants_Fruit_Inner:
+            return test_levels_variants_Fruit_write(value->inner, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_levels_variants_Fruit_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_levels_variants_Fruit scratch;
+    test_levels_variants_Fruit *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_levels_variants_Fruit_Seed:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->seed = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_levels_variants_Fruit_Leaf:
+            PP_TRY(pp_check_len(n - 2, 4));
+            PP_TRY(test_levels_structs_Leaf_read(p + 2, n - 2, arena, levels - 1, &value->leaf));
+            return PP_OK;
+        case test_levels_variants_Fruit_Bud:
+            PP_TRY(pp_check_len(n - 2, 5));
+            PP_TRY(test_levels_structs_Bud_read(p + 2, n - 2, arena, levels - 1, &value->bud));
+            return PP_OK;
+        case test_levels_variants_Fruit_Buds:
+            PP_TRY(pp_load_value(
+                &test_List_levels_structs_Bud_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->buds
+            ));
+            return PP_OK;
+        case test_levels_variants_Fruit_Inner:
+            PP_TRY(pp_load_box(
+                arena,
+                sizeof(test_levels_variants_Fruit),
+                _Alignof(test_levels_variants_Fruit),
+                (void *)&value->inner
+            ));
+            PP_TRY(test_levels_variants_Fruit_read(p + 2, n - 2, arena, levels - 1, value->inner));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_levels_variants_Fruit_codec = {
+    test_levels_variants_Fruit_measure,
+    test_levels_variants_Fruit_write,
+    test_levels_variants_Fruit_read,
 };
 
 static const pp_variant_case test_levels_variants_Fruit_cases[] = {
@@ -1425,6 +6257,108 @@ const pp_type test_levels_variants_Fruit_type = {
     PP_VARIABLE_SIZE,
     "levels.variants.Fruit",
     &test_levels_variants_Fruit_info,
+    &test_levels_variants_Fruit_codec,
+};
+
+static pp_error test_messages_collections_Entry_measure(const void *data, int levels, size_t *len) {
+    const test_messages_collections_Entry *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_collections_Entry_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->key.present) {
+        PP_TRY(pp_check_string(value->key.value, &size));
+        count++;
+    }
+    if (value->value.present) {
+        size += 4;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_collections_Entry_write(const void *data, uint8_t *p) {
+    const test_messages_collections_Entry *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_collections_Entry_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->key.present);
+    bits |= pp_tag_bit(2, value->value.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->key.present) {
+        q = pp_put_string(q, value->key.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->value.present) {
+        q = pp_put_u32(q, value->value.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_collections_Entry_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_collections_Entry scratch;
+    test_messages_collections_Entry *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(&test_messages_collections_Entry_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->key.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->key.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->value.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->value.value = pp_read_u32(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_collections_Entry_codec = {
+    test_messages_collections_Entry_measure,
+    test_messages_collections_Entry_write,
+    test_messages_collections_Entry_read,
 };
 
 static const pp_message_field test_messages_collections_Entry_fields[] = {
@@ -1446,6 +6380,322 @@ const pp_type test_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "messages.collections.Entry",
     &test_messages_collections_Entry_info,
+    &test_messages_collections_Entry_codec,
+};
+
+static pp_error test_messages_collections_Collections_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_collections_Collections *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_collections_Collections_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_List_u32_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_List_string_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(
+            &test_List_messages_collections_Entry_type,
+            &value->three.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    if (value->four.present) {
+        PP_TRY(pp_measure_value(&test_Array3_u16_type, &value->four.value, levels - 1, &size));
+        count++;
+    }
+    if (value->five.present) {
+        PP_TRY(pp_measure_value(&test_Array10_bool_type, &value->five.value, levels - 1, &size));
+        count++;
+    }
+    if (value->six.present) {
+        PP_TRY(pp_measure_value(&test_Array2_string_type, &value->six.value, levels - 1, &size));
+        count++;
+    }
+    if (value->seven.present) {
+        PP_TRY(pp_measure_value(&test_Map_string_u32_type, &value->seven.value, levels - 1, &size));
+        count++;
+    }
+    if (value->eight.present) {
+        PP_TRY(pp_measure_value(
+            &test_Map_messages_collections_Entry_messages_collections_Entry_type,
+            &value->eight.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    if (value->nine != NULL) {
+        PP_TRY(pp_measure_value(
+            &test_Array2_messages_collections_Entry_type,
+            value->nine,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    if (value->ten.present) {
+        PP_TRY(pp_measure_value(
+            &test_Set_messages_collections_Entry_type,
+            &value->ten.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_collections_Collections_write(const void *data, uint8_t *p) {
+    const test_messages_collections_Collections *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_collections_Collections_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    bits |= pp_tag_bit(5, value->five.present);
+    bits |= pp_tag_bit(6, value->six.present);
+    bits |= pp_tag_bit(7, value->seven.present);
+    bits |= pp_tag_bit(8, value->eight.present);
+    bits |= pp_tag_bit(9, value->nine != NULL);
+    bits |= pp_tag_bit(10, value->ten.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_List_u32_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_List_string_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_List_messages_collections_Entry_type, &value->three.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_value(&test_Array3_u16_type, &value->four.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->five.present) {
+        q = pp_put_value(&test_Array10_bool_type, &value->five.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->six.present) {
+        q = pp_put_value(&test_Array2_string_type, &value->six.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->seven.present) {
+        q = pp_put_value(&test_Map_string_u32_type, &value->seven.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->eight.present) {
+        q = pp_put_value(
+            &test_Map_messages_collections_Entry_messages_collections_Entry_type,
+            &value->eight.value,
+            q
+        );
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->nine != NULL) {
+        q = pp_put_value(&test_Array2_messages_collections_Entry_type, value->nine, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->ten.present) {
+        q = pp_put_value(&test_Set_messages_collections_Entry_type, &value->ten.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_collections_Collections_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_collections_Collections scratch;
+    test_messages_collections_Collections *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3FF) != 0) {
+        return pp_walk_read(&test_messages_collections_Collections_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_u32_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_messages_collections_Entry_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->four.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array3_u16_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->five.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array10_bool_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->five.value
+        ));
+    }
+    if (pp_has_tag(bits, 6)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->six.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array2_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->six.value
+        ));
+    }
+    if (pp_has_tag(bits, 7)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->seven.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_string_u32_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->seven.value
+        ));
+    }
+    if (pp_has_tag(bits, 8)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->eight.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_messages_collections_Entry_messages_collections_Entry_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->eight.value
+        ));
+    }
+    if (pp_has_tag(bits, 9)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_messages_collections_Entry[2]),
+            _Alignof(test_messages_collections_Entry[2]),
+            (void *)&value->nine
+        ));
+        PP_TRY(pp_load_value(
+            &test_Array2_messages_collections_Entry_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            value->nine
+        ));
+    }
+    if (pp_has_tag(bits, 10)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->ten.present = true;
+        PP_TRY(pp_load_value(
+            &test_Set_messages_collections_Entry_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->ten.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_collections_Collections_codec = {
+    test_messages_collections_Collections_measure,
+    test_messages_collections_Collections_write,
+    test_messages_collections_Collections_read,
 };
 
 static const pp_message_field test_messages_collections_Collections_fields[] = {
@@ -1515,6 +6765,75 @@ const pp_type test_messages_collections_Collections_type = {
     PP_VARIABLE_SIZE,
     "messages.collections.Collections",
     &test_messages_collections_Collections_info,
+    &test_messages_collections_Collections_codec,
+};
+
+static pp_error test_messages_empty_Empty_measure(const void *data, int levels, size_t *len) {
+    const test_messages_empty_Empty *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_empty_Empty_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_empty_Empty_write(const void *data, uint8_t *p) {
+    const test_messages_empty_Empty *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_empty_Empty_type, value, p);
+    }
+    uint64_t bits = 0;
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    return q;
+}
+
+static pp_error test_messages_empty_Empty_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x0) != 0) {
+        return pp_walk_read(&test_messages_empty_Empty_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    return PP_OK;
+}
+
+static const pp_codec test_messages_empty_Empty_codec = {
+    test_messages_empty_Empty_measure,
+    test_messages_empty_Empty_write,
+    test_messages_empty_Empty_read,
 };
 
 static const pp_message_info test_messages_empty_Empty_info = {
@@ -1531,6 +6850,143 @@ const pp_type test_messages_empty_Empty_type = {
     PP_VARIABLE_SIZE,
     "messages.empty.Empty",
     &test_messages_empty_Empty_info,
+    &test_messages_empty_Empty_codec,
+};
+
+static pp_error test_messages_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_fields_GeneralFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_fields_GeneralFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 1;
+        count++;
+    }
+    if (value->two.present) {
+        size += 16;
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_check_char(value->three.value));
+        size += 4;
+        count++;
+    }
+    if (value->four.present) {
+        PP_TRY(pp_check_string(value->four.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_fields_GeneralFields_write(const void *data, uint8_t *p) {
+    const test_messages_fields_GeneralFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_fields_GeneralFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_bool(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_uuid(q, value->two.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_u32(q, value->three.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_string(q, value->four.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_fields_GeneralFields scratch;
+    test_messages_fields_GeneralFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0xF) != 0) {
+        return pp_walk_read(&test_messages_fields_GeneralFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        PP_TRY(pp_load_bool(entry.data, &value->one.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_check_len(entry.len, 16));
+        value->two.value = pp_read_uuid(entry.data);
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        PP_TRY(pp_load_char(entry.data, &value->three.value));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->four.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->four.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_fields_GeneralFields_codec = {
+    test_messages_fields_GeneralFields_measure,
+    test_messages_fields_GeneralFields_write,
+    test_messages_fields_GeneralFields_read,
 };
 
 static const pp_message_field test_messages_fields_GeneralFields_fields[] = {
@@ -1554,6 +7010,233 @@ const pp_type test_messages_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "messages.fields.GeneralFields",
     &test_messages_fields_GeneralFields_info,
+    &test_messages_fields_GeneralFields_codec,
+};
+
+static pp_error test_messages_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_fields_IntegerFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_fields_IntegerFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 1;
+        count++;
+    }
+    if (value->two.present) {
+        size += 2;
+        count++;
+    }
+    if (value->three.present) {
+        size += 4;
+        count++;
+    }
+    if (value->four.present) {
+        size += 8;
+        count++;
+    }
+    if (value->five.present) {
+        size += 16;
+        count++;
+    }
+    if (value->six.present) {
+        size += 1;
+        count++;
+    }
+    if (value->seven.present) {
+        size += 2;
+        count++;
+    }
+    if (value->eight.present) {
+        size += 4;
+        count++;
+    }
+    if (value->nine.present) {
+        size += 8;
+        count++;
+    }
+    if (value->ten.present) {
+        size += 16;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_fields_IntegerFields_write(const void *data, uint8_t *p) {
+    const test_messages_fields_IntegerFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_fields_IntegerFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    bits |= pp_tag_bit(5, value->five.present);
+    bits |= pp_tag_bit(6, value->six.present);
+    bits |= pp_tag_bit(7, value->seven.present);
+    bits |= pp_tag_bit(8, value->eight.present);
+    bits |= pp_tag_bit(9, value->nine.present);
+    bits |= pp_tag_bit(10, value->ten.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_u8(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_u16(q, value->two.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_u32(q, value->three.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_u64(q, value->four.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->five.present) {
+        q = pp_put_u128(q, value->five.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->six.present) {
+        q = pp_put_i8(q, value->six.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->seven.present) {
+        q = pp_put_i16(q, value->seven.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->eight.present) {
+        q = pp_put_i32(q, value->eight.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->nine.present) {
+        q = pp_put_i64(q, value->nine.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->ten.present) {
+        q = pp_put_i128(q, value->ten.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_fields_IntegerFields scratch;
+    test_messages_fields_IntegerFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3FF) != 0) {
+        return pp_walk_read(&test_messages_fields_IntegerFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->one.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_check_len(entry.len, 2));
+        value->two.value = pp_read_u16(entry.data);
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->three.value = pp_read_u32(entry.data);
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->four.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->four.value = pp_read_u64(entry.data);
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->five.present = true;
+        PP_TRY(pp_check_len(entry.len, 16));
+        value->five.value = pp_read_u128(entry.data);
+    }
+    if (pp_has_tag(bits, 6)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->six.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->six.value = pp_read_i8(entry.data);
+    }
+    if (pp_has_tag(bits, 7)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->seven.present = true;
+        PP_TRY(pp_check_len(entry.len, 2));
+        value->seven.value = pp_read_i16(entry.data);
+    }
+    if (pp_has_tag(bits, 8)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->eight.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->eight.value = pp_read_i32(entry.data);
+    }
+    if (pp_has_tag(bits, 9)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->nine.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->nine.value = pp_read_i64(entry.data);
+    }
+    if (pp_has_tag(bits, 10)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->ten.present = true;
+        PP_TRY(pp_check_len(entry.len, 16));
+        value->ten.value = pp_read_i128(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_fields_IntegerFields_codec = {
+    test_messages_fields_IntegerFields_measure,
+    test_messages_fields_IntegerFields_write,
+    test_messages_fields_IntegerFields_read,
 };
 
 static const pp_message_field test_messages_fields_IntegerFields_fields[] = {
@@ -1583,6 +7266,113 @@ const pp_type test_messages_fields_IntegerFields_type = {
     PP_VARIABLE_SIZE,
     "messages.fields.IntegerFields",
     &test_messages_fields_IntegerFields_info,
+    &test_messages_fields_IntegerFields_codec,
+};
+
+static pp_error test_messages_fields_FloatFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_fields_FloatFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_fields_FloatFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 4;
+        count++;
+    }
+    if (value->two.present) {
+        size += 8;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_fields_FloatFields_write(const void *data, uint8_t *p) {
+    const test_messages_fields_FloatFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_fields_FloatFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_f32(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_f64(q, value->two.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_fields_FloatFields scratch;
+    test_messages_fields_FloatFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(&test_messages_fields_FloatFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        PP_TRY(pp_load_f32(entry.data, &value->one.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->two.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        PP_TRY(pp_load_f64(entry.data, &value->two.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_fields_FloatFields_codec = {
+    test_messages_fields_FloatFields_measure,
+    test_messages_fields_FloatFields_write,
+    test_messages_fields_FloatFields_read,
 };
 
 static const pp_message_field test_messages_fields_FloatFields_fields[] = {
@@ -1604,6 +7394,154 @@ const pp_type test_messages_fields_FloatFields_type = {
     PP_VARIABLE_SIZE,
     "messages.fields.FloatFields",
     &test_messages_fields_FloatFields_info,
+    &test_messages_fields_FloatFields_codec,
+};
+
+static pp_error test_messages_fields_TimeFields_measure(const void *data, int levels, size_t *len) {
+    const test_messages_fields_TimeFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_fields_TimeFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 8;
+        count++;
+    }
+    if (value->two.present) {
+        size += 8;
+        count++;
+    }
+    if (value->three.present) {
+        size += 8;
+        count++;
+    }
+    if (value->four.present) {
+        size += 4;
+        count++;
+    }
+    if (value->five.present) {
+        size += 8;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_fields_TimeFields_write(const void *data, uint8_t *p) {
+    const test_messages_fields_TimeFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_fields_TimeFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    bits |= pp_tag_bit(5, value->five.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_i64(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_i64(q, value->two.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_i64(q, value->three.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_i32(q, value->four.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->five.present) {
+        q = pp_put_i64(q, value->five.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_fields_TimeFields scratch;
+    test_messages_fields_TimeFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1F) != 0) {
+        return pp_walk_read(&test_messages_fields_TimeFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->one.value = pp_read_i64(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->two.value = pp_read_i64(entry.data);
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->three.value = pp_read_i64(entry.data);
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->four.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->four.value = pp_read_i32(entry.data);
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->five.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->five.value = pp_read_i64(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_fields_TimeFields_codec = {
+    test_messages_fields_TimeFields_measure,
+    test_messages_fields_TimeFields_write,
+    test_messages_fields_TimeFields_read,
 };
 
 static const pp_message_field test_messages_fields_TimeFields_fields[] = {
@@ -1628,6 +7566,142 @@ const pp_type test_messages_fields_TimeFields_type = {
     PP_VARIABLE_SIZE,
     "messages.fields.TimeFields",
     &test_messages_fields_TimeFields_info,
+    &test_messages_fields_TimeFields_codec,
+};
+
+static pp_error test_messages_fields_ListFields_measure(const void *data, int levels, size_t *len) {
+    const test_messages_fields_ListFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_fields_ListFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Array3_u8_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_List_u8_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(&test_Map_string_u8_type, &value->three.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_fields_ListFields_write(const void *data, uint8_t *p) {
+    const test_messages_fields_ListFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_fields_ListFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Array3_u8_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_List_u8_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Map_string_u8_type, &value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_fields_ListFields scratch;
+    test_messages_fields_ListFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_messages_fields_ListFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array3_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_string_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_fields_ListFields_codec = {
+    test_messages_fields_ListFields_measure,
+    test_messages_fields_ListFields_write,
+    test_messages_fields_ListFields_read,
 };
 
 static const pp_message_field test_messages_fields_ListFields_fields[] = {
@@ -1650,6 +7724,101 @@ const pp_type test_messages_fields_ListFields_type = {
     PP_VARIABLE_SIZE,
     "messages.fields.ListFields",
     &test_messages_fields_ListFields_info,
+    &test_messages_fields_ListFields_codec,
+};
+
+static pp_error test_messages_fields_NamedFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_fields_NamedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_fields_NamedFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(test_messages_fields_GeneralFields_measure(&value->one.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_fields_NamedFields_write(const void *data, uint8_t *p) {
+    const test_messages_fields_NamedFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_fields_NamedFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->one.present) {
+        q = test_messages_fields_GeneralFields_write(&value->one.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_fields_NamedFields scratch;
+    test_messages_fields_NamedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_messages_fields_NamedFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->one.present = true;
+        PP_TRY(test_messages_fields_GeneralFields_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_fields_NamedFields_codec = {
+    test_messages_fields_NamedFields_measure,
+    test_messages_fields_NamedFields_write,
+    test_messages_fields_NamedFields_read,
 };
 
 static const pp_message_field test_messages_fields_NamedFields_fields[] = {
@@ -1675,6 +7844,203 @@ const pp_type test_messages_fields_NamedFields_type = {
     PP_VARIABLE_SIZE,
     "messages.fields.NamedFields",
     &test_messages_fields_NamedFields_info,
+    &test_messages_fields_NamedFields_codec,
+};
+
+static pp_error test_messages_names_FunctionNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_names_FunctionNames *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_names_FunctionNames_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->default_.present) {
+        size += 1;
+        count++;
+    }
+    if (value->new_.present) {
+        size += 1;
+        count++;
+    }
+    if (value->validate.present) {
+        size += 1;
+        count++;
+    }
+    if (value->as_bytes.present) {
+        size += 1;
+        count++;
+    }
+    if (value->unknown_fields_.present) {
+        size += 1;
+        count++;
+    }
+    if (value->encode_to_vec.present) {
+        size += 1;
+        count++;
+    }
+    if (value->min.present) {
+        size += 1;
+        count++;
+    }
+    if (value->into.present) {
+        size += 1;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_names_FunctionNames_write(const void *data, uint8_t *p) {
+    const test_messages_names_FunctionNames *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_names_FunctionNames_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->default_.present);
+    bits |= pp_tag_bit(2, value->new_.present);
+    bits |= pp_tag_bit(3, value->validate.present);
+    bits |= pp_tag_bit(4, value->as_bytes.present);
+    bits |= pp_tag_bit(5, value->unknown_fields_.present);
+    bits |= pp_tag_bit(6, value->encode_to_vec.present);
+    bits |= pp_tag_bit(7, value->min.present);
+    bits |= pp_tag_bit(8, value->into.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->default_.present) {
+        q = pp_put_u8(q, value->default_.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->new_.present) {
+        q = pp_put_u8(q, value->new_.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->validate.present) {
+        q = pp_put_u8(q, value->validate.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->as_bytes.present) {
+        q = pp_put_u8(q, value->as_bytes.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->unknown_fields_.present) {
+        q = pp_put_u8(q, value->unknown_fields_.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->encode_to_vec.present) {
+        q = pp_put_u8(q, value->encode_to_vec.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->min.present) {
+        q = pp_put_u8(q, value->min.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->into.present) {
+        q = pp_put_u8(q, value->into.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_names_FunctionNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_names_FunctionNames scratch;
+    test_messages_names_FunctionNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0xFF) != 0) {
+        return pp_walk_read(&test_messages_names_FunctionNames_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->default_.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->default_.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->new_.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->new_.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->validate.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->validate.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->as_bytes.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->as_bytes.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->unknown_fields_.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->unknown_fields_.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 6)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->encode_to_vec.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->encode_to_vec.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 7)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->min.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->min.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 8)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->into.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->into.value = pp_read_u8(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_names_FunctionNames_codec = {
+    test_messages_names_FunctionNames_measure,
+    test_messages_names_FunctionNames_write,
+    test_messages_names_FunctionNames_read,
 };
 
 static const pp_message_field test_messages_names_FunctionNames_fields[] = {
@@ -1712,6 +8078,109 @@ const pp_type test_messages_names_FunctionNames_type = {
     PP_VARIABLE_SIZE,
     "messages.names.FunctionNames",
     &test_messages_names_FunctionNames_info,
+    &test_messages_names_FunctionNames_codec,
+};
+
+static pp_error test_messages_names_ClearNames_measure(const void *data, int levels, size_t *len) {
+    const test_messages_names_ClearNames *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_names_ClearNames_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->name.present) {
+        size += 1;
+        count++;
+    }
+    if (value->clear_name.present) {
+        size += 1;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_names_ClearNames_write(const void *data, uint8_t *p) {
+    const test_messages_names_ClearNames *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_names_ClearNames_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->name.present);
+    bits |= pp_tag_bit(2, value->clear_name.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->name.present) {
+        q = pp_put_u8(q, value->name.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->clear_name.present) {
+        q = pp_put_u8(q, value->clear_name.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_names_ClearNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_names_ClearNames scratch;
+    test_messages_names_ClearNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(&test_messages_names_ClearNames_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->name.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->name.value = pp_read_u8(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->clear_name.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->clear_name.value = pp_read_u8(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_names_ClearNames_codec = {
+    test_messages_names_ClearNames_measure,
+    test_messages_names_ClearNames_write,
+    test_messages_names_ClearNames_read,
 };
 
 static const pp_message_field test_messages_names_ClearNames_fields[] = {
@@ -1733,6 +8202,91 @@ const pp_type test_messages_names_ClearNames_type = {
     PP_VARIABLE_SIZE,
     "messages.names.ClearNames",
     &test_messages_names_ClearNames_info,
+    &test_messages_names_ClearNames_codec,
+};
+
+static pp_error test_messages_nested_Label_measure(const void *data, int levels, size_t *len) {
+    const test_messages_nested_Label *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_nested_Label_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->text.present) {
+        PP_TRY(pp_check_string(value->text.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_nested_Label_write(const void *data, uint8_t *p) {
+    const test_messages_nested_Label *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_nested_Label_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->text.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->text.present) {
+        q = pp_put_string(q, value->text.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_nested_Label_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_nested_Label scratch;
+    test_messages_nested_Label *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_messages_nested_Label_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->text.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->text.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_nested_Label_codec = {
+    test_messages_nested_Label_measure,
+    test_messages_nested_Label_write,
+    test_messages_nested_Label_read,
 };
 
 static const pp_message_field test_messages_nested_Label_fields[] = {
@@ -1753,6 +8307,190 @@ const pp_type test_messages_nested_Label_type = {
     PP_VARIABLE_SIZE,
     "messages.nested.Label",
     &test_messages_nested_Label_info,
+    &test_messages_nested_Label_codec,
+};
+
+static pp_error test_messages_nested_NamedFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_nested_NamedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_nested_NamedFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(test_structs_nested_Point_measure(&value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(test_structs_types_SpecialTypes_measure(&value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(test_messages_nested_Label_measure(&value->three.value, levels - 1, &size));
+        count++;
+    }
+    if (value->four.present) {
+        PP_TRY(test_structs_empty_Empty_measure(&value->four.value, levels - 1, &size));
+        count++;
+    }
+    if (value->five != NULL) {
+        PP_TRY(test_messages_nested_NamedFields_measure(value->five, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_nested_NamedFields_write(const void *data, uint8_t *p) {
+    const test_messages_nested_NamedFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_nested_NamedFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    bits |= pp_tag_bit(5, value->five != NULL);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = test_structs_nested_Point_write(&value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = test_structs_types_SpecialTypes_write(&value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = test_messages_nested_Label_write(&value->three.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = test_structs_empty_Empty_write(&value->four.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->five != NULL) {
+        q = test_messages_nested_NamedFields_write(value->five, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_nested_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_nested_NamedFields scratch;
+    test_messages_nested_NamedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1F) != 0) {
+        return pp_walk_read(&test_messages_nested_NamedFields_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        PP_TRY(test_structs_nested_Point_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(test_structs_types_SpecialTypes_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(test_messages_nested_Label_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->four.present = true;
+        PP_TRY(pp_check_len(entry.len, 0));
+        PP_TRY(test_structs_empty_Empty_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        PP_TRY(pp_load_box(
+            arena,
+            sizeof(test_messages_nested_NamedFields),
+            _Alignof(test_messages_nested_NamedFields),
+            (void *)&value->five
+        ));
+        PP_TRY(test_messages_nested_NamedFields_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            value->five
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_nested_NamedFields_codec = {
+    test_messages_nested_NamedFields_measure,
+    test_messages_nested_NamedFields_write,
+    test_messages_nested_NamedFields_read,
 };
 
 static const pp_message_field test_messages_nested_NamedFields_fields[] = {
@@ -1802,6 +8540,86 @@ const pp_type test_messages_nested_NamedFields_type = {
     PP_VARIABLE_SIZE,
     "messages.nested.NamedFields",
     &test_messages_nested_NamedFields_info,
+    &test_messages_nested_NamedFields_codec,
+};
+
+static pp_error test_messages_nested_MessageFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_nested_MessageFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 9;
+    PP_TRY(test_messages_nested_Label_measure(&value->one, levels - 1, &size));
+    if (value->two.present) {
+        PP_TRY(test_messages_nested_Label_measure(&value->two.value, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_messages_nested_MessageFields_write(const void *data, uint8_t *p) {
+    const test_messages_nested_MessageFields *value = data;
+    memset(p, 0, 9);
+    uint8_t *ends = p + 5;
+    uint8_t *q = p + 9;
+    q = test_messages_nested_Label_write(&value->one, q);
+    pp_put_end(ends, 0, 2, q);
+    if (value->two.present) {
+        pp_put_bit(p, 4, 0, true);
+        q = test_messages_nested_Label_write(&value->two.value, q);
+    }
+    pp_put_u32(p, value->three);
+    return q;
+}
+
+static pp_error test_messages_nested_MessageFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_nested_MessageFields scratch;
+    test_messages_nested_MessageFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 9) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[4] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 5;
+    size_t ends_len = n - 5;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(test_messages_nested_Label_read(entry.data, entry.len, arena, levels - 1, &value->one));
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    if (pp_read_bit(p, 4, 0)) {
+        value->two.present = true;
+        PP_TRY(test_messages_nested_Label_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    value->three = pp_read_u32(p);
+    return PP_OK;
+}
+
+static const pp_codec test_messages_nested_MessageFields_codec = {
+    test_messages_nested_MessageFields_measure,
+    test_messages_nested_MessageFields_write,
+    test_messages_nested_MessageFields_read,
 };
 
 static const pp_struct_field test_messages_nested_MessageFields_fields[] = {
@@ -1857,6 +8675,179 @@ const pp_type test_messages_nested_MessageFields_type = {
     PP_VARIABLE_SIZE,
     "messages.nested.MessageFields",
     &test_messages_nested_MessageFields_info,
+    &test_messages_nested_MessageFields_codec,
+};
+
+static pp_error test_messages_optional_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_optional_fields_GeneralFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(
+            &test_messages_optional_fields_GeneralFields_type,
+            value,
+            levels,
+            len
+        );
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Option_bool_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_Option_uuid_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(&test_Option_char_type, &value->three.value, levels - 1, &size));
+        count++;
+    }
+    if (value->four.present) {
+        PP_TRY(pp_measure_value(&test_Option_string_type, &value->four.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_optional_fields_GeneralFields_write(const void *data, uint8_t *p) {
+    const test_messages_optional_fields_GeneralFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_optional_fields_GeneralFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Option_bool_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_Option_uuid_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Option_char_type, &value->three.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_value(&test_Option_string_type, &value->four.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_optional_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_optional_fields_GeneralFields scratch;
+    test_messages_optional_fields_GeneralFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0xF) != 0) {
+        return pp_walk_read(
+            &test_messages_optional_fields_GeneralFields_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_bool_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_uuid_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_char_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->four.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_optional_fields_GeneralFields_codec = {
+    test_messages_optional_fields_GeneralFields_measure,
+    test_messages_optional_fields_GeneralFields_write,
+    test_messages_optional_fields_GeneralFields_read,
 };
 
 static const pp_message_field test_messages_optional_fields_GeneralFields_fields[] = {
@@ -1900,6 +8891,305 @@ const pp_type test_messages_optional_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "messages.optional_fields.GeneralFields",
     &test_messages_optional_fields_GeneralFields_info,
+    &test_messages_optional_fields_GeneralFields_codec,
+};
+
+static pp_error test_messages_optional_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_optional_fields_IntegerFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(
+            &test_messages_optional_fields_IntegerFields_type,
+            value,
+            levels,
+            len
+        );
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Option_u8_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_Option_u16_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(&test_Option_u32_type, &value->three.value, levels - 1, &size));
+        count++;
+    }
+    if (value->four.present) {
+        PP_TRY(pp_measure_value(&test_Option_u64_type, &value->four.value, levels - 1, &size));
+        count++;
+    }
+    if (value->five.present) {
+        PP_TRY(pp_measure_value(&test_Option_u128_type, &value->five.value, levels - 1, &size));
+        count++;
+    }
+    if (value->six.present) {
+        PP_TRY(pp_measure_value(&test_Option_i8_type, &value->six.value, levels - 1, &size));
+        count++;
+    }
+    if (value->seven.present) {
+        PP_TRY(pp_measure_value(&test_Option_i16_type, &value->seven.value, levels - 1, &size));
+        count++;
+    }
+    if (value->eight.present) {
+        PP_TRY(pp_measure_value(&test_Option_i32_type, &value->eight.value, levels - 1, &size));
+        count++;
+    }
+    if (value->nine.present) {
+        PP_TRY(pp_measure_value(&test_Option_i64_type, &value->nine.value, levels - 1, &size));
+        count++;
+    }
+    if (value->ten.present) {
+        PP_TRY(pp_measure_value(&test_Option_i128_type, &value->ten.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_optional_fields_IntegerFields_write(const void *data, uint8_t *p) {
+    const test_messages_optional_fields_IntegerFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_optional_fields_IntegerFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    bits |= pp_tag_bit(5, value->five.present);
+    bits |= pp_tag_bit(6, value->six.present);
+    bits |= pp_tag_bit(7, value->seven.present);
+    bits |= pp_tag_bit(8, value->eight.present);
+    bits |= pp_tag_bit(9, value->nine.present);
+    bits |= pp_tag_bit(10, value->ten.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Option_u8_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_Option_u16_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Option_u32_type, &value->three.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_value(&test_Option_u64_type, &value->four.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->five.present) {
+        q = pp_put_value(&test_Option_u128_type, &value->five.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->six.present) {
+        q = pp_put_value(&test_Option_i8_type, &value->six.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->seven.present) {
+        q = pp_put_value(&test_Option_i16_type, &value->seven.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->eight.present) {
+        q = pp_put_value(&test_Option_i32_type, &value->eight.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->nine.present) {
+        q = pp_put_value(&test_Option_i64_type, &value->nine.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->ten.present) {
+        q = pp_put_value(&test_Option_i128_type, &value->ten.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_optional_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_optional_fields_IntegerFields scratch;
+    test_messages_optional_fields_IntegerFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3FF) != 0) {
+        return pp_walk_read(
+            &test_messages_optional_fields_IntegerFields_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_u16_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_u32_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->four.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_u64_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->five.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_u128_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->five.value
+        ));
+    }
+    if (pp_has_tag(bits, 6)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->six.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_i8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->six.value
+        ));
+    }
+    if (pp_has_tag(bits, 7)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->seven.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_i16_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->seven.value
+        ));
+    }
+    if (pp_has_tag(bits, 8)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->eight.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_i32_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->eight.value
+        ));
+    }
+    if (pp_has_tag(bits, 9)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->nine.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_i64_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->nine.value
+        ));
+    }
+    if (pp_has_tag(bits, 10)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->ten.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_i128_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->ten.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_optional_fields_IntegerFields_codec = {
+    test_messages_optional_fields_IntegerFields_measure,
+    test_messages_optional_fields_IntegerFields_write,
+    test_messages_optional_fields_IntegerFields_read,
 };
 
 static const pp_message_field test_messages_optional_fields_IntegerFields_fields[] = {
@@ -1979,6 +9269,132 @@ const pp_type test_messages_optional_fields_IntegerFields_type = {
     PP_VARIABLE_SIZE,
     "messages.optional_fields.IntegerFields",
     &test_messages_optional_fields_IntegerFields_info,
+    &test_messages_optional_fields_IntegerFields_codec,
+};
+
+static pp_error test_messages_optional_fields_FloatFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_optional_fields_FloatFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_optional_fields_FloatFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Option_f32_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_Option_f64_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_optional_fields_FloatFields_write(const void *data, uint8_t *p) {
+    const test_messages_optional_fields_FloatFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_optional_fields_FloatFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Option_f32_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_Option_f64_type, &value->two.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_optional_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_optional_fields_FloatFields scratch;
+    test_messages_optional_fields_FloatFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(
+            &test_messages_optional_fields_FloatFields_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_f32_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_f64_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_optional_fields_FloatFields_codec = {
+    test_messages_optional_fields_FloatFields_measure,
+    test_messages_optional_fields_FloatFields_write,
+    test_messages_optional_fields_FloatFields_read,
 };
 
 static const pp_message_field test_messages_optional_fields_FloatFields_fields[] = {
@@ -2010,6 +9426,197 @@ const pp_type test_messages_optional_fields_FloatFields_type = {
     PP_VARIABLE_SIZE,
     "messages.optional_fields.FloatFields",
     &test_messages_optional_fields_FloatFields_info,
+    &test_messages_optional_fields_FloatFields_codec,
+};
+
+static pp_error test_messages_optional_fields_TimeFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_optional_fields_TimeFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_optional_fields_TimeFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Option_nanotime_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_Option_microtime_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(
+            pp_measure_value(&test_Option_millitime_type, &value->three.value, levels - 1, &size)
+        );
+        count++;
+    }
+    if (value->four.present) {
+        PP_TRY(pp_measure_value(&test_Option_date_type, &value->four.value, levels - 1, &size));
+        count++;
+    }
+    if (value->five.present) {
+        PP_TRY(pp_measure_value(&test_Option_duration_type, &value->five.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_optional_fields_TimeFields_write(const void *data, uint8_t *p) {
+    const test_messages_optional_fields_TimeFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_optional_fields_TimeFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    bits |= pp_tag_bit(4, value->four.present);
+    bits |= pp_tag_bit(5, value->five.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Option_nanotime_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_Option_microtime_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Option_millitime_type, &value->three.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->four.present) {
+        q = pp_put_value(&test_Option_date_type, &value->four.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->five.present) {
+        q = pp_put_value(&test_Option_duration_type, &value->five.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_optional_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_optional_fields_TimeFields scratch;
+    test_messages_optional_fields_TimeFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1F) != 0) {
+        return pp_walk_read(
+            &test_messages_optional_fields_TimeFields_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_nanotime_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_microtime_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_millitime_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->four.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_date_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->five.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_duration_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->five.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_optional_fields_TimeFields_codec = {
+    test_messages_optional_fields_TimeFields_measure,
+    test_messages_optional_fields_TimeFields_write,
+    test_messages_optional_fields_TimeFields_read,
 };
 
 static const pp_message_field test_messages_optional_fields_TimeFields_fields[] = {
@@ -2059,6 +9666,158 @@ const pp_type test_messages_optional_fields_TimeFields_type = {
     PP_VARIABLE_SIZE,
     "messages.optional_fields.TimeFields",
     &test_messages_optional_fields_TimeFields_info,
+    &test_messages_optional_fields_TimeFields_codec,
+};
+
+static pp_error test_messages_optional_fields_ListFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_optional_fields_ListFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_optional_fields_ListFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Option_Array3_u8_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_Option_List_u8_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(
+            &test_Option_Map_string_u8_type,
+            &value->three.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_optional_fields_ListFields_write(const void *data, uint8_t *p) {
+    const test_messages_optional_fields_ListFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_optional_fields_ListFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Option_Array3_u8_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_Option_List_u8_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Option_Map_string_u8_type, &value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_optional_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_optional_fields_ListFields scratch;
+    test_messages_optional_fields_ListFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(
+            &test_messages_optional_fields_ListFields_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_Array3_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_List_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_Map_string_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_optional_fields_ListFields_codec = {
+    test_messages_optional_fields_ListFields_measure,
+    test_messages_optional_fields_ListFields_write,
+    test_messages_optional_fields_ListFields_read,
 };
 
 static const pp_message_field test_messages_optional_fields_ListFields_fields[] = {
@@ -2096,6 +9855,118 @@ const pp_type test_messages_optional_fields_ListFields_type = {
     PP_VARIABLE_SIZE,
     "messages.optional_fields.ListFields",
     &test_messages_optional_fields_ListFields_info,
+    &test_messages_optional_fields_ListFields_codec,
+};
+
+static pp_error test_messages_optional_fields_NamedFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_optional_fields_NamedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_optional_fields_NamedFields_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(
+            &test_Option_messages_optional_fields_GeneralFields_type,
+            &value->one.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_optional_fields_NamedFields_write(const void *data, uint8_t *p) {
+    const test_messages_optional_fields_NamedFields *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_optional_fields_NamedFields_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->one.present) {
+        q = pp_put_value(
+            &test_Option_messages_optional_fields_GeneralFields_type,
+            &value->one.value,
+            q
+        );
+    }
+    return q;
+}
+
+static pp_error test_messages_optional_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_optional_fields_NamedFields scratch;
+    test_messages_optional_fields_NamedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(
+            &test_messages_optional_fields_NamedFields_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_messages_optional_fields_GeneralFields_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_optional_fields_NamedFields_codec = {
+    test_messages_optional_fields_NamedFields_measure,
+    test_messages_optional_fields_NamedFields_write,
+    test_messages_optional_fields_NamedFields_read,
 };
 
 static const pp_message_field test_messages_optional_fields_NamedFields_fields[] = {
@@ -2121,6 +9992,7 @@ const pp_type test_messages_optional_fields_NamedFields_type = {
     PP_VARIABLE_SIZE,
     "messages.optional_fields.NamedFields",
     &test_messages_optional_fields_NamedFields_info,
+    &test_messages_optional_fields_NamedFields_codec,
 };
 
 static const pp_message_field test_messages_tags_EdgeTags_fields[] = {
@@ -2142,6 +10014,125 @@ const pp_type test_messages_tags_EdgeTags_type = {
     PP_VARIABLE_SIZE,
     "messages.tags.EdgeTags",
     &test_messages_tags_EdgeTags_info,
+    NULL,
+};
+
+static pp_error test_messages_tags_UnorderedTags_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_tags_UnorderedTags *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_tags_UnorderedTags_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_check_string(value->one.value, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_check_string(value->two.value, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_check_string(value->three.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_tags_UnorderedTags_write(const void *data, uint8_t *p) {
+    const test_messages_tags_UnorderedTags *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_tags_UnorderedTags_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_string(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_string(q, value->two.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_string(q, value->three.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_tags_UnorderedTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_tags_UnorderedTags scratch;
+    test_messages_tags_UnorderedTags *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_messages_tags_UnorderedTags_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->one.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->two.value));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->three.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_tags_UnorderedTags_codec = {
+    test_messages_tags_UnorderedTags_measure,
+    test_messages_tags_UnorderedTags_write,
+    test_messages_tags_UnorderedTags_read,
 };
 
 static const pp_message_field test_messages_tags_UnorderedTags_fields[] = {
@@ -2166,6 +10157,112 @@ const pp_type test_messages_tags_UnorderedTags_type = {
     PP_VARIABLE_SIZE,
     "messages.tags.UnorderedTags",
     &test_messages_tags_UnorderedTags_info,
+    &test_messages_tags_UnorderedTags_codec,
+};
+
+static pp_error test_messages_versions_VersionOne_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_versions_VersionOne *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_versions_VersionOne_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->id.present) {
+        size += 4;
+        count++;
+    }
+    if (value->name.present) {
+        PP_TRY(pp_check_string(value->name.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_versions_VersionOne_write(const void *data, uint8_t *p) {
+    const test_messages_versions_VersionOne *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_versions_VersionOne_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(2, value->id.present);
+    bits |= pp_tag_bit(4, value->name.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->id.present) {
+        q = pp_put_u32(q, value->id.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->name.present) {
+        q = pp_put_string(q, value->name.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_versions_VersionOne_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_versions_VersionOne scratch;
+    test_messages_versions_VersionOne *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0xA) != 0) {
+        return pp_walk_read(&test_messages_versions_VersionOne_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->id.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->id.value = pp_read_u32(entry.data);
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->name.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->name.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_versions_VersionOne_codec = {
+    test_messages_versions_VersionOne_measure,
+    test_messages_versions_VersionOne_write,
+    test_messages_versions_VersionOne_read,
 };
 
 static const pp_message_field test_messages_versions_VersionOne_fields[] = {
@@ -2187,6 +10284,163 @@ const pp_type test_messages_versions_VersionOne_type = {
     PP_VARIABLE_SIZE,
     "messages.versions.VersionOne",
     &test_messages_versions_VersionOne_info,
+    &test_messages_versions_VersionOne_codec,
+};
+
+static pp_error test_messages_versions_VersionTwo_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_messages_versions_VersionTwo *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_versions_VersionTwo_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->is_new.present) {
+        size += 1;
+        count++;
+    }
+    if (value->id.present) {
+        size += 4;
+        count++;
+    }
+    if (value->score.present) {
+        size += 4;
+        count++;
+    }
+    if (value->name.present) {
+        PP_TRY(pp_check_string(value->name.value, &size));
+        count++;
+    }
+    if (value->notes.present) {
+        PP_TRY(pp_measure_value(&test_List_string_type, &value->notes.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_messages_versions_VersionTwo_write(const void *data, uint8_t *p) {
+    const test_messages_versions_VersionTwo *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_versions_VersionTwo_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->is_new.present);
+    bits |= pp_tag_bit(2, value->id.present);
+    bits |= pp_tag_bit(3, value->score.present);
+    bits |= pp_tag_bit(4, value->name.present);
+    bits |= pp_tag_bit(5, value->notes.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->is_new.present) {
+        q = pp_put_bool(q, value->is_new.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->id.present) {
+        q = pp_put_u32(q, value->id.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->score.present) {
+        q = pp_put_f32(q, value->score.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->name.present) {
+        q = pp_put_string(q, value->name.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->notes.present) {
+        q = pp_put_value(&test_List_string_type, &value->notes.value, q);
+    }
+    return q;
+}
+
+static pp_error test_messages_versions_VersionTwo_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_versions_VersionTwo scratch;
+    test_messages_versions_VersionTwo *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1F) != 0) {
+        return pp_walk_read(&test_messages_versions_VersionTwo_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->is_new.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        PP_TRY(pp_load_bool(entry.data, &value->is_new.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->id.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->id.value = pp_read_u32(entry.data);
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->score.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        PP_TRY(pp_load_f32(entry.data, &value->score.value));
+    }
+    if (pp_has_tag(bits, 4)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->name.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->name.value));
+    }
+    if (pp_has_tag(bits, 5)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->notes.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->notes.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_versions_VersionTwo_codec = {
+    test_messages_versions_VersionTwo_measure,
+    test_messages_versions_VersionTwo_write,
+    test_messages_versions_VersionTwo_read,
 };
 
 static const pp_message_field test_messages_versions_VersionTwo_fields[] = {
@@ -2211,6 +10465,121 @@ const pp_type test_messages_versions_VersionTwo_type = {
     PP_VARIABLE_SIZE,
     "messages.versions.VersionTwo",
     &test_messages_versions_VersionTwo_info,
+    &test_messages_versions_VersionTwo_codec,
+};
+
+static pp_error test_numbers_big_ints_BigIntFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_big_ints_BigIntFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 21;
+    PP_TRY(pp_check_bigint(value->one, &size));
+    if (value->two.present) {
+        PP_TRY(pp_check_bigint(value->two.value, &size));
+    }
+    PP_TRY(pp_measure_value(&test_List_bigint_type, &value->three, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array2_bigint_type, &value->four, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Set_bigint_type, &value->five, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_bigint_bigint_type, &value->six, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_big_ints_BigIntFields_write(const void *data, uint8_t *p) {
+    const test_numbers_big_ints_BigIntFields *value = data;
+    memset(p, 0, 21);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 21;
+    q = pp_put_bigint(q, value->one);
+    pp_put_end(ends, 0, 6, q);
+    if (value->two.present) {
+        pp_put_bit(p, 0, 0, true);
+        q = pp_put_bigint(q, value->two.value);
+    }
+    pp_put_end(ends, 1, 6, q);
+    q = pp_put_value(&test_List_bigint_type, &value->three, q);
+    pp_put_end(ends, 2, 6, q);
+    q = pp_put_value(&test_Array2_bigint_type, &value->four, q);
+    pp_put_end(ends, 3, 6, q);
+    q = pp_put_value(&test_Set_bigint_type, &value->five, q);
+    pp_put_end(ends, 4, 6, q);
+    q = pp_put_value(&test_Map_bigint_bigint_type, &value->six, q);
+    return q;
+}
+
+static pp_error test_numbers_big_ints_BigIntFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_big_ints_BigIntFields scratch;
+    test_numbers_big_ints_BigIntFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 21) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 5, 20));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 6, 20, 0);
+    PP_TRY(pp_load_bigint(entry.data, entry.len, arena, &value->one));
+    entry = pp_entry_at(ends, ends_len, 6, 20, 1);
+    if (pp_read_bit(p, 0, 0)) {
+        value->two.present = true;
+        PP_TRY(pp_load_bigint(entry.data, entry.len, arena, &value->two.value));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 6, 20, 2);
+    PP_TRY(pp_load_value(
+        &test_List_bigint_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 6, 20, 3);
+    PP_TRY(pp_load_value(
+        &test_Array2_bigint_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->four
+    ));
+    entry = pp_entry_at(ends, ends_len, 6, 20, 4);
+    PP_TRY(
+        pp_load_value(&test_Set_bigint_type, entry.data, entry.len, arena, levels - 1, &value->five)
+    );
+    entry = pp_entry_at(ends, ends_len, 6, 20, 5);
+    PP_TRY(pp_load_value(
+        &test_Map_bigint_bigint_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->six
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_big_ints_BigIntFields_codec = {
+    test_numbers_big_ints_BigIntFields_measure,
+    test_numbers_big_ints_BigIntFields_write,
+    test_numbers_big_ints_BigIntFields_read,
 };
 
 static const pp_struct_field test_numbers_big_ints_BigIntFields_fields[] = {
@@ -2299,6 +10668,141 @@ const pp_type test_numbers_big_ints_BigIntFields_type = {
     PP_VARIABLE_SIZE,
     "numbers.big_ints.BigIntFields",
     &test_numbers_big_ints_BigIntFields_info,
+    &test_numbers_big_ints_BigIntFields_codec,
+};
+
+static pp_error test_numbers_big_ints_BigIntMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_big_ints_BigIntMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_numbers_big_ints_BigIntMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_check_bigint(value->one.value, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_List_bigint_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(
+            pp_measure_value(&test_Map_bigint_string_type, &value->three.value, levels - 1, &size)
+        );
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_numbers_big_ints_BigIntMessage_write(const void *data, uint8_t *p) {
+    const test_numbers_big_ints_BigIntMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_numbers_big_ints_BigIntMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_bigint(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_List_bigint_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Map_bigint_string_type, &value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_numbers_big_ints_BigIntMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_big_ints_BigIntMessage scratch;
+    test_numbers_big_ints_BigIntMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_numbers_big_ints_BigIntMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_bigint(entry.data, entry.len, arena, &value->one.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_bigint_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_bigint_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_big_ints_BigIntMessage_codec = {
+    test_numbers_big_ints_BigIntMessage_measure,
+    test_numbers_big_ints_BigIntMessage_write,
+    test_numbers_big_ints_BigIntMessage_read,
 };
 
 static const pp_message_field test_numbers_big_ints_BigIntMessage_fields[] = {
@@ -2326,6 +10830,84 @@ const pp_type test_numbers_big_ints_BigIntMessage_type = {
     PP_VARIABLE_SIZE,
     "numbers.big_ints.BigIntMessage",
     &test_numbers_big_ints_BigIntMessage_info,
+    &test_numbers_big_ints_BigIntMessage_codec,
+};
+
+static pp_error test_numbers_big_ints_BigIntCase_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_big_ints_BigIntCase *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_big_ints_BigIntCase_Value:
+            PP_TRY(pp_check_bigint(value->value, &size));
+            break;
+        case test_numbers_big_ints_BigIntCase_List:
+            PP_TRY(pp_measure_value(&test_List_bigint_type, &value->list, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_big_ints_BigIntCase_write(const void *data, uint8_t *p) {
+    const test_numbers_big_ints_BigIntCase *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_numbers_big_ints_BigIntCase_Value:
+            return pp_put_bigint(q, value->value);
+        case test_numbers_big_ints_BigIntCase_List:
+            return pp_put_value(&test_List_bigint_type, &value->list, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_numbers_big_ints_BigIntCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_big_ints_BigIntCase scratch;
+    test_numbers_big_ints_BigIntCase *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_big_ints_BigIntCase_Value:
+            PP_TRY(pp_load_bigint(p + 2, n - 2, arena, &value->value));
+            return PP_OK;
+        case test_numbers_big_ints_BigIntCase_List:
+            PP_TRY(
+                pp_load_value(&test_List_bigint_type, p + 2, n - 2, arena, levels - 1, &value->list)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_numbers_big_ints_BigIntCase_codec = {
+    test_numbers_big_ints_BigIntCase_measure,
+    test_numbers_big_ints_BigIntCase_write,
+    test_numbers_big_ints_BigIntCase_read,
 };
 
 static const pp_variant_case test_numbers_big_ints_BigIntCase_cases[] = {
@@ -2346,6 +10928,53 @@ const pp_type test_numbers_big_ints_BigIntCase_type = {
     PP_VARIABLE_SIZE,
     "numbers.big_ints.BigIntCase",
     &test_numbers_big_ints_BigIntCase_info,
+    &test_numbers_big_ints_BigIntCase_codec,
+};
+
+static pp_error test_numbers_fixed_Prices_measure(const void *data, int levels, size_t *len) {
+    const test_numbers_fixed_Prices *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(pp_measure_value(&test_Fixed10_2_type, &value->low, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Fixed10_2_type, &value->high, levels - 1, &checked));
+    *len += 16;
+    return PP_OK;
+}
+
+static uint8_t *test_numbers_fixed_Prices_write(const void *data, uint8_t *p) {
+    const test_numbers_fixed_Prices *value = data;
+    memset(p, 0, 16);
+    pp_put_value(&test_Fixed10_2_type, &value->low, p);
+    pp_put_value(&test_Fixed10_2_type, &value->high, p + 8);
+    return p + 16;
+}
+
+static pp_error test_numbers_fixed_Prices_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_fixed_Prices scratch;
+    test_numbers_fixed_Prices *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 16) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_value(&test_Fixed10_2_type, p, 8, arena, levels - 1, &value->low));
+    PP_TRY(pp_load_value(&test_Fixed10_2_type, p + 8, 8, arena, levels - 1, &value->high));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_fixed_Prices_codec = {
+    test_numbers_fixed_Prices_measure,
+    test_numbers_fixed_Prices_write,
+    test_numbers_fixed_Prices_read,
 };
 
 static const pp_struct_field test_numbers_fixed_Prices_fields[] = {
@@ -2390,6 +11019,135 @@ const pp_type test_numbers_fixed_Prices_type = {
     16,
     "numbers.fixed.Prices",
     &test_numbers_fixed_Prices_info,
+    &test_numbers_fixed_Prices_codec,
+};
+
+static pp_error test_numbers_fixed_FixedFields_measure(const void *data, int levels, size_t *len) {
+    const test_numbers_fixed_FixedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 101;
+    PP_TRY(pp_measure_value(&test_Fixed18_2_type, &value->one, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Fixed19_2_type, &value->two, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Fixed38_38_type, &value->three, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Fixed1_0_type, &value->four, levels - 1, &checked));
+    if (value->five.present) {
+        PP_TRY(pp_measure_value(&test_Fixed10_2_type, &value->five.value, levels - 1, &checked));
+    }
+    PP_TRY(pp_measure_value(&test_List_Fixed10_2_type, &value->six, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array2_Fixed30_10_type, &value->seven, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Set_Fixed5_0_type, &value->eight, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_Fixed10_2_Fixed20_5_type, &value->nine, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_numbers_fixed_Prices_type, &value->ten, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_fixed_FixedFields_write(const void *data, uint8_t *p) {
+    const test_numbers_fixed_FixedFields *value = data;
+    memset(p, 0, 101);
+    uint8_t *ends = p + 89;
+    uint8_t *q = p + 101;
+    pp_put_value(&test_Fixed18_2_type, &value->one, p);
+    pp_put_value(&test_Fixed19_2_type, &value->two, p + 8);
+    pp_put_value(&test_Fixed38_38_type, &value->three, p + 24);
+    pp_put_value(&test_Fixed1_0_type, &value->four, p + 40);
+    if (value->five.present) {
+        pp_put_bit(p, 88, 0, true);
+        pp_put_value(&test_Fixed10_2_type, &value->five.value, p + 48);
+    }
+    q = pp_put_value(&test_List_Fixed10_2_type, &value->six, q);
+    pp_put_end(ends, 0, 4, q);
+    pp_put_value(&test_Array2_Fixed30_10_type, &value->seven, p + 56);
+    q = pp_put_value(&test_Set_Fixed5_0_type, &value->eight, q);
+    pp_put_end(ends, 1, 4, q);
+    q = pp_put_value(&test_Map_Fixed10_2_Fixed20_5_type, &value->nine, q);
+    pp_put_end(ends, 2, 4, q);
+    q = pp_put_value(&test_List_numbers_fixed_Prices_type, &value->ten, q);
+    return q;
+}
+
+static pp_error test_numbers_fixed_FixedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_fixed_FixedFields scratch;
+    test_numbers_fixed_FixedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 101) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[88] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 89;
+    size_t ends_len = n - 89;
+    PP_TRY(pp_check_ends(ends, ends_len, 3, 12));
+    pp_bytes entry;
+    PP_TRY(pp_load_value(&test_Fixed18_2_type, p, 8, arena, levels - 1, &value->one));
+    PP_TRY(pp_load_value(&test_Fixed19_2_type, p + 8, 16, arena, levels - 1, &value->two));
+    PP_TRY(pp_load_value(&test_Fixed38_38_type, p + 24, 16, arena, levels - 1, &value->three));
+    PP_TRY(pp_load_value(&test_Fixed1_0_type, p + 40, 8, arena, levels - 1, &value->four));
+    if (pp_read_bit(p, 88, 0)) {
+        value->five.present = true;
+        PP_TRY(
+            pp_load_value(&test_Fixed10_2_type, p + 48, 8, arena, levels - 1, &value->five.value)
+        );
+    } else {
+        PP_TRY(pp_check_absent(p + 48, 8));
+    }
+    entry = pp_entry_at(ends, ends_len, 4, 12, 0);
+    PP_TRY(pp_load_value(
+        &test_List_Fixed10_2_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->six
+    ));
+    PP_TRY(
+        pp_load_value(&test_Array2_Fixed30_10_type, p + 56, 32, arena, levels - 1, &value->seven)
+    );
+    entry = pp_entry_at(ends, ends_len, 4, 12, 1);
+    PP_TRY(pp_load_value(
+        &test_Set_Fixed5_0_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->eight
+    ));
+    entry = pp_entry_at(ends, ends_len, 4, 12, 2);
+    PP_TRY(pp_load_value(
+        &test_Map_Fixed10_2_Fixed20_5_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->nine
+    ));
+    entry = pp_entry_at(ends, ends_len, 4, 12, 3);
+    PP_TRY(pp_load_value(
+        &test_List_numbers_fixed_Prices_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->ten
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_fixed_FixedFields_codec = {
+    test_numbers_fixed_FixedFields_measure,
+    test_numbers_fixed_FixedFields_write,
+    test_numbers_fixed_FixedFields_read,
 };
 
 static const pp_struct_field test_numbers_fixed_FixedFields_fields[] = {
@@ -2522,6 +11280,147 @@ const pp_type test_numbers_fixed_FixedFields_type = {
     PP_VARIABLE_SIZE,
     "numbers.fixed.FixedFields",
     &test_numbers_fixed_FixedFields_info,
+    &test_numbers_fixed_FixedFields_codec,
+};
+
+static pp_error test_numbers_fixed_FixedMessage_measure(const void *data, int levels, size_t *len) {
+    const test_numbers_fixed_FixedMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_numbers_fixed_FixedMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Fixed10_2_type, &value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_Fixed38_0_type, &value->two.value, levels - 1, &size));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(
+            &test_Map_Fixed10_2_string_type,
+            &value->three.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_numbers_fixed_FixedMessage_write(const void *data, uint8_t *p) {
+    const test_numbers_fixed_FixedMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_numbers_fixed_FixedMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_value(&test_Fixed10_2_type, &value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_Fixed38_0_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_Map_Fixed10_2_string_type, &value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_numbers_fixed_FixedMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_fixed_FixedMessage scratch;
+    test_numbers_fixed_FixedMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_numbers_fixed_FixedMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_load_value(
+            &test_Fixed10_2_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_Fixed38_0_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_Fixed10_2_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_fixed_FixedMessage_codec = {
+    test_numbers_fixed_FixedMessage_measure,
+    test_numbers_fixed_FixedMessage_write,
+    test_numbers_fixed_FixedMessage_read,
 };
 
 static const pp_message_field test_numbers_fixed_FixedMessage_fields[] = {
@@ -2549,6 +11448,82 @@ const pp_type test_numbers_fixed_FixedMessage_type = {
     PP_VARIABLE_SIZE,
     "numbers.fixed.FixedMessage",
     &test_numbers_fixed_FixedMessage_info,
+    &test_numbers_fixed_FixedMessage_codec,
+};
+
+static pp_error test_numbers_fixed_FixedCase_measure(const void *data, int levels, size_t *len) {
+    const test_numbers_fixed_FixedCase *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_fixed_FixedCase_Small:
+            PP_TRY(pp_measure_value(&test_Fixed10_2_type, &value->small, levels - 1, &size));
+            break;
+        case test_numbers_fixed_FixedCase_Large:
+            PP_TRY(pp_measure_value(&test_Fixed38_10_type, &value->large, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_fixed_FixedCase_write(const void *data, uint8_t *p) {
+    const test_numbers_fixed_FixedCase *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_numbers_fixed_FixedCase_Small:
+            return pp_put_value(&test_Fixed10_2_type, &value->small, q);
+        case test_numbers_fixed_FixedCase_Large:
+            return pp_put_value(&test_Fixed38_10_type, &value->large, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_numbers_fixed_FixedCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_fixed_FixedCase scratch;
+    test_numbers_fixed_FixedCase *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_fixed_FixedCase_Small:
+            PP_TRY(
+                pp_load_value(&test_Fixed10_2_type, p + 2, n - 2, arena, levels - 1, &value->small)
+            );
+            return PP_OK;
+        case test_numbers_fixed_FixedCase_Large:
+            PP_TRY(
+                pp_load_value(&test_Fixed38_10_type, p + 2, n - 2, arena, levels - 1, &value->large)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_numbers_fixed_FixedCase_codec = {
+    test_numbers_fixed_FixedCase_measure,
+    test_numbers_fixed_FixedCase_write,
+    test_numbers_fixed_FixedCase_read,
 };
 
 static const pp_variant_case test_numbers_fixed_FixedCase_cases[] = {
@@ -2569,6 +11544,51 @@ const pp_type test_numbers_fixed_FixedCase_type = {
     PP_VARIABLE_SIZE,
     "numbers.fixed.FixedCase",
     &test_numbers_fixed_FixedCase_info,
+    &test_numbers_fixed_FixedCase_codec,
+};
+
+static pp_error test_numbers_floats_Halves_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 4;
+    return PP_OK;
+}
+
+static uint8_t *test_numbers_floats_Halves_write(const void *data, uint8_t *p) {
+    const test_numbers_floats_Halves *value = data;
+    memset(p, 0, 4);
+    pp_put_f16(p, value->a);
+    pp_put_f16(p + 2, value->b);
+    return p + 4;
+}
+
+static pp_error test_numbers_floats_Halves_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_numbers_floats_Halves scratch;
+    test_numbers_floats_Halves *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_f16(p, &value->a));
+    PP_TRY(pp_load_f16(p + 2, &value->b));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_floats_Halves_codec = {
+    test_numbers_floats_Halves_measure,
+    test_numbers_floats_Halves_write,
+    test_numbers_floats_Halves_read,
 };
 
 static const pp_struct_field test_numbers_floats_Halves_fields[] = {
@@ -2613,6 +11633,51 @@ const pp_type test_numbers_floats_Halves_type = {
     4,
     "numbers.floats.Halves",
     &test_numbers_floats_Halves_info,
+    &test_numbers_floats_Halves_codec,
+};
+
+static pp_error test_numbers_floats_Quads_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 32;
+    return PP_OK;
+}
+
+static uint8_t *test_numbers_floats_Quads_write(const void *data, uint8_t *p) {
+    const test_numbers_floats_Quads *value = data;
+    memset(p, 0, 32);
+    pp_put_f128(p, value->a);
+    pp_put_f128(p + 16, value->b);
+    return p + 32;
+}
+
+static pp_error test_numbers_floats_Quads_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_numbers_floats_Quads scratch;
+    test_numbers_floats_Quads *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 32) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_f128(p, &value->a));
+    PP_TRY(pp_load_f128(p + 16, &value->b));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_floats_Quads_codec = {
+    test_numbers_floats_Quads_measure,
+    test_numbers_floats_Quads_write,
+    test_numbers_floats_Quads_read,
 };
 
 static const pp_struct_field test_numbers_floats_Quads_fields[] = {
@@ -2657,6 +11722,134 @@ const pp_type test_numbers_floats_Quads_type = {
     32,
     "numbers.floats.Quads",
     &test_numbers_floats_Quads_info,
+    &test_numbers_floats_Quads_codec,
+};
+
+static pp_error test_numbers_floats_FloatFields_measure(const void *data, int levels, size_t *len) {
+    const test_numbers_floats_FloatFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 85;
+    PP_TRY(pp_measure_value(&test_List_f16_type, &value->five, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array2_f128_type, &value->six, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Set_f16_type, &value->seven, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_f128_f16_type, &value->eight, levels - 1, &size));
+    PP_TRY(
+        pp_measure_value(&test_List_numbers_floats_Halves_type, &value->nine, levels - 1, &size)
+    );
+    PP_TRY(pp_measure_value(&test_List_numbers_floats_Quads_type, &value->ten, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_floats_FloatFields_write(const void *data, uint8_t *p) {
+    const test_numbers_floats_FloatFields *value = data;
+    memset(p, 0, 85);
+    uint8_t *ends = p + 69;
+    uint8_t *q = p + 85;
+    pp_put_f16(p, value->one);
+    pp_put_f128(p + 2, value->two);
+    if (value->three.present) {
+        pp_put_bit(p, 68, 0, true);
+        pp_put_f16(p + 18, value->three.value);
+    }
+    if (value->four.present) {
+        pp_put_bit(p, 68, 1, true);
+        pp_put_f128(p + 20, value->four.value);
+    }
+    q = pp_put_value(&test_List_f16_type, &value->five, q);
+    pp_put_end(ends, 0, 5, q);
+    pp_put_value(&test_Array2_f128_type, &value->six, p + 36);
+    q = pp_put_value(&test_Set_f16_type, &value->seven, q);
+    pp_put_end(ends, 1, 5, q);
+    q = pp_put_value(&test_Map_f128_f16_type, &value->eight, q);
+    pp_put_end(ends, 2, 5, q);
+    q = pp_put_value(&test_List_numbers_floats_Halves_type, &value->nine, q);
+    pp_put_end(ends, 3, 5, q);
+    q = pp_put_value(&test_List_numbers_floats_Quads_type, &value->ten, q);
+    return q;
+}
+
+static pp_error test_numbers_floats_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_floats_FloatFields scratch;
+    test_numbers_floats_FloatFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 85) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[68] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 69;
+    size_t ends_len = n - 69;
+    PP_TRY(pp_check_ends(ends, ends_len, 4, 16));
+    pp_bytes entry;
+    PP_TRY(pp_load_f16(p, &value->one));
+    PP_TRY(pp_load_f128(p + 2, &value->two));
+    if (pp_read_bit(p, 68, 0)) {
+        value->three.present = true;
+        PP_TRY(pp_load_f16(p + 18, &value->three.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 18, 2));
+    }
+    if (pp_read_bit(p, 68, 1)) {
+        value->four.present = true;
+        PP_TRY(pp_load_f128(p + 20, &value->four.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 20, 16));
+    }
+    entry = pp_entry_at(ends, ends_len, 5, 16, 0);
+    PP_TRY(
+        pp_load_value(&test_List_f16_type, entry.data, entry.len, arena, levels - 1, &value->five)
+    );
+    PP_TRY(pp_load_value(&test_Array2_f128_type, p + 36, 32, arena, levels - 1, &value->six));
+    entry = pp_entry_at(ends, ends_len, 5, 16, 1);
+    PP_TRY(
+        pp_load_value(&test_Set_f16_type, entry.data, entry.len, arena, levels - 1, &value->seven)
+    );
+    entry = pp_entry_at(ends, ends_len, 5, 16, 2);
+    PP_TRY(pp_load_value(
+        &test_Map_f128_f16_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->eight
+    ));
+    entry = pp_entry_at(ends, ends_len, 5, 16, 3);
+    PP_TRY(pp_load_value(
+        &test_List_numbers_floats_Halves_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->nine
+    ));
+    entry = pp_entry_at(ends, ends_len, 5, 16, 4);
+    PP_TRY(pp_load_value(
+        &test_List_numbers_floats_Quads_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->ten
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_floats_FloatFields_codec = {
+    test_numbers_floats_FloatFields_measure,
+    test_numbers_floats_FloatFields_write,
+    test_numbers_floats_FloatFields_read,
 };
 
 static const pp_struct_field test_numbers_floats_FloatFields_fields[] = {
@@ -2789,6 +11982,134 @@ const pp_type test_numbers_floats_FloatFields_type = {
     PP_VARIABLE_SIZE,
     "numbers.floats.FloatFields",
     &test_numbers_floats_FloatFields_info,
+    &test_numbers_floats_FloatFields_codec,
+};
+
+static pp_error test_numbers_floats_FloatMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_floats_FloatMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_numbers_floats_FloatMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 2;
+        count++;
+    }
+    if (value->two.present) {
+        size += 16;
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(&test_List_f128_type, &value->three.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_numbers_floats_FloatMessage_write(const void *data, uint8_t *p) {
+    const test_numbers_floats_FloatMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_numbers_floats_FloatMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_f16(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_f128(q, value->two.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(&test_List_f128_type, &value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_numbers_floats_FloatMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_floats_FloatMessage scratch;
+    test_numbers_floats_FloatMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_numbers_floats_FloatMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 2));
+        PP_TRY(pp_load_f16(entry.data, &value->one.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_check_len(entry.len, 16));
+        PP_TRY(pp_load_f128(entry.data, &value->two.value));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_f128_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_floats_FloatMessage_codec = {
+    test_numbers_floats_FloatMessage_measure,
+    test_numbers_floats_FloatMessage_write,
+    test_numbers_floats_FloatMessage_read,
 };
 
 static const pp_message_field test_numbers_floats_FloatMessage_fields[] = {
@@ -2811,6 +12132,80 @@ const pp_type test_numbers_floats_FloatMessage_type = {
     PP_VARIABLE_SIZE,
     "numbers.floats.FloatMessage",
     &test_numbers_floats_FloatMessage_info,
+    &test_numbers_floats_FloatMessage_codec,
+};
+
+static pp_error test_numbers_floats_FloatCase_measure(const void *data, int levels, size_t *len) {
+    const test_numbers_floats_FloatCase *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_floats_FloatCase_Half:
+            size += 2;
+            break;
+        case test_numbers_floats_FloatCase_Quad:
+            size += 16;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_floats_FloatCase_write(const void *data, uint8_t *p) {
+    const test_numbers_floats_FloatCase *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_numbers_floats_FloatCase_Half:
+            return pp_put_f16(q, value->half);
+        case test_numbers_floats_FloatCase_Quad:
+            return pp_put_f128(q, value->quad);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_numbers_floats_FloatCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_floats_FloatCase scratch;
+    test_numbers_floats_FloatCase *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_floats_FloatCase_Half:
+            PP_TRY(pp_check_len(n - 2, 2));
+            PP_TRY(pp_load_f16(p + 2, &value->half));
+            return PP_OK;
+        case test_numbers_floats_FloatCase_Quad:
+            PP_TRY(pp_check_len(n - 2, 16));
+            PP_TRY(pp_load_f128(p + 2, &value->quad));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_numbers_floats_FloatCase_codec = {
+    test_numbers_floats_FloatCase_measure,
+    test_numbers_floats_FloatCase_write,
+    test_numbers_floats_FloatCase_read,
 };
 
 static const pp_variant_case test_numbers_floats_FloatCase_cases[] = {
@@ -2831,6 +12226,51 @@ const pp_type test_numbers_floats_FloatCase_type = {
     PP_VARIABLE_SIZE,
     "numbers.floats.FloatCase",
     &test_numbers_floats_FloatCase_info,
+    &test_numbers_floats_FloatCase_codec,
+};
+
+static pp_error test_numbers_probabilities_Odds_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 4;
+    return PP_OK;
+}
+
+static uint8_t *test_numbers_probabilities_Odds_write(const void *data, uint8_t *p) {
+    const test_numbers_probabilities_Odds *value = data;
+    memset(p, 0, 4);
+    pp_put_p16(p, value->win);
+    pp_put_p16(p + 2, value->loss);
+    return p + 4;
+}
+
+static pp_error test_numbers_probabilities_Odds_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_numbers_probabilities_Odds scratch;
+    test_numbers_probabilities_Odds *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->win = pp_read_p16(p);
+    value->loss = pp_read_p16(p + 2);
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_probabilities_Odds_codec = {
+    test_numbers_probabilities_Odds_measure,
+    test_numbers_probabilities_Odds_write,
+    test_numbers_probabilities_Odds_read,
 };
 
 static const pp_struct_field test_numbers_probabilities_Odds_fields[] = {
@@ -2875,6 +12315,114 @@ const pp_type test_numbers_probabilities_Odds_type = {
     4,
     "numbers.probabilities.Odds",
     &test_numbers_probabilities_Odds_info,
+    &test_numbers_probabilities_Odds_codec,
+};
+
+static pp_error test_numbers_probabilities_ProbabilityFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_probabilities_ProbabilityFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 23;
+    PP_TRY(pp_measure_value(&test_List_p32_type, &value->five, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array3_p16_type, &value->six, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Map_p8_p32_type, &value->seven, levels - 1, &size));
+    PP_TRY(pp_measure_value(
+        &test_List_numbers_probabilities_Odds_type,
+        &value->eight,
+        levels - 1,
+        &size
+    ));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_probabilities_ProbabilityFields_write(const void *data, uint8_t *p) {
+    const test_numbers_probabilities_ProbabilityFields *value = data;
+    memset(p, 0, 23);
+    uint8_t *ends = p + 15;
+    uint8_t *q = p + 23;
+    pp_put_p8(p, value->one);
+    pp_put_p16(p + 1, value->two);
+    pp_put_p32(p + 3, value->three);
+    if (value->four.present) {
+        pp_put_bit(p, 14, 0, true);
+        pp_put_p8(p + 7, value->four.value);
+    }
+    q = pp_put_value(&test_List_p32_type, &value->five, q);
+    pp_put_end(ends, 0, 3, q);
+    pp_put_value(&test_Array3_p16_type, &value->six, p + 8);
+    q = pp_put_value(&test_Map_p8_p32_type, &value->seven, q);
+    pp_put_end(ends, 1, 3, q);
+    q = pp_put_value(&test_List_numbers_probabilities_Odds_type, &value->eight, q);
+    return q;
+}
+
+static pp_error test_numbers_probabilities_ProbabilityFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_probabilities_ProbabilityFields scratch;
+    test_numbers_probabilities_ProbabilityFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 23) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[14] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 15;
+    size_t ends_len = n - 15;
+    PP_TRY(pp_check_ends(ends, ends_len, 2, 8));
+    pp_bytes entry;
+    value->one = pp_read_p8(p);
+    value->two = pp_read_p16(p + 1);
+    value->three = pp_read_p32(p + 3);
+    if (pp_read_bit(p, 14, 0)) {
+        value->four.present = true;
+        value->four.value = pp_read_p8(p + 7);
+    } else {
+        PP_TRY(pp_check_absent(p + 7, 1));
+    }
+    entry = pp_entry_at(ends, ends_len, 3, 8, 0);
+    PP_TRY(
+        pp_load_value(&test_List_p32_type, entry.data, entry.len, arena, levels - 1, &value->five)
+    );
+    PP_TRY(pp_load_value(&test_Array3_p16_type, p + 8, 6, arena, levels - 1, &value->six));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 1);
+    PP_TRY(pp_load_value(
+        &test_Map_p8_p32_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->seven
+    ));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 2);
+    PP_TRY(pp_load_value(
+        &test_List_numbers_probabilities_Odds_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->eight
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_probabilities_ProbabilityFields_codec = {
+    test_numbers_probabilities_ProbabilityFields_measure,
+    test_numbers_probabilities_ProbabilityFields_write,
+    test_numbers_probabilities_ProbabilityFields_read,
 };
 
 static const pp_struct_field test_numbers_probabilities_ProbabilityFields_fields[] = {
@@ -2985,6 +12533,125 @@ const pp_type test_numbers_probabilities_ProbabilityFields_type = {
     PP_VARIABLE_SIZE,
     "numbers.probabilities.ProbabilityFields",
     &test_numbers_probabilities_ProbabilityFields_info,
+    &test_numbers_probabilities_ProbabilityFields_codec,
+};
+
+static pp_error test_numbers_probabilities_ProbabilityMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_probabilities_ProbabilityMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(
+            &test_numbers_probabilities_ProbabilityMessage_type,
+            value,
+            levels,
+            len
+        );
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        size += 1;
+        count++;
+    }
+    if (value->two.present) {
+        size += 4;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_numbers_probabilities_ProbabilityMessage_write(const void *data, uint8_t *p) {
+    const test_numbers_probabilities_ProbabilityMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_numbers_probabilities_ProbabilityMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = pp_put_p8(q, value->one.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_p32(q, value->two.value);
+    }
+    return q;
+}
+
+static pp_error test_numbers_probabilities_ProbabilityMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_probabilities_ProbabilityMessage scratch;
+    test_numbers_probabilities_ProbabilityMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(
+            &test_numbers_probabilities_ProbabilityMessage_type,
+            p,
+            n,
+            arena,
+            levels,
+            data
+        );
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        value->one.value = pp_read_p8(entry.data);
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->two.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->two.value = pp_read_p32(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_numbers_probabilities_ProbabilityMessage_codec = {
+    test_numbers_probabilities_ProbabilityMessage_measure,
+    test_numbers_probabilities_ProbabilityMessage_write,
+    test_numbers_probabilities_ProbabilityMessage_read,
 };
 
 static const pp_message_field test_numbers_probabilities_ProbabilityMessage_fields[] = {
@@ -3006,6 +12673,84 @@ const pp_type test_numbers_probabilities_ProbabilityMessage_type = {
     PP_VARIABLE_SIZE,
     "numbers.probabilities.ProbabilityMessage",
     &test_numbers_probabilities_ProbabilityMessage_info,
+    &test_numbers_probabilities_ProbabilityMessage_codec,
+};
+
+static pp_error test_numbers_probabilities_ProbabilityCase_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_numbers_probabilities_ProbabilityCase *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_probabilities_ProbabilityCase_Eight:
+            size += 1;
+            break;
+        case test_numbers_probabilities_ProbabilityCase_ThirtyTwo:
+            size += 4;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_numbers_probabilities_ProbabilityCase_write(const void *data, uint8_t *p) {
+    const test_numbers_probabilities_ProbabilityCase *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_numbers_probabilities_ProbabilityCase_Eight:
+            return pp_put_p8(q, value->eight);
+        case test_numbers_probabilities_ProbabilityCase_ThirtyTwo:
+            return pp_put_p32(q, value->thirty_two);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_numbers_probabilities_ProbabilityCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_numbers_probabilities_ProbabilityCase scratch;
+    test_numbers_probabilities_ProbabilityCase *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_numbers_probabilities_ProbabilityCase_Eight:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->eight = pp_read_p8(p + 2);
+            return PP_OK;
+        case test_numbers_probabilities_ProbabilityCase_ThirtyTwo:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->thirty_two = pp_read_p32(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_numbers_probabilities_ProbabilityCase_codec = {
+    test_numbers_probabilities_ProbabilityCase_measure,
+    test_numbers_probabilities_ProbabilityCase_write,
+    test_numbers_probabilities_ProbabilityCase_read,
 };
 
 static const pp_variant_case test_numbers_probabilities_ProbabilityCase_cases[] = {
@@ -3026,6 +12771,49 @@ const pp_type test_numbers_probabilities_ProbabilityCase_type = {
     PP_VARIABLE_SIZE,
     "numbers.probabilities.ProbabilityCase",
     &test_numbers_probabilities_ProbabilityCase_info,
+    &test_numbers_probabilities_ProbabilityCase_codec,
+};
+
+static pp_error test_renames_Node_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_renames_Node_write(const void *data, uint8_t *p) {
+    const test_renames_Node *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->value);
+    return p + 1;
+}
+
+static pp_error test_renames_Node_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_renames_Node scratch;
+    test_renames_Node *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->value = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_renames_Node_codec = {
+    test_renames_Node_measure,
+    test_renames_Node_write,
+    test_renames_Node_read,
 };
 
 static const pp_struct_field test_renames_Node_fields[] = {
@@ -3051,6 +12839,50 @@ const pp_type test_renames_Node_type = {
     1,
     "renames.Node",
     &test_renames_Node_info,
+    &test_renames_Node_codec,
+};
+
+static pp_error test_renames_NodeLink_measure(const void *data, int levels, size_t *len) {
+    const test_renames_NodeLink *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(test_renames_Node_measure(&value->node, levels - 1, &checked));
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_renames_NodeLink_write(const void *data, uint8_t *p) {
+    const test_renames_NodeLink *value = data;
+    memset(p, 0, 1);
+    test_renames_Node_write(&value->node, p);
+    return p + 1;
+}
+
+static pp_error test_renames_NodeLink_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_renames_NodeLink scratch;
+    test_renames_NodeLink *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(test_renames_Node_read(p, 1, arena, levels - 1, &value->node));
+    return PP_OK;
+}
+
+static const pp_codec test_renames_NodeLink_codec = {
+    test_renames_NodeLink_measure,
+    test_renames_NodeLink_write,
+    test_renames_NodeLink_read,
 };
 
 static const pp_struct_field test_renames_NodeLink_fields[] = {
@@ -3084,6 +12916,53 @@ const pp_type test_renames_NodeLink_type = {
     1,
     "renames.NodeRef",
     &test_renames_NodeLink_info,
+    &test_renames_NodeLink_codec,
+};
+
+static pp_error test_renames_Coords_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 12;
+    return PP_OK;
+}
+
+static uint8_t *test_renames_Coords_write(const void *data, uint8_t *p) {
+    const test_renames_Coords *value = data;
+    memset(p, 0, 12);
+    pp_put_u32(p, value->x);
+    pp_put_u32(p + 4, value->y);
+    pp_put_u32(p + 8, value->set_y);
+    return p + 12;
+}
+
+static pp_error test_renames_Coords_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_renames_Coords scratch;
+    test_renames_Coords *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 12) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->x = pp_read_u32(p);
+    value->y = pp_read_u32(p + 4);
+    value->set_y = pp_read_u32(p + 8);
+    return PP_OK;
+}
+
+static const pp_codec test_renames_Coords_codec = {
+    test_renames_Coords_measure,
+    test_renames_Coords_write,
+    test_renames_Coords_read,
 };
 
 static const pp_struct_field test_renames_Coords_fields[] = {
@@ -3139,6 +13018,110 @@ const pp_type test_renames_Coords_type = {
     12,
     "renames.Coords",
     &test_renames_Coords_info,
+    &test_renames_Coords_codec,
+};
+
+static pp_error test_renames_Labeled_measure(const void *data, int levels, size_t *len) {
+    const test_renames_Labeled *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_renames_Labeled_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->name.present) {
+        PP_TRY(pp_check_string(value->name.value, &size));
+        count++;
+    }
+    if (value->link.present) {
+        PP_TRY(test_renames_NodeLink_measure(&value->link.value, levels - 1, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_renames_Labeled_write(const void *data, uint8_t *p) {
+    const test_renames_Labeled *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_renames_Labeled_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->name.present);
+    bits |= pp_tag_bit(2, value->link.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->name.present) {
+        q = pp_put_string(q, value->name.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->link.present) {
+        q = test_renames_NodeLink_write(&value->link.value, q);
+    }
+    return q;
+}
+
+static pp_error test_renames_Labeled_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_renames_Labeled scratch;
+    test_renames_Labeled *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x3) != 0) {
+        return pp_walk_read(&test_renames_Labeled_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->name.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->name.value));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->link.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        PP_TRY(
+            test_renames_NodeLink_read(entry.data, entry.len, arena, levels - 1, &value->link.value)
+        );
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_renames_Labeled_codec = {
+    test_renames_Labeled_measure,
+    test_renames_Labeled_write,
+    test_renames_Labeled_read,
 };
 
 static const pp_message_field test_renames_Labeled_fields[] = {
@@ -3160,6 +13143,7 @@ const pp_type test_renames_Labeled_type = {
     PP_VARIABLE_SIZE,
     "renames.Labeled",
     &test_renames_Labeled_info,
+    &test_renames_Labeled_codec,
 };
 
 static const pp_enum_case test_renames_Shade_cases[] = {
@@ -3176,6 +13160,80 @@ const pp_type test_renames_Shade_type = {
     2,
     "renames.Shade",
     &test_renames_Shade_info,
+    NULL,
+};
+
+static pp_error test_renames_Value_measure(const void *data, int levels, size_t *len) {
+    const test_renames_Value *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_renames_Value_Number:
+            size += 4;
+            break;
+        case test_renames_Value_Unrecognized:
+            size += 1;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_renames_Value_write(const void *data, uint8_t *p) {
+    const test_renames_Value *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_renames_Value_Number:
+            return pp_put_u32(q, value->number);
+        case test_renames_Value_Unrecognized:
+            return pp_put_u8(q, value->unrecognized);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_renames_Value_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_renames_Value scratch;
+    test_renames_Value *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_renames_Value_Number:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->number = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_renames_Value_Unrecognized:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->unrecognized = pp_read_u8(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_renames_Value_codec = {
+    test_renames_Value_measure,
+    test_renames_Value_write,
+    test_renames_Value_read,
 };
 
 static const pp_variant_case test_renames_Value_cases[] = {
@@ -3196,6 +13254,49 @@ const pp_type test_renames_Value_type = {
     PP_VARIABLE_SIZE,
     "renames.Value",
     &test_renames_Value_info,
+    &test_renames_Value_codec,
+};
+
+static pp_error test_renames_Camel_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_renames_Camel_write(const void *data, uint8_t *p) {
+    const test_renames_Camel *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->fooBar);
+    return p + 1;
+}
+
+static pp_error test_renames_Camel_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_renames_Camel scratch;
+    test_renames_Camel *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->fooBar = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_renames_Camel_codec = {
+    test_renames_Camel_measure,
+    test_renames_Camel_write,
+    test_renames_Camel_read,
 };
 
 static const pp_struct_field test_renames_Camel_fields[] = {
@@ -3221,6 +13322,91 @@ const pp_type test_renames_Camel_type = {
     1,
     "renames.Camel",
     &test_renames_Camel_info,
+    &test_renames_Camel_codec,
+};
+
+static pp_error test_services_GreetRequest_measure(const void *data, int levels, size_t *len) {
+    const test_services_GreetRequest *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_services_GreetRequest_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->name.present) {
+        PP_TRY(pp_check_string(value->name.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_services_GreetRequest_write(const void *data, uint8_t *p) {
+    const test_services_GreetRequest *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_services_GreetRequest_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->name.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->name.present) {
+        q = pp_put_string(q, value->name.value);
+    }
+    return q;
+}
+
+static pp_error test_services_GreetRequest_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_services_GreetRequest scratch;
+    test_services_GreetRequest *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_services_GreetRequest_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->name.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->name.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_services_GreetRequest_codec = {
+    test_services_GreetRequest_measure,
+    test_services_GreetRequest_write,
+    test_services_GreetRequest_read,
 };
 
 static const pp_message_field test_services_GreetRequest_fields[] = {
@@ -3241,6 +13427,91 @@ const pp_type test_services_GreetRequest_type = {
     PP_VARIABLE_SIZE,
     "services.GreetRequest",
     &test_services_GreetRequest_info,
+    &test_services_GreetRequest_codec,
+};
+
+static pp_error test_services_GreetResponse_measure(const void *data, int levels, size_t *len) {
+    const test_services_GreetResponse *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_services_GreetResponse_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->greeting.present) {
+        PP_TRY(pp_check_string(value->greeting.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_services_GreetResponse_write(const void *data, uint8_t *p) {
+    const test_services_GreetResponse *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_services_GreetResponse_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->greeting.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->greeting.present) {
+        q = pp_put_string(q, value->greeting.value);
+    }
+    return q;
+}
+
+static pp_error test_services_GreetResponse_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_services_GreetResponse scratch;
+    test_services_GreetResponse *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_services_GreetResponse_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->greeting.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->greeting.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_services_GreetResponse_codec = {
+    test_services_GreetResponse_measure,
+    test_services_GreetResponse_write,
+    test_services_GreetResponse_read,
 };
 
 static const pp_message_field test_services_GreetResponse_fields[] = {
@@ -3261,6 +13532,140 @@ const pp_type test_services_GreetResponse_type = {
     PP_VARIABLE_SIZE,
     "services.GreetResponse",
     &test_services_GreetResponse_info,
+    &test_services_GreetResponse_codec,
+};
+
+static pp_error test_structs_arrays_ArrayFields_measure(const void *data, int levels, size_t *len) {
+    const test_structs_arrays_ArrayFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 52;
+    PP_TRY(pp_measure_value(&test_Array3_f32_type, &value->one, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_Array2_bool_type, &value->two, levels - 1, &checked));
+    PP_TRY(pp_measure_value(
+        &test_Array2_structs_nested_Point_type,
+        &value->three,
+        levels - 1,
+        &checked
+    ));
+    PP_TRY(pp_measure_value(&test_Array2_Array3_u8_type, &value->four, levels - 1, &checked));
+    if (value->five.present) {
+        PP_TRY(pp_measure_value(&test_Array4_u16_type, &value->five.value, levels - 1, &checked));
+    }
+    PP_TRY(pp_measure_value(&test_List_Array2_u32_type, &value->six, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array2_string_type, &value->seven, levels - 1, &size));
+    if (value->eight.present) {
+        PP_TRY(pp_measure_value(&test_Array2_List_u8_type, &value->eight.value, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_arrays_ArrayFields_write(const void *data, uint8_t *p) {
+    const test_structs_arrays_ArrayFields *value = data;
+    memset(p, 0, 52);
+    uint8_t *ends = p + 44;
+    uint8_t *q = p + 52;
+    pp_put_value(&test_Array3_f32_type, &value->one, p);
+    pp_put_value(&test_Array2_bool_type, &value->two, p + 12);
+    pp_put_value(&test_Array2_structs_nested_Point_type, &value->three, p + 13);
+    pp_put_value(&test_Array2_Array3_u8_type, &value->four, p + 29);
+    if (value->five.present) {
+        pp_put_bit(p, 43, 0, true);
+        pp_put_value(&test_Array4_u16_type, &value->five.value, p + 35);
+    }
+    q = pp_put_value(&test_List_Array2_u32_type, &value->six, q);
+    pp_put_end(ends, 0, 3, q);
+    q = pp_put_value(&test_Array2_string_type, &value->seven, q);
+    pp_put_end(ends, 1, 3, q);
+    if (value->eight.present) {
+        pp_put_bit(p, 43, 1, true);
+        q = pp_put_value(&test_Array2_List_u8_type, &value->eight.value, q);
+    }
+    return q;
+}
+
+static pp_error test_structs_arrays_ArrayFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_arrays_ArrayFields scratch;
+    test_structs_arrays_ArrayFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 52) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[43] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 44;
+    size_t ends_len = n - 44;
+    PP_TRY(pp_check_ends(ends, ends_len, 2, 8));
+    pp_bytes entry;
+    PP_TRY(pp_load_value(&test_Array3_f32_type, p, 12, arena, levels - 1, &value->one));
+    PP_TRY(pp_load_value(&test_Array2_bool_type, p + 12, 1, arena, levels - 1, &value->two));
+    PP_TRY(pp_load_value(
+        &test_Array2_structs_nested_Point_type,
+        p + 13,
+        16,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    PP_TRY(pp_load_value(&test_Array2_Array3_u8_type, p + 29, 6, arena, levels - 1, &value->four));
+    if (pp_read_bit(p, 43, 0)) {
+        value->five.present = true;
+        PP_TRY(
+            pp_load_value(&test_Array4_u16_type, p + 35, 8, arena, levels - 1, &value->five.value)
+        );
+    } else {
+        PP_TRY(pp_check_absent(p + 35, 8));
+    }
+    entry = pp_entry_at(ends, ends_len, 3, 8, 0);
+    PP_TRY(pp_load_value(
+        &test_List_Array2_u32_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->six
+    ));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 1);
+    PP_TRY(pp_load_value(
+        &test_Array2_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->seven
+    ));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 2);
+    if (pp_read_bit(p, 43, 1)) {
+        value->eight.present = true;
+        PP_TRY(pp_load_value(
+            &test_Array2_List_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->eight.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_arrays_ArrayFields_codec = {
+    test_structs_arrays_ArrayFields_measure,
+    test_structs_arrays_ArrayFields_write,
+    test_structs_arrays_ArrayFields_read,
 };
 
 static const pp_struct_field test_structs_arrays_ArrayFields_fields[] = {
@@ -3371,6 +13776,102 @@ const pp_type test_structs_arrays_ArrayFields_type = {
     PP_VARIABLE_SIZE,
     "structs.arrays.ArrayFields",
     &test_structs_arrays_ArrayFields_info,
+    &test_structs_arrays_ArrayFields_codec,
+};
+
+static pp_error test_structs_bitsets_BitsetFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_bitsets_BitsetFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 13;
+    PP_TRY(pp_check_bitset(value->one, &size));
+    if (value->two.present) {
+        PP_TRY(pp_check_bitset(value->two.value, &size));
+    }
+    PP_TRY(pp_measure_value(&test_List_bitset_type, &value->three, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_bitset_bitset_type, &value->four, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_bitsets_BitsetFields_write(const void *data, uint8_t *p) {
+    const test_structs_bitsets_BitsetFields *value = data;
+    memset(p, 0, 13);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 13;
+    q = pp_put_bitset(q, value->one);
+    pp_put_end(ends, 0, 4, q);
+    if (value->two.present) {
+        pp_put_bit(p, 0, 0, true);
+        q = pp_put_bitset(q, value->two.value);
+    }
+    pp_put_end(ends, 1, 4, q);
+    q = pp_put_value(&test_List_bitset_type, &value->three, q);
+    pp_put_end(ends, 2, 4, q);
+    q = pp_put_value(&test_Map_bitset_bitset_type, &value->four, q);
+    return q;
+}
+
+static pp_error test_structs_bitsets_BitsetFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_bitsets_BitsetFields scratch;
+    test_structs_bitsets_BitsetFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 13) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 3, 12));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 4, 12, 0);
+    PP_TRY(pp_load_bitset(entry.data, entry.len, arena, &value->one));
+    entry = pp_entry_at(ends, ends_len, 4, 12, 1);
+    if (pp_read_bit(p, 0, 0)) {
+        value->two.present = true;
+        PP_TRY(pp_load_bitset(entry.data, entry.len, arena, &value->two.value));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 4, 12, 2);
+    PP_TRY(pp_load_value(
+        &test_List_bitset_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 4, 12, 3);
+    PP_TRY(pp_load_value(
+        &test_Map_bitset_bitset_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->four
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_bitsets_BitsetFields_codec = {
+    test_structs_bitsets_BitsetFields_measure,
+    test_structs_bitsets_BitsetFields_write,
+    test_structs_bitsets_BitsetFields_read,
 };
 
 static const pp_struct_field test_structs_bitsets_BitsetFields_fields[] = {
@@ -3437,6 +13938,95 @@ const pp_type test_structs_bitsets_BitsetFields_type = {
     PP_VARIABLE_SIZE,
     "structs.bitsets.BitsetFields",
     &test_structs_bitsets_BitsetFields_info,
+    &test_structs_bitsets_BitsetFields_codec,
+};
+
+static pp_error test_structs_bitsets_BitsetMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_bitsets_BitsetMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_structs_bitsets_BitsetMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_check_bitset(value->one.value, &size));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_structs_bitsets_BitsetMessage_write(const void *data, uint8_t *p) {
+    const test_structs_bitsets_BitsetMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_structs_bitsets_BitsetMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->one.present) {
+        q = pp_put_bitset(q, value->one.value);
+    }
+    return q;
+}
+
+static pp_error test_structs_bitsets_BitsetMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_bitsets_BitsetMessage scratch;
+    test_structs_bitsets_BitsetMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_structs_bitsets_BitsetMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->one.present = true;
+        PP_TRY(pp_load_bitset(entry.data, entry.len, arena, &value->one.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_bitsets_BitsetMessage_codec = {
+    test_structs_bitsets_BitsetMessage_measure,
+    test_structs_bitsets_BitsetMessage_write,
+    test_structs_bitsets_BitsetMessage_read,
 };
 
 static const pp_message_field test_structs_bitsets_BitsetMessage_fields[] = {
@@ -3457,6 +14047,74 @@ const pp_type test_structs_bitsets_BitsetMessage_type = {
     PP_VARIABLE_SIZE,
     "structs.bitsets.BitsetMessage",
     &test_structs_bitsets_BitsetMessage_info,
+    &test_structs_bitsets_BitsetMessage_codec,
+};
+
+static pp_error test_structs_bitsets_BitsetVariant_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_bitsets_BitsetVariant *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_structs_bitsets_BitsetVariant_Bits:
+            PP_TRY(pp_check_bitset(value->bits, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_bitsets_BitsetVariant_write(const void *data, uint8_t *p) {
+    const test_structs_bitsets_BitsetVariant *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_structs_bitsets_BitsetVariant_Bits:
+            return pp_put_bitset(q, value->bits);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_structs_bitsets_BitsetVariant_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_bitsets_BitsetVariant scratch;
+    test_structs_bitsets_BitsetVariant *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_structs_bitsets_BitsetVariant_Bits:
+            PP_TRY(pp_load_bitset(p + 2, n - 2, arena, &value->bits));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_structs_bitsets_BitsetVariant_codec = {
+    test_structs_bitsets_BitsetVariant_measure,
+    test_structs_bitsets_BitsetVariant_write,
+    test_structs_bitsets_BitsetVariant_read,
 };
 
 static const pp_variant_case test_structs_bitsets_BitsetVariant_cases[] = {
@@ -3476,6 +14134,44 @@ const pp_type test_structs_bitsets_BitsetVariant_type = {
     PP_VARIABLE_SIZE,
     "structs.bitsets.BitsetVariant",
     &test_structs_bitsets_BitsetVariant_info,
+    &test_structs_bitsets_BitsetVariant_codec,
+};
+
+static pp_error test_structs_empty_Empty_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 0;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_empty_Empty_write(const void *data, uint8_t *p) {
+    (void)data;
+    return p;
+}
+
+static pp_error test_structs_empty_Empty_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)p;
+    (void)n;
+    (void)arena;
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_empty_Empty_codec = {
+    test_structs_empty_Empty_measure,
+    test_structs_empty_Empty_write,
+    test_structs_empty_Empty_read,
 };
 
 static const pp_struct_info test_structs_empty_Empty_info = {0, NULL, 0, 0, 0, 0, 0};
@@ -3487,6 +14183,68 @@ const pp_type test_structs_empty_Empty_type = {
     0,
     "structs.empty.Empty",
     &test_structs_empty_Empty_info,
+    &test_structs_empty_Empty_codec,
+};
+
+static pp_error test_structs_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_fields_GeneralFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 21;
+    PP_TRY(pp_check_char(value->three));
+    PP_TRY(pp_check_string(value->four, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_fields_GeneralFields_write(const void *data, uint8_t *p) {
+    const test_structs_fields_GeneralFields *value = data;
+    memset(p, 0, 21);
+    uint8_t *q = p + 21;
+    pp_put_bit(p, 20, 0, value->one);
+    pp_put_uuid(p, value->two);
+    pp_put_u32(p + 16, value->three);
+    q = pp_put_string(q, value->four);
+    return q;
+}
+
+static pp_error test_structs_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_fields_GeneralFields scratch;
+    test_structs_fields_GeneralFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 21) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[20] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 21;
+    size_t ends_len = n - 21;
+    pp_bytes entry;
+    value->one = pp_read_bit(p, 20, 0);
+    value->two = pp_read_uuid(p);
+    PP_TRY(pp_load_char(p + 16, &value->three));
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->four));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_fields_GeneralFields_codec = {
+    test_structs_fields_GeneralFields_measure,
+    test_structs_fields_GeneralFields_write,
+    test_structs_fields_GeneralFields_read,
 };
 
 static const pp_struct_field test_structs_fields_GeneralFields_fields[] = {
@@ -3553,6 +14311,71 @@ const pp_type test_structs_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "structs.fields.GeneralFields",
     &test_structs_fields_GeneralFields_info,
+    &test_structs_fields_GeneralFields_codec,
+};
+
+static pp_error test_structs_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 62;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_fields_IntegerFields_write(const void *data, uint8_t *p) {
+    const test_structs_fields_IntegerFields *value = data;
+    memset(p, 0, 62);
+    pp_put_u8(p, value->one);
+    pp_put_u16(p + 1, value->two);
+    pp_put_u32(p + 3, value->three);
+    pp_put_u64(p + 7, value->four);
+    pp_put_u128(p + 15, value->five);
+    pp_put_i8(p + 31, value->six);
+    pp_put_i16(p + 32, value->seven);
+    pp_put_i32(p + 34, value->eight);
+    pp_put_i64(p + 38, value->nine);
+    pp_put_i128(p + 46, value->ten);
+    return p + 62;
+}
+
+static pp_error test_structs_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_fields_IntegerFields scratch;
+    test_structs_fields_IntegerFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 62) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->one = pp_read_u8(p);
+    value->two = pp_read_u16(p + 1);
+    value->three = pp_read_u32(p + 3);
+    value->four = pp_read_u64(p + 7);
+    value->five = pp_read_u128(p + 15);
+    value->six = pp_read_i8(p + 31);
+    value->seven = pp_read_i16(p + 32);
+    value->eight = pp_read_i32(p + 34);
+    value->nine = pp_read_i64(p + 38);
+    value->ten = pp_read_i128(p + 46);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_fields_IntegerFields_codec = {
+    test_structs_fields_IntegerFields_measure,
+    test_structs_fields_IntegerFields_write,
+    test_structs_fields_IntegerFields_read,
 };
 
 static const pp_struct_field test_structs_fields_IntegerFields_fields[] = {
@@ -3685,6 +14508,51 @@ const pp_type test_structs_fields_IntegerFields_type = {
     62,
     "structs.fields.IntegerFields",
     &test_structs_fields_IntegerFields_info,
+    &test_structs_fields_IntegerFields_codec,
+};
+
+static pp_error test_structs_fields_FloatFields_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 12;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_fields_FloatFields_write(const void *data, uint8_t *p) {
+    const test_structs_fields_FloatFields *value = data;
+    memset(p, 0, 12);
+    pp_put_f32(p, value->one);
+    pp_put_f64(p + 4, value->two);
+    return p + 12;
+}
+
+static pp_error test_structs_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_fields_FloatFields scratch;
+    test_structs_fields_FloatFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 12) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_f32(p, &value->one));
+    PP_TRY(pp_load_f64(p + 4, &value->two));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_fields_FloatFields_codec = {
+    test_structs_fields_FloatFields_measure,
+    test_structs_fields_FloatFields_write,
+    test_structs_fields_FloatFields_read,
 };
 
 static const pp_struct_field test_structs_fields_FloatFields_fields[] = {
@@ -3729,6 +14597,57 @@ const pp_type test_structs_fields_FloatFields_type = {
     12,
     "structs.fields.FloatFields",
     &test_structs_fields_FloatFields_info,
+    &test_structs_fields_FloatFields_codec,
+};
+
+static pp_error test_structs_fields_TimeFields_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 36;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_fields_TimeFields_write(const void *data, uint8_t *p) {
+    const test_structs_fields_TimeFields *value = data;
+    memset(p, 0, 36);
+    pp_put_i64(p, value->one);
+    pp_put_i64(p + 8, value->two);
+    pp_put_i64(p + 16, value->three);
+    pp_put_i32(p + 24, value->four);
+    pp_put_i64(p + 28, value->five);
+    return p + 36;
+}
+
+static pp_error test_structs_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_fields_TimeFields scratch;
+    test_structs_fields_TimeFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 36) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->one = pp_read_i64(p);
+    value->two = pp_read_i64(p + 8);
+    value->three = pp_read_i64(p + 16);
+    value->four = pp_read_i32(p + 24);
+    value->five = pp_read_i64(p + 28);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_fields_TimeFields_codec = {
+    test_structs_fields_TimeFields_measure,
+    test_structs_fields_TimeFields_write,
+    test_structs_fields_TimeFields_read,
 };
 
 static const pp_struct_field test_structs_fields_TimeFields_fields[] = {
@@ -3806,6 +14725,74 @@ const pp_type test_structs_fields_TimeFields_type = {
     36,
     "structs.fields.TimeFields",
     &test_structs_fields_TimeFields_info,
+    &test_structs_fields_TimeFields_codec,
+};
+
+static pp_error test_structs_fields_ListFields_measure(const void *data, int levels, size_t *len) {
+    const test_structs_fields_ListFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 7;
+    PP_TRY(pp_measure_value(&test_Array3_u8_type, &value->one, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_List_u8_type, &value->two, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_string_u8_type, &value->three, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_fields_ListFields_write(const void *data, uint8_t *p) {
+    const test_structs_fields_ListFields *value = data;
+    memset(p, 0, 7);
+    uint8_t *ends = p + 3;
+    uint8_t *q = p + 7;
+    pp_put_value(&test_Array3_u8_type, &value->one, p);
+    q = pp_put_value(&test_List_u8_type, &value->two, q);
+    pp_put_end(ends, 0, 2, q);
+    q = pp_put_value(&test_Map_string_u8_type, &value->three, q);
+    return q;
+}
+
+static pp_error test_structs_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_fields_ListFields scratch;
+    test_structs_fields_ListFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 7) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 3;
+    size_t ends_len = n - 3;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    PP_TRY(pp_load_value(&test_Array3_u8_type, p, 3, arena, levels - 1, &value->one));
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(
+        pp_load_value(&test_List_u8_type, entry.data, entry.len, arena, levels - 1, &value->two)
+    );
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    PP_TRY(pp_load_value(
+        &test_Map_string_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_fields_ListFields_codec = {
+    test_structs_fields_ListFields_measure,
+    test_structs_fields_ListFields_write,
+    test_structs_fields_ListFields_read,
 };
 
 static const pp_struct_field test_structs_fields_ListFields_fields[] = {
@@ -3861,6 +14848,56 @@ const pp_type test_structs_fields_ListFields_type = {
     PP_VARIABLE_SIZE,
     "structs.fields.ListFields",
     &test_structs_fields_ListFields_info,
+    &test_structs_fields_ListFields_codec,
+};
+
+static pp_error test_structs_fields_NamedFields_measure(const void *data, int levels, size_t *len) {
+    const test_structs_fields_NamedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 0;
+    PP_TRY(test_structs_fields_GeneralFields_measure(&value->one, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_fields_NamedFields_write(const void *data, uint8_t *p) {
+    const test_structs_fields_NamedFields *value = data;
+    uint8_t *q = p;
+    q = test_structs_fields_GeneralFields_write(&value->one, q);
+    return q;
+}
+
+static pp_error test_structs_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_fields_NamedFields scratch;
+    test_structs_fields_NamedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    const uint8_t *ends = p;
+    size_t ends_len = n - 0;
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(test_structs_fields_GeneralFields_read(
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->one
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_fields_NamedFields_codec = {
+    test_structs_fields_NamedFields_measure,
+    test_structs_fields_NamedFields_write,
+    test_structs_fields_NamedFields_read,
 };
 
 static const pp_struct_field test_structs_fields_NamedFields_fields[] = {
@@ -3894,6 +14931,62 @@ const pp_type test_structs_fields_NamedFields_type = {
     PP_VARIABLE_SIZE,
     "structs.fields.NamedFields",
     &test_structs_fields_NamedFields_info,
+    &test_structs_fields_NamedFields_codec,
+};
+
+static pp_error test_structs_keys_Pair_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 4;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_keys_Pair_write(const void *data, uint8_t *p) {
+    const test_structs_keys_Pair *value = data;
+    memset(p, 0, 4);
+    if (value->first.present) {
+        pp_put_bit(p, 3, 0, true);
+        pp_put_u8(p, value->first.value);
+    }
+    pp_put_u16(p + 1, value->second);
+    return p + 4;
+}
+
+static pp_error test_structs_keys_Pair_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_keys_Pair scratch;
+    test_structs_keys_Pair *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[3] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    if (pp_read_bit(p, 3, 0)) {
+        value->first.present = true;
+        value->first.value = pp_read_u8(p);
+    } else {
+        PP_TRY(pp_check_absent(p, 1));
+    }
+    value->second = pp_read_u16(p + 1);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_keys_Pair_codec = {
+    test_structs_keys_Pair_measure,
+    test_structs_keys_Pair_write,
+    test_structs_keys_Pair_read,
 };
 
 static const pp_struct_field test_structs_keys_Pair_fields[] = {
@@ -3938,6 +15031,58 @@ const pp_type test_structs_keys_Pair_type = {
     4,
     "structs.keys.Pair",
     &test_structs_keys_Pair_info,
+    &test_structs_keys_Pair_codec,
+};
+
+static pp_error test_structs_keys_Labeled_measure(const void *data, int levels, size_t *len) {
+    const test_structs_keys_Labeled *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 1;
+    PP_TRY(test_messages_nested_Label_measure(&value->label, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_keys_Labeled_write(const void *data, uint8_t *p) {
+    const test_structs_keys_Labeled *value = data;
+    memset(p, 0, 1);
+    uint8_t *q = p + 1;
+    q = test_messages_nested_Label_write(&value->label, q);
+    pp_put_u8(p, value->number);
+    return q;
+}
+
+static pp_error test_structs_keys_Labeled_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_keys_Labeled scratch;
+    test_structs_keys_Labeled *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(
+        test_messages_nested_Label_read(entry.data, entry.len, arena, levels - 1, &value->label)
+    );
+    value->number = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_keys_Labeled_codec = {
+    test_structs_keys_Labeled_measure,
+    test_structs_keys_Labeled_write,
+    test_structs_keys_Labeled_read,
 };
 
 static const pp_struct_field test_structs_keys_Labeled_fields[] = {
@@ -3982,6 +15127,168 @@ const pp_type test_structs_keys_Labeled_type = {
     PP_VARIABLE_SIZE,
     "structs.keys.Labeled",
     &test_structs_keys_Labeled_info,
+    &test_structs_keys_Labeled_codec,
+};
+
+static pp_error test_structs_keys_KeyOrder_measure(const void *data, int levels, size_t *len) {
+    const test_structs_keys_KeyOrder *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 36;
+    PP_TRY(pp_measure_value(&test_Map_i32_u8_type, &value->signed_, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_char_u8_type, &value->chars, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_f32_u8_type, &value->floats, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_date_u8_type, &value->dates, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_uuid_u8_type, &value->ids, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_List_u8_u8_type, &value->lists, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_Array2_u16_u8_type, &value->arrays, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_Map_u8_u8_u8_type, &value->maps, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_structs_keys_Pair_u8_type, &value->pairs, levels - 1, &size));
+    PP_TRY(
+        pp_measure_value(&test_Map_structs_keys_Labeled_u8_type, &value->labeled, levels - 1, &size)
+    );
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_keys_KeyOrder_write(const void *data, uint8_t *p) {
+    const test_structs_keys_KeyOrder *value = data;
+    memset(p, 0, 36);
+    uint8_t *ends = p;
+    uint8_t *q = p + 36;
+    q = pp_put_value(&test_Map_i32_u8_type, &value->signed_, q);
+    pp_put_end(ends, 0, 10, q);
+    q = pp_put_value(&test_Map_char_u8_type, &value->chars, q);
+    pp_put_end(ends, 1, 10, q);
+    q = pp_put_value(&test_Map_f32_u8_type, &value->floats, q);
+    pp_put_end(ends, 2, 10, q);
+    q = pp_put_value(&test_Map_date_u8_type, &value->dates, q);
+    pp_put_end(ends, 3, 10, q);
+    q = pp_put_value(&test_Map_uuid_u8_type, &value->ids, q);
+    pp_put_end(ends, 4, 10, q);
+    q = pp_put_value(&test_Map_List_u8_u8_type, &value->lists, q);
+    pp_put_end(ends, 5, 10, q);
+    q = pp_put_value(&test_Map_Array2_u16_u8_type, &value->arrays, q);
+    pp_put_end(ends, 6, 10, q);
+    q = pp_put_value(&test_Map_Map_u8_u8_u8_type, &value->maps, q);
+    pp_put_end(ends, 7, 10, q);
+    q = pp_put_value(&test_Map_structs_keys_Pair_u8_type, &value->pairs, q);
+    pp_put_end(ends, 8, 10, q);
+    q = pp_put_value(&test_Map_structs_keys_Labeled_u8_type, &value->labeled, q);
+    return q;
+}
+
+static pp_error test_structs_keys_KeyOrder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_keys_KeyOrder scratch;
+    test_structs_keys_KeyOrder *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 36) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p;
+    size_t ends_len = n - 0;
+    PP_TRY(pp_check_ends(ends, ends_len, 9, 36));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 10, 36, 0);
+    PP_TRY(pp_load_value(
+        &test_Map_i32_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->signed_
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 1);
+    PP_TRY(pp_load_value(
+        &test_Map_char_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->chars
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 2);
+    PP_TRY(pp_load_value(
+        &test_Map_f32_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->floats
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 3);
+    PP_TRY(pp_load_value(
+        &test_Map_date_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->dates
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 4);
+    PP_TRY(
+        pp_load_value(&test_Map_uuid_u8_type, entry.data, entry.len, arena, levels - 1, &value->ids)
+    );
+    entry = pp_entry_at(ends, ends_len, 10, 36, 5);
+    PP_TRY(pp_load_value(
+        &test_Map_List_u8_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->lists
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 6);
+    PP_TRY(pp_load_value(
+        &test_Map_Array2_u16_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->arrays
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 7);
+    PP_TRY(pp_load_value(
+        &test_Map_Map_u8_u8_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->maps
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 8);
+    PP_TRY(pp_load_value(
+        &test_Map_structs_keys_Pair_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->pairs
+    ));
+    entry = pp_entry_at(ends, ends_len, 10, 36, 9);
+    PP_TRY(pp_load_value(
+        &test_Map_structs_keys_Labeled_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->labeled
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_keys_KeyOrder_codec = {
+    test_structs_keys_KeyOrder_measure,
+    test_structs_keys_KeyOrder_write,
+    test_structs_keys_KeyOrder_read,
 };
 
 static const pp_struct_field test_structs_keys_KeyOrder_fields[] = {
@@ -4114,6 +15421,78 @@ const pp_type test_structs_keys_KeyOrder_type = {
     PP_VARIABLE_SIZE,
     "structs.keys.KeyOrder",
     &test_structs_keys_KeyOrder_info,
+    &test_structs_keys_KeyOrder_codec,
+};
+
+static pp_error test_structs_layout_ManyBits_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 2;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_layout_ManyBits_write(const void *data, uint8_t *p) {
+    const test_structs_layout_ManyBits *value = data;
+    memset(p, 0, 2);
+    pp_put_bit(p, 0, 0, value->one);
+    pp_put_bit(p, 0, 1, value->two);
+    pp_put_bit(p, 0, 2, value->three);
+    pp_put_bit(p, 0, 3, value->four);
+    pp_put_bit(p, 0, 4, value->five);
+    pp_put_bit(p, 0, 5, value->six);
+    pp_put_bit(p, 0, 6, value->seven);
+    pp_put_bit(p, 0, 7, value->eight);
+    pp_put_bit(p, 1, 0, value->nine);
+    if (value->ten.present) {
+        pp_put_bit(p, 1, 1, true);
+        pp_put_bit(p, 1, 2, value->ten.value);
+    }
+    return p + 2;
+}
+
+static pp_error test_structs_layout_ManyBits_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_layout_ManyBits scratch;
+    test_structs_layout_ManyBits *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[1] >> 3) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    value->one = pp_read_bit(p, 0, 0);
+    value->two = pp_read_bit(p, 0, 1);
+    value->three = pp_read_bit(p, 0, 2);
+    value->four = pp_read_bit(p, 0, 3);
+    value->five = pp_read_bit(p, 0, 4);
+    value->six = pp_read_bit(p, 0, 5);
+    value->seven = pp_read_bit(p, 0, 6);
+    value->eight = pp_read_bit(p, 0, 7);
+    value->nine = pp_read_bit(p, 1, 0);
+    if (pp_read_bit(p, 1, 1)) {
+        value->ten.present = true;
+        value->ten.value = pp_read_bit(p, 1, 2);
+    } else if (pp_read_bit(p, 1, 2)) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_layout_ManyBits_codec = {
+    test_structs_layout_ManyBits_measure,
+    test_structs_layout_ManyBits_write,
+    test_structs_layout_ManyBits_read,
 };
 
 static const pp_struct_field test_structs_layout_ManyBits_fields[] = {
@@ -4246,6 +15625,62 @@ const pp_type test_structs_layout_ManyBits_type = {
     2,
     "structs.layout.ManyBits",
     &test_structs_layout_ManyBits_info,
+    &test_structs_layout_ManyBits_codec,
+};
+
+static pp_error test_structs_layout_Flags_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 2;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_layout_Flags_write(const void *data, uint8_t *p) {
+    const test_structs_layout_Flags *value = data;
+    memset(p, 0, 2);
+    pp_put_bit(p, 1, 0, value->set);
+    if (value->count.present) {
+        pp_put_bit(p, 1, 1, true);
+        pp_put_u8(p, value->count.value);
+    }
+    return p + 2;
+}
+
+static pp_error test_structs_layout_Flags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_layout_Flags scratch;
+    test_structs_layout_Flags *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[1] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    value->set = pp_read_bit(p, 1, 0);
+    if (pp_read_bit(p, 1, 1)) {
+        value->count.present = true;
+        value->count.value = pp_read_u8(p);
+    } else {
+        PP_TRY(pp_check_absent(p, 1));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_layout_Flags_codec = {
+    test_structs_layout_Flags_measure,
+    test_structs_layout_Flags_write,
+    test_structs_layout_Flags_read,
 };
 
 static const pp_struct_field test_structs_layout_Flags_fields[] = {
@@ -4290,6 +15725,57 @@ const pp_type test_structs_layout_Flags_type = {
     2,
     "structs.layout.Flags",
     &test_structs_layout_Flags_info,
+    &test_structs_layout_Flags_codec,
+};
+
+static pp_error test_structs_layout_FlagHolder_measure(const void *data, int levels, size_t *len) {
+    const test_structs_layout_FlagHolder *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(test_structs_layout_Flags_measure(&value->flags, levels - 1, &checked));
+    *len += 4;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_layout_FlagHolder_write(const void *data, uint8_t *p) {
+    const test_structs_layout_FlagHolder *value = data;
+    memset(p, 0, 4);
+    pp_put_u8(p, value->first);
+    test_structs_layout_Flags_write(&value->flags, p + 1);
+    pp_put_bit(p, 3, 0, value->last);
+    return p + 4;
+}
+
+static pp_error test_structs_layout_FlagHolder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_layout_FlagHolder scratch;
+    test_structs_layout_FlagHolder *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[3] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    value->first = pp_read_u8(p);
+    PP_TRY(test_structs_layout_Flags_read(p + 1, 2, arena, levels - 1, &value->flags));
+    value->last = pp_read_bit(p, 3, 0);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_layout_FlagHolder_codec = {
+    test_structs_layout_FlagHolder_measure,
+    test_structs_layout_FlagHolder_write,
+    test_structs_layout_FlagHolder_read,
 };
 
 static const pp_struct_field test_structs_layout_FlagHolder_fields[] = {
@@ -4345,6 +15831,66 @@ const pp_type test_structs_layout_FlagHolder_type = {
     4,
     "structs.layout.FlagHolder",
     &test_structs_layout_FlagHolder_info,
+    &test_structs_layout_FlagHolder_codec,
+};
+
+static pp_error test_structs_layout_Texts_measure(const void *data, int levels, size_t *len) {
+    const test_structs_layout_Texts *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 8;
+    PP_TRY(pp_check_string(value->one, &size));
+    PP_TRY(pp_check_string(value->two, &size));
+    PP_TRY(pp_check_string(value->three, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_layout_Texts_write(const void *data, uint8_t *p) {
+    const test_structs_layout_Texts *value = data;
+    memset(p, 0, 8);
+    uint8_t *ends = p;
+    uint8_t *q = p + 8;
+    q = pp_put_string(q, value->one);
+    pp_put_end(ends, 0, 3, q);
+    q = pp_put_string(q, value->two);
+    pp_put_end(ends, 1, 3, q);
+    q = pp_put_string(q, value->three);
+    return q;
+}
+
+static pp_error test_structs_layout_Texts_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_layout_Texts scratch;
+    test_structs_layout_Texts *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p;
+    size_t ends_len = n - 0;
+    PP_TRY(pp_check_ends(ends, ends_len, 2, 8));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 3, 8, 0);
+    PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->one));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 1);
+    PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->two));
+    entry = pp_entry_at(ends, ends_len, 3, 8, 2);
+    PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->three));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_layout_Texts_codec = {
+    test_structs_layout_Texts_measure,
+    test_structs_layout_Texts_write,
+    test_structs_layout_Texts_read,
 };
 
 static const pp_struct_field test_structs_layout_Texts_fields[] = {
@@ -4400,6 +15946,63 @@ const pp_type test_structs_layout_Texts_type = {
     PP_VARIABLE_SIZE,
     "structs.layout.Texts",
     &test_structs_layout_Texts_info,
+    &test_structs_layout_Texts_codec,
+};
+
+static pp_error test_structs_layout_TextHolder_measure(const void *data, int levels, size_t *len) {
+    const test_structs_layout_TextHolder *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 5;
+    PP_TRY(test_structs_layout_Texts_measure(&value->texts, levels - 1, &size));
+    PP_TRY(pp_check_string(value->note, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_layout_TextHolder_write(const void *data, uint8_t *p) {
+    const test_structs_layout_TextHolder *value = data;
+    memset(p, 0, 5);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 5;
+    pp_put_u8(p, value->id);
+    q = test_structs_layout_Texts_write(&value->texts, q);
+    pp_put_end(ends, 0, 2, q);
+    q = pp_put_string(q, value->note);
+    return q;
+}
+
+static pp_error test_structs_layout_TextHolder_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_layout_TextHolder scratch;
+    test_structs_layout_TextHolder *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    value->id = pp_read_u8(p);
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(test_structs_layout_Texts_read(entry.data, entry.len, arena, levels - 1, &value->texts));
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->note));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_layout_TextHolder_codec = {
+    test_structs_layout_TextHolder_measure,
+    test_structs_layout_TextHolder_write,
+    test_structs_layout_TextHolder_read,
 };
 
 static const pp_struct_field test_structs_layout_TextHolder_fields[] = {
@@ -4455,6 +16058,70 @@ const pp_type test_structs_layout_TextHolder_type = {
     PP_VARIABLE_SIZE,
     "structs.layout.TextHolder",
     &test_structs_layout_TextHolder_info,
+    &test_structs_layout_TextHolder_codec,
+};
+
+static pp_error test_structs_layout_OddArrays_measure(const void *data, int levels, size_t *len) {
+    const test_structs_layout_OddArrays *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(pp_measure_value(&test_Array2_Array3_bool_type, &value->flags, levels - 1, &checked));
+    PP_TRY(pp_measure_value(
+        &test_Array2_structs_empty_Empty_type,
+        &value->empties,
+        levels - 1,
+        &checked
+    ));
+    *len += 3;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_layout_OddArrays_write(const void *data, uint8_t *p) {
+    const test_structs_layout_OddArrays *value = data;
+    memset(p, 0, 3);
+    pp_put_value(&test_Array2_Array3_bool_type, &value->flags, p);
+    pp_put_value(&test_Array2_structs_empty_Empty_type, &value->empties, p + 2);
+    pp_put_bit(p, 2, 0, value->last);
+    return p + 3;
+}
+
+static pp_error test_structs_layout_OddArrays_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_layout_OddArrays scratch;
+    test_structs_layout_OddArrays *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 3) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[2] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    PP_TRY(pp_load_value(&test_Array2_Array3_bool_type, p, 2, arena, levels - 1, &value->flags));
+    PP_TRY(pp_load_value(
+        &test_Array2_structs_empty_Empty_type,
+        p + 2,
+        0,
+        arena,
+        levels - 1,
+        &value->empties
+    ));
+    value->last = pp_read_bit(p, 2, 0);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_layout_OddArrays_codec = {
+    test_structs_layout_OddArrays_measure,
+    test_structs_layout_OddArrays_write,
+    test_structs_layout_OddArrays_read,
 };
 
 static const pp_struct_field test_structs_layout_OddArrays_fields[] = {
@@ -4510,6 +16177,155 @@ const pp_type test_structs_layout_OddArrays_type = {
     3,
     "structs.layout.OddArrays",
     &test_structs_layout_OddArrays_info,
+    &test_structs_layout_OddArrays_codec,
+};
+
+static pp_error test_structs_lists_ListFields_measure(const void *data, int levels, size_t *len) {
+    const test_structs_lists_ListFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 29;
+    PP_TRY(pp_measure_value(&test_List_u32_type, &value->one, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_bool_type, &value->two, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_string_type, &value->three, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_structs_nested_Point_type, &value->four, levels - 1, &size));
+    PP_TRY(pp_measure_value(
+        &test_List_structs_types_SpecialTypes_type,
+        &value->five,
+        levels - 1,
+        &size
+    ));
+    PP_TRY(pp_measure_value(&test_List_List_u8_type, &value->six, levels - 1, &size));
+    if (value->seven.present) {
+        PP_TRY(pp_measure_value(&test_List_u16_type, &value->seven.value, levels - 1, &size));
+    }
+    PP_TRY(pp_measure_value(&test_List_structs_empty_Empty_type, &value->eight, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_lists_ListFields_write(const void *data, uint8_t *p) {
+    const test_structs_lists_ListFields *value = data;
+    memset(p, 0, 29);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 29;
+    q = pp_put_value(&test_List_u32_type, &value->one, q);
+    pp_put_end(ends, 0, 8, q);
+    q = pp_put_value(&test_List_bool_type, &value->two, q);
+    pp_put_end(ends, 1, 8, q);
+    q = pp_put_value(&test_List_string_type, &value->three, q);
+    pp_put_end(ends, 2, 8, q);
+    q = pp_put_value(&test_List_structs_nested_Point_type, &value->four, q);
+    pp_put_end(ends, 3, 8, q);
+    q = pp_put_value(&test_List_structs_types_SpecialTypes_type, &value->five, q);
+    pp_put_end(ends, 4, 8, q);
+    q = pp_put_value(&test_List_List_u8_type, &value->six, q);
+    pp_put_end(ends, 5, 8, q);
+    if (value->seven.present) {
+        pp_put_bit(p, 0, 0, true);
+        q = pp_put_value(&test_List_u16_type, &value->seven.value, q);
+    }
+    pp_put_end(ends, 6, 8, q);
+    q = pp_put_value(&test_List_structs_empty_Empty_type, &value->eight, q);
+    return q;
+}
+
+static pp_error test_structs_lists_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_lists_ListFields scratch;
+    test_structs_lists_ListFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 29) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 7, 28));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 8, 28, 0);
+    PP_TRY(
+        pp_load_value(&test_List_u32_type, entry.data, entry.len, arena, levels - 1, &value->one)
+    );
+    entry = pp_entry_at(ends, ends_len, 8, 28, 1);
+    PP_TRY(
+        pp_load_value(&test_List_bool_type, entry.data, entry.len, arena, levels - 1, &value->two)
+    );
+    entry = pp_entry_at(ends, ends_len, 8, 28, 2);
+    PP_TRY(pp_load_value(
+        &test_List_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 3);
+    PP_TRY(pp_load_value(
+        &test_List_structs_nested_Point_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->four
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 4);
+    PP_TRY(pp_load_value(
+        &test_List_structs_types_SpecialTypes_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->five
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 5);
+    PP_TRY(pp_load_value(
+        &test_List_List_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->six
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 6);
+    if (pp_read_bit(p, 0, 0)) {
+        value->seven.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_u16_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->seven.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 8, 28, 7);
+    PP_TRY(pp_load_value(
+        &test_List_structs_empty_Empty_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->eight
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_lists_ListFields_codec = {
+    test_structs_lists_ListFields_measure,
+    test_structs_lists_ListFields_write,
+    test_structs_lists_ListFields_read,
 };
 
 static const pp_struct_field test_structs_lists_ListFields_fields[] = {
@@ -4620,6 +16436,65 @@ const pp_type test_structs_lists_ListFields_type = {
     PP_VARIABLE_SIZE,
     "structs.lists.ListFields",
     &test_structs_lists_ListFields_info,
+    &test_structs_lists_ListFields_codec,
+};
+
+static pp_error test_structs_lists_Tree_measure(const void *data, int levels, size_t *len) {
+    const test_structs_lists_Tree *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 4;
+    PP_TRY(
+        pp_measure_value(&test_List_structs_lists_Tree_type, &value->children, levels - 1, &size)
+    );
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_lists_Tree_write(const void *data, uint8_t *p) {
+    const test_structs_lists_Tree *value = data;
+    memset(p, 0, 4);
+    uint8_t *q = p + 4;
+    pp_put_u32(p, value->value);
+    q = pp_put_value(&test_List_structs_lists_Tree_type, &value->children, q);
+    return q;
+}
+
+static pp_error test_structs_lists_Tree_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_lists_Tree scratch;
+    test_structs_lists_Tree *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 4) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 4;
+    size_t ends_len = n - 4;
+    pp_bytes entry;
+    value->value = pp_read_u32(p);
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_value(
+        &test_List_structs_lists_Tree_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->children
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_lists_Tree_codec = {
+    test_structs_lists_Tree_measure,
+    test_structs_lists_Tree_write,
+    test_structs_lists_Tree_read,
 };
 
 static const pp_struct_field test_structs_lists_Tree_fields[] = {
@@ -4664,6 +16539,156 @@ const pp_type test_structs_lists_Tree_type = {
     PP_VARIABLE_SIZE,
     "structs.lists.Tree",
     &test_structs_lists_Tree_info,
+    &test_structs_lists_Tree_codec,
+};
+
+static pp_error test_structs_maps_MapFields_measure(const void *data, int levels, size_t *len) {
+    const test_structs_maps_MapFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 25;
+    PP_TRY(pp_measure_value(&test_Map_u32_u64_type, &value->one, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_string_string_type, &value->two, levels - 1, &size));
+    PP_TRY(pp_measure_value(
+        &test_Map_structs_nested_Point_structs_types_SpecialTypes_type,
+        &value->three,
+        levels - 1,
+        &size
+    ));
+    PP_TRY(pp_measure_value(&test_Map_List_u8_List_string_type, &value->four, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Map_u8_Map_u8_bool_type, &value->five, levels - 1, &size));
+    if (value->six.present) {
+        PP_TRY(
+            pp_measure_value(&test_Map_uuid_Array2_f32_type, &value->six.value, levels - 1, &size)
+        );
+    }
+    PP_TRY(
+        pp_measure_value(&test_Map_u32_structs_empty_Empty_type, &value->seven, levels - 1, &size)
+    );
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_maps_MapFields_write(const void *data, uint8_t *p) {
+    const test_structs_maps_MapFields *value = data;
+    memset(p, 0, 25);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 25;
+    q = pp_put_value(&test_Map_u32_u64_type, &value->one, q);
+    pp_put_end(ends, 0, 7, q);
+    q = pp_put_value(&test_Map_string_string_type, &value->two, q);
+    pp_put_end(ends, 1, 7, q);
+    q = pp_put_value(
+        &test_Map_structs_nested_Point_structs_types_SpecialTypes_type,
+        &value->three,
+        q
+    );
+    pp_put_end(ends, 2, 7, q);
+    q = pp_put_value(&test_Map_List_u8_List_string_type, &value->four, q);
+    pp_put_end(ends, 3, 7, q);
+    q = pp_put_value(&test_Map_u8_Map_u8_bool_type, &value->five, q);
+    pp_put_end(ends, 4, 7, q);
+    if (value->six.present) {
+        pp_put_bit(p, 0, 0, true);
+        q = pp_put_value(&test_Map_uuid_Array2_f32_type, &value->six.value, q);
+    }
+    pp_put_end(ends, 5, 7, q);
+    q = pp_put_value(&test_Map_u32_structs_empty_Empty_type, &value->seven, q);
+    return q;
+}
+
+static pp_error test_structs_maps_MapFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_maps_MapFields scratch;
+    test_structs_maps_MapFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 25) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 6, 24));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 7, 24, 0);
+    PP_TRY(
+        pp_load_value(&test_Map_u32_u64_type, entry.data, entry.len, arena, levels - 1, &value->one)
+    );
+    entry = pp_entry_at(ends, ends_len, 7, 24, 1);
+    PP_TRY(pp_load_value(
+        &test_Map_string_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->two
+    ));
+    entry = pp_entry_at(ends, ends_len, 7, 24, 2);
+    PP_TRY(pp_load_value(
+        &test_Map_structs_nested_Point_structs_types_SpecialTypes_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 7, 24, 3);
+    PP_TRY(pp_load_value(
+        &test_Map_List_u8_List_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->four
+    ));
+    entry = pp_entry_at(ends, ends_len, 7, 24, 4);
+    PP_TRY(pp_load_value(
+        &test_Map_u8_Map_u8_bool_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->five
+    ));
+    entry = pp_entry_at(ends, ends_len, 7, 24, 5);
+    if (pp_read_bit(p, 0, 0)) {
+        value->six.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_uuid_Array2_f32_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->six.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 7, 24, 6);
+    PP_TRY(pp_load_value(
+        &test_Map_u32_structs_empty_Empty_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->seven
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_maps_MapFields_codec = {
+    test_structs_maps_MapFields_measure,
+    test_structs_maps_MapFields_write,
+    test_structs_maps_MapFields_read,
 };
 
 static const pp_struct_field test_structs_maps_MapFields_fields[] = {
@@ -4763,6 +16788,61 @@ const pp_type test_structs_maps_MapFields_type = {
     PP_VARIABLE_SIZE,
     "structs.maps.MapFields",
     &test_structs_maps_MapFields_info,
+    &test_structs_maps_MapFields_codec,
+};
+
+static pp_error test_structs_names_FunctionNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 5;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_names_FunctionNames_write(const void *data, uint8_t *p) {
+    const test_structs_names_FunctionNames *value = data;
+    memset(p, 0, 5);
+    pp_put_u8(p, value->new_);
+    pp_put_u8(p + 1, value->decode);
+    pp_put_u8(p + 2, value->as_bytes);
+    pp_put_u8(p + 3, value->min);
+    pp_put_u8(p + 4, value->into);
+    return p + 5;
+}
+
+static pp_error test_structs_names_FunctionNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_names_FunctionNames scratch;
+    test_structs_names_FunctionNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->new_ = pp_read_u8(p);
+    value->decode = pp_read_u8(p + 1);
+    value->as_bytes = pp_read_u8(p + 2);
+    value->min = pp_read_u8(p + 3);
+    value->into = pp_read_u8(p + 4);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_names_FunctionNames_codec = {
+    test_structs_names_FunctionNames_measure,
+    test_structs_names_FunctionNames_write,
+    test_structs_names_FunctionNames_read,
 };
 
 static const pp_struct_field test_structs_names_FunctionNames_fields[] = {
@@ -4840,6 +16920,49 @@ const pp_type test_structs_names_FunctionNames_type = {
     5,
     "structs.names.FunctionNames",
     &test_structs_names_FunctionNames_info,
+    &test_structs_names_FunctionNames_codec,
+};
+
+static pp_error test_structs_names_KeywordNames_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 1;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_names_KeywordNames_write(const void *data, uint8_t *p) {
+    const test_structs_names_KeywordNames *value = data;
+    memset(p, 0, 1);
+    pp_put_u8(p, value->option);
+    return p + 1;
+}
+
+static pp_error test_structs_names_KeywordNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_names_KeywordNames scratch;
+    test_structs_names_KeywordNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->option = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_names_KeywordNames_codec = {
+    test_structs_names_KeywordNames_measure,
+    test_structs_names_KeywordNames_write,
+    test_structs_names_KeywordNames_read,
 };
 
 static const pp_struct_field test_structs_names_KeywordNames_fields[] = {
@@ -4873,6 +16996,51 @@ const pp_type test_structs_names_KeywordNames_type = {
     1,
     "structs.names.KeywordNames",
     &test_structs_names_KeywordNames_info,
+    &test_structs_names_KeywordNames_codec,
+};
+
+static pp_error test_structs_names_ClearNames_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 2;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_names_ClearNames_write(const void *data, uint8_t *p) {
+    const test_structs_names_ClearNames *value = data;
+    memset(p, 0, 2);
+    pp_put_u8(p, value->name);
+    pp_put_u8(p + 1, value->clear_name);
+    return p + 2;
+}
+
+static pp_error test_structs_names_ClearNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_names_ClearNames scratch;
+    test_structs_names_ClearNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->name = pp_read_u8(p);
+    value->clear_name = pp_read_u8(p + 1);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_names_ClearNames_codec = {
+    test_structs_names_ClearNames_measure,
+    test_structs_names_ClearNames_write,
+    test_structs_names_ClearNames_read,
 };
 
 static const pp_struct_field test_structs_names_ClearNames_fields[] = {
@@ -4917,6 +17085,51 @@ const pp_type test_structs_names_ClearNames_type = {
     2,
     "structs.names.ClearNames",
     &test_structs_names_ClearNames_info,
+    &test_structs_names_ClearNames_codec,
+};
+
+static pp_error test_structs_nested_Point_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 8;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_nested_Point_write(const void *data, uint8_t *p) {
+    const test_structs_nested_Point *value = data;
+    memset(p, 0, 8);
+    pp_put_u32(p, value->x);
+    pp_put_u32(p + 4, value->y);
+    return p + 8;
+}
+
+static pp_error test_structs_nested_Point_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_nested_Point scratch;
+    test_structs_nested_Point *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->x = pp_read_u32(p);
+    value->y = pp_read_u32(p + 4);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_nested_Point_codec = {
+    test_structs_nested_Point_measure,
+    test_structs_nested_Point_write,
+    test_structs_nested_Point_read,
 };
 
 static const pp_struct_field test_structs_nested_Point_fields[] = {
@@ -4961,6 +17174,107 @@ const pp_type test_structs_nested_Point_type = {
     8,
     "structs.nested.Point",
     &test_structs_nested_Point_info,
+    &test_structs_nested_Point_codec,
+};
+
+static pp_error test_structs_nested_StructFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_nested_StructFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 21;
+    PP_TRY(test_structs_nested_Point_measure(&value->one, levels - 1, &checked));
+    if (value->two.present) {
+        PP_TRY(test_structs_nested_Point_measure(&value->two.value, levels - 1, &checked));
+    }
+    PP_TRY(test_structs_types_SpecialTypes_measure(&value->three, levels - 1, &size));
+    if (value->four.present) {
+        PP_TRY(test_structs_types_SpecialTypes_measure(&value->four.value, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_nested_StructFields_write(const void *data, uint8_t *p) {
+    const test_structs_nested_StructFields *value = data;
+    memset(p, 0, 21);
+    uint8_t *ends = p + 17;
+    uint8_t *q = p + 21;
+    test_structs_nested_Point_write(&value->one, p);
+    if (value->two.present) {
+        pp_put_bit(p, 16, 0, true);
+        test_structs_nested_Point_write(&value->two.value, p + 8);
+    }
+    q = test_structs_types_SpecialTypes_write(&value->three, q);
+    pp_put_end(ends, 0, 2, q);
+    if (value->four.present) {
+        pp_put_bit(p, 16, 1, true);
+        q = test_structs_types_SpecialTypes_write(&value->four.value, q);
+    }
+    return q;
+}
+
+static pp_error test_structs_nested_StructFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_nested_StructFields scratch;
+    test_structs_nested_StructFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 21) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[16] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 17;
+    size_t ends_len = n - 17;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    PP_TRY(test_structs_nested_Point_read(p, 8, arena, levels - 1, &value->one));
+    if (pp_read_bit(p, 16, 0)) {
+        value->two.present = true;
+        PP_TRY(test_structs_nested_Point_read(p + 8, 8, arena, levels - 1, &value->two.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 8, 8));
+    }
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(test_structs_types_SpecialTypes_read(
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    if (pp_read_bit(p, 16, 1)) {
+        value->four.present = true;
+        PP_TRY(test_structs_types_SpecialTypes_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->four.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_nested_StructFields_codec = {
+    test_structs_nested_StructFields_measure,
+    test_structs_nested_StructFields_write,
+    test_structs_nested_StructFields_read,
 };
 
 static const pp_struct_field test_structs_nested_StructFields_fields[] = {
@@ -5027,6 +17341,104 @@ const pp_type test_structs_nested_StructFields_type = {
     PP_VARIABLE_SIZE,
     "structs.nested.StructFields",
     &test_structs_nested_StructFields_info,
+    &test_structs_nested_StructFields_codec,
+};
+
+static pp_error test_structs_optional_fields_GeneralFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_optional_fields_GeneralFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 21;
+    if (value->three.present) {
+        PP_TRY(pp_check_char(value->three.value));
+    }
+    if (value->four.present) {
+        PP_TRY(pp_check_string(value->four.value, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_optional_fields_GeneralFields_write(const void *data, uint8_t *p) {
+    const test_structs_optional_fields_GeneralFields *value = data;
+    memset(p, 0, 21);
+    uint8_t *q = p + 21;
+    if (value->one.present) {
+        pp_put_bit(p, 20, 0, true);
+        pp_put_bit(p, 20, 1, value->one.value);
+    }
+    if (value->two.present) {
+        pp_put_bit(p, 20, 2, true);
+        pp_put_uuid(p, value->two.value);
+    }
+    if (value->three.present) {
+        pp_put_bit(p, 20, 3, true);
+        pp_put_u32(p + 16, value->three.value);
+    }
+    if (value->four.present) {
+        pp_put_bit(p, 20, 4, true);
+        q = pp_put_string(q, value->four.value);
+    }
+    return q;
+}
+
+static pp_error test_structs_optional_fields_GeneralFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_optional_fields_GeneralFields scratch;
+    test_structs_optional_fields_GeneralFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 21) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[20] >> 5) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 21;
+    size_t ends_len = n - 21;
+    pp_bytes entry;
+    if (pp_read_bit(p, 20, 0)) {
+        value->one.present = true;
+        value->one.value = pp_read_bit(p, 20, 1);
+    } else if (pp_read_bit(p, 20, 1)) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    if (pp_read_bit(p, 20, 2)) {
+        value->two.present = true;
+        value->two.value = pp_read_uuid(p);
+    } else {
+        PP_TRY(pp_check_absent(p, 16));
+    }
+    if (pp_read_bit(p, 20, 3)) {
+        value->three.present = true;
+        PP_TRY(pp_load_char(p + 16, &value->three.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 16, 4));
+    }
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    if (pp_read_bit(p, 20, 4)) {
+        value->four.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->four.value));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_fields_GeneralFields_codec = {
+    test_structs_optional_fields_GeneralFields_measure,
+    test_structs_optional_fields_GeneralFields_write,
+    test_structs_optional_fields_GeneralFields_read,
 };
 
 static const pp_struct_field test_structs_optional_fields_GeneralFields_fields[] = {
@@ -5093,6 +17505,154 @@ const pp_type test_structs_optional_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "structs.optional_fields.GeneralFields",
     &test_structs_optional_fields_GeneralFields_info,
+    &test_structs_optional_fields_GeneralFields_codec,
+};
+
+static pp_error test_structs_optional_fields_IntegerFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 64;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_optional_fields_IntegerFields_write(const void *data, uint8_t *p) {
+    const test_structs_optional_fields_IntegerFields *value = data;
+    memset(p, 0, 64);
+    if (value->one.present) {
+        pp_put_bit(p, 62, 0, true);
+        pp_put_u8(p, value->one.value);
+    }
+    if (value->two.present) {
+        pp_put_bit(p, 62, 1, true);
+        pp_put_u16(p + 1, value->two.value);
+    }
+    if (value->three.present) {
+        pp_put_bit(p, 62, 2, true);
+        pp_put_u32(p + 3, value->three.value);
+    }
+    if (value->four.present) {
+        pp_put_bit(p, 62, 3, true);
+        pp_put_u64(p + 7, value->four.value);
+    }
+    if (value->five.present) {
+        pp_put_bit(p, 62, 4, true);
+        pp_put_u128(p + 15, value->five.value);
+    }
+    if (value->six.present) {
+        pp_put_bit(p, 62, 5, true);
+        pp_put_i8(p + 31, value->six.value);
+    }
+    if (value->seven.present) {
+        pp_put_bit(p, 62, 6, true);
+        pp_put_i16(p + 32, value->seven.value);
+    }
+    if (value->eight.present) {
+        pp_put_bit(p, 62, 7, true);
+        pp_put_i32(p + 34, value->eight.value);
+    }
+    if (value->nine.present) {
+        pp_put_bit(p, 63, 0, true);
+        pp_put_i64(p + 38, value->nine.value);
+    }
+    if (value->ten.present) {
+        pp_put_bit(p, 63, 1, true);
+        pp_put_i128(p + 46, value->ten.value);
+    }
+    return p + 64;
+}
+
+static pp_error test_structs_optional_fields_IntegerFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_optional_fields_IntegerFields scratch;
+    test_structs_optional_fields_IntegerFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 64) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[63] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    if (pp_read_bit(p, 62, 0)) {
+        value->one.present = true;
+        value->one.value = pp_read_u8(p);
+    } else {
+        PP_TRY(pp_check_absent(p, 1));
+    }
+    if (pp_read_bit(p, 62, 1)) {
+        value->two.present = true;
+        value->two.value = pp_read_u16(p + 1);
+    } else {
+        PP_TRY(pp_check_absent(p + 1, 2));
+    }
+    if (pp_read_bit(p, 62, 2)) {
+        value->three.present = true;
+        value->three.value = pp_read_u32(p + 3);
+    } else {
+        PP_TRY(pp_check_absent(p + 3, 4));
+    }
+    if (pp_read_bit(p, 62, 3)) {
+        value->four.present = true;
+        value->four.value = pp_read_u64(p + 7);
+    } else {
+        PP_TRY(pp_check_absent(p + 7, 8));
+    }
+    if (pp_read_bit(p, 62, 4)) {
+        value->five.present = true;
+        value->five.value = pp_read_u128(p + 15);
+    } else {
+        PP_TRY(pp_check_absent(p + 15, 16));
+    }
+    if (pp_read_bit(p, 62, 5)) {
+        value->six.present = true;
+        value->six.value = pp_read_i8(p + 31);
+    } else {
+        PP_TRY(pp_check_absent(p + 31, 1));
+    }
+    if (pp_read_bit(p, 62, 6)) {
+        value->seven.present = true;
+        value->seven.value = pp_read_i16(p + 32);
+    } else {
+        PP_TRY(pp_check_absent(p + 32, 2));
+    }
+    if (pp_read_bit(p, 62, 7)) {
+        value->eight.present = true;
+        value->eight.value = pp_read_i32(p + 34);
+    } else {
+        PP_TRY(pp_check_absent(p + 34, 4));
+    }
+    if (pp_read_bit(p, 63, 0)) {
+        value->nine.present = true;
+        value->nine.value = pp_read_i64(p + 38);
+    } else {
+        PP_TRY(pp_check_absent(p + 38, 8));
+    }
+    if (pp_read_bit(p, 63, 1)) {
+        value->ten.present = true;
+        value->ten.value = pp_read_i128(p + 46);
+    } else {
+        PP_TRY(pp_check_absent(p + 46, 16));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_fields_IntegerFields_codec = {
+    test_structs_optional_fields_IntegerFields_measure,
+    test_structs_optional_fields_IntegerFields_write,
+    test_structs_optional_fields_IntegerFields_read,
 };
 
 static const pp_struct_field test_structs_optional_fields_IntegerFields_fields[] = {
@@ -5225,6 +17785,74 @@ const pp_type test_structs_optional_fields_IntegerFields_type = {
     64,
     "structs.optional_fields.IntegerFields",
     &test_structs_optional_fields_IntegerFields_info,
+    &test_structs_optional_fields_IntegerFields_codec,
+};
+
+static pp_error test_structs_optional_fields_FloatFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 13;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_optional_fields_FloatFields_write(const void *data, uint8_t *p) {
+    const test_structs_optional_fields_FloatFields *value = data;
+    memset(p, 0, 13);
+    if (value->one.present) {
+        pp_put_bit(p, 12, 0, true);
+        pp_put_f32(p, value->one.value);
+    }
+    if (value->two.present) {
+        pp_put_bit(p, 12, 1, true);
+        pp_put_f64(p + 4, value->two.value);
+    }
+    return p + 13;
+}
+
+static pp_error test_structs_optional_fields_FloatFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_optional_fields_FloatFields scratch;
+    test_structs_optional_fields_FloatFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 13) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[12] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    if (pp_read_bit(p, 12, 0)) {
+        value->one.present = true;
+        PP_TRY(pp_load_f32(p, &value->one.value));
+    } else {
+        PP_TRY(pp_check_absent(p, 4));
+    }
+    if (pp_read_bit(p, 12, 1)) {
+        value->two.present = true;
+        PP_TRY(pp_load_f64(p + 4, &value->two.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 4, 8));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_fields_FloatFields_codec = {
+    test_structs_optional_fields_FloatFields_measure,
+    test_structs_optional_fields_FloatFields_write,
+    test_structs_optional_fields_FloatFields_read,
 };
 
 static const pp_struct_field test_structs_optional_fields_FloatFields_fields[] = {
@@ -5269,6 +17897,104 @@ const pp_type test_structs_optional_fields_FloatFields_type = {
     13,
     "structs.optional_fields.FloatFields",
     &test_structs_optional_fields_FloatFields_info,
+    &test_structs_optional_fields_FloatFields_codec,
+};
+
+static pp_error test_structs_optional_fields_TimeFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 37;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_optional_fields_TimeFields_write(const void *data, uint8_t *p) {
+    const test_structs_optional_fields_TimeFields *value = data;
+    memset(p, 0, 37);
+    if (value->one.present) {
+        pp_put_bit(p, 36, 0, true);
+        pp_put_i64(p, value->one.value);
+    }
+    if (value->two.present) {
+        pp_put_bit(p, 36, 1, true);
+        pp_put_i64(p + 8, value->two.value);
+    }
+    if (value->three.present) {
+        pp_put_bit(p, 36, 2, true);
+        pp_put_i64(p + 16, value->three.value);
+    }
+    if (value->four.present) {
+        pp_put_bit(p, 36, 3, true);
+        pp_put_i32(p + 24, value->four.value);
+    }
+    if (value->five.present) {
+        pp_put_bit(p, 36, 4, true);
+        pp_put_i64(p + 28, value->five.value);
+    }
+    return p + 37;
+}
+
+static pp_error test_structs_optional_fields_TimeFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_optional_fields_TimeFields scratch;
+    test_structs_optional_fields_TimeFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 37) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[36] >> 5) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    if (pp_read_bit(p, 36, 0)) {
+        value->one.present = true;
+        value->one.value = pp_read_i64(p);
+    } else {
+        PP_TRY(pp_check_absent(p, 8));
+    }
+    if (pp_read_bit(p, 36, 1)) {
+        value->two.present = true;
+        value->two.value = pp_read_i64(p + 8);
+    } else {
+        PP_TRY(pp_check_absent(p + 8, 8));
+    }
+    if (pp_read_bit(p, 36, 2)) {
+        value->three.present = true;
+        value->three.value = pp_read_i64(p + 16);
+    } else {
+        PP_TRY(pp_check_absent(p + 16, 8));
+    }
+    if (pp_read_bit(p, 36, 3)) {
+        value->four.present = true;
+        value->four.value = pp_read_i32(p + 24);
+    } else {
+        PP_TRY(pp_check_absent(p + 24, 4));
+    }
+    if (pp_read_bit(p, 36, 4)) {
+        value->five.present = true;
+        value->five.value = pp_read_i64(p + 28);
+    } else {
+        PP_TRY(pp_check_absent(p + 28, 8));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_fields_TimeFields_codec = {
+    test_structs_optional_fields_TimeFields_measure,
+    test_structs_optional_fields_TimeFields_write,
+    test_structs_optional_fields_TimeFields_read,
 };
 
 static const pp_struct_field test_structs_optional_fields_TimeFields_fields[] = {
@@ -5346,6 +18072,116 @@ const pp_type test_structs_optional_fields_TimeFields_type = {
     37,
     "structs.optional_fields.TimeFields",
     &test_structs_optional_fields_TimeFields_info,
+    &test_structs_optional_fields_TimeFields_codec,
+};
+
+static pp_error test_structs_optional_fields_ListFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_optional_fields_ListFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 8;
+    if (value->one.present) {
+        PP_TRY(pp_measure_value(&test_Array3_u8_type, &value->one.value, levels - 1, &checked));
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(&test_List_u8_type, &value->two.value, levels - 1, &size));
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(&test_Map_string_u8_type, &value->three.value, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_optional_fields_ListFields_write(const void *data, uint8_t *p) {
+    const test_structs_optional_fields_ListFields *value = data;
+    memset(p, 0, 8);
+    uint8_t *ends = p + 4;
+    uint8_t *q = p + 8;
+    if (value->one.present) {
+        pp_put_bit(p, 3, 0, true);
+        pp_put_value(&test_Array3_u8_type, &value->one.value, p);
+    }
+    if (value->two.present) {
+        pp_put_bit(p, 3, 1, true);
+        q = pp_put_value(&test_List_u8_type, &value->two.value, q);
+    }
+    pp_put_end(ends, 0, 2, q);
+    if (value->three.present) {
+        pp_put_bit(p, 3, 2, true);
+        q = pp_put_value(&test_Map_string_u8_type, &value->three.value, q);
+    }
+    return q;
+}
+
+static pp_error test_structs_optional_fields_ListFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_optional_fields_ListFields scratch;
+    test_structs_optional_fields_ListFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[3] >> 3) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 4;
+    size_t ends_len = n - 4;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    if (pp_read_bit(p, 3, 0)) {
+        value->one.present = true;
+        PP_TRY(pp_load_value(&test_Array3_u8_type, p, 3, arena, levels - 1, &value->one.value));
+    } else {
+        PP_TRY(pp_check_absent(p, 3));
+    }
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    if (pp_read_bit(p, 3, 1)) {
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    if (pp_read_bit(p, 3, 2)) {
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_string_u8_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_fields_ListFields_codec = {
+    test_structs_optional_fields_ListFields_measure,
+    test_structs_optional_fields_ListFields_write,
+    test_structs_optional_fields_ListFields_read,
 };
 
 static const pp_struct_field test_structs_optional_fields_ListFields_fields[] = {
@@ -5401,6 +18237,79 @@ const pp_type test_structs_optional_fields_ListFields_type = {
     PP_VARIABLE_SIZE,
     "structs.optional_fields.ListFields",
     &test_structs_optional_fields_ListFields_info,
+    &test_structs_optional_fields_ListFields_codec,
+};
+
+static pp_error test_structs_optional_fields_NamedFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_optional_fields_NamedFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 1;
+    if (value->one.present) {
+        PP_TRY(
+            test_structs_optional_fields_GeneralFields_measure(&value->one.value, levels - 1, &size)
+        );
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_optional_fields_NamedFields_write(const void *data, uint8_t *p) {
+    const test_structs_optional_fields_NamedFields *value = data;
+    memset(p, 0, 1);
+    uint8_t *q = p + 1;
+    if (value->one.present) {
+        pp_put_bit(p, 0, 0, true);
+        q = test_structs_optional_fields_GeneralFields_write(&value->one.value, q);
+    }
+    return q;
+}
+
+static pp_error test_structs_optional_fields_NamedFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_optional_fields_NamedFields scratch;
+    test_structs_optional_fields_NamedFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 1) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    if (pp_read_bit(p, 0, 0)) {
+        value->one.present = true;
+        PP_TRY(test_structs_optional_fields_GeneralFields_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_fields_NamedFields_codec = {
+    test_structs_optional_fields_NamedFields_measure,
+    test_structs_optional_fields_NamedFields_write,
+    test_structs_optional_fields_NamedFields_read,
 };
 
 static const pp_struct_field test_structs_optional_fields_NamedFields_fields[] = {
@@ -5434,6 +18343,7 @@ const pp_type test_structs_optional_fields_NamedFields_type = {
     PP_VARIABLE_SIZE,
     "structs.optional_fields.NamedFields",
     &test_structs_optional_fields_NamedFields_info,
+    &test_structs_optional_fields_NamedFields_codec,
 };
 
 static const pp_enum_case test_structs_optional_values_Color_cases[] = {
@@ -5453,6 +18363,83 @@ const pp_type test_structs_optional_values_Color_type = {
     2,
     "structs.optional_values.Color",
     &test_structs_optional_values_Color_info,
+    NULL,
+};
+
+static pp_error test_structs_optional_values_Shape_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_optional_values_Shape *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_structs_optional_values_Shape_Circle:
+            size += 4;
+            break;
+        case test_structs_optional_values_Shape_Name:
+            PP_TRY(pp_check_string(value->name, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_optional_values_Shape_write(const void *data, uint8_t *p) {
+    const test_structs_optional_values_Shape *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_structs_optional_values_Shape_Circle:
+            return pp_put_u32(q, value->circle);
+        case test_structs_optional_values_Shape_Name:
+            return pp_put_string(q, value->name);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_structs_optional_values_Shape_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_optional_values_Shape scratch;
+    test_structs_optional_values_Shape *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_structs_optional_values_Shape_Circle:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->circle = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_structs_optional_values_Shape_Name:
+            PP_TRY(pp_load_string(p + 2, n - 2, arena, &value->name));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_structs_optional_values_Shape_codec = {
+    test_structs_optional_values_Shape_measure,
+    test_structs_optional_values_Shape_write,
+    test_structs_optional_values_Shape_read,
 };
 
 static const pp_variant_case test_structs_optional_values_Shape_cases[] = {
@@ -5473,6 +18460,171 @@ const pp_type test_structs_optional_values_Shape_type = {
     PP_VARIABLE_SIZE,
     "structs.optional_values.Shape",
     &test_structs_optional_values_Shape_info,
+    &test_structs_optional_values_Shape_codec,
+};
+
+static pp_error test_structs_optional_values_OptionalValues_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_structs_optional_values_OptionalValues *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 27;
+    PP_TRY(pp_measure_value(&test_List_Option_u32_type, &value->one, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array3_Option_string_type, &value->two, levels - 1, &size));
+    PP_TRY(
+        pp_measure_value(&test_Map_Option_u8_Option_string_type, &value->three, levels - 1, &size)
+    );
+    if (value->four.present) {
+        PP_TRY(pp_measure_value(&test_Option_u8_type, &value->four.value, levels - 1, &checked));
+    }
+    if (value->five.present) {
+        PP_TRY(pp_measure_value(&test_Option_string_type, &value->five.value, levels - 1, &size));
+    }
+    PP_TRY(pp_measure_value(
+        &test_List_Option_structs_optional_values_Color_type,
+        &value->six,
+        levels - 1,
+        &size
+    ));
+    PP_TRY(pp_measure_value(
+        &test_List_Option_structs_optional_values_Shape_type,
+        &value->seven,
+        levels - 1,
+        &size
+    ));
+    PP_TRY(pp_measure_value(&test_Array2_Option_bool_type, &value->eight, levels - 1, &checked));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_optional_values_OptionalValues_write(const void *data, uint8_t *p) {
+    const test_structs_optional_values_OptionalValues *value = data;
+    memset(p, 0, 27);
+    uint8_t *ends = p + 7;
+    uint8_t *q = p + 27;
+    q = pp_put_value(&test_List_Option_u32_type, &value->one, q);
+    pp_put_end(ends, 0, 6, q);
+    q = pp_put_value(&test_Array3_Option_string_type, &value->two, q);
+    pp_put_end(ends, 1, 6, q);
+    q = pp_put_value(&test_Map_Option_u8_Option_string_type, &value->three, q);
+    pp_put_end(ends, 2, 6, q);
+    if (value->four.present) {
+        pp_put_bit(p, 6, 0, true);
+        pp_put_value(&test_Option_u8_type, &value->four.value, p);
+    }
+    if (value->five.present) {
+        pp_put_bit(p, 6, 1, true);
+        q = pp_put_value(&test_Option_string_type, &value->five.value, q);
+    }
+    pp_put_end(ends, 3, 6, q);
+    q = pp_put_value(&test_List_Option_structs_optional_values_Color_type, &value->six, q);
+    pp_put_end(ends, 4, 6, q);
+    q = pp_put_value(&test_List_Option_structs_optional_values_Shape_type, &value->seven, q);
+    pp_put_value(&test_Array2_Option_bool_type, &value->eight, p + 2);
+    return q;
+}
+
+static pp_error test_structs_optional_values_OptionalValues_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_optional_values_OptionalValues scratch;
+    test_structs_optional_values_OptionalValues *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 27) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[6] >> 2) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 7;
+    size_t ends_len = n - 7;
+    PP_TRY(pp_check_ends(ends, ends_len, 5, 20));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 6, 20, 0);
+    PP_TRY(pp_load_value(
+        &test_List_Option_u32_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->one
+    ));
+    entry = pp_entry_at(ends, ends_len, 6, 20, 1);
+    PP_TRY(pp_load_value(
+        &test_Array3_Option_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->two
+    ));
+    entry = pp_entry_at(ends, ends_len, 6, 20, 2);
+    PP_TRY(pp_load_value(
+        &test_Map_Option_u8_Option_string_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    if (pp_read_bit(p, 6, 0)) {
+        value->four.present = true;
+        PP_TRY(pp_load_value(&test_Option_u8_type, p, 2, arena, levels - 1, &value->four.value));
+    } else {
+        PP_TRY(pp_check_absent(p, 2));
+    }
+    entry = pp_entry_at(ends, ends_len, 6, 20, 3);
+    if (pp_read_bit(p, 6, 1)) {
+        value->five.present = true;
+        PP_TRY(pp_load_value(
+            &test_Option_string_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->five.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 6, 20, 4);
+    PP_TRY(pp_load_value(
+        &test_List_Option_structs_optional_values_Color_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->six
+    ));
+    entry = pp_entry_at(ends, ends_len, 6, 20, 5);
+    PP_TRY(pp_load_value(
+        &test_List_Option_structs_optional_values_Shape_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->seven
+    ));
+    PP_TRY(
+        pp_load_value(&test_Array2_Option_bool_type, p + 2, 4, arena, levels - 1, &value->eight)
+    );
+    return PP_OK;
+}
+
+static const pp_codec test_structs_optional_values_OptionalValues_codec = {
+    test_structs_optional_values_OptionalValues_measure,
+    test_structs_optional_values_OptionalValues_write,
+    test_structs_optional_values_OptionalValues_read,
 };
 
 static const pp_struct_field test_structs_optional_values_OptionalValues_fields[] = {
@@ -5583,6 +18735,53 @@ const pp_type test_structs_optional_values_OptionalValues_type = {
     PP_VARIABLE_SIZE,
     "structs.optional_values.OptionalValues",
     &test_structs_optional_values_OptionalValues_info,
+    &test_structs_optional_values_OptionalValues_codec,
+};
+
+static pp_error test_structs_plain_Vector_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 12;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Vector_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Vector *value = data;
+    memset(p, 0, 12);
+    pp_put_f32(p, value->x);
+    pp_put_f32(p + 4, value->y);
+    pp_put_f32(p + 8, value->z);
+    return p + 12;
+}
+
+static pp_error test_structs_plain_Vector_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_plain_Vector scratch;
+    test_structs_plain_Vector *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 12) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_f32(p, &value->x));
+    PP_TRY(pp_load_f32(p + 4, &value->y));
+    PP_TRY(pp_load_f32(p + 8, &value->z));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Vector_codec = {
+    test_structs_plain_Vector_measure,
+    test_structs_plain_Vector_write,
+    test_structs_plain_Vector_read,
 };
 
 static const pp_struct_field test_structs_plain_Vector_fields[] = {
@@ -5638,6 +18837,65 @@ const pp_type test_structs_plain_Vector_type = {
     12,
     "structs.plain.Vector",
     &test_structs_plain_Vector_info,
+    &test_structs_plain_Vector_codec,
+};
+
+static pp_error test_structs_plain_Triangle_measure(const void *data, int levels, size_t *len) {
+    const test_structs_plain_Triangle *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    PP_TRY(pp_measure_value(
+        &test_Array3_structs_plain_Vector_type,
+        &value->corners,
+        levels - 1,
+        &checked
+    ));
+    PP_TRY(test_structs_plain_Vector_measure(&value->normal, levels - 1, &checked));
+    *len += 48;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Triangle_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Triangle *value = data;
+    memset(p, 0, 48);
+    pp_put_value(&test_Array3_structs_plain_Vector_type, &value->corners, p);
+    test_structs_plain_Vector_write(&value->normal, p + 36);
+    return p + 48;
+}
+
+static pp_error test_structs_plain_Triangle_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_plain_Triangle scratch;
+    test_structs_plain_Triangle *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 48) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_value(
+        &test_Array3_structs_plain_Vector_type,
+        p,
+        36,
+        arena,
+        levels - 1,
+        &value->corners
+    ));
+    PP_TRY(test_structs_plain_Vector_read(p + 36, 12, arena, levels - 1, &value->normal));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Triangle_codec = {
+    test_structs_plain_Triangle_measure,
+    test_structs_plain_Triangle_write,
+    test_structs_plain_Triangle_read,
 };
 
 static const pp_struct_field test_structs_plain_Triangle_fields[] = {
@@ -5682,6 +18940,51 @@ const pp_type test_structs_plain_Triangle_type = {
     48,
     "structs.plain.Triangle",
     &test_structs_plain_Triangle_info,
+    &test_structs_plain_Triangle_codec,
+};
+
+static pp_error test_structs_plain_Weighted_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 8;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Weighted_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Weighted *value = data;
+    memset(p, 0, 8);
+    pp_put_u32(p, value->id);
+    pp_put_f32(p + 4, value->weight);
+    return p + 8;
+}
+
+static pp_error test_structs_plain_Weighted_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_plain_Weighted scratch;
+    test_structs_plain_Weighted *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->id = pp_read_u32(p);
+    PP_TRY(pp_load_f32(p + 4, &value->weight));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Weighted_codec = {
+    test_structs_plain_Weighted_measure,
+    test_structs_plain_Weighted_write,
+    test_structs_plain_Weighted_read,
 };
 
 static const pp_struct_field test_structs_plain_Weighted_fields[] = {
@@ -5726,6 +19029,54 @@ const pp_type test_structs_plain_Weighted_type = {
     8,
     "structs.plain.Weighted",
     &test_structs_plain_Weighted_info,
+    &test_structs_plain_Weighted_codec,
+};
+
+static pp_error test_structs_plain_Glyph_measure(const void *data, int levels, size_t *len) {
+    const test_structs_plain_Glyph *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    PP_TRY(pp_check_char(value->character));
+    *len += 28;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Glyph_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Glyph *value = data;
+    memset(p, 0, 28);
+    pp_put_u32(p, value->character);
+    pp_put_f64(p + 4, value->width);
+    pp_put_uuid(p + 12, value->id);
+    return p + 28;
+}
+
+static pp_error test_structs_plain_Glyph_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_plain_Glyph scratch;
+    test_structs_plain_Glyph *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 28) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_char(p, &value->character));
+    PP_TRY(pp_load_f64(p + 4, &value->width));
+    value->id = pp_read_uuid(p + 12);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Glyph_codec = {
+    test_structs_plain_Glyph_measure,
+    test_structs_plain_Glyph_write,
+    test_structs_plain_Glyph_read,
 };
 
 static const pp_struct_field test_structs_plain_Glyph_fields[] = {
@@ -5781,6 +19132,53 @@ const pp_type test_structs_plain_Glyph_type = {
     28,
     "structs.plain.Glyph",
     &test_structs_plain_Glyph_info,
+    &test_structs_plain_Glyph_codec,
+};
+
+static pp_error test_structs_plain_Letters_measure(const void *data, int levels, size_t *len) {
+    const test_structs_plain_Letters *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    PP_TRY(pp_check_char(value->first));
+    PP_TRY(pp_check_char(value->second));
+    *len += 8;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Letters_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Letters *value = data;
+    memset(p, 0, 8);
+    pp_put_u32(p, value->first);
+    pp_put_u32(p + 4, value->second);
+    return p + 8;
+}
+
+static pp_error test_structs_plain_Letters_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_plain_Letters scratch;
+    test_structs_plain_Letters *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 8) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_char(p, &value->first));
+    PP_TRY(pp_load_char(p + 4, &value->second));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Letters_codec = {
+    test_structs_plain_Letters_measure,
+    test_structs_plain_Letters_write,
+    test_structs_plain_Letters_read,
 };
 
 static const pp_struct_field test_structs_plain_Letters_fields[] = {
@@ -5825,6 +19223,51 @@ const pp_type test_structs_plain_Letters_type = {
     8,
     "structs.plain.Letters",
     &test_structs_plain_Letters_info,
+    &test_structs_plain_Letters_codec,
+};
+
+static pp_error test_structs_plain_Wide_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 16;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Wide_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Wide *value = data;
+    memset(p, 0, 16);
+    pp_put_f64(p, value->x);
+    pp_put_f64(p + 8, value->y);
+    return p + 16;
+}
+
+static pp_error test_structs_plain_Wide_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_plain_Wide scratch;
+    test_structs_plain_Wide *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 16) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_f64(p, &value->x));
+    PP_TRY(pp_load_f64(p + 8, &value->y));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Wide_codec = {
+    test_structs_plain_Wide_measure,
+    test_structs_plain_Wide_write,
+    test_structs_plain_Wide_read,
 };
 
 static const pp_struct_field test_structs_plain_Wide_fields[] = {
@@ -5869,6 +19312,51 @@ const pp_type test_structs_plain_Wide_type = {
     16,
     "structs.plain.Wide",
     &test_structs_plain_Wide_info,
+    &test_structs_plain_Wide_codec,
+};
+
+static pp_error test_structs_plain_Padded_measure(const void *data, int levels, size_t *len) {
+    (void)data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    *len += 5;
+    return PP_OK;
+}
+
+static uint8_t *test_structs_plain_Padded_write(const void *data, uint8_t *p) {
+    const test_structs_plain_Padded *value = data;
+    memset(p, 0, 5);
+    pp_put_u8(p, value->small);
+    pp_put_u32(p + 1, value->large);
+    return p + 5;
+}
+
+static pp_error test_structs_plain_Padded_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_structs_plain_Padded scratch;
+    test_structs_plain_Padded *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->small = pp_read_u8(p);
+    value->large = pp_read_u32(p + 1);
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_Padded_codec = {
+    test_structs_plain_Padded_measure,
+    test_structs_plain_Padded_write,
+    test_structs_plain_Padded_read,
 };
 
 static const pp_struct_field test_structs_plain_Padded_fields[] = {
@@ -5913,6 +19401,141 @@ const pp_type test_structs_plain_Padded_type = {
     5,
     "structs.plain.Padded",
     &test_structs_plain_Padded_info,
+    &test_structs_plain_Padded_codec,
+};
+
+static pp_error test_structs_plain_PlainLists_measure(const void *data, int levels, size_t *len) {
+    const test_structs_plain_PlainLists *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 28;
+    PP_TRY(pp_measure_value(&test_List_structs_nested_Point_type, &value->one, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_structs_plain_Vector_type, &value->two, levels - 1, &size));
+    PP_TRY(
+        pp_measure_value(&test_List_structs_plain_Triangle_type, &value->three, levels - 1, &size)
+    );
+    PP_TRY(
+        pp_measure_value(&test_List_structs_plain_Weighted_type, &value->four, levels - 1, &size)
+    );
+    PP_TRY(pp_measure_value(&test_List_structs_plain_Glyph_type, &value->five, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_structs_plain_Padded_type, &value->six, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_f64_type, &value->seven, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_List_char_type, &value->eight, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_plain_PlainLists_write(const void *data, uint8_t *p) {
+    const test_structs_plain_PlainLists *value = data;
+    memset(p, 0, 28);
+    uint8_t *ends = p;
+    uint8_t *q = p + 28;
+    q = pp_put_value(&test_List_structs_nested_Point_type, &value->one, q);
+    pp_put_end(ends, 0, 8, q);
+    q = pp_put_value(&test_List_structs_plain_Vector_type, &value->two, q);
+    pp_put_end(ends, 1, 8, q);
+    q = pp_put_value(&test_List_structs_plain_Triangle_type, &value->three, q);
+    pp_put_end(ends, 2, 8, q);
+    q = pp_put_value(&test_List_structs_plain_Weighted_type, &value->four, q);
+    pp_put_end(ends, 3, 8, q);
+    q = pp_put_value(&test_List_structs_plain_Glyph_type, &value->five, q);
+    pp_put_end(ends, 4, 8, q);
+    q = pp_put_value(&test_List_structs_plain_Padded_type, &value->six, q);
+    pp_put_end(ends, 5, 8, q);
+    q = pp_put_value(&test_List_f64_type, &value->seven, q);
+    pp_put_end(ends, 6, 8, q);
+    q = pp_put_value(&test_List_char_type, &value->eight, q);
+    return q;
+}
+
+static pp_error test_structs_plain_PlainLists_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_plain_PlainLists scratch;
+    test_structs_plain_PlainLists *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 28) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p;
+    size_t ends_len = n - 0;
+    PP_TRY(pp_check_ends(ends, ends_len, 7, 28));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 8, 28, 0);
+    PP_TRY(pp_load_value(
+        &test_List_structs_nested_Point_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->one
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 1);
+    PP_TRY(pp_load_value(
+        &test_List_structs_plain_Vector_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->two
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 2);
+    PP_TRY(pp_load_value(
+        &test_List_structs_plain_Triangle_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 3);
+    PP_TRY(pp_load_value(
+        &test_List_structs_plain_Weighted_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->four
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 4);
+    PP_TRY(pp_load_value(
+        &test_List_structs_plain_Glyph_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->five
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 5);
+    PP_TRY(pp_load_value(
+        &test_List_structs_plain_Padded_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->six
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 6);
+    PP_TRY(
+        pp_load_value(&test_List_f64_type, entry.data, entry.len, arena, levels - 1, &value->seven)
+    );
+    entry = pp_entry_at(ends, ends_len, 8, 28, 7);
+    PP_TRY(
+        pp_load_value(&test_List_char_type, entry.data, entry.len, arena, levels - 1, &value->eight)
+    );
+    return PP_OK;
+}
+
+static const pp_codec test_structs_plain_PlainLists_codec = {
+    test_structs_plain_PlainLists_measure,
+    test_structs_plain_PlainLists_write,
+    test_structs_plain_PlainLists_read,
 };
 
 static const pp_struct_field test_structs_plain_PlainLists_fields[] = {
@@ -6023,6 +19646,140 @@ const pp_type test_structs_plain_PlainLists_type = {
     PP_VARIABLE_SIZE,
     "structs.plain.PlainLists",
     &test_structs_plain_PlainLists_info,
+    &test_structs_plain_PlainLists_codec,
+};
+
+static pp_error test_structs_sets_SetFields_measure(const void *data, int levels, size_t *len) {
+    const test_structs_sets_SetFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 29;
+    PP_TRY(pp_measure_value(&test_Set_u32_type, &value->one, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Set_string_type, &value->two, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Set_structs_nested_Point_type, &value->three, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Set_List_u8_type, &value->four, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Set_Set_u8_type, &value->five, levels - 1, &size));
+    if (value->six.present) {
+        PP_TRY(pp_measure_value(&test_Set_uuid_type, &value->six.value, levels - 1, &size));
+    }
+    PP_TRY(pp_measure_value(&test_Set_structs_empty_Empty_type, &value->seven, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Set_bool_type, &value->eight, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_sets_SetFields_write(const void *data, uint8_t *p) {
+    const test_structs_sets_SetFields *value = data;
+    memset(p, 0, 29);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 29;
+    q = pp_put_value(&test_Set_u32_type, &value->one, q);
+    pp_put_end(ends, 0, 8, q);
+    q = pp_put_value(&test_Set_string_type, &value->two, q);
+    pp_put_end(ends, 1, 8, q);
+    q = pp_put_value(&test_Set_structs_nested_Point_type, &value->three, q);
+    pp_put_end(ends, 2, 8, q);
+    q = pp_put_value(&test_Set_List_u8_type, &value->four, q);
+    pp_put_end(ends, 3, 8, q);
+    q = pp_put_value(&test_Set_Set_u8_type, &value->five, q);
+    pp_put_end(ends, 4, 8, q);
+    if (value->six.present) {
+        pp_put_bit(p, 0, 0, true);
+        q = pp_put_value(&test_Set_uuid_type, &value->six.value, q);
+    }
+    pp_put_end(ends, 5, 8, q);
+    q = pp_put_value(&test_Set_structs_empty_Empty_type, &value->seven, q);
+    pp_put_end(ends, 6, 8, q);
+    q = pp_put_value(&test_Set_bool_type, &value->eight, q);
+    return q;
+}
+
+static pp_error test_structs_sets_SetFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_sets_SetFields scratch;
+    test_structs_sets_SetFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 29) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[0] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 7, 28));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 8, 28, 0);
+    PP_TRY(
+        pp_load_value(&test_Set_u32_type, entry.data, entry.len, arena, levels - 1, &value->one)
+    );
+    entry = pp_entry_at(ends, ends_len, 8, 28, 1);
+    PP_TRY(
+        pp_load_value(&test_Set_string_type, entry.data, entry.len, arena, levels - 1, &value->two)
+    );
+    entry = pp_entry_at(ends, ends_len, 8, 28, 2);
+    PP_TRY(pp_load_value(
+        &test_Set_structs_nested_Point_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 3);
+    PP_TRY(pp_load_value(
+        &test_Set_List_u8_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->four
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 4);
+    PP_TRY(
+        pp_load_value(&test_Set_Set_u8_type, entry.data, entry.len, arena, levels - 1, &value->five)
+    );
+    entry = pp_entry_at(ends, ends_len, 8, 28, 5);
+    if (pp_read_bit(p, 0, 0)) {
+        value->six.present = true;
+        PP_TRY(pp_load_value(
+            &test_Set_uuid_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->six.value
+        ));
+    } else if (entry.len != 0) {
+        return PP_ERROR_INVALID_OPTIONAL;
+    }
+    entry = pp_entry_at(ends, ends_len, 8, 28, 6);
+    PP_TRY(pp_load_value(
+        &test_Set_structs_empty_Empty_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->seven
+    ));
+    entry = pp_entry_at(ends, ends_len, 8, 28, 7);
+    PP_TRY(
+        pp_load_value(&test_Set_bool_type, entry.data, entry.len, arena, levels - 1, &value->eight)
+    );
+    return PP_OK;
+}
+
+static const pp_codec test_structs_sets_SetFields_codec = {
+    test_structs_sets_SetFields_measure,
+    test_structs_sets_SetFields_write,
+    test_structs_sets_SetFields_read,
 };
 
 static const pp_struct_field test_structs_sets_SetFields_fields[] = {
@@ -6133,6 +19890,56 @@ const pp_type test_structs_sets_SetFields_type = {
     PP_VARIABLE_SIZE,
     "structs.sets.SetFields",
     &test_structs_sets_SetFields_info,
+    &test_structs_sets_SetFields_codec,
+};
+
+static pp_error test_structs_types_SpecialTypes_measure(const void *data, int levels, size_t *len) {
+    const test_structs_types_SpecialTypes *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 16;
+    PP_TRY(pp_check_string(value->two, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_structs_types_SpecialTypes_write(const void *data, uint8_t *p) {
+    const test_structs_types_SpecialTypes *value = data;
+    memset(p, 0, 16);
+    uint8_t *q = p + 16;
+    pp_put_uuid(p, value->one);
+    q = pp_put_string(q, value->two);
+    return q;
+}
+
+static pp_error test_structs_types_SpecialTypes_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_structs_types_SpecialTypes scratch;
+    test_structs_types_SpecialTypes *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 16) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 16;
+    size_t ends_len = n - 16;
+    pp_bytes entry;
+    value->one = pp_read_uuid(p);
+    entry = pp_entry_at(ends, ends_len, 1, 0, 0);
+    PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->two));
+    return PP_OK;
+}
+
+static const pp_codec test_structs_types_SpecialTypes_codec = {
+    test_structs_types_SpecialTypes_measure,
+    test_structs_types_SpecialTypes_write,
+    test_structs_types_SpecialTypes_read,
 };
 
 static const pp_struct_field test_structs_types_SpecialTypes_fields[] = {
@@ -6177,6 +19984,53 @@ const pp_type test_structs_types_SpecialTypes_type = {
     PP_VARIABLE_SIZE,
     "structs.types.SpecialTypes",
     &test_structs_types_SpecialTypes_info,
+    &test_structs_types_SpecialTypes_codec,
+};
+
+static pp_error test_time_of_day_Hours_measure(const void *data, int levels, size_t *len) {
+    const test_time_of_day_Hours *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    PP_TRY(pp_check_timeofday(value->opens));
+    PP_TRY(pp_check_timeofday(value->closes));
+    *len += 16;
+    return PP_OK;
+}
+
+static uint8_t *test_time_of_day_Hours_write(const void *data, uint8_t *p) {
+    const test_time_of_day_Hours *value = data;
+    memset(p, 0, 16);
+    pp_put_u64(p, value->opens);
+    pp_put_u64(p + 8, value->closes);
+    return p + 16;
+}
+
+static pp_error test_time_of_day_Hours_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    (void)arena;
+    test_time_of_day_Hours scratch;
+    test_time_of_day_Hours *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 16) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_load_timeofday(p, &value->opens));
+    PP_TRY(pp_load_timeofday(p + 8, &value->closes));
+    return PP_OK;
+}
+
+static const pp_codec test_time_of_day_Hours_codec = {
+    test_time_of_day_Hours_measure,
+    test_time_of_day_Hours_write,
+    test_time_of_day_Hours_read,
 };
 
 static const pp_struct_field test_time_of_day_Hours_fields[] = {
@@ -6221,6 +20075,102 @@ const pp_type test_time_of_day_Hours_type = {
     16,
     "time_of_day.Hours",
     &test_time_of_day_Hours_info,
+    &test_time_of_day_Hours_codec,
+};
+
+static pp_error test_time_of_day_TimeOfDayFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_time_of_day_TimeOfDayFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t checked = 0;
+    size_t size = 37;
+    PP_TRY(pp_check_timeofday(value->one));
+    if (value->two.present) {
+        PP_TRY(pp_check_timeofday(value->two.value));
+    }
+    PP_TRY(pp_measure_value(&test_List_timeofday_type, &value->three, levels - 1, &size));
+    PP_TRY(pp_measure_value(&test_Array2_timeofday_type, &value->four, levels - 1, &checked));
+    PP_TRY(pp_measure_value(&test_List_time_of_day_Hours_type, &value->five, levels - 1, &size));
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_time_of_day_TimeOfDayFields_write(const void *data, uint8_t *p) {
+    const test_time_of_day_TimeOfDayFields *value = data;
+    memset(p, 0, 37);
+    uint8_t *ends = p + 33;
+    uint8_t *q = p + 37;
+    pp_put_u64(p, value->one);
+    if (value->two.present) {
+        pp_put_bit(p, 32, 0, true);
+        pp_put_u64(p + 8, value->two.value);
+    }
+    q = pp_put_value(&test_List_timeofday_type, &value->three, q);
+    pp_put_end(ends, 0, 2, q);
+    pp_put_value(&test_Array2_timeofday_type, &value->four, p + 16);
+    q = pp_put_value(&test_List_time_of_day_Hours_type, &value->five, q);
+    return q;
+}
+
+static pp_error test_time_of_day_TimeOfDayFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_time_of_day_TimeOfDayFields scratch;
+    test_time_of_day_TimeOfDayFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 37) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if ((p[32] >> 1) != 0) {
+        return PP_ERROR_INVALID_BIT_PADDING;
+    }
+    const uint8_t *ends = p + 33;
+    size_t ends_len = n - 33;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    PP_TRY(pp_load_timeofday(p, &value->one));
+    if (pp_read_bit(p, 32, 0)) {
+        value->two.present = true;
+        PP_TRY(pp_load_timeofday(p + 8, &value->two.value));
+    } else {
+        PP_TRY(pp_check_absent(p + 8, 8));
+    }
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(pp_load_value(
+        &test_List_timeofday_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->three
+    ));
+    PP_TRY(pp_load_value(&test_Array2_timeofday_type, p + 16, 16, arena, levels - 1, &value->four));
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    PP_TRY(pp_load_value(
+        &test_List_time_of_day_Hours_type,
+        entry.data,
+        entry.len,
+        arena,
+        levels - 1,
+        &value->five
+    ));
+    return PP_OK;
+}
+
+static const pp_codec test_time_of_day_TimeOfDayFields_codec = {
+    test_time_of_day_TimeOfDayFields_measure,
+    test_time_of_day_TimeOfDayFields_write,
+    test_time_of_day_TimeOfDayFields_read,
 };
 
 static const pp_struct_field test_time_of_day_TimeOfDayFields_fields[] = {
@@ -6298,6 +20248,97 @@ const pp_type test_time_of_day_TimeOfDayFields_type = {
     PP_VARIABLE_SIZE,
     "time_of_day.TimeOfDayFields",
     &test_time_of_day_TimeOfDayFields_info,
+    &test_time_of_day_TimeOfDayFields_codec,
+};
+
+static pp_error test_time_of_day_TimeOfDayMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_time_of_day_TimeOfDayMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_time_of_day_TimeOfDayMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(pp_check_timeofday(value->one.value));
+        size += 8;
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_time_of_day_TimeOfDayMessage_write(const void *data, uint8_t *p) {
+    const test_time_of_day_TimeOfDayMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_time_of_day_TimeOfDayMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    if (value->one.present) {
+        q = pp_put_u64(q, value->one.value);
+    }
+    return q;
+}
+
+static pp_error test_time_of_day_TimeOfDayMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_time_of_day_TimeOfDayMessage scratch;
+    test_time_of_day_TimeOfDayMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_time_of_day_TimeOfDayMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, 0);
+        value->one.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        PP_TRY(pp_load_timeofday(entry.data, &value->one.value));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_time_of_day_TimeOfDayMessage_codec = {
+    test_time_of_day_TimeOfDayMessage_measure,
+    test_time_of_day_TimeOfDayMessage_write,
+    test_time_of_day_TimeOfDayMessage_read,
 };
 
 static const pp_message_field test_time_of_day_TimeOfDayMessage_fields[] = {
@@ -6318,6 +20359,72 @@ const pp_type test_time_of_day_TimeOfDayMessage_type = {
     PP_VARIABLE_SIZE,
     "time_of_day.TimeOfDayMessage",
     &test_time_of_day_TimeOfDayMessage_info,
+    &test_time_of_day_TimeOfDayMessage_codec,
+};
+
+static pp_error test_time_of_day_TimeOfDayCase_measure(const void *data, int levels, size_t *len) {
+    const test_time_of_day_TimeOfDayCase *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_time_of_day_TimeOfDayCase_One:
+            PP_TRY(pp_check_timeofday(value->one));
+            size += 8;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_time_of_day_TimeOfDayCase_write(const void *data, uint8_t *p) {
+    const test_time_of_day_TimeOfDayCase *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_time_of_day_TimeOfDayCase_One:
+            return pp_put_u64(q, value->one);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_time_of_day_TimeOfDayCase_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_time_of_day_TimeOfDayCase scratch;
+    test_time_of_day_TimeOfDayCase *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_time_of_day_TimeOfDayCase_One:
+            PP_TRY(pp_check_len(n - 2, 8));
+            PP_TRY(pp_load_timeofday(p + 2, &value->one));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_time_of_day_TimeOfDayCase_codec = {
+    test_time_of_day_TimeOfDayCase_measure,
+    test_time_of_day_TimeOfDayCase_write,
+    test_time_of_day_TimeOfDayCase_read,
 };
 
 static const pp_variant_case test_time_of_day_TimeOfDayCase_cases[] = {
@@ -6337,6 +20444,102 @@ const pp_type test_time_of_day_TimeOfDayCase_type = {
     PP_VARIABLE_SIZE,
     "time_of_day.TimeOfDayCase",
     &test_time_of_day_TimeOfDayCase_info,
+    &test_time_of_day_TimeOfDayCase_codec,
+};
+
+static pp_error test_variants_cases_GeneralCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_cases_GeneralCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_GeneralCases_One:
+            size += 1;
+            break;
+        case test_variants_cases_GeneralCases_Two:
+            size += 16;
+            break;
+        case test_variants_cases_GeneralCases_Three:
+            PP_TRY(pp_check_char(value->three));
+            size += 4;
+            break;
+        case test_variants_cases_GeneralCases_Four:
+            PP_TRY(pp_check_string(value->four, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_cases_GeneralCases_write(const void *data, uint8_t *p) {
+    const test_variants_cases_GeneralCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_cases_GeneralCases_One:
+            return pp_put_bool(q, value->one);
+        case test_variants_cases_GeneralCases_Two:
+            return pp_put_uuid(q, value->two);
+        case test_variants_cases_GeneralCases_Three:
+            return pp_put_u32(q, value->three);
+        case test_variants_cases_GeneralCases_Four:
+            return pp_put_string(q, value->four);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_cases_GeneralCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_cases_GeneralCases scratch;
+    test_variants_cases_GeneralCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_GeneralCases_One:
+            PP_TRY(pp_check_len(n - 2, 1));
+            PP_TRY(pp_load_bool(p + 2, &value->one));
+            return PP_OK;
+        case test_variants_cases_GeneralCases_Two:
+            PP_TRY(pp_check_len(n - 2, 16));
+            value->two = pp_read_uuid(p + 2);
+            return PP_OK;
+        case test_variants_cases_GeneralCases_Three:
+            PP_TRY(pp_check_len(n - 2, 4));
+            PP_TRY(pp_load_char(p + 2, &value->three));
+            return PP_OK;
+        case test_variants_cases_GeneralCases_Four:
+            PP_TRY(pp_load_string(p + 2, n - 2, arena, &value->four));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_cases_GeneralCases_codec = {
+    test_variants_cases_GeneralCases_measure,
+    test_variants_cases_GeneralCases_write,
+    test_variants_cases_GeneralCases_read,
 };
 
 static const pp_variant_case test_variants_cases_GeneralCases_cases[] = {
@@ -6359,6 +20562,146 @@ const pp_type test_variants_cases_GeneralCases_type = {
     PP_VARIABLE_SIZE,
     "variants.cases.GeneralCases",
     &test_variants_cases_GeneralCases_info,
+    &test_variants_cases_GeneralCases_codec,
+};
+
+static pp_error test_variants_cases_IntegerCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_cases_IntegerCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_IntegerCases_One:
+        case test_variants_cases_IntegerCases_Six:
+            size += 1;
+            break;
+        case test_variants_cases_IntegerCases_Two:
+        case test_variants_cases_IntegerCases_Seven:
+            size += 2;
+            break;
+        case test_variants_cases_IntegerCases_Three:
+        case test_variants_cases_IntegerCases_Eight:
+            size += 4;
+            break;
+        case test_variants_cases_IntegerCases_Four:
+        case test_variants_cases_IntegerCases_Nine:
+            size += 8;
+            break;
+        case test_variants_cases_IntegerCases_Five:
+        case test_variants_cases_IntegerCases_Ten:
+            size += 16;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_cases_IntegerCases_write(const void *data, uint8_t *p) {
+    const test_variants_cases_IntegerCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_cases_IntegerCases_One:
+            return pp_put_u8(q, value->one);
+        case test_variants_cases_IntegerCases_Two:
+            return pp_put_u16(q, value->two);
+        case test_variants_cases_IntegerCases_Three:
+            return pp_put_u32(q, value->three);
+        case test_variants_cases_IntegerCases_Four:
+            return pp_put_u64(q, value->four);
+        case test_variants_cases_IntegerCases_Five:
+            return pp_put_u128(q, value->five);
+        case test_variants_cases_IntegerCases_Six:
+            return pp_put_i8(q, value->six);
+        case test_variants_cases_IntegerCases_Seven:
+            return pp_put_i16(q, value->seven);
+        case test_variants_cases_IntegerCases_Eight:
+            return pp_put_i32(q, value->eight);
+        case test_variants_cases_IntegerCases_Nine:
+            return pp_put_i64(q, value->nine);
+        case test_variants_cases_IntegerCases_Ten:
+            return pp_put_i128(q, value->ten);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_cases_IntegerCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_cases_IntegerCases scratch;
+    test_variants_cases_IntegerCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_IntegerCases_One:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->one = pp_read_u8(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Two:
+            PP_TRY(pp_check_len(n - 2, 2));
+            value->two = pp_read_u16(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Three:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->three = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Four:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->four = pp_read_u64(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Five:
+            PP_TRY(pp_check_len(n - 2, 16));
+            value->five = pp_read_u128(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Six:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->six = pp_read_i8(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Seven:
+            PP_TRY(pp_check_len(n - 2, 2));
+            value->seven = pp_read_i16(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Eight:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->eight = pp_read_i32(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Nine:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->nine = pp_read_i64(p + 2);
+            return PP_OK;
+        case test_variants_cases_IntegerCases_Ten:
+            PP_TRY(pp_check_len(n - 2, 16));
+            value->ten = pp_read_i128(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_cases_IntegerCases_codec = {
+    test_variants_cases_IntegerCases_measure,
+    test_variants_cases_IntegerCases_write,
+    test_variants_cases_IntegerCases_read,
 };
 
 static const pp_variant_case test_variants_cases_IntegerCases_cases[] = {
@@ -6387,6 +20730,80 @@ const pp_type test_variants_cases_IntegerCases_type = {
     PP_VARIABLE_SIZE,
     "variants.cases.IntegerCases",
     &test_variants_cases_IntegerCases_info,
+    &test_variants_cases_IntegerCases_codec,
+};
+
+static pp_error test_variants_cases_FloatCases_measure(const void *data, int levels, size_t *len) {
+    const test_variants_cases_FloatCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_FloatCases_One:
+            size += 4;
+            break;
+        case test_variants_cases_FloatCases_Two:
+            size += 8;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_cases_FloatCases_write(const void *data, uint8_t *p) {
+    const test_variants_cases_FloatCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_cases_FloatCases_One:
+            return pp_put_f32(q, value->one);
+        case test_variants_cases_FloatCases_Two:
+            return pp_put_f64(q, value->two);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_cases_FloatCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_cases_FloatCases scratch;
+    test_variants_cases_FloatCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_FloatCases_One:
+            PP_TRY(pp_check_len(n - 2, 4));
+            PP_TRY(pp_load_f32(p + 2, &value->one));
+            return PP_OK;
+        case test_variants_cases_FloatCases_Two:
+            PP_TRY(pp_check_len(n - 2, 8));
+            PP_TRY(pp_load_f64(p + 2, &value->two));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_cases_FloatCases_codec = {
+    test_variants_cases_FloatCases_measure,
+    test_variants_cases_FloatCases_write,
+    test_variants_cases_FloatCases_read,
 };
 
 static const pp_variant_case test_variants_cases_FloatCases_cases[] = {
@@ -6407,6 +20824,101 @@ const pp_type test_variants_cases_FloatCases_type = {
     PP_VARIABLE_SIZE,
     "variants.cases.FloatCases",
     &test_variants_cases_FloatCases_info,
+    &test_variants_cases_FloatCases_codec,
+};
+
+static pp_error test_variants_cases_TimeCases_measure(const void *data, int levels, size_t *len) {
+    const test_variants_cases_TimeCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_TimeCases_One:
+        case test_variants_cases_TimeCases_Two:
+        case test_variants_cases_TimeCases_Three:
+        case test_variants_cases_TimeCases_Five:
+            size += 8;
+            break;
+        case test_variants_cases_TimeCases_Four:
+            size += 4;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_cases_TimeCases_write(const void *data, uint8_t *p) {
+    const test_variants_cases_TimeCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_cases_TimeCases_One:
+            return pp_put_i64(q, value->one);
+        case test_variants_cases_TimeCases_Two:
+            return pp_put_i64(q, value->two);
+        case test_variants_cases_TimeCases_Three:
+            return pp_put_i64(q, value->three);
+        case test_variants_cases_TimeCases_Four:
+            return pp_put_i32(q, value->four);
+        case test_variants_cases_TimeCases_Five:
+            return pp_put_i64(q, value->five);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_cases_TimeCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_cases_TimeCases scratch;
+    test_variants_cases_TimeCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_TimeCases_One:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->one = pp_read_i64(p + 2);
+            return PP_OK;
+        case test_variants_cases_TimeCases_Two:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->two = pp_read_i64(p + 2);
+            return PP_OK;
+        case test_variants_cases_TimeCases_Three:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->three = pp_read_i64(p + 2);
+            return PP_OK;
+        case test_variants_cases_TimeCases_Four:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->four = pp_read_i32(p + 2);
+            return PP_OK;
+        case test_variants_cases_TimeCases_Five:
+            PP_TRY(pp_check_len(n - 2, 8));
+            value->five = pp_read_i64(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_cases_TimeCases_codec = {
+    test_variants_cases_TimeCases_measure,
+    test_variants_cases_TimeCases_write,
+    test_variants_cases_TimeCases_read,
 };
 
 static const pp_variant_case test_variants_cases_TimeCases_cases[] = {
@@ -6430,6 +20942,105 @@ const pp_type test_variants_cases_TimeCases_type = {
     PP_VARIABLE_SIZE,
     "variants.cases.TimeCases",
     &test_variants_cases_TimeCases_info,
+    &test_variants_cases_TimeCases_codec,
+};
+
+static pp_error test_variants_cases_ListCases_measure(const void *data, int levels, size_t *len) {
+    const test_variants_cases_ListCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_ListCases_One:
+            PP_TRY(pp_measure_value(&test_Array3_u8_type, &value->one, levels - 1, &size));
+            break;
+        case test_variants_cases_ListCases_Two:
+            PP_TRY(pp_measure_value(&test_List_u8_type, &value->two, levels - 1, &size));
+            break;
+        case test_variants_cases_ListCases_Three:
+            PP_TRY(pp_measure_value(&test_Map_string_u8_type, &value->three, levels - 1, &size));
+            break;
+        case test_variants_cases_ListCases_Four:
+            PP_TRY(pp_measure_value(&test_Set_string_type, &value->four, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_cases_ListCases_write(const void *data, uint8_t *p) {
+    const test_variants_cases_ListCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_cases_ListCases_One:
+            return pp_put_value(&test_Array3_u8_type, &value->one, q);
+        case test_variants_cases_ListCases_Two:
+            return pp_put_value(&test_List_u8_type, &value->two, q);
+        case test_variants_cases_ListCases_Three:
+            return pp_put_value(&test_Map_string_u8_type, &value->three, q);
+        case test_variants_cases_ListCases_Four:
+            return pp_put_value(&test_Set_string_type, &value->four, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_cases_ListCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_cases_ListCases scratch;
+    test_variants_cases_ListCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_ListCases_One:
+            PP_TRY(
+                pp_load_value(&test_Array3_u8_type, p + 2, n - 2, arena, levels - 1, &value->one)
+            );
+            return PP_OK;
+        case test_variants_cases_ListCases_Two:
+            PP_TRY(pp_load_value(&test_List_u8_type, p + 2, n - 2, arena, levels - 1, &value->two));
+            return PP_OK;
+        case test_variants_cases_ListCases_Three:
+            PP_TRY(pp_load_value(
+                &test_Map_string_u8_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->three
+            ));
+            return PP_OK;
+        case test_variants_cases_ListCases_Four:
+            PP_TRY(
+                pp_load_value(&test_Set_string_type, p + 2, n - 2, arena, levels - 1, &value->four)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_cases_ListCases_codec = {
+    test_variants_cases_ListCases_measure,
+    test_variants_cases_ListCases_write,
+    test_variants_cases_ListCases_read,
 };
 
 static const pp_variant_case test_variants_cases_ListCases_cases[] = {
@@ -6452,6 +21063,72 @@ const pp_type test_variants_cases_ListCases_type = {
     PP_VARIABLE_SIZE,
     "variants.cases.ListCases",
     &test_variants_cases_ListCases_info,
+    &test_variants_cases_ListCases_codec,
+};
+
+static pp_error test_variants_cases_NamedCases_measure(const void *data, int levels, size_t *len) {
+    const test_variants_cases_NamedCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_NamedCases_One:
+            PP_TRY(test_variants_cases_GeneralCases_measure(&value->one, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_cases_NamedCases_write(const void *data, uint8_t *p) {
+    const test_variants_cases_NamedCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_cases_NamedCases_One:
+            return test_variants_cases_GeneralCases_write(&value->one, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_cases_NamedCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_cases_NamedCases scratch;
+    test_variants_cases_NamedCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_cases_NamedCases_One:
+            PP_TRY(
+                test_variants_cases_GeneralCases_read(p + 2, n - 2, arena, levels - 1, &value->one)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_cases_NamedCases_codec = {
+    test_variants_cases_NamedCases_measure,
+    test_variants_cases_NamedCases_write,
+    test_variants_cases_NamedCases_read,
 };
 
 static const pp_variant_case test_variants_cases_NamedCases_cases[] = {
@@ -6471,6 +21148,80 @@ const pp_type test_variants_cases_NamedCases_type = {
     PP_VARIABLE_SIZE,
     "variants.cases.NamedCases",
     &test_variants_cases_NamedCases_info,
+    &test_variants_cases_NamedCases_codec,
+};
+
+static pp_error test_variants_empty_cases_Value_measure(const void *data, int levels, size_t *len) {
+    const test_variants_empty_cases_Value *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_empty_cases_Value_None:
+        case test_variants_empty_cases_Value_Unknown:
+            break;
+        case test_variants_empty_cases_Value_Number:
+            size += 4;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_empty_cases_Value_write(const void *data, uint8_t *p) {
+    const test_variants_empty_cases_Value *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_empty_cases_Value_None:
+        case test_variants_empty_cases_Value_Unknown:
+            return q;
+        case test_variants_empty_cases_Value_Number:
+            return pp_put_u32(q, value->number);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_empty_cases_Value_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_empty_cases_Value scratch;
+    test_variants_empty_cases_Value *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_empty_cases_Value_None:
+        case test_variants_empty_cases_Value_Unknown:
+            return pp_check_len(n, 2);
+        case test_variants_empty_cases_Value_Number:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->number = pp_read_u32(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_empty_cases_Value_codec = {
+    test_variants_empty_cases_Value_measure,
+    test_variants_empty_cases_Value_write,
+    test_variants_empty_cases_Value_read,
 };
 
 static const pp_variant_case test_variants_empty_cases_Value_cases[] = {
@@ -6492,6 +21243,75 @@ const pp_type test_variants_empty_cases_Value_type = {
     PP_VARIABLE_SIZE,
     "variants.empty_cases.Value",
     &test_variants_empty_cases_Value_info,
+    &test_variants_empty_cases_Value_codec,
+};
+
+static pp_error test_variants_empty_cases_Signal_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_empty_cases_Signal *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_empty_cases_Signal_Start:
+        case test_variants_empty_cases_Signal_Stop:
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_empty_cases_Signal_write(const void *data, uint8_t *p) {
+    const test_variants_empty_cases_Signal *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_empty_cases_Signal_Start:
+        case test_variants_empty_cases_Signal_Stop:
+            return q;
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_empty_cases_Signal_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_empty_cases_Signal scratch;
+    test_variants_empty_cases_Signal *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_empty_cases_Signal_Start:
+        case test_variants_empty_cases_Signal_Stop:
+            return pp_check_len(n, 2);
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_empty_cases_Signal_codec = {
+    test_variants_empty_cases_Signal_measure,
+    test_variants_empty_cases_Signal_write,
+    test_variants_empty_cases_Signal_read,
 };
 
 static const pp_variant_case test_variants_empty_cases_Signal_cases[] = {
@@ -6512,6 +21332,80 @@ const pp_type test_variants_empty_cases_Signal_type = {
     PP_VARIABLE_SIZE,
     "variants.empty_cases.Signal",
     &test_variants_empty_cases_Signal_info,
+    &test_variants_empty_cases_Signal_codec,
+};
+
+static pp_error test_variants_fields_VariantFields_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_fields_VariantFields *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 5;
+    PP_TRY(test_variants_shapes_Shape_measure(&value->one, levels - 1, &size));
+    if (value->two.present) {
+        PP_TRY(test_variants_shapes_Shape_measure(&value->two.value, levels - 1, &size));
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_fields_VariantFields_write(const void *data, uint8_t *p) {
+    const test_variants_fields_VariantFields *value = data;
+    memset(p, 0, 5);
+    uint8_t *ends = p + 1;
+    uint8_t *q = p + 5;
+    q = test_variants_shapes_Shape_write(&value->one, q);
+    pp_put_end(ends, 0, 2, q);
+    if (value->two.present) {
+        q = test_variants_shapes_Shape_write(&value->two.value, q);
+    }
+    pp_put_u8(p, value->three);
+    return q;
+}
+
+static pp_error test_variants_fields_VariantFields_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_fields_VariantFields scratch;
+    test_variants_fields_VariantFields *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 5) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *ends = p + 1;
+    size_t ends_len = n - 1;
+    PP_TRY(pp_check_ends(ends, ends_len, 1, 4));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, 2, 4, 0);
+    PP_TRY(test_variants_shapes_Shape_read(entry.data, entry.len, arena, levels - 1, &value->one));
+    entry = pp_entry_at(ends, ends_len, 2, 4, 1);
+    if (entry.len != 0) {
+        value->two.present = true;
+        PP_TRY(test_variants_shapes_Shape_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    value->three = pp_read_u8(p);
+    return PP_OK;
+}
+
+static const pp_codec test_variants_fields_VariantFields_codec = {
+    test_variants_fields_VariantFields_measure,
+    test_variants_fields_VariantFields_write,
+    test_variants_fields_VariantFields_read,
 };
 
 static const pp_struct_field test_variants_fields_VariantFields_fields[] = {
@@ -6567,6 +21461,159 @@ const pp_type test_variants_fields_VariantFields_type = {
     PP_VARIABLE_SIZE,
     "variants.fields.VariantFields",
     &test_variants_fields_VariantFields_info,
+    &test_variants_fields_VariantFields_codec,
+};
+
+static pp_error test_variants_fields_VariantMessage_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_fields_VariantMessage *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_variants_fields_VariantMessage_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t size = 0;
+    if (value->one.present) {
+        PP_TRY(test_variants_shapes_Shape_measure(&value->one.value, levels - 1, &size));
+        count++;
+    }
+    if (value->two.present) {
+        PP_TRY(pp_measure_value(
+            &test_List_variants_shapes_Shape_type,
+            &value->two.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    if (value->three.present) {
+        PP_TRY(pp_measure_value(
+            &test_Map_variants_shapes_Shape_variants_shapes_Shape_type,
+            &value->three.value,
+            levels - 1,
+            &size
+        ));
+        count++;
+    }
+    return pp_check_message(count, size, len);
+}
+
+static uint8_t *test_variants_fields_VariantMessage_write(const void *data, uint8_t *p) {
+    const test_variants_fields_VariantMessage *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_variants_fields_VariantMessage_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->one.present);
+    bits |= pp_tag_bit(2, value->two.present);
+    bits |= pp_tag_bit(3, value->three.present);
+    if (bits == 0) {
+        return p;
+    }
+    size_t count = pp_count_bits(bits);
+    uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);
+    uint8_t *q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->one.present) {
+        q = test_variants_shapes_Shape_write(&value->one.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->two.present) {
+        q = pp_put_value(&test_List_variants_shapes_Shape_type, &value->two.value, q);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->three.present) {
+        q = pp_put_value(
+            &test_Map_variants_shapes_Shape_variants_shapes_Shape_type,
+            &value->three.value,
+            q
+        );
+    }
+    return q;
+}
+
+static pp_error test_variants_fields_VariantMessage_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_fields_VariantMessage scratch;
+    test_variants_fields_VariantMessage *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    uint64_t bits = pp_read_u64(p + 2);
+    if (pp_read_u16(p) != 0 || (bits & ~(uint64_t)0x7) != 0) {
+        return pp_walk_read(&test_variants_fields_VariantMessage_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits);
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    const uint8_t *ends = p + 10;
+    size_t ends_len = n - 10;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (ends_len < first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->one.present = true;
+        PP_TRY(test_variants_shapes_Shape_read(
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->one.value
+        ));
+    }
+    if (pp_has_tag(bits, 2)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->two.present = true;
+        PP_TRY(pp_load_value(
+            &test_List_variants_shapes_Shape_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->two.value
+        ));
+    }
+    if (pp_has_tag(bits, 3)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->three.present = true;
+        PP_TRY(pp_load_value(
+            &test_Map_variants_shapes_Shape_variants_shapes_Shape_type,
+            entry.data,
+            entry.len,
+            arena,
+            levels - 1,
+            &value->three.value
+        ));
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_variants_fields_VariantMessage_codec = {
+    test_variants_fields_VariantMessage_measure,
+    test_variants_fields_VariantMessage_write,
+    test_variants_fields_VariantMessage_read,
 };
 
 static const pp_message_field test_variants_fields_VariantMessage_fields[] = {
@@ -6604,6 +21651,96 @@ const pp_type test_variants_fields_VariantMessage_type = {
     PP_VARIABLE_SIZE,
     "variants.fields.VariantMessage",
     &test_variants_fields_VariantMessage_info,
+    &test_variants_fields_VariantMessage_codec,
+};
+
+static pp_error test_variants_names_FunctionNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_names_FunctionNames *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_names_FunctionNames_Bytes:
+        case test_variants_names_FunctionNames_Ref:
+        case test_variants_names_FunctionNames_Variant:
+        case test_variants_names_FunctionNames_View:
+            size += 1;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_names_FunctionNames_write(const void *data, uint8_t *p) {
+    const test_variants_names_FunctionNames *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_names_FunctionNames_Bytes:
+            return pp_put_u8(q, value->bytes);
+        case test_variants_names_FunctionNames_Ref:
+            return pp_put_u8(q, value->ref);
+        case test_variants_names_FunctionNames_Variant:
+            return pp_put_u8(q, value->variant);
+        case test_variants_names_FunctionNames_View:
+            return pp_put_u8(q, value->view);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_names_FunctionNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_names_FunctionNames scratch;
+    test_variants_names_FunctionNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_names_FunctionNames_Bytes:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->bytes = pp_read_u8(p + 2);
+            return PP_OK;
+        case test_variants_names_FunctionNames_Ref:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->ref = pp_read_u8(p + 2);
+            return PP_OK;
+        case test_variants_names_FunctionNames_Variant:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->variant = pp_read_u8(p + 2);
+            return PP_OK;
+        case test_variants_names_FunctionNames_View:
+            PP_TRY(pp_check_len(n - 2, 1));
+            value->view = pp_read_u8(p + 2);
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_names_FunctionNames_codec = {
+    test_variants_names_FunctionNames_measure,
+    test_variants_names_FunctionNames_write,
+    test_variants_names_FunctionNames_read,
 };
 
 static const pp_variant_case test_variants_names_FunctionNames_cases[] = {
@@ -6626,6 +21763,75 @@ const pp_type test_variants_names_FunctionNames_type = {
     PP_VARIABLE_SIZE,
     "variants.names.FunctionNames",
     &test_variants_names_FunctionNames_info,
+    &test_variants_names_FunctionNames_codec,
+};
+
+static pp_error test_variants_names_EmptyFormNames_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_names_EmptyFormNames *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_names_EmptyFormNames_Ref:
+        case test_variants_names_EmptyFormNames_View:
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_names_EmptyFormNames_write(const void *data, uint8_t *p) {
+    const test_variants_names_EmptyFormNames *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_names_EmptyFormNames_Ref:
+        case test_variants_names_EmptyFormNames_View:
+            return q;
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_names_EmptyFormNames_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_names_EmptyFormNames scratch;
+    test_variants_names_EmptyFormNames *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_names_EmptyFormNames_Ref:
+        case test_variants_names_EmptyFormNames_View:
+            return pp_check_len(n, 2);
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_names_EmptyFormNames_codec = {
+    test_variants_names_EmptyFormNames_measure,
+    test_variants_names_EmptyFormNames_write,
+    test_variants_names_EmptyFormNames_read,
 };
 
 static const pp_variant_case test_variants_names_EmptyFormNames_cases[] = {
@@ -6646,6 +21852,116 @@ const pp_type test_variants_names_EmptyFormNames_type = {
     PP_VARIABLE_SIZE,
     "variants.names.EmptyFormNames",
     &test_variants_names_EmptyFormNames_info,
+    &test_variants_names_EmptyFormNames_codec,
+};
+
+static pp_error test_variants_optional_cases_GeneralCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_optional_cases_GeneralCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_GeneralCases_One:
+            PP_TRY(pp_measure_value(&test_Option_bool_type, &value->one, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_GeneralCases_Two:
+            PP_TRY(pp_measure_value(&test_Option_uuid_type, &value->two, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_GeneralCases_Three:
+            PP_TRY(pp_measure_value(&test_Option_char_type, &value->three, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_GeneralCases_Four:
+            PP_TRY(pp_measure_value(&test_Option_string_type, &value->four, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_optional_cases_GeneralCases_write(const void *data, uint8_t *p) {
+    const test_variants_optional_cases_GeneralCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_optional_cases_GeneralCases_One:
+            return pp_put_value(&test_Option_bool_type, &value->one, q);
+        case test_variants_optional_cases_GeneralCases_Two:
+            return pp_put_value(&test_Option_uuid_type, &value->two, q);
+        case test_variants_optional_cases_GeneralCases_Three:
+            return pp_put_value(&test_Option_char_type, &value->three, q);
+        case test_variants_optional_cases_GeneralCases_Four:
+            return pp_put_value(&test_Option_string_type, &value->four, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_optional_cases_GeneralCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_optional_cases_GeneralCases scratch;
+    test_variants_optional_cases_GeneralCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_GeneralCases_One:
+            PP_TRY(
+                pp_load_value(&test_Option_bool_type, p + 2, n - 2, arena, levels - 1, &value->one)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_GeneralCases_Two:
+            PP_TRY(
+                pp_load_value(&test_Option_uuid_type, p + 2, n - 2, arena, levels - 1, &value->two)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_GeneralCases_Three:
+            PP_TRY(pp_load_value(
+                &test_Option_char_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->three
+            ));
+            return PP_OK;
+        case test_variants_optional_cases_GeneralCases_Four:
+            PP_TRY(pp_load_value(
+                &test_Option_string_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->four
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_optional_cases_GeneralCases_codec = {
+    test_variants_optional_cases_GeneralCases_measure,
+    test_variants_optional_cases_GeneralCases_write,
+    test_variants_optional_cases_GeneralCases_read,
 };
 
 static const pp_variant_case test_variants_optional_cases_GeneralCases_cases[] = {
@@ -6668,6 +21984,166 @@ const pp_type test_variants_optional_cases_GeneralCases_type = {
     PP_VARIABLE_SIZE,
     "variants.optional_cases.GeneralCases",
     &test_variants_optional_cases_GeneralCases_info,
+    &test_variants_optional_cases_GeneralCases_codec,
+};
+
+static pp_error test_variants_optional_cases_IntegerCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_optional_cases_IntegerCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_IntegerCases_One:
+            PP_TRY(pp_measure_value(&test_Option_u8_type, &value->one, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Two:
+            PP_TRY(pp_measure_value(&test_Option_u16_type, &value->two, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Three:
+            PP_TRY(pp_measure_value(&test_Option_u32_type, &value->three, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Four:
+            PP_TRY(pp_measure_value(&test_Option_u64_type, &value->four, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Five:
+            PP_TRY(pp_measure_value(&test_Option_u128_type, &value->five, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Six:
+            PP_TRY(pp_measure_value(&test_Option_i8_type, &value->six, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Seven:
+            PP_TRY(pp_measure_value(&test_Option_i16_type, &value->seven, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Eight:
+            PP_TRY(pp_measure_value(&test_Option_i32_type, &value->eight, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Nine:
+            PP_TRY(pp_measure_value(&test_Option_i64_type, &value->nine, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_IntegerCases_Ten:
+            PP_TRY(pp_measure_value(&test_Option_i128_type, &value->ten, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_optional_cases_IntegerCases_write(const void *data, uint8_t *p) {
+    const test_variants_optional_cases_IntegerCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_optional_cases_IntegerCases_One:
+            return pp_put_value(&test_Option_u8_type, &value->one, q);
+        case test_variants_optional_cases_IntegerCases_Two:
+            return pp_put_value(&test_Option_u16_type, &value->two, q);
+        case test_variants_optional_cases_IntegerCases_Three:
+            return pp_put_value(&test_Option_u32_type, &value->three, q);
+        case test_variants_optional_cases_IntegerCases_Four:
+            return pp_put_value(&test_Option_u64_type, &value->four, q);
+        case test_variants_optional_cases_IntegerCases_Five:
+            return pp_put_value(&test_Option_u128_type, &value->five, q);
+        case test_variants_optional_cases_IntegerCases_Six:
+            return pp_put_value(&test_Option_i8_type, &value->six, q);
+        case test_variants_optional_cases_IntegerCases_Seven:
+            return pp_put_value(&test_Option_i16_type, &value->seven, q);
+        case test_variants_optional_cases_IntegerCases_Eight:
+            return pp_put_value(&test_Option_i32_type, &value->eight, q);
+        case test_variants_optional_cases_IntegerCases_Nine:
+            return pp_put_value(&test_Option_i64_type, &value->nine, q);
+        case test_variants_optional_cases_IntegerCases_Ten:
+            return pp_put_value(&test_Option_i128_type, &value->ten, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_optional_cases_IntegerCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_optional_cases_IntegerCases scratch;
+    test_variants_optional_cases_IntegerCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_IntegerCases_One:
+            PP_TRY(
+                pp_load_value(&test_Option_u8_type, p + 2, n - 2, arena, levels - 1, &value->one)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Two:
+            PP_TRY(
+                pp_load_value(&test_Option_u16_type, p + 2, n - 2, arena, levels - 1, &value->two)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Three:
+            PP_TRY(
+                pp_load_value(&test_Option_u32_type, p + 2, n - 2, arena, levels - 1, &value->three)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Four:
+            PP_TRY(
+                pp_load_value(&test_Option_u64_type, p + 2, n - 2, arena, levels - 1, &value->four)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Five:
+            PP_TRY(
+                pp_load_value(&test_Option_u128_type, p + 2, n - 2, arena, levels - 1, &value->five)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Six:
+            PP_TRY(
+                pp_load_value(&test_Option_i8_type, p + 2, n - 2, arena, levels - 1, &value->six)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Seven:
+            PP_TRY(
+                pp_load_value(&test_Option_i16_type, p + 2, n - 2, arena, levels - 1, &value->seven)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Eight:
+            PP_TRY(
+                pp_load_value(&test_Option_i32_type, p + 2, n - 2, arena, levels - 1, &value->eight)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Nine:
+            PP_TRY(
+                pp_load_value(&test_Option_i64_type, p + 2, n - 2, arena, levels - 1, &value->nine)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_IntegerCases_Ten:
+            PP_TRY(
+                pp_load_value(&test_Option_i128_type, p + 2, n - 2, arena, levels - 1, &value->ten)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_optional_cases_IntegerCases_codec = {
+    test_variants_optional_cases_IntegerCases_measure,
+    test_variants_optional_cases_IntegerCases_write,
+    test_variants_optional_cases_IntegerCases_read,
 };
 
 static const pp_variant_case test_variants_optional_cases_IntegerCases_cases[] = {
@@ -6696,6 +22172,86 @@ const pp_type test_variants_optional_cases_IntegerCases_type = {
     PP_VARIABLE_SIZE,
     "variants.optional_cases.IntegerCases",
     &test_variants_optional_cases_IntegerCases_info,
+    &test_variants_optional_cases_IntegerCases_codec,
+};
+
+static pp_error test_variants_optional_cases_FloatCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_optional_cases_FloatCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_FloatCases_One:
+            PP_TRY(pp_measure_value(&test_Option_f32_type, &value->one, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_FloatCases_Two:
+            PP_TRY(pp_measure_value(&test_Option_f64_type, &value->two, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_optional_cases_FloatCases_write(const void *data, uint8_t *p) {
+    const test_variants_optional_cases_FloatCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_optional_cases_FloatCases_One:
+            return pp_put_value(&test_Option_f32_type, &value->one, q);
+        case test_variants_optional_cases_FloatCases_Two:
+            return pp_put_value(&test_Option_f64_type, &value->two, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_optional_cases_FloatCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_optional_cases_FloatCases scratch;
+    test_variants_optional_cases_FloatCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_FloatCases_One:
+            PP_TRY(
+                pp_load_value(&test_Option_f32_type, p + 2, n - 2, arena, levels - 1, &value->one)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_FloatCases_Two:
+            PP_TRY(
+                pp_load_value(&test_Option_f64_type, p + 2, n - 2, arena, levels - 1, &value->two)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_optional_cases_FloatCases_codec = {
+    test_variants_optional_cases_FloatCases_measure,
+    test_variants_optional_cases_FloatCases_write,
+    test_variants_optional_cases_FloatCases_read,
 };
 
 static const pp_variant_case test_variants_optional_cases_FloatCases_cases[] = {
@@ -6716,6 +22272,136 @@ const pp_type test_variants_optional_cases_FloatCases_type = {
     PP_VARIABLE_SIZE,
     "variants.optional_cases.FloatCases",
     &test_variants_optional_cases_FloatCases_info,
+    &test_variants_optional_cases_FloatCases_codec,
+};
+
+static pp_error test_variants_optional_cases_TimeCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_optional_cases_TimeCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_TimeCases_One:
+            PP_TRY(pp_measure_value(&test_Option_nanotime_type, &value->one, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_TimeCases_Two:
+            PP_TRY(pp_measure_value(&test_Option_microtime_type, &value->two, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_TimeCases_Three:
+            PP_TRY(pp_measure_value(&test_Option_millitime_type, &value->three, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_TimeCases_Four:
+            PP_TRY(pp_measure_value(&test_Option_date_type, &value->four, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_TimeCases_Five:
+            PP_TRY(pp_measure_value(&test_Option_duration_type, &value->five, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_optional_cases_TimeCases_write(const void *data, uint8_t *p) {
+    const test_variants_optional_cases_TimeCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_optional_cases_TimeCases_One:
+            return pp_put_value(&test_Option_nanotime_type, &value->one, q);
+        case test_variants_optional_cases_TimeCases_Two:
+            return pp_put_value(&test_Option_microtime_type, &value->two, q);
+        case test_variants_optional_cases_TimeCases_Three:
+            return pp_put_value(&test_Option_millitime_type, &value->three, q);
+        case test_variants_optional_cases_TimeCases_Four:
+            return pp_put_value(&test_Option_date_type, &value->four, q);
+        case test_variants_optional_cases_TimeCases_Five:
+            return pp_put_value(&test_Option_duration_type, &value->five, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_optional_cases_TimeCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_optional_cases_TimeCases scratch;
+    test_variants_optional_cases_TimeCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_TimeCases_One:
+            PP_TRY(pp_load_value(
+                &test_Option_nanotime_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->one
+            ));
+            return PP_OK;
+        case test_variants_optional_cases_TimeCases_Two:
+            PP_TRY(pp_load_value(
+                &test_Option_microtime_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->two
+            ));
+            return PP_OK;
+        case test_variants_optional_cases_TimeCases_Three:
+            PP_TRY(pp_load_value(
+                &test_Option_millitime_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->three
+            ));
+            return PP_OK;
+        case test_variants_optional_cases_TimeCases_Four:
+            PP_TRY(
+                pp_load_value(&test_Option_date_type, p + 2, n - 2, arena, levels - 1, &value->four)
+            );
+            return PP_OK;
+        case test_variants_optional_cases_TimeCases_Five:
+            PP_TRY(pp_load_value(
+                &test_Option_duration_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->five
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_optional_cases_TimeCases_codec = {
+    test_variants_optional_cases_TimeCases_measure,
+    test_variants_optional_cases_TimeCases_write,
+    test_variants_optional_cases_TimeCases_read,
 };
 
 static const pp_variant_case test_variants_optional_cases_TimeCases_cases[] = {
@@ -6739,6 +22425,113 @@ const pp_type test_variants_optional_cases_TimeCases_type = {
     PP_VARIABLE_SIZE,
     "variants.optional_cases.TimeCases",
     &test_variants_optional_cases_TimeCases_info,
+    &test_variants_optional_cases_TimeCases_codec,
+};
+
+static pp_error test_variants_optional_cases_ListCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_optional_cases_ListCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_ListCases_One:
+            PP_TRY(pp_measure_value(&test_Option_Array3_u8_type, &value->one, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_ListCases_Two:
+            PP_TRY(pp_measure_value(&test_Option_List_u8_type, &value->two, levels - 1, &size));
+            break;
+        case test_variants_optional_cases_ListCases_Three:
+            PP_TRY(
+                pp_measure_value(&test_Option_Map_string_u8_type, &value->three, levels - 1, &size)
+            );
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_optional_cases_ListCases_write(const void *data, uint8_t *p) {
+    const test_variants_optional_cases_ListCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_optional_cases_ListCases_One:
+            return pp_put_value(&test_Option_Array3_u8_type, &value->one, q);
+        case test_variants_optional_cases_ListCases_Two:
+            return pp_put_value(&test_Option_List_u8_type, &value->two, q);
+        case test_variants_optional_cases_ListCases_Three:
+            return pp_put_value(&test_Option_Map_string_u8_type, &value->three, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_optional_cases_ListCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_optional_cases_ListCases scratch;
+    test_variants_optional_cases_ListCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_ListCases_One:
+            PP_TRY(pp_load_value(
+                &test_Option_Array3_u8_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->one
+            ));
+            return PP_OK;
+        case test_variants_optional_cases_ListCases_Two:
+            PP_TRY(pp_load_value(
+                &test_Option_List_u8_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->two
+            ));
+            return PP_OK;
+        case test_variants_optional_cases_ListCases_Three:
+            PP_TRY(pp_load_value(
+                &test_Option_Map_string_u8_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->three
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_optional_cases_ListCases_codec = {
+    test_variants_optional_cases_ListCases_measure,
+    test_variants_optional_cases_ListCases_write,
+    test_variants_optional_cases_ListCases_read,
 };
 
 static const pp_variant_case test_variants_optional_cases_ListCases_cases[] = {
@@ -6760,6 +22553,90 @@ const pp_type test_variants_optional_cases_ListCases_type = {
     PP_VARIABLE_SIZE,
     "variants.optional_cases.ListCases",
     &test_variants_optional_cases_ListCases_info,
+    &test_variants_optional_cases_ListCases_codec,
+};
+
+static pp_error test_variants_optional_cases_NamedCases_measure(
+    const void *data,
+    int levels,
+    size_t *len
+) {
+    const test_variants_optional_cases_NamedCases *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_NamedCases_One:
+            PP_TRY(pp_measure_value(
+                &test_Option_variants_optional_cases_GeneralCases_type,
+                &value->one,
+                levels - 1,
+                &size
+            ));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_optional_cases_NamedCases_write(const void *data, uint8_t *p) {
+    const test_variants_optional_cases_NamedCases *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_optional_cases_NamedCases_One:
+            return pp_put_value(
+                &test_Option_variants_optional_cases_GeneralCases_type,
+                &value->one,
+                q
+            );
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_optional_cases_NamedCases_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_optional_cases_NamedCases scratch;
+    test_variants_optional_cases_NamedCases *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_optional_cases_NamedCases_One:
+            PP_TRY(pp_load_value(
+                &test_Option_variants_optional_cases_GeneralCases_type,
+                p + 2,
+                n - 2,
+                arena,
+                levels - 1,
+                &value->one
+            ));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_optional_cases_NamedCases_codec = {
+    test_variants_optional_cases_NamedCases_measure,
+    test_variants_optional_cases_NamedCases_write,
+    test_variants_optional_cases_NamedCases_read,
 };
 
 static const pp_variant_case test_variants_optional_cases_NamedCases_cases[] = {
@@ -6779,6 +22656,62 @@ const pp_type test_variants_optional_cases_NamedCases_type = {
     PP_VARIABLE_SIZE,
     "variants.optional_cases.NamedCases",
     &test_variants_optional_cases_NamedCases_info,
+    &test_variants_optional_cases_NamedCases_codec,
+};
+
+static pp_error test_variants_shapes_Empty_measure(const void *data, int levels, size_t *len) {
+    const test_variants_shapes_Empty *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_shapes_Empty_write(const void *data, uint8_t *p) {
+    const test_variants_shapes_Empty *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_shapes_Empty_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_shapes_Empty scratch;
+    test_variants_shapes_Empty *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_shapes_Empty_codec = {
+    test_variants_shapes_Empty_measure,
+    test_variants_shapes_Empty_write,
+    test_variants_shapes_Empty_read,
 };
 
 static const pp_variant_info test_variants_shapes_Empty_info = {
@@ -6794,6 +22727,97 @@ const pp_type test_variants_shapes_Empty_type = {
     PP_VARIABLE_SIZE,
     "variants.shapes.Empty",
     &test_variants_shapes_Empty_info,
+    &test_variants_shapes_Empty_codec,
+};
+
+static pp_error test_variants_shapes_Shape_measure(const void *data, int levels, size_t *len) {
+    const test_variants_shapes_Shape *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_shapes_Shape_Circle:
+            size += 4;
+            break;
+        case test_variants_shapes_Shape_Square:
+            PP_TRY(test_structs_nested_Point_measure(&value->square, levels - 1, &size));
+            break;
+        case test_variants_shapes_Shape_Text:
+            PP_TRY(pp_check_string(value->text, &size));
+            break;
+        case test_variants_shapes_Shape_Flag:
+            size += 1;
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_shapes_Shape_write(const void *data, uint8_t *p) {
+    const test_variants_shapes_Shape *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_shapes_Shape_Circle:
+            return pp_put_u32(q, value->circle);
+        case test_variants_shapes_Shape_Square:
+            return test_structs_nested_Point_write(&value->square, q);
+        case test_variants_shapes_Shape_Text:
+            return pp_put_string(q, value->text);
+        case test_variants_shapes_Shape_Flag:
+            return pp_put_bool(q, value->flag);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_shapes_Shape_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_shapes_Shape scratch;
+    test_variants_shapes_Shape *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_shapes_Shape_Circle:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->circle = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_variants_shapes_Shape_Square:
+            PP_TRY(pp_check_len(n - 2, 8));
+            PP_TRY(test_structs_nested_Point_read(p + 2, n - 2, arena, levels - 1, &value->square));
+            return PP_OK;
+        case test_variants_shapes_Shape_Text:
+            PP_TRY(pp_load_string(p + 2, n - 2, arena, &value->text));
+            return PP_OK;
+        case test_variants_shapes_Shape_Flag:
+            PP_TRY(pp_check_len(n - 2, 1));
+            PP_TRY(pp_load_bool(p + 2, &value->flag));
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_shapes_Shape_codec = {
+    test_variants_shapes_Shape_measure,
+    test_variants_shapes_Shape_write,
+    test_variants_shapes_Shape_read,
 };
 
 static const pp_variant_case test_variants_shapes_Shape_cases[] = {
@@ -6816,6 +22840,107 @@ const pp_type test_variants_shapes_Shape_type = {
     PP_VARIABLE_SIZE,
     "variants.shapes.Shape",
     &test_variants_shapes_Shape_info,
+    &test_variants_shapes_Shape_codec,
+};
+
+static pp_error test_variants_shapes_ShapeTwo_measure(const void *data, int levels, size_t *len) {
+    const test_variants_shapes_ShapeTwo *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    size_t size = 2;
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_shapes_ShapeTwo_Circle:
+            size += 4;
+            break;
+        case test_variants_shapes_ShapeTwo_Square:
+            PP_TRY(test_structs_nested_Point_measure(&value->square, levels - 1, &size));
+            break;
+        case test_variants_shapes_ShapeTwo_Text:
+            PP_TRY(pp_check_string(value->text, &size));
+            break;
+        case test_variants_shapes_ShapeTwo_Flag:
+            size += 1;
+            break;
+        case test_variants_shapes_ShapeTwo_Polygon:
+            PP_TRY(pp_measure_value(&test_List_u32_type, &value->polygon, levels - 1, &size));
+            break;
+        default:
+            PP_TRY(pp_check_unknown(value->unknown, &size));
+            break;
+    }
+    return pp_check_size(size, len);
+}
+
+static uint8_t *test_variants_shapes_ShapeTwo_write(const void *data, uint8_t *p) {
+    const test_variants_shapes_ShapeTwo *value = data;
+    uint8_t *q = pp_put_u16(p, value->tag);
+    switch (value->tag) {
+        case test_variants_shapes_ShapeTwo_Circle:
+            return pp_put_u32(q, value->circle);
+        case test_variants_shapes_ShapeTwo_Square:
+            return test_structs_nested_Point_write(&value->square, q);
+        case test_variants_shapes_ShapeTwo_Text:
+            return pp_put_string(q, value->text);
+        case test_variants_shapes_ShapeTwo_Flag:
+            return pp_put_bool(q, value->flag);
+        case test_variants_shapes_ShapeTwo_Polygon:
+            return pp_put_value(&test_List_u32_type, &value->polygon, q);
+        default:
+            return pp_put_unknown(q, value->unknown);
+    }
+}
+
+static pp_error test_variants_shapes_ShapeTwo_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_variants_shapes_ShapeTwo scratch;
+    test_variants_shapes_ShapeTwo *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n < 2) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    value->tag = pp_read_u16(p);
+    switch (value->tag) {
+        case 0:
+            return PP_ERROR_INVALID_VARIANT;
+        case test_variants_shapes_ShapeTwo_Circle:
+            PP_TRY(pp_check_len(n - 2, 4));
+            value->circle = pp_read_u32(p + 2);
+            return PP_OK;
+        case test_variants_shapes_ShapeTwo_Square:
+            PP_TRY(pp_check_len(n - 2, 8));
+            PP_TRY(test_structs_nested_Point_read(p + 2, n - 2, arena, levels - 1, &value->square));
+            return PP_OK;
+        case test_variants_shapes_ShapeTwo_Text:
+            PP_TRY(pp_load_string(p + 2, n - 2, arena, &value->text));
+            return PP_OK;
+        case test_variants_shapes_ShapeTwo_Flag:
+            PP_TRY(pp_check_len(n - 2, 1));
+            PP_TRY(pp_load_bool(p + 2, &value->flag));
+            return PP_OK;
+        case test_variants_shapes_ShapeTwo_Polygon:
+            PP_TRY(
+                pp_load_value(&test_List_u32_type, p + 2, n - 2, arena, levels - 1, &value->polygon)
+            );
+            return PP_OK;
+        default:
+            return pp_load_unknown(p + 2, n - 2, arena, &value->unknown);
+    }
+}
+
+static const pp_codec test_variants_shapes_ShapeTwo_codec = {
+    test_variants_shapes_ShapeTwo_measure,
+    test_variants_shapes_ShapeTwo_write,
+    test_variants_shapes_ShapeTwo_read,
 };
 
 static const pp_variant_case test_variants_shapes_ShapeTwo_cases[] = {
@@ -6839,6 +22964,7 @@ const pp_type test_variants_shapes_ShapeTwo_type = {
     PP_VARIABLE_SIZE,
     "variants.shapes.ShapeTwo",
     &test_variants_shapes_ShapeTwo_info,
+    &test_variants_shapes_ShapeTwo_codec,
 };
 
 static const pp_array_info test_Array10_bool_info = {&pp_bool_type, 10};
@@ -6850,6 +22976,7 @@ const pp_type test_Array10_bool_type = {
     2,
     "[10]bool",
     &test_Array10_bool_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_Array3_bool_info = {&test_Array3_bool_type, 2};
@@ -6861,6 +22988,7 @@ const pp_type test_Array2_Array3_bool_type = {
     2,
     "[2][3]bool",
     &test_Array2_Array3_bool_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_Array3_u8_info = {&test_Array3_u8_type, 2};
@@ -6872,6 +23000,7 @@ const pp_type test_Array2_Array3_u8_type = {
     6,
     "[2][3]u8",
     &test_Array2_Array3_u8_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_Fixed30_10_info = {&test_Fixed30_10_type, 2};
@@ -6883,6 +23012,7 @@ const pp_type test_Array2_Fixed30_10_type = {
     32,
     "[2]fixed<30, 10>",
     &test_Array2_Fixed30_10_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_List_u8_info = {&test_List_u8_type, 2};
@@ -6894,6 +23024,7 @@ const pp_type test_Array2_List_u8_type = {
     PP_VARIABLE_SIZE,
     "[2][]u8",
     &test_Array2_List_u8_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_Option_bool_info = {&test_Option_bool_type, 2};
@@ -6905,6 +23036,7 @@ const pp_type test_Array2_Option_bool_type = {
     4,
     "[2]option<bool>",
     &test_Array2_Option_bool_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_bigint_info = {&pp_bigint_type, 2};
@@ -6916,6 +23048,7 @@ const pp_type test_Array2_bigint_type = {
     PP_VARIABLE_SIZE,
     "[2]bigint",
     &test_Array2_bigint_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_bool_info = {&pp_bool_type, 2};
@@ -6927,6 +23060,7 @@ const pp_type test_Array2_bool_type = {
     1,
     "[2]bool",
     &test_Array2_bool_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_boxing_Expression_info = {&test_boxing_Expression_type, 2};
@@ -6938,6 +23072,7 @@ const pp_type test_Array2_boxing_Expression_type = {
     PP_VARIABLE_SIZE,
     "[2]boxing.Expression",
     &test_Array2_boxing_Expression_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_boxing_Fork_info = {&test_boxing_Fork_type, 2};
@@ -6949,6 +23084,7 @@ const pp_type test_Array2_boxing_Fork_type = {
     PP_VARIABLE_SIZE,
     "[2]boxing.Fork",
     &test_Array2_boxing_Fork_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_enums_colors_Level_info = {&test_enums_colors_Level_type, 2};
@@ -6960,6 +23096,7 @@ const pp_type test_Array2_enums_colors_Level_type = {
     4,
     "[2]enums.colors.Level",
     &test_Array2_enums_colors_Level_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_f128_info = {&pp_f128_type, 2};
@@ -6971,6 +23108,7 @@ const pp_type test_Array2_f128_type = {
     32,
     "[2]f128",
     &test_Array2_f128_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_f32_info = {&pp_f32_type, 2};
@@ -6982,6 +23120,7 @@ const pp_type test_Array2_f32_type = {
     8,
     "[2]f32",
     &test_Array2_f32_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_levels_structs_Bud_info = {&test_levels_structs_Bud_type, 2};
@@ -6993,6 +23132,7 @@ const pp_type test_Array2_levels_structs_Bud_type = {
     10,
     "[2]levels.structs.Bud",
     &test_Array2_levels_structs_Bud_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_messages_collections_Entry_info = {
@@ -7007,6 +23147,7 @@ const pp_type test_Array2_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "[2]messages.collections.Entry",
     &test_Array2_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_string_info = {&pp_string_type, 2};
@@ -7018,6 +23159,7 @@ const pp_type test_Array2_string_type = {
     PP_VARIABLE_SIZE,
     "[2]string",
     &test_Array2_string_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_structs_empty_Empty_info = {
@@ -7032,6 +23174,7 @@ const pp_type test_Array2_structs_empty_Empty_type = {
     0,
     "[2]structs.empty.Empty",
     &test_Array2_structs_empty_Empty_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_structs_nested_Point_info = {
@@ -7046,6 +23189,7 @@ const pp_type test_Array2_structs_nested_Point_type = {
     16,
     "[2]structs.nested.Point",
     &test_Array2_structs_nested_Point_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_timeofday_info = {&pp_timeofday_type, 2};
@@ -7057,6 +23201,7 @@ const pp_type test_Array2_timeofday_type = {
     16,
     "[2]timeofday",
     &test_Array2_timeofday_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_u16_info = {&pp_u16_type, 2};
@@ -7068,6 +23213,7 @@ const pp_type test_Array2_u16_type = {
     4,
     "[2]u16",
     &test_Array2_u16_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_u32_info = {&pp_u32_type, 2};
@@ -7079,6 +23225,7 @@ const pp_type test_Array2_u32_type = {
     8,
     "[2]u32",
     &test_Array2_u32_info,
+    NULL,
 };
 
 static const pp_array_info test_Array2_u8_info = {&pp_u8_type, 2};
@@ -7090,6 +23237,7 @@ const pp_type test_Array2_u8_type = {
     2,
     "[2]u8",
     &test_Array2_u8_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_Option_string_info = {&test_Option_string_type, 3};
@@ -7101,6 +23249,7 @@ const pp_type test_Array3_Option_string_type = {
     PP_VARIABLE_SIZE,
     "[3]option<string>",
     &test_Array3_Option_string_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_bool_info = {&pp_bool_type, 3};
@@ -7112,6 +23261,7 @@ const pp_type test_Array3_bool_type = {
     1,
     "[3]bool",
     &test_Array3_bool_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_enums_colors_Color_info = {&test_enums_colors_Color_type, 3};
@@ -7123,6 +23273,7 @@ const pp_type test_Array3_enums_colors_Color_type = {
     6,
     "[3]enums.colors.Color",
     &test_Array3_enums_colors_Color_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_f32_info = {&pp_f32_type, 3};
@@ -7134,6 +23285,7 @@ const pp_type test_Array3_f32_type = {
     12,
     "[3]f32",
     &test_Array3_f32_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_p16_info = {&pp_p16_type, 3};
@@ -7145,6 +23297,7 @@ const pp_type test_Array3_p16_type = {
     6,
     "[3]p16",
     &test_Array3_p16_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_structs_plain_Vector_info = {
@@ -7159,6 +23312,7 @@ const pp_type test_Array3_structs_plain_Vector_type = {
     36,
     "[3]structs.plain.Vector",
     &test_Array3_structs_plain_Vector_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_u16_info = {&pp_u16_type, 3};
@@ -7170,6 +23324,7 @@ const pp_type test_Array3_u16_type = {
     6,
     "[3]u16",
     &test_Array3_u16_info,
+    NULL,
 };
 
 static const pp_array_info test_Array3_u8_info = {&pp_u8_type, 3};
@@ -7181,6 +23336,7 @@ const pp_type test_Array3_u8_type = {
     3,
     "[3]u8",
     &test_Array3_u8_info,
+    NULL,
 };
 
 static const pp_array_info test_Array4194304_u8_info = {&pp_u8_type, 4194304};
@@ -7192,6 +23348,7 @@ const pp_type test_Array4194304_u8_type = {
     4194304,
     "[4194304]u8",
     &test_Array4194304_u8_info,
+    NULL,
 };
 
 static const pp_array_info test_Array4_u16_info = {&pp_u16_type, 4};
@@ -7203,6 +23360,7 @@ const pp_type test_Array4_u16_type = {
     8,
     "[4]u16",
     &test_Array4_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_Array2_boxing_Expression_info = {
@@ -7218,6 +23376,7 @@ const pp_type test_Box_Array2_boxing_Expression_type = {
     PP_VARIABLE_SIZE,
     "[2]boxing.Expression",
     &test_Box_Array2_boxing_Expression_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_Array2_u8_info = {&test_Array2_u8_type, 0, 0};
@@ -7229,6 +23388,7 @@ const pp_type test_Box_Array2_u8_type = {
     2,
     "[2]u8",
     &test_Box_Array2_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_Array3_u16_info = {&test_Array3_u16_type, 0, 0};
@@ -7240,6 +23400,7 @@ const pp_type test_Box_Array3_u16_type = {
     6,
     "[3]u16",
     &test_Box_Array3_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_Array4194304_u8_info = {&test_Array4194304_u8_type, 0, 0};
@@ -7251,6 +23412,7 @@ const pp_type test_Box_Array4194304_u8_type = {
     4194304,
     "[4194304]u8",
     &test_Box_Array4194304_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_boxing_Expression_info = {&test_boxing_Expression_type, 0, 0};
@@ -7262,6 +23424,7 @@ const pp_type test_Box_boxing_Expression_type = {
     PP_VARIABLE_SIZE,
     "boxing.Expression",
     &test_Box_boxing_Expression_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_boxing_Link_info = {&test_boxing_Link_type, 0, 0};
@@ -7273,6 +23436,7 @@ const pp_type test_Box_boxing_Link_type = {
     PP_VARIABLE_SIZE,
     "boxing.Link",
     &test_Box_boxing_Link_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_boxing_Point_info = {&test_boxing_Point_type, 0, 0};
@@ -7284,6 +23448,7 @@ const pp_type test_Box_boxing_Point_type = {
     8,
     "boxing.Point",
     &test_Box_boxing_Point_info,
+    NULL,
 };
 
 static const pp_option_info test_Box_levels_variants_Fruit_info = {
@@ -7299,6 +23464,7 @@ const pp_type test_Box_levels_variants_Fruit_type = {
     PP_VARIABLE_SIZE,
     "levels.variants.Fruit",
     &test_Box_levels_variants_Fruit_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed10_2_info = {10, 2};
@@ -7310,6 +23476,7 @@ const pp_type test_Fixed10_2_type = {
     8,
     "fixed<10, 2>",
     &test_Fixed10_2_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed18_2_info = {18, 2};
@@ -7321,6 +23488,7 @@ const pp_type test_Fixed18_2_type = {
     8,
     "fixed<18, 2>",
     &test_Fixed18_2_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed19_2_info = {19, 2};
@@ -7332,6 +23500,7 @@ const pp_type test_Fixed19_2_type = {
     16,
     "fixed<19, 2>",
     &test_Fixed19_2_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed1_0_info = {1, 0};
@@ -7343,6 +23512,7 @@ const pp_type test_Fixed1_0_type = {
     8,
     "fixed<1, 0>",
     &test_Fixed1_0_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed20_5_info = {20, 5};
@@ -7354,6 +23524,7 @@ const pp_type test_Fixed20_5_type = {
     16,
     "fixed<20, 5>",
     &test_Fixed20_5_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed30_10_info = {30, 10};
@@ -7365,6 +23536,7 @@ const pp_type test_Fixed30_10_type = {
     16,
     "fixed<30, 10>",
     &test_Fixed30_10_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed38_0_info = {38, 0};
@@ -7376,6 +23548,7 @@ const pp_type test_Fixed38_0_type = {
     16,
     "fixed<38, 0>",
     &test_Fixed38_0_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed38_10_info = {38, 10};
@@ -7387,6 +23560,7 @@ const pp_type test_Fixed38_10_type = {
     16,
     "fixed<38, 10>",
     &test_Fixed38_10_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed38_38_info = {38, 38};
@@ -7398,6 +23572,7 @@ const pp_type test_Fixed38_38_type = {
     16,
     "fixed<38, 38>",
     &test_Fixed38_38_info,
+    NULL,
 };
 
 static const pp_fixed_info test_Fixed5_0_info = {5, 0};
@@ -7409,6 +23584,7 @@ const pp_type test_Fixed5_0_type = {
     8,
     "fixed<5, 0>",
     &test_Fixed5_0_info,
+    NULL,
 };
 
 static const pp_list_info test_List_Array2_u32_info = {&test_Array2_u32_type};
@@ -7420,6 +23596,7 @@ const pp_type test_List_Array2_u32_type = {
     PP_VARIABLE_SIZE,
     "[][2]u32",
     &test_List_Array2_u32_info,
+    NULL,
 };
 
 static const pp_list_info test_List_Fixed10_2_info = {&test_Fixed10_2_type};
@@ -7431,6 +23608,7 @@ const pp_type test_List_Fixed10_2_type = {
     PP_VARIABLE_SIZE,
     "[]fixed<10, 2>",
     &test_List_Fixed10_2_info,
+    NULL,
 };
 
 static const pp_list_info test_List_List_u8_info = {&test_List_u8_type};
@@ -7442,6 +23620,7 @@ const pp_type test_List_List_u8_type = {
     PP_VARIABLE_SIZE,
     "[][]u8",
     &test_List_List_u8_info,
+    NULL,
 };
 
 static const pp_list_info test_List_Option_structs_optional_values_Color_info = {
@@ -7455,6 +23634,7 @@ const pp_type test_List_Option_structs_optional_values_Color_type = {
     PP_VARIABLE_SIZE,
     "[]option<structs.optional_values.Color>",
     &test_List_Option_structs_optional_values_Color_info,
+    NULL,
 };
 
 static const pp_list_info test_List_Option_structs_optional_values_Shape_info = {
@@ -7468,6 +23648,7 @@ const pp_type test_List_Option_structs_optional_values_Shape_type = {
     PP_VARIABLE_SIZE,
     "[]option<structs.optional_values.Shape>",
     &test_List_Option_structs_optional_values_Shape_info,
+    NULL,
 };
 
 static const pp_list_info test_List_Option_u32_info = {&test_Option_u32_type};
@@ -7479,6 +23660,7 @@ const pp_type test_List_Option_u32_type = {
     PP_VARIABLE_SIZE,
     "[]option<u32>",
     &test_List_Option_u32_info,
+    NULL,
 };
 
 static const pp_list_info test_List_bigint_info = {&pp_bigint_type};
@@ -7490,6 +23672,7 @@ const pp_type test_List_bigint_type = {
     PP_VARIABLE_SIZE,
     "[]bigint",
     &test_List_bigint_info,
+    NULL,
 };
 
 static const pp_list_info test_List_bitset_info = {&pp_bitset_type};
@@ -7501,6 +23684,7 @@ const pp_type test_List_bitset_type = {
     PP_VARIABLE_SIZE,
     "[]bitset",
     &test_List_bitset_info,
+    NULL,
 };
 
 static const pp_list_info test_List_bool_info = {&pp_bool_type};
@@ -7512,6 +23696,7 @@ const pp_type test_List_bool_type = {
     PP_VARIABLE_SIZE,
     "[]bool",
     &test_List_bool_info,
+    NULL,
 };
 
 static const pp_list_info test_List_boxing_BoxedPoint_info = {&test_boxing_BoxedPoint_type};
@@ -7523,6 +23708,7 @@ const pp_type test_List_boxing_BoxedPoint_type = {
     PP_VARIABLE_SIZE,
     "[]boxing.BoxedPoint",
     &test_List_boxing_BoxedPoint_info,
+    NULL,
 };
 
 static const pp_list_info test_List_boxing_Expression_info = {&test_boxing_Expression_type};
@@ -7534,6 +23720,7 @@ const pp_type test_List_boxing_Expression_type = {
     PP_VARIABLE_SIZE,
     "[]boxing.Expression",
     &test_List_boxing_Expression_info,
+    NULL,
 };
 
 static const pp_list_info test_List_char_info = {&pp_char_type};
@@ -7545,6 +23732,7 @@ const pp_type test_List_char_type = {
     PP_VARIABLE_SIZE,
     "[]char",
     &test_List_char_info,
+    NULL,
 };
 
 static const pp_list_info test_List_enums_colors_Color_info = {&test_enums_colors_Color_type};
@@ -7556,6 +23744,7 @@ const pp_type test_List_enums_colors_Color_type = {
     PP_VARIABLE_SIZE,
     "[]enums.colors.Color",
     &test_List_enums_colors_Color_info,
+    NULL,
 };
 
 static const pp_list_info test_List_f128_info = {&pp_f128_type};
@@ -7567,6 +23756,7 @@ const pp_type test_List_f128_type = {
     PP_VARIABLE_SIZE,
     "[]f128",
     &test_List_f128_info,
+    NULL,
 };
 
 static const pp_list_info test_List_f16_info = {&pp_f16_type};
@@ -7578,6 +23768,7 @@ const pp_type test_List_f16_type = {
     PP_VARIABLE_SIZE,
     "[]f16",
     &test_List_f16_info,
+    NULL,
 };
 
 static const pp_list_info test_List_f64_info = {&pp_f64_type};
@@ -7589,6 +23780,7 @@ const pp_type test_List_f64_type = {
     PP_VARIABLE_SIZE,
     "[]f64",
     &test_List_f64_info,
+    NULL,
 };
 
 static const pp_list_info test_List_levels_structs_Bud_info = {&test_levels_structs_Bud_type};
@@ -7600,6 +23792,7 @@ const pp_type test_List_levels_structs_Bud_type = {
     PP_VARIABLE_SIZE,
     "[]levels.structs.Bud",
     &test_List_levels_structs_Bud_info,
+    NULL,
 };
 
 static const pp_list_info test_List_messages_collections_Entry_info = {
@@ -7613,6 +23806,7 @@ const pp_type test_List_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "[]messages.collections.Entry",
     &test_List_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_list_info test_List_numbers_fixed_Prices_info = {&test_numbers_fixed_Prices_type};
@@ -7624,6 +23818,7 @@ const pp_type test_List_numbers_fixed_Prices_type = {
     PP_VARIABLE_SIZE,
     "[]numbers.fixed.Prices",
     &test_List_numbers_fixed_Prices_info,
+    NULL,
 };
 
 static const pp_list_info test_List_numbers_floats_Halves_info = {&test_numbers_floats_Halves_type};
@@ -7635,6 +23830,7 @@ const pp_type test_List_numbers_floats_Halves_type = {
     PP_VARIABLE_SIZE,
     "[]numbers.floats.Halves",
     &test_List_numbers_floats_Halves_info,
+    NULL,
 };
 
 static const pp_list_info test_List_numbers_floats_Quads_info = {&test_numbers_floats_Quads_type};
@@ -7646,6 +23842,7 @@ const pp_type test_List_numbers_floats_Quads_type = {
     PP_VARIABLE_SIZE,
     "[]numbers.floats.Quads",
     &test_List_numbers_floats_Quads_info,
+    NULL,
 };
 
 static const pp_list_info test_List_numbers_probabilities_Odds_info = {
@@ -7659,6 +23856,7 @@ const pp_type test_List_numbers_probabilities_Odds_type = {
     PP_VARIABLE_SIZE,
     "[]numbers.probabilities.Odds",
     &test_List_numbers_probabilities_Odds_info,
+    NULL,
 };
 
 static const pp_list_info test_List_p32_info = {&pp_p32_type};
@@ -7670,6 +23868,7 @@ const pp_type test_List_p32_type = {
     PP_VARIABLE_SIZE,
     "[]p32",
     &test_List_p32_info,
+    NULL,
 };
 
 static const pp_list_info test_List_string_info = {&pp_string_type};
@@ -7681,6 +23880,7 @@ const pp_type test_List_string_type = {
     PP_VARIABLE_SIZE,
     "[]string",
     &test_List_string_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_empty_Empty_info = {&test_structs_empty_Empty_type};
@@ -7692,6 +23892,7 @@ const pp_type test_List_structs_empty_Empty_type = {
     PP_VARIABLE_SIZE,
     "[]structs.empty.Empty",
     &test_List_structs_empty_Empty_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_lists_Tree_info = {&test_structs_lists_Tree_type};
@@ -7703,6 +23904,7 @@ const pp_type test_List_structs_lists_Tree_type = {
     PP_VARIABLE_SIZE,
     "[]structs.lists.Tree",
     &test_List_structs_lists_Tree_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_nested_Point_info = {&test_structs_nested_Point_type};
@@ -7714,6 +23916,7 @@ const pp_type test_List_structs_nested_Point_type = {
     PP_VARIABLE_SIZE,
     "[]structs.nested.Point",
     &test_List_structs_nested_Point_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_plain_Glyph_info = {&test_structs_plain_Glyph_type};
@@ -7725,6 +23928,7 @@ const pp_type test_List_structs_plain_Glyph_type = {
     PP_VARIABLE_SIZE,
     "[]structs.plain.Glyph",
     &test_List_structs_plain_Glyph_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_plain_Padded_info = {&test_structs_plain_Padded_type};
@@ -7736,6 +23940,7 @@ const pp_type test_List_structs_plain_Padded_type = {
     PP_VARIABLE_SIZE,
     "[]structs.plain.Padded",
     &test_List_structs_plain_Padded_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_plain_Triangle_info = {
@@ -7749,6 +23954,7 @@ const pp_type test_List_structs_plain_Triangle_type = {
     PP_VARIABLE_SIZE,
     "[]structs.plain.Triangle",
     &test_List_structs_plain_Triangle_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_plain_Vector_info = {&test_structs_plain_Vector_type};
@@ -7760,6 +23966,7 @@ const pp_type test_List_structs_plain_Vector_type = {
     PP_VARIABLE_SIZE,
     "[]structs.plain.Vector",
     &test_List_structs_plain_Vector_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_plain_Weighted_info = {
@@ -7773,6 +23980,7 @@ const pp_type test_List_structs_plain_Weighted_type = {
     PP_VARIABLE_SIZE,
     "[]structs.plain.Weighted",
     &test_List_structs_plain_Weighted_info,
+    NULL,
 };
 
 static const pp_list_info test_List_structs_types_SpecialTypes_info = {
@@ -7786,6 +23994,7 @@ const pp_type test_List_structs_types_SpecialTypes_type = {
     PP_VARIABLE_SIZE,
     "[]structs.types.SpecialTypes",
     &test_List_structs_types_SpecialTypes_info,
+    NULL,
 };
 
 static const pp_list_info test_List_time_of_day_Hours_info = {&test_time_of_day_Hours_type};
@@ -7797,6 +24006,7 @@ const pp_type test_List_time_of_day_Hours_type = {
     PP_VARIABLE_SIZE,
     "[]time_of_day.Hours",
     &test_List_time_of_day_Hours_info,
+    NULL,
 };
 
 static const pp_list_info test_List_timeofday_info = {&pp_timeofday_type};
@@ -7808,6 +24018,7 @@ const pp_type test_List_timeofday_type = {
     PP_VARIABLE_SIZE,
     "[]timeofday",
     &test_List_timeofday_info,
+    NULL,
 };
 
 static const pp_list_info test_List_u16_info = {&pp_u16_type};
@@ -7819,6 +24030,7 @@ const pp_type test_List_u16_type = {
     PP_VARIABLE_SIZE,
     "[]u16",
     &test_List_u16_info,
+    NULL,
 };
 
 static const pp_list_info test_List_u32_info = {&pp_u32_type};
@@ -7830,6 +24042,7 @@ const pp_type test_List_u32_type = {
     PP_VARIABLE_SIZE,
     "[]u32",
     &test_List_u32_info,
+    NULL,
 };
 
 static const pp_list_info test_List_u8_info = {&pp_u8_type};
@@ -7841,6 +24054,7 @@ const pp_type test_List_u8_type = {
     PP_VARIABLE_SIZE,
     "[]u8",
     &test_List_u8_info,
+    NULL,
 };
 
 static const pp_list_info test_List_variants_shapes_Shape_info = {&test_variants_shapes_Shape_type};
@@ -7852,6 +24066,7 @@ const pp_type test_List_variants_shapes_Shape_type = {
     PP_VARIABLE_SIZE,
     "[]variants.shapes.Shape",
     &test_List_variants_shapes_Shape_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_Array2_u16_u8_info = {
@@ -7869,6 +24084,7 @@ const pp_type test_Map_Array2_u16_u8_type = {
     PP_VARIABLE_SIZE,
     "map<[2]u16, u8>",
     &test_Map_Array2_u16_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_Fixed10_2_Fixed20_5_info = {
@@ -7886,6 +24102,7 @@ const pp_type test_Map_Fixed10_2_Fixed20_5_type = {
     PP_VARIABLE_SIZE,
     "map<fixed<10, 2>, fixed<20, 5>>",
     &test_Map_Fixed10_2_Fixed20_5_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_Fixed10_2_string_info = {
@@ -7903,6 +24120,7 @@ const pp_type test_Map_Fixed10_2_string_type = {
     PP_VARIABLE_SIZE,
     "map<fixed<10, 2>, string>",
     &test_Map_Fixed10_2_string_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_List_u8_List_string_info = {
@@ -7920,6 +24138,7 @@ const pp_type test_Map_List_u8_List_string_type = {
     PP_VARIABLE_SIZE,
     "map<[]u8, []string>",
     &test_Map_List_u8_List_string_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_List_u8_u8_info = {
@@ -7937,6 +24156,7 @@ const pp_type test_Map_List_u8_u8_type = {
     PP_VARIABLE_SIZE,
     "map<[]u8, u8>",
     &test_Map_List_u8_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_Map_u8_u8_u8_info = {
@@ -7954,6 +24174,7 @@ const pp_type test_Map_Map_u8_u8_u8_type = {
     PP_VARIABLE_SIZE,
     "map<map<u8, u8>, u8>",
     &test_Map_Map_u8_u8_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_Option_u8_Option_string_info = {
@@ -7971,6 +24192,7 @@ const pp_type test_Map_Option_u8_Option_string_type = {
     PP_VARIABLE_SIZE,
     "map<option<u8>, option<string>>",
     &test_Map_Option_u8_Option_string_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_bigint_bigint_info = {
@@ -7988,6 +24210,7 @@ const pp_type test_Map_bigint_bigint_type = {
     PP_VARIABLE_SIZE,
     "map<bigint, bigint>",
     &test_Map_bigint_bigint_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_bigint_string_info = {
@@ -8005,6 +24228,7 @@ const pp_type test_Map_bigint_string_type = {
     PP_VARIABLE_SIZE,
     "map<bigint, string>",
     &test_Map_bigint_string_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_bitset_bitset_info = {
@@ -8022,6 +24246,7 @@ const pp_type test_Map_bitset_bitset_type = {
     PP_VARIABLE_SIZE,
     "map<bitset, bitset>",
     &test_Map_bitset_bitset_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_char_u8_info = {
@@ -8039,6 +24264,7 @@ const pp_type test_Map_char_u8_type = {
     PP_VARIABLE_SIZE,
     "map<char, u8>",
     &test_Map_char_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_date_u8_info = {
@@ -8056,6 +24282,7 @@ const pp_type test_Map_date_u8_type = {
     PP_VARIABLE_SIZE,
     "map<date, u8>",
     &test_Map_date_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_enums_colors_Color_enums_colors_Level_info = {
@@ -8073,6 +24300,7 @@ const pp_type test_Map_enums_colors_Color_enums_colors_Level_type = {
     PP_VARIABLE_SIZE,
     "map<enums.colors.Color, enums.colors.Level>",
     &test_Map_enums_colors_Color_enums_colors_Level_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_enums_colors_Level_enums_colors_Color_info = {
@@ -8090,6 +24318,7 @@ const pp_type test_Map_enums_colors_Level_enums_colors_Color_type = {
     PP_VARIABLE_SIZE,
     "map<enums.colors.Level, enums.colors.Color>",
     &test_Map_enums_colors_Level_enums_colors_Color_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_f128_f16_info = {
@@ -8107,6 +24336,7 @@ const pp_type test_Map_f128_f16_type = {
     PP_VARIABLE_SIZE,
     "map<f128, f16>",
     &test_Map_f128_f16_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_f32_u8_info = {
@@ -8124,6 +24354,7 @@ const pp_type test_Map_f32_u8_type = {
     PP_VARIABLE_SIZE,
     "map<f32, u8>",
     &test_Map_f32_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_i32_u8_info = {
@@ -8141,6 +24372,7 @@ const pp_type test_Map_i32_u8_type = {
     PP_VARIABLE_SIZE,
     "map<i32, u8>",
     &test_Map_i32_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_messages_collections_Entry_messages_collections_Entry_info = {
@@ -8158,6 +24390,7 @@ const pp_type test_Map_messages_collections_Entry_messages_collections_Entry_typ
     PP_VARIABLE_SIZE,
     "map<messages.collections.Entry, messages.collections.Entry>",
     &test_Map_messages_collections_Entry_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_p8_p32_info = {
@@ -8175,6 +24408,7 @@ const pp_type test_Map_p8_p32_type = {
     PP_VARIABLE_SIZE,
     "map<p8, p32>",
     &test_Map_p8_p32_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_string_string_info = {
@@ -8192,6 +24426,7 @@ const pp_type test_Map_string_string_type = {
     PP_VARIABLE_SIZE,
     "map<string, string>",
     &test_Map_string_string_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_string_u32_info = {
@@ -8209,6 +24444,7 @@ const pp_type test_Map_string_u32_type = {
     PP_VARIABLE_SIZE,
     "map<string, u32>",
     &test_Map_string_u32_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_string_u8_info = {
@@ -8226,6 +24462,7 @@ const pp_type test_Map_string_u8_type = {
     PP_VARIABLE_SIZE,
     "map<string, u8>",
     &test_Map_string_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_structs_keys_Labeled_u8_info = {
@@ -8243,6 +24480,7 @@ const pp_type test_Map_structs_keys_Labeled_u8_type = {
     PP_VARIABLE_SIZE,
     "map<structs.keys.Labeled, u8>",
     &test_Map_structs_keys_Labeled_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_structs_keys_Pair_u8_info = {
@@ -8260,6 +24498,7 @@ const pp_type test_Map_structs_keys_Pair_u8_type = {
     PP_VARIABLE_SIZE,
     "map<structs.keys.Pair, u8>",
     &test_Map_structs_keys_Pair_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_structs_nested_Point_structs_types_SpecialTypes_info = {
@@ -8277,6 +24516,7 @@ const pp_type test_Map_structs_nested_Point_structs_types_SpecialTypes_type = {
     PP_VARIABLE_SIZE,
     "map<structs.nested.Point, structs.types.SpecialTypes>",
     &test_Map_structs_nested_Point_structs_types_SpecialTypes_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_u32_structs_empty_Empty_info = {
@@ -8294,6 +24534,7 @@ const pp_type test_Map_u32_structs_empty_Empty_type = {
     PP_VARIABLE_SIZE,
     "map<u32, structs.empty.Empty>",
     &test_Map_u32_structs_empty_Empty_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_u32_u64_info = {
@@ -8311,6 +24552,7 @@ const pp_type test_Map_u32_u64_type = {
     PP_VARIABLE_SIZE,
     "map<u32, u64>",
     &test_Map_u32_u64_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_u8_Map_u8_bool_info = {
@@ -8328,6 +24570,7 @@ const pp_type test_Map_u8_Map_u8_bool_type = {
     PP_VARIABLE_SIZE,
     "map<u8, map<u8, bool>>",
     &test_Map_u8_Map_u8_bool_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_u8_bool_info = {
@@ -8345,6 +24588,7 @@ const pp_type test_Map_u8_bool_type = {
     PP_VARIABLE_SIZE,
     "map<u8, bool>",
     &test_Map_u8_bool_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_u8_levels_structs_Bud_info = {
@@ -8362,6 +24606,7 @@ const pp_type test_Map_u8_levels_structs_Bud_type = {
     PP_VARIABLE_SIZE,
     "map<u8, levels.structs.Bud>",
     &test_Map_u8_levels_structs_Bud_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_u8_u8_info = {
@@ -8379,6 +24624,7 @@ const pp_type test_Map_u8_u8_type = {
     PP_VARIABLE_SIZE,
     "map<u8, u8>",
     &test_Map_u8_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_uuid_Array2_f32_info = {
@@ -8396,6 +24642,7 @@ const pp_type test_Map_uuid_Array2_f32_type = {
     PP_VARIABLE_SIZE,
     "map<uuid, [2]f32>",
     &test_Map_uuid_Array2_f32_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_uuid_u8_info = {
@@ -8413,6 +24660,7 @@ const pp_type test_Map_uuid_u8_type = {
     PP_VARIABLE_SIZE,
     "map<uuid, u8>",
     &test_Map_uuid_u8_info,
+    NULL,
 };
 
 static const pp_map_info test_Map_variants_shapes_Shape_variants_shapes_Shape_info = {
@@ -8430,6 +24678,7 @@ const pp_type test_Map_variants_shapes_Shape_variants_shapes_Shape_type = {
     PP_VARIABLE_SIZE,
     "map<variants.shapes.Shape, variants.shapes.Shape>",
     &test_Map_variants_shapes_Shape_variants_shapes_Shape_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_Array2_boxing_Fork_info = {
@@ -8445,6 +24694,7 @@ const pp_type test_OptionBox_Array2_boxing_Fork_type = {
     PP_VARIABLE_SIZE,
     "option<[2]boxing.Fork>",
     &test_OptionBox_Array2_boxing_Fork_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_Array2_messages_collections_Entry_info = {
@@ -8460,6 +24710,7 @@ const pp_type test_OptionBox_Array2_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "option<[2]messages.collections.Entry>",
     &test_OptionBox_Array2_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_Array2_string_info = {
@@ -8475,6 +24726,7 @@ const pp_type test_OptionBox_Array2_string_type = {
     PP_VARIABLE_SIZE,
     "option<[2]string>",
     &test_OptionBox_Array2_string_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_Array2_u8_info = {
@@ -8490,6 +24742,7 @@ const pp_type test_OptionBox_Array2_u8_type = {
     3,
     "option<[2]u8>",
     &test_OptionBox_Array2_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_Array4194304_u8_info = {
@@ -8505,6 +24758,7 @@ const pp_type test_OptionBox_Array4194304_u8_type = {
     4194305,
     "option<[4194304]u8>",
     &test_OptionBox_Array4194304_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_boxing_Node_info = {
@@ -8520,6 +24774,7 @@ const pp_type test_OptionBox_boxing_Node_type = {
     PP_VARIABLE_SIZE,
     "option<boxing.Node>",
     &test_OptionBox_boxing_Node_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_boxing_Point_info = {
@@ -8535,6 +24790,7 @@ const pp_type test_OptionBox_boxing_Point_type = {
     9,
     "option<boxing.Point>",
     &test_OptionBox_boxing_Point_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_boxing_Tree_info = {
@@ -8550,6 +24806,7 @@ const pp_type test_OptionBox_boxing_Tree_type = {
     PP_VARIABLE_SIZE,
     "option<boxing.Tree>",
     &test_OptionBox_boxing_Tree_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_levels_messages_Vine_info = {
@@ -8565,6 +24822,7 @@ const pp_type test_OptionBox_levels_messages_Vine_type = {
     PP_VARIABLE_SIZE,
     "option<levels.messages.Vine>",
     &test_OptionBox_levels_messages_Vine_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_levels_structs_Branch_info = {
@@ -8580,6 +24838,7 @@ const pp_type test_OptionBox_levels_structs_Branch_type = {
     PP_VARIABLE_SIZE,
     "option<levels.structs.Branch>",
     &test_OptionBox_levels_structs_Branch_info,
+    NULL,
 };
 
 static const pp_option_info test_OptionBox_messages_nested_NamedFields_info = {
@@ -8595,6 +24854,7 @@ const pp_type test_OptionBox_messages_nested_NamedFields_type = {
     PP_VARIABLE_SIZE,
     "option<messages.nested.NamedFields>",
     &test_OptionBox_messages_nested_NamedFields_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array10_bool_info = {
@@ -8610,6 +24870,7 @@ const pp_type test_Option_Array10_bool_type = {
     3,
     "option<[10]bool>",
     &test_Option_Array10_bool_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array2_List_u8_info = {
@@ -8625,6 +24886,7 @@ const pp_type test_Option_Array2_List_u8_type = {
     PP_VARIABLE_SIZE,
     "option<[2][]u8>",
     &test_Option_Array2_List_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array2_enums_colors_Level_info = {
@@ -8640,6 +24902,7 @@ const pp_type test_Option_Array2_enums_colors_Level_type = {
     5,
     "option<[2]enums.colors.Level>",
     &test_Option_Array2_enums_colors_Level_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array2_levels_structs_Bud_info = {
@@ -8655,6 +24918,7 @@ const pp_type test_Option_Array2_levels_structs_Bud_type = {
     11,
     "option<[2]levels.structs.Bud>",
     &test_Option_Array2_levels_structs_Bud_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array2_string_info = {
@@ -8670,6 +24934,7 @@ const pp_type test_Option_Array2_string_type = {
     PP_VARIABLE_SIZE,
     "option<[2]string>",
     &test_Option_Array2_string_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array3_u16_info = {
@@ -8685,6 +24950,7 @@ const pp_type test_Option_Array3_u16_type = {
     7,
     "option<[3]u16>",
     &test_Option_Array3_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array3_u8_info = {
@@ -8700,6 +24966,7 @@ const pp_type test_Option_Array3_u8_type = {
     4,
     "option<[3]u8>",
     &test_Option_Array3_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Array4_u16_info = {
@@ -8715,6 +24982,7 @@ const pp_type test_Option_Array4_u16_type = {
     9,
     "option<[4]u16>",
     &test_Option_Array4_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Fixed10_2_info = {
@@ -8730,6 +24998,7 @@ const pp_type test_Option_Fixed10_2_type = {
     9,
     "option<fixed<10, 2>>",
     &test_Option_Fixed10_2_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Fixed38_0_info = {
@@ -8745,6 +25014,7 @@ const pp_type test_Option_Fixed38_0_type = {
     17,
     "option<fixed<38, 0>>",
     &test_Option_Fixed38_0_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_bigint_info = {
@@ -8760,6 +25030,7 @@ const pp_type test_Option_List_bigint_type = {
     PP_VARIABLE_SIZE,
     "option<[]bigint>",
     &test_Option_List_bigint_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_enums_colors_Color_info = {
@@ -8775,6 +25046,7 @@ const pp_type test_Option_List_enums_colors_Color_type = {
     PP_VARIABLE_SIZE,
     "option<[]enums.colors.Color>",
     &test_Option_List_enums_colors_Color_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_f128_info = {
@@ -8790,6 +25062,7 @@ const pp_type test_Option_List_f128_type = {
     PP_VARIABLE_SIZE,
     "option<[]f128>",
     &test_Option_List_f128_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_levels_structs_Bud_info = {
@@ -8805,6 +25078,7 @@ const pp_type test_Option_List_levels_structs_Bud_type = {
     PP_VARIABLE_SIZE,
     "option<[]levels.structs.Bud>",
     &test_Option_List_levels_structs_Bud_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_messages_collections_Entry_info = {
@@ -8820,6 +25094,7 @@ const pp_type test_Option_List_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "option<[]messages.collections.Entry>",
     &test_Option_List_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_string_info = {
@@ -8835,6 +25110,7 @@ const pp_type test_Option_List_string_type = {
     PP_VARIABLE_SIZE,
     "option<[]string>",
     &test_Option_List_string_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_u16_info = {
@@ -8850,6 +25126,7 @@ const pp_type test_Option_List_u16_type = {
     PP_VARIABLE_SIZE,
     "option<[]u16>",
     &test_Option_List_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_u32_info = {
@@ -8865,6 +25142,7 @@ const pp_type test_Option_List_u32_type = {
     PP_VARIABLE_SIZE,
     "option<[]u32>",
     &test_Option_List_u32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_u8_info = {
@@ -8880,6 +25158,7 @@ const pp_type test_Option_List_u8_type = {
     PP_VARIABLE_SIZE,
     "option<[]u8>",
     &test_Option_List_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_List_variants_shapes_Shape_info = {
@@ -8895,6 +25174,7 @@ const pp_type test_Option_List_variants_shapes_Shape_type = {
     PP_VARIABLE_SIZE,
     "option<[]variants.shapes.Shape>",
     &test_Option_List_variants_shapes_Shape_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_Fixed10_2_string_info = {
@@ -8910,6 +25190,7 @@ const pp_type test_Option_Map_Fixed10_2_string_type = {
     PP_VARIABLE_SIZE,
     "option<map<fixed<10, 2>, string>>",
     &test_Option_Map_Fixed10_2_string_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_bigint_string_info = {
@@ -8925,6 +25206,7 @@ const pp_type test_Option_Map_bigint_string_type = {
     PP_VARIABLE_SIZE,
     "option<map<bigint, string>>",
     &test_Option_Map_bigint_string_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_enums_colors_Color_enums_colors_Level_info = {
@@ -8940,6 +25222,7 @@ const pp_type test_Option_Map_enums_colors_Color_enums_colors_Level_type = {
     PP_VARIABLE_SIZE,
     "option<map<enums.colors.Color, enums.colors.Level>>",
     &test_Option_Map_enums_colors_Color_enums_colors_Level_info,
+    NULL,
 };
 
 static const pp_option_info
@@ -8956,6 +25239,7 @@ const pp_type test_Option_Map_messages_collections_Entry_messages_collections_En
     PP_VARIABLE_SIZE,
     "option<map<messages.collections.Entry, messages.collections.Entry>>",
     &test_Option_Map_messages_collections_Entry_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_string_u32_info = {
@@ -8971,6 +25255,7 @@ const pp_type test_Option_Map_string_u32_type = {
     PP_VARIABLE_SIZE,
     "option<map<string, u32>>",
     &test_Option_Map_string_u32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_string_u8_info = {
@@ -8986,6 +25271,7 @@ const pp_type test_Option_Map_string_u8_type = {
     PP_VARIABLE_SIZE,
     "option<map<string, u8>>",
     &test_Option_Map_string_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_uuid_Array2_f32_info = {
@@ -9001,6 +25287,7 @@ const pp_type test_Option_Map_uuid_Array2_f32_type = {
     PP_VARIABLE_SIZE,
     "option<map<uuid, [2]f32>>",
     &test_Option_Map_uuid_Array2_f32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Map_variants_shapes_Shape_variants_shapes_Shape_info = {
@@ -9016,6 +25303,7 @@ const pp_type test_Option_Map_variants_shapes_Shape_variants_shapes_Shape_type =
     PP_VARIABLE_SIZE,
     "option<map<variants.shapes.Shape, variants.shapes.Shape>>",
     &test_Option_Map_variants_shapes_Shape_variants_shapes_Shape_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_OptionBox_boxing_Point_info = {
@@ -9031,6 +25319,7 @@ const pp_type test_Option_OptionBox_boxing_Point_type = {
     10,
     "option<option<boxing.Point>>",
     &test_Option_OptionBox_boxing_Point_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_Array3_u8_info = {
@@ -9046,6 +25335,7 @@ const pp_type test_Option_Option_Array3_u8_type = {
     5,
     "option<option<[3]u8>>",
     &test_Option_Option_Array3_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_List_u8_info = {
@@ -9061,6 +25351,7 @@ const pp_type test_Option_Option_List_u8_type = {
     PP_VARIABLE_SIZE,
     "option<option<[]u8>>",
     &test_Option_Option_List_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_Map_string_u8_info = {
@@ -9076,6 +25367,7 @@ const pp_type test_Option_Option_Map_string_u8_type = {
     PP_VARIABLE_SIZE,
     "option<option<map<string, u8>>>",
     &test_Option_Option_Map_string_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_bool_info = {
@@ -9091,6 +25383,7 @@ const pp_type test_Option_Option_bool_type = {
     3,
     "option<option<bool>>",
     &test_Option_Option_bool_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_char_info = {
@@ -9106,6 +25399,7 @@ const pp_type test_Option_Option_char_type = {
     6,
     "option<option<char>>",
     &test_Option_Option_char_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_date_info = {
@@ -9121,6 +25415,7 @@ const pp_type test_Option_Option_date_type = {
     6,
     "option<option<date>>",
     &test_Option_Option_date_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_duration_info = {
@@ -9136,6 +25431,7 @@ const pp_type test_Option_Option_duration_type = {
     10,
     "option<option<duration>>",
     &test_Option_Option_duration_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_f32_info = {
@@ -9151,6 +25447,7 @@ const pp_type test_Option_Option_f32_type = {
     6,
     "option<option<f32>>",
     &test_Option_Option_f32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_f64_info = {
@@ -9166,6 +25463,7 @@ const pp_type test_Option_Option_f64_type = {
     10,
     "option<option<f64>>",
     &test_Option_Option_f64_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_i128_info = {
@@ -9181,6 +25479,7 @@ const pp_type test_Option_Option_i128_type = {
     18,
     "option<option<i128>>",
     &test_Option_Option_i128_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_i16_info = {
@@ -9196,6 +25495,7 @@ const pp_type test_Option_Option_i16_type = {
     4,
     "option<option<i16>>",
     &test_Option_Option_i16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_i32_info = {
@@ -9211,6 +25511,7 @@ const pp_type test_Option_Option_i32_type = {
     6,
     "option<option<i32>>",
     &test_Option_Option_i32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_i64_info = {
@@ -9226,6 +25527,7 @@ const pp_type test_Option_Option_i64_type = {
     10,
     "option<option<i64>>",
     &test_Option_Option_i64_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_i8_info = {
@@ -9241,6 +25543,7 @@ const pp_type test_Option_Option_i8_type = {
     3,
     "option<option<i8>>",
     &test_Option_Option_i8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_messages_optional_fields_GeneralFields_info = {
@@ -9256,6 +25559,7 @@ const pp_type test_Option_Option_messages_optional_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "option<option<messages.optional_fields.GeneralFields>>",
     &test_Option_Option_messages_optional_fields_GeneralFields_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_microtime_info = {
@@ -9271,6 +25575,7 @@ const pp_type test_Option_Option_microtime_type = {
     10,
     "option<option<microtime>>",
     &test_Option_Option_microtime_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_millitime_info = {
@@ -9286,6 +25591,7 @@ const pp_type test_Option_Option_millitime_type = {
     10,
     "option<option<millitime>>",
     &test_Option_Option_millitime_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_nanotime_info = {
@@ -9301,6 +25607,7 @@ const pp_type test_Option_Option_nanotime_type = {
     10,
     "option<option<nanotime>>",
     &test_Option_Option_nanotime_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_string_info = {
@@ -9316,6 +25623,7 @@ const pp_type test_Option_Option_string_type = {
     PP_VARIABLE_SIZE,
     "option<option<string>>",
     &test_Option_Option_string_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_u128_info = {
@@ -9331,6 +25639,7 @@ const pp_type test_Option_Option_u128_type = {
     18,
     "option<option<u128>>",
     &test_Option_Option_u128_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_u16_info = {
@@ -9346,6 +25655,7 @@ const pp_type test_Option_Option_u16_type = {
     4,
     "option<option<u16>>",
     &test_Option_Option_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_u32_info = {
@@ -9361,6 +25671,7 @@ const pp_type test_Option_Option_u32_type = {
     6,
     "option<option<u32>>",
     &test_Option_Option_u32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_u64_info = {
@@ -9376,6 +25687,7 @@ const pp_type test_Option_Option_u64_type = {
     10,
     "option<option<u64>>",
     &test_Option_Option_u64_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_u8_info = {
@@ -9391,6 +25703,7 @@ const pp_type test_Option_Option_u8_type = {
     3,
     "option<option<u8>>",
     &test_Option_Option_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Option_uuid_info = {
@@ -9406,6 +25719,7 @@ const pp_type test_Option_Option_uuid_type = {
     18,
     "option<option<uuid>>",
     &test_Option_Option_uuid_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Set_messages_collections_Entry_info = {
@@ -9421,6 +25735,7 @@ const pp_type test_Option_Set_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "option<set<messages.collections.Entry>>",
     &test_Option_Set_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_Set_uuid_info = {
@@ -9436,6 +25751,7 @@ const pp_type test_Option_Set_uuid_type = {
     PP_VARIABLE_SIZE,
     "option<set<uuid>>",
     &test_Option_Set_uuid_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_bigint_info = {
@@ -9451,6 +25767,7 @@ const pp_type test_Option_bigint_type = {
     PP_VARIABLE_SIZE,
     "option<bigint>",
     &test_Option_bigint_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_bitset_info = {
@@ -9466,6 +25783,7 @@ const pp_type test_Option_bitset_type = {
     PP_VARIABLE_SIZE,
     "option<bitset>",
     &test_Option_bitset_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_bool_info = {
@@ -9481,6 +25799,7 @@ const pp_type test_Option_bool_type = {
     2,
     "option<bool>",
     &test_Option_bool_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_boxing_Point_info = {
@@ -9496,6 +25815,7 @@ const pp_type test_Option_boxing_Point_type = {
     9,
     "option<boxing.Point>",
     &test_Option_boxing_Point_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_char_info = {
@@ -9511,6 +25831,7 @@ const pp_type test_Option_char_type = {
     5,
     "option<char>",
     &test_Option_char_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_date_info = {
@@ -9526,6 +25847,7 @@ const pp_type test_Option_date_type = {
     5,
     "option<date>",
     &test_Option_date_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_duration_info = {
@@ -9541,6 +25863,7 @@ const pp_type test_Option_duration_type = {
     9,
     "option<duration>",
     &test_Option_duration_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_enums_colors_Color_info = {
@@ -9556,6 +25879,7 @@ const pp_type test_Option_enums_colors_Color_type = {
     2,
     "option<enums.colors.Color>",
     &test_Option_enums_colors_Color_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_f128_info = {
@@ -9571,6 +25895,7 @@ const pp_type test_Option_f128_type = {
     17,
     "option<f128>",
     &test_Option_f128_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_f16_info = {
@@ -9586,6 +25911,7 @@ const pp_type test_Option_f16_type = {
     3,
     "option<f16>",
     &test_Option_f16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_f32_info = {
@@ -9601,6 +25927,7 @@ const pp_type test_Option_f32_type = {
     5,
     "option<f32>",
     &test_Option_f32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_f64_info = {
@@ -9616,6 +25943,7 @@ const pp_type test_Option_f64_type = {
     9,
     "option<f64>",
     &test_Option_f64_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_i128_info = {
@@ -9631,6 +25959,7 @@ const pp_type test_Option_i128_type = {
     17,
     "option<i128>",
     &test_Option_i128_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_i16_info = {
@@ -9646,6 +25975,7 @@ const pp_type test_Option_i16_type = {
     3,
     "option<i16>",
     &test_Option_i16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_i32_info = {
@@ -9661,6 +25991,7 @@ const pp_type test_Option_i32_type = {
     5,
     "option<i32>",
     &test_Option_i32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_i64_info = {
@@ -9676,6 +26007,7 @@ const pp_type test_Option_i64_type = {
     9,
     "option<i64>",
     &test_Option_i64_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_i8_info = {
@@ -9691,6 +26023,7 @@ const pp_type test_Option_i8_type = {
     2,
     "option<i8>",
     &test_Option_i8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_levels_structs_Bud_info = {
@@ -9706,6 +26039,7 @@ const pp_type test_Option_levels_structs_Bud_type = {
     6,
     "option<levels.structs.Bud>",
     &test_Option_levels_structs_Bud_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_levels_structs_Leaf_info = {
@@ -9721,6 +26055,7 @@ const pp_type test_Option_levels_structs_Leaf_type = {
     5,
     "option<levels.structs.Leaf>",
     &test_Option_levels_structs_Leaf_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_levels_structs_Twig_info = {
@@ -9736,6 +26071,7 @@ const pp_type test_Option_levels_structs_Twig_type = {
     5,
     "option<levels.structs.Twig>",
     &test_Option_levels_structs_Twig_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_messages_empty_Empty_info = {
@@ -9751,6 +26087,7 @@ const pp_type test_Option_messages_empty_Empty_type = {
     PP_VARIABLE_SIZE,
     "option<messages.empty.Empty>",
     &test_Option_messages_empty_Empty_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_messages_fields_GeneralFields_info = {
@@ -9766,6 +26103,7 @@ const pp_type test_Option_messages_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "option<messages.fields.GeneralFields>",
     &test_Option_messages_fields_GeneralFields_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_messages_nested_Label_info = {
@@ -9781,6 +26119,7 @@ const pp_type test_Option_messages_nested_Label_type = {
     PP_VARIABLE_SIZE,
     "option<messages.nested.Label>",
     &test_Option_messages_nested_Label_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_messages_optional_fields_GeneralFields_info = {
@@ -9796,6 +26135,7 @@ const pp_type test_Option_messages_optional_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "option<messages.optional_fields.GeneralFields>",
     &test_Option_messages_optional_fields_GeneralFields_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_microtime_info = {
@@ -9811,6 +26151,7 @@ const pp_type test_Option_microtime_type = {
     9,
     "option<microtime>",
     &test_Option_microtime_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_millitime_info = {
@@ -9826,6 +26167,7 @@ const pp_type test_Option_millitime_type = {
     9,
     "option<millitime>",
     &test_Option_millitime_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_nanotime_info = {
@@ -9841,6 +26183,7 @@ const pp_type test_Option_nanotime_type = {
     9,
     "option<nanotime>",
     &test_Option_nanotime_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_p32_info = {
@@ -9856,6 +26199,7 @@ const pp_type test_Option_p32_type = {
     5,
     "option<p32>",
     &test_Option_p32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_p8_info = {
@@ -9871,6 +26215,7 @@ const pp_type test_Option_p8_type = {
     2,
     "option<p8>",
     &test_Option_p8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_renames_NodeLink_info = {
@@ -9886,6 +26231,7 @@ const pp_type test_Option_renames_NodeLink_type = {
     2,
     "option<renames.NodeRef>",
     &test_Option_renames_NodeLink_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_string_info = {
@@ -9901,6 +26247,7 @@ const pp_type test_Option_string_type = {
     PP_VARIABLE_SIZE,
     "option<string>",
     &test_Option_string_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_structs_empty_Empty_info = {
@@ -9916,6 +26263,7 @@ const pp_type test_Option_structs_empty_Empty_type = {
     1,
     "option<structs.empty.Empty>",
     &test_Option_structs_empty_Empty_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_structs_nested_Point_info = {
@@ -9931,6 +26279,7 @@ const pp_type test_Option_structs_nested_Point_type = {
     9,
     "option<structs.nested.Point>",
     &test_Option_structs_nested_Point_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_structs_optional_fields_GeneralFields_info = {
@@ -9946,6 +26295,7 @@ const pp_type test_Option_structs_optional_fields_GeneralFields_type = {
     PP_VARIABLE_SIZE,
     "option<structs.optional_fields.GeneralFields>",
     &test_Option_structs_optional_fields_GeneralFields_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_structs_optional_values_Color_info = {
@@ -9961,6 +26311,7 @@ const pp_type test_Option_structs_optional_values_Color_type = {
     2,
     "option<structs.optional_values.Color>",
     &test_Option_structs_optional_values_Color_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_structs_optional_values_Shape_info = {
@@ -9976,6 +26327,7 @@ const pp_type test_Option_structs_optional_values_Shape_type = {
     PP_VARIABLE_SIZE,
     "option<structs.optional_values.Shape>",
     &test_Option_structs_optional_values_Shape_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_structs_types_SpecialTypes_info = {
@@ -9991,6 +26343,7 @@ const pp_type test_Option_structs_types_SpecialTypes_type = {
     PP_VARIABLE_SIZE,
     "option<structs.types.SpecialTypes>",
     &test_Option_structs_types_SpecialTypes_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_timeofday_info = {
@@ -10006,6 +26359,7 @@ const pp_type test_Option_timeofday_type = {
     9,
     "option<timeofday>",
     &test_Option_timeofday_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_u128_info = {
@@ -10021,6 +26375,7 @@ const pp_type test_Option_u128_type = {
     17,
     "option<u128>",
     &test_Option_u128_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_u16_info = {
@@ -10036,6 +26391,7 @@ const pp_type test_Option_u16_type = {
     3,
     "option<u16>",
     &test_Option_u16_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_u32_info = {
@@ -10051,6 +26407,7 @@ const pp_type test_Option_u32_type = {
     5,
     "option<u32>",
     &test_Option_u32_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_u64_info = {
@@ -10066,6 +26423,7 @@ const pp_type test_Option_u64_type = {
     9,
     "option<u64>",
     &test_Option_u64_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_u8_info = {
@@ -10081,6 +26439,7 @@ const pp_type test_Option_u8_type = {
     2,
     "option<u8>",
     &test_Option_u8_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_uuid_info = {
@@ -10096,6 +26455,7 @@ const pp_type test_Option_uuid_type = {
     17,
     "option<uuid>",
     &test_Option_uuid_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_variants_optional_cases_GeneralCases_info = {
@@ -10111,6 +26471,7 @@ const pp_type test_Option_variants_optional_cases_GeneralCases_type = {
     PP_VARIABLE_SIZE,
     "option<variants.optional_cases.GeneralCases>",
     &test_Option_variants_optional_cases_GeneralCases_info,
+    NULL,
 };
 
 static const pp_option_info test_Option_variants_shapes_Shape_info = {
@@ -10126,6 +26487,7 @@ const pp_type test_Option_variants_shapes_Shape_type = {
     PP_VARIABLE_SIZE,
     "option<variants.shapes.Shape>",
     &test_Option_variants_shapes_Shape_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_Fixed5_0_info = {&test_Fixed5_0_type};
@@ -10137,6 +26499,7 @@ const pp_type test_Set_Fixed5_0_type = {
     PP_VARIABLE_SIZE,
     "set<fixed<5, 0>>",
     &test_Set_Fixed5_0_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_List_u8_info = {&test_List_u8_type};
@@ -10148,6 +26511,7 @@ const pp_type test_Set_List_u8_type = {
     PP_VARIABLE_SIZE,
     "set<[]u8>",
     &test_Set_List_u8_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_Set_u8_info = {&test_Set_u8_type};
@@ -10159,6 +26523,7 @@ const pp_type test_Set_Set_u8_type = {
     PP_VARIABLE_SIZE,
     "set<set<u8>>",
     &test_Set_Set_u8_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_bigint_info = {&pp_bigint_type};
@@ -10170,6 +26535,7 @@ const pp_type test_Set_bigint_type = {
     PP_VARIABLE_SIZE,
     "set<bigint>",
     &test_Set_bigint_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_bool_info = {&pp_bool_type};
@@ -10181,6 +26547,7 @@ const pp_type test_Set_bool_type = {
     PP_VARIABLE_SIZE,
     "set<bool>",
     &test_Set_bool_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_f16_info = {&pp_f16_type};
@@ -10192,6 +26559,7 @@ const pp_type test_Set_f16_type = {
     PP_VARIABLE_SIZE,
     "set<f16>",
     &test_Set_f16_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_messages_collections_Entry_info = {
@@ -10205,6 +26573,7 @@ const pp_type test_Set_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "set<messages.collections.Entry>",
     &test_Set_messages_collections_Entry_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_string_info = {&pp_string_type};
@@ -10216,6 +26585,7 @@ const pp_type test_Set_string_type = {
     PP_VARIABLE_SIZE,
     "set<string>",
     &test_Set_string_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_structs_empty_Empty_info = {&test_structs_empty_Empty_type};
@@ -10227,6 +26597,7 @@ const pp_type test_Set_structs_empty_Empty_type = {
     PP_VARIABLE_SIZE,
     "set<structs.empty.Empty>",
     &test_Set_structs_empty_Empty_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_structs_nested_Point_info = {&test_structs_nested_Point_type};
@@ -10238,6 +26609,7 @@ const pp_type test_Set_structs_nested_Point_type = {
     PP_VARIABLE_SIZE,
     "set<structs.nested.Point>",
     &test_Set_structs_nested_Point_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_u32_info = {&pp_u32_type};
@@ -10249,6 +26621,7 @@ const pp_type test_Set_u32_type = {
     PP_VARIABLE_SIZE,
     "set<u32>",
     &test_Set_u32_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_u8_info = {&pp_u8_type};
@@ -10260,6 +26633,7 @@ const pp_type test_Set_u8_type = {
     PP_VARIABLE_SIZE,
     "set<u8>",
     &test_Set_u8_info,
+    NULL,
 };
 
 static const pp_list_info test_Set_uuid_info = {&pp_uuid_type};
@@ -10271,6 +26645,7 @@ const pp_type test_Set_uuid_type = {
     PP_VARIABLE_SIZE,
     "set<uuid>",
     &test_Set_uuid_info,
+    NULL,
 };
 
 static pp_error test_deprecated_OldGreeter_call(

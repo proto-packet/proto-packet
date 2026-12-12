@@ -1,5 +1,5 @@
-use crate::c::{CContext, CGenerator, CMember, CType, CTypeDec};
-use crate::{FieldLayout, StructLayout};
+use crate::c::{CContext, CGenerator, CMember, CType, CTypeDec, CValue};
+use crate::{FieldLayout, FieldPresence, StructLayout};
 use proto_packet_tree::TypeDec;
 
 /// A statement of the body of an inline function.
@@ -9,6 +9,9 @@ pub(crate) enum CStatement {
 
     /// A call with the `head` before its arguments, which go on their own lines when it is long.
     Call(String, Vec<String>),
+
+    /// An `if` of the condition, with the statements of its block, each without its `;`.
+    If(String, Vec<String>),
 }
 
 /// An inline function of the header that calls the runtime.
@@ -73,6 +76,47 @@ impl CInline {
                 CStatement::Call(format!("{runtime}("), args),
                 CStatement::Line("return value".to_string()),
             ],
+        }
+    }
+
+    /// Creates the getter of a fixed-size field of a struct ref, which gets its `read` in place.
+    ///
+    /// # Note
+    /// - The getter of an optional field gets the `view` of its option when its `presence` is true.
+    /// - A ref with no data gets the `zero` of the field.
+    pub(crate) fn struct_field(
+        name: String,
+        view: &str,
+        params: Vec<String>,
+        read: String,
+        presence: Option<String>,
+        zero: &str,
+    ) -> Self {
+        let body: Vec<CStatement> = match presence {
+            Some(presence) => vec![
+                CStatement::Line(format!("{view} value = {{false, {zero}}}")),
+                CStatement::If(
+                    format!("ref.data != NULL && {presence}"),
+                    vec![
+                        "value.present = true".to_string(),
+                        format!("value.value = {read}"),
+                    ],
+                ),
+                CStatement::Line("return value".to_string()),
+            ],
+            None => vec![
+                CStatement::If(
+                    "ref.data == NULL".to_string(),
+                    vec![format!("return {zero}")],
+                ),
+                CStatement::Line(format!("return {read}")),
+            ],
+        };
+        Self {
+            name,
+            returns: view.to_string(),
+            params,
+            body,
         }
     }
 
@@ -173,6 +217,13 @@ impl CGenerator {
                 CStatement::Call(head, args) => {
                     self.write_list(code, 1, head.as_str(), args, ");", false)
                 }
+                CStatement::If(condition, lines) => {
+                    code.push_str(&format!("{}if ({condition}) {{\n", Self::INDENT));
+                    for line in lines {
+                        self.write_declaration(code, 2, line.as_str(), ";");
+                    }
+                    code.push_str(&format!("{}}}\n", Self::INDENT));
+                }
             }
         }
         code.push_str("}\n");
@@ -191,7 +242,7 @@ impl CGenerator {
         match type_dec.type_dec {
             TypeDec::Struct(structure) => {
                 let layout: StructLayout = StructLayout::new(context.layout(), structure);
-                functions.extend(Self::struct_getters(context, name, &members));
+                functions.extend(Self::struct_getters(context, name, &members, &layout));
                 functions.extend(Self::buf_functions(name, true));
                 functions.extend(Self::struct_setters(context, name, &members, None));
                 functions.extend(Self::mut_functions(name));
@@ -373,22 +424,84 @@ impl CGenerator {
 impl CGenerator {
     //! Form Getters
 
-    /// Gets the getter of each field of the struct with the C `name`.
-    fn struct_getters(context: &CContext<'_>, name: &str, members: &[CMember<'_>]) -> Vec<CInline> {
+    /// Gets the getter of each field of the struct with the C `name` & the `layout`.
+    ///
+    /// # Note
+    /// - A field the runtime doesn't need to read is read in place, for speed.
+    fn struct_getters(
+        context: &CContext<'_>,
+        name: &str,
+        members: &[CMember<'_>],
+        layout: &StructLayout,
+    ) -> Vec<CInline> {
         members
             .iter()
             .enumerate()
             .filter_map(|(index, member): (usize, &CMember<'_>)| {
                 let c_type: &CType = member.c_type.as_ref()?;
+                let getter: String = format!("{name}Ref_get_{}", member.member);
+                let view: String = context.view_type(c_type);
+                let params: Vec<String> = vec![format!("{name}Ref ref")];
+                let field: FieldLayout = layout.fields()[index];
+                let presence: FieldPresence = layout.presences()[index];
+                if let Some((read, zero)) = Self::field_read(context, c_type, field, presence) {
+                    let presence: Option<String> = Self::field_presence(&read, presence);
+                    return Some(CInline::struct_field(
+                        getter, &view, params, read, presence, zero,
+                    ));
+                }
                 Some(CInline::view(
-                    format!("{name}Ref_get_{}", member.member),
-                    context.view_type(c_type).as_str(),
-                    vec![format!("{name}Ref ref")],
+                    getter,
+                    view.as_str(),
+                    params,
                     "pp_ref_struct_field",
                     Self::args(name, &["ref.data", "ref.len", &index.to_string()]),
                 ))
             })
             .collect()
+    }
+
+    /// Gets the C expression that reads the field of the `c_type` in place, & its zero.
+    ///
+    /// # Note
+    /// - It is `None` for a field the runtime reads, which isn't a number, a `bool` or an enum.
+    fn field_read(
+        context: &CContext<'_>,
+        c_type: &CType,
+        field: FieldLayout,
+        presence: FieldPresence,
+    ) -> Option<(String, &'static str)> {
+        let base: &CType = match (c_type, presence) {
+            (CType::Option(base), FieldPresence::Bit { .. } | FieldPresence::Zero) => base,
+            (c_type, FieldPresence::Required) => c_type,
+            _ => return None,
+        };
+        let (kind, zero): (&str, &str) = CValue::in_place(context, base)?;
+        match field {
+            FieldLayout::Bit { offset, bit } if kind == "bool" => {
+                Some((format!("pp_read_bit(ref.data, {offset}, {bit})"), zero))
+            }
+            FieldLayout::Bytes { offset, .. } if kind != "bool" => {
+                let at: String = if offset == 0 {
+                    "ref.data".to_string()
+                } else {
+                    format!("ref.data + {offset}")
+                };
+                Some((format!("pp_read_{kind}({at})"), zero))
+            }
+            _ => None,
+        }
+    }
+
+    /// Gets the C expression of whether an optional field whose value has the `read` is present.
+    fn field_presence(read: &str, presence: FieldPresence) -> Option<String> {
+        match presence {
+            FieldPresence::Bit { offset, bit } => {
+                Some(format!("pp_read_bit(ref.data, {offset}, {bit})"))
+            }
+            FieldPresence::Zero => Some(format!("{read} != 0")),
+            FieldPresence::Required | FieldPresence::Empty => None,
+        }
     }
 
     /// Gets the getter of each field of the message with the C `name`, & of its unknown fields.

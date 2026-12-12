@@ -5,17 +5,20 @@ use proto_packet_tree::TypeDec;
 impl CGenerator {
     //! Source
 
-    /// Generates the source file of the `context`: the `pp_type` of each type & shape, & the
-    /// `pp_service_info` of each service.
+    /// Generates the source file of the `context`: the codec & the `pp_type` of each type, the
+    /// `pp_type` of each shape, & the `pp_service_info` of each service.
     ///
     /// # Note
     /// - The header declares each `pp_type`, so a type can hold itself through a shape.
+    /// - The functions of the codecs are declared first, so a codec can call any other.
     pub(crate) fn gen_source(&self, context: &CContext<'_>) -> GeneratedFile {
         let mut code: String = format!(
             "#include \"{}\"\n\n#include <stddef.h>\n",
             self.header_file_name()
         );
+        self.write_codec_decs(context, &mut code);
         for type_dec in context.type_decs() {
+            self.write_codec(context, type_dec, &mut code);
             match type_dec.type_dec {
                 TypeDec::Struct(_) => self.write_struct_type(context, type_dec, &mut code),
                 TypeDec::Message(_) => self.write_message_type(context, type_dec, &mut code),
@@ -72,6 +75,11 @@ impl CGenerator {
                 .fixed_size(type_dec.qualified_name().to_ref()),
             _ => None,
         };
+        let codec: String = if Self::has_codec(type_dec) {
+            format!("&{name}_codec")
+        } else {
+            "NULL".to_string()
+        };
         let items: Vec<String> = vec![
             kind.to_string(),
             format!("sizeof({name})"),
@@ -79,6 +87,7 @@ impl CGenerator {
             self.fixed_size_text(fixed_size),
             self.string_literal(type_dec.schema_name().as_str()),
             format!("&{name}_info"),
+            codec,
         ];
         code.push('\n');
         self.write_list(
@@ -117,6 +126,7 @@ impl CGenerator {
             self.fixed_size_text(context.fixed_size(c_type)),
             self.string_literal(SchemaWriter.type_tag_text(&c_type.type_tag()).as_str()),
             format!("&{name}_info"),
+            "NULL".to_string(),
         ];
         code.push('\n');
         let head: String = format!("const pp_type {descriptor} = {{");

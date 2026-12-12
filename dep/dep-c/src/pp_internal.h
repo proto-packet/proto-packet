@@ -19,12 +19,6 @@
 #error "the runtime needs 8-bit bytes"
 #endif
 
-/** The size of an end of an end list. */
-#define PP_END_SIZE 4
-
-/** The nanoseconds of a day. */
-#define PP_DAY_NANOS 86400000000000ULL
-
 /** The C layout of every list, set & map. */
 typedef struct pp_list_layout {
     void *data;
@@ -48,35 +42,6 @@ typedef struct pp_mut_layout {
 #define PP_FIELD_LEVELS (PP_MAX_NESTED_LEVELS - 1)
 
 /* Bytes */
-
-static inline uint16_t pp_read_u16(const uint8_t *p) {
-    return (uint16_t)(p[0] | (p[1] << 8));
-}
-
-static inline uint32_t pp_read_u32(const uint8_t *p) {
-    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
-}
-
-static inline uint64_t pp_read_u64(const uint8_t *p) {
-    return (uint64_t)pp_read_u32(p) | ((uint64_t)pp_read_u32(p + 4) << 32);
-}
-
-static inline void pp_put_u16(uint8_t *p, uint16_t v) {
-    p[0] = (uint8_t)v;
-    p[1] = (uint8_t)(v >> 8);
-}
-
-static inline void pp_put_u32(uint8_t *p, uint32_t v) {
-    p[0] = (uint8_t)v;
-    p[1] = (uint8_t)(v >> 8);
-    p[2] = (uint8_t)(v >> 16);
-    p[3] = (uint8_t)(v >> 24);
-}
-
-static inline void pp_put_u64(uint8_t *p, uint64_t v) {
-    pp_put_u32(p, (uint32_t)v);
-    pp_put_u32(p + 4, (uint32_t)(v >> 32));
-}
 
 /** Checks if the `len` bytes are all zeros. */
 static inline bool pp_is_zeros(const uint8_t *p, size_t len) {
@@ -114,29 +79,7 @@ static inline double pp_f64_from_bits(uint64_t bits) {
     return value;
 }
 
-/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
-static inline uint32_t pp_f32_canonical(float value) {
-    if (value != value) {
-        return 0x7FC00000U;
-    }
-    return value == 0.0F ? 0 : pp_f32_bits(value);
-}
-
-/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
-static inline uint64_t pp_f64_canonical(double value) {
-    if (value != value) {
-        return 0x7FF8000000000000U;
-    }
-    return value == 0.0 ? 0 : pp_f64_bits(value);
-}
-
 /* Numbers */
-
-/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
-uint16_t pp_f16_canonical(pp_f16 value);
-
-/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
-pp_u128 pp_f128_canonical(pp_f128 value);
 
 /** Gets the key whose order is the order of the `f16` `value`, with the NaN last. */
 uint16_t pp_f16_order_key(pp_f16 value);
@@ -155,11 +98,6 @@ int pp_bigint_compare(pp_bigint a, pp_bigint b);
 char *pp_bigint_text_malloc(pp_bigint value, size_t *len);
 
 /* Values */
-
-/** Checks if the `c` is a Unicode scalar value. */
-static inline bool pp_is_char(uint32_t c) {
-    return c < 0xD800U || (c >= 0xE000U && c <= 0x10FFFFU);
-}
 
 /** Checks if the `len` bytes are well-formed UTF-8. */
 bool pp_is_utf8(const uint8_t *p, size_t len);
@@ -219,20 +157,6 @@ const pp_message_field *pp_message_field_of(const pp_message_info *info, uint16_
 
 /** Finds the name of the enum case with the `tag`, or `NULL`. */
 const char *pp_enum_name_of(const pp_enum_info *info, uint16_t tag);
-
-/** Counts the 1 bits of the `bits`. */
-static inline size_t pp_count_bits(uint64_t bits) {
-#if defined(__GNUC__) || defined(__clang__)
-    return (size_t)__builtin_popcountll(bits);
-#else
-    size_t count = 0;
-    while (bits != 0) {
-        bits &= bits - 1;
-        count++;
-    }
-    return count;
-#endif
-}
 
 /** Gets the bit of the byte at the `offset` of the `p`. */
 static inline bool pp_bit(const uint8_t *p, size_t offset, uint8_t bit) {

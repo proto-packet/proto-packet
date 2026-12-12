@@ -5,9 +5,9 @@
 - Add setters of the elements of lists, sets, maps & arrays to C bufs.
 - Add a C form like the Rust `ViewMut`, which sets the fields of a struct's C value or of its mut.
 - Add C lists that map the program's data to elements with a callback as they are encoded.
-- Read the fixed-size fields of a C struct ref inline, without walking its `pp_type`.
-- Generate straight-line encoders & decoders for C, for speed.
-- Write C floats with a shortest round-trip algorithm instead of `printf` & `strtod`.
+- Read the fields of a C message ref & the variable-size fields of a struct ref inline.
+- Generate the C codec of a message with a field past tag 64, which the runtime walks now.
+- Read C JSON floats past the exact fast path without `strtod`, like Eisel-Lemire does.
 - Fuzz the C decoder & JSON reader.
 - Add install rules & a pkg-config file to the C runtime.
 - Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.

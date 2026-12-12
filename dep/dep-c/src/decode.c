@@ -269,16 +269,10 @@ static pp_error pp_decode_scalar(
 
 /* Ends */
 
-/**
- * Checks the `count` ends of the end list at the `p`, & gets the slice of each value after it.
- *
- * - The `n` bytes are from the start of the end list to the end of the last value.
- * - The values start at the `first`, from the start of the end list.
- */
-static pp_error pp_check_ends(const uint8_t *p, size_t n, size_t count, size_t first) {
+pp_error pp_check_ends(const uint8_t *ends, size_t n, size_t count, size_t first) {
     size_t previous = first;
     for (size_t i = 0; i < count; i++) {
-        size_t end = pp_read_u32(p + PP_END_SIZE * i);
+        size_t end = pp_read_u32(ends + PP_END_SIZE * i);
         if (end < previous || end > n) {
             return PP_ERROR_INVALID_END;
         }
@@ -839,6 +833,25 @@ static pp_error pp_decode_box(
 
 /* Any */
 
+/** Decodes a struct, a message or a variant by walking the info of its `type`. */
+static pp_error pp_decode_walk(
+    const pp_type *type,
+    const uint8_t *p,
+    size_t n,
+    pp_reader *r,
+    int levels,
+    void *out
+) {
+    switch (type->kind) {
+        case PP_KIND_STRUCT:
+            return pp_decode_struct(type, p, n, r, levels, out);
+        case PP_KIND_MESSAGE:
+            return pp_decode_message(type, p, n, r, levels, out);
+        default:
+            return pp_decode_variant(type, p, n, r, levels, out);
+    }
+}
+
 static pp_error pp_decode_any(
     const pp_type *type,
     const uint8_t *p,
@@ -852,11 +865,12 @@ static pp_error pp_decode_any(
     }
     switch (type->kind) {
         case PP_KIND_STRUCT:
-            return pp_decode_struct(type, p, n, r, levels, out);
         case PP_KIND_MESSAGE:
-            return pp_decode_message(type, p, n, r, levels, out);
         case PP_KIND_VARIANT:
-            return pp_decode_variant(type, p, n, r, levels, out);
+            if (type->codec != NULL) {
+                return type->codec->read(p, n, r->arena, levels, out);
+            }
+            return pp_decode_walk(type, p, n, r, levels, out);
         case PP_KIND_ARRAY: {
             const pp_array_info *info = PP_INFO(pp_array_info, type);
             const pp_type *element = info->element;
@@ -897,6 +911,69 @@ pp_error pp_decode_value(
 ) {
     pp_reader r = {arena};
     return pp_decode_any(type, bytes, len, &r, levels, value);
+}
+
+/* Generated Code */
+
+pp_error pp_load_string(const uint8_t *p, size_t n, pp_arena *arena, pp_string *value) {
+    pp_reader r = {arena};
+    return pp_decode_string(p, n, &r, value);
+}
+
+pp_error pp_load_bitset(const uint8_t *p, size_t n, pp_arena *arena, pp_bitset *value) {
+    pp_reader r = {arena};
+    return pp_decode_bitset(p, n, &r, value);
+}
+
+pp_error pp_load_bigint(const uint8_t *p, size_t n, pp_arena *arena, pp_bigint *value) {
+    pp_reader r = {arena};
+    return pp_decode_bigint(p, n, &r, value);
+}
+
+pp_error pp_load_unknown(const uint8_t *p, size_t n, pp_arena *arena, pp_bytes *value) {
+    if (arena == NULL) {
+        return PP_OK;
+    }
+    pp_reader r = {arena};
+    value->data = pp_copy_bytes(&r, p, n);
+    value->len = n;
+    return value->data == NULL ? PP_ERROR_OUT_OF_MEMORY : PP_OK;
+}
+
+pp_error pp_load_box(pp_arena *arena, size_t size, size_t align, void *box) {
+    void *base = NULL;
+    if (arena != NULL) {
+        base = pp_arena_zeros(arena, size, align);
+        if (base == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+    }
+    memcpy(box, (const void *)&base, sizeof base);
+    return PP_OK;
+}
+
+pp_error pp_load_value(
+    const pp_type *type,
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *value
+) {
+    pp_reader r = {arena};
+    return pp_decode_any(type, p, n, &r, levels, arena == NULL ? NULL : value);
+}
+
+pp_error pp_walk_read(
+    const pp_type *type,
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *value
+) {
+    pp_reader r = {arena};
+    return pp_decode_walk(type, p, n, &r, levels, arena == NULL ? NULL : value);
 }
 
 /* Public */

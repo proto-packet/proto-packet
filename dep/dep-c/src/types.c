@@ -2,7 +2,8 @@
 
 /** Defines the type `pp_<name>_type` of a scalar of the `kind`, the C `type` & the `fixed_size`. */
 #define PP_SCALAR(name, kind, type, fixed_size)                                                    \
-    const pp_type pp_##name##_type = {kind, sizeof(type), _Alignof(type), fixed_size, #name, NULL}
+    const pp_type pp_##name##_type =                                                               \
+        {kind, sizeof(type), _Alignof(type), fixed_size, #name, NULL, NULL}
 
 PP_SCALAR(bool, PP_KIND_BOOL, bool, 1);
 PP_SCALAR(u8, PP_KIND_U8, uint8_t, 1);

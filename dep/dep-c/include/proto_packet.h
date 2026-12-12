@@ -15,6 +15,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -423,6 +424,27 @@ typedef enum pp_kind {
 } pp_kind;
 
 /**
+ * The functions of the generated code that encode & decode a struct, a message or a variant.
+ *
+ * The runtime calls them in place of walking the `info` of the type.
+ */
+typedef struct pp_codec {
+    /** Checks the `value` with the `levels` left, & adds its encoded length to the `len`. */
+    pp_error (*measure)(const void *value, int levels, size_t *len);
+
+    /** Writes the `value` that `measure` checked at the `p`, & gets the end of its bytes. */
+    uint8_t *(*write)(const void *value, uint8_t *p);
+
+    /**
+     * Decodes the `n` bytes at the `p` to the `value`, which is zeros, with the `levels` left.
+     *
+     * - The `n` of a fixed-size type is its `fixed_size`.
+     * - With no `arena`, it only checks the bytes, & the `value` can be `NULL`.
+     */
+    pp_error (*read)(const uint8_t *p, size_t n, pp_arena *arena, int levels, void *value);
+} pp_codec;
+
+/**
  * A type of the generated code or of the runtime.
  *
  * The generated code fills these in, so a program only passes them to the runtime's functions.
@@ -450,6 +472,9 @@ typedef struct pp_type {
 
     /** The info of the kind, or `NULL` for a scalar. */
     const void *info;
+
+    /** The codec of a struct, a message or a variant, or `NULL` to walk its `info`. */
+    const pp_codec *codec;
 } pp_type;
 
 /** A case of an enum. */
@@ -1145,6 +1170,537 @@ pp_error pp_read_json(
     pp_arena *arena,
     void *value
 );
+
+/* Generated Code */
+
+/*
+ * The helpers of the codecs & the refs of the generated code, which a program doesn't call.
+ *
+ * - A `pp_read_` gets a value of valid bytes, & a `pp_load_` checks the bytes & reads them.
+ * - A `pp_check_` checks a value to encode, & a `pp_put_` writes one & gets the end of its bytes.
+ * - The bytes are read & written one at a time, so they are the same on every CPU.
+ */
+
+/** Returns the error of the `expression` when it isn't `PP_OK`. */
+#define PP_TRY(expression)                                                                         \
+    do {                                                                                           \
+        pp_error pp_try_error = (expression);                                                      \
+        if (pp_try_error != PP_OK) {                                                               \
+            return pp_try_error;                                                                   \
+        }                                                                                          \
+    } while (0)
+
+/** The size of an end of an end list. */
+#define PP_END_SIZE 4
+
+/** The nanoseconds of a day. */
+#define PP_DAY_NANOS 86400000000000ULL
+
+static inline uint8_t pp_read_u8(const uint8_t *p) {
+    return p[0];
+}
+
+static inline uint16_t pp_read_u16(const uint8_t *p) {
+    return (uint16_t)(p[0] | (p[1] << 8));
+}
+
+static inline uint32_t pp_read_u32(const uint8_t *p) {
+    return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
+}
+
+static inline uint64_t pp_read_u64(const uint8_t *p) {
+    return (uint64_t)pp_read_u32(p) | ((uint64_t)pp_read_u32(p + 4) << 32);
+}
+
+static inline int8_t pp_read_i8(const uint8_t *p) {
+    int8_t value;
+    memcpy(&value, p, sizeof value);
+    return value;
+}
+
+static inline int16_t pp_read_i16(const uint8_t *p) {
+    uint16_t bits = pp_read_u16(p);
+    int16_t value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+static inline int32_t pp_read_i32(const uint8_t *p) {
+    uint32_t bits = pp_read_u32(p);
+    int32_t value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+static inline int64_t pp_read_i64(const uint8_t *p) {
+    uint64_t bits = pp_read_u64(p);
+    int64_t value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+static inline pp_u128 pp_read_u128(const uint8_t *p) {
+    pp_u128 value;
+    value.low = pp_read_u64(p);
+    value.high = pp_read_u64(p + 8);
+    return value;
+}
+
+static inline pp_i128 pp_read_i128(const uint8_t *p) {
+    pp_i128 value;
+    value.low = pp_read_u64(p);
+    value.high = pp_read_i64(p + 8);
+    return value;
+}
+
+static inline float pp_read_f32(const uint8_t *p) {
+    uint32_t bits = pp_read_u32(p);
+    float value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+static inline double pp_read_f64(const uint8_t *p) {
+    uint64_t bits = pp_read_u64(p);
+    double value;
+    memcpy(&value, &bits, sizeof value);
+    return value;
+}
+
+static inline pp_uuid pp_read_uuid(const uint8_t *p) {
+    pp_uuid value;
+    memcpy(value.bytes, p, sizeof value.bytes);
+    return value;
+}
+
+static inline pp_p8 pp_read_p8(const uint8_t *p) {
+    pp_p8 value;
+    value.bits = pp_read_u8(p);
+    return value;
+}
+
+static inline pp_p16 pp_read_p16(const uint8_t *p) {
+    pp_p16 value;
+    value.bits = pp_read_u16(p);
+    return value;
+}
+
+static inline pp_p32 pp_read_p32(const uint8_t *p) {
+    pp_p32 value;
+    value.bits = pp_read_u32(p);
+    return value;
+}
+
+/** Gets the `bit` of the byte at the `offset` of the `p`. */
+static inline bool pp_read_bit(const uint8_t *p, size_t offset, unsigned bit) {
+    return ((p[offset] >> bit) & 1U) != 0;
+}
+
+/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
+static inline uint32_t pp_f32_canonical(float value) {
+    uint32_t bits;
+    if (value != value) {
+        return 0x7FC00000U;
+    }
+    memcpy(&bits, &value, sizeof bits);
+    return value == 0.0F ? 0 : bits;
+}
+
+/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
+static inline uint64_t pp_f64_canonical(double value) {
+    uint64_t bits;
+    if (value != value) {
+        return 0x7FF8000000000000U;
+    }
+    memcpy(&bits, &value, sizeof bits);
+    return value == 0.0 ? 0 : bits;
+}
+
+/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
+uint16_t pp_f16_canonical(pp_f16 value);
+
+/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
+pp_u128 pp_f128_canonical(pp_f128 value);
+
+/** Checks if the `c` is a Unicode scalar value. */
+static inline bool pp_is_char(uint32_t c) {
+    return c < 0xD800U || (c >= 0xE000U && c <= 0x10FFFFU);
+}
+
+static inline pp_error pp_load_bool(const uint8_t *p, bool *value) {
+    *value = p[0] == 1;
+    return p[0] > 1 ? PP_ERROR_INVALID_BOOL : PP_OK;
+}
+
+static inline pp_error pp_load_char(const uint8_t *p, pp_char *value) {
+    *value = pp_read_u32(p);
+    return pp_is_char(*value) ? PP_OK : PP_ERROR_INVALID_CHAR;
+}
+
+static inline pp_error pp_load_timeofday(const uint8_t *p, pp_timeofday *value) {
+    *value = pp_read_u64(p);
+    return *value < PP_DAY_NANOS ? PP_OK : PP_ERROR_INVALID_TIME_OF_DAY;
+}
+
+static inline pp_error pp_load_f16(const uint8_t *p, pp_f16 *value) {
+    value->bits = pp_read_u16(p);
+    return pp_f16_is_valid_bits(value->bits) ? PP_OK : PP_ERROR_INVALID_FLOAT;
+}
+
+static inline pp_error pp_load_f32(const uint8_t *p, float *value) {
+    *value = pp_read_f32(p);
+    return pp_f32_canonical(*value) == pp_read_u32(p) ? PP_OK : PP_ERROR_INVALID_FLOAT;
+}
+
+static inline pp_error pp_load_f64(const uint8_t *p, double *value) {
+    *value = pp_read_f64(p);
+    return pp_f64_canonical(*value) == pp_read_u64(p) ? PP_OK : PP_ERROR_INVALID_FLOAT;
+}
+
+static inline pp_error pp_load_f128(const uint8_t *p, pp_f128 *value) {
+    value->bits = pp_read_u128(p);
+    return pp_f128_is_valid_bits(value->bits) ? PP_OK : PP_ERROR_INVALID_FLOAT;
+}
+
+/** Loads the tag number of an enum. */
+static inline pp_error pp_load_enum(const uint8_t *p, uint16_t *value) {
+    *value = pp_read_u16(p);
+    return *value == 0 ? PP_ERROR_INVALID_ENUM : PP_OK;
+}
+
+/**
+ * Loads the string of the `n` bytes at the `p`.
+ *
+ * - The string is a copy in the `arena`, with a 0 byte after it.
+ * - With no `arena`, it only checks the bytes.
+ */
+pp_error pp_load_string(const uint8_t *p, size_t n, pp_arena *arena, pp_string *value);
+
+/** Loads the bitset of the `n` bytes at the `p`, like `pp_load_string`. */
+pp_error pp_load_bitset(const uint8_t *p, size_t n, pp_arena *arena, pp_bitset *value);
+
+/** Loads the `bigint` of the `n` bytes at the `p`, like `pp_load_string`. */
+pp_error pp_load_bigint(const uint8_t *p, size_t n, pp_arena *arena, pp_bigint *value);
+
+/** Loads the bytes of an unknown case of a variant, like `pp_load_string`. */
+pp_error pp_load_unknown(const uint8_t *p, size_t n, pp_arena *arena, pp_bytes *value);
+
+/**
+ * Loads a box with new zeros of the `size` & the `align`, & sets its pointer at the `box`.
+ *
+ * With no `arena`, the pointer is `NULL`.
+ */
+pp_error pp_load_box(pp_arena *arena, size_t size, size_t align, void *box);
+
+/** Checks that the `n` bytes of an absent value are zeros. */
+static inline pp_error pp_check_absent(const uint8_t *p, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        if (p[i] != 0) {
+            return PP_ERROR_INVALID_OPTIONAL;
+        }
+    }
+    return PP_OK;
+}
+
+/** Checks if the tag `bits` of a message have the `tag`, which is at most 64. */
+static inline bool pp_has_tag(uint64_t bits, unsigned tag) {
+    return ((bits >> (tag - 1)) & 1U) != 0;
+}
+
+/** Gets the tag bit of a message of the `tag`, which is at most 64, or 0 when it isn't `present`. */
+static inline uint64_t pp_tag_bit(unsigned tag, bool present) {
+    return (uint64_t)(present ? 1U : 0U) << (tag - 1);
+}
+
+/** Checks that the `n` bytes are the `size` of a fixed-size value. */
+static inline pp_error pp_check_len(size_t n, size_t size) {
+    if (n == size) {
+        return PP_OK;
+    }
+    return n < size ? PP_ERROR_TOO_SHORT : PP_ERROR_TOO_LONG;
+}
+
+/**
+ * Checks the `count` ends of the end list at the `ends`.
+ *
+ * - The `n` bytes are from the start of the end list to the end of the last value.
+ * - The values start at the `first`, from the start of the end list.
+ */
+pp_error pp_check_ends(const uint8_t *ends, size_t n, size_t count, size_t first);
+
+/** Gets the bytes of the value `index` of `count` after the checked end list at the `ends`. */
+static inline pp_bytes pp_entry_at(
+    const uint8_t *ends,
+    size_t n,
+    size_t count,
+    size_t first,
+    size_t index
+) {
+    size_t start = index == 0 ? first : pp_read_u32(ends + PP_END_SIZE * (index - 1));
+    size_t end = index + 1 == count ? n : pp_read_u32(ends + PP_END_SIZE * index);
+    pp_bytes entry;
+    entry.data = ends + start;
+    entry.len = end - start;
+    return entry;
+}
+
+static inline pp_error pp_check_char(pp_char value) {
+    return pp_is_char(value) ? PP_OK : PP_ERROR_INVALID_CHAR;
+}
+
+static inline pp_error pp_check_timeofday(pp_timeofday value) {
+    return value < PP_DAY_NANOS ? PP_OK : PP_ERROR_INVALID_TIME_OF_DAY;
+}
+
+/** Checks the tag number of an enum. */
+static inline pp_error pp_check_enum(uint16_t value) {
+    return value == 0 ? PP_ERROR_INVALID_ENUM : PP_OK;
+}
+
+/** Checks that the `value` is UTF-8, & adds its encoded length to the `len`. */
+pp_error pp_check_string(pp_string value, size_t *len);
+
+/** Checks the `value`, & adds its encoded length to the `len`. */
+static inline pp_error pp_check_bitset(pp_bitset value, size_t *len) {
+    if (value.len > 0 && value.bits == NULL) {
+        return PP_ERROR_NULL;
+    }
+    *len += value.len == 0 ? 0 : value.len / 8 + 1;
+    return PP_OK;
+}
+
+/** Checks the `value`, & adds its encoded length to the `len`. */
+static inline pp_error pp_check_bigint(pp_bigint value, size_t *len) {
+    if (value.len > 0 && value.data == NULL) {
+        return PP_ERROR_NULL;
+    }
+    if (!pp_bigint_is_valid(value)) {
+        return PP_ERROR_INVALID_BIG_INT;
+    }
+    *len += value.len;
+    return PP_OK;
+}
+
+/** Checks the bytes of an unknown case of a variant, & adds their length to the `len`. */
+static inline pp_error pp_check_unknown(pp_bytes value, size_t *len) {
+    if (value.len > 0 && value.data == NULL) {
+        return PP_ERROR_NULL;
+    }
+    *len += value.len;
+    return PP_OK;
+}
+
+/** Checks that a box isn't `NULL`. */
+static inline pp_error pp_check_box(const void *box) {
+    return box == NULL ? PP_ERROR_NULL : PP_OK;
+}
+
+/** Checks the `size` of a variable-size value, & adds it to the `len`. */
+static inline pp_error pp_check_size(size_t size, size_t *len) {
+    if (size > UINT32_MAX) {
+        return PP_ERROR_TOO_LARGE;
+    }
+    *len += size;
+    return PP_OK;
+}
+
+/** Adds the length of a message with no unknown fields, of `count` fields of the `size`. */
+static inline pp_error pp_check_message(size_t count, size_t size, size_t *len) {
+    return count == 0 ? PP_OK : pp_check_size(10 + PP_END_SIZE * (count - 1) + size, len);
+}
+
+static inline uint8_t *pp_put_u8(uint8_t *p, uint8_t value) {
+    p[0] = value;
+    return p + 1;
+}
+
+static inline uint8_t *pp_put_u16(uint8_t *p, uint16_t value) {
+    p[0] = (uint8_t)value;
+    p[1] = (uint8_t)(value >> 8);
+    return p + 2;
+}
+
+static inline uint8_t *pp_put_u32(uint8_t *p, uint32_t value) {
+    p[0] = (uint8_t)value;
+    p[1] = (uint8_t)(value >> 8);
+    p[2] = (uint8_t)(value >> 16);
+    p[3] = (uint8_t)(value >> 24);
+    return p + 4;
+}
+
+static inline uint8_t *pp_put_u64(uint8_t *p, uint64_t value) {
+    pp_put_u32(p, (uint32_t)value);
+    return pp_put_u32(p + 4, (uint32_t)(value >> 32));
+}
+
+static inline uint8_t *pp_put_i8(uint8_t *p, int8_t value) {
+    memcpy(p, &value, sizeof value);
+    return p + 1;
+}
+
+static inline uint8_t *pp_put_i16(uint8_t *p, int16_t value) {
+    uint16_t bits;
+    memcpy(&bits, &value, sizeof bits);
+    return pp_put_u16(p, bits);
+}
+
+static inline uint8_t *pp_put_i32(uint8_t *p, int32_t value) {
+    uint32_t bits;
+    memcpy(&bits, &value, sizeof bits);
+    return pp_put_u32(p, bits);
+}
+
+static inline uint8_t *pp_put_i64(uint8_t *p, int64_t value) {
+    uint64_t bits;
+    memcpy(&bits, &value, sizeof bits);
+    return pp_put_u64(p, bits);
+}
+
+static inline uint8_t *pp_put_u128(uint8_t *p, pp_u128 value) {
+    pp_put_u64(p, value.low);
+    return pp_put_u64(p + 8, value.high);
+}
+
+static inline uint8_t *pp_put_i128(uint8_t *p, pp_i128 value) {
+    pp_put_u64(p, value.low);
+    return pp_put_i64(p + 8, value.high);
+}
+
+static inline uint8_t *pp_put_f16(uint8_t *p, pp_f16 value) {
+    return pp_put_u16(p, pp_f16_canonical(value));
+}
+
+static inline uint8_t *pp_put_f32(uint8_t *p, float value) {
+    return pp_put_u32(p, pp_f32_canonical(value));
+}
+
+static inline uint8_t *pp_put_f64(uint8_t *p, double value) {
+    return pp_put_u64(p, pp_f64_canonical(value));
+}
+
+static inline uint8_t *pp_put_f128(uint8_t *p, pp_f128 value) {
+    return pp_put_u128(p, pp_f128_canonical(value));
+}
+
+static inline uint8_t *pp_put_p8(uint8_t *p, pp_p8 value) {
+    return pp_put_u8(p, value.bits);
+}
+
+static inline uint8_t *pp_put_p16(uint8_t *p, pp_p16 value) {
+    return pp_put_u16(p, value.bits);
+}
+
+static inline uint8_t *pp_put_p32(uint8_t *p, pp_p32 value) {
+    return pp_put_u32(p, value.bits);
+}
+
+static inline uint8_t *pp_put_bool(uint8_t *p, bool value) {
+    return pp_put_u8(p, value ? 1 : 0);
+}
+
+static inline uint8_t *pp_put_uuid(uint8_t *p, pp_uuid value) {
+    memcpy(p, value.bytes, sizeof value.bytes);
+    return p + sizeof value.bytes;
+}
+
+static inline uint8_t *pp_put_string(uint8_t *p, pp_string value) {
+    if (value.len > 0) {
+        memcpy(p, value.data, value.len);
+    }
+    return p + value.len;
+}
+
+/** Writes the checked `value`, & gets the end of its bytes. */
+uint8_t *pp_put_bitset(uint8_t *p, pp_bitset value);
+
+static inline uint8_t *pp_put_bigint(uint8_t *p, pp_bigint value) {
+    if (value.len > 0) {
+        memcpy(p, value.data, value.len);
+    }
+    return p + value.len;
+}
+
+/** Writes the checked bytes of an unknown case of a variant. */
+static inline uint8_t *pp_put_unknown(uint8_t *p, pp_bytes value) {
+    if (value.len > 0) {
+        memcpy(p, value.data, value.len);
+    }
+    return p + value.len;
+}
+
+/** Sets the `bit` of the byte at the `offset` of the `p` when the `value` is true. */
+static inline void pp_put_bit(uint8_t *p, size_t offset, unsigned bit, bool value) {
+    p[offset] = (uint8_t)(p[offset] | ((value ? 1U : 0U) << bit));
+}
+
+/**
+ * Writes the `end` of the value `index` of `count` to the end list at the `ends`.
+ *
+ * The last value has no end, so nothing is written for it.
+ */
+static inline void pp_put_end(uint8_t *ends, size_t index, size_t count, const uint8_t *end) {
+    if (index + 1 < count) {
+        pp_put_u32(ends + PP_END_SIZE * index, (uint32_t)(end - ends));
+    }
+}
+
+/**
+ * Checks the `value` of the `type` with the `levels` left, & adds its encoded length to the `len`.
+ *
+ * The functions of a value of any type, which the generated code calls for its lists & the like.
+ */
+pp_error pp_measure_value(const pp_type *type, const void *value, int levels, size_t *len);
+
+/** Writes the `value` of the `type` that `pp_measure_value` checked, & gets the end of its bytes. */
+uint8_t *pp_put_value(const pp_type *type, const void *value, uint8_t *p);
+
+/**
+ * Decodes the `n` bytes at the `p` to the `value` of the `type`, which is zeros.
+ *
+ * With no `arena`, it only checks the bytes, & doesn't write the `value`.
+ */
+pp_error pp_load_value(
+    const pp_type *type,
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *value
+);
+
+/**
+ * Measures the `value` of a struct, a message or a variant by walking its `type`, without a codec.
+ *
+ * The functions of walking a type, which a codec calls for what it leaves out. (ex: unknown fields)
+ */
+pp_error pp_walk_measure(const pp_type *type, const void *value, int levels, size_t *len);
+
+/** Writes the `value` that `pp_walk_measure` checked by walking its `type`. */
+uint8_t *pp_walk_write(const pp_type *type, const void *value, uint8_t *p);
+
+/** Decodes the `n` bytes at the `p` to the `value` by walking its `type`, like `pp_load_value`. */
+pp_error pp_walk_read(
+    const pp_type *type,
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *value
+);
+
+/** Counts the 1 bits of the `bits`. */
+static inline size_t pp_count_bits(uint64_t bits) {
+#if defined(__GNUC__) || defined(__clang__)
+    return (size_t)__builtin_popcountll(bits);
+#else
+    size_t count = 0;
+    while (bits != 0) {
+        bits &= bits - 1;
+        count++;
+    }
+    return count;
+#endif
+}
 
 /* Services */
 

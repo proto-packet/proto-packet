@@ -22,12 +22,16 @@ impl CGenerator {
     ///
     /// # Note
     /// - The type, its info & its fields or cases are in the source file.
-    pub(crate) const TYPE_SUFFIXES: [&'static str; 13] = [
+    pub(crate) const TYPE_SUFFIXES: [&'static str; 17] = [
         "type",
         "info",
         "fields",
         "cases",
         "order",
+        "codec",
+        "measure",
+        "write",
+        "read",
         "encoded_len",
         "encode",
         "encode_arena",

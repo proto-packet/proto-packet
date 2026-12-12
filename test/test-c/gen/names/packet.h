@@ -434,9 +434,10 @@ static inline pp_error my_mod_ItemRef_encode(
 }
 
 static inline uint8_t my_mod_ItemRef_get_value(my_mod_ItemRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&my_mod_Item_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error my_mod_ItemBuf_new(const uint8_t *bytes, size_t len, my_mod_ItemBuf *buf) {
@@ -614,9 +615,10 @@ static inline pp_error my_mod_ModItemRef_encode(
 }
 
 static inline uint8_t my_mod_ModItemRef_get_value(my_mod_ModItemRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&my_mod_ModItem_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error my_mod_ModItemBuf_new(
@@ -789,21 +791,24 @@ static inline pp_error names_Vec2Ref_encode(
 }
 
 static inline int32_t names_Vec2Ref_get_first(names_Vec2Ref ref) {
-    int32_t value;
-    pp_ref_struct_field(&names_Vec2_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i32(ref.data);
 }
 
 static inline int32_t names_Vec2Ref_get_int_(names_Vec2Ref ref) {
-    int32_t value;
-    pp_ref_struct_field(&names_Vec2_type, ref.data, ref.len, 1, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_i32(ref.data + 4);
 }
 
 static inline uint8_t names_Vec2Ref_get_errno_(names_Vec2Ref ref) {
-    uint8_t value;
-    pp_ref_struct_field(&names_Vec2_type, ref.data, ref.len, 2, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data + 8);
 }
 
 static inline pp_error names_Vec2Buf_new(const uint8_t *bytes, size_t len, names_Vec2Buf *buf) {
@@ -1412,9 +1417,10 @@ static inline pp_error names_CamelRef_encode(
 }
 
 static inline uint8_t names_CamelRef_get_foo_bar(names_CamelRef ref) {
-    uint8_t value;
-    pp_ref_struct_field(&names_Camel_type, ref.data, ref.len, 0, &value, sizeof value);
-    return value;
+    if (ref.data == NULL) {
+        return 0;
+    }
+    return pp_read_u8(ref.data);
 }
 
 static inline pp_error names_CamelBuf_new(const uint8_t *bytes, size_t len, names_CamelBuf *buf) {

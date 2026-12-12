@@ -98,6 +98,58 @@ impl CGenerator {
         }
     }
 
+    /// Writes the `statement`, breaking the call in it as `clang-format` does when it is long.
+    ///
+    /// # Note
+    /// - A call in `PP_TRY` goes on a line of its own when it fits, & else has an argument a line.
+    /// - Any other call has an argument a line.
+    pub(crate) fn write_statement(&self, code: &mut String, level: usize, statement: &str) {
+        let indent: String = Self::INDENT.repeat(level);
+        if indent.len() + statement.chars().count() > Self::LINE_LEN {
+            if let Some(call) = statement
+                .strip_prefix("PP_TRY(")
+                .and_then(|call: &str| call.strip_suffix(");"))
+            {
+                if indent.len() + Self::INDENT.len() + call.chars().count() <= Self::LINE_LEN {
+                    let inner: String = format!("{indent}{}{call}", Self::INDENT);
+                    code.push_str(&format!("{indent}PP_TRY(\n{inner}\n{indent});\n"));
+                    return;
+                }
+                if let Some((head, args)) = Self::split_call(call) {
+                    let head: String = format!("PP_TRY({head}(");
+                    self.write_list(code, level, head.as_str(), &args, "));", false);
+                    return;
+                }
+            }
+            if let Some((head, args)) = statement.strip_suffix(';').and_then(Self::split_call) {
+                self.write_list(code, level, format!("{head}(").as_str(), &args, ");", false);
+                return;
+            }
+        }
+        code.push_str(&format!("{indent}{statement}\n"));
+    }
+
+    /// Splits the `call`, which ends with its `)`, into the text before its `(` & its arguments.
+    fn split_call(call: &str) -> Option<(&str, Vec<String>)> {
+        let (head, rest): (&str, &str) = call.strip_suffix(')')?.split_once('(')?;
+        let mut args: Vec<String> = Vec::default();
+        let mut depth: usize = 0;
+        let mut start: usize = 0;
+        for (index, c) in rest.char_indices() {
+            match c {
+                '(' => depth += 1,
+                ')' => depth = depth.saturating_sub(1),
+                ',' if depth == 0 => {
+                    args.push(rest[start..index].trim().to_string());
+                    start = index + 1;
+                }
+                _ => {}
+            }
+        }
+        args.push(rest[start..].trim().to_string());
+        Some((head, args))
+    }
+
     /// Writes the doc comment of the `lines`.
     ///
     /// # Note
