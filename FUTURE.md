@@ -7,10 +7,6 @@
 - Add support for p8, p16, and p32 probability values.
 - Add a big integer value.
 
-## Services
-
-- Add an HTTP transport of clients in C++. (ex: libcurl)
-
 ## C
 
 - Add an HTTP server adapter for C services.

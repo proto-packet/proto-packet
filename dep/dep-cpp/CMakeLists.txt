@@ -21,3 +21,11 @@ install(
     FILE proto_packet-config.cmake
     DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/proto_packet
 )
+
+# The HTTP transport of clients in `proto_packet/curl.hpp`, with libcurl when it is found
+find_package(CURL QUIET)
+if(CURL_FOUND)
+    add_library(proto_packet_curl INTERFACE)
+    add_library(proto_packet::curl ALIAS proto_packet_curl)
+    target_link_libraries(proto_packet_curl INTERFACE proto_packet CURL::libcurl)
+endif()
