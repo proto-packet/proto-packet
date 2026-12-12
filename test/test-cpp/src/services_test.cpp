@@ -14,12 +14,14 @@
 #include <variant>
 #include <vector>
 
+#include <proto_packet/curl.hpp>
 #include <proto_packet/service.hpp>
 
 #include "enums/colors/color.hpp"
 #include "names/context.hpp"
 #include "names/finder.hpp"
 #include "names/members.hpp"
+#include "server.hpp"
 #include "services/greet_request.hpp"
 #include "services/greet_response.hpp"
 #include "services/greeter.hpp"
@@ -42,6 +44,7 @@ using proto_packet::Format;
 using proto_packet::HttpHeader;
 using proto_packet::HttpRequest;
 using proto_packet::HttpResponse;
+using proto_packet::HttpTransport;
 using proto_packet::LocalTransport;
 using proto_packet::ServiceError;
 using proto_packet::ServiceErrorReason;
@@ -383,6 +386,21 @@ ServiceVector read_service_vector(std::string_view line) {
         });
     CHECK_EQ(error, proto_packet::Error::None);
     return vector;
+}
+
+/// Answers a request of the HTTP clients with the `greeter` or the `names`, whose authorizer takes keys.
+///
+/// # Note
+/// - `/services.Greeter/teapot` answers with a status that isn't a reason.
+HttpResponse route(const proto_packet::Service<>& greeter,
+                   const proto_packet::Service<std::uint32_t>& names, const HttpRequest& request) {
+    if (request.path.starts_with("/services.Names/")) {
+        return proto_packet::handle_http(names, authorize_number_key, request);
+    }
+    if (request.path == "/services.Greeter/teapot") {
+        return {.status = 418, .content_type = proto_packet::error_content_type, .body = {}};
+    }
+    return proto_packet::handle_http(greeter, request);
 }
 
 /// Gets the bytes of the `text` of a vector in the `format`.
@@ -836,4 +854,61 @@ TEST(client_errors) {
     const ClientError forbidden = ServiceError(ServiceErrorReason::Forbidden, "no key");
     CHECK(forbidden.kind() == ClientErrorKind::Service);
     CHECK_EQ(proto_packet::to_string(forbidden), std::string("403 Forbidden: no key"));
+}
+
+/// A client over HTTP posts each call to a server, & gets its response or its error.
+TEST(http_clients) {
+    TestGreeter greeter;
+    const GreeterService greeter_service(greeter);
+    AddingNames names;
+    const NamesService names_service(names);
+    const test::Server server([&](const HttpRequest& request) {
+        return route(greeter_service, names_service, request);
+    });
+    CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
+
+    // a call goes to the server in the format of the transport, & its headers go with it
+    const HttpTransport transport(server.url() + "/");
+    const GreeterClient client(transport);
+    CHECK(value_of(client.step(Point{.x = 1, .y = 2})) == (Point{.x = 2, .y = 3}));
+    CHECK_EQ(value_of(client.sum({1, 2, 3})), std::uint64_t{6});
+    const HttpTransport json = transport.with_format(Format::Json);
+    CHECK(json.format() == Format::Json);
+    GreetRequest request;
+    request.name = "Ada";
+    CHECK(value_of(GreeterClient(json).greet(request)).greeting == "Hello, Ada!");
+    const HttpTransport keyed = transport.with_header("Authorization", "10");
+    const NamesClient names_client(keyed);
+    CHECK_EQ(value_of(names_client.type(1)), 11U);
+    CHECK_EQ(value_of(names_client.self(1)), 11U);
+
+    // an error is the reason of its status, with its message from the body
+    CHECK_EQ(reason_of(names_client.new_(1)), ServiceErrorReason::Forbidden);
+    CHECK_EQ(reason_of(NamesClient(transport).type(1)), ServiceErrorReason::Unauthorized);
+    const ClientResult<Bytes> short_point = transport.call("services.Greeter", "step", Bytes{1});
+    CHECK_EQ(reason_of(short_point), ServiceErrorReason::BadRequest);
+    CHECK(short_point.error() == ServiceError(ServiceErrorReason::BadRequest, "too short"));
+    CHECK_EQ(reason_of(transport.call("services.Greeter", "missing", {})),
+             ServiceErrorReason::NotFound);
+
+    // a status that isn't a reason, & a server that isn't there
+    const ClientResult<Bytes> teapot = transport.call("services.Greeter", "teapot", {});
+    CHECK(!teapot.has_value());
+    CHECK(teapot.error() == ClientError::transport("unexpected status: 418"));
+    const ClientResult<Point> closed =
+        GreeterClient(HttpTransport("http://127.0.0.1:1")).step(Point{.x = 1, .y = 2});
+    CHECK(!closed.has_value());
+    CHECK(closed.error().kind() == ClientErrorKind::Transport);
+    CHECK(!closed.error().message().empty());
+
+    // the setup of a transport sets more options of each call
+    int setups = 0;
+    const HttpTransport timed = transport.with_setup([&](CURL* handle) {
+        ++setups;
+        CHECK_EQ(curl_easy_setopt(handle, CURLOPT_TIMEOUT_MS, 5000L), CURLE_OK);
+    });
+    CHECK_EQ(value_of(GreeterClient(timed).sum({1})), std::uint64_t{1});
+    CHECK_EQ(value_of(GreeterClient(timed).sum({2})), std::uint64_t{2});
+    CHECK_EQ(setups, 2);
+    curl_global_cleanup();
 }

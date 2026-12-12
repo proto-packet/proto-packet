@@ -2,7 +2,7 @@
 
 This library provides the dependencies for generated ProtoPacket C++ code.
 
-It is a header-only library of C++20, with no other dependencies.
+It is a header-only library of C++20, with no other dependencies. Its HTTP transport of clients needs libcurl.
 
 ```cmake
 add_subdirectory(proto-packet/dep/dep-cpp)
@@ -185,6 +185,24 @@ A call of a client fails with a `proto_packet::ClientError`, whose kind is why:
 - A `proto_packet::LocalTransport` calls a service in this process, with the same context for every call.
 - A local transport takes a format after the context, & is binary without one.
 - A call of another service through a local transport is `NotFound`.
+
+`proto_packet::HttpTransport` in `proto_packet/curl.hpp` calls a server that answers like `handle_http`, with libcurl.
+Its target `proto_packet::curl` is there when CMake finds libcurl.
+
+```cpp
+#include <proto_packet/curl.hpp>
+
+curl_global_init(CURL_GLOBAL_DEFAULT);
+const proto_packet::HttpTransport transport =
+    proto_packet::HttpTransport("https://example.com/api").with_header("Authorization", "Bearer abc");
+const app::model::greeting::GreeterClient client(transport);
+```
+
+- `with_header`, `with_format` & `with_setup` each get a copy. A setup sets more options of each call, like a timeout.
+- A transport & its copies keep their connections for the next calls, & can call on many threads at once.
+- A status that is a reason fails as a service error, with the message of the body.
+- Any other status, & a call libcurl can't make, fail as a `Transport` error, with the text of why as its `message`.
+- An installed runtime has no `proto_packet::curl`, so the program links `CURL::libcurl` itself.
 
 ## Compilers
 
