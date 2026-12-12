@@ -16,9 +16,14 @@ export class Reader {
   /** The view of the {@link bytes}. */
   readonly view: DataView;
 
-  /** Creates a new reader of the `bytes`. */
+  /**
+   * Creates a new reader of the `bytes`.
+   *
+   * - A subclass of `Uint8Array` is read through a plain view, since the `slice` of a Node `Buffer` doesn't copy.
+   */
   constructor(bytes: Uint8Array) {
-    this.bytes = bytes;
+    this.bytes =
+      bytes.constructor === Uint8Array ? bytes : new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   }
 

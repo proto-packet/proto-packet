@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>ProtoPacket.Fuzz</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpFuzz" Version="2.3.0" />
+    <PackageReference Include="xunit.assert" Version="2.9.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../test-csharp/ProtoPacket.Test.Schema/ProtoPacket.Test.Schema.csproj" />
+  </ItemGroup>
+
+  <!-- The checks of the forms of the tests, which compare a ref with its native value -->
+  <ItemGroup>
+    <Compile Include="../test-csharp/ProtoPacket.Test/Support/Forms.cs" Link="Support/Forms.cs" />
+    <Compile Include="../test-csharp/ProtoPacket.Test/Support/SchemaTypes.cs" Link="Support/SchemaTypes.cs" />
+  </ItemGroup>
+
+</Project>

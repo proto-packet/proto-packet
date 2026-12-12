@@ -1,0 +1,19 @@
+{
+  "name": "proto-packet-fuzz",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The fuzz targets of the TypeScript code that the ProtoPacket compiler generates.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "proto-packet": "file:../../dep/dep-typescript"
+  },
+  "devDependencies": {
+    "@jazzer.js/core": "4.0.0",
+    "@types/node": "25.9.12",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}

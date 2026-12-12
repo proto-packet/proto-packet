@@ -7,7 +7,6 @@
 - Read the fields of a C message ref & the variable-size fields of a struct ref inline.
 - Generate the C codec of a message with a field past tag 64, which the runtime walks now.
 - Read C JSON floats past the exact fast path without `strtod`, like Eisel-Lemire does.
-- Fuzz the C decoder & JSON reader.
 - Add install rules & a pkg-config file to the C runtime.
 - Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.
 
@@ -23,7 +22,8 @@
 - Add the read access of a view to the mutable view, like Rust's `as_view`.
 - Add lookups by key to the views of maps.
 - Add a `ref struct` ref over a span, for encoded bytes on the stack.
-- Add benchmarks & fuzzing of the C# runtime.
+- Add the pipeline & the setters of the Rust benchmarks to the C# benchmarks.
+- Fuzz the services, the setters & the builders of the C# runtime.
 - Publish the C# runtime to NuGet.
 
 ## Go
@@ -67,5 +67,7 @@
 
 - Add generic access to the fields of any packet by tag or by name.
 - Add YAML & the other text forms that Rust has through serde.
-- Add benchmarks & fuzz targets for the runtime.
+- Add fuzz targets of the services & of the setters of a buf, like the Rust ones.
+- Fuzz the generated code with its coverage too, which Jazzer.js only instruments in JavaScript.
+- Write `f32` values to JSON faster, which takes about 2 µs a value. (ex: the `mesh` benchmark)
 - Publish the runtime to npm with each release.

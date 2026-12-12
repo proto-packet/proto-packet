@@ -38,7 +38,7 @@ unformatted code or generated code that wasn't regenerated.
 
 Each part needs its tools:
 
-- `rust`: `jq` & `xxd`, which write the seeds of the fuzz targets.
+- `rust`, `c` & `csharp`: `jq` & `xxd`, which write the seeds of the fuzz targets.
 - `c` & `cpp`: CMake, a compiler, & clang-format & clang-tidy 22. (`CC`, `CLANG_FORMAT`, ...)
 - `c` & `cpp`: libcurl & its headers, for the HTTP transport. (ex: `libcurl4-openssl-dev`)
 - `c`: libmicrohttpd & its headers, for the HTTP server. (ex: `libmicrohttpd-dev`)

@@ -27,6 +27,11 @@ internal static class SchemaTypes
     private static readonly Dictionary<string, (Type Type, Type Codec)> Types = Load();
 
     /// <summary>
+    /// Gets each generated type with a codec, and its codec, by its name in the schema.
+    /// </summary>
+    public static IReadOnlyDictionary<string, (Type Type, Type Codec)> All => Types;
+
+    /// <summary>
     /// Calls a generic method of the <paramref name="owner"/> with a type and its codec.
     /// </summary>
     /// <remarks>

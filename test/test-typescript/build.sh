@@ -5,6 +5,8 @@ set -euo pipefail
 TS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$TS_DIR/../.." && pwd)"
 DEP_DIR="$ROOT_DIR/dep/dep-typescript"
+FUZZ_DIR="$ROOT_DIR/test/fuzz-typescript"
+BENCH_DIR="$ROOT_DIR/test/bench-typescript"
 
 # Compiler: the one of the caller, or the debug build of this repository
 PACKET="${PACKET:-$ROOT_DIR/compile/target/debug/packet}"
@@ -39,3 +41,16 @@ npx prettier --check --log-level=warn src renames
 npx prettier --write --log-level=warn .
 npx tsc -p .
 node --test
+
+# Fuzz Targets: Install, Format, Lint & Run each target over its seeds, which needs no fuzzer
+cd "$FUZZ_DIR"
+npm ci --no-audit --no-fund --loglevel=error
+npx prettier --write --log-level=warn .
+npx tsc -p .
+node --test
+
+# Benchmarks: Install, Format & Lint, since a run takes a while
+cd "$BENCH_DIR"
+npm ci --no-audit --no-fund --loglevel=error
+npx prettier --write --log-level=warn .
+npx tsc -p .

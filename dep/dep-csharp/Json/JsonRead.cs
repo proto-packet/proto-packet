@@ -35,11 +35,19 @@ public static class JsonRead
     /// <summary>
     /// Moves to the value of a property, from its name.
     /// </summary>
+    /// <remarks>
+    /// A string or a name with an escape is checked to be valid UTF-16, so a comparison with it can't throw.
+    /// </remarks>
+    /// <exception cref="PacketException">The string has a surrogate that isn't in a pair.</exception>
     public static void Value(ref Utf8JsonReader reader)
     {
         if (!reader.Read())
         {
             throw PacketException.Json("expected a value");
+        }
+        if (IsText(reader.TokenType) && reader.ValueIsEscaped)
+        {
+            _ = Text(ref reader);
         }
     }
 
@@ -544,7 +552,7 @@ public static class JsonRead
     {
         if (!integer.IsNegative || integer.Magnitude == 0)
         {
-            if (integer.Magnitude > (UInt128)max)
+            if (integer.Magnitude > (UInt128)max || (Int128)integer.Magnitude < min)
             {
                 throw PacketException.Json("an integer is out of range");
             }

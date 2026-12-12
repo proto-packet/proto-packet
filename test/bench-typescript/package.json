@@ -1,0 +1,19 @@
+{
+  "name": "proto-packet-bench",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The benchmarks of the TypeScript code that the ProtoPacket compiler generates.",
+  "type": "module",
+  "scripts": {
+    "bench": "node src/main.ts"
+  },
+  "dependencies": {
+    "proto-packet": "file:../../dep/dep-typescript",
+    "tinybench": "6.2.5"
+  },
+  "devDependencies": {
+    "@types/node": "25.9.12",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}
