@@ -18,4 +18,5 @@ PACKET=/path/to/packet ./build.sh                 # another compiler
 
 - The compiler must be built first, with `cargo build -p proto-packet-cli` in `compile/`.
 - It needs the .NET 10 SDK, & fetches xUnit from NuGet.
+- It builds `dep/dep-csharp-aspnetcore` too, & serves the test services with Kestrel on a free port.
 - The analyzers check the generated code, beside the rules on names from the schema.

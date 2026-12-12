@@ -33,3 +33,13 @@ if(CURL_FOUND)
     target_compile_definitions(proto_packet_curl PRIVATE CURL_DISABLE_TYPECHECK)
     set_target_properties(proto_packet_curl PROPERTIES C_EXTENSIONS OFF)
 endif()
+
+# The HTTP server of services, with libmicrohttpd when it is found.
+find_path(MICROHTTPD_INCLUDE_DIR microhttpd.h)
+find_library(MICROHTTPD_LIBRARY microhttpd)
+if(MICROHTTPD_INCLUDE_DIR AND MICROHTTPD_LIBRARY)
+    add_library(proto_packet_microhttpd src/microhttpd.c)
+    target_include_directories(proto_packet_microhttpd SYSTEM PUBLIC ${MICROHTTPD_INCLUDE_DIR})
+    target_link_libraries(proto_packet_microhttpd PUBLIC proto_packet ${MICROHTTPD_LIBRARY})
+    set_target_properties(proto_packet_microhttpd PROPERTIES C_EXTENSIONS OFF)
+endif()

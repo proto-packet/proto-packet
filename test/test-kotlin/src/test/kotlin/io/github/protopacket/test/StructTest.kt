@@ -117,7 +117,9 @@ class StructTest {
                 null,
             )
         }
-        assertThrows(IllegalArgumentException::class.java) { array(listOf(1f, 2f)) }
+        assertThrows(IllegalArgumentException::class.java) {
+            val _ = array(listOf(1f, 2f))
+        }
         val fields: ArrayFields = array(listOf(1f, 2f, 3f))
         assertEquals(fields, ArrayFields.decode(fields.encode()))
         assertEquals(fields, ArrayFields.fromJson(fields.toJson()))

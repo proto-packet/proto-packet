@@ -9,7 +9,6 @@
 
 ## C
 
-- Add an HTTP server adapter for C services.
 - Add setters of the elements of lists, sets, maps & arrays to C bufs.
 - Add a C form like the Rust `ViewMut`, which sets the fields of a struct's C value or of its mut.
 - Add C lists that map the program's data to elements with a callback as they are encoded.
@@ -22,7 +21,6 @@
 
 ## C++
 
-- Add an adapter of `proto_packet::handle_http` for a C++ HTTP server.
 - Add asynchronous service calls to C++, like the Rust `Service` trait.
 - Add setters of the elements of a list, an array & a map of a C++ buf, like the Rust `set_<f>_at`.
 - Add a C++ `ViewMut` of a struct, like the Rust one.
@@ -37,8 +35,6 @@
 
 ## C#
 
-- Add a package that maps the service router to ASP.NET Core endpoints.
-- Let a server log the exceptions that the service router answers with a 500.
 - Add setters of the elements of the lists, sets & maps of a buffer.
 - Add a mutable view, which a native value, a buffer & a mutable ref share.
 - Add lookups by key to the views of maps.
@@ -58,7 +54,7 @@
 
 ## Java
 
-- Add service adapters for HTTP servers other than the JDK's, like Jetty or Netty.
+- Add a Netty adapter of the services, like the Jetty one.
 - Add asynchronous service calls, with a `CompletableFuture` result.
 - Add setters of the elements of a list & the entries of a map to the bufs, like Rust's `set_x_at`.
 - Add a mutable view of any form, like Rust's `ViewMut`.
@@ -77,7 +73,6 @@
 ## Kotlin
 
 - Add `suspend` service calls, for coroutines.
-- Add a Ktor adapter for the services.
 - Add setters of the elements of a list & the entries of a map to the bufs, like Rust's `set_x_at`.
 - Add a mutable view of any form, like Rust's `ViewMut`.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
@@ -93,7 +88,6 @@
 
 ## TypeScript
 
-- Add an adapter that serves the fetch handler of a service with Node's `http` server.
 - Add setters of the elements of a buf's lists & the entries of its maps, like Rust's `set_<f>_at`.
 - Add a `ViewMut` of a struct, whose fixed-size fields a native value & a mut both set.
 - Type the value of a variant's ref as the ref of its case, not only its view.

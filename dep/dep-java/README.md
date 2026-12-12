@@ -19,6 +19,8 @@ of this library. It needs Java 21 & has no dependencies.
 | `io.github.protopacket.json`    | The JSON reader & writer, & their error.                                  |
 | `io.github.protopacket.service` | `Service`, `Format`, the errors, the HTTP routes & the transports.        |
 | `io.github.protopacket.codec`   | The codecs & the functions the generated code calls, which aren't an API. |
+| `io.github.protopacket.jetty`   | The Jetty handler of a service, in `proto-packet-jetty`.                  |
+| `io.github.protopacket.ktor`    | The Ktor routes of a service, in `proto-packet-ktor`.                     |
 
 ## Values
 
@@ -100,4 +102,32 @@ transport, which is binary unless it says. A call that fails throws a `ClientExc
 ```java
 HttpTransport transport = new HttpTransport("https://example.com").withHeader("Authorization", key);
 GreetResponse response = new GreeterClient(transport).greet(new GreetRequest().withName("Ada"));
+```
+
+## Servers
+
+A service is served by the JDK's `HttpServer` with the runtime, & by Jetty or Ktor with an adapter.
+Each adapter is its own artifact, with the same version, so the runtime has no dependencies.
+
+| Server       | Artifact             | Serves a service with                                   |
+|--------------|----------------------|---------------------------------------------------------|
+| JDK          | `proto-packet`       | `ServiceHttpHandler`, an `HttpHandler` of a context     |
+| Jetty 12     | `proto-packet-jetty` | `io.github.protopacket.jetty.ServiceHandler`, a handler |
+| Ktor 3       | `proto-packet-ktor`  | `protoPacket(service)`, in Kotlin in a `Route`          |
+
+- Each has an `Authorizer<C>` of its own request in its package. (ex: a Jetty `Request`)
+- A Jetty handler serves only the paths of its service, so a `Handler.Sequence` serves many.
+- A Jetty handler or a Ktor route serves the paths in its context or its route. (ex: `/api`)
+- A Ktor route runs the router on `Dispatchers.IO`, & its authorizer isn't `suspend`.
+
+```java
+Server server = new Server(8080);
+server.setHandler(new ServiceHandler(new GreeterService<>(new MyGreeter())));
+server.start();
+```
+
+```kotlin
+embeddedServer(CIO, port = 8080) {
+    routing { protoPacket(GreeterService(MyGreeter())) }
+}.start(wait = true)
 ```

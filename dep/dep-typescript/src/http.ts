@@ -2,7 +2,7 @@
  * The HTTP of a service: a fetch handler that serves it, & a transport that calls it.
  *
  * - A fetch handler is a function of a `Request` to a `Response`.
- * - Deno, Bun & workers serve a fetch handler as it is.
+ * - Deno, Bun & workers serve a fetch handler as it is, & Node serves one with `nodeListener` of `proto-packet/node`.
  *
  * @module
  */
@@ -130,7 +130,7 @@ function mediaTypeFormat(contentType: string): Format | undefined {
 }
 
 /** Creates the response of the `error`, which is its HTTP status with its reason phrase & its message. */
-function errorResponse(error: ServiceError): Response {
+export function errorResponse(error: ServiceError): Response {
   const phrase: string = reasonPhrase(error.reason);
   const body: string = error.message === '' ? phrase : phrase + ': ' + error.message;
   return new Response(body, { status: statusCode(error.reason) });

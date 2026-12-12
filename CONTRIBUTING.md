@@ -41,6 +41,8 @@ Each part needs its tools:
 - `rust`: `jq` & `xxd`, which write the seeds of the fuzz targets.
 - `c` & `cpp`: CMake, a compiler, & clang-format & clang-tidy 22. (`CC`, `CLANG_FORMAT`, ...)
 - `c` & `cpp`: libcurl & its headers, for the HTTP transport. (ex: `libcurl4-openssl-dev`)
+- `c`: libmicrohttpd & its headers, for the HTTP server. (ex: `libmicrohttpd-dev`)
+- `cpp`: cpp-httplib, for the HTTP server adapter. (ex: `libcpp-httplib-dev`, `brew install cpp-httplib`)
 - `csharp`: the .NET 10 SDK.
 - `go`: Go 1.24 or later.
 - `java` & `kotlin`: Java 21 or later, in `JAVA_HOME`.

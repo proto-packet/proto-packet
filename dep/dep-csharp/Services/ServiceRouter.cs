@@ -19,6 +19,7 @@ namespace ProtoPacket.Services;
 /// <item>A call is authorized first, then a format that isn't supported is <c>UnsupportedMediaType</c>.</item>
 /// <item>An error is its status, with its reason phrase and its detail as the body.</item>
 /// <item>Any other exception is an internal server error, without its message.</item>
+/// <item>That exception is the <see cref="HttpReply.Exception"/> of the reply, for the server to log.</item>
 /// </list>
 /// </remarks>
 /// <typeparam name="TContext">The context of a call, which every service of the router takes.</typeparam>
@@ -144,9 +145,9 @@ public class ServiceRouter<TContext>
         {
             return Error(exception.Reason, exception.Detail);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            return Error(ServiceErrorReason.InternalServerError, null);
+            return Error(ServiceErrorReason.InternalServerError, null, exception);
         }
     }
 
@@ -203,12 +204,13 @@ public class ServiceRouter<TContext>
     }
 
     /// <summary>
-    /// Gets the reply of the error with the <paramref name="reason"/> and a detail.
+    /// Gets the reply of the error with the <paramref name="reason"/>, a detail and the exception it answers.
     /// </summary>
-    private static HttpReply Error(ServiceErrorReason reason, string? detail)
+    private static HttpReply Error(
+        ServiceErrorReason reason, string? detail, Exception? exception = null)
     {
         string body = detail is null ? reason.ReasonPhrase : $"{reason.ReasonPhrase}: {detail}";
-        return new HttpReply(reason.StatusCode, ErrorType, Encoding.UTF8.GetBytes(body));
+        return new HttpReply(reason.StatusCode, ErrorType, Encoding.UTF8.GetBytes(body), exception);
     }
 }
 

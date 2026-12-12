@@ -2,7 +2,8 @@
 
 This library provides the dependencies for generated ProtoPacket C++ code.
 
-It is a header-only library of C++20, with no other dependencies. Its HTTP transport of clients needs libcurl.
+It is a header-only library of C++20, with no other dependencies.
+Its HTTP transport of clients needs libcurl, & its HTTP server adapter needs cpp-httplib.
 
 ```cmake
 add_subdirectory(proto-packet/dep/dep-cpp)
@@ -203,6 +204,26 @@ const app::model::greeting::GreeterClient client(transport);
 - A status that is a reason fails as a service error, with the message of the body.
 - Any other status, & a call libcurl can't make, fail as a `Transport` error, with the text of why as its `message`.
 - An installed runtime has no `proto_packet::curl`, so the program links `CURL::libcurl` itself.
+
+`proto_packet::serve` in `proto_packet/httplib.hpp` serves a service on a server of [cpp-httplib](https://github.com/yhirose/cpp-httplib).
+Its target `proto_packet::httplib` is there when CMake finds cpp-httplib, by its CMake package or its pkg-config module.
+
+```cpp
+#include <proto_packet/httplib.hpp>
+
+httplib::Server server;
+proto_packet::serve(server, greeter_service);
+proto_packet::serve(server, users_service, authorize);
+server.listen("0.0.0.0", 8080);
+```
+
+- Each request under `/{name}/` goes through `handle_http`, so another method of a call is `405`. (ex: `GET`)
+- A server serves many services, each under its own name, & a route added before a service is matched first.
+- The server holds a reference to the service, which outlives it, & a copy of the authorizer.
+- The server calls the service & the authorizer on many threads at once.
+- The body limit is httplib's, which `set_payload_max_length` sets.
+- On macOS, httplib can include CoreFoundation, whose global names, like `Point`, can clash with the names of a program.
+- An installed runtime has no `proto_packet::httplib`, so the program links `httplib::httplib` itself.
 
 ## Compilers
 

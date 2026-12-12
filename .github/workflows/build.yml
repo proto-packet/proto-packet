@@ -46,6 +46,12 @@ jobs:
       # C & C++: the HTTP transport of clients needs libcurl & its headers
       - if: matrix.part == 'c' || matrix.part == 'cpp'
         run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      # C: the HTTP server of services needs libmicrohttpd & its headers
+      - if: matrix.part == 'c'
+        run: sudo apt-get install -y libmicrohttpd-dev
+      # C++: the HTTP server adapter of services needs cpp-httplib
+      - if: matrix.part == 'cpp'
+        run: sudo apt-get install -y libcpp-httplib-dev
       # C & C++: the runner has gcc, clang & CMake, but an older clang-format & clang-tidy
       - if: matrix.part == 'c' || matrix.part == 'cpp'
         run: pipx install clang-format==22.1.8 && pipx install clang-tidy==22.1.8

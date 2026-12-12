@@ -6,6 +6,7 @@ CSHARP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(cd "$CSHARP_DIR/.." && pwd)"
 ROOT_DIR="$(cd "$TEST_DIR/.." && pwd)"
 RUNTIME_DIR="$ROOT_DIR/dep/dep-csharp"
+ASPNETCORE_DIR="$ROOT_DIR/dep/dep-csharp-aspnetcore"
 SCHEMA_DIR="$CSHARP_DIR/ProtoPacket.Test.Schema"
 TESTS_DIR="$CSHARP_DIR/ProtoPacket.Test"
 
@@ -68,11 +69,13 @@ done
 
 # Format: the generated code is checked like the rest
 dotnet format "$RUNTIME_DIR/ProtoPacket.csproj" --verify-no-changes
+dotnet format "$ASPNETCORE_DIR/ProtoPacket.AspNetCore.csproj" --verify-no-changes
 dotnet format "$SCHEMA_DIR/ProtoPacket.Test.Schema.csproj" --verify-no-changes --include-generated
 dotnet format "$TESTS_DIR/ProtoPacket.Test.csproj" --verify-no-changes
 
 # Build: warnings are errors, & the analyzers are on
 dotnet build --nologo "$RUNTIME_DIR/ProtoPacket.csproj"
+dotnet build --nologo "$ASPNETCORE_DIR/ProtoPacket.AspNetCore.csproj"
 dotnet build --nologo "$TESTS_DIR/ProtoPacket.Test.csproj"
 
 # Test

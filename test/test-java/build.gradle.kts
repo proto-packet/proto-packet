@@ -11,6 +11,7 @@ val googleJavaFormat: Configuration = configurations.create("googleJavaFormat")
 
 dependencies {
     implementation("io.github.protopacket:proto-packet:0.2.0")
+    testImplementation("io.github.protopacket:proto-packet-jetty:0.2.0")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
