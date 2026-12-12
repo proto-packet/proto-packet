@@ -28,6 +28,9 @@ extern const size_t level_test_count;
 extern const test_case name_tests[];
 extern const size_t name_test_count;
 
+extern const test_case number_tests[];
+extern const size_t number_test_count;
+
 extern const test_case json_tests[];
 extern const size_t json_test_count;
 

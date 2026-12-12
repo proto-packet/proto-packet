@@ -51,6 +51,16 @@ public enum PacketError
     InvalidTimeOfDay,
 
     /// <summary>
+    /// A <c>fixed&lt;P, S&gt;</c> has more than <c>P</c> digits.
+    /// </summary>
+    InvalidFixed,
+
+    /// <summary>
+    /// A <c>bigint</c> has more bytes than the fewest bytes of its integer.
+    /// </summary>
+    InvalidBigInt,
+
+    /// <summary>
     /// The presence of an optional value is not 0 or 1, or an absent value has bytes.
     /// </summary>
     InvalidOptional,

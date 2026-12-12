@@ -47,7 +47,11 @@ impl CSharpContext {
     pub(crate) fn is_decoded(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::General(general) => !matches!(general, GeneralType::String),
-            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
+            TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::Named(_) => self.layout().is_enum(type_tag),
             TypeTag::List { .. } | TypeTag::Array { .. } => false,
             TypeTag::Set { .. } | TypeTag::Map { .. } => false,
@@ -212,9 +216,12 @@ impl CSharpContext {
     /// Checks if the builders of the `type_tag` are its native values.
     pub(crate) fn is_native_builder(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                true
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::Named(_) => self.layout().is_enum(type_tag),
             TypeTag::List { .. } | TypeTag::Array { .. } => false,
             TypeTag::Set { .. } | TypeTag::Map { .. } => false,

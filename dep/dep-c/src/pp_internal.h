@@ -130,6 +130,30 @@ static inline uint64_t pp_f64_canonical(double value) {
     return value == 0.0 ? 0 : pp_f64_bits(value);
 }
 
+/* Numbers */
+
+/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
+uint16_t pp_f16_canonical(pp_f16 value);
+
+/** Gets the bits of the one encoding of the `value`: one NaN, & no `-0.0`. */
+pp_u128 pp_f128_canonical(pp_f128 value);
+
+/** Gets the key whose order is the order of the `f16` `value`, with the NaN last. */
+uint16_t pp_f16_order_key(pp_f16 value);
+
+/** Gets the key whose order is the order of the `f128` `value`, with the NaN last. */
+pp_u128 pp_f128_order_key(pp_f128 value);
+
+/** Gets the order of the valid `bigint` values `a` & `b`, as numbers. */
+int pp_bigint_compare(pp_bigint a, pp_bigint b);
+
+/**
+ * Writes the decimal text of the valid `value` to new memory from `malloc`, & gets its `len`.
+ *
+ * Gets `NULL` when it is out of memory.
+ */
+char *pp_bigint_text_malloc(pp_bigint value, size_t *len);
+
 /* Values */
 
 /** Checks if the `c` is a Unicode scalar value. */

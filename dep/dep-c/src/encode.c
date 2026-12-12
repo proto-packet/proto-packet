@@ -126,6 +126,37 @@ static pp_error pp_encode_bitset(const void *value, pp_writer *w) {
     return PP_OK;
 }
 
+static pp_error pp_encode_bigint(const void *value, pp_writer *w) {
+    pp_bigint bigint;
+    memcpy(&bigint, value, sizeof bigint);
+    if (bigint.len == 0) {
+        return PP_OK;
+    }
+    if (bigint.data == NULL) {
+        return PP_ERROR_NULL;
+    }
+    if (!pp_bigint_is_valid(bigint)) {
+        return PP_ERROR_INVALID_BIG_INT;
+    }
+    pp_write(w, bigint.data, bigint.len);
+    return PP_OK;
+}
+
+/** Encodes an `f16` or an `f128`, as the one encoding of its value. */
+static void pp_encode_bits_float(const pp_type *type, const void *value, pp_writer *w) {
+    if (type->kind == PP_KIND_F16) {
+        pp_f16 f;
+        memcpy(&f, value, sizeof f);
+        pp_write_u16(w, pp_f16_canonical(f));
+    } else {
+        pp_f128 f;
+        memcpy(&f, value, sizeof f);
+        pp_u128 bits = pp_f128_canonical(f);
+        pp_write_u64(w, bits.low);
+        pp_write_u64(w, bits.high);
+    }
+}
+
 static pp_error pp_encode_scalar(const pp_type *type, const void *value, pp_writer *w) {
     switch (type->kind) {
         case PP_KIND_BOOL: {
@@ -136,19 +167,38 @@ static pp_error pp_encode_scalar(const pp_type *type, const void *value, pp_writ
         }
         case PP_KIND_U8:
         case PP_KIND_I8:
+        case PP_KIND_P8:
             pp_write(w, value, 1);
             return PP_OK;
         case PP_KIND_U16:
-        case PP_KIND_I16: {
+        case PP_KIND_I16:
+        case PP_KIND_P16: {
             uint16_t v;
             memcpy(&v, value, sizeof v);
             pp_write_u16(w, v);
             return PP_OK;
         }
+        case PP_KIND_F16:
+        case PP_KIND_F128:
+            pp_encode_bits_float(type, value, w);
+            return PP_OK;
+        case PP_KIND_FIXED64:
+        case PP_KIND_FIXED128:
+            if (!pp_fixed_is_valid(type, value)) {
+                return PP_ERROR_INVALID_FIXED;
+            }
+            return pp_encode_scalar(
+                type->kind == PP_KIND_FIXED64 ? &pp_i64_type : &pp_i128_type,
+                value,
+                w
+            );
+        case PP_KIND_BIGINT:
+            return pp_encode_bigint(value, w);
         case PP_KIND_CHAR:
         case PP_KIND_U32:
         case PP_KIND_I32:
-        case PP_KIND_DATE: {
+        case PP_KIND_DATE:
+        case PP_KIND_P32: {
             uint32_t v;
             memcpy(&v, value, sizeof v);
             if (type->kind == PP_KIND_CHAR && !pp_is_char(v)) {

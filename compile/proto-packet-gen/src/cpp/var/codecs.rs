@@ -1,5 +1,5 @@
 use crate::cpp::{CppGenerator, ProjectContext};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
 impl CppGenerator {
     //! Codecs
@@ -19,8 +19,11 @@ impl CppGenerator {
         let codec: String = match type_tag {
             TypeTag::General(general) => self.general_codec(*general).to_string(),
             TypeTag::Integer(integer) => self.integer_codec(*integer).to_string(),
-            TypeTag::Float(FloatType::Float32) => "F32".to_string(),
-            TypeTag::Float(FloatType::Float64) => "F64".to_string(),
+            TypeTag::Float(float) => self.float_codec(*float).to_string(),
+            TypeTag::Fixed(fixed) => {
+                format!("FixedCodec<{}, {}>", fixed.precision(), fixed.scale())
+            }
+            TypeTag::Probability(probability) => self.probability_codec(*probability).to_string(),
             TypeTag::Time(time) => self.time_codec(*time).to_string(),
             TypeTag::Named(name) => {
                 let name: String = self.qualified_name(cx, name.to_ref());
@@ -89,6 +92,26 @@ impl CppGenerator {
             GeneralType::Character => "Char",
             GeneralType::String => "String",
             GeneralType::Bitset => "BitsetCodec",
+            GeneralType::BigInt => "BigIntCodec",
+        }
+    }
+
+    /// Gets the codec of the `float` type.
+    fn float_codec(&self, float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "F16",
+            FloatType::Float32 => "F32",
+            FloatType::Float64 => "F64",
+            FloatType::Float128 => "F128",
+        }
+    }
+
+    /// Gets the codec of the `probability` type.
+    fn probability_codec(&self, probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "P8",
+            ProbabilityType::Probability16 => "P16",
+            ProbabilityType::Probability32 => "P32",
         }
     }
 

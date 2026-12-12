@@ -1,0 +1,13 @@
+{"type":"numbers.floats.FloatCase","hex":"01000080","error":"InvalidFloat"}
+{"type":"numbers.floats.FloatCase","hex":"0100017e","error":"InvalidFloat"}
+{"type":"numbers.floats.FloatCase","hex":"010000fe","error":"InvalidFloat"}
+{"type":"numbers.floats.FloatCase","hex":"020000000000000000000000000000000080","error":"InvalidFloat"}
+{"type":"numbers.floats.FloatCase","hex":"02000100000000000000000000000080ff7f","error":"InvalidFloat"}
+{"type":"numbers.fixed.FixedCase","hex":"010000e40b5402000000","error":"InvalidFixed"}
+{"type":"numbers.fixed.FixedCase","hex":"0100001cf4abfdffffff","error":"InvalidFixed"}
+{"type":"numbers.fixed.FixedCase","hex":"02000000000040228a097ac4865aa84c3b4b","error":"InvalidFixed"}
+{"type":"numbers.fixed.FixedCase","hex":"020000000000c0dd75f6853b79a557b3c4b4","error":"InvalidFixed"}
+{"type":"numbers.big_ints.BigIntCase","hex":"010000","error":"InvalidBigInt"}
+{"type":"numbers.big_ints.BigIntCase","hex":"01007f00","error":"InvalidBigInt"}
+{"type":"numbers.big_ints.BigIntCase","hex":"0100ffff","error":"InvalidBigInt"}
+{"type":"numbers.big_ints.BigIntCase","hex":"010080ff","error":"InvalidBigInt"}

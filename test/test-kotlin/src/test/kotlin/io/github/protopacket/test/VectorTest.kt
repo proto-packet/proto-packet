@@ -4,6 +4,7 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.DynamicTest
 import org.junit.jupiter.api.DynamicTest.dynamicTest
@@ -17,8 +18,11 @@ class VectorTest {
     private val functions: MutableMap<String, Functions> = HashMap()
 
     /** Gets the functions of the type of the [vector]. */
-    private fun functions(vector: Vector): Functions =
-        this.functions.getOrPut(vector.type) { Functions(vector.type) }
+    private fun functions(vector: Vector): Functions = functions(vector.type)
+
+    /** Gets the functions of the type with the schema [name]. */
+    private fun functions(name: String): Functions =
+        this.functions.getOrPut(name) { Functions(name) }
 
     @Test
     fun everyLineIsAVector() {
@@ -66,6 +70,27 @@ class VectorTest {
                 }
             }
         }
+
+    /** Checks that the type & its ref reject each invalid vector, with the reason of the vector. */
+    @TestFactory
+    fun invalid(): List<DynamicTest> {
+        assertTrue(invalidVectors().isNotEmpty())
+        return invalidVectors().map { vector: InvalidVector ->
+            dynamicTest(vector.toString()) {
+                val bytes: ByteArray = vector.bytes()
+                val decoded: DecodeException =
+                    assertThrows(DecodeException::class.java) {
+                        functions(vector.type).decode(bytes)
+                    }
+                assertEquals(vector.reason(), decoded.reason())
+                val checked: DecodeException =
+                    assertThrows(DecodeException::class.java) {
+                        Forms.of(vector.type).ref(bytes, 0, bytes.size)
+                    }
+                assertEquals(vector.reason(), checked.reason())
+            }
+        }
+    }
 
     /** Gets every flipped bit, every shorter prefix & one appended `0` byte of the [bytes]. */
     private fun changes(bytes: ByteArray): List<ByteArray> {

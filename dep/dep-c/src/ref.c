@@ -132,11 +132,14 @@ void pp_read_scalar(const pp_type *type, pp_bytes value, void *out) {
         }
         case PP_KIND_U8:
         case PP_KIND_I8:
+        case PP_KIND_P8:
             memcpy(out, p, 1);
             return;
         case PP_KIND_U16:
         case PP_KIND_I16:
-        case PP_KIND_ENUM: {
+        case PP_KIND_ENUM:
+        case PP_KIND_F16:
+        case PP_KIND_P16: {
             uint16_t v = pp_read_u16(p);
             memcpy(out, &v, sizeof v);
             return;
@@ -145,7 +148,8 @@ void pp_read_scalar(const pp_type *type, pp_bytes value, void *out) {
         case PP_KIND_I32:
         case PP_KIND_CHAR:
         case PP_KIND_DATE:
-        case PP_KIND_F32: {
+        case PP_KIND_F32:
+        case PP_KIND_P32: {
             uint32_t v = pp_read_u32(p);
             memcpy(out, &v, sizeof v);
             return;
@@ -157,17 +161,20 @@ void pp_read_scalar(const pp_type *type, pp_bytes value, void *out) {
         case PP_KIND_MICROTIME:
         case PP_KIND_NANOTIME:
         case PP_KIND_DURATION:
-        case PP_KIND_TIMEOFDAY: {
+        case PP_KIND_TIMEOFDAY:
+        case PP_KIND_FIXED64: {
             uint64_t v = pp_read_u64(p);
             memcpy(out, &v, sizeof v);
             return;
         }
-        case PP_KIND_U128: {
+        case PP_KIND_U128:
+        case PP_KIND_F128: {
             pp_u128 v = {pp_read_u64(p), pp_read_u64(p + 8)};
             memcpy(out, &v, sizeof v);
             return;
         }
-        case PP_KIND_I128: {
+        case PP_KIND_I128:
+        case PP_KIND_FIXED128: {
             uint64_t high = pp_read_u64(p + 8);
             int64_t signed_high;
             memcpy(&signed_high, &high, sizeof signed_high);
@@ -181,6 +188,11 @@ void pp_read_scalar(const pp_type *type, pp_bytes value, void *out) {
         case PP_KIND_STRING: {
             pp_string string = {(const char *)p, value.len};
             memcpy(out, &string, sizeof string);
+            return;
+        }
+        case PP_KIND_BIGINT: {
+            pp_bigint bigint = {p, value.len};
+            memcpy(out, &bigint, sizeof bigint);
             return;
         }
         case PP_KIND_BITSET: {

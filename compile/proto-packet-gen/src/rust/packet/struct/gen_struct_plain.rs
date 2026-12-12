@@ -107,13 +107,20 @@ impl RustGenerator {
             TypeTag::General(GeneralType::Character)
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_) => match TypeLayout::new(layout, type_tag) {
                 TypeLayout::Bytes { size } => {
                     Some((size, PlainCheck::from(ValueCheck::of(type_tag))))
                 }
                 TypeLayout::Bit | TypeLayout::Tail => None,
             },
-            TypeTag::General(GeneralType::Boolean | GeneralType::String | GeneralType::Bitset)
+            TypeTag::General(
+                GeneralType::Boolean
+                | GeneralType::String
+                | GeneralType::Bitset
+                | GeneralType::BigInt,
+            )
             | TypeTag::List { .. }
             | TypeTag::Set { .. }
             | TypeTag::Map { .. }

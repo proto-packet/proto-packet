@@ -42,6 +42,9 @@ public final class EncodeException extends RuntimeException {
         /** Two keys of a map, or two elements of a set, are equal in the order of their type. */
         REPEATED_KEY("a repeated key"),
 
+        /** A decimal has more digits than its {@code fixed<P, S>}, before or after the point. */
+        INVALID_FIXED("a decimal with more digits than its type"),
+
         /** A value, or an end in it, is more than {@code u32::MAX} bytes. */
         TOO_LARGE("too large");
 

@@ -104,6 +104,8 @@ public sealed class PacketException : Exception
             PacketError.InvalidChar => "a char isn't a Unicode scalar value",
             PacketError.InvalidFloat => "a float is -0.0 or a NaN with other bits",
             PacketError.InvalidTimeOfDay => "a timeofday is a day or more",
+            PacketError.InvalidFixed => "a fixed has more digits than its precision",
+            PacketError.InvalidBigInt => "a bigint has more bytes than the fewest",
             PacketError.InvalidOptional => "an optional value is invalid",
             PacketError.InvalidBool => "a bool isn't 0 or 1",
             PacketError.InvalidList => "a list is invalid",

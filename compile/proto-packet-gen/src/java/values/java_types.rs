@@ -1,5 +1,6 @@
 use crate::java::{JavaFile, JavaGenerator, Primitive};
-use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
+use crate::jvm::{probability_class, probability_codec};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TypeTag};
 
 /// A list type that stores its elements without boxing.
 #[derive(Copy, Clone, Debug)]
@@ -61,7 +62,14 @@ impl JavaGenerator {
             TypeTag::General(GeneralType::Uuid) => file.util("UUID"),
             TypeTag::General(GeneralType::String) => "String".to_string(),
             TypeTag::General(GeneralType::Bitset) => file.rt("types.Bitset"),
+            TypeTag::General(GeneralType::BigInt) => file.name("java.math.BigInteger"),
             TypeTag::Integer(_) => file.rt("types.Int128"),
+            TypeTag::Float(FloatType::Float16) => file.rt("types.Float16"),
+            TypeTag::Float(FloatType::Float128) => file.rt("types.Float128"),
+            TypeTag::Fixed(_) => file.name("java.math.BigDecimal"),
+            TypeTag::Probability(probability) => {
+                file.rt(format!("types.{}", probability_class(*probability)).as_str())
+            }
             TypeTag::Named(name) => file.named(name),
             TypeTag::List { base } | TypeTag::Array { base, .. } => {
                 match self.primitive_list(base) {
@@ -123,8 +131,17 @@ impl JavaGenerator {
             TypeTag::General(GeneralType::Uuid) => format!("{scalars}.UUID_CODEC"),
             TypeTag::General(GeneralType::String) => format!("{scalars}.STRING"),
             TypeTag::General(GeneralType::Bitset) => format!("{scalars}.BITSET"),
+            TypeTag::General(GeneralType::BigInt) => format!("{scalars}.BIG_INT"),
             TypeTag::Integer(IntegerType::UnsignedInt128) => format!("{scalars}.U128"),
             TypeTag::Integer(_) => format!("{scalars}.I128"),
+            TypeTag::Float(FloatType::Float16) => format!("{scalars}.F16"),
+            TypeTag::Float(FloatType::Float128) => format!("{scalars}.F128"),
+            TypeTag::Fixed(fixed) => {
+                format!("{scalars}.fixed({}, {})", fixed.precision(), fixed.scale())
+            }
+            TypeTag::Probability(probability) => {
+                format!("{scalars}.{}", probability_codec(*probability))
+            }
             TypeTag::Named(name) => format!("{}.{}", file.named(name), Self::CODEC_FIELD),
             TypeTag::List { base } => match self.primitive_list(base) {
                 Some(list) => format!("{}.{}", file.rt("codec.Lists"), list.list_codec),
@@ -184,6 +201,7 @@ impl JavaGenerator {
     /// # Note
     /// - A list, a set or a map is copied to an immutable one, in the order of its type.
     /// - The length of an array is checked.
+    /// - A decimal is checked & given the scale of its type.
     pub(crate) fn stored_ref(&self, file: &JavaFile, type_tag: &TypeTag, value: &str) -> String {
         let containers: String = file.rt("codec.Containers");
         match type_tag {
@@ -200,6 +218,12 @@ impl JavaGenerator {
             TypeTag::Map { key, .. } => {
                 format!("{containers}.copyMap({value}, {})", self.codec(file, key))
             }
+            TypeTag::Fixed(fixed) => format!(
+                "{}.check({value}, {}, {})",
+                file.rt("codec.Fixeds"),
+                fixed.precision(),
+                fixed.scale()
+            ),
             _ => format!("{}.requireNonNull({value})", file.util("Objects")),
         }
     }

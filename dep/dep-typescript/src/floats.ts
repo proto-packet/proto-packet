@@ -84,7 +84,7 @@ function splitDigits(text: string): [string, number] {
  * - The text is fixed-point when the `exponent` is from `low` to `high`.
  * - The text has an exponent outside that.
  */
-function layout(negative: boolean, digits: string, exponent: number, low: number, high: number): string {
+export function layout(negative: boolean, digits: string, exponent: number, low: number, high: number): string {
   let text: string;
   if (exponent < low || exponent > high) {
     const mantissa: string = digits.length === 1 ? digits : digits[0] + '.' + digits.slice(1);

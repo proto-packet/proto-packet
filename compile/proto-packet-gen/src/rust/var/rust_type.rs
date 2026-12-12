@@ -1,6 +1,9 @@
 use crate::rust::{ProjectContext, RustGenerator, ValueCheck};
 use code_gen::rust::{RustPrimitive, RustType};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType, TypeTag};
+use proto_packet_tree::{
+    FixedType, FloatType, GeneralType, IntegerType, ProbabilityType, QualifiedName, TimeType,
+    TypeTag,
+};
 use std::collections::BTreeSet;
 
 impl RustGenerator {
@@ -16,6 +19,8 @@ impl RustGenerator {
             TypeTag::General(general) => self.rust_general(*general),
             TypeTag::Integer(integer) => self.rust_integer(*integer),
             TypeTag::Float(float) => self.rust_float(*float),
+            TypeTag::Fixed(fixed) => self.rust_fixed(*fixed),
+            TypeTag::Probability(probability) => self.rust_probability(*probability),
             TypeTag::Time(time) => self.rust_time(*time),
             TypeTag::Named(name) => {
                 RustType::from(self.rust_named_path(project_context, name.to_ref()))
@@ -41,10 +46,24 @@ impl RustGenerator {
     /// Gets the Rust type of the value type of the `check`.
     pub(crate) fn value_check_type(&self, check: ValueCheck) -> RustType {
         match check {
+            ValueCheck::Float16 => self.rust_float(FloatType::Float16),
             ValueCheck::Float32 => self.rust_float(FloatType::Float32),
             ValueCheck::Float64 => self.rust_float(FloatType::Float64),
+            ValueCheck::Float128 => self.rust_float(FloatType::Float128),
+            ValueCheck::Fixed(fixed) => self.rust_fixed(fixed),
             ValueCheck::Char => self.rust_general(GeneralType::Character),
             ValueCheck::TimeOfDay => self.rust_time(TimeType::TimeOfDay),
+        }
+    }
+
+    /// Gets the function of the runtime's `support` module that does the `check`.
+    ///
+    /// # Note
+    /// - The function takes the bytes & the offset of the value. (ex: `check_f32`)
+    pub(crate) fn value_check_function(&self, check: ValueCheck) -> String {
+        match check.name() {
+            Some(name) => name.to_string(),
+            None => format!("check_value::<{}>", self.value_check_type(check)),
         }
     }
 
@@ -69,6 +88,7 @@ impl RustGenerator {
             GeneralType::Character => RustPrimitive::Character.into(),
             GeneralType::String => RustType::from("String"),
             GeneralType::Bitset => RustType::from(format!("{}::Bitset", Self::TYPES)),
+            GeneralType::BigInt => RustType::from(format!("{}::BigInt", Self::TYPES)),
         }
     }
 
@@ -94,8 +114,38 @@ impl RustGenerator {
     /// - A float of the runtime is normalized, so it has one NaN & one zero.
     fn rust_float(&self, float: FloatType) -> RustType {
         let name: &str = match float {
+            FloatType::Float16 => "Float16",
             FloatType::Float32 => "Float32",
             FloatType::Float64 => "Float64",
+            FloatType::Float128 => "Float128",
+        };
+        RustType::from(format!("{}::{name}", Self::TYPES))
+    }
+
+    /// Gets the Rust type of the `fixed` type, from the runtime.
+    ///
+    /// # Note
+    /// - The precision & the scale are const generics, so the type checks its own digits.
+    fn rust_fixed(&self, fixed: FixedType) -> RustType {
+        let name: &str = if fixed.is_i64() {
+            "Fixed64"
+        } else {
+            "Fixed128"
+        };
+        RustType::from(format!(
+            "{}::{name}<{}, {}>",
+            Self::TYPES,
+            fixed.precision(),
+            fixed.scale()
+        ))
+    }
+
+    /// Gets the Rust type of the `probability` type, from the runtime.
+    fn rust_probability(&self, probability: ProbabilityType) -> RustType {
+        let name: &str = match probability {
+            ProbabilityType::Probability8 => "Probability8",
+            ProbabilityType::Probability16 => "Probability16",
+            ProbabilityType::Probability32 => "Probability32",
         };
         RustType::from(format!("{}::{name}", Self::TYPES))
     }
@@ -127,8 +177,14 @@ impl RustGenerator {
             TypeTag::General(GeneralType::Boolean | GeneralType::Uuid | GeneralType::Character) => {
                 true
             }
-            TypeTag::General(GeneralType::String | GeneralType::Bitset) => false,
-            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
+            TypeTag::General(GeneralType::String | GeneralType::Bitset | GeneralType::BigInt) => {
+                false
+            }
+            TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::Named(name) => copy_types.contains(name.value()),
             TypeTag::List { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => false,
             TypeTag::Array { base, .. } | TypeTag::Option { base } => {

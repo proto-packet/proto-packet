@@ -1,12 +1,5 @@
 # Future
 
-## Type System
-
-- Add support for f16 and f128 values.
-- Add a fixed-point floating point value.
-- Add support for p8, p16, and p32 probability values.
-- Add a big integer value.
-
 ## C
 
 - Add setters of the elements of lists, sets, maps & arrays to C bufs.
@@ -18,6 +11,7 @@
 - Fuzz the C decoder & JSON reader.
 - Add install rules & a pkg-config file to the C runtime.
 - Add the docs of a C variant case without a value, which only the type's schema block has now.
+- Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.
 
 ## C++
 
@@ -65,6 +59,7 @@
 - Compare messages field by field instead of by their encoded bytes.
 - Add setters of the unknown fields of a message.
 - Publish the runtime to Maven Central.
+- Check the decimals of a collection when it is set, as a decimal field is.
 
 ## JavaScript
 
@@ -78,6 +73,7 @@
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Read the JSON array form of a struct.
 - Check the KDoc of the generated code, like the javadoc check of the Java code.
+- Check the decimals of a collection when it is set, as a decimal field is.
 
 ## Python
 
@@ -85,6 +81,7 @@
 - Add a `ViewMut` protocol of the setters that a `Mut` & a `Buf` share.
 - Mark deprecated types & members with `warnings.deprecated` once Python 3.13 is the minimum.
 - Publish the `proto-packet` package to PyPI.
+- Write & read the JSON of a `bigint` past 4,300 digits, the limit of `int` text in Python.
 
 ## TypeScript
 

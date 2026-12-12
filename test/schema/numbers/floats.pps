@@ -1,0 +1,76 @@
+// A plain struct of `f16` values.
+struct Halves {
+
+    // The first value.
+    a: f16;
+
+    // The second value.
+    b: f16;
+}
+
+// A plain struct of `f128` values.
+struct Quads {
+
+    // The first value.
+    a: f128;
+
+    // The second value.
+    b: f128;
+}
+
+// A struct with `f16` & `f128` fields of each kind.
+struct FloatFields {
+
+    // An `f16` field.
+    one: f16;
+
+    // An `f128` field.
+    two: f128;
+
+    // An optional `f16` field.
+    three: option<f16>;
+
+    // An optional `f128` field.
+    four: option<f128>;
+
+    // A list of `f16` values.
+    five: []f16;
+
+    // An array of `f128` values.
+    six: [2]f128;
+
+    // A set of `f16` values.
+    seven: set<f16>;
+
+    // A map of `f128` keys & `f16` values.
+    eight: map<f128, f16>;
+
+    // A list of plain structs of `f16` values.
+    nine: []Halves;
+
+    // A list of plain structs of `f128` values.
+    ten: []Quads;
+}
+
+// A message with `f16` & `f128` fields.
+message FloatMessage {
+
+    // An `f16` field.
+    one: f16 = 1;
+
+    // An `f128` field.
+    two: f128 = 2;
+
+    // A list of `f128` values.
+    three: []f128 = 3;
+}
+
+// A variant with `f16` & `f128` cases.
+variant FloatCase {
+
+    // An `f16` case.
+    Half: f16 = 1;
+
+    // An `f128` case.
+    Quad: f128 = 2;
+}

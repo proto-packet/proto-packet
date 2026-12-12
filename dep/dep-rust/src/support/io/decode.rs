@@ -1,6 +1,7 @@
 use crate::io::Element;
 use crate::types::{
-    Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay, Uuid,
+    Date, Duration, Enum, Float16, Float32, Float64, Float128, Microtime, Millitime, Nanotime,
+    Probability8, Probability16, Probability32, TimeOfDay, Uuid,
 };
 use std::num::NonZeroU16;
 
@@ -29,6 +30,42 @@ impl_decode!(decode_i16_unchecked, i16);
 impl_decode!(decode_i32_unchecked, i32);
 impl_decode!(decode_i64_unchecked, i64);
 impl_decode!(decode_i128_unchecked, i128);
+
+/// Reads the `f16` at the `offset`, which is stored as its little-endian bits.
+///
+/// # Safety
+/// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
+#[inline]
+pub(crate) unsafe fn decode_f16_unchecked(bytes: &[u8], offset: usize) -> Float16 {
+    unsafe { Float16::from_bits_unchecked(decode_u16_unchecked(bytes, offset)) }
+}
+
+/// Reads the `f128` at the `offset`, which is stored as its little-endian bits.
+///
+/// # Safety
+/// The value must be within the `bytes`, & it must not be `-0.0` or a NaN with the wrong bits.
+#[inline]
+pub(crate) unsafe fn decode_f128_unchecked(bytes: &[u8], offset: usize) -> Float128 {
+    unsafe { Float128::from_bits_unchecked(decode_u128_unchecked(bytes, offset)) }
+}
+
+/// Defines the read of a probability type, which is stored as its little-endian bits.
+macro_rules! impl_decode_probability {
+    ($read:ident, $type:ty, $read_int:ident) => {
+        /// Reads the probability at the `offset`, which is stored as its little-endian bits.
+        ///
+        /// # Safety
+        /// The value must be within the `bytes`.
+        #[inline]
+        pub(crate) unsafe fn $read(bytes: &[u8], offset: usize) -> $type {
+            <$type>::from_bits(unsafe { $read_int(bytes, offset) })
+        }
+    };
+}
+
+impl_decode_probability!(decode_p8_unchecked, Probability8, decode_u8_unchecked);
+impl_decode_probability!(decode_p16_unchecked, Probability16, decode_u16_unchecked);
+impl_decode_probability!(decode_p32_unchecked, Probability32, decode_u32_unchecked);
 
 /// Reads the `f32` at the `offset`, which is stored as its little-endian bits.
 ///

@@ -1,0 +1,57 @@
+// A plain struct of probabilities.
+struct Odds {
+
+    // The probability of a win.
+    win: p16;
+
+    // The probability of a loss.
+    loss: p16;
+}
+
+// A struct with probability fields of each kind.
+struct ProbabilityFields {
+
+    // A `p8` field.
+    one: p8;
+
+    // A `p16` field.
+    two: p16;
+
+    // A `p32` field.
+    three: p32;
+
+    // An optional `p8` field.
+    four: option<p8>;
+
+    // A list of `p32` values.
+    five: []p32;
+
+    // An array of `p16` values.
+    six: [3]p16;
+
+    // A map of `p8` keys & `p32` values.
+    seven: map<p8, p32>;
+
+    // A list of plain structs of probabilities.
+    eight: []Odds;
+}
+
+// A message with probability fields.
+message ProbabilityMessage {
+
+    // A `p8` field.
+    one: p8 = 1;
+
+    // A `p32` field.
+    two: p32 = 2;
+}
+
+// A variant with probability cases.
+variant ProbabilityCase {
+
+    // A `p8` case.
+    Eight: p8 = 1;
+
+    // A `p32` case.
+    ThirtyTwo: p32 = 2;
+}

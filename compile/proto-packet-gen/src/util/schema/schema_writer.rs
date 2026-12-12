@@ -212,6 +212,8 @@ impl SchemaWriter {
             TypeTag::General(general) => general.name().to_string(),
             TypeTag::Integer(integer) => integer.name().to_string(),
             TypeTag::Float(float) => float.name().to_string(),
+            TypeTag::Fixed(fixed) => fixed.to_string(),
+            TypeTag::Probability(probability) => probability.name().to_string(),
             TypeTag::Time(time) => time.name().to_string(),
             TypeTag::Named(name) => name.to_string(),
             TypeTag::List { base } => format!("[]{}", self.type_tag_text(base)),

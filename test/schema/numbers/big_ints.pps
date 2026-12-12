@@ -1,0 +1,44 @@
+// A struct with `bigint` fields of each kind.
+struct BigIntFields {
+
+    // A `bigint` field.
+    one: bigint;
+
+    // An optional `bigint` field.
+    two: option<bigint>;
+
+    // A list of `bigint` values.
+    three: []bigint;
+
+    // An array of `bigint` values.
+    four: [2]bigint;
+
+    // A set of `bigint` values.
+    five: set<bigint>;
+
+    // A map of `bigint` keys & values.
+    six: map<bigint, bigint>;
+}
+
+// A message with `bigint` fields.
+message BigIntMessage {
+
+    // A `bigint` field.
+    one: bigint = 1;
+
+    // A list of `bigint` values.
+    two: []bigint = 2;
+
+    // A map of `bigint` keys.
+    three: map<bigint, string> = 3;
+}
+
+// A variant with `bigint` cases.
+variant BigIntCase {
+
+    // A `bigint` case.
+    Value: bigint = 1;
+
+    // A list of `bigint` values.
+    List: []bigint = 2;
+}

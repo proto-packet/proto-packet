@@ -14,6 +14,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** The test vectors every language shares, & the generated types they are of. */
@@ -86,6 +87,68 @@ final class Vectors {
             reader.endObject();
             reader.end();
             vectors.add(new Vector(type, json, hex));
+        }
+        return vectors;
+    }
+
+    /**
+     * An invalid test vector: bytes that a type rejects, with the reason.
+     *
+     * @param type the full name of the type, which is its schema name
+     * @param hex the hex text of the bytes
+     * @param error the name of the error, in the Rust style (ex: {@code InvalidFloat})
+     */
+    record InvalidVector(String type, String hex, String error) {
+
+        /**
+         * Gets the bytes.
+         *
+         * @return the bytes
+         */
+        byte[] bytes() {
+            return HEX.parseHex(this.hex);
+        }
+
+        /**
+         * Gets the reason of the error.
+         *
+         * @return the reason
+         */
+        DecodeException.Reason reason() {
+            String name = this.error.replaceAll("([a-z])([A-Z])", "$1_$2");
+            return DecodeException.Reason.valueOf(name.toUpperCase(Locale.ROOT));
+        }
+
+        @Override
+        public String toString() {
+            return this.type + " " + this.hex;
+        }
+    }
+
+    /**
+     * Reads every invalid vector, in the order of the file.
+     *
+     * @return the vectors
+     */
+    static List<InvalidVector> invalid() throws IOException, JsonException {
+        List<InvalidVector> vectors = new ArrayList<>();
+        for (String line : Files.readAllLines(Path.of(System.getProperty("invalidVectors")))) {
+            JsonReader reader = new JsonReader(line);
+            reader.beginObject();
+            String type = null;
+            String hex = null;
+            String error = null;
+            while (reader.hasNext()) {
+                switch (reader.nextName()) {
+                    case "type" -> type = reader.nextString();
+                    case "hex" -> hex = reader.nextString();
+                    case "error" -> error = reader.nextString();
+                    default -> reader.skipValue();
+                }
+            }
+            reader.endObject();
+            reader.end();
+            vectors.add(new InvalidVector(type, hex, error));
         }
         return vectors;
     }

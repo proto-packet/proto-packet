@@ -49,7 +49,9 @@ impl FileContext<'_> {
         end: &str,
     ) -> Option<ScriptExpr> {
         let method: Option<&str> = match type_tag {
-            TypeTag::General(GeneralType::Uuid) | TypeTag::Integer(_) => return None,
+            TypeTag::General(GeneralType::Uuid) | TypeTag::Integer(_) | TypeTag::Probability(_) => {
+                return None;
+            }
             TypeTag::General(GeneralType::String) => {
                 return Some(ScriptExpr::call("r.utf8", &[start, end]));
             }
@@ -97,9 +99,10 @@ impl FileContext<'_> {
     ///
     /// # Note
     /// - A time of 64 bits but a `timeofday` is an `i64`.
+    /// - A `bitset` & a `bigint` are variable-size, so their codecs write & read them.
     fn scalar_method(type_tag: &TypeTag) -> Option<&'static str> {
         match type_tag {
-            TypeTag::General(GeneralType::Bitset) => None,
+            TypeTag::General(GeneralType::Bitset | GeneralType::BigInt) => None,
             TypeTag::Time(TimeType::Date) => Some("date"),
             TypeTag::Time(TimeType::TimeOfDay) => Some("timeOfDay"),
             TypeTag::Time(_) => Some("i64"),

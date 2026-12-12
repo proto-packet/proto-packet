@@ -14,28 +14,15 @@
 #include <utility>
 #include <vector>
 
+#include <proto_packet/big_int.hpp>
 #include <proto_packet/codec/collections.hpp>
+#include <proto_packet/codec/numbers.hpp>
 #include <proto_packet/codec/scalars.hpp>
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
 #include <proto_packet/detail/bytes.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/order.hpp>
-
-namespace proto_packet::detail {
-
-/// The tag of the constructor of a view of bytes that are already checked.
-///
-/// # Note
-/// - It is for the runtime & the generated code, which only view bytes they checked.
-struct Trusted {
-    explicit Trusted() = default;
-};
-
-/// The tag of the constructor of a view of bytes that are already checked.
-inline constexpr Trusted trusted{};
-
-} // namespace proto_packet::detail
 
 namespace proto_packet {
 
@@ -254,20 +241,24 @@ Error check_list(Bytes bytes, int levels) {
     }
 }
 
-/// The key a set or a map of the elements of the codec `E` is searched by: a string is its view.
+/// Checks if the views of the codec `E` are compared as they are: a string's & a `bigint`'s.
 template <typename E>
-using KeyOf = std::conditional_t<std::is_same_v<RefOf<E>, std::string_view>, std::string_view,
-                                 typename E::Value>;
+inline constexpr bool is_view_key =
+    std::is_same_v<RefOf<E>, std::string_view> || std::is_same_v<RefOf<E>, BigIntRef>;
+
+/// The key a set or a map of the elements of the codec `E` is searched by: a view key is its view.
+template <typename E>
+using KeyOf = std::conditional_t<is_view_key<E>, RefOf<E>, typename E::Value>;
 
 /// Compares the checked encoded values `a` & `b` of the codec `E`, in the order of the format.
 ///
 /// # Note
-/// - A value that isn't ordered by its bytes, a string or a scalar is decoded to be compared.
+/// - A value that isn't ordered by its bytes, a view key or a scalar is decoded to be compared.
 template <typename E>
 std::strong_ordering compare_bytes(Bytes a, Bytes b) {
     if constexpr (E::is_ordered_by_bytes) {
         return std::lexicographical_compare_three_way(a.begin(), a.end(), b.begin(), b.end());
-    } else if constexpr (std::is_same_v<RefOf<E>, std::string_view>) {
+    } else if constexpr (is_view_key<E>) {
         return read_ref<E>(a) <=> read_ref<E>(b);
     } else if constexpr (std::is_same_v<RefOf<E>, typename E::Value>) {
         return Order<typename E::Value>::compare(read_ref<E>(a), read_ref<E>(b));
@@ -339,7 +330,7 @@ std::optional<std::size_t> search(const ListRef<E>& elements, const KeyOf<E>& ke
         });
     } else {
         return search_with(elements.size(), [&](std::size_t i) {
-            if constexpr (std::is_same_v<RefOf<E>, std::string_view>) {
+            if constexpr (is_view_key<E>) {
                 return elements[i] <=> key;
             } else if constexpr (std::is_same_v<RefOf<E>, typename E::Value>) {
                 return Order<typename E::Value>::compare(elements[i], key);
@@ -535,6 +526,20 @@ struct Refs<String> {
 
     static Ref read(Bytes bytes) noexcept {
         return {reinterpret_cast<const char*>(bytes.data()), bytes.size()};
+    }
+};
+
+/// The views of a `bigint`, which are views of its bytes.
+template <>
+struct Refs<BigIntCodec> {
+    using Ref = BigIntRef;
+
+    static Error validate(Bytes bytes, int) noexcept {
+        return BigIntRef::validate(bytes);
+    }
+
+    static Ref read(Bytes bytes) noexcept {
+        return {detail::trusted, bytes};
     }
 };
 

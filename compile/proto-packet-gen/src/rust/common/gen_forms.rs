@@ -81,6 +81,7 @@ impl RustGenerator {
     /// # Note
     /// - A float, a time type or an enum is returned whole from every form.
     /// - A bitset getter returns a `Bitset` or a `BitsetRef`, & both are `#[must_use]`.
+    /// - So does a `bigint` getter, with a `BigInt` or a `BigIntRef`.
     /// - A struct, a slice or an array is borrowed from a native type.
     /// - Every form of a struct, a message or a variant is `#[must_use]`.
     /// - A ref or a view of a list, an array or a map of the runtime is `#[must_use]`.
@@ -99,6 +100,8 @@ impl RustGenerator {
             type_tag @ (TypeTag::General(_)
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_)) => self.is_type_must_use(type_tag),
             TypeTag::List { base } => form != Form::Native || self.is_type_must_use(base),
             TypeTag::Named(_) => true,
@@ -113,14 +116,16 @@ impl RustGenerator {
     /// Checks if the native Rust type of the `type_tag` is `#[must_use]`.
     ///
     /// # Note
-    /// - A struct, a float, a time type & a bitset are.
+    /// - A struct, a float, a `fixed`, a probability, a time type, a bitset & a `bigint` are.
     /// - An array is when its base type is.
     fn is_type_must_use(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::Named(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_)
-            | TypeTag::General(GeneralType::Bitset) => true,
+            | TypeTag::General(GeneralType::Bitset | GeneralType::BigInt) => true,
             TypeTag::Array { base, .. } => self.is_type_must_use(base),
             TypeTag::General(_)
             | TypeTag::Integer(_)

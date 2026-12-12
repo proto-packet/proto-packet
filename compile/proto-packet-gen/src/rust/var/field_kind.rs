@@ -68,7 +68,7 @@ pub(crate) enum FieldKind {
         value: String,
     },
 
-    /// An optional value or a bitset, read & written through its `Element` impl.
+    /// An optional value, a bitset or a `bigint`, read & written through its `Element` impl.
     ///
     /// # Note
     /// - An optional field of a struct is the kind of its base type, with a presence of its own.
@@ -90,7 +90,7 @@ impl RustGenerator {
     ) -> FieldKind {
         match type_tag {
             TypeTag::General(GeneralType::String) => FieldKind::String,
-            TypeTag::General(GeneralType::Bitset) => FieldKind::Element {
+            TypeTag::General(GeneralType::Bitset | GeneralType::BigInt) => FieldKind::Element {
                 element: self.rust_type(project_context, type_tag).to_string(),
             },
             TypeTag::Named(_) if project_context.layout().is_enum(type_tag) => FieldKind::Enum,
@@ -115,9 +115,12 @@ impl RustGenerator {
             TypeTag::Option { .. } => FieldKind::Element {
                 element: self.rust_type(project_context, type_tag).to_string(),
             },
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                FieldKind::Value
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => FieldKind::Value,
         }
     }
 

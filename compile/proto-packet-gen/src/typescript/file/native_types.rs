@@ -1,6 +1,6 @@
 use crate::is_byte;
 use crate::typescript::FileContext;
-use proto_packet_tree::{GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
 
 impl FileContext<'_> {
     //! Native Types
@@ -8,7 +8,9 @@ impl FileContext<'_> {
     /// Gets the native type of the `type_tag`.
     ///
     /// # Note
-    /// - An integer of 64 bits or more is a `bigint`, & any other number is a `number`.
+    /// - An integer of 64 bits or more is a `bigint`, & so are a `bigint` & a `fixed<P, S>`.
+    /// - A `fixed<P, S>` is its scaled integer, the decimal times `10^S`.
+    /// - An `f128` is a `pp.Float128`, & any other number is a `number`. (ex: a `p8` from 0 to 1)
     /// - A `char` is a string of one code point, & a `uuid` is a string in lowercase with hyphens.
     /// - A `date` is a number of days, & a `timeofday` a number of nanoseconds.
     /// - Every other time is a `bigint`, of the unit of its type.
@@ -18,7 +20,9 @@ impl FileContext<'_> {
         match type_tag {
             TypeTag::General(general) => Self::general_type(*general).to_string(),
             TypeTag::Integer(integer) => Self::integer_type(*integer).to_string(),
-            TypeTag::Float(_) => "number".to_string(),
+            TypeTag::Float(FloatType::Float128) => "pp.Float128".to_string(),
+            TypeTag::Float(_) | TypeTag::Probability(_) => "number".to_string(),
+            TypeTag::Fixed(_) => "bigint".to_string(),
             TypeTag::Time(TimeType::Date | TimeType::TimeOfDay) => "number".to_string(),
             TypeTag::Time(_) => "bigint".to_string(),
             TypeTag::Named(name) => self.named(name.to_ref()),
@@ -60,6 +64,7 @@ impl FileContext<'_> {
             GeneralType::Boolean => "boolean",
             GeneralType::Uuid | GeneralType::Character | GeneralType::String => "string",
             GeneralType::Bitset => "boolean[]",
+            GeneralType::BigInt => "bigint",
         }
     }
 

@@ -1,5 +1,6 @@
 package io.github.protopacket.test
 
+import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.json.JsonReader
 import java.lang.invoke.MethodHandle
@@ -8,6 +9,7 @@ import java.lang.invoke.MethodType
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.HexFormat
+import java.util.Locale
 
 /** The hex text of bytes. */
 val HEX: HexFormat = HexFormat.of()
@@ -46,6 +48,42 @@ fun allVectors(): List<Vector> =
         reader.endObject()
         reader.end()
         Vector(checkNotNull(type), checkNotNull(json), checkNotNull(hex))
+    }
+
+/** An invalid test vector: the [hex] text of bytes the [type] rejects, with the [error] name. */
+data class InvalidVector(val type: String, val hex: String, val error: String) {
+
+    /** Gets the bytes. */
+    fun bytes(): ByteArray = HEX.parseHex(this.hex)
+
+    /** Gets the reason of the error, whose name is in the Rust style. (ex: `InvalidFloat`) */
+    fun reason(): DecodeException.Reason =
+        DecodeException.Reason.valueOf(
+            this.error.replace(Regex("([a-z])([A-Z])"), "$1_$2").uppercase(Locale.ROOT)
+        )
+
+    override fun toString(): String = "${this.type} ${this.hex}"
+}
+
+/** Reads every invalid vector, in the order of the file. */
+fun invalidVectors(): List<InvalidVector> =
+    Files.readAllLines(Path.of(System.getProperty("invalidVectors"))).map { line: String ->
+        val reader = JsonReader(line)
+        var type: String? = null
+        var hex: String? = null
+        var error: String? = null
+        reader.beginObject()
+        while (reader.hasNext()) {
+            when (reader.nextName()) {
+                "type" -> type = reader.nextString()
+                "hex" -> hex = reader.nextString()
+                "error" -> error = reader.nextString()
+                else -> reader.skipValue()
+            }
+        }
+        reader.endObject()
+        reader.end()
+        InvalidVector(checkNotNull(type), checkNotNull(hex), checkNotNull(error))
     }
 
 /**

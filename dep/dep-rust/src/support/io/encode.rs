@@ -1,5 +1,6 @@
 use crate::types::{
-    Date, Duration, Enum, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay, Uuid,
+    Date, Duration, Enum, Float16, Float32, Float64, Float128, Microtime, Millitime, Nanotime,
+    Probability8, Probability16, Probability32, TimeOfDay, Uuid,
 };
 
 /// The length of the longest encoding that is written on the stack, not to a new vec.
@@ -31,6 +32,45 @@ impl_encode!(encode_i16_unchecked, i16);
 impl_encode!(encode_i32_unchecked, i32);
 impl_encode!(encode_i64_unchecked, i64);
 impl_encode!(encode_i128_unchecked, i128);
+
+/// Encodes the `value` to the `target` at the `offset`, as its little-endian bits.
+///
+/// # Safety
+/// The value must be within the `target`.
+#[inline]
+pub(crate) unsafe fn encode_f16_unchecked(value: Float16, target: &mut [u8], offset: usize) {
+    unsafe { encode_u16_unchecked(value.to_bits(), target, offset) }
+}
+
+/// Encodes the `value` to the `target` at the `offset`, as its little-endian bits.
+///
+/// # Safety
+/// The value must be within the `target`.
+#[inline]
+pub(crate) unsafe fn encode_f128_unchecked(value: Float128, target: &mut [u8], offset: usize) {
+    unsafe { encode_u128_unchecked(value.to_bits(), target, offset) }
+}
+
+/// Defines the function with the `fn_name` that encodes the probability `value_type`.
+///
+/// # Note
+/// - The probability is encoded as its little-endian bits.
+macro_rules! impl_encode_probability {
+    ($fn_name:ident, $value_type:ty, $encode_int:ident) => {
+        /// Encodes the `value` to the `target` at the `offset`, as its little-endian bits.
+        ///
+        /// # Safety
+        /// The value must be within the `target`.
+        #[inline]
+        pub(crate) unsafe fn $fn_name(value: $value_type, target: &mut [u8], offset: usize) {
+            unsafe { $encode_int(value.to_bits(), target, offset) }
+        }
+    };
+}
+
+impl_encode_probability!(encode_p8_unchecked, Probability8, encode_u8_unchecked);
+impl_encode_probability!(encode_p16_unchecked, Probability16, encode_u16_unchecked);
+impl_encode_probability!(encode_p32_unchecked, Probability32, encode_u32_unchecked);
 
 /// Encodes the `value` to the `target` at the `offset`, as its little-endian bits.
 ///

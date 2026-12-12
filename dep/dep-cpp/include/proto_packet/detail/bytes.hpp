@@ -18,6 +18,17 @@ using Bytes = std::span<const std::uint8_t>;
 
 namespace proto_packet::detail {
 
+/// The tag of the constructor of a view of bytes that are already checked.
+///
+/// # Note
+/// - It is for the runtime & the generated code, which only view bytes they checked.
+struct Trusted {
+    explicit Trusted() = default;
+};
+
+/// The tag of the constructor of a view of bytes that are already checked.
+inline constexpr Trusted trusted{};
+
 /// Gets the part of the `text` from the `start` with at most `len` chars, which never throws.
 ///
 /// # Note

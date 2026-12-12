@@ -351,6 +351,7 @@ class FloatCodec(Codec[float]):
 
     - A float that isn't finite is the JSON text of its name, like `"NaN"`.
     - An `f32` is rounded to an `f32` when it is written, in its shortest text as an `f32`.
+    - A NaN is decoded as `NAN`, since a set finds a NaN by identity.
     """
 
     __slots__ = ("_check", "_code", "_is_f32", "_struct")
@@ -367,13 +368,14 @@ class FloatCodec(Codec[float]):
         value: float = self._struct.unpack_from(b, s)[0]
         if value == 0.0 or value != value:
             self._check(b, s)
-        return value
+        return value if value == value else NAN
 
     def encode(self, v: float, out: bytearray, levels: int) -> None:
         out += self._struct.pack(v + 0.0 if v == v else NAN)
 
     def read(self, m: memoryview, s: int, e: int) -> Any:
-        return self._struct.unpack_from(m, s)[0]
+        value: float = self._struct.unpack_from(m, s)[0]
+        return value if value == value else NAN
 
     def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[float, ...]:
         size: int = self._struct.size
@@ -385,6 +387,7 @@ class FloatCodec(Codec[float]):
                 value: float = values[(a - s) // size]
                 if value == 0.0 or value != value:
                     self._check(b, a)
+            return tuple(v if v == v else NAN for v in values)
         return values
 
     def encode_packed(

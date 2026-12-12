@@ -182,8 +182,12 @@ impl RustGenerator {
     fn value_check(&self, field: &StructFieldContext) -> Option<String> {
         let support: &str = Self::SUPPORT_LOCAL;
         match field.layout() {
-            FieldLayout::Bytes { offset, .. } => ValueCheck::of(field.type_tag())
-                .map(|check: ValueCheck| format!("{support}::{}(bytes, {offset})?", check.name())),
+            FieldLayout::Bytes { offset, .. } => {
+                ValueCheck::of(field.type_tag()).map(|check: ValueCheck| {
+                    let function: String = self.value_check_function(check);
+                    format!("{support}::{function}(bytes, {offset})?")
+                })
+            }
             FieldLayout::Tail { ends, count, index } if *field.kind() == FieldKind::String => {
                 Some(format!(
                     "{support}::check_utf8({})?",

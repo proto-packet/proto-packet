@@ -1,7 +1,11 @@
 use crate::{SchemaFileValidator, ValidateError, ValidateErrorReason, edit_distance};
 use custom_string::ValidationError;
+use lex::lexer::Span;
 use proto_packet_parse::{NameTree, TypeTagTree};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType, TypeTag};
+use proto_packet_tree::{
+    FixedType, FloatType, GeneralType, IntegerType, ProbabilityType, QualifiedName, TimeType,
+    TypeTag,
+};
 use std::num::NonZeroU32;
 
 impl SchemaFileValidator<'_> {
@@ -23,7 +27,30 @@ impl SchemaFileValidator<'_> {
                 self.validate_type_tag(value)?,
             )),
             TypeTagTree::Option { base, .. } => Ok(self.validate_type_tag(base)?.to_option()),
+            TypeTagTree::Fixed {
+                precision, scale, ..
+            } => self
+                .validate_fixed(*precision, *scale)
+                .map(TypeTag::from)
+                .ok_or_else(|| ValidateError::new(tree.span(), ValidateErrorReason::InvalidFixed)),
         }
+    }
+
+    /// Validates the `precision` & the `scale` of a fixed-point decimal type.
+    ///
+    /// # Note
+    /// - A number is only its digits, with no sign & no leading zero, so a scale of 0 is `0`.
+    fn validate_fixed(&self, precision: Span, scale: Span) -> Option<FixedType> {
+        let precision: u8 = self
+            .validate_number(precision, ValidateErrorReason::InvalidFixed)
+            .ok()?;
+        let scale: u8 = match scale.text(self.source()) {
+            "0" => 0,
+            _ => self
+                .validate_number(scale, ValidateErrorReason::InvalidFixed)
+                .ok()?,
+        };
+        FixedType::new(precision, scale)
     }
 
     /// Validates the `name` of a type.
@@ -59,6 +86,7 @@ impl SchemaFileValidator<'_> {
             .map(TypeTag::from)
             .or_else(|| IntegerType::from_name(name).map(TypeTag::from))
             .or_else(|| FloatType::from_name(name).map(TypeTag::from))
+            .or_else(|| ProbabilityType::from_name(name).map(TypeTag::from))
             .or_else(|| TimeType::from_name(name).map(TypeTag::from))
     }
 
@@ -86,6 +114,11 @@ impl SchemaFileValidator<'_> {
                     .map(|integer: &IntegerType| integer.name()),
             )
             .chain(FloatType::ALL.iter().map(|float: &FloatType| float.name()))
+            .chain(
+                ProbabilityType::ALL
+                    .iter()
+                    .map(|probability: &ProbabilityType| probability.name()),
+            )
             .chain(TimeType::ALL.iter().map(|time: &TimeType| time.name()))
     }
 }

@@ -131,6 +131,11 @@ func (w *JSONWriter) KeyString(key string) {
 	w.Key(key)
 }
 
+// KeyBigInt writes a bigint key, where nil is 0.
+func (w *JSONWriter) KeyBigInt(key BigInt) {
+	w.Key(bigIntText(key))
+}
+
 // KeyTimeOfDay writes a time of day key, or fails when it is a day or more.
 func (w *JSONWriter) KeyTimeOfDay(key TimeOfDay) {
 	if key >= Day {
@@ -206,6 +211,22 @@ func (w *JSONWriter) Float32(v float32) {
 func (w *JSONWriter) Float64(v float64) {
 	w.value()
 	w.buf = appendFloatValue(w.buf, v, 64)
+}
+
+// Float16 writes an f16 as its shortest number, or as the text of a NaN or an infinity.
+func (w *JSONWriter) Float16(v Float16) {
+	w.value()
+	w.buf = appendFloatValue(w.buf, v.shortest(), 64)
+}
+
+// Float128 writes an f128 as the text of its shortest decimal, which a number would round.
+func (w *JSONWriter) Float128(v Float128) {
+	w.Text(v.String())
+}
+
+// BigInt writes a bigint as its decimal text, where nil is 0.
+func (w *JSONWriter) BigInt(v BigInt) {
+	w.Text(bigIntText(v))
 }
 
 // Char writes a char as text, or fails when it isn't a Unicode scalar value.

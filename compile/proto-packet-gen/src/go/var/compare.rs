@@ -39,12 +39,19 @@ impl GoFile<'_> {
             TypeTag::General(GeneralType::Boolean) => "protopacket.CompareBool",
             TypeTag::General(GeneralType::Uuid) => "protopacket.CompareUUID",
             TypeTag::General(GeneralType::Bitset) => "protopacket.Bitset.Compare",
+            TypeTag::General(GeneralType::BigInt) => "protopacket.CompareBigInt",
             TypeTag::Integer(IntegerType::UnsignedInt128) => "protopacket.Uint128.Compare",
             TypeTag::Integer(IntegerType::SignedInt128) => "protopacket.Int128.Compare",
+            TypeTag::Float(FloatType::Float16) => "protopacket.Float16.Compare",
             TypeTag::Float(FloatType::Float32) => "protopacket.CompareFloat[float32]",
             TypeTag::Float(FloatType::Float64) => "protopacket.CompareFloat[float64]",
+            TypeTag::Float(FloatType::Float128) => "protopacket.Float128.Compare",
+            TypeTag::Fixed(_) => return Some(format!("{}.Compare", self.go_type(type_tag))),
             TypeTag::List { base } if is_byte(base) => "protopacket.CompareBytes",
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Time(_) => {
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => {
                 return Some(format!("protopacket.Compare[{}]", self.go_type(type_tag)));
             }
             TypeTag::Named(_) if self.kind(type_tag) == Some(GoKind::Enum) => {
@@ -65,7 +72,10 @@ impl GoFile<'_> {
     ) -> String {
         match type_tag {
             TypeTag::Integer(IntegerType::UnsignedInt128 | IntegerType::SignedInt128)
-            | TypeTag::General(GeneralType::Bitset) => format!("{a}.Compare({b})"),
+            | TypeTag::General(GeneralType::Bitset)
+            | TypeTag::Float(FloatType::Float16 | FloatType::Float128)
+            | TypeTag::Fixed(_) => format!("{a}.Compare({b})"),
+            TypeTag::General(GeneralType::BigInt) => format!("protopacket.CompareBigInt({a}, {b})"),
             TypeTag::List { base } | TypeTag::Set { base } => {
                 if is_byte(base) {
                     format!("protopacket.CompareBytes({a}, {b})")
@@ -105,9 +115,10 @@ impl GoFile<'_> {
             TypeTag::General(GeneralType::Boolean) => format!("protopacket.CompareBool({a}, {b})"),
             TypeTag::General(GeneralType::Uuid) => format!("protopacket.CompareUUID({a}, {b})"),
             TypeTag::Float(_) => format!("protopacket.CompareFloat({a}, {b})"),
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Time(_) => {
-                format!("protopacket.Compare({a}, {b})")
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => format!("protopacket.Compare({a}, {b})"),
         }
     }
 }

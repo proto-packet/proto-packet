@@ -128,6 +128,39 @@ static pp_error pp_decode_bitset(const uint8_t *p, size_t n, pp_reader *r, void 
     return PP_OK;
 }
 
+static pp_error pp_decode_bigint(const uint8_t *p, size_t n, pp_reader *r, void *out) {
+    if (!pp_bigint_is_valid((pp_bigint){p, n})) {
+        return PP_ERROR_INVALID_BIG_INT;
+    }
+    if (r->arena == NULL) {
+        return PP_OK;
+    }
+    const uint8_t *copy = n == 0 ? NULL : pp_copy_bytes(r, p, n);
+    if (copy == NULL && n > 0) {
+        return PP_ERROR_OUT_OF_MEMORY;
+    }
+    pp_bigint bigint = {copy, n};
+    memcpy(out, &bigint, sizeof bigint);
+    return PP_OK;
+}
+
+/** Decodes an `f128` or a `fixed<P, S>`, which is read as it is & then checked. */
+static pp_error pp_decode_checked(const pp_type *type, const uint8_t *p, size_t n, void *out) {
+    uint8_t value[16];
+    pp_read_scalar(type, (pp_bytes){p, n}, value);
+    if (type->kind == PP_KIND_F128) {
+        pp_f128 f;
+        memcpy(&f, value, sizeof f);
+        if (!pp_f128_is_valid_bits(f.bits)) {
+            return PP_ERROR_INVALID_FLOAT;
+        }
+    } else if (!pp_fixed_is_valid(type, value)) {
+        return PP_ERROR_INVALID_FIXED;
+    }
+    pp_store(out, value, type->size);
+    return PP_OK;
+}
+
 static pp_error pp_decode_scalar(
     const pp_type *type,
     const uint8_t *p,
@@ -146,11 +179,13 @@ static pp_error pp_decode_scalar(
         }
         case PP_KIND_U8:
         case PP_KIND_I8:
+        case PP_KIND_P8:
             pp_store(out, p, 1);
             return PP_OK;
         case PP_KIND_U16:
         case PP_KIND_I16:
-        case PP_KIND_ENUM: {
+        case PP_KIND_ENUM:
+        case PP_KIND_P16: {
             uint16_t v = pp_read_u16(p);
             if (type->kind == PP_KIND_ENUM && v == 0) {
                 return PP_ERROR_INVALID_ENUM;
@@ -158,10 +193,25 @@ static pp_error pp_decode_scalar(
             pp_store(out, &v, sizeof v);
             return PP_OK;
         }
+        case PP_KIND_F16: {
+            uint16_t bits = pp_read_u16(p);
+            if (!pp_f16_is_valid_bits(bits)) {
+                return PP_ERROR_INVALID_FLOAT;
+            }
+            pp_store(out, &bits, sizeof bits);
+            return PP_OK;
+        }
+        case PP_KIND_F128:
+        case PP_KIND_FIXED64:
+        case PP_KIND_FIXED128:
+            return pp_decode_checked(type, p, n, out);
+        case PP_KIND_BIGINT:
+            return pp_decode_bigint(p, n, r, out);
         case PP_KIND_U32:
         case PP_KIND_I32:
         case PP_KIND_CHAR:
-        case PP_KIND_DATE: {
+        case PP_KIND_DATE:
+        case PP_KIND_P32: {
             uint32_t v = pp_read_u32(p);
             if (type->kind == PP_KIND_CHAR && !pp_is_char(v)) {
                 return PP_ERROR_INVALID_CHAR;

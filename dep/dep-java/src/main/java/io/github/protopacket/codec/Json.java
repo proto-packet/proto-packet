@@ -5,9 +5,12 @@ import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonReader.Token;
 import io.github.protopacket.types.Date;
+import io.github.protopacket.types.Float128;
+import io.github.protopacket.types.Float16;
 import io.github.protopacket.types.Int128;
 import io.github.protopacket.types.TimeOfDay;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.UUID;
 
@@ -378,6 +381,146 @@ public final class Json {
             throw reader.error("a number out of range: " + number);
         }
         return result;
+    }
+
+    /**
+     * Reads an {@code f16}: a number rounded to the nearest one, {@code "NaN"}, {@code
+     * "Infinity"} or {@code "-Infinity"}.
+     *
+     * @param reader the reader
+     * @return the value
+     * @throws JsonException if the next value is not an {@code f16}, or is a number past the
+     *     largest one
+     */
+    public static Float16 readF16(JsonReader reader) throws JsonException {
+        double value = readF64(reader);
+        Float16 float16 = Float16.of(value);
+        if (Double.isFinite(value) && !float16.isFinite()) {
+            throw reader.error("a number out of range: " + value);
+        }
+        return float16;
+    }
+
+    /**
+     * Reads an {@code f128}, which is the text of a number, {@code "NaN"}, {@code "Infinity"} or
+     * {@code "-Infinity"}.
+     *
+     * <p>A JSON number is not read, since a number of a JSON reader is a {@code double}, which
+     * would lose its precision.
+     *
+     * @param reader the reader
+     * @return the value
+     * @throws JsonException if the next value is not the text of an {@code f128}
+     */
+    public static Float128 readF128(JsonReader reader) throws JsonException {
+        String text = reader.nextString();
+        try {
+            return Float128.parse(text);
+        } catch (NumberFormatException e) {
+            throw reader.error("not a float: " + text);
+        }
+    }
+
+    /**
+     * Reads a probability, which is a number from 0 to 1.
+     *
+     * @param reader the reader
+     * @return the value
+     * @throws JsonException if the next value is not a number from 0 to 1
+     */
+    public static double readProbability(JsonReader reader) throws JsonException {
+        String number = reader.nextNumber();
+        BigInteger integer = integer(number);
+        double value = integer != null ? integer.doubleValue() : Double.parseDouble(number);
+        if (!(value >= 0.0 && value <= 1.0)) {
+            throw reader.error("a probability out of range: " + number);
+        }
+        return value;
+    }
+
+    //
+    // Decimals
+    //
+
+    /**
+     * Reads a {@code fixed<P, S>}, which is its text or an integer number.
+     *
+     * @param reader the reader
+     * @param precision the number of digits
+     * @param scale the number of digits after the point
+     * @return the value
+     * @throws JsonException if the next value is not a decimal of the type
+     */
+    public static BigDecimal readFixed(JsonReader reader, int precision, int scale)
+            throws JsonException {
+        if (reader.peek() == Token.STRING) {
+            return keyFixed(reader, reader.nextString(), precision, scale);
+        }
+        String number = reader.nextNumber();
+        if (integer(number) == null) {
+            throw reader.error("a number that is not an integer: " + number);
+        }
+        return keyFixed(reader, number, precision, scale);
+    }
+
+    /**
+     * Parses a {@code fixed<P, S>} from its text.
+     *
+     * @param reader the reader
+     * @param text the text
+     * @param precision the number of digits
+     * @param scale the number of digits after the point
+     * @return the value
+     * @throws JsonException if the text is not a decimal of the type
+     */
+    public static BigDecimal keyFixed(JsonReader reader, String text, int precision, int scale)
+            throws JsonException {
+        BigDecimal value = Fixeds.parse(text, precision, scale);
+        if (value == null) {
+            throw reader.error("not a fixed<" + precision + ", " + scale + ">: " + text);
+        }
+        return value;
+    }
+
+    /**
+     * Reads a {@code bigint}, which is its decimal text or an integer number.
+     *
+     * @param reader the reader
+     * @return the value
+     * @throws JsonException if the next value is not an integer
+     */
+    public static BigInteger readBigInt(JsonReader reader) throws JsonException {
+        if (reader.peek() == Token.STRING) {
+            return keyBigInt(reader, reader.nextString());
+        }
+        String number = reader.nextNumber();
+        BigInteger value = integer(number);
+        if (value == null) {
+            throw reader.error("a number that is not an integer: " + number);
+        }
+        return value;
+    }
+
+    /**
+     * Parses a {@code bigint} from its decimal text: an optional {@code -} and digits.
+     *
+     * @param reader the reader
+     * @param text the text
+     * @return the value
+     * @throws JsonException if the text is not an integer
+     */
+    public static BigInteger keyBigInt(JsonReader reader, String text) throws JsonException {
+        int start = text.startsWith("-") ? 1 : 0;
+        if (start == text.length()) {
+            throw reader.error("not an integer: " + text);
+        }
+        for (int index = start; index < text.length(); index++) {
+            char c = text.charAt(index);
+            if (c < '0' || c > '9') {
+                throw reader.error("not an integer: " + text);
+            }
+        }
+        return new BigInteger(text);
     }
 
     /**

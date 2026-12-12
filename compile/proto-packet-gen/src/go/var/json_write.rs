@@ -16,6 +16,7 @@ impl GoFile<'_> {
                     GeneralType::Character => "Char",
                     GeneralType::String => "String",
                     GeneralType::Bitset => "Bitset",
+                    GeneralType::BigInt => "BigInt",
                 };
                 code.line(format!("w.{method}({value})").as_str());
             }
@@ -36,8 +37,17 @@ impl GoFile<'_> {
                 };
                 code.line(call.as_str());
             }
-            TypeTag::Float(FloatType::Float32) => code.line(format!("w.Float32({value})").as_str()),
-            TypeTag::Float(FloatType::Float64) => code.line(format!("w.Float64({value})").as_str()),
+            TypeTag::Float(float) => {
+                let method: &str = match float {
+                    FloatType::Float16 => "Float16",
+                    FloatType::Float32 => "Float32",
+                    FloatType::Float64 => "Float64",
+                    FloatType::Float128 => "Float128",
+                };
+                code.line(format!("w.{method}({value})").as_str());
+            }
+            TypeTag::Fixed(_) => code.line(format!("w.Text({value}.String())").as_str()),
+            TypeTag::Probability(_) => code.line(format!("w.Float64({value}.Float64())").as_str()),
             TypeTag::Time(time) => {
                 let call: String = match time {
                     TimeType::Date => format!("w.Date({value})"),
@@ -164,7 +174,7 @@ impl GoFile<'_> {
     /// Gets the statement that writes the `key` of a map as the key of an object, if it is text.
     ///
     /// # Note
-    /// - An integer, a char, a string, a uuid, a time or an enum is text.
+    /// - An integer, a `bigint`, a decimal, a char, a string, a uuid, a time or an enum is text.
     fn json_key(&self, type_tag: &TypeTag, key: &str) -> Option<String> {
         let call: String = match type_tag {
             TypeTag::Integer(integer) => match integer {
@@ -183,6 +193,8 @@ impl GoFile<'_> {
             TypeTag::General(GeneralType::Character) => format!("w.KeyChar({key})"),
             TypeTag::General(GeneralType::String) => format!("w.KeyString({key})"),
             TypeTag::General(GeneralType::Uuid) => format!("w.Key({key}.String())"),
+            TypeTag::General(GeneralType::BigInt) => format!("w.KeyBigInt({key})"),
+            TypeTag::Fixed(_) => format!("w.Key({key}.String())"),
             TypeTag::Time(TimeType::Date) => format!("w.Key({key}.String())"),
             TypeTag::Time(TimeType::TimeOfDay) => format!("w.KeyTimeOfDay({key})"),
             TypeTag::Time(_) => format!("w.KeyInt(int64({key}))"),

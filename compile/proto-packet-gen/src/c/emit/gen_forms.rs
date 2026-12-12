@@ -483,7 +483,9 @@ impl CGenerator {
         name: &str,
     ) -> (String, String) {
         match c_type {
-            CType::Scalar(_) => (context.declare(c_type, name), format!("&{name}")),
+            CType::Scalar(_) | CType::Fixed(_) => {
+                (context.declare(c_type, name), format!("&{name}"))
+            }
             CType::Named(type_name) if context.is_enum(type_name) => {
                 (context.declare(c_type, name), format!("&{name}"))
             }

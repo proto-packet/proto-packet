@@ -1,4 +1,4 @@
-use proto_packet_tree::{QualifiedName, TypeTag};
+use proto_packet_tree::{FixedType, QualifiedName, TypeTag};
 use std::num::NonZeroU32;
 
 /// The C type of a value: a type tag, with the boxes of the member that holds it.
@@ -7,6 +7,9 @@ use std::num::NonZeroU32;
 pub(crate) enum CType {
     /// A scalar of the runtime, with its type tag. (ex: `u32` or `string`)
     Scalar(TypeTag),
+
+    /// A fixed-point decimal, a scalar of the runtime whose `pp_type` the generated code has.
+    Fixed(FixedType),
 
     /// An enum, a struct, a message or a variant.
     Named(QualifiedName),
@@ -45,9 +48,12 @@ impl CType {
             TypeTag::Map { key, value } => Self::Map(Self::boxed(key), Self::boxed(value)),
             TypeTag::Array { len, base } => Self::Array(*len, Self::boxed(base)),
             TypeTag::Option { base } => Self::Option(Self::boxed(base)),
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                Self::Scalar(type_tag.clone())
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => Self::Scalar(type_tag.clone()),
+            TypeTag::Fixed(fixed) => Self::Fixed(*fixed),
         }
     }
 
@@ -90,6 +96,7 @@ impl CType {
     pub(crate) fn type_tag(&self) -> TypeTag {
         match self {
             Self::Scalar(type_tag) => type_tag.clone(),
+            Self::Fixed(fixed) => TypeTag::Fixed(*fixed),
             Self::Named(name) => TypeTag::Named(name.clone()),
             Self::List(base) => base.type_tag().to_list(),
             Self::Set(base) => base.type_tag().to_set(),
@@ -103,7 +110,7 @@ impl CType {
     /// Gets the C types this one holds.
     pub(crate) fn children(&self) -> Vec<&CType> {
         match self {
-            Self::Scalar(_) | Self::Named(_) => Vec::default(),
+            Self::Scalar(_) | Self::Fixed(_) | Self::Named(_) => Vec::default(),
             Self::Map(key, value) => vec![key, value],
             Self::List(base)
             | Self::Set(base)

@@ -15,24 +15,33 @@ The code of a version of the compiler needs the same version of this package.
 
 ## Values
 
-| Schema                                           | Value                                     |
-| ------------------------------------------------ | ----------------------------------------- |
-| `bool`                                           | `boolean`                                 |
-| `u8`–`u32`, `i8`–`i32`, `f32`, `f64`             | `number`                                  |
-| `u64`, `u128`, `i64`, `i128`                     | `bigint`                                  |
-| `char`, `string`                                 | `string`                                  |
-| `uuid`                                           | `string`, in lowercase with hyphens       |
-| `date`                                           | `number`, the days since 1970-01-01       |
-| `timeofday`                                      | `number`, the nanoseconds since midnight  |
-| `nanotime`, `microtime`, `millitime`, `duration` | `bigint`, of their units                  |
-| `bitset`, `[N]bool`                              | `boolean[]`                               |
-| `[]u8`, `[N]u8`                                  | `Uint8Array`                              |
-| `[]T`, `[N]T`                                    | `T[]`                                     |
-| `set<T>`, `map<K, V>`                            | `Set<T>`, `Map<K, V>`, of any key         |
-| `option<T>`                                      | `T \| null`, & `[T] \| null` in an option |
+| Schema                                           | Value                                      |
+| ------------------------------------------------ | ------------------------------------------ |
+| `bool`                                           | `boolean`                                  |
+| `u8`–`u32`, `i8`–`i32`, `f32`, `f64`             | `number`                                   |
+| `f16`                                            | `number`, rounded to an `f16`              |
+| `f128`                                           | `pp.Float128`, its bits                    |
+| `p8`, `p16`, `p32`                               | `number` from 0 to 1, rounded to `n / MAX` |
+| `u64`, `u128`, `i64`, `i128`, `bigint`           | `bigint`                                   |
+| `fixed<P, S>`                                    | `bigint`, the decimal times `10^S`         |
+| `char`, `string`                                 | `string`                                   |
+| `uuid`                                           | `string`, in lowercase with hyphens        |
+| `date`                                           | `number`, the days since 1970-01-01        |
+| `timeofday`                                      | `number`, the nanoseconds since midnight   |
+| `nanotime`, `microtime`, `millitime`, `duration` | `bigint`, of their units                   |
+| `bitset`, `[N]bool`                              | `boolean[]`                                |
+| `[]u8`, `[N]u8`                                  | `Uint8Array`                               |
+| `[]T`, `[N]T`                                    | `T[]`                                      |
+| `set<T>`, `map<K, V>`                            | `Set<T>`, `Map<K, V>`, of any key          |
+| `option<T>`                                      | `T \| null`, & `[T] \| null` in an option  |
 
 A struct & a message are plain objects, a variant is `{ case, value }` & an enum is the name of its case.
 An unknown enum tag is its number, & an unknown variant case is `{ case: null, tag, bytes }`.
+
+An `f16` is rounded when it is written, like an `f32`, & `pp.f16Round(x)` is the number it is read back as.
+A probability is written as its nearest value, which `pp.p8.nearest(x)` gets, & a number that isn't from 0 to 1 is an error.
+A `pp.Float128` is converted by `Float128.fromNumber`, `toNumber`, `Float128.parse` & `toString`, its shortest decimal.
+A `fixed<10, 2>` of `12.50` is `1250n`, & `pp.fixed(10, 2)` has its `text`, `parse` & `toNumber`.
 
 An absent field is `undefined`, & a field of an `option<T>` is `null` when it is present & empty.
 The unknown fields of a message are in its `$unknown` property, in the order of their tags.

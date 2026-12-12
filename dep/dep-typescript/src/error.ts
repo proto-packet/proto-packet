@@ -15,6 +15,8 @@ export type Reason =
   | 'InvalidChar'
   | 'InvalidFloat'
   | 'InvalidTimeOfDay'
+  | 'InvalidFixed'
+  | 'InvalidBigInt'
   | 'InvalidOptional'
   | 'InvalidBool'
   | 'InvalidList'
@@ -81,6 +83,8 @@ const MESSAGES: Record<Reason, string> = {
   InvalidChar: 'invalid char',
   InvalidFloat: 'invalid float',
   InvalidTimeOfDay: 'invalid time of day',
+  InvalidFixed: 'invalid fixed',
+  InvalidBigInt: 'invalid bigint',
   InvalidOptional: 'invalid optional',
   InvalidBool: 'invalid bool',
   InvalidList: 'invalid list',

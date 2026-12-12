@@ -1,8 +1,8 @@
 use crate::go::GoNames;
 use crate::{ProjectLayout, is_byte};
 use proto_packet_tree::{
-    LinkedProject, ModPath, ModPathRef, QualifiedName, QualifiedNameRef, TypeDec, TypeTag,
-    WithTypeName, WithTypeTag,
+    GeneralType, LinkedProject, ModPath, ModPathRef, QualifiedName, QualifiedNameRef, TypeDec,
+    TypeTag, WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -207,12 +207,16 @@ impl GoContext<'_> {
     ///
     /// # Note
     /// - A list, a map, a message or a variant holds values Go can't compare by value.
-    /// - A boxed field is a pointer, which Go compares by its address.
+    /// - A boxed field & a `bigint` are pointers, which Go compares by their addresses.
     pub(crate) fn is_comparable(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                true
-            }
+            TypeTag::General(GeneralType::BigInt) => false,
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::List { .. } | TypeTag::Set { .. } | TypeTag::Map { .. } => false,
             TypeTag::Array { base, .. } | TypeTag::Option { base } => self.is_comparable(base),
             TypeTag::Named(name) => match self.project.type_dec_with_name(name.to_ref()) {

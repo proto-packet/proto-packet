@@ -17,5 +17,8 @@ impl_type! {
 
         /// A compact list of bits.
         Bitset: "bitset",
+
+        /// A signed integer of any size.
+        BigInt: "bigint",
     }
 }

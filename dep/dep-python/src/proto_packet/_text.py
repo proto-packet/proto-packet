@@ -1,12 +1,15 @@
-"""The text forms of values: floats, base-64, dates, times of day & integers."""
+"""The text forms of values: floats, decimals, base-64, dates, times of day & integers."""
 
 from __future__ import annotations
 
 import base64
 import binascii
+import math
 import re
 import struct
+from typing import Final
 
+_F16: struct.Struct = struct.Struct("<e")
 _F32: struct.Struct = struct.Struct("<f")
 
 _UNSIGNED: re.Pattern[str] = re.compile(r"\+?[0-9]+")
@@ -102,6 +105,234 @@ def _reads_back(text: str, value: float) -> bool:
         return to_f32(float(text)) == value
     except OverflowError:
         return False
+
+
+def to_f16(value: float) -> float:
+    """Rounds the `value` to the nearest `f16`, with ties to even.
+
+    - Raises `OverflowError` for a finite value too large for an `f16`.
+    """
+    result: float = _F16.unpack(_F16.pack(value))[0]
+    return result
+
+
+def f16_text(value: float) -> str:
+    """Gets the shortest text of the finite `f16` `value` that reads back to it as an `f16`.
+
+    - It is the text of the shortest `f64` that does, so it is laid out like an `f64`.
+    """
+    if value == 0.0:
+        return "0.0"
+    for precision in range(5):
+        shortest: float = float(f"{value:.{precision}e}")
+        try:
+            if to_f16(shortest) == value:
+                return f64_text(shortest)
+        except OverflowError:
+            pass
+    return f64_text(value)
+
+
+F128_SIGN: Final = 1 << 127
+"""The sign bit of an `f128`."""
+
+F128_EXP_MASK: Final = 0x7FFF << 112
+"""The bits of the exponent of an `f128`, which are the bits of its infinity."""
+
+F128_NAN_BITS: Final = 0x7FFF_8000 << 96
+"""The bits of the one NaN of an `f128`."""
+
+_F128_FRACTION_BITS: Final = 112
+_F128_MIN_BIT_EXP: Final = -16494
+"""The exponent of the lowest bit of a subnormal `f128`."""
+
+_F128_MAX_SCI_EXP: Final = 4932
+"""The largest exponent of the first digit of a finite `f128`."""
+
+_F128_MIN_SCI_EXP: Final = -4967
+"""The exponent of the first digit below which an `f128` is 0."""
+
+_MAX_DIGITS: Final = 1000
+"""The most significant digits of a parsed `f128`, since its math is slow for more."""
+
+_MAX_EXP: Final = 1_000_000
+"""The largest exponent of a parsed `f128`, which any larger one is clamped to."""
+
+_DECIMAL: re.Pattern[str] = re.compile(
+    r"(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?)([0-9]+))?"
+)
+
+
+def f128_parts(magnitude: int) -> tuple[int, int]:
+    """Gets the integer significand & the exponent of its lowest bit of a finite `f128` magnitude."""
+    exp: int = magnitude >> _F128_FRACTION_BITS
+    fraction: int = magnitude & ((1 << _F128_FRACTION_BITS) - 1)
+    if exp == 0:
+        return fraction, _F128_MIN_BIT_EXP
+    return fraction | 1 << _F128_FRACTION_BITS, exp - 1 + _F128_MIN_BIT_EXP
+
+
+def f128_text(bits: int) -> str:
+    """Gets the shortest decimal of the finite `f128` `bits` that reads back to them.
+
+    - It is laid out like the text of an `f64` in JSON. (ex: `0.1` or `1.5e+300`)
+    - The math is exact, with integers of any size, so it is slow but never wrong.
+    """
+    magnitude: int = bits & ~F128_SIGN
+    if magnitude == 0:
+        return "0.0"
+    significand, bit_exp = f128_parts(magnitude)
+    num: int = significand << bit_exp if bit_exp >= 0 else significand
+    den: int = 1 if bit_exp >= 0 else 1 << -bit_exp
+    sci: int = math.floor((significand.bit_length() - 1 + bit_exp) * math.log10(2))
+    digits: int = 0
+    exponent: int = 0
+    for length in range(1, 37):
+        digits, exponent, sci = _round_to_digits(num, den, length, sci)
+        if _f128_nearest(digits, exponent) == magnitude:
+            break
+    text: str = str(digits)
+    stripped: str = text.rstrip("0")
+    return _layout(bits >= F128_SIGN, stripped, exponent + len(text) - 1, -5, 15)
+
+
+def _round_to_digits(num: int, den: int, length: int, sci: int) -> tuple[int, int, int]:
+    """Rounds `num / den` to the `length` digits, with ties to even.
+
+    - The `sci` is a guess of the exponent of the first digit, which is fixed in place.
+    - The result is the digits, the exponent of `10` they are multiplied by & the `sci`.
+    """
+    low: int = 10 ** (length - 1)
+    high: int = 10**length
+    while True:
+        exp: int = sci - length + 1
+        n: int = num * 10**-exp if exp < 0 else num
+        d: int = den * 10**exp if exp > 0 else den
+        digits, rest = divmod(n, d)
+        if digits >= high:
+            sci += 1
+        elif digits < low:
+            sci -= 1
+        else:
+            if 2 * rest > d or (2 * rest == d and digits & 1):
+                digits += 1
+            if digits == high:
+                return low, exp + 1, sci + 1
+            return digits, exp, sci
+
+
+def _f128_nearest(digits: int, exponent: int) -> int:
+    """Gets the bits of the `f128` magnitude nearest to `digits * 10^exponent`, with ties to even.
+
+    - A number past the largest `f128` is infinite.
+    """
+    if digits == 0:
+        return 0
+    sci: int = exponent + len(str(digits)) - 1
+    if sci < _F128_MIN_SCI_EXP:
+        return 0
+    if sci > _F128_MAX_SCI_EXP:
+        return F128_EXP_MASK
+    num: int = digits * 10**exponent if exponent >= 0 else digits
+    den: int = 1 if exponent >= 0 else 10**-exponent
+    bit_exp: int = num.bit_length() - den.bit_length() - _F128_FRACTION_BITS
+    while True:
+        bit_exp = max(bit_exp, _F128_MIN_BIT_EXP)
+        n: int = num << -bit_exp if bit_exp < 0 else num
+        d: int = den << bit_exp if bit_exp > 0 else den
+        significand, rest = divmod(n, d)
+        if significand >> (_F128_FRACTION_BITS + 1):
+            bit_exp += 1
+        elif significand >> _F128_FRACTION_BITS == 0 and bit_exp > _F128_MIN_BIT_EXP:
+            bit_exp -= 1
+        else:
+            if 2 * rest > d or (2 * rest == d and significand & 1):
+                significand += 1
+            exp: int = 0
+            if significand >> _F128_FRACTION_BITS:
+                exp = bit_exp - _F128_MIN_BIT_EXP
+            return min((exp << _F128_FRACTION_BITS) + significand, F128_EXP_MASK)
+
+
+def f128_from_text(text: str) -> int | None:
+    """Gets the bits of the `f128` nearest to the decimal `text`, with ties to even.
+
+    - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
+    - A number past the largest `f128` is infinite, & one with more than 1000 digits is rejected.
+    - The text can also be `NaN`, `Infinity` or `-Infinity`.
+    """
+    if text == "NaN":
+        return F128_NAN_BITS
+    if text == "Infinity":
+        return F128_EXP_MASK
+    if text == "-Infinity":
+        return F128_SIGN | F128_EXP_MASK
+    match: re.Match[str] | None = _DECIMAL.fullmatch(text)
+    if match is None:
+        return None
+    sign, whole, fraction, exp_sign, exp_digits = match.groups()
+    fraction = fraction or ""
+    joined: str = (whole + fraction).lstrip("0")
+    stripped: str = joined.rstrip("0")
+    if len(stripped) > _MAX_DIGITS:
+        return None
+    exp: int = 0
+    if exp_digits is not None:
+        exp_digits = exp_digits.lstrip("0")
+        exp = _MAX_EXP if len(exp_digits) > 7 else min(int(exp_digits or "0"), _MAX_EXP)
+        exp = -exp if exp_sign == "-" else exp
+    exp += len(joined) - len(stripped) - len(fraction)
+    magnitude: int = _f128_nearest(int(stripped or "0"), exp)
+    return F128_SIGN | magnitude if sign and magnitude else magnitude
+
+
+def fixed_text(scaled: int, scale: int) -> str:
+    """Gets the text of the decimal `scaled / 10^scale`, with exactly `scale` digits after the point.
+
+    - There is one `0` before the point when the decimal is less than 1. (ex: `-0.05`)
+    - A decimal without a scale has no point. (ex: `12`)
+    """
+    sign: str = "-" if scaled < 0 else ""
+    digits: str = str(abs(scaled)).rjust(scale + 1, "0")
+    if scale == 0:
+        return f"{sign}{digits}"
+    return f"{sign}{digits[:-scale]}.{digits[-scale:]}"
+
+
+_FIXED: re.Pattern[str] = re.compile(r"(-?)([0-9]+)(?:\.([0-9]+))?")
+
+
+def fixed_from_text(text: str, precision: int, scale: int) -> int | None:
+    """Gets the scaled integer of the decimal `text` of at most `precision` digits.
+
+    - The text is an optional `-`, digits, & then an optional `.` & from 1 to `scale` digits.
+    - Nothing is rounded, so text with more digits after the point is rejected.
+    """
+    match: re.Match[str] | None = _FIXED.fullmatch(text)
+    if match is None:
+        return None
+    sign, whole, fraction = match.groups()
+    fraction = fraction or ""
+    if len(fraction) > scale:
+        return None
+    digits: str = (whole + fraction.ljust(scale, "0")).lstrip("0")
+    if len(digits) > precision:
+        return None
+    scaled: int = int(digits or "0")
+    return -scaled if sign else scaled
+
+
+_BIG_INT: re.Pattern[str] = re.compile(r"-?[0-9]+")
+
+
+def big_int_from_text(text: str) -> int | None:
+    """Gets the integer of the decimal `text`: an optional `-` & digits."""
+    if _BIG_INT.fullmatch(text) is None:
+        return None
+    try:
+        return int(text)
+    except ValueError:
+        return None
 
 
 def base64_text(data: bytes) -> str:

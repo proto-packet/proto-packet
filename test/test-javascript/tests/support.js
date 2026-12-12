@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { mapList, mapMap, mapSet, MessageRef, PacketError, PacketRef, VariantRef } from 'proto-packet';
+import { Float128, mapList, mapMap, mapSet, MessageRef, PacketError, PacketRef, VariantRef } from 'proto-packet';
 
 /**
  * A test vector: a value of a type, as its JSON text & its encoded bytes in hex.
@@ -25,6 +25,25 @@ export function readVectors() {
     .split('\n')
     .filter((line) => line.length > 0)
     .map((line) => /** @type {Vector} */ (JSON.parse(line)));
+}
+
+/**
+ * An invalid test vector: bytes in hex that fail to decode as a type, with the reason.
+ *
+ * @typedef {{ type: string, hex: string, error: string }} InvalidVector
+ */
+
+/**
+ * Reads the invalid test vectors that every language shares.
+ *
+ * @returns {InvalidVector[]}
+ */
+export function readInvalidVectors() {
+  const path = new URL('../../vectors/invalid.jsonl', import.meta.url);
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line) => line.length > 0)
+    .map((line) => /** @type {InvalidVector} */ (JSON.parse(line)));
 }
 
 /**
@@ -271,13 +290,13 @@ export function checkView(native, view, path) {
  * Gets a builder of the `value`, with each list, set & map of it mapped from itself.
  *
  * - A list of one element stays a list, since an option of an option is a list of one element too.
- * - The unknown fields of a message stay as they are.
+ * - The unknown fields of a message & a `Float128` stay as they are.
  *
  * @param {unknown} value
  * @returns {unknown}
  */
 export function builderOf(value) {
-  if (value instanceof Uint8Array || typeof value !== 'object' || value === null) {
+  if (value instanceof Uint8Array || value instanceof Float128 || typeof value !== 'object' || value === null) {
     return value;
   }
   if (Array.isArray(value)) {

@@ -24,7 +24,7 @@ impl SchemaFileTree {
     /// # Note
     /// - A keyword is lexed as a name, so it is a keyword only where the grammar has one.
     /// - So a field or a case can be named like a keyword. (ex: `config: u8;`)
-    pub const KEYWORDS: [&'static str; 16] = [
+    pub const KEYWORDS: [&'static str; 17] = [
         ImportTree::KEYWORD,
         ImportTree::AS_KEYWORD,
         StructTree::KEYWORD,
@@ -40,6 +40,7 @@ impl SchemaFileTree {
         TypeTagTree::SET_KEYWORD,
         TypeTagTree::MAP_KEYWORD,
         TypeTagTree::OPTION_KEYWORD,
+        TypeTagTree::FIXED_KEYWORD,
         ServiceCallTree::RETURNS_KEYWORD,
     ];
 }

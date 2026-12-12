@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Type } from 'proto-packet';
-import { bytes, checkOneEncoding, hex, readVectors, typeOf, type Vector } from './support.ts';
+import {
+  bytes,
+  checkOneEncoding,
+  type Forms,
+  formsOf,
+  hex,
+  type InvalidVector,
+  readInvalidVectors,
+  readVectors,
+  throwsReason,
+  typeOf,
+  type Vector,
+} from './support.ts';
 
 const vectors: Vector[] = readVectors();
 
@@ -20,5 +32,18 @@ test('every vector decodes to its JSON & encodes back to its bytes', async (): P
 test('every vector is the only encoding of its value', async (): Promise<void> => {
   for (const vector of vectors) {
     checkOneEncoding(await typeOf(vector.type), bytes(vector.hex));
+  }
+});
+
+test('every invalid vector fails to decode with its reason, as each form too', async (): Promise<void> => {
+  const invalid: InvalidVector[] = readInvalidVectors();
+  assert.ok(invalid.length > 0);
+  for (const vector of invalid) {
+    const encoded: Uint8Array = bytes(vector.hex);
+    const forms: Forms | undefined = await formsOf(vector.type);
+    assert.ok(forms !== undefined, vector.type);
+    throwsReason(() => forms.type.decode(encoded), vector.error);
+    throwsReason(() => new forms.ref(encoded), vector.error);
+    throwsReason(() => new forms.buf(encoded), vector.error);
   }
 });

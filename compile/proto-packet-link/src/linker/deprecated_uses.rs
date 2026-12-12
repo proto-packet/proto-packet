@@ -125,7 +125,12 @@ impl ProjectLinker {
                 self.add_named_types(key, names);
                 self.add_named_types(value, names);
             }
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {}
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => {}
         }
     }
 }

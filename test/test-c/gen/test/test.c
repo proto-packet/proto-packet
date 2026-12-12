@@ -2213,6 +2213,821 @@ const pp_type test_messages_versions_VersionTwo_type = {
     &test_messages_versions_VersionTwo_info,
 };
 
+static const pp_struct_field test_numbers_big_ints_BigIntFields_fields[] = {
+    {
+        "one",
+        &pp_bigint_type,
+        offsetof(test_numbers_big_ints_BigIntFields, one),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "two",
+        &test_Option_bigint_type,
+        offsetof(test_numbers_big_ints_BigIntFields, two),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_BIT,
+        0,
+        1,
+        0,
+    },
+    {
+        "three",
+        &test_List_bigint_type,
+        offsetof(test_numbers_big_ints_BigIntFields, three),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+    {
+        "four",
+        &test_Array2_bigint_type,
+        offsetof(test_numbers_big_ints_BigIntFields, four),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        3,
+        0,
+    },
+    {
+        "five",
+        &test_Set_bigint_type,
+        offsetof(test_numbers_big_ints_BigIntFields, five),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        4,
+        0,
+    },
+    {
+        "six",
+        &test_Map_bigint_bigint_type,
+        offsetof(test_numbers_big_ints_BigIntFields, six),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        5,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_big_ints_BigIntFields_info = {
+    6,
+    test_numbers_big_ints_BigIntFields_fields,
+    21,
+    1,
+    6,
+    1,
+    0,
+};
+
+const pp_type test_numbers_big_ints_BigIntFields_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_big_ints_BigIntFields),
+    _Alignof(test_numbers_big_ints_BigIntFields),
+    PP_VARIABLE_SIZE,
+    "numbers.big_ints.BigIntFields",
+    &test_numbers_big_ints_BigIntFields_info,
+};
+
+static const pp_message_field test_numbers_big_ints_BigIntMessage_fields[] = {
+    {"one", &test_Option_bigint_type, offsetof(test_numbers_big_ints_BigIntMessage, one), 1},
+    {"two", &test_Option_List_bigint_type, offsetof(test_numbers_big_ints_BigIntMessage, two), 2},
+    {
+        "three",
+        &test_Option_Map_bigint_string_type,
+        offsetof(test_numbers_big_ints_BigIntMessage, three),
+        3,
+    },
+};
+
+static const pp_message_info test_numbers_big_ints_BigIntMessage_info = {
+    3,
+    test_numbers_big_ints_BigIntMessage_fields,
+    NULL,
+    offsetof(test_numbers_big_ints_BigIntMessage, unknown_fields),
+};
+
+const pp_type test_numbers_big_ints_BigIntMessage_type = {
+    PP_KIND_MESSAGE,
+    sizeof(test_numbers_big_ints_BigIntMessage),
+    _Alignof(test_numbers_big_ints_BigIntMessage),
+    PP_VARIABLE_SIZE,
+    "numbers.big_ints.BigIntMessage",
+    &test_numbers_big_ints_BigIntMessage_info,
+};
+
+static const pp_variant_case test_numbers_big_ints_BigIntCase_cases[] = {
+    {"Value", &pp_bigint_type, 1},
+    {"List", &test_List_bigint_type, 2},
+};
+
+static const pp_variant_info test_numbers_big_ints_BigIntCase_info = {
+    2,
+    test_numbers_big_ints_BigIntCase_cases,
+    offsetof(test_numbers_big_ints_BigIntCase, unknown),
+};
+
+const pp_type test_numbers_big_ints_BigIntCase_type = {
+    PP_KIND_VARIANT,
+    sizeof(test_numbers_big_ints_BigIntCase),
+    _Alignof(test_numbers_big_ints_BigIntCase),
+    PP_VARIABLE_SIZE,
+    "numbers.big_ints.BigIntCase",
+    &test_numbers_big_ints_BigIntCase_info,
+};
+
+static const pp_struct_field test_numbers_fixed_Prices_fields[] = {
+    {
+        "low",
+        &test_Fixed10_2_type,
+        offsetof(test_numbers_fixed_Prices, low),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "high",
+        &test_Fixed10_2_type,
+        offsetof(test_numbers_fixed_Prices, high),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        8,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_fixed_Prices_info = {
+    2,
+    test_numbers_fixed_Prices_fields,
+    16,
+    16,
+    0,
+    0,
+    16,
+};
+
+const pp_type test_numbers_fixed_Prices_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_fixed_Prices),
+    _Alignof(test_numbers_fixed_Prices),
+    16,
+    "numbers.fixed.Prices",
+    &test_numbers_fixed_Prices_info,
+};
+
+static const pp_struct_field test_numbers_fixed_FixedFields_fields[] = {
+    {
+        "one",
+        &test_Fixed18_2_type,
+        offsetof(test_numbers_fixed_FixedFields, one),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "two",
+        &test_Fixed19_2_type,
+        offsetof(test_numbers_fixed_FixedFields, two),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        8,
+        0,
+    },
+    {
+        "three",
+        &test_Fixed38_38_type,
+        offsetof(test_numbers_fixed_FixedFields, three),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        24,
+        0,
+    },
+    {
+        "four",
+        &test_Fixed1_0_type,
+        offsetof(test_numbers_fixed_FixedFields, four),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        40,
+        0,
+    },
+    {
+        "five",
+        &test_Option_Fixed10_2_type,
+        offsetof(test_numbers_fixed_FixedFields, five),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_BIT,
+        0,
+        48,
+        88,
+    },
+    {
+        "six",
+        &test_List_Fixed10_2_type,
+        offsetof(test_numbers_fixed_FixedFields, six),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "seven",
+        &test_Array2_Fixed30_10_type,
+        offsetof(test_numbers_fixed_FixedFields, seven),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        56,
+        0,
+    },
+    {
+        "eight",
+        &test_Set_Fixed5_0_type,
+        offsetof(test_numbers_fixed_FixedFields, eight),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        1,
+        0,
+    },
+    {
+        "nine",
+        &test_Map_Fixed10_2_Fixed20_5_type,
+        offsetof(test_numbers_fixed_FixedFields, nine),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+    {
+        "ten",
+        &test_List_numbers_fixed_Prices_type,
+        offsetof(test_numbers_fixed_FixedFields, ten),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        3,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_fixed_FixedFields_info = {
+    10,
+    test_numbers_fixed_FixedFields_fields,
+    101,
+    89,
+    4,
+    1,
+    88,
+};
+
+const pp_type test_numbers_fixed_FixedFields_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_fixed_FixedFields),
+    _Alignof(test_numbers_fixed_FixedFields),
+    PP_VARIABLE_SIZE,
+    "numbers.fixed.FixedFields",
+    &test_numbers_fixed_FixedFields_info,
+};
+
+static const pp_message_field test_numbers_fixed_FixedMessage_fields[] = {
+    {"one", &test_Option_Fixed10_2_type, offsetof(test_numbers_fixed_FixedMessage, one), 1},
+    {"two", &test_Option_Fixed38_0_type, offsetof(test_numbers_fixed_FixedMessage, two), 2},
+    {
+        "three",
+        &test_Option_Map_Fixed10_2_string_type,
+        offsetof(test_numbers_fixed_FixedMessage, three),
+        3,
+    },
+};
+
+static const pp_message_info test_numbers_fixed_FixedMessage_info = {
+    3,
+    test_numbers_fixed_FixedMessage_fields,
+    NULL,
+    offsetof(test_numbers_fixed_FixedMessage, unknown_fields),
+};
+
+const pp_type test_numbers_fixed_FixedMessage_type = {
+    PP_KIND_MESSAGE,
+    sizeof(test_numbers_fixed_FixedMessage),
+    _Alignof(test_numbers_fixed_FixedMessage),
+    PP_VARIABLE_SIZE,
+    "numbers.fixed.FixedMessage",
+    &test_numbers_fixed_FixedMessage_info,
+};
+
+static const pp_variant_case test_numbers_fixed_FixedCase_cases[] = {
+    {"Small", &test_Fixed10_2_type, 1},
+    {"Large", &test_Fixed38_10_type, 2},
+};
+
+static const pp_variant_info test_numbers_fixed_FixedCase_info = {
+    2,
+    test_numbers_fixed_FixedCase_cases,
+    offsetof(test_numbers_fixed_FixedCase, unknown),
+};
+
+const pp_type test_numbers_fixed_FixedCase_type = {
+    PP_KIND_VARIANT,
+    sizeof(test_numbers_fixed_FixedCase),
+    _Alignof(test_numbers_fixed_FixedCase),
+    PP_VARIABLE_SIZE,
+    "numbers.fixed.FixedCase",
+    &test_numbers_fixed_FixedCase_info,
+};
+
+static const pp_struct_field test_numbers_floats_Halves_fields[] = {
+    {
+        "a",
+        &pp_f16_type,
+        offsetof(test_numbers_floats_Halves, a),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "b",
+        &pp_f16_type,
+        offsetof(test_numbers_floats_Halves, b),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_floats_Halves_info = {
+    2,
+    test_numbers_floats_Halves_fields,
+    4,
+    4,
+    0,
+    0,
+    4,
+};
+
+const pp_type test_numbers_floats_Halves_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_floats_Halves),
+    _Alignof(test_numbers_floats_Halves),
+    4,
+    "numbers.floats.Halves",
+    &test_numbers_floats_Halves_info,
+};
+
+static const pp_struct_field test_numbers_floats_Quads_fields[] = {
+    {
+        "a",
+        &pp_f128_type,
+        offsetof(test_numbers_floats_Quads, a),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "b",
+        &pp_f128_type,
+        offsetof(test_numbers_floats_Quads, b),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        16,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_floats_Quads_info = {
+    2,
+    test_numbers_floats_Quads_fields,
+    32,
+    32,
+    0,
+    0,
+    32,
+};
+
+const pp_type test_numbers_floats_Quads_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_floats_Quads),
+    _Alignof(test_numbers_floats_Quads),
+    32,
+    "numbers.floats.Quads",
+    &test_numbers_floats_Quads_info,
+};
+
+static const pp_struct_field test_numbers_floats_FloatFields_fields[] = {
+    {
+        "one",
+        &pp_f16_type,
+        offsetof(test_numbers_floats_FloatFields, one),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "two",
+        &pp_f128_type,
+        offsetof(test_numbers_floats_FloatFields, two),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+    {
+        "three",
+        &test_Option_f16_type,
+        offsetof(test_numbers_floats_FloatFields, three),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_BIT,
+        0,
+        18,
+        68,
+    },
+    {
+        "four",
+        &test_Option_f128_type,
+        offsetof(test_numbers_floats_FloatFields, four),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_BIT,
+        1,
+        20,
+        68,
+    },
+    {
+        "five",
+        &test_List_f16_type,
+        offsetof(test_numbers_floats_FloatFields, five),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "six",
+        &test_Array2_f128_type,
+        offsetof(test_numbers_floats_FloatFields, six),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        36,
+        0,
+    },
+    {
+        "seven",
+        &test_Set_f16_type,
+        offsetof(test_numbers_floats_FloatFields, seven),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        1,
+        0,
+    },
+    {
+        "eight",
+        &test_Map_f128_f16_type,
+        offsetof(test_numbers_floats_FloatFields, eight),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+    {
+        "nine",
+        &test_List_numbers_floats_Halves_type,
+        offsetof(test_numbers_floats_FloatFields, nine),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        3,
+        0,
+    },
+    {
+        "ten",
+        &test_List_numbers_floats_Quads_type,
+        offsetof(test_numbers_floats_FloatFields, ten),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        4,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_floats_FloatFields_info = {
+    10,
+    test_numbers_floats_FloatFields_fields,
+    85,
+    69,
+    5,
+    2,
+    68,
+};
+
+const pp_type test_numbers_floats_FloatFields_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_floats_FloatFields),
+    _Alignof(test_numbers_floats_FloatFields),
+    PP_VARIABLE_SIZE,
+    "numbers.floats.FloatFields",
+    &test_numbers_floats_FloatFields_info,
+};
+
+static const pp_message_field test_numbers_floats_FloatMessage_fields[] = {
+    {"one", &test_Option_f16_type, offsetof(test_numbers_floats_FloatMessage, one), 1},
+    {"two", &test_Option_f128_type, offsetof(test_numbers_floats_FloatMessage, two), 2},
+    {"three", &test_Option_List_f128_type, offsetof(test_numbers_floats_FloatMessage, three), 3},
+};
+
+static const pp_message_info test_numbers_floats_FloatMessage_info = {
+    3,
+    test_numbers_floats_FloatMessage_fields,
+    NULL,
+    offsetof(test_numbers_floats_FloatMessage, unknown_fields),
+};
+
+const pp_type test_numbers_floats_FloatMessage_type = {
+    PP_KIND_MESSAGE,
+    sizeof(test_numbers_floats_FloatMessage),
+    _Alignof(test_numbers_floats_FloatMessage),
+    PP_VARIABLE_SIZE,
+    "numbers.floats.FloatMessage",
+    &test_numbers_floats_FloatMessage_info,
+};
+
+static const pp_variant_case test_numbers_floats_FloatCase_cases[] = {
+    {"Half", &pp_f16_type, 1},
+    {"Quad", &pp_f128_type, 2},
+};
+
+static const pp_variant_info test_numbers_floats_FloatCase_info = {
+    2,
+    test_numbers_floats_FloatCase_cases,
+    offsetof(test_numbers_floats_FloatCase, unknown),
+};
+
+const pp_type test_numbers_floats_FloatCase_type = {
+    PP_KIND_VARIANT,
+    sizeof(test_numbers_floats_FloatCase),
+    _Alignof(test_numbers_floats_FloatCase),
+    PP_VARIABLE_SIZE,
+    "numbers.floats.FloatCase",
+    &test_numbers_floats_FloatCase_info,
+};
+
+static const pp_struct_field test_numbers_probabilities_Odds_fields[] = {
+    {
+        "win",
+        &pp_p16_type,
+        offsetof(test_numbers_probabilities_Odds, win),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "loss",
+        &pp_p16_type,
+        offsetof(test_numbers_probabilities_Odds, loss),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_probabilities_Odds_info = {
+    2,
+    test_numbers_probabilities_Odds_fields,
+    4,
+    4,
+    0,
+    0,
+    4,
+};
+
+const pp_type test_numbers_probabilities_Odds_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_probabilities_Odds),
+    _Alignof(test_numbers_probabilities_Odds),
+    4,
+    "numbers.probabilities.Odds",
+    &test_numbers_probabilities_Odds_info,
+};
+
+static const pp_struct_field test_numbers_probabilities_ProbabilityFields_fields[] = {
+    {
+        "one",
+        &pp_p8_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, one),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "two",
+        &pp_p16_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, two),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        1,
+        0,
+    },
+    {
+        "three",
+        &pp_p32_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, three),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        3,
+        0,
+    },
+    {
+        "four",
+        &test_Option_p8_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, four),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_BIT,
+        0,
+        7,
+        14,
+    },
+    {
+        "five",
+        &test_List_p32_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, five),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        0,
+        0,
+    },
+    {
+        "six",
+        &test_Array3_p16_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, six),
+        PP_FIELD_BYTES,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        8,
+        0,
+    },
+    {
+        "seven",
+        &test_Map_p8_p32_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, seven),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        1,
+        0,
+    },
+    {
+        "eight",
+        &test_List_numbers_probabilities_Odds_type,
+        offsetof(test_numbers_probabilities_ProbabilityFields, eight),
+        PP_FIELD_TAIL,
+        0,
+        PP_PRESENCE_REQUIRED,
+        0,
+        2,
+        0,
+    },
+};
+
+static const pp_struct_info test_numbers_probabilities_ProbabilityFields_info = {
+    8,
+    test_numbers_probabilities_ProbabilityFields_fields,
+    23,
+    15,
+    3,
+    1,
+    14,
+};
+
+const pp_type test_numbers_probabilities_ProbabilityFields_type = {
+    PP_KIND_STRUCT,
+    sizeof(test_numbers_probabilities_ProbabilityFields),
+    _Alignof(test_numbers_probabilities_ProbabilityFields),
+    PP_VARIABLE_SIZE,
+    "numbers.probabilities.ProbabilityFields",
+    &test_numbers_probabilities_ProbabilityFields_info,
+};
+
+static const pp_message_field test_numbers_probabilities_ProbabilityMessage_fields[] = {
+    {"one", &test_Option_p8_type, offsetof(test_numbers_probabilities_ProbabilityMessage, one), 1},
+    {"two", &test_Option_p32_type, offsetof(test_numbers_probabilities_ProbabilityMessage, two), 2},
+};
+
+static const pp_message_info test_numbers_probabilities_ProbabilityMessage_info = {
+    2,
+    test_numbers_probabilities_ProbabilityMessage_fields,
+    NULL,
+    offsetof(test_numbers_probabilities_ProbabilityMessage, unknown_fields),
+};
+
+const pp_type test_numbers_probabilities_ProbabilityMessage_type = {
+    PP_KIND_MESSAGE,
+    sizeof(test_numbers_probabilities_ProbabilityMessage),
+    _Alignof(test_numbers_probabilities_ProbabilityMessage),
+    PP_VARIABLE_SIZE,
+    "numbers.probabilities.ProbabilityMessage",
+    &test_numbers_probabilities_ProbabilityMessage_info,
+};
+
+static const pp_variant_case test_numbers_probabilities_ProbabilityCase_cases[] = {
+    {"Eight", &pp_p8_type, 1},
+    {"ThirtyTwo", &pp_p32_type, 2},
+};
+
+static const pp_variant_info test_numbers_probabilities_ProbabilityCase_info = {
+    2,
+    test_numbers_probabilities_ProbabilityCase_cases,
+    offsetof(test_numbers_probabilities_ProbabilityCase, unknown),
+};
+
+const pp_type test_numbers_probabilities_ProbabilityCase_type = {
+    PP_KIND_VARIANT,
+    sizeof(test_numbers_probabilities_ProbabilityCase),
+    _Alignof(test_numbers_probabilities_ProbabilityCase),
+    PP_VARIABLE_SIZE,
+    "numbers.probabilities.ProbabilityCase",
+    &test_numbers_probabilities_ProbabilityCase_info,
+};
+
 static const pp_struct_field test_renames_Node_fields[] = {
     {
         "value",
@@ -6059,6 +6874,17 @@ const pp_type test_Array2_Array3_u8_type = {
     &test_Array2_Array3_u8_info,
 };
 
+static const pp_array_info test_Array2_Fixed30_10_info = {&test_Fixed30_10_type, 2};
+
+const pp_type test_Array2_Fixed30_10_type = {
+    PP_KIND_ARRAY,
+    sizeof(pp_fixed128[2]),
+    _Alignof(pp_fixed128[2]),
+    32,
+    "[2]fixed<30, 10>",
+    &test_Array2_Fixed30_10_info,
+};
+
 static const pp_array_info test_Array2_List_u8_info = {&test_List_u8_type, 2};
 
 const pp_type test_Array2_List_u8_type = {
@@ -6079,6 +6905,17 @@ const pp_type test_Array2_Option_bool_type = {
     4,
     "[2]option<bool>",
     &test_Array2_Option_bool_info,
+};
+
+static const pp_array_info test_Array2_bigint_info = {&pp_bigint_type, 2};
+
+const pp_type test_Array2_bigint_type = {
+    PP_KIND_ARRAY,
+    sizeof(pp_bigint[2]),
+    _Alignof(pp_bigint[2]),
+    PP_VARIABLE_SIZE,
+    "[2]bigint",
+    &test_Array2_bigint_info,
 };
 
 static const pp_array_info test_Array2_bool_info = {&pp_bool_type, 2};
@@ -6123,6 +6960,17 @@ const pp_type test_Array2_enums_colors_Level_type = {
     4,
     "[2]enums.colors.Level",
     &test_Array2_enums_colors_Level_info,
+};
+
+static const pp_array_info test_Array2_f128_info = {&pp_f128_type, 2};
+
+const pp_type test_Array2_f128_type = {
+    PP_KIND_ARRAY,
+    sizeof(pp_f128[2]),
+    _Alignof(pp_f128[2]),
+    32,
+    "[2]f128",
+    &test_Array2_f128_info,
 };
 
 static const pp_array_info test_Array2_f32_info = {&pp_f32_type, 2};
@@ -6288,6 +7136,17 @@ const pp_type test_Array3_f32_type = {
     &test_Array3_f32_info,
 };
 
+static const pp_array_info test_Array3_p16_info = {&pp_p16_type, 3};
+
+const pp_type test_Array3_p16_type = {
+    PP_KIND_ARRAY,
+    sizeof(pp_p16[3]),
+    _Alignof(pp_p16[3]),
+    6,
+    "[3]p16",
+    &test_Array3_p16_info,
+};
+
 static const pp_array_info test_Array3_structs_plain_Vector_info = {
     &test_structs_plain_Vector_type,
     3,
@@ -6442,6 +7301,116 @@ const pp_type test_Box_levels_variants_Fruit_type = {
     &test_Box_levels_variants_Fruit_info,
 };
 
+static const pp_fixed_info test_Fixed10_2_info = {10, 2};
+
+const pp_type test_Fixed10_2_type = {
+    PP_KIND_FIXED64,
+    sizeof(pp_fixed64),
+    _Alignof(pp_fixed64),
+    8,
+    "fixed<10, 2>",
+    &test_Fixed10_2_info,
+};
+
+static const pp_fixed_info test_Fixed18_2_info = {18, 2};
+
+const pp_type test_Fixed18_2_type = {
+    PP_KIND_FIXED64,
+    sizeof(pp_fixed64),
+    _Alignof(pp_fixed64),
+    8,
+    "fixed<18, 2>",
+    &test_Fixed18_2_info,
+};
+
+static const pp_fixed_info test_Fixed19_2_info = {19, 2};
+
+const pp_type test_Fixed19_2_type = {
+    PP_KIND_FIXED128,
+    sizeof(pp_fixed128),
+    _Alignof(pp_fixed128),
+    16,
+    "fixed<19, 2>",
+    &test_Fixed19_2_info,
+};
+
+static const pp_fixed_info test_Fixed1_0_info = {1, 0};
+
+const pp_type test_Fixed1_0_type = {
+    PP_KIND_FIXED64,
+    sizeof(pp_fixed64),
+    _Alignof(pp_fixed64),
+    8,
+    "fixed<1, 0>",
+    &test_Fixed1_0_info,
+};
+
+static const pp_fixed_info test_Fixed20_5_info = {20, 5};
+
+const pp_type test_Fixed20_5_type = {
+    PP_KIND_FIXED128,
+    sizeof(pp_fixed128),
+    _Alignof(pp_fixed128),
+    16,
+    "fixed<20, 5>",
+    &test_Fixed20_5_info,
+};
+
+static const pp_fixed_info test_Fixed30_10_info = {30, 10};
+
+const pp_type test_Fixed30_10_type = {
+    PP_KIND_FIXED128,
+    sizeof(pp_fixed128),
+    _Alignof(pp_fixed128),
+    16,
+    "fixed<30, 10>",
+    &test_Fixed30_10_info,
+};
+
+static const pp_fixed_info test_Fixed38_0_info = {38, 0};
+
+const pp_type test_Fixed38_0_type = {
+    PP_KIND_FIXED128,
+    sizeof(pp_fixed128),
+    _Alignof(pp_fixed128),
+    16,
+    "fixed<38, 0>",
+    &test_Fixed38_0_info,
+};
+
+static const pp_fixed_info test_Fixed38_10_info = {38, 10};
+
+const pp_type test_Fixed38_10_type = {
+    PP_KIND_FIXED128,
+    sizeof(pp_fixed128),
+    _Alignof(pp_fixed128),
+    16,
+    "fixed<38, 10>",
+    &test_Fixed38_10_info,
+};
+
+static const pp_fixed_info test_Fixed38_38_info = {38, 38};
+
+const pp_type test_Fixed38_38_type = {
+    PP_KIND_FIXED128,
+    sizeof(pp_fixed128),
+    _Alignof(pp_fixed128),
+    16,
+    "fixed<38, 38>",
+    &test_Fixed38_38_info,
+};
+
+static const pp_fixed_info test_Fixed5_0_info = {5, 0};
+
+const pp_type test_Fixed5_0_type = {
+    PP_KIND_FIXED64,
+    sizeof(pp_fixed64),
+    _Alignof(pp_fixed64),
+    8,
+    "fixed<5, 0>",
+    &test_Fixed5_0_info,
+};
+
 static const pp_list_info test_List_Array2_u32_info = {&test_Array2_u32_type};
 
 const pp_type test_List_Array2_u32_type = {
@@ -6451,6 +7420,17 @@ const pp_type test_List_Array2_u32_type = {
     PP_VARIABLE_SIZE,
     "[][2]u32",
     &test_List_Array2_u32_info,
+};
+
+static const pp_list_info test_List_Fixed10_2_info = {&test_Fixed10_2_type};
+
+const pp_type test_List_Fixed10_2_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_Fixed10_2),
+    _Alignof(test_List_Fixed10_2),
+    PP_VARIABLE_SIZE,
+    "[]fixed<10, 2>",
+    &test_List_Fixed10_2_info,
 };
 
 static const pp_list_info test_List_List_u8_info = {&test_List_u8_type};
@@ -6499,6 +7479,17 @@ const pp_type test_List_Option_u32_type = {
     PP_VARIABLE_SIZE,
     "[]option<u32>",
     &test_List_Option_u32_info,
+};
+
+static const pp_list_info test_List_bigint_info = {&pp_bigint_type};
+
+const pp_type test_List_bigint_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_bigint),
+    _Alignof(test_List_bigint),
+    PP_VARIABLE_SIZE,
+    "[]bigint",
+    &test_List_bigint_info,
 };
 
 static const pp_list_info test_List_bitset_info = {&pp_bitset_type};
@@ -6567,6 +7558,28 @@ const pp_type test_List_enums_colors_Color_type = {
     &test_List_enums_colors_Color_info,
 };
 
+static const pp_list_info test_List_f128_info = {&pp_f128_type};
+
+const pp_type test_List_f128_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_f128),
+    _Alignof(test_List_f128),
+    PP_VARIABLE_SIZE,
+    "[]f128",
+    &test_List_f128_info,
+};
+
+static const pp_list_info test_List_f16_info = {&pp_f16_type};
+
+const pp_type test_List_f16_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_f16),
+    _Alignof(test_List_f16),
+    PP_VARIABLE_SIZE,
+    "[]f16",
+    &test_List_f16_info,
+};
+
 static const pp_list_info test_List_f64_info = {&pp_f64_type};
 
 const pp_type test_List_f64_type = {
@@ -6600,6 +7613,63 @@ const pp_type test_List_messages_collections_Entry_type = {
     PP_VARIABLE_SIZE,
     "[]messages.collections.Entry",
     &test_List_messages_collections_Entry_info,
+};
+
+static const pp_list_info test_List_numbers_fixed_Prices_info = {&test_numbers_fixed_Prices_type};
+
+const pp_type test_List_numbers_fixed_Prices_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_numbers_fixed_Prices),
+    _Alignof(test_List_numbers_fixed_Prices),
+    PP_VARIABLE_SIZE,
+    "[]numbers.fixed.Prices",
+    &test_List_numbers_fixed_Prices_info,
+};
+
+static const pp_list_info test_List_numbers_floats_Halves_info = {&test_numbers_floats_Halves_type};
+
+const pp_type test_List_numbers_floats_Halves_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_numbers_floats_Halves),
+    _Alignof(test_List_numbers_floats_Halves),
+    PP_VARIABLE_SIZE,
+    "[]numbers.floats.Halves",
+    &test_List_numbers_floats_Halves_info,
+};
+
+static const pp_list_info test_List_numbers_floats_Quads_info = {&test_numbers_floats_Quads_type};
+
+const pp_type test_List_numbers_floats_Quads_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_numbers_floats_Quads),
+    _Alignof(test_List_numbers_floats_Quads),
+    PP_VARIABLE_SIZE,
+    "[]numbers.floats.Quads",
+    &test_List_numbers_floats_Quads_info,
+};
+
+static const pp_list_info test_List_numbers_probabilities_Odds_info = {
+    &test_numbers_probabilities_Odds_type,
+};
+
+const pp_type test_List_numbers_probabilities_Odds_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_numbers_probabilities_Odds),
+    _Alignof(test_List_numbers_probabilities_Odds),
+    PP_VARIABLE_SIZE,
+    "[]numbers.probabilities.Odds",
+    &test_List_numbers_probabilities_Odds_info,
+};
+
+static const pp_list_info test_List_p32_info = {&pp_p32_type};
+
+const pp_type test_List_p32_type = {
+    PP_KIND_LIST,
+    sizeof(test_List_p32),
+    _Alignof(test_List_p32),
+    PP_VARIABLE_SIZE,
+    "[]p32",
+    &test_List_p32_info,
 };
 
 static const pp_list_info test_List_string_info = {&pp_string_type};
@@ -6801,6 +7871,40 @@ const pp_type test_Map_Array2_u16_u8_type = {
     &test_Map_Array2_u16_u8_info,
 };
 
+static const pp_map_info test_Map_Fixed10_2_Fixed20_5_info = {
+    &test_Fixed10_2_type,
+    &test_Fixed20_5_type,
+    sizeof(test_Map_Fixed10_2_Fixed20_5_Entry),
+    _Alignof(test_Map_Fixed10_2_Fixed20_5_Entry),
+    offsetof(test_Map_Fixed10_2_Fixed20_5_Entry, value),
+};
+
+const pp_type test_Map_Fixed10_2_Fixed20_5_type = {
+    PP_KIND_MAP,
+    sizeof(test_Map_Fixed10_2_Fixed20_5),
+    _Alignof(test_Map_Fixed10_2_Fixed20_5),
+    PP_VARIABLE_SIZE,
+    "map<fixed<10, 2>, fixed<20, 5>>",
+    &test_Map_Fixed10_2_Fixed20_5_info,
+};
+
+static const pp_map_info test_Map_Fixed10_2_string_info = {
+    &test_Fixed10_2_type,
+    &pp_string_type,
+    sizeof(test_Map_Fixed10_2_string_Entry),
+    _Alignof(test_Map_Fixed10_2_string_Entry),
+    offsetof(test_Map_Fixed10_2_string_Entry, value),
+};
+
+const pp_type test_Map_Fixed10_2_string_type = {
+    PP_KIND_MAP,
+    sizeof(test_Map_Fixed10_2_string),
+    _Alignof(test_Map_Fixed10_2_string),
+    PP_VARIABLE_SIZE,
+    "map<fixed<10, 2>, string>",
+    &test_Map_Fixed10_2_string_info,
+};
+
 static const pp_map_info test_Map_List_u8_List_string_info = {
     &test_List_u8_type,
     &test_List_string_type,
@@ -6867,6 +7971,40 @@ const pp_type test_Map_Option_u8_Option_string_type = {
     PP_VARIABLE_SIZE,
     "map<option<u8>, option<string>>",
     &test_Map_Option_u8_Option_string_info,
+};
+
+static const pp_map_info test_Map_bigint_bigint_info = {
+    &pp_bigint_type,
+    &pp_bigint_type,
+    sizeof(test_Map_bigint_bigint_Entry),
+    _Alignof(test_Map_bigint_bigint_Entry),
+    offsetof(test_Map_bigint_bigint_Entry, value),
+};
+
+const pp_type test_Map_bigint_bigint_type = {
+    PP_KIND_MAP,
+    sizeof(test_Map_bigint_bigint),
+    _Alignof(test_Map_bigint_bigint),
+    PP_VARIABLE_SIZE,
+    "map<bigint, bigint>",
+    &test_Map_bigint_bigint_info,
+};
+
+static const pp_map_info test_Map_bigint_string_info = {
+    &pp_bigint_type,
+    &pp_string_type,
+    sizeof(test_Map_bigint_string_Entry),
+    _Alignof(test_Map_bigint_string_Entry),
+    offsetof(test_Map_bigint_string_Entry, value),
+};
+
+const pp_type test_Map_bigint_string_type = {
+    PP_KIND_MAP,
+    sizeof(test_Map_bigint_string),
+    _Alignof(test_Map_bigint_string),
+    PP_VARIABLE_SIZE,
+    "map<bigint, string>",
+    &test_Map_bigint_string_info,
 };
 
 static const pp_map_info test_Map_bitset_bitset_info = {
@@ -6954,6 +8092,23 @@ const pp_type test_Map_enums_colors_Level_enums_colors_Color_type = {
     &test_Map_enums_colors_Level_enums_colors_Color_info,
 };
 
+static const pp_map_info test_Map_f128_f16_info = {
+    &pp_f128_type,
+    &pp_f16_type,
+    sizeof(test_Map_f128_f16_Entry),
+    _Alignof(test_Map_f128_f16_Entry),
+    offsetof(test_Map_f128_f16_Entry, value),
+};
+
+const pp_type test_Map_f128_f16_type = {
+    PP_KIND_MAP,
+    sizeof(test_Map_f128_f16),
+    _Alignof(test_Map_f128_f16),
+    PP_VARIABLE_SIZE,
+    "map<f128, f16>",
+    &test_Map_f128_f16_info,
+};
+
 static const pp_map_info test_Map_f32_u8_info = {
     &pp_f32_type,
     &pp_u8_type,
@@ -7003,6 +8158,23 @@ const pp_type test_Map_messages_collections_Entry_messages_collections_Entry_typ
     PP_VARIABLE_SIZE,
     "map<messages.collections.Entry, messages.collections.Entry>",
     &test_Map_messages_collections_Entry_messages_collections_Entry_info,
+};
+
+static const pp_map_info test_Map_p8_p32_info = {
+    &pp_p8_type,
+    &pp_p32_type,
+    sizeof(test_Map_p8_p32_Entry),
+    _Alignof(test_Map_p8_p32_Entry),
+    offsetof(test_Map_p8_p32_Entry, value),
+};
+
+const pp_type test_Map_p8_p32_type = {
+    PP_KIND_MAP,
+    sizeof(test_Map_p8_p32),
+    _Alignof(test_Map_p8_p32),
+    PP_VARIABLE_SIZE,
+    "map<p8, p32>",
+    &test_Map_p8_p32_info,
 };
 
 static const pp_map_info test_Map_string_string_info = {
@@ -7545,6 +8717,51 @@ const pp_type test_Option_Array4_u16_type = {
     &test_Option_Array4_u16_info,
 };
 
+static const pp_option_info test_Option_Fixed10_2_info = {
+    &test_Fixed10_2_type,
+    offsetof(test_Option_Fixed10_2, value),
+    offsetof(test_Option_Fixed10_2, value),
+};
+
+const pp_type test_Option_Fixed10_2_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_Fixed10_2),
+    _Alignof(test_Option_Fixed10_2),
+    9,
+    "option<fixed<10, 2>>",
+    &test_Option_Fixed10_2_info,
+};
+
+static const pp_option_info test_Option_Fixed38_0_info = {
+    &test_Fixed38_0_type,
+    offsetof(test_Option_Fixed38_0, value),
+    offsetof(test_Option_Fixed38_0, value),
+};
+
+const pp_type test_Option_Fixed38_0_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_Fixed38_0),
+    _Alignof(test_Option_Fixed38_0),
+    17,
+    "option<fixed<38, 0>>",
+    &test_Option_Fixed38_0_info,
+};
+
+static const pp_option_info test_Option_List_bigint_info = {
+    &test_List_bigint_type,
+    offsetof(test_Option_List_bigint, value),
+    offsetof(test_Option_List_bigintRef, value),
+};
+
+const pp_type test_Option_List_bigint_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_List_bigint),
+    _Alignof(test_Option_List_bigint),
+    PP_VARIABLE_SIZE,
+    "option<[]bigint>",
+    &test_Option_List_bigint_info,
+};
+
 static const pp_option_info test_Option_List_enums_colors_Color_info = {
     &test_List_enums_colors_Color_type,
     offsetof(test_Option_List_enums_colors_Color, value),
@@ -7558,6 +8775,21 @@ const pp_type test_Option_List_enums_colors_Color_type = {
     PP_VARIABLE_SIZE,
     "option<[]enums.colors.Color>",
     &test_Option_List_enums_colors_Color_info,
+};
+
+static const pp_option_info test_Option_List_f128_info = {
+    &test_List_f128_type,
+    offsetof(test_Option_List_f128, value),
+    offsetof(test_Option_List_f128Ref, value),
+};
+
+const pp_type test_Option_List_f128_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_List_f128),
+    _Alignof(test_Option_List_f128),
+    PP_VARIABLE_SIZE,
+    "option<[]f128>",
+    &test_Option_List_f128_info,
 };
 
 static const pp_option_info test_Option_List_levels_structs_Bud_info = {
@@ -7663,6 +8895,36 @@ const pp_type test_Option_List_variants_shapes_Shape_type = {
     PP_VARIABLE_SIZE,
     "option<[]variants.shapes.Shape>",
     &test_Option_List_variants_shapes_Shape_info,
+};
+
+static const pp_option_info test_Option_Map_Fixed10_2_string_info = {
+    &test_Map_Fixed10_2_string_type,
+    offsetof(test_Option_Map_Fixed10_2_string, value),
+    offsetof(test_Option_Map_Fixed10_2_stringRef, value),
+};
+
+const pp_type test_Option_Map_Fixed10_2_string_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_Map_Fixed10_2_string),
+    _Alignof(test_Option_Map_Fixed10_2_string),
+    PP_VARIABLE_SIZE,
+    "option<map<fixed<10, 2>, string>>",
+    &test_Option_Map_Fixed10_2_string_info,
+};
+
+static const pp_option_info test_Option_Map_bigint_string_info = {
+    &test_Map_bigint_string_type,
+    offsetof(test_Option_Map_bigint_string, value),
+    offsetof(test_Option_Map_bigint_stringRef, value),
+};
+
+const pp_type test_Option_Map_bigint_string_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_Map_bigint_string),
+    _Alignof(test_Option_Map_bigint_string),
+    PP_VARIABLE_SIZE,
+    "option<map<bigint, string>>",
+    &test_Option_Map_bigint_string_info,
 };
 
 static const pp_option_info test_Option_Map_enums_colors_Color_enums_colors_Level_info = {
@@ -8176,6 +9438,21 @@ const pp_type test_Option_Set_uuid_type = {
     &test_Option_Set_uuid_info,
 };
 
+static const pp_option_info test_Option_bigint_info = {
+    &pp_bigint_type,
+    offsetof(test_Option_bigint, value),
+    offsetof(test_Option_bigint, value),
+};
+
+const pp_type test_Option_bigint_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_bigint),
+    _Alignof(test_Option_bigint),
+    PP_VARIABLE_SIZE,
+    "option<bigint>",
+    &test_Option_bigint_info,
+};
+
 static const pp_option_info test_Option_bitset_info = {
     &pp_bitset_type,
     offsetof(test_Option_bitset, value),
@@ -8279,6 +9556,36 @@ const pp_type test_Option_enums_colors_Color_type = {
     2,
     "option<enums.colors.Color>",
     &test_Option_enums_colors_Color_info,
+};
+
+static const pp_option_info test_Option_f128_info = {
+    &pp_f128_type,
+    offsetof(test_Option_f128, value),
+    offsetof(test_Option_f128, value),
+};
+
+const pp_type test_Option_f128_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_f128),
+    _Alignof(test_Option_f128),
+    17,
+    "option<f128>",
+    &test_Option_f128_info,
+};
+
+static const pp_option_info test_Option_f16_info = {
+    &pp_f16_type,
+    offsetof(test_Option_f16, value),
+    offsetof(test_Option_f16, value),
+};
+
+const pp_type test_Option_f16_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_f16),
+    _Alignof(test_Option_f16),
+    3,
+    "option<f16>",
+    &test_Option_f16_info,
 };
 
 static const pp_option_info test_Option_f32_info = {
@@ -8536,6 +9843,36 @@ const pp_type test_Option_nanotime_type = {
     &test_Option_nanotime_info,
 };
 
+static const pp_option_info test_Option_p32_info = {
+    &pp_p32_type,
+    offsetof(test_Option_p32, value),
+    offsetof(test_Option_p32, value),
+};
+
+const pp_type test_Option_p32_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_p32),
+    _Alignof(test_Option_p32),
+    5,
+    "option<p32>",
+    &test_Option_p32_info,
+};
+
+static const pp_option_info test_Option_p8_info = {
+    &pp_p8_type,
+    offsetof(test_Option_p8, value),
+    offsetof(test_Option_p8, value),
+};
+
+const pp_type test_Option_p8_type = {
+    PP_KIND_OPTION,
+    sizeof(test_Option_p8),
+    _Alignof(test_Option_p8),
+    2,
+    "option<p8>",
+    &test_Option_p8_info,
+};
+
 static const pp_option_info test_Option_renames_NodeLink_info = {
     &test_renames_NodeLink_type,
     offsetof(test_Option_renames_NodeLink, value),
@@ -8791,6 +10128,17 @@ const pp_type test_Option_variants_shapes_Shape_type = {
     &test_Option_variants_shapes_Shape_info,
 };
 
+static const pp_list_info test_Set_Fixed5_0_info = {&test_Fixed5_0_type};
+
+const pp_type test_Set_Fixed5_0_type = {
+    PP_KIND_SET,
+    sizeof(test_Set_Fixed5_0),
+    _Alignof(test_Set_Fixed5_0),
+    PP_VARIABLE_SIZE,
+    "set<fixed<5, 0>>",
+    &test_Set_Fixed5_0_info,
+};
+
 static const pp_list_info test_Set_List_u8_info = {&test_List_u8_type};
 
 const pp_type test_Set_List_u8_type = {
@@ -8813,6 +10161,17 @@ const pp_type test_Set_Set_u8_type = {
     &test_Set_Set_u8_info,
 };
 
+static const pp_list_info test_Set_bigint_info = {&pp_bigint_type};
+
+const pp_type test_Set_bigint_type = {
+    PP_KIND_SET,
+    sizeof(test_Set_bigint),
+    _Alignof(test_Set_bigint),
+    PP_VARIABLE_SIZE,
+    "set<bigint>",
+    &test_Set_bigint_info,
+};
+
 static const pp_list_info test_Set_bool_info = {&pp_bool_type};
 
 const pp_type test_Set_bool_type = {
@@ -8822,6 +10181,17 @@ const pp_type test_Set_bool_type = {
     PP_VARIABLE_SIZE,
     "set<bool>",
     &test_Set_bool_info,
+};
+
+static const pp_list_info test_Set_f16_info = {&pp_f16_type};
+
+const pp_type test_Set_f16_type = {
+    PP_KIND_SET,
+    sizeof(test_Set_f16),
+    _Alignof(test_Set_f16),
+    PP_VARIABLE_SIZE,
+    "set<f16>",
+    &test_Set_f16_info,
 };
 
 static const pp_list_info test_Set_messages_collections_Entry_info = {
@@ -9183,6 +10553,22 @@ const pp_type *const test_packet_types[] = {
     &test_messages_tags_UnorderedTags_type,
     &test_messages_versions_VersionOne_type,
     &test_messages_versions_VersionTwo_type,
+    &test_numbers_big_ints_BigIntFields_type,
+    &test_numbers_big_ints_BigIntMessage_type,
+    &test_numbers_big_ints_BigIntCase_type,
+    &test_numbers_fixed_Prices_type,
+    &test_numbers_fixed_FixedFields_type,
+    &test_numbers_fixed_FixedMessage_type,
+    &test_numbers_fixed_FixedCase_type,
+    &test_numbers_floats_Halves_type,
+    &test_numbers_floats_Quads_type,
+    &test_numbers_floats_FloatFields_type,
+    &test_numbers_floats_FloatMessage_type,
+    &test_numbers_floats_FloatCase_type,
+    &test_numbers_probabilities_Odds_type,
+    &test_numbers_probabilities_ProbabilityFields_type,
+    &test_numbers_probabilities_ProbabilityMessage_type,
+    &test_numbers_probabilities_ProbabilityCase_type,
     &test_renames_Node_type,
     &test_renames_NodeLink_type,
     &test_renames_Coords_type,
@@ -9266,4 +10652,4 @@ const pp_type *const test_packet_types[] = {
     &test_variants_shapes_ShapeTwo_type,
 };
 
-const size_t test_packet_type_count = 151;
+const size_t test_packet_type_count = 167;

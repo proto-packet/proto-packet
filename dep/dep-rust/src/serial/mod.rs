@@ -18,7 +18,11 @@ mod level;
 mod ser_de;
 mod time_of_day;
 
+mod big_int;
 mod bitset;
+mod fixed;
+mod floats;
+mod probabilities;
 mod scalars;
 mod serde_traits;
 mod time_types;

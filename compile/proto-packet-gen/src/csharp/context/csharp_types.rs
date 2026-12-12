@@ -1,6 +1,8 @@
 use crate::csharp::CSharpContext;
 use crate::is_byte;
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{
+    FixedType, FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag,
+};
 
 impl CSharpContext {
     //! Constants
@@ -21,8 +23,12 @@ impl CSharpContext {
         match type_tag {
             TypeTag::General(general) => self.general_type(*general).to_string(),
             TypeTag::Integer(integer) => self.integer_type(*integer).to_string(),
-            TypeTag::Float(FloatType::Float32) => "float".to_string(),
-            TypeTag::Float(FloatType::Float64) => "double".to_string(),
+            TypeTag::Float(float) => self.float_type(*float).to_string(),
+            TypeTag::Fixed(fixed) => format!("global::ProtoPacket.{}", self.fixed_name(*fixed, "")),
+            TypeTag::Probability(probability) => format!(
+                "global::ProtoPacket.{}",
+                self.probability_name(*probability)
+            ),
             TypeTag::Time(time) => format!("global::ProtoPacket.{}", self.time_name(*time)),
             TypeTag::Named(name) => self.type_path(name.to_ref()),
             TypeTag::List { base } | TypeTag::Array { base, .. } if is_byte(base) => {
@@ -76,7 +82,11 @@ impl CSharpContext {
             TypeTag::General(general) => {
                 matches!(general, GeneralType::String | GeneralType::Bitset)
             }
-            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => false,
+            TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => false,
             TypeTag::Named(_) => !self.layout().is_enum(type_tag),
             TypeTag::List { .. } | TypeTag::Array { .. } => true,
             TypeTag::Set { .. } | TypeTag::Map { .. } => true,
@@ -94,6 +104,47 @@ impl CSharpContext {
             GeneralType::Character => "global::System.Text.Rune",
             GeneralType::String => "string",
             GeneralType::Bitset => "global::ProtoPacket.Bitset",
+            GeneralType::BigInt => "global::System.Numerics.BigInteger",
+        }
+    }
+
+    /// Gets the C# type of the `float` type.
+    ///
+    /// # Note
+    /// - .NET has no `f128`, so it is a type of the runtime.
+    fn float_type(&self, float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "global::System.Half",
+            FloatType::Float32 => "float",
+            FloatType::Float64 => "double",
+            FloatType::Float128 => "global::ProtoPacket.Float128",
+        }
+    }
+
+    /// Gets the name of the runtime type of the `fixed` type with the `suffix`, & its precision &
+    /// its scale. (ex: `Fixed64Codec<P, S>`)
+    ///
+    /// # Note
+    /// - The precision & the scale are digit types, like the length of an array.
+    fn fixed_name(&self, fixed: FixedType, suffix: &str) -> String {
+        let name: &str = if fixed.is_i64() {
+            "Fixed64"
+        } else {
+            "Fixed128"
+        };
+        format!(
+            "{name}{suffix}<{}, {}>",
+            self.length_of(u32::from(fixed.precision())),
+            self.length_of(u32::from(fixed.scale()))
+        )
+    }
+
+    /// Gets the name of the runtime type of the `probability` type.
+    fn probability_name(&self, probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "Probability8",
+            ProbabilityType::Probability16 => "Probability16",
+            ProbabilityType::Probability32 => "Probability32",
         }
     }
 
@@ -135,8 +186,11 @@ impl CSharpContext {
         match type_tag {
             TypeTag::General(general) => format!("{codecs}.{}", self.general_codec(*general)),
             TypeTag::Integer(integer) => format!("{codecs}.{}", self.integer_codec(*integer)),
-            TypeTag::Float(FloatType::Float32) => format!("{codecs}.F32Codec"),
-            TypeTag::Float(FloatType::Float64) => format!("{codecs}.F64Codec"),
+            TypeTag::Float(float) => format!("{codecs}.{}", self.float_codec(*float)),
+            TypeTag::Fixed(fixed) => format!("{codecs}.{}", self.fixed_name(*fixed, "Codec")),
+            TypeTag::Probability(probability) => {
+                format!("{codecs}.{}", self.probability_codec(*probability))
+            }
             TypeTag::Time(time) => format!("{codecs}.{}Codec", self.time_name(*time)),
             TypeTag::Named(name) => self.codec_path(name.to_ref()),
             TypeTag::List { base } if is_byte(base) => format!("{codecs}.BytesCodec"),
@@ -223,6 +277,26 @@ impl CSharpContext {
             GeneralType::Character => "CharCodec",
             GeneralType::String => "StringCodec",
             GeneralType::Bitset => "BitsetCodec",
+            GeneralType::BigInt => "BigIntCodec",
+        }
+    }
+
+    /// Gets the name of the runtime codec of the `float` type.
+    fn float_codec(&self, float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "F16Codec",
+            FloatType::Float32 => "F32Codec",
+            FloatType::Float64 => "F64Codec",
+            FloatType::Float128 => "F128Codec",
+        }
+    }
+
+    /// Gets the name of the runtime codec of the `probability` type.
+    fn probability_codec(&self, probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "P8Codec",
+            ProbabilityType::Probability16 => "P16Codec",
+            ProbabilityType::Probability32 => "P32Codec",
         }
     }
 

@@ -63,6 +63,22 @@
 #include "messages/tags/unordered_tags.hpp"
 #include "messages/versions/version_one.hpp"
 #include "messages/versions/version_two.hpp"
+#include "numbers/big_ints/big_int_case.hpp"
+#include "numbers/big_ints/big_int_fields.hpp"
+#include "numbers/big_ints/big_int_message.hpp"
+#include "numbers/fixed/fixed_case.hpp"
+#include "numbers/fixed/fixed_fields.hpp"
+#include "numbers/fixed/fixed_message.hpp"
+#include "numbers/fixed/prices.hpp"
+#include "numbers/floats/float_case.hpp"
+#include "numbers/floats/float_fields.hpp"
+#include "numbers/floats/float_message.hpp"
+#include "numbers/floats/halves.hpp"
+#include "numbers/floats/quads.hpp"
+#include "numbers/probabilities/odds.hpp"
+#include "numbers/probabilities/probability_case.hpp"
+#include "numbers/probabilities/probability_fields.hpp"
+#include "numbers/probabilities/probability_message.hpp"
 #include "renames/camel.hpp"
 #include "renames/coords.hpp"
 #include "renames/labeled.hpp"
@@ -291,6 +307,27 @@ FIELDS(::messages::tags::UnorderedTags, FIELD(three), FIELD(one), FIELD(two));
 FIELDS(::messages::versions::VersionOne, FIELD(id), FIELD(name));
 FIELDS(::messages::versions::VersionTwo, FIELD(is_new), FIELD(id), FIELD(score), FIELD(name),
        FIELD(notes));
+VARIANT(::numbers::big_ints::BigIntCase, VALUE_CASE(Value, value), VALUE_CASE(List, list));
+FIELDS(::numbers::big_ints::BigIntFields, FIELD(one), FIELD(two), FIELD(three), FIELD(four),
+       FIELD(five), FIELD(six));
+FIELDS(::numbers::big_ints::BigIntMessage, FIELD(one), FIELD(two), FIELD(three));
+VARIANT(::numbers::fixed::FixedCase, VALUE_CASE(Small, small), VALUE_CASE(Large, large));
+FIELDS(::numbers::fixed::FixedFields, FIELD(one), FIELD(two), FIELD(three), FIELD(four),
+       FIELD(five), FIELD(six), FIELD(seven), FIELD(eight), FIELD(nine), FIELD(ten));
+FIELDS(::numbers::fixed::FixedMessage, FIELD(one), FIELD(two), FIELD(three));
+FIELDS(::numbers::fixed::Prices, FIELD(low), FIELD(high));
+VARIANT(::numbers::floats::FloatCase, VALUE_CASE(Half, half), VALUE_CASE(Quad, quad));
+FIELDS(::numbers::floats::FloatFields, FIELD(one), FIELD(two), FIELD(three), FIELD(four),
+       FIELD(five), FIELD(six), FIELD(seven), FIELD(eight), FIELD(nine), FIELD(ten));
+FIELDS(::numbers::floats::FloatMessage, FIELD(one), FIELD(two), FIELD(three));
+FIELDS(::numbers::floats::Halves, FIELD(a), FIELD(b));
+FIELDS(::numbers::floats::Quads, FIELD(a), FIELD(b));
+FIELDS(::numbers::probabilities::Odds, FIELD(win), FIELD(loss));
+VARIANT(::numbers::probabilities::ProbabilityCase, VALUE_CASE(Eight, eight),
+        VALUE_CASE(ThirtyTwo, thirty_two));
+FIELDS(::numbers::probabilities::ProbabilityFields, FIELD(one), FIELD(two), FIELD(three),
+       FIELD(four), FIELD(five), FIELD(six), FIELD(seven), FIELD(eight));
+FIELDS(::numbers::probabilities::ProbabilityMessage, FIELD(one), FIELD(two));
 FIELDS(::renames::Camel, FIELD_AS(fooBar, fooBar, foo_bar));
 FIELDS(::renames::Coords, FIELD(x), FIELD(y), FIELD(set_y));
 FIELDS(::renames::Labeled, FIELD(name), FIELD(link));

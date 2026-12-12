@@ -1,4 +1,6 @@
 import { invalid, tooLong, tooShort } from './error.ts';
+import { f16FromBits, isF16Bits } from './float16.ts';
+import { Float128 } from './float128.ts';
 import { checkUtf8, DAY_NANOS, decodeUtf8, uuidText } from './text.ts';
 
 /**
@@ -186,6 +188,15 @@ export class Reader {
     return (this.view.getBigInt64(offset + 8, true) << 64n) | this.view.getBigUint64(offset, true);
   }
 
+  /** Reads an `f16`, which is never `-0` or a NaN but the one NaN. */
+  f16(offset: number): number {
+    const bits: number = this.view.getUint16(offset, true);
+    if (!isF16Bits(bits)) {
+      throw invalid('InvalidFloat');
+    }
+    return f16FromBits(bits);
+  }
+
   /** Reads an `f32`, which is never `-0` or a NaN but the one NaN. */
   f32(offset: number): number {
     const bits: number = this.view.getUint32(offset, true);
@@ -210,6 +221,30 @@ export class Reader {
   /** Checks if the `f64` at the `offset` is the one NaN. */
   private isF64Nan(offset: number): boolean {
     return this.view.getUint32(offset, true) === 0 && this.view.getUint32(offset + 4, true) === 0x7ff8_0000;
+  }
+
+  /** Reads an `f128`, which is never `-0` or a NaN but the one NaN. */
+  f128(offset: number): Float128 {
+    const bits: bigint = this.u128(offset);
+    if (!Float128.isValidBits(bits)) {
+      throw invalid('InvalidFloat');
+    }
+    return Float128.fromBitsNormalized(bits);
+  }
+
+  /** Reads a `p8`, as a number from 0 to 1. */
+  p8(offset: number): number {
+    return this.bytes[offset]! / 0xff;
+  }
+
+  /** Reads a `p16`, as a number from 0 to 1. */
+  p16(offset: number): number {
+    return this.view.getUint16(offset, true) / 0xffff;
+  }
+
+  /** Reads a `p32`, as a number from 0 to 1. */
+  p32(offset: number): number {
+    return this.view.getUint32(offset, true) / 0xffff_ffff;
   }
 
   /** Reads a `char`, which is a Unicode scalar value. */

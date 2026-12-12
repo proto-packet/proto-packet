@@ -1,0 +1,6 @@
+// error: V_INVALID_FIXED
+
+// A `fixed<P, S>` of more than 38 digits.
+struct Bad {
+    one: fixed<39, 2>;
+}

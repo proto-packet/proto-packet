@@ -74,7 +74,7 @@ export function compareBytes(a: Uint8Array, b: Uint8Array): number {
  *
  * - An integer from `i64::MIN` to `u64::MAX` is an integer, but `-0` is a float.
  */
-function jsonInteger(number: JsonNumber): bigint | undefined {
+export function jsonInteger(number: JsonNumber): bigint | undefined {
   const text: string = number.text;
   if (!number.isInteger() || text === '-0') {
     return undefined;
@@ -315,7 +315,7 @@ export const i128: Codec<bigint, bigint> = bigInteger(
 );
 
 /** Gets the JSON text of the `value` of a float, with the `text` function for a finite value. */
-function floatJson(value: number, text: (value: number) => string): string {
+export function floatJson(value: number, text: (value: number) => string): string {
   if (value === value && value !== Infinity && value !== -Infinity) {
     return text(value);
   }
@@ -329,7 +329,7 @@ function floatJson(value: number, text: (value: number) => string): string {
  * - An integer is rounded from its exact value.
  * - A finite number that rounds to an infinity isn't a value.
  */
-function readFloat(
+export function readFloat(
   json: Json,
   name: string,
   round: (value: number) => number,
@@ -351,14 +351,16 @@ function readFloat(
     throw invalidJson(`expected ${name}, got ${jsonType(json)}`);
   }
   const integer: bigint | undefined = jsonInteger(json);
+  let rounded: number;
   if (integer !== undefined) {
-    return roundInteger(integer);
+    rounded = roundInteger(integer);
+  } else {
+    const value: number = Number(json.text);
+    if (value === Infinity || value === -Infinity) {
+      throw invalidJson(`expected ${name}, got a number out of range`);
+    }
+    rounded = round(value);
   }
-  const value: number = Number(json.text);
-  if (value === Infinity || value === -Infinity) {
-    throw invalidJson(`expected ${name}, got a number out of range`);
-  }
-  const rounded: number = round(value);
   if (rounded === Infinity || rounded === -Infinity) {
     throw invalidJson(`expected ${name}, got ${json.text}`);
   }
@@ -436,7 +438,7 @@ export const char: Codec<string, string> = {
 };
 
 /** Reads the text of the `json`, which is a string, for the type of the `name`. */
-function readString(json: Json, name: string): string {
+export function readString(json: Json, name: string): string {
   if (typeof json !== 'string') {
     throw invalidJson(`expected ${name}, got ${jsonType(json)}`);
   }

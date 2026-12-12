@@ -5,7 +5,7 @@ use proto_packet_parse::{
     ConfigTree, EnumTree, ImportTree, MessageTree, ReservedItemTree, ReservedTree, ServiceCallTree,
     ServiceTree, StructTree, TypeDecTree, TypeTagTree, VariantTree,
 };
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType};
 use std::path::Path;
 
 /// The docs of a word of the language: its form & what it is.
@@ -80,6 +80,7 @@ impl DocFinder<'_> {
             .map(GeneralType::description)
             .or_else(|| IntegerType::from_name(name).map(IntegerType::description))
             .or_else(|| FloatType::from_name(name).map(FloatType::description))
+            .or_else(|| ProbabilityType::from_name(name).map(ProbabilityType::description))
             .or_else(|| TimeType::from_name(name).map(TimeType::description))
     }
 
@@ -133,6 +134,10 @@ impl DocFinder<'_> {
             }
             TypeTagTree::MAP_KEYWORD => ("map<K, V>", "Keys of `K`, each with a value of `V`."),
             TypeTagTree::OPTION_KEYWORD => ("option<T>", "A value of `T`, or no value."),
+            TypeTagTree::FIXED_KEYWORD => (
+                "fixed<P, S>",
+                "A decimal of `P` digits, `S` of them after the point.",
+            ),
             ServiceCallTree::RETURNS_KEYWORD => (
                 "call: Request returns Response;",
                 "The type of the response of a call.",

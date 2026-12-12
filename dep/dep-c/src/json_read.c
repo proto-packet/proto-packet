@@ -613,6 +613,48 @@ static pp_error pp_read_float(pp_json_reader *r, bool is_f32, void *out) {
     return PP_OK;
 }
 
+/** Reads an `f16`: a number read as the nearest `f16`, `NaN`, `Infinity` or `-Infinity`. */
+static pp_error pp_read_f16(pp_json_reader *r, void *out) {
+    double value;
+    pp_error error = pp_read_float(r, false, &value);
+    if (error != PP_OK) {
+        return error;
+    }
+    pp_f16 f = pp_f16_from_f64(value);
+    if (isfinite(value) && (f.bits & 0x7C00U) == 0x7C00U) {
+        return PP_ERROR_JSON_VALUE;
+    }
+    memcpy(out, &f, sizeof f);
+    return PP_OK;
+}
+
+/** Reads a probability of the `type`: a number from 0 to 1, read as the nearest probability. */
+static pp_error pp_read_probability(pp_json_reader *r, const pp_type *type, void *out) {
+    pp_json_number number;
+    pp_error error = pp_scan_number(r, &number);
+    double value = number.kind == PP_NUMBER_U64 ? (double)number.u64 : -1.0;
+    if (error == PP_OK && number.kind == PP_NUMBER_F64) {
+        error = pp_parse_double(number.text, number.len, &value);
+    }
+    if (error == PP_OK && !(value >= 0 && value <= 1)) {
+        error = PP_ERROR_JSON_VALUE;
+    }
+    if (error != PP_OK) {
+        return error;
+    }
+    if (type->kind == PP_KIND_P8) {
+        pp_p8 p = pp_p8_from_f64(value);
+        memcpy(out, &p, sizeof p);
+    } else if (type->kind == PP_KIND_P16) {
+        pp_p16 p = pp_p16_from_f64(value);
+        memcpy(out, &p, sizeof p);
+    } else {
+        pp_p32 p = pp_p32_from_f64(value);
+        memcpy(out, &p, sizeof p);
+    }
+    return PP_OK;
+}
+
 /** Gets the number of bytes of the UTF-8 character that starts with the `first` byte. */
 static size_t pp_utf8_size(uint8_t first) {
     if (first < 0x80) {
@@ -690,6 +732,17 @@ static pp_error pp_from_text(
             return pp_char_from_text(text, len, out);
         case PP_KIND_ENUM:
             return pp_enum_from_text(type, text, len, out);
+        case PP_KIND_F128:
+            is_valid = pp_f128_from_text(text, len, out) == PP_OK;
+            break;
+        case PP_KIND_FIXED64:
+        case PP_KIND_FIXED128:
+            is_valid = pp_fixed_from_text(type, text, len, out) == PP_OK;
+            break;
+        case PP_KIND_BIGINT: {
+            pp_error error = pp_bigint_from_text(text, len, r->arena, out);
+            return error == PP_ERROR_INVALID_BIG_INT ? PP_ERROR_JSON_VALUE : error;
+        }
         default: {
             pp_string string = {pp_copy_to_arena(r, text, len), len};
             memcpy(out, &string, sizeof string);
@@ -699,16 +752,27 @@ static pp_error pp_from_text(
     return is_valid ? PP_OK : PP_ERROR_JSON_VALUE;
 }
 
-/** Reads a value that is a JSON string, or a JSON number for an integer or an enum. */
+/**
+ * Reads a value that is a JSON string, or a JSON number for an integer or an enum.
+ *
+ * - A `fixed<P, S>` or a `bigint` is read from the text of an integer number too.
+ */
 static pp_error pp_read_text_value(pp_json_reader *r, const pp_type *type, void *out) {
     if (pp_peek(r) != '"') {
+        bool is_text_number = type->kind == PP_KIND_FIXED64 || type->kind == PP_KIND_FIXED128 ||
+            type->kind == PP_KIND_BIGINT;
         bool is_number = type->kind == PP_KIND_ENUM || type->kind <= PP_KIND_I128 ||
-            (type->kind >= PP_KIND_MILLITIME && type->kind <= PP_KIND_DURATION);
+            (type->kind >= PP_KIND_MILLITIME && type->kind <= PP_KIND_DURATION) || is_text_number;
         if (!is_number) {
             return pp_wrong_type(r);
         }
         pp_json_number number;
         pp_error error = pp_scan_number(r, &number);
+        if (error == PP_OK && is_text_number) {
+            bool is_integer = number.kind != PP_NUMBER_F64;
+            return is_integer ? pp_from_text(r, type, number.text, number.len, out)
+                              : PP_ERROR_JSON_VALUE;
+        }
         if (error != PP_OK || type->kind != PP_KIND_ENUM) {
             return error != PP_OK ? error : pp_store_number(type, &number, out);
         }
@@ -882,6 +946,11 @@ static bool pp_is_text_key(const pp_type *type) {
         case PP_KIND_BOOL:
         case PP_KIND_F32:
         case PP_KIND_F64:
+        case PP_KIND_F16:
+        case PP_KIND_F128:
+        case PP_KIND_P8:
+        case PP_KIND_P16:
+        case PP_KIND_P32:
         case PP_KIND_BITSET:
         case PP_KIND_STRUCT:
         case PP_KIND_MESSAGE:
@@ -1405,6 +1474,12 @@ static pp_error pp_read_value(pp_json_reader *r, const pp_type *type, int levels
         case PP_KIND_F32:
         case PP_KIND_F64:
             return pp_read_float(r, type->kind == PP_KIND_F32, out);
+        case PP_KIND_F16:
+            return pp_read_f16(r, out);
+        case PP_KIND_P8:
+        case PP_KIND_P16:
+        case PP_KIND_P32:
+            return pp_read_probability(r, type, out);
         case PP_KIND_BITSET:
             return pp_read_bitset(r, out);
         case PP_KIND_STRUCT:

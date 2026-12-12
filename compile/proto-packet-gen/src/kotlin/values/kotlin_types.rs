@@ -1,3 +1,4 @@
+use crate::jvm::{probability_class, probability_codec};
 use crate::kotlin::{KotlinFile, KotlinGenerator, KotlinTime, Primitive};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, TypeTag};
 
@@ -40,7 +41,14 @@ impl KotlinGenerator {
             TypeTag::General(GeneralType::Uuid) => file.util("UUID"),
             TypeTag::General(GeneralType::String) => file.kt("String"),
             TypeTag::General(GeneralType::Bitset) => file.rt("types.Bitset"),
+            TypeTag::General(GeneralType::BigInt) => file.name("java.math.BigInteger"),
             TypeTag::Integer(_) => file.rt("types.Int128"),
+            TypeTag::Float(FloatType::Float16) => file.rt("types.Float16"),
+            TypeTag::Float(FloatType::Float128) => file.rt("types.Float128"),
+            TypeTag::Fixed(_) => file.name("java.math.BigDecimal"),
+            TypeTag::Probability(probability) => {
+                file.rt(format!("types.{}", probability_class(*probability)).as_str())
+            }
             TypeTag::Named(name) => file.named(name),
             TypeTag::List { base } | TypeTag::Array { base, .. } => {
                 match self.primitive_list(base) {
@@ -134,8 +142,17 @@ impl KotlinGenerator {
             TypeTag::General(GeneralType::Uuid) => format!("{scalars}.UUID_CODEC"),
             TypeTag::General(GeneralType::String) => format!("{scalars}.STRING"),
             TypeTag::General(GeneralType::Bitset) => format!("{scalars}.BITSET"),
+            TypeTag::General(GeneralType::BigInt) => format!("{scalars}.BIG_INT"),
             TypeTag::Integer(IntegerType::UnsignedInt128) => format!("{scalars}.U128"),
             TypeTag::Integer(_) => format!("{scalars}.I128"),
+            TypeTag::Float(FloatType::Float16) => format!("{scalars}.F16"),
+            TypeTag::Float(FloatType::Float128) => format!("{scalars}.F128"),
+            TypeTag::Fixed(fixed) => {
+                format!("{scalars}.fixed({}, {})", fixed.precision(), fixed.scale())
+            }
+            TypeTag::Probability(probability) => {
+                format!("{scalars}.{}", probability_codec(*probability))
+            }
             TypeTag::Named(name) => format!("{}.{}", file.named(name), Self::CODEC_FIELD),
             TypeTag::List { base } => match self.primitive_list(base) {
                 Some(list) => format!("{}.{}", file.rt("codec.Lists"), list.list_codec),
@@ -180,6 +197,7 @@ impl KotlinGenerator {
         matches!(
             type_tag,
             TypeTag::Float(FloatType::Float32 | FloatType::Float64)
+                | TypeTag::Fixed(_)
                 | TypeTag::List { .. }
                 | TypeTag::Array { .. }
                 | TypeTag::Set { .. }
@@ -191,6 +209,7 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - A float is normalized, so `-0.0` is `0.0` & each NaN is the same.
+    /// - A decimal is checked & given the scale of its type.
     /// - A list, a set or a map is copied to an immutable one, in the order of its type.
     /// - The length of an array is checked.
     /// - The `codec` gets the expression of the codec of an element or of a key.
@@ -206,7 +225,15 @@ impl KotlinGenerator {
     {
         let containers: String = file.rt("codec.Containers");
         match type_tag {
-            TypeTag::Float(_) => format!("{}.normalize({value})", file.rt("codec.Floats")),
+            TypeTag::Float(FloatType::Float32 | FloatType::Float64) => {
+                format!("{}.normalize({value})", file.rt("codec.Floats"))
+            }
+            TypeTag::Fixed(fixed) => format!(
+                "{}.check({value}, {}, {})",
+                file.rt("codec.Fixeds"),
+                fixed.precision(),
+                fixed.scale()
+            ),
             TypeTag::List { base } => match self.primitive_list(base) {
                 Some(list) => format!("{}.copyOf({value})", self.list_class(file, list)),
                 None => format!("{containers}.copyList({value})"),

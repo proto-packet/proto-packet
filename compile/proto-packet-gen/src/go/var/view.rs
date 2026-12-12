@@ -1,6 +1,6 @@
 use crate::go::{Dec, GoCode, GoFile, GoKind, GoNames};
 use crate::{TypeLayout, is_byte};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
 impl GoFile<'_> {
     //! Views
@@ -109,6 +109,7 @@ impl GoFile<'_> {
                 GeneralType::Character => "ReadChar",
                 GeneralType::String => "ReadString",
                 GeneralType::Bitset => "ReadBitset",
+                GeneralType::BigInt => "ReadBigInt",
             },
             TypeTag::Integer(integer) => match integer {
                 IntegerType::UnsignedInt8 => "ReadUint8",
@@ -122,8 +123,22 @@ impl GoFile<'_> {
                 IntegerType::SignedInt64 => "DecodeInt64",
                 IntegerType::SignedInt128 => "DecodeInt128",
             },
-            TypeTag::Float(FloatType::Float32) => "ReadFloat32",
-            TypeTag::Float(FloatType::Float64) => "ReadFloat64",
+            TypeTag::Float(float) => match float {
+                FloatType::Float16 => "ReadFloat16",
+                FloatType::Float32 => "ReadFloat32",
+                FloatType::Float64 => "ReadFloat64",
+                FloatType::Float128 => "ReadFloat128",
+            },
+            TypeTag::Fixed(fixed) => {
+                let width: u8 = if fixed.is_i64() { 64 } else { 128 };
+                let digits: String = Self::fixed_digits(*fixed);
+                return Some(format!("protopacket.ReadFixed{width}[{digits}]"));
+            }
+            TypeTag::Probability(probability) => match probability {
+                ProbabilityType::Probability8 => "ReadProbability8",
+                ProbabilityType::Probability16 => "ReadProbability16",
+                ProbabilityType::Probability32 => "ReadProbability32",
+            },
             TypeTag::Time(time) => match time {
                 TimeType::Date => "ReadDate",
                 TimeType::Nanotime => "ReadNanotime",

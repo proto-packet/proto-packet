@@ -47,7 +47,8 @@ impl CppGenerator {
     /// Gets the name of each type of the `project` that is its own builder, with the `layout`.
     ///
     /// # Note
-    /// - A plain struct holds only numbers, enums & self-built types, in arrays & options too.
+    /// - A plain struct holds only fixed-size numbers, enums & self-built types.
+    /// - It may hold them in arrays & options.
     /// - A plain struct holds nothing in a box, so it is cheap to copy.
     /// - A variant without cases can only be a case it doesn't know.
     fn self_built_types(
@@ -78,10 +79,15 @@ impl CppGenerator {
         type_tag: &TypeTag,
     ) -> bool {
         match type_tag {
-            TypeTag::General(general) => {
-                !matches!(general, GeneralType::String | GeneralType::Bitset)
-            }
-            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
+            TypeTag::General(general) => !matches!(
+                general,
+                GeneralType::String | GeneralType::Bitset | GeneralType::BigInt
+            ),
+            TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::Named(name) => layout.is_enum(type_tag) || built.contains(name.value()),
             TypeTag::Array { base, .. } | TypeTag::Option { base } => {
                 self.is_self_built_value(built, layout, base)
@@ -171,6 +177,8 @@ impl CppGenerator {
             TypeTag::General(_)
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_)
             | TypeTag::List { .. }
             | TypeTag::Set { .. }

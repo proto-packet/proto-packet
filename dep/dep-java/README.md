@@ -15,7 +15,7 @@ of this library. It needs Java 21 & has no dependencies.
 | Package                         | Holds                                                                     |
 |---------------------------------|---------------------------------------------------------------------------|
 | `io.github.protopacket`         | `Packet`, `PacketEnum`, `Writer` & the decode & encode errors.            |
-| `io.github.protopacket.types`   | The times, `Int128`, `Bitset`, the lists of numbers & `UnknownField`.     |
+| `io.github.protopacket.types`   | The times, the numbers, `Bitset`, the lists of numbers & `UnknownField`.  |
 | `io.github.protopacket.json`    | The JSON reader & writer, & their error.                                  |
 | `io.github.protopacket.service` | `Service`, `Format`, the errors, the HTTP routes & the transports.        |
 | `io.github.protopacket.codec`   | The codecs & the functions the generated code calls, which aren't an API. |
@@ -28,12 +28,20 @@ of this library. It needs Java 21 & has no dependencies.
 |---------------------------------|---------------------------------------------------------------|
 | `u8`–`u64`, `i8`–`i64`          | `byte`, `short`, `int`, `long` (an unsigned value's bits)     |
 | `u128`, `i128`                  | `Int128`                                                      |
+| `bigint`                        | `BigInteger`                                                  |
+| `f16`, `f128`                   | `Float16`, `Float128`, which hold the bits                    |
+| `fixed<P, S>`                   | `BigDecimal`, given the scale `S` by a setter                 |
+| `p8`, `p16`, `p32`              | `Probability8`, `Probability16`, `Probability32`              |
 | `date`, `nanotime`, ...         | `Date`, `Nanotime`, ...                                       |
 | `[]u8`, `[]i32`, ...            | `ByteList`, `IntList`, ..., which don't box their values      |
 | `set<T>`, `map<K, V>`           | `SortedSet`, `SortedMap`, in the order of the type            |
 | `option<T>`                     | `Optional<T>` from a getter, with `hasX()` & `xOrDefault()`   |
 
 A decode error is a `DecodeException` with its `Reason`, & a JSON error is a `JsonException`.
+
+- A float is never `-0.0` or a NaN other than the one NaN, which is last in the order of floats.
+- A `fixed<P, S>` with more than `P` digits fails a setter & the encoding. (`EncodeException`)
+- An `f128` is text in JSON, & `Float128.parse` & `toString` give its shortest decimal.
 
 ## Forms
 
