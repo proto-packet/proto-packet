@@ -95,31 +95,32 @@ A call fails with a `ServiceException`, with a `ServiceErrorReason` that is an H
 The types of services are in the `ProtoPacket.Services` namespace.
 
 A `ServiceRouter` routes the HTTP requests of the calls to replies, with no transport, so any
-server can serve them. In ASP.NET Core:
+server can serve them. The `ProtoPacket.AspNetCore` package maps a router to ASP.NET Core endpoints:
+
+```xml
+<PackageReference Include="ProtoPacket.AspNetCore" Version="0.2.0" />
+```
 
 ```csharp
 ServiceRouter router = new ServiceRouter(new GreeterService<NoContext>(new MyGreeter()));
-app.Run(async context =>
+app.MapGroup("/api").MapProtoPacket(router);
+```
+
+Another server routes each request itself:
+
+```csharp
+HttpReply reply = await router.RouteAsync(method, path, query, contentType, body, cancellationToken);
+if (reply.Exception is not null)
 {
-    using MemoryStream body = new MemoryStream();
-    await context.Request.Body.CopyToAsync(body);
-    HttpReply reply = await router.RouteAsync(
-        context.Request.Method,
-        context.Request.Path,
-        context.Request.QueryString.Value,
-        context.Request.ContentType,
-        body.ToArray(),
-        context.RequestAborted);
-    context.Response.StatusCode = reply.StatusCode;
-    context.Response.ContentType = reply.ContentType;
-    await context.Response.Body.WriteAsync(reply.Body);
-});
+    logger.LogError(reply.Exception, "The call {Path} failed.", path);
+}
 ```
 
 - A call is a `POST` to `/{name}/{call}`, & the request & the response are the bodies.
 - The format is the `fmt` query parameter, else the `Content-Type`, else binary.
 - An error is its status, with its reason phrase & its detail as the body.
 - Any other exception is a `500 Internal Server Error`, without its message.
+- That exception is the `Exception` of the reply, for the server to log.
 
 A `ServiceRouter<TContext>` has an `IAuthorizer<TContext>`, which gets the context of each call.
 It gets the name of the service, the name of the call & an `HttpRequestHead` with the headers.
@@ -128,16 +129,16 @@ It throws a `ServiceException` to reject the call, like `Unauthorized` or `Forbi
 ```csharp
 ServiceRouter<User> router = new ServiceRouter<User>(
     new MyAuthorizer(), new GreeterService<User>(new MyGreeter()));
-HttpRequestHead head = new HttpRequestHead(
-    context.Request.Method,
-    context.Request.Path,
-    context.Request.QueryString.Value,
-    context.Request.Headers.ToDictionary(header => header.Key, header => header.Value.ToString()));
-HttpReply reply = await router.RouteAsync(head, body.ToArray(), context.RequestAborted);
+app.MapProtoPacket(router);
+
+// another server
+HttpRequestHead head = new HttpRequestHead(method, path, query, headers);
+HttpReply reply = await router.RouteAsync(head, body, cancellationToken);
 ```
 
 - A call is authorized before its format is checked & its request is decoded.
 - Each service of a router has the context of the router.
+- `MapProtoPacket` gives the authorizer every header of the request.
 
 Each generated service `X` with calls also has a client `XClient`, which makes each call through an
 `ITransport`, in the `Format` of the transport, which is binary by default. A `LocalTransport` calls

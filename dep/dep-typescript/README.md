@@ -89,6 +89,16 @@ Its format is the `fmt` query parameter (`binary` or `json`), or else the `Conte
 A `pp.ServiceError` is its HTTP status, & any other error is a `500`.
 The handler is a function of a `Request` to a `Response`, so Deno, Bun & workers serve it as it is.
 
+Node's `http` & `https` servers serve it through `nodeListener`, from `proto-packet/node`.
+The body of a request is streamed to the handler, & an error of the handler is a `500`.
+
+```ts
+import { createServer } from 'node:http';
+import { nodeListener } from 'proto-packet/node';
+
+createServer(nodeListener(pp.fetchHandler(new GreeterService(greeter)))).listen(8080);
+```
+
 `pp.authorizedFetchHandler` runs an authorizer before each call, which gets the context of the call from its request.
 It gets the names of the service & the call, & throws a `pp.ServiceError` like `Unauthorized` to reject the call.
 A call that isn't authorized isn't read.
@@ -129,5 +139,6 @@ The HTTP transport sends each call with the global `fetch`, or with its `fetch` 
 ## Runtimes
 
 The package is ES2024 modules with no dependencies, for Node 22 or later & every current browser.
+Only `proto-packet/node` is for Node alone, so the rest of the package imports nothing of Node.
 
 The guide to the runtime is at [protopacket.com](https://protopacket.com/typescript/runtime).

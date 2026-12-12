@@ -275,6 +275,7 @@ public class ServiceTests
         reply = await Post(router, "/services.Greeter/step", [1]);
         Assert.Equal(400, reply.StatusCode);
         Assert.Equal("Bad Request: expected 8 bytes, got 1", Encoding.UTF8.GetString(reply.Body));
+        Assert.Null(reply.Exception);
 
         // a path that isn't a call, & another method on the path of a call
         string[] missing = ["/services.Greeter/missing", "/services.Greeter/farewell", "/"];
@@ -287,11 +288,12 @@ public class ServiceTests
         Assert.Equal(405, reply.StatusCode);
         Assert.Equal("Method Not Allowed", Encoding.UTF8.GetString(reply.Body));
 
-        // an exception that isn't a service exception, without its message
+        // an exception that isn't a service exception, without its message, for the server to log
         ServiceRouter broken = new ServiceRouter(new NamesService<NoContext>(new BrokenNames()));
         reply = await Post(broken, "/services.Names/type", [1, 0, 0, 0]);
         Assert.Equal(500, reply.StatusCode);
         Assert.Equal("Internal Server Error", Encoding.UTF8.GetString(reply.Body));
+        Assert.Equal("broken", Assert.IsType<InvalidOperationException>(reply.Exception).Message);
     }
 
     [Fact]
@@ -614,7 +616,7 @@ public class ServiceTests
     /// <summary>
     /// The greeter of the tests.
     /// </summary>
-    private sealed class TestGreeter : IGreeter<NoContext>
+    internal sealed class TestGreeter : IGreeter<NoContext>
     {
         public Task<GreetResponse> GreetAsync(
             NoContext context, GreetRequest request, CancellationToken cancellationToken)
@@ -685,7 +687,7 @@ public class ServiceTests
     /// <summary>
     /// A service whose calls fail with an exception that isn't a service exception.
     /// </summary>
-    private sealed class BrokenNames : INames<NoContext>
+    internal sealed class BrokenNames : INames<NoContext>
     {
         public Task<uint> TypeAsync(
             NoContext context, uint request, CancellationToken cancellationToken)
@@ -735,7 +737,7 @@ public class ServiceTests
     /// <summary>
     /// The service of the tests with a context, which is the number its calls add to a request.
     /// </summary>
-    private sealed class AddingNames : INames<uint>
+    internal sealed class AddingNames : INames<uint>
     {
         public Task<uint> TypeAsync(uint context, uint request, CancellationToken cancellationToken)
         {
@@ -764,7 +766,7 @@ public class ServiceTests
     /// <remarks>
     /// The <c>new</c> call needs a key of at least 100.
     /// </remarks>
-    private sealed class NumberKeys : IAuthorizer<uint>
+    internal sealed class NumberKeys : IAuthorizer<uint>
     {
         public Task<uint> AuthorizeAsync(
             string service,

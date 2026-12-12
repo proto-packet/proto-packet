@@ -74,6 +74,7 @@ done
 # - It uses the commands of the Clang build, & a build without Clang isn't linted.
 # - The tests include the runtime & the generated code as system headers, so they aren't linted again.
 # - On macOS, a clang-tidy that isn't Apple's finds the standard headers in the SDK.
+# - The headers find cpp-httplib in the folder CMake found it in, unless it is the system folder.
 clang_build=""
 for compiler in "${compilers[@]}"; do
     if "$compiler" --version | grep -q clang; then
@@ -89,8 +90,13 @@ if [[ -n "$clang_build" ]]; then
     headers="$BUILD_DIR/headers/all.cpp"
     find "$DEP_DIR/include" "$CPP_DIR/generated" -name '*.hpp' | LC_ALL=C sort |
         sed 's|.*|#include "&"|' >"$headers"
-    "${tidy[@]}" "$headers" -- -std=c++20 -I"$DEP_DIR/include" -I"$CPP_DIR/generated/schema" \
-        -I"$CPP_DIR/generated/cpp" &
+    includes=(-I"$DEP_DIR/include" -I"$CPP_DIR/generated/schema" -I"$CPP_DIR/generated/cpp")
+    while IFS= read -r folder; do
+        if [[ -f "$folder/httplib.h" && "$folder" != /usr/include ]]; then
+            includes+=("-isystem$folder")
+        fi
+    done <"$clang_build/httplib-includes.txt"
+    "${tidy[@]}" "$headers" -- -std=c++20 "${includes[@]}" &
     lint_headers=$!
     find "$CPP_DIR/src" -name '*.cpp' -print0 |
         xargs -0 -P 8 -n 1 "${tidy[@]}" -p "$clang_build" \

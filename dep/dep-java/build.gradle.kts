@@ -35,7 +35,7 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// Formats the code in the AOSP style, which indents by 4 spaces.
+// Formats the code & the code of the Jetty adapter in the AOSP style, which indents by 4 spaces.
 tasks.register<JavaExec>("format") {
     classpath = googleJavaFormat
     mainClass = "com.google.googlejavaformat.java.Main"
@@ -44,7 +44,7 @@ tasks.register<JavaExec>("format") {
             "--add-exports=jdk.compiler/com.sun.tools.javac.$name=ALL-UNNAMED"
         },
     )
-    val files: FileTree = fileTree("src") { include("**/*.java") }
+    val files: FileTree = fileTree(".") { include("src/**/*.java", "jetty/src/**/*.java") }
     inputs.files(files)
     argumentProviders.add(
         CommandLineArgumentProvider {

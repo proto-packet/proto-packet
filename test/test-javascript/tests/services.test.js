@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STATUS_CODES } from 'node:http';
+import { createServer, request as httpRequest, STATUS_CODES } from 'node:http';
 import { test } from 'node:test';
 import {
   authorizedFetchHandler,
@@ -21,6 +21,7 @@ import {
   statusCode,
   transportFormat,
 } from 'proto-packet';
+import { nodeListener } from 'proto-packet/node';
 import { C, ContextsClient, ContextsService, FinderClient, FinderService } from '../renames/renames.js';
 import { Color } from '../src/enums/colors.js';
 import {
@@ -427,6 +428,47 @@ function serve() {
   };
 }
 
+/**
+ * Serves the fetch `handler` with a Node server on a free port while the `action` runs, which gets its URL.
+ *
+ * @param {(request: Request) => Promise<Response>} handler
+ * @param {(url: string) => Promise<void>} action
+ */
+async function withNodeServer(handler, action) {
+  const server = createServer(nodeListener(handler));
+  await new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(undefined));
+  });
+  try {
+    const address = /** @type {import('node:net').AddressInfo} */ (server.address());
+    await action(`http://127.0.0.1:${address.port}`);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => {
+      server.close(() => resolve(undefined));
+    });
+  }
+}
+
+/**
+ * Posts nothing to the `path` of the server at the `url` with the `host` header, & gets the status of the response.
+ *
+ * @param {string} url
+ * @param {string} path
+ * @param {string} host
+ * @returns {Promise<number>}
+ */
+function postWithHost(url, path, host) {
+  return new Promise((resolve, reject) => {
+    const outgoing = httpRequest(url + path, { method: 'POST', headers: { host } }, (response) => {
+      response.resume();
+      resolve(response.statusCode ?? 0);
+    });
+    outgoing.on('error', reject);
+    outgoing.end();
+  });
+}
+
 test('a service has its schema name & the schema names of its calls', () => {
   const service = new GreeterService(greeter);
   assert.equal(service.name, 'services.Greeter');
@@ -813,4 +855,54 @@ test('a client calls a service over HTTP', async () => {
   await rejectsKind(transport.call('services.Greeter', 'teapot', new Uint8Array()), 'Transport');
   const unreachable = httpTransport('http://localhost', { fetch: () => Promise.reject(new TypeError('fetch failed')) });
   await rejectsKind(unreachable.call('services.Greeter', 'step', Point.encode({ x: 1, y: 2 })), 'Transport');
+});
+
+test('a Node server serves a fetch handler', async () => {
+  await withNodeServer(serve(), async (url) => {
+    // a call in binary, with the headers of its transport
+    const transport = httpTransport(url);
+    const client = new GreeterClient(transport);
+    assert.deepEqual(await client.greet({ name: 'Ada' }), { greeting: 'Hello, Ada!' });
+    assert.deepEqual(await client.step({ x: 1, y: 2 }), { x: 2, y: 3 });
+    assert.equal(await client.color(0), null);
+    const names = new NamesClient(httpTransport(url, { headers: { authorization: '10' } }));
+    assert.equal(await names.type(1), 11);
+
+    // a request of many chunks
+    const many = Array.from({ length: 100_000 }, (_, i) => i);
+    assert.equal(await client.sum(many), 4_999_950_000n);
+
+    // a call in JSON
+    const jsonClient = new GreeterClient(httpTransport(url, { format: 'json' }));
+    assert.deepEqual(await jsonClient.step({ x: 1, y: 2 }), { x: 2, y: 3 });
+    assert.equal(await jsonClient.sum([1, 2, 3]), 6n);
+    await rejectsClientReason(jsonClient.greet({}), 'BadRequest');
+
+    // an error is the reason of its status, & a request that isn't read doesn't stop the next calls
+    await rejectsClientReason(names.new_(1), 'Forbidden');
+    await rejectsClientReason(new NamesClient(transport).type(1), 'Unauthorized');
+    const step = transport.call('services.Greeter', 'step', Uint8Array.of(1));
+    await rejectsClientReason(step, 'BadRequest', 'expected at least 8 bytes, got 1');
+    await rejectsClientReason(transport.call('services.Greeter', 'missing', new Uint8Array()), 'NotFound');
+    await rejectsKind(transport.call('services.Greeter', 'teapot', new Uint8Array()), 'Transport');
+    assert.equal(await names.type(2), 12);
+
+    // the headers of a response, & a method other than `POST`
+    const response = await fetch(url + '/services.Greeter/step');
+    assert.equal(response.status, 405);
+    assert.equal(response.headers.get('allow'), 'POST');
+
+    // a host that isn't valid in a URL
+    assert.equal(await postWithHost(url, '/services.Greeter/step', 'a b'), 400);
+  });
+
+  // an error of the handler is a 500 without its message
+  await withNodeServer(
+    () => Promise.reject(new Error('secret')),
+    async (url) => {
+      const response = await fetch(url + '/services.Greeter/step', { method: 'POST' });
+      assert.equal(response.status, 500);
+      assert.equal(await response.text(), 'Internal Server Error');
+    },
+  );
 });

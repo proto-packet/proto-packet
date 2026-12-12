@@ -8,17 +8,25 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 option(PROTO_PACKET_SANITIZE "Runs the tests under AddressSanitizer & UBSan" ON)
 
-# Runtime: with the HTTP transport, which the tests call a server of their own with
+# Runtime: with the HTTP transport & the HTTP server adapter, which the tests call each other with
 add_subdirectory(../../dep/dep-cpp proto_packet)
 if(NOT TARGET proto_packet::curl)
     message(FATAL_ERROR "the tests need libcurl, for the HTTP transport")
 endif()
+if(NOT TARGET proto_packet::httplib)
+    message(FATAL_ERROR "the tests need cpp-httplib, for the HTTP server adapter")
+endif()
 find_package(Threads REQUIRED)
+
+# Lint: the include folders of the server adapter, which the lint of the runtime's headers needs
+file(GENERATE OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/httplib-includes.txt
+    CONTENT "$<JOIN:$<TARGET_PROPERTY:proto_packet_httplib,INTERFACE_INCLUDE_DIRECTORIES>,\n>\n"
+)
 
 # Tests: the generated code of the test schema, & the tests of it & of the runtime
 file(GLOB TEST_SOURCES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp)
 add_executable(tests ${TEST_SOURCES})
-target_link_libraries(tests PRIVATE proto_packet::curl Threads::Threads)
+target_link_libraries(tests PRIVATE proto_packet::curl proto_packet::httplib Threads::Threads)
 target_include_directories(tests PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/schema
     ${CMAKE_CURRENT_SOURCE_DIR}/generated/cpp

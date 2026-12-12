@@ -1,26 +1,21 @@
 #pragma once
 
-#include <atomic>
 #include <functional>
 #include <string>
 #include <thread>
 
-#include <proto_packet/service.hpp>
+#include <httplib.h>
 
 namespace test {
 
 /// An HTTP server of the tests, which serves on this machine in a thread.
-///
-/// # Note
-/// - It reads one request of each connection, & closes the connection after its response.
-/// - A request has a `Content-Length`, & its line & headers fit in 8 KiB.
 class Server {
 public:
-    /// Answers a request.
-    using Handler = std::function<proto_packet::HttpResponse(const proto_packet::HttpRequest&)>;
+    /// Adds the routes of a server.
+    using Setup = std::function<void(httplib::Server&)>;
 
-    /// Starts the server of the `handler`.
-    explicit Server(Handler handler);
+    /// Starts the server, once the `setup` adds its routes.
+    explicit Server(const Setup& setup);
 
     Server(const Server&) = delete;
     Server(Server&&) = delete;
@@ -36,16 +31,8 @@ public:
     }
 
 private:
-    /// Serves each connection until the server is stopped.
-    void run();
-
-    /// Answers the request of the `connection`.
-    void serve(int connection) const;
-
-    Handler handler_;
-    int socket_ = -1;
+    httplib::Server server_;
     std::string url_;
-    std::atomic<bool> stopped_ = false;
     std::thread thread_;
 };
 

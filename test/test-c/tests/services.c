@@ -1,10 +1,14 @@
 #include "tests.h"
 
 #include "packet.h"
-#include "server.h"
 
+#include <arpa/inet.h>
+#include <netinet/in.h>
 #include <proto_packet_curl.h>
+#include <proto_packet_microhttpd.h>
 #include <stdlib.h>
+#include <sys/socket.h>
+#include <unistd.h>
 
 /** The most bytes of a line of the service vectors, & of the bytes of a request or a response. */
 #define SERVICES_MAX_LINE 1024
@@ -1534,35 +1538,86 @@ static void services_check_transport_error(
     }
 }
 
-/**
- * Answers a request of the HTTP clients.
- *
- * - `services.Names` adds the key of its authorizer, & `services.Greeter` greets.
- * - `services.Greeter/teapot` answers with a status that isn't a reason.
- */
-static void services_route(
-    void *state,
-    const pp_http_request *request,
-    pp_arena *arena,
-    pp_http_response *response
-) {
-    (void)state;
-    pp_service names = test_services_Names_service(&adding);
-    pp_http_authorizer authorizer = {NULL, number_keys};
-    pp_service greeter_service = test_services_Greeter_service(&greeter);
-    if (strncmp(request->path, "/services.Names/", 16) == 0) {
-        (void)pp_http_handle_authorized(&names, &authorizer, request, arena, response);
-    } else if (strcmp(request->path, "/services.Greeter/teapot") == 0) {
-        *response = (pp_http_response){418, SERVICES_TEXT, {NULL, 0}};
-    } else {
-        (void)pp_http_handle(&greeter_service, request, arena, response);
+/* HTTP */
+
+/** The most bytes of the body of a request of the `services.Names` server of the HTTP tests. */
+#define SERVICES_NAMES_LIMIT 16
+
+/** The authorizer of the `services.Names` server of the HTTP tests. */
+static const pp_http_authorizer services_keys = {NULL, number_keys};
+
+/** A daemon of the HTTP tests, which serves on this machine in a thread of its own. */
+typedef struct services_daemon {
+    pp_microhttpd_server server;
+    struct MHD_Daemon *daemon;
+
+    /** The URL of the server. (ex: `http://127.0.0.1:52000`) */
+    char url[32];
+} services_daemon;
+
+/** Starts the `daemon` of its server on a free port of `127.0.0.1`, & gets whether it started. */
+static bool services_start(services_daemon *daemon) {
+    int listening = socket(AF_INET, SOCK_STREAM, 0);
+    if (listening < 0) {
+        return false;
     }
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof address);
+    address.sin_family = AF_INET;
+    (void)inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
+    socklen_t len = sizeof address;
+    if (bind(listening, (struct sockaddr *)&address, len) != 0 || listen(listening, 16) != 0 ||
+        getsockname(listening, (struct sockaddr *)&address, &len) != 0) {
+        close(listening);
+        return false;
+    }
+    struct MHD_OptionItem options[] = {
+        {MHD_OPTION_LISTEN_SOCKET, listening, NULL},
+        {MHD_OPTION_END, 0, NULL},
+    };
+    unsigned int flags = MHD_USE_INTERNAL_POLLING_THREAD;
+    daemon->daemon = pp_microhttpd_start(&daemon->server, flags, 0, options);
+    if (daemon->daemon == NULL) {
+        close(listening);
+        return false;
+    }
+    unsigned port = ntohs(address.sin_port);
+    (void)snprintf(daemon->url, sizeof daemon->url, "http://127.0.0.1:%u", port);
+    return true;
+}
+
+/**
+ * Starts the daemons of the HTTP tests, & gets whether they started.
+ *
+ * - `services.Greeter` greets, with the default limit of a body.
+ * - `services.Names` adds the key of its authorizer, with a limit of `SERVICES_NAMES_LIMIT`.
+ */
+static bool services_start_all(services_daemon *greeter_daemon, services_daemon *names_daemon) {
+    greeter_daemon->server = (pp_microhttpd_server){
+        test_services_Greeter_service(&greeter),
+        NULL,
+        0,
+    };
+    names_daemon->server = (pp_microhttpd_server){
+        test_services_Names_service(&adding),
+        &services_keys,
+        SERVICES_NAMES_LIMIT,
+    };
+    if (!services_start(greeter_daemon)) {
+        return false;
+    }
+    if (!services_start(names_daemon)) {
+        MHD_stop_daemon(greeter_daemon->daemon);
+        return false;
+    }
+    return true;
 }
 
 /** A client over HTTP posts each call to the server, & gets its response or its error. */
 static void test_http_clients(void) {
-    server http;
-    if (!CHECK(server_start(&http, services_route, NULL))) {
+    services_daemon greeter_daemon;
+    services_daemon names_daemon;
+    if (!CHECK(services_start_all(&greeter_daemon, &names_daemon))) {
         return;
     }
     CHECK(curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK);
@@ -1571,7 +1626,7 @@ static void test_http_clients(void) {
     pp_client_error error;
 
     // a call goes to the server, & its headers go with it
-    pp_curl_transport transport = {http.url, 0, NULL, NULL, PP_FORMAT_BINARY};
+    pp_curl_transport transport = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY};
     test_services_GreeterClient greeter_client = {pp_curl_transport_get(&transport)};
     test_structs_nested_Point point = {1, 2};
     test_structs_nested_Point stepped;
@@ -1583,7 +1638,7 @@ static void test_http_clients(void) {
     CHECK_OK(test_services_GreeterClient_sum(&greeter_client, &list, &arena, &sum, &error));
     CHECK(sum == 6);
     const pp_http_header key[] = {{"Authorization", "10"}};
-    pp_curl_transport keyed = {http.url, 1, key, curl_easy_init(), PP_FORMAT_BINARY};
+    pp_curl_transport keyed = {names_daemon.url, 1, key, curl_easy_init(), PP_FORMAT_BINARY};
     test_services_NamesClient client = {pp_curl_transport_get(&keyed)};
     uint32_t one = 1;
     uint32_t found = 0;
@@ -1595,7 +1650,8 @@ static void test_http_clients(void) {
     // an error is the reason of its status, with its message from the body
     pp_error result = test_services_NamesClient_new_(&client, &one, &arena, &found, &error);
     services_check_client_reason(result, &error, PP_REASON_FORBIDDEN);
-    test_services_NamesClient unkeyed = {pp_curl_transport_get(&transport)};
+    pp_curl_transport unkeyed_transport = {names_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY};
+    test_services_NamesClient unkeyed = {pp_curl_transport_get(&unkeyed_transport)};
     result = test_services_NamesClient_type(&unkeyed, &one, &arena, &found, &error);
     services_check_client_reason(result, &error, PP_REASON_UNAUTHORIZED);
     pp_transport raw = pp_curl_transport_get(&transport);
@@ -1610,7 +1666,7 @@ static void test_http_clients(void) {
     services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
 
     // a call in JSON, & its error
-    pp_curl_transport json = {http.url, 0, NULL, NULL, PP_FORMAT_JSON};
+    pp_curl_transport json = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_JSON};
     test_services_GreeterClient json_client = {pp_curl_transport_get(&json)};
     CHECK_OK(test_services_GreeterClient_step(&json_client, &point, &arena, &stepped, &error));
     CHECK(stepped.x == 2 && stepped.y == 3);
@@ -1625,9 +1681,7 @@ static void test_http_clients(void) {
     result = raw_json.call(&json, "services.Greeter", "step", text, 3, &arena, &response, &error);
     services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
 
-    // a status that isn't a reason, & a server that isn't there
-    result = raw.call(&transport, "services.Greeter", "teapot", NULL, 0, &arena, &response, &error);
-    services_check_transport_error(result, &error, "unexpected status: 418");
+    // a server that isn't there
     pp_curl_transport closed = {"http://127.0.0.1:1/", 0, NULL, NULL, PP_FORMAT_BINARY};
     test_services_GreeterClient closed_client = {pp_curl_transport_get(&closed)};
     result = test_services_GreeterClient_step(&closed_client, &point, &arena, &stepped, &error);
@@ -1636,7 +1690,121 @@ static void test_http_clients(void) {
     curl_easy_cleanup(keyed.handle);
     curl_global_cleanup();
     pp_arena_free(&arena);
-    server_stop(&http);
+    MHD_stop_daemon(names_daemon.daemon);
+    MHD_stop_daemon(greeter_daemon.daemon);
+}
+
+/** Takes the `count` bytes of a response that libcurl reads, & keeps none of them. */
+static size_t services_discard(const char *data, size_t size, size_t count, void *state) {
+    (void)data;
+    (void)state;
+    return size * count;
+}
+
+/**
+ * Sends a request with the `method` & the `body` to the `url`, & gets its status.
+ *
+ * - The `body` can be `NULL`, & else is sent with the `Content-Type` that libcurl gives a form.
+ * - The `allows_post` is whether the response has `Allow: POST`.
+ * - The status is 0 when the request can't be sent.
+ */
+static long services_send(
+    const char *method,
+    const char *url,
+    const char *body,
+    bool *allows_post
+) {
+    *allows_post = false;
+    CURL *handle = curl_easy_init();
+    if (handle == NULL) {
+        return 0;
+    }
+    CURLcode code = curl_easy_setopt(handle, CURLOPT_URL, url);
+    if (code == CURLE_OK) {
+        code = curl_easy_setopt(handle, CURLOPT_CUSTOMREQUEST, method);
+    }
+    if (code == CURLE_OK && body != NULL) {
+        code = curl_easy_setopt(handle, CURLOPT_POSTFIELDS, body);
+    }
+    if (code == CURLE_OK) {
+        code = curl_easy_setopt(handle, CURLOPT_WRITEFUNCTION, services_discard);
+    }
+    if (code == CURLE_OK) {
+        code = curl_easy_perform(handle);
+    }
+    long status = 0;
+    if (code == CURLE_OK) {
+        (void)curl_easy_getinfo(handle, CURLINFO_RESPONSE_CODE, &status);
+        struct curl_header *allow = NULL;
+        *allows_post =
+            curl_easy_header(handle, "Allow", 0, CURLH_HEADER, -1, &allow) == CURLHE_OK &&
+            strcmp(allow->value, "POST") == 0;
+    }
+    curl_easy_cleanup(handle);
+    return status;
+}
+
+/** A server maps the method, the path, the query, the headers & the body of a request to its call. */
+static void test_http_server(void) {
+    services_daemon greeter_daemon;
+    services_daemon names_daemon;
+    if (!CHECK(services_start_all(&greeter_daemon, &names_daemon))) {
+        return;
+    }
+    CHECK(curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK);
+    char url[96];
+    bool allows_post = false;
+
+    // the format of the query comes before the content type
+    const char *point = "{\"x\":1,\"y\":2}";
+    const char *greeter_url = greeter_daemon.url;
+    (void)snprintf(url, sizeof url, "%s/services.Greeter/step?fmt=json", greeter_url);
+    CHECK(services_send("POST", url, point, &allows_post) == 200);
+    (void)snprintf(url, sizeof url, "%s/services.Greeter/step?fmt=yaml", greeter_url);
+    CHECK(services_send("POST", url, point, &allows_post) == 415);
+
+    // another method, & a path that isn't a call
+    (void)snprintf(url, sizeof url, "%s/services.Greeter/step", greeter_url);
+    CHECK(services_send("GET", url, NULL, &allows_post) == 405 && allows_post);
+    CHECK(services_send("POST", url, NULL, &allows_post) == 400 && !allows_post);
+    (void)snprintf(url, sizeof url, "%s/services.Greeter/missing", greeter_url);
+    CHECK(services_send("POST", url, NULL, &allows_post) == 404);
+
+    // a large body comes in parts
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_client_error error;
+    pp_curl_transport transport = {greeter_url, 0, NULL, NULL, PP_FORMAT_BINARY};
+    test_services_GreeterClient client = {pp_curl_transport_get(&transport)};
+    const size_t count = 100000;
+    uint32_t *numbers = support_alloc(count * sizeof *numbers);
+    for (size_t i = 0; i < count; i++) {
+        numbers[i] = (uint32_t)i + 1;
+    }
+    test_List_u32 list = {numbers, count};
+    uint64_t sum = 0;
+    CHECK_OK(test_services_GreeterClient_sum(&client, &list, &arena, &sum, &error));
+    CHECK(sum == (uint64_t)count * (count + 1) / 2);
+    free(numbers);
+
+    // a body of the limit is read, & a longer one is a status that isn't a reason
+    const pp_http_header key[] = {{"Authorization", "10"}};
+    pp_curl_transport keyed = {names_daemon.url, 1, key, NULL, PP_FORMAT_BINARY};
+    pp_transport raw = pp_curl_transport_get(&keyed);
+    const uint8_t request[SERVICES_NAMES_LIMIT + 1] = {0};
+    pp_bytes response;
+    size_t len = SERVICES_NAMES_LIMIT;
+    pp_error result =
+        raw.call(&keyed, "services.Names", "type", request, len, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+    result =
+        raw.call(&keyed, "services.Names", "type", request, len + 1, &arena, &response, &error);
+    services_check_transport_error(result, &error, "unexpected status: 413");
+
+    curl_global_cleanup();
+    pp_arena_free(&arena);
+    MHD_stop_daemon(names_daemon.daemon);
+    MHD_stop_daemon(greeter_daemon.daemon);
 }
 
 const test_case service_tests[] = {
@@ -1660,6 +1828,7 @@ const test_case service_tests[] = {
     {"json_clients", test_json_clients},
     {"client_errors", test_client_errors},
     {"http_clients", test_http_clients},
+    {"http_server", test_http_server},
 };
 
 const size_t service_test_count = sizeof service_tests / sizeof service_tests[0];

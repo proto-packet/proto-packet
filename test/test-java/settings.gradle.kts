@@ -1,4 +1,4 @@
 rootProject.name = "proto-packet-test"
 
-// The runtime, built from its folder.
+// The runtime & its Jetty adapter, built from their folder.
 includeBuild("../../dep/dep-java")

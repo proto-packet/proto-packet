@@ -15,6 +15,7 @@
 #include <vector>
 
 #include <proto_packet/curl.hpp>
+#include <proto_packet/httplib.hpp>
 #include <proto_packet/service.hpp>
 
 #include "enums/colors/color.hpp"
@@ -56,7 +57,9 @@ using services::GreetResponse;
 using services::NamesClient;
 using services::NamesService;
 using services::SilentService;
-using structs::nested::Point;
+
+// `Point` is a global type of CoreFoundation, which httplib includes on macOS.
+using NestedPoint = structs::nested::Point;
 
 namespace {
 
@@ -75,8 +78,8 @@ public:
         return response;
     }
 
-    ServiceResult<Point> step(const std::monostate&, Point request) override {
-        return Point{.x = request.x + 1, .y = request.y + 1};
+    ServiceResult<NestedPoint> step(const std::monostate&, NestedPoint request) override {
+        return NestedPoint{.x = request.x + 1, .y = request.y + 1};
     }
 
     ServiceResult<std::optional<Color>> color(const std::monostate&,
@@ -100,7 +103,7 @@ public:
 /// A greeter of the tests whose `step` throws an exception that isn't a service error.
 class ThrowingGreeter final : public TestGreeter {
 public:
-    ServiceResult<Point> step(const std::monostate&, Point) override {
+    ServiceResult<NestedPoint> step(const std::monostate&, NestedPoint) override {
         throw std::runtime_error("broken");
     }
 };
@@ -388,21 +391,6 @@ ServiceVector read_service_vector(std::string_view line) {
     return vector;
 }
 
-/// Answers a request of the HTTP clients with the `greeter` or the `names`, whose authorizer takes keys.
-///
-/// # Note
-/// - `/services.Greeter/teapot` answers with a status that isn't a reason.
-HttpResponse route(const proto_packet::Service<>& greeter,
-                   const proto_packet::Service<std::uint32_t>& names, const HttpRequest& request) {
-    if (request.path.starts_with("/services.Names/")) {
-        return proto_packet::handle_http(names, authorize_number_key, request);
-    }
-    if (request.path == "/services.Greeter/teapot") {
-        return {.status = 418, .content_type = proto_packet::error_content_type, .body = {}};
-    }
-    return proto_packet::handle_http(greeter, request);
-}
-
 /// Gets the bytes of the `text` of a vector in the `format`.
 Bytes vector_bytes(Format format, std::string_view text) {
     return format == Format::Binary ? test::bytes(text) : bytes_of(text);
@@ -436,7 +424,7 @@ TEST(service_calls) {
     CHECK(proto_packet::decode<GreetResponse>(response)->greeting == "Hello, Ada!");
 
     const Bytes stepped = value_of(handle_binary(service, "step", {1, 0, 0, 0, 2, 0, 0, 0}));
-    CHECK(*proto_packet::decode<Point>(stepped) == (Point{.x = 2, .y = 3}));
+    CHECK(*proto_packet::decode<NestedPoint>(stepped) == (NestedPoint{.x = 2, .y = 3}));
 
     // a response is any type, like a request: an optional enum is its tag number, or zero
     CHECK_EQ(value_of(handle_binary(service, "color", {2, 0})), (Bytes{2, 0}));
@@ -643,9 +631,9 @@ TEST(service_routes) {
     const GreeterService service(greeter);
     const std::string_view path = "/services.Greeter/step";
 
-    const HttpResponse response = post(service, path, {}, {}, encoded(Point{.x = 5, .y = 6}));
+    const HttpResponse response = post(service, path, {}, {}, encoded(NestedPoint{.x = 5, .y = 6}));
     CHECK_EQ(response.status, 200);
-    CHECK(*proto_packet::decode<Point>(response.body) == (Point{.x = 6, .y = 7}));
+    CHECK(*proto_packet::decode<NestedPoint>(response.body) == (NestedPoint{.x = 6, .y = 7}));
 
     // an error is its status, with its reason phrase & its message as the body
     const HttpResponse invalid = post(service, path, {}, {}, {1});
@@ -661,7 +649,7 @@ TEST(service_routes) {
 
     // another method of the path of a call
     for (const std::string_view method : {"GET", "PUT", "post"}) {
-        const HttpResponse found = send(service, method, path, {}, {}, encoded(Point{}));
+        const HttpResponse found = send(service, method, path, {}, {}, encoded(NestedPoint{}));
         CHECK_EQ(found.status, 405);
         CHECK_EQ(text_of(found.body), std::string("Method Not Allowed"));
     }
@@ -669,12 +657,12 @@ TEST(service_routes) {
     // an exception that isn't a service error is a 500 without its message, & goes through the call
     ThrowingGreeter throwing;
     const GreeterService broken(throwing);
-    const HttpResponse error = post(broken, path, {}, {}, encoded(Point{}));
+    const HttpResponse error = post(broken, path, {}, {}, encoded(NestedPoint{}));
     CHECK_EQ(error.status, 500);
     CHECK_EQ(text_of(error.body), std::string("Internal Server Error"));
     bool is_thrown = false;
     try {
-        static_cast<void>(broken.handle({}, "step", Format::Binary, encoded(Point{})));
+        static_cast<void>(broken.handle({}, "step", Format::Binary, encoded(NestedPoint{})));
     } catch (const std::runtime_error&) {
         is_thrown = true;
     }
@@ -686,7 +674,7 @@ TEST(service_route_formats) {
     TestGreeter greeter;
     const GreeterService service(greeter);
     const std::string_view path = "/services.Greeter/step";
-    const Bytes point = encoded(Point{.x = 5, .y = 6});
+    const Bytes point = encoded(NestedPoint{.x = 5, .y = 6});
     const Bytes stepped = {6, 0, 0, 0, 7, 0, 0, 0};
     const Bytes json = bytes_of(R"({"x":5,"y":6})");
     const Bytes stepped_json = bytes_of(R"({"x":6,"y":7})");
@@ -773,7 +761,7 @@ TEST(clients) {
     GreetRequest request;
     request.name = "Ada";
     CHECK(value_of(client.greet(request)).greeting == "Hello, Ada!");
-    CHECK(value_of(client.step(Point{.x = 1, .y = 2})) == (Point{.x = 2, .y = 3}));
+    CHECK(value_of(client.step(NestedPoint{.x = 1, .y = 2})) == (NestedPoint{.x = 2, .y = 3}));
     CHECK(value_of(client.color(2)) == std::optional<Color>(Color::Green));
     CHECK(!value_of(client.color(0)).has_value());
     CHECK_EQ(value_of(client.sum({1, 2, 3})), std::uint64_t{6});
@@ -814,14 +802,14 @@ TEST(json_clients) {
     GreetRequest request;
     request.name = "Ada";
     CHECK(value_of(client.greet(request)).greeting == "Hello, Ada!");
-    CHECK(value_of(client.step(Point{.x = 1, .y = 2})) == (Point{.x = 2, .y = 3}));
+    CHECK(value_of(client.step(NestedPoint{.x = 1, .y = 2})) == (NestedPoint{.x = 2, .y = 3}));
     CHECK(value_of(client.color(2)) == std::optional<Color>(Color::Green));
     CHECK_EQ(value_of(client.sum({1, 2, 3})), std::uint64_t{6});
     CHECK_EQ(reason_of(client.greet(GreetRequest())), ServiceErrorReason::BadRequest);
 
     // a response that isn't JSON of the type
     const FixedTransport fixed(Format::Json, bytes_of(R"({"x":1})"));
-    const ClientResult<Point> found = GreeterClient(fixed).step(Point{.x = 1, .y = 2});
+    const ClientResult<NestedPoint> found = GreeterClient(fixed).step(NestedPoint{.x = 1, .y = 2});
     CHECK(!found.has_value());
     CHECK(found.error().kind() == ClientErrorKind::InvalidResponse);
 }
@@ -842,7 +830,7 @@ TEST(client_errors) {
 
     // a response that isn't a value of the type
     const FixedTransport fixed(Format::Binary, {1, 2, 3});
-    const ClientResult<Point> found = GreeterClient(fixed).step(Point{.x = 1, .y = 2});
+    const ClientResult<NestedPoint> found = GreeterClient(fixed).step(NestedPoint{.x = 1, .y = 2});
     CHECK(!found.has_value());
     CHECK(found.error() == ClientError::invalid_response(proto_packet::Error::TooShort));
     CHECK_EQ(proto_packet::to_string(found.error()), std::string("invalid response: too short"));
@@ -862,15 +850,21 @@ TEST(http_clients) {
     const GreeterService greeter_service(greeter);
     AddingNames names;
     const NamesService names_service(names);
-    const test::Server server([&](const HttpRequest& request) {
-        return route(greeter_service, names_service, request);
+    const test::Server server([&](httplib::Server& http) {
+        // a route before a service is matched first, & answers with a status that isn't a reason
+        http.Post("/services.Greeter/teapot",
+                  [](const httplib::Request&, httplib::Response& response) {
+                      response.status = 418;
+                  });
+        proto_packet::serve(http, greeter_service);
+        proto_packet::serve(http, names_service, authorize_number_key);
     });
     CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
 
     // a call goes to the server in the format of the transport, & its headers go with it
     const HttpTransport transport(server.url() + "/");
     const GreeterClient client(transport);
-    CHECK(value_of(client.step(Point{.x = 1, .y = 2})) == (Point{.x = 2, .y = 3}));
+    CHECK(value_of(client.step(NestedPoint{.x = 1, .y = 2})) == (NestedPoint{.x = 2, .y = 3}));
     CHECK_EQ(value_of(client.sum({1, 2, 3})), std::uint64_t{6});
     const HttpTransport json = transport.with_format(Format::Json);
     CHECK(json.format() == Format::Json);
@@ -895,8 +889,8 @@ TEST(http_clients) {
     const ClientResult<Bytes> teapot = transport.call("services.Greeter", "teapot", {});
     CHECK(!teapot.has_value());
     CHECK(teapot.error() == ClientError::transport("unexpected status: 418"));
-    const ClientResult<Point> closed =
-        GreeterClient(HttpTransport("http://127.0.0.1:1")).step(Point{.x = 1, .y = 2});
+    const ClientResult<NestedPoint> closed =
+        GreeterClient(HttpTransport("http://127.0.0.1:1")).step(NestedPoint{.x = 1, .y = 2});
     CHECK(!closed.has_value());
     CHECK(closed.error().kind() == ClientErrorKind::Transport);
     CHECK(!closed.error().message().empty());
@@ -910,5 +904,70 @@ TEST(http_clients) {
     CHECK_EQ(value_of(GreeterClient(timed).sum({1})), std::uint64_t{1});
     CHECK_EQ(value_of(GreeterClient(timed).sum({2})), std::uint64_t{2});
     CHECK_EQ(setups, 2);
+    curl_global_cleanup();
+}
+
+/// A server serves its services through `handle_http`, with the method, the query & the headers of a call.
+TEST(http_servers) {
+    TestGreeter greeter;
+    const GreeterService greeter_service(greeter);
+    TestFinder finder;
+    const FinderService finder_service(finder);
+    ThrowingGreeter throwing;
+    const GreeterService throwing_service(throwing);
+    const test::Server server([&](httplib::Server& http) {
+        proto_packet::serve(http, greeter_service);
+        proto_packet::serve(http, finder_service);
+    });
+    const test::Server throwing_server([&](httplib::Server& http) {
+        proto_packet::serve(http, throwing_service);
+    });
+    CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
+
+    // a server serves many services, each under its own name
+    const HttpTransport transport(server.url());
+    const NestedPoint stepped = value_of(GreeterClient(transport).step(NestedPoint{.x = 1, .y = 2}));
+    CHECK(stepped == (NestedPoint{.x = 2, .y = 3}));
+    CHECK_EQ(value_of(transport.call("names.Lookup", "get", Bytes{3, 0, 0, 0})),
+             (Bytes{6, 0, 0, 0}));
+    CHECK(value_of(GreeterClient(transport.with_format(Format::Json)).color(2)) ==
+          std::optional<Color>(Color::Green));
+
+    // the `fmt` parameter is the format before the `Content-Type`, & is the format of the response
+    httplib::Client client(server.url());
+    const std::string point = R"({"x":1,"y":2})";
+    const httplib::Result json =
+        client.Post("/services.Greeter/step?a=b&fmt=json", point, "text/plain");
+    CHECK(json);
+    CHECK_EQ(json->status, 200);
+    CHECK_EQ(json->body, std::string(R"({"x":2,"y":3})"));
+    CHECK_EQ(json->get_header_value("Content-Type"), std::string("application/json"));
+    const httplib::Result unsupported = client.Post("/services.Greeter/step", point, "text/plain");
+    CHECK(unsupported);
+    CHECK_EQ(unsupported->status, 415);
+    CHECK_EQ(unsupported->body, std::string("Unsupported Media Type"));
+
+    // another method of a call, & a path under a service that isn't a call, go through the service
+    const httplib::Result get = client.Get("/services.Greeter/step");
+    CHECK(get);
+    CHECK_EQ(get->status, 405);
+    CHECK_EQ(get->body, std::string("Method Not Allowed"));
+    const HttpTransport put = transport.with_setup([](CURL* handle) {
+        CHECK_EQ(curl_easy_setopt(handle, CURLOPT_CUSTOMREQUEST, "PUT"), CURLE_OK);
+    });
+    CHECK_EQ(reason_of(put.call("services.Greeter", "step", Bytes{})),
+             ServiceErrorReason::MethodNotAllowed);
+    const ClientResult<Bytes> missing = transport.call("services.Greeter", "missing", {});
+    CHECK(missing.error() == ServiceError(ServiceErrorReason::NotFound));
+
+    // a path under no service is the server's own `404`
+    const httplib::Result other = client.Post("/services.Other/step", std::string(), "text/plain");
+    CHECK(other);
+    CHECK_EQ(other->status, 404);
+
+    // an exception of a call is a 500, without its message
+    const ClientResult<NestedPoint> broken =
+        GreeterClient(HttpTransport(throwing_server.url())).step(NestedPoint{.x = 1, .y = 2});
+    CHECK(broken.error() == ServiceError(ServiceErrorReason::InternalServerError));
     curl_global_cleanup();
 }
