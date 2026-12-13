@@ -25,6 +25,7 @@ class SpecialTypesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: UUID) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeUuid(one)
         Structs.put(bytes_, 0, writer)
     }
@@ -32,6 +33,7 @@ class SpecialTypesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: String) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeString(two)
         bytes_ = Structs.setEntry(bytes_, 16, 0, 0, writer)
     }

@@ -71,6 +71,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: Probability8) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P8.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -78,6 +79,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: Probability16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P16.encode(two, writer)
         Structs.put(bytes_, start_ + 1, writer)
     }
@@ -85,6 +87,7 @@ private constructor(
     /** Sets the `three` field. */
     override fun setThree(three: Probability32) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P32.encode(three, writer)
         Structs.put(bytes_, start_ + 3, writer)
     }
@@ -100,6 +103,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 14, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.P8.encode(four, writer)
             Structs.put(bytes_, start_ + 7, writer)
             Structs.setBit(bytes_, start_ + 14, 0, true)
@@ -109,6 +113,7 @@ private constructor(
     /** Sets the `six` field. */
     override fun setSix(six: List<Probability16>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, start_ + 8, writer)
     }

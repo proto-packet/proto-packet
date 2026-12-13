@@ -93,6 +93,7 @@ public final class EntryBuf implements EntryView {
      */
     public void setKey(String key) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(key);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -111,6 +112,7 @@ public final class EntryBuf implements EntryView {
      */
     public void setValue(int value) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(value);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

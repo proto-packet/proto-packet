@@ -81,6 +81,7 @@ public final class BudMut implements BudView, BudViewMut {
      */
     public void setLeaf(Source<Leaf> leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
         Structs.setBit(this.bytes, this.start + 4, 0, true);
@@ -93,6 +94,7 @@ public final class BudMut implements BudView, BudViewMut {
      */
     public void setLeaf(Leaf leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
         Structs.setBit(this.bytes, this.start + 4, 0, true);

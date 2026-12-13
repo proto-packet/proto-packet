@@ -48,6 +48,7 @@ private constructor(
     /** Sets the `win` field. */
     override fun setWin(win: Probability16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P16.encode(win, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -55,6 +56,7 @@ private constructor(
     /** Sets the `loss` field. */
     override fun setLoss(loss: Probability16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P16.encode(loss, writer)
         Structs.put(bytes_, start_ + 2, writer)
     }

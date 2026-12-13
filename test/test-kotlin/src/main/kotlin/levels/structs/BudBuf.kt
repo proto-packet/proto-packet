@@ -28,6 +28,7 @@ class BudBuf private constructor(private var bytes_: ByteArray) : BudView, BudVi
             Structs.setBit(bytes_, 4, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             leaf.encodeTo(writer)
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 4, 0, true)

@@ -41,6 +41,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: TimeOfDay) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(one.nanos)
         Structs.put(bytes_, 0, writer)
     }
@@ -56,6 +57,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 32, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(two.nanos)
             Structs.put(bytes_, 8, writer)
             Structs.setBit(bytes_, 32, 0, true)
@@ -65,6 +67,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: List<TimeOfDay>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 33, 1, 0, writer)
     }
@@ -89,6 +92,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     override fun setFour(four: List<TimeOfDay>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         Structs.put(bytes_, 16, writer)
     }
@@ -106,6 +110,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: List<Source<Hours>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 33, 1, 1, writer)
     }

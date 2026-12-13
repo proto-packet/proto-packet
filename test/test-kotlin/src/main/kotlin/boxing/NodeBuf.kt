@@ -36,6 +36,7 @@ class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView, Nod
             Structs.setBit(bytes_, 4, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             next.encodeTo(writer)
             bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
             Structs.setBit(bytes_, 4, 0, true)

@@ -107,6 +107,7 @@ public final class BoxedMessageBuf implements BoxedMessageView {
      */
     public void setOne(Source<Point> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -125,6 +126,7 @@ public final class BoxedMessageBuf implements BoxedMessageView {
      */
     public void setTwo(ByteList two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -162,6 +164,7 @@ public final class BoxedMessageBuf implements BoxedMessageView {
      */
     public void setThree(Optional<? extends Source<Point>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

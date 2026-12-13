@@ -50,6 +50,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: List<Optional<Int>>) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 7, 5, 0, writer)
     }
@@ -74,6 +75,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: List<Optional<String>>) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 7, 5, 1, writer)
     }
@@ -99,6 +101,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: Map<out Optional<Byte>, Optional<String>>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 7, 5, 2, writer)
     }
@@ -142,6 +145,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 6, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 6, 0, true)
@@ -159,6 +163,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 6, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FIVE_ENCODER.encode(five, writer)
             bytes_ = Structs.setEntry(bytes_, 7, 5, 3, writer)
             Structs.setBit(bytes_, 6, 1, true)
@@ -168,6 +173,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     fun setSix(six: List<Optional<Color>>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         bytes_ = Structs.setEntry(bytes_, 7, 5, 4, writer)
     }
@@ -192,6 +198,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     fun setSeven(seven: List<Optional<out Source<Shape>>>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 7, 5, 5, writer)
     }
@@ -216,6 +223,7 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     override fun setEight(eight: List<Optional<Boolean>>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         Structs.put(bytes_, 2, writer)
     }

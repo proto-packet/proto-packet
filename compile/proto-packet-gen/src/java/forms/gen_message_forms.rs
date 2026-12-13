@@ -230,6 +230,7 @@ impl JavaGenerator {
         setter.add_comment(format!(" @param {name} the value"));
         let setter: Function = setter
             .with_semi(self.new_writer(file, writer))
+            .with_semi(format!("{writer}.enter()"))
             .with_semi(self.encode_value(&kind, stored.as_str(), writer))
             .with_semi(format!(
                 "this.bytes = {messages}.setField(this.bytes, {tag_number}, {writer})"

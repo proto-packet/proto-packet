@@ -48,6 +48,7 @@ private constructor(
     /** Sets the `low` field. */
     override fun setLow(low: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(10, 2).encode(low, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -55,6 +56,7 @@ private constructor(
     /** Sets the `high` field. */
     override fun setHigh(high: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(10, 2).encode(high, writer)
         Structs.put(bytes_, start_ + 8, writer)
     }

@@ -42,6 +42,7 @@ class ProbabilityMessageBuf private constructor(private var bytes_: ByteArray) :
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.P8.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -57,6 +58,7 @@ class ProbabilityMessageBuf private constructor(private var bytes_: ByteArray) :
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.P32.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }

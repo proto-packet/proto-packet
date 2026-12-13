@@ -31,6 +31,7 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView, Tre
     /** Sets the `children` field. */
     fun setChildren(children: List<Source<Tree>>) {
         val writer: Writer = Writer()
+        writer.enter()
         CHILDREN_ENCODER.encode(children, writer)
         bytes_ = Structs.setEntry(bytes_, 4, 0, 0, writer)
     }

@@ -91,6 +91,7 @@ private constructor(
     /** Sets the `five` field. */
     override fun setFive(five: Int128) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeInt128(five)
         Structs.put(bytes_, start_ + 15, writer)
     }
@@ -118,6 +119,7 @@ private constructor(
     /** Sets the `ten` field. */
     override fun setTen(ten: Int128) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeInt128(ten)
         Structs.put(bytes_, start_ + 46, writer)
     }

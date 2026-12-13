@@ -38,6 +38,7 @@ class LabeledBuf private constructor(private var bytes_: ByteArray) : LabeledVie
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(name)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -53,6 +54,7 @@ class LabeledBuf private constructor(private var bytes_: ByteArray) : LabeledVie
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             link.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }

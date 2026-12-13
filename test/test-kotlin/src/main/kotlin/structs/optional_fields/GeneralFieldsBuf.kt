@@ -54,6 +54,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 20, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeUuid(two)
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 20, 2, true)
@@ -86,6 +87,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 20, 4, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(four)
             bytes_ = Structs.setEntry(bytes_, 21, 0, 0, writer)
             Structs.setBit(bytes_, 20, 4, true)

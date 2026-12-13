@@ -48,6 +48,7 @@ class AliasesBuf private constructor(private var bytes_: ByteArray) : AliasesVie
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             emptyStruct.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -63,6 +64,7 @@ class AliasesBuf private constructor(private var bytes_: ByteArray) : AliasesVie
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             emptyMessage.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -78,6 +80,7 @@ class AliasesBuf private constructor(private var bytes_: ByteArray) : AliasesVie
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             point.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -93,6 +96,7 @@ class AliasesBuf private constructor(private var bytes_: ByteArray) : AliasesVie
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             boxingPoint.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }

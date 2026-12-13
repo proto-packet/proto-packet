@@ -68,6 +68,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 36, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(one.nanos)
             Structs.put(bytes_, start_, writer)
             Structs.setBit(bytes_, start_ + 36, 0, true)
@@ -85,6 +86,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 36, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(two.micros)
             Structs.put(bytes_, start_ + 8, writer)
             Structs.setBit(bytes_, start_ + 36, 1, true)
@@ -102,6 +104,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 36, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(three.millis)
             Structs.put(bytes_, start_ + 16, writer)
             Structs.setBit(bytes_, start_ + 36, 2, true)
@@ -119,6 +122,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 36, 3, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(four.days)
             Structs.put(bytes_, start_ + 24, writer)
             Structs.setBit(bytes_, start_ + 36, 3, true)
@@ -136,6 +140,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 36, 4, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(five.nanos)
             Structs.put(bytes_, start_ + 28, writer)
             Structs.setBit(bytes_, start_ + 36, 4, true)

@@ -229,6 +229,9 @@ class ElementSettersTest {
         assertThrows(EncodeException::class.java) {
             buf.setChildrenAt(0, trees(Packet.MAX_NESTED_LEVELS))
         }
+        assertThrows(EncodeException::class.java) {
+            buf.setChildren(listOf(trees(Packet.MAX_NESTED_LEVELS)))
+        }
         assertArrayEquals(expected.encode(), buf.encode())
     }
 

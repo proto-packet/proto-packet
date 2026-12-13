@@ -146,6 +146,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView, IntegerFieldsV
      */
     public void setFive(Int128 five) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt128(five);
         Structs.put(this.bytes, 15, writer);
     }
@@ -193,6 +194,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView, IntegerFieldsV
      */
     public void setTen(Int128 ten) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt128(ten);
         Structs.put(this.bytes, 46, writer);
     }

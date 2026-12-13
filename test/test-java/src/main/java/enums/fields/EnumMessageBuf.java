@@ -109,6 +109,7 @@ public final class EnumMessageBuf implements EnumMessageView {
      */
     public void setOne(Color one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(one.tagNumber());
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -127,6 +128,7 @@ public final class EnumMessageBuf implements EnumMessageView {
      */
     public void setTwo(List<Color> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -163,6 +165,7 @@ public final class EnumMessageBuf implements EnumMessageView {
      */
     public void setThree(Map<? extends Color, ? extends Level> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

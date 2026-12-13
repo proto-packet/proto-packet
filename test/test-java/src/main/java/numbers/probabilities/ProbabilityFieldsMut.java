@@ -133,6 +133,7 @@ public final class ProbabilityFieldsMut implements ProbabilityFieldsView, Probab
      */
     public void setOne(Probability8 one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P8.encode(one, writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -144,6 +145,7 @@ public final class ProbabilityFieldsMut implements ProbabilityFieldsView, Probab
      */
     public void setTwo(Probability16 two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P16.encode(two, writer);
         Structs.put(this.bytes, this.start + 1, writer);
     }
@@ -155,6 +157,7 @@ public final class ProbabilityFieldsMut implements ProbabilityFieldsView, Probab
      */
     public void setThree(Probability32 three) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P32.encode(three, writer);
         Structs.put(this.bytes, this.start + 3, writer);
     }
@@ -166,6 +169,7 @@ public final class ProbabilityFieldsMut implements ProbabilityFieldsView, Probab
      */
     public void setFour(Probability8 four) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P8.encode(four, writer);
         Structs.put(this.bytes, this.start + 7, writer);
         Structs.setBit(this.bytes, this.start + 14, 0, true);
@@ -186,6 +190,7 @@ public final class ProbabilityFieldsMut implements ProbabilityFieldsView, Probab
      */
     public void setSix(List<Probability16> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         Structs.put(this.bytes, this.start + 8, writer);
     }

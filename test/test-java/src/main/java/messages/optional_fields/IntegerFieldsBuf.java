@@ -182,6 +182,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setOne(Optional<Byte> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -200,6 +201,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setTwo(Optional<Short> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -218,6 +220,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setThree(Optional<Integer> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -236,6 +239,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setFour(Optional<Long> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -254,6 +258,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setFive(Optional<Int128> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }
@@ -272,6 +277,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setSix(Optional<Byte> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Messages.setField(this.bytes, 6, writer);
     }
@@ -290,6 +296,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setSeven(Optional<Short> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Messages.setField(this.bytes, 7, writer);
     }
@@ -308,6 +315,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setEight(Optional<Integer> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Messages.setField(this.bytes, 8, writer);
     }
@@ -326,6 +334,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setNine(Optional<Long> nine) {
         Writer writer = new Writer();
+        writer.enter();
         NINE_ENCODER.encode(nine, writer);
         this.bytes = Messages.setField(this.bytes, 9, writer);
     }
@@ -344,6 +353,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setTen(Optional<Int128> ten) {
         Writer writer = new Writer();
+        writer.enter();
         TEN_ENCODER.encode(ten, writer);
         this.bytes = Messages.setField(this.bytes, 10, writer);
     }

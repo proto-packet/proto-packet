@@ -21,6 +21,7 @@ class NodeLinkBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `node` field. */
     override fun setNode(node: Source<Node>) {
         val writer: Writer = Writer()
+        writer.enter()
         node.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
     }

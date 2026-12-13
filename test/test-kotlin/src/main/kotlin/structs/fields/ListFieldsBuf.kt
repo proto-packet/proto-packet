@@ -35,6 +35,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: ByteList) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -52,6 +53,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: ByteList) {
         val writer: Writer = Writer()
+        writer.enter()
         Lists.U8_LIST.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 3, 1, 0, writer)
     }
@@ -76,6 +78,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: Map<out String, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 3, 1, 1, writer)
     }

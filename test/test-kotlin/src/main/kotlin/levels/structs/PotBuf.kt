@@ -26,6 +26,7 @@ class PotBuf private constructor(private var bytes_: ByteArray) : PotView, PotVi
     /** Sets the `bud` field. */
     override fun setBud(bud: Source<Bud>) {
         val writer: Writer = Writer()
+        writer.enter()
         bud.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -33,6 +34,7 @@ class PotBuf private constructor(private var bytes_: ByteArray) : PotView, PotVi
     /** Sets the `buds` field. */
     fun setBuds(buds: List<Source<Bud>>) {
         val writer: Writer = Writer()
+        writer.enter()
         BUDS_ENCODER.encode(buds, writer)
         bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
     }

@@ -84,6 +84,7 @@ public final class LargeMessageBuf implements LargeMessageView {
      */
     public void setLarge(ByteList large) {
         Writer writer = new Writer();
+        writer.enter();
         LARGE_ENCODER.encode(large, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

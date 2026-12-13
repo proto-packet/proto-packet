@@ -44,6 +44,7 @@ class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View, Vec
     /** Sets the `count` field. */
     override fun setCount(count: Source<Int>) {
         val writer: Writer = Writer()
+        writer.enter()
         count.encodeTo(writer)
         Structs.put(bytes_, 12, writer)
     }

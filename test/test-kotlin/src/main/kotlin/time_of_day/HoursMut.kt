@@ -47,6 +47,7 @@ private constructor(
     /** Sets the `opens` field. */
     override fun setOpens(opens: TimeOfDay) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(opens.nanos)
         Structs.put(bytes_, start_, writer)
     }
@@ -54,6 +55,7 @@ private constructor(
     /** Sets the `closes` field. */
     override fun setCloses(closes: TimeOfDay) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(closes.nanos)
         Structs.put(bytes_, start_ + 8, writer)
     }

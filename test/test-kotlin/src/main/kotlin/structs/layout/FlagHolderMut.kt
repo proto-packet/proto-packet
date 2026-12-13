@@ -55,6 +55,7 @@ private constructor(
     /** Sets the `flags` field. */
     override fun setFlags(flags: Source<Flags>) {
         val writer: Writer = Writer()
+        writer.enter()
         flags.encodeTo(writer)
         Structs.put(bytes_, start_ + 1, writer)
     }

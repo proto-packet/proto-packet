@@ -136,6 +136,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      */
     public void setOne(Map<? extends Integer, ? extends Long> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 0, writer);
     }
@@ -186,6 +187,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      */
     public void setTwo(Map<? extends String, ? extends String> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 1, writer);
     }
@@ -236,6 +238,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      */
     public void setThree(Map<? extends Point, ? extends Source<SpecialTypes>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 2, writer);
     }
@@ -286,6 +289,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      */
     public void setFour(Map<? extends ByteList, ? extends List<String>> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 3, writer);
     }
@@ -337,6 +341,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
     public void setFive(
             Map<? extends Byte, ? extends Map<? extends Byte, ? extends Boolean>> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 4, writer);
     }
@@ -387,6 +392,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      */
     public void setSix(Map<? extends UUID, ? extends FloatList> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 5, writer);
         Structs.setBit(this.bytes, 0, 0, true);
@@ -452,6 +458,7 @@ public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
      */
     public void setSeven(Map<? extends Integer, ? extends Source<Empty>> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 6, writer);
     }

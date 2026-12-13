@@ -37,6 +37,7 @@ class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: Bitset) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.BITSET.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 3, 0, writer)
     }
@@ -52,6 +53,7 @@ class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.BITSET.encode(two, writer)
             bytes_ = Structs.setEntry(bytes_, 1, 3, 1, writer)
             Structs.setBit(bytes_, 0, 0, true)
@@ -61,6 +63,7 @@ class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: List<Bitset>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 3, 2, writer)
     }
@@ -85,6 +88,7 @@ class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: Map<out Bitset, Bitset>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 3, 3, writer)
     }

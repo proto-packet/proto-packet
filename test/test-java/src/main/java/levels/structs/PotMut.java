@@ -85,6 +85,7 @@ public final class PotMut implements PotView, PotViewMut {
      */
     public void setBud(Source<Bud> bud) {
         Writer writer = new Writer();
+        writer.enter();
         bud.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -96,6 +97,7 @@ public final class PotMut implements PotView, PotViewMut {
      */
     public void setBud(Bud bud) {
         Writer writer = new Writer();
+        writer.enter();
         bud.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }

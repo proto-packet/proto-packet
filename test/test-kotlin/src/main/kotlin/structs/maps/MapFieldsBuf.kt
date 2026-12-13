@@ -56,6 +56,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: Map<out Int, Long>) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 0, writer)
     }
@@ -91,6 +92,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: Map<out String, String>) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 1, writer)
     }
@@ -126,6 +128,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: Map<out Point, Source<SpecialTypes>>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 2, writer)
     }
@@ -161,6 +164,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: Map<out ByteList, List<String>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 3, writer)
     }
@@ -196,6 +200,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: Map<out Byte, Map<out Byte, Boolean>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 4, writer)
     }
@@ -239,6 +244,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             SIX_ENCODER.encode(six, writer)
             bytes_ = Structs.setEntry(bytes_, 1, 6, 5, writer)
             Structs.setBit(bytes_, 0, 0, true)
@@ -278,6 +284,7 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     fun setSeven(seven: Map<out Int, Source<Empty>>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 6, writer)
     }

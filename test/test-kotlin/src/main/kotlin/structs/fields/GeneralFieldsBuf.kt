@@ -36,6 +36,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     override fun setTwo(two: UUID) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeUuid(two)
         Structs.put(bytes_, 0, writer)
     }
@@ -48,6 +49,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: String) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeString(four)
         bytes_ = Structs.setEntry(bytes_, 21, 0, 0, writer)
     }

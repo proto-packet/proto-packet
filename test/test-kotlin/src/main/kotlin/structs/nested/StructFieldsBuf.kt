@@ -32,6 +32,7 @@ class StructFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -47,6 +48,7 @@ class StructFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 16, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             Structs.put(bytes_, 8, writer)
             Structs.setBit(bytes_, 16, 0, true)
@@ -56,6 +58,7 @@ class StructFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: Source<SpecialTypes>) {
         val writer: Writer = Writer()
+        writer.enter()
         three.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 17, 1, 0, writer)
     }
@@ -71,6 +74,7 @@ class StructFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 16, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             four.encodeTo(writer)
             bytes_ = Structs.setEntry(bytes_, 17, 1, 1, writer)
             Structs.setBit(bytes_, 16, 1, true)

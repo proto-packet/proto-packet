@@ -83,6 +83,7 @@ public final class ABuf implements AView {
      */
     public void setOne(byte one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(one);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

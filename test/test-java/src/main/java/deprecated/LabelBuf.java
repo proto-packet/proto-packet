@@ -90,6 +90,7 @@ public final class LabelBuf implements LabelView {
      */
     public void setText(String text) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(text);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -110,6 +111,7 @@ public final class LabelBuf implements LabelView {
     @Deprecated
     public void setOldText(String oldText) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(oldText);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

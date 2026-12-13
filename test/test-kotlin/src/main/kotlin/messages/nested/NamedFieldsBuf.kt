@@ -53,6 +53,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             one.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -68,6 +69,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -83,6 +85,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             three.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -98,6 +101,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             four.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -113,6 +117,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             five.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }

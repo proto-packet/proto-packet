@@ -38,6 +38,7 @@ class ClearNamesBuf private constructor(private var bytes_: ByteArray) : ClearNa
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(name.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -53,6 +54,7 @@ class ClearNamesBuf private constructor(private var bytes_: ByteArray) : ClearNa
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(clearName.toInt())
             bytes_ = Messages.setField(bytes_, 2, writer)
         }

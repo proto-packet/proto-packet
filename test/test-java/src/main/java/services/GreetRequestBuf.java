@@ -78,6 +78,7 @@ public final class GreetRequestBuf implements GreetRequestView {
      */
     public void setName(String name) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(name);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

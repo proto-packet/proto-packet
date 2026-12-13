@@ -21,6 +21,7 @@ class HolderBuf private constructor(private var bytes_: ByteArray) : HolderView,
     /** Sets the `point` field. */
     override fun setPoint(point: Source<OldPoint>) {
         val writer: Writer = Writer()
+        writer.enter()
         point.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
     }

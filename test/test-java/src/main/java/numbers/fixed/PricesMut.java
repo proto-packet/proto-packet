@@ -81,6 +81,7 @@ public final class PricesMut implements PricesView, PricesViewMut {
      */
     public void setLow(BigDecimal low) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(10, 2).encode(low, writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -92,6 +93,7 @@ public final class PricesMut implements PricesView, PricesViewMut {
      */
     public void setHigh(BigDecimal high) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(10, 2).encode(high, writer);
         Structs.put(this.bytes, this.start + 8, writer);
     }

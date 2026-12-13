@@ -46,6 +46,7 @@ private constructor(
     /** Sets the `large` field. */
     override fun setLarge(large: ByteList) {
         val writer: Writer = Writer()
+        writer.enter()
         LARGE_ENCODER.encode(large, writer)
         Structs.put(bytes_, start_, writer)
     }

@@ -91,6 +91,7 @@ public final class ProbabilityMessageBuf implements ProbabilityMessageView {
      */
     public void setOne(Probability8 one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P8.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -109,6 +110,7 @@ public final class ProbabilityMessageBuf implements ProbabilityMessageView {
      */
     public void setTwo(Probability32 two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P32.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

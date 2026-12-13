@@ -48,6 +48,7 @@ class EnumMessageBuf private constructor(private var bytes_: ByteArray) : EnumMe
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeShort(one.tagNumber())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -63,6 +64,7 @@ class EnumMessageBuf private constructor(private var bytes_: ByteArray) : EnumMe
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             TWO_ENCODER.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -95,6 +97,7 @@ class EnumMessageBuf private constructor(private var bytes_: ByteArray) : EnumMe
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }

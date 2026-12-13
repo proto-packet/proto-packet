@@ -92,6 +92,7 @@ public final class ForkBuf implements ForkView, ForkViewMut {
      */
     public void setBranches(List<? extends Source<Fork>> branches) {
         Writer writer = new Writer();
+        writer.enter();
         BRANCHES_ENCODER.encode(branches, writer);
         this.bytes = Structs.setEntry(this.bytes, 5, 0, 0, writer);
         Structs.setBit(this.bytes, 4, 0, true);

@@ -28,6 +28,7 @@ class LinkBuf private constructor(private var bytes_: ByteArray) : LinkView, Lin
     /** Sets the `rest` field. */
     fun setRest(rest: Source<Chain>) {
         val writer: Writer = Writer()
+        writer.enter()
         rest.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 4, 0, 0, writer)
     }

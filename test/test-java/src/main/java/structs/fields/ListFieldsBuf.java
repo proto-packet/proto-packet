@@ -86,6 +86,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setOne(ByteList one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -109,6 +110,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setTwo(ByteList two) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.U8_LIST.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 3, 1, 0, writer);
     }
@@ -138,6 +140,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setThree(Map<? extends String, ? extends Byte> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 3, 1, 1, writer);
     }

@@ -110,6 +110,7 @@ public final class EnumCollectionsMut implements EnumCollectionsView, EnumCollec
      */
     public void setTwo(List<Color> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -133,6 +134,7 @@ public final class EnumCollectionsMut implements EnumCollectionsView, EnumCollec
      */
     public void setFour(List<Level> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, this.start + 6, writer);
         Structs.setBit(this.bytes, this.start + 10, 0, true);

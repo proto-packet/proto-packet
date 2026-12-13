@@ -47,6 +47,7 @@ private constructor(
     /** Sets the `bud` field. */
     override fun setBud(bud: Source<Bud>) {
         val writer: Writer = Writer()
+        writer.enter()
         bud.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
     }

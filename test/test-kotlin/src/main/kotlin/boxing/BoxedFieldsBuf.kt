@@ -41,6 +41,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -56,6 +57,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 24, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             Structs.put(bytes_, 8, writer)
             Structs.setBit(bytes_, 24, 0, true)
@@ -65,6 +67,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     override fun setThree(three: ShortList) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         Structs.put(bytes_, 16, writer)
     }
@@ -90,6 +93,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 24, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             bytes_ = Structs.setEntry(bytes_, 25, 0, 0, writer)
             Structs.setBit(bytes_, 24, 1, true)
@@ -119,6 +123,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     override fun setFive(five: Color) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeShort(five.tagNumber())
         Structs.put(bytes_, 22, writer)
     }

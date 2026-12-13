@@ -119,6 +119,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView {
      */
     public void setOne(boolean one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(one ? 1 : 0);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -137,6 +138,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView {
      */
     public void setTwo(UUID two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(two);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -155,6 +157,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView {
      */
     public void setThree(int three) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeChar(three);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -173,6 +176,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView {
      */
     public void setFour(String four) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(four);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }

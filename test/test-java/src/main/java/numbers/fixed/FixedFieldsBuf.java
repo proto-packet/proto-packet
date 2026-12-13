@@ -137,6 +137,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setOne(BigDecimal one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(18, 2).encode(one, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -148,6 +149,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setTwo(BigDecimal two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(19, 2).encode(two, writer);
         Structs.put(this.bytes, 8, writer);
     }
@@ -159,6 +161,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setThree(BigDecimal three) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(38, 38).encode(three, writer);
         Structs.put(this.bytes, 24, writer);
     }
@@ -170,6 +173,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setFour(BigDecimal four) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(1, 0).encode(four, writer);
         Structs.put(this.bytes, 40, writer);
     }
@@ -181,6 +185,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setFive(BigDecimal five) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(10, 2).encode(five, writer);
         Structs.put(this.bytes, 48, writer);
         Structs.setBit(this.bytes, 88, 0, true);
@@ -201,6 +206,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setSix(List<BigDecimal> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 89, 3, 0, writer);
     }
@@ -230,6 +236,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setSeven(List<BigDecimal> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         Structs.put(this.bytes, 56, writer);
     }
@@ -253,6 +260,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setEight(Collection<? extends BigDecimal> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 89, 3, 1, writer);
     }
@@ -304,6 +312,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setNine(Map<? extends BigDecimal, ? extends BigDecimal> nine) {
         Writer writer = new Writer();
+        writer.enter();
         NINE_ENCODER.encode(nine, writer);
         this.bytes = Structs.setEntry(this.bytes, 89, 3, 2, writer);
     }
@@ -354,6 +363,7 @@ public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setTen(List<? extends Source<Prices>> ten) {
         Writer writer = new Writer();
+        writer.enter();
         TEN_ENCODER.encode(ten, writer);
         this.bytes = Structs.setEntry(this.bytes, 89, 3, 3, writer);
     }

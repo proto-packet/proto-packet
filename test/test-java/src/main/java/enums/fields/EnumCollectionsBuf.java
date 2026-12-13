@@ -102,6 +102,7 @@ public final class EnumCollectionsBuf implements EnumCollectionsView, EnumCollec
      */
     public void setOne(List<Color> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 11, 1, 0, writer);
     }
@@ -131,6 +132,7 @@ public final class EnumCollectionsBuf implements EnumCollectionsView, EnumCollec
      */
     public void setTwo(List<Color> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -154,6 +156,7 @@ public final class EnumCollectionsBuf implements EnumCollectionsView, EnumCollec
      */
     public void setThree(Map<? extends Level, ? extends Color> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 11, 1, 1, writer);
     }
@@ -204,6 +207,7 @@ public final class EnumCollectionsBuf implements EnumCollectionsView, EnumCollec
      */
     public void setFour(List<Level> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, 6, writer);
         Structs.setBit(this.bytes, 10, 0, true);

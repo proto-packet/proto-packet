@@ -84,6 +84,7 @@ public final class TimeOfDayMessageBuf implements TimeOfDayMessageView {
      */
     public void setOne(TimeOfDay one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(one.nanos());
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

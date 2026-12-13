@@ -75,6 +75,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(18, 2).encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -82,6 +83,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(19, 2).encode(two, writer)
         Structs.put(bytes_, start_ + 8, writer)
     }
@@ -89,6 +91,7 @@ private constructor(
     /** Sets the `three` field. */
     override fun setThree(three: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(38, 38).encode(three, writer)
         Structs.put(bytes_, start_ + 24, writer)
     }
@@ -96,6 +99,7 @@ private constructor(
     /** Sets the `four` field. */
     override fun setFour(four: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(1, 0).encode(four, writer)
         Structs.put(bytes_, start_ + 40, writer)
     }
@@ -111,6 +115,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 88, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.fixed(10, 2).encode(five, writer)
             Structs.put(bytes_, start_ + 48, writer)
             Structs.setBit(bytes_, start_ + 88, 0, true)
@@ -120,6 +125,7 @@ private constructor(
     /** Sets the `seven` field. */
     override fun setSeven(seven: List<BigDecimal>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         Structs.put(bytes_, start_ + 56, writer)
     }

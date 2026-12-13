@@ -134,6 +134,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setLeaf(Source<Leaf> leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);
         Structs.setBit(this.bytes, 23, 0, true);
@@ -146,6 +147,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setLeaf(Leaf leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);
         Structs.setBit(this.bytes, 23, 0, true);
@@ -166,6 +168,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setTwig(Source<Twig> twig) {
         Writer writer = new Writer();
+        writer.enter();
         twig.encodeTo(writer);
         Structs.put(this.bytes, 4, writer);
         Structs.setBit(this.bytes, 23, 1, true);
@@ -178,6 +181,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setTwig(Twig twig) {
         Writer writer = new Writer();
+        writer.enter();
         twig.encodeTo(writer);
         Structs.put(this.bytes, 4, writer);
         Structs.setBit(this.bytes, 23, 1, true);
@@ -198,6 +202,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setBud(Source<Bud> bud) {
         Writer writer = new Writer();
+        writer.enter();
         bud.encodeTo(writer);
         Structs.put(this.bytes, 8, writer);
         Structs.setBit(this.bytes, 23, 2, true);
@@ -210,6 +215,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setBud(Bud bud) {
         Writer writer = new Writer();
+        writer.enter();
         bud.encodeTo(writer);
         Structs.put(this.bytes, 8, writer);
         Structs.setBit(this.bytes, 23, 2, true);
@@ -230,6 +236,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setPair(List<Bud> pair) {
         Writer writer = new Writer();
+        writer.enter();
         PAIR_ENCODER.encode(pair, writer);
         Structs.put(this.bytes, 13, writer);
         Structs.setBit(this.bytes, 23, 3, true);
@@ -262,6 +269,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setBuds(List<? extends Source<Bud>> buds) {
         Writer writer = new Writer();
+        writer.enter();
         BUDS_ENCODER.encode(buds, writer);
         this.bytes = Structs.setEntry(this.bytes, 24, 2, 0, writer);
     }
@@ -291,6 +299,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setLabels(Map<? extends Byte, ? extends Source<Bud>> labels) {
         Writer writer = new Writer();
+        writer.enter();
         LABELS_ENCODER.encode(labels, writer);
         this.bytes = Structs.setEntry(this.bytes, 24, 2, 1, writer);
     }
@@ -341,6 +350,7 @@ public final class BranchBuf implements BranchView, BranchViewMut {
      */
     public void setNext(Source<Branch> next) {
         Writer writer = new Writer();
+        writer.enter();
         next.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 24, 2, 2, writer);
         Structs.setBit(this.bytes, 23, 4, true);

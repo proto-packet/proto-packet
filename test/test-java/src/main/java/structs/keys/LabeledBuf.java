@@ -72,6 +72,7 @@ public final class LabeledBuf implements LabeledView, LabeledViewMut {
      */
     public void setLabel(Source<Label> label) {
         Writer writer = new Writer();
+        writer.enter();
         label.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 0, 0, writer);
     }

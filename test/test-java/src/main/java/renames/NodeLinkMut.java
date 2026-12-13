@@ -75,6 +75,7 @@ public final class NodeLinkMut implements NodeLinkView, NodeLinkViewMut {
      */
     public void setNode(Source<Node> node) {
         Writer writer = new Writer();
+        writer.enter();
         node.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -86,6 +87,7 @@ public final class NodeLinkMut implements NodeLinkView, NodeLinkViewMut {
      */
     public void setNode(Node node) {
         Writer writer = new Writer();
+        writer.enter();
         node.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }

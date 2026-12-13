@@ -27,6 +27,7 @@ class MessageFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: Source<Label>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 5, 1, 0, writer)
     }
@@ -42,6 +43,7 @@ class MessageFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 4, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             bytes_ = Structs.setEntry(bytes_, 5, 1, 1, writer)
             Structs.setBit(bytes_, 4, 0, true)

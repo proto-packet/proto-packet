@@ -111,6 +111,7 @@ public final class ListFieldsMut implements ListFieldsView, ListFieldsViewMut {
      */
     public void setOne(ByteList one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         Structs.put(this.bytes, this.start, writer);
         Structs.setBit(this.bytes, this.start + 3, 0, true);

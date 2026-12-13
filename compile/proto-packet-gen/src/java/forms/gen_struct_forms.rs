@@ -292,6 +292,7 @@ impl JavaGenerator {
         };
         let encode = |statements: &mut Vec<String>| {
             statements.push(self.new_writer(file, writer));
+            statements.push(format!("{writer}.enter()"));
             let stored: String = match &kind {
                 ValueKind::Primitive(primitive) => primitive.to_stored(file, name),
                 _ => name.to_string(),

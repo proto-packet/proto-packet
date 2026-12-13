@@ -56,6 +56,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(18, 2).encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -63,6 +64,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     override fun setTwo(two: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(19, 2).encode(two, writer)
         Structs.put(bytes_, 8, writer)
     }
@@ -70,6 +72,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     override fun setThree(three: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(38, 38).encode(three, writer)
         Structs.put(bytes_, 24, writer)
     }
@@ -77,6 +80,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     override fun setFour(four: BigDecimal) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.fixed(1, 0).encode(four, writer)
         Structs.put(bytes_, 40, writer)
     }
@@ -92,6 +96,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 88, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.fixed(10, 2).encode(five, writer)
             Structs.put(bytes_, 48, writer)
             Structs.setBit(bytes_, 88, 0, true)
@@ -101,6 +106,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     fun setSix(six: List<BigDecimal>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         bytes_ = Structs.setEntry(bytes_, 89, 3, 0, writer)
     }
@@ -125,6 +131,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     override fun setSeven(seven: List<BigDecimal>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         Structs.put(bytes_, 56, writer)
     }
@@ -142,6 +149,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     fun setEight(eight: Collection<BigDecimal>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 89, 3, 1, writer)
     }
@@ -175,6 +183,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `nine` field. */
     fun setNine(nine: Map<out BigDecimal, BigDecimal>) {
         val writer: Writer = Writer()
+        writer.enter()
         NINE_ENCODER.encode(nine, writer)
         bytes_ = Structs.setEntry(bytes_, 89, 3, 2, writer)
     }
@@ -210,6 +219,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `ten` field. */
     fun setTen(ten: List<Source<Prices>>) {
         val writer: Writer = Writer()
+        writer.enter()
         TEN_ENCODER.encode(ten, writer)
         bytes_ = Structs.setEntry(bytes_, 89, 3, 3, writer)
     }

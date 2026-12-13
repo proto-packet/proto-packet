@@ -21,6 +21,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: Source<GeneralFields>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 0, 0, 0, writer)
     }

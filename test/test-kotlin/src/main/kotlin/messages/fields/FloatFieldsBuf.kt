@@ -38,6 +38,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeFloat(one)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -53,6 +54,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeDouble(two)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }

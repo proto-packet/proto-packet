@@ -139,6 +139,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 62, 4, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt128(five)
             Structs.put(bytes_, start_ + 15, writer)
             Structs.setBit(bytes_, start_ + 62, 4, true)
@@ -216,6 +217,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 63, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt128(ten)
             Structs.put(bytes_, start_ + 46, writer)
             Structs.setBit(bytes_, start_ + 63, 1, true)

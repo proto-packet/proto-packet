@@ -29,6 +29,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             one.encodeTo(writer)
             bytes_ = Structs.setEntry(bytes_, 1, 0, 0, writer)
             Structs.setBit(bytes_, 0, 0, true)

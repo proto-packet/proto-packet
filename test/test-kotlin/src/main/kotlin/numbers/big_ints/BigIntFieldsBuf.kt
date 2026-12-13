@@ -43,6 +43,7 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: BigInteger) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.BIG_INT.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 5, 0, writer)
     }
@@ -58,6 +59,7 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.BIG_INT.encode(two, writer)
             bytes_ = Structs.setEntry(bytes_, 1, 5, 1, writer)
             Structs.setBit(bytes_, 0, 0, true)
@@ -67,6 +69,7 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: List<BigInteger>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 5, 2, writer)
     }
@@ -91,6 +94,7 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: List<BigInteger>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 5, 3, writer)
     }
@@ -116,6 +120,7 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: Collection<BigInteger>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 5, 4, writer)
     }
@@ -149,6 +154,7 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     fun setSix(six: Map<out BigInteger, BigInteger>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 5, 5, writer)
     }

@@ -95,6 +95,7 @@ public final class GlyphBuf implements GlyphView, GlyphViewMut {
      */
     public void setId(UUID id) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(id);
         Structs.put(this.bytes, 12, writer);
     }

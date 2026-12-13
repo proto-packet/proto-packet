@@ -70,6 +70,7 @@ public final class LargeStructBuf implements LargeStructView, LargeStructViewMut
      */
     public void setLarge(ByteList large) {
         Writer writer = new Writer();
+        writer.enter();
         LARGE_ENCODER.encode(large, writer);
         Structs.put(this.bytes, 0, writer);
     }

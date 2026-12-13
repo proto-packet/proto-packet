@@ -38,6 +38,7 @@ class VersionOneBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(id)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -53,6 +54,7 @@ class VersionOneBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(name)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }

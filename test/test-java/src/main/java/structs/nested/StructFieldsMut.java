@@ -103,6 +103,7 @@ public final class StructFieldsMut implements StructFieldsView, StructFieldsView
      */
     public void setOne(Source<Point> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -114,6 +115,7 @@ public final class StructFieldsMut implements StructFieldsView, StructFieldsView
      */
     public void setOne(Point one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -125,6 +127,7 @@ public final class StructFieldsMut implements StructFieldsView, StructFieldsView
      */
     public void setTwo(Source<Point> two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         Structs.put(this.bytes, this.start + 8, writer);
         Structs.setBit(this.bytes, this.start + 16, 0, true);
@@ -137,6 +140,7 @@ public final class StructFieldsMut implements StructFieldsView, StructFieldsView
      */
     public void setTwo(Point two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         Structs.put(this.bytes, this.start + 8, writer);
         Structs.setBit(this.bytes, this.start + 16, 0, true);

@@ -85,6 +85,7 @@ public final class NodeBuf implements NodeView, NodeViewMut {
      */
     public void setNext(Source<Node> next) {
         Writer writer = new Writer();
+        writer.enter();
         next.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 5, 0, 0, writer);
         Structs.setBit(this.bytes, 4, 0, true);

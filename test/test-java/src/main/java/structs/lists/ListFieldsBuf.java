@@ -133,6 +133,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setOne(IntList one) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.U32_LIST.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 0, writer);
     }
@@ -162,6 +163,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setTwo(BooleanList two) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.BOOL_LIST.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
     }
@@ -191,6 +193,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setThree(List<String> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 2, writer);
     }
@@ -220,6 +223,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setFour(List<? extends Source<Point>> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 3, writer);
     }
@@ -249,6 +253,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setFive(List<? extends Source<SpecialTypes>> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 4, writer);
     }
@@ -278,6 +283,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setSix(List<ByteList> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 5, writer);
     }
@@ -307,6 +313,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setSeven(ShortList seven) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.U16_LIST.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 6, writer);
         Structs.setBit(this.bytes, 0, 0, true);
@@ -348,6 +355,7 @@ public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
      */
     public void setEight(List<? extends Source<Empty>> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
     }

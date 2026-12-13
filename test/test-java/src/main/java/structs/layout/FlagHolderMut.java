@@ -94,6 +94,7 @@ public final class FlagHolderMut implements FlagHolderView, FlagHolderViewMut {
      */
     public void setFlags(Source<Flags> flags) {
         Writer writer = new Writer();
+        writer.enter();
         flags.encodeTo(writer);
         Structs.put(this.bytes, this.start + 1, writer);
     }
@@ -105,6 +106,7 @@ public final class FlagHolderMut implements FlagHolderView, FlagHolderViewMut {
      */
     public void setFlags(Flags flags) {
         Writer writer = new Writer();
+        writer.enter();
         flags.encodeTo(writer);
         Structs.put(this.bytes, this.start + 1, writer);
     }

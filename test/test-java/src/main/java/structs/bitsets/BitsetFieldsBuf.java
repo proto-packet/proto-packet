@@ -97,6 +97,7 @@ public final class BitsetFieldsBuf implements BitsetFieldsView, BitsetFieldsView
      */
     public void setOne(Bitset one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.BITSET.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 3, 0, writer);
     }
@@ -108,6 +109,7 @@ public final class BitsetFieldsBuf implements BitsetFieldsView, BitsetFieldsView
      */
     public void setTwo(Bitset two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.BITSET.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 3, 1, writer);
         Structs.setBit(this.bytes, 0, 0, true);
@@ -128,6 +130,7 @@ public final class BitsetFieldsBuf implements BitsetFieldsView, BitsetFieldsView
      */
     public void setThree(List<Bitset> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 3, 2, writer);
     }
@@ -157,6 +160,7 @@ public final class BitsetFieldsBuf implements BitsetFieldsView, BitsetFieldsView
      */
     public void setFour(Map<? extends Bitset, ? extends Bitset> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 3, 3, writer);
     }

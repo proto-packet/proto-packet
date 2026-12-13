@@ -29,6 +29,7 @@ class VariantFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: Source<Shape>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 1, 1, 0, writer)
     }
@@ -43,6 +44,7 @@ class VariantFieldsBuf private constructor(private var bytes_: ByteArray) :
             bytes_ = Structs.setEntry(bytes_, 1, 1, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             bytes_ = Structs.setEntry(bytes_, 1, 1, 1, writer)
         }

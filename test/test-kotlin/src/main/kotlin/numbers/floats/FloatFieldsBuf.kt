@@ -57,6 +57,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: Float16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F16.encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -64,6 +65,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     override fun setTwo(two: Float128) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F128.encode(two, writer)
         Structs.put(bytes_, 2, writer)
     }
@@ -79,6 +81,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 68, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.F16.encode(three, writer)
             Structs.put(bytes_, 18, writer)
             Structs.setBit(bytes_, 68, 0, true)
@@ -96,6 +99,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 68, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.F128.encode(four, writer)
             Structs.put(bytes_, 20, writer)
             Structs.setBit(bytes_, 68, 1, true)
@@ -105,6 +109,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: List<Float16>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 69, 4, 0, writer)
     }
@@ -129,6 +134,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     override fun setSix(six: List<Float128>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, 36, writer)
     }
@@ -146,6 +152,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     fun setSeven(seven: Collection<Float16>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 69, 4, 1, writer)
     }
@@ -179,6 +186,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     fun setEight(eight: Map<out Float128, Float16>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 69, 4, 2, writer)
     }
@@ -214,6 +222,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `nine` field. */
     fun setNine(nine: List<Source<Halves>>) {
         val writer: Writer = Writer()
+        writer.enter()
         NINE_ENCODER.encode(nine, writer)
         bytes_ = Structs.setEntry(bytes_, 69, 4, 3, writer)
     }
@@ -238,6 +247,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `ten` field. */
     fun setTen(ten: List<Source<Quads>>) {
         val writer: Writer = Writer()
+        writer.enter()
         TEN_ENCODER.encode(ten, writer)
         bytes_ = Structs.setEntry(bytes_, 69, 4, 4, writer)
     }

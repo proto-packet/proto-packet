@@ -25,6 +25,7 @@ class OddsBuf private constructor(private var bytes_: ByteArray) : OddsView, Odd
     /** Sets the `win` field. */
     override fun setWin(win: Probability16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P16.encode(win, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -32,6 +33,7 @@ class OddsBuf private constructor(private var bytes_: ByteArray) : OddsView, Odd
     /** Sets the `loss` field. */
     override fun setLoss(loss: Probability16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P16.encode(loss, writer)
         Structs.put(bytes_, 2, writer)
     }

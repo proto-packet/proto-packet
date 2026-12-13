@@ -71,6 +71,7 @@ public final class BoxedPointsBuf implements BoxedPointsView, BoxedPointsViewMut
      */
     public void setPoints(List<? extends Source<BoxedPoint>> points) {
         Writer writer = new Writer();
+        writer.enter();
         POINTS_ENCODER.encode(points, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 0, 0, writer);
     }

@@ -41,6 +41,7 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(value)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -56,6 +57,7 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             left.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -71,6 +73,7 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             right.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }

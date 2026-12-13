@@ -25,6 +25,7 @@ class QuadsBuf private constructor(private var bytes_: ByteArray) : QuadsView, Q
     /** Sets the `a` field. */
     override fun setA(a: Float128) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F128.encode(a, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -32,6 +33,7 @@ class QuadsBuf private constructor(private var bytes_: ByteArray) : QuadsView, Q
     /** Sets the `b` field. */
     override fun setB(b: Float128) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F128.encode(b, writer)
         Structs.put(bytes_, 16, writer)
     }

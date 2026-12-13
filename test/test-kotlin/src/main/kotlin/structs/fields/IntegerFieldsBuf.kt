@@ -69,6 +69,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     override fun setFive(five: Int128) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeInt128(five)
         Structs.put(bytes_, 15, writer)
     }
@@ -96,6 +97,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `ten` field. */
     override fun setTen(ten: Int128) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeInt128(ten)
         Structs.put(bytes_, 46, writer)
     }

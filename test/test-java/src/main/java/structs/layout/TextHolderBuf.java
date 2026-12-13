@@ -83,6 +83,7 @@ public final class TextHolderBuf implements TextHolderView, TextHolderViewMut {
      */
     public void setTexts(Source<Texts> texts) {
         Writer writer = new Writer();
+        writer.enter();
         texts.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 1, 0, writer);
     }
@@ -94,6 +95,7 @@ public final class TextHolderBuf implements TextHolderView, TextHolderViewMut {
      */
     public void setNote(String note) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(note);
         this.bytes = Structs.setEntry(this.bytes, 1, 1, 1, writer);
     }

@@ -113,6 +113,7 @@ public final class AliasesBuf implements AliasesView {
      */
     public void setEmptyStruct(Source<Empty> emptyStruct) {
         Writer writer = new Writer();
+        writer.enter();
         emptyStruct.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -131,6 +132,7 @@ public final class AliasesBuf implements AliasesView {
      */
     public void setEmptyMessage(Source<messages.empty.Empty> emptyMessage) {
         Writer writer = new Writer();
+        writer.enter();
         emptyMessage.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -149,6 +151,7 @@ public final class AliasesBuf implements AliasesView {
      */
     public void setPoint(Source<Point> point) {
         Writer writer = new Writer();
+        writer.enter();
         point.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -167,6 +170,7 @@ public final class AliasesBuf implements AliasesView {
      */
     public void setBoxingPoint(Source<boxing.Point> boxingPoint) {
         Writer writer = new Writer();
+        writer.enter();
         boxingPoint.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }

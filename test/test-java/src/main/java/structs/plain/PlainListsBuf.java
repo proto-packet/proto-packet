@@ -123,6 +123,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setOne(List<? extends Source<Point>> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 0, writer);
     }
@@ -152,6 +153,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setTwo(List<? extends Source<Vector>> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 1, writer);
     }
@@ -181,6 +183,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setThree(List<? extends Source<Triangle>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 2, writer);
     }
@@ -210,6 +213,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setFour(List<? extends Source<Weighted>> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 3, writer);
     }
@@ -239,6 +243,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setFive(List<? extends Source<Glyph>> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 4, writer);
     }
@@ -268,6 +273,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setSix(List<? extends Source<Padded>> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 5, writer);
     }
@@ -297,6 +303,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setSeven(DoubleList seven) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.F64_LIST.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 6, writer);
     }
@@ -326,6 +333,7 @@ public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
      */
     public void setEight(IntList eight) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.CHAR_LIST.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 7, writer);
     }

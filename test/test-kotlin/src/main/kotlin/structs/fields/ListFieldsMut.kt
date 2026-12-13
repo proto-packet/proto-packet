@@ -52,6 +52,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: ByteList) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }

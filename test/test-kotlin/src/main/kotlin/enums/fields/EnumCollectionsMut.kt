@@ -58,6 +58,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: List<Color>) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -83,6 +84,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 10, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             Structs.put(bytes_, start_ + 6, writer)
             Structs.setBit(bytes_, start_ + 10, 0, true)

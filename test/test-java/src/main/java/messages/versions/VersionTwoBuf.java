@@ -139,6 +139,7 @@ public final class VersionTwoBuf implements VersionTwoView {
      */
     public void setIsNew(boolean isNew) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(isNew ? 1 : 0);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -157,6 +158,7 @@ public final class VersionTwoBuf implements VersionTwoView {
      */
     public void setId(int id) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(id);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -175,6 +177,7 @@ public final class VersionTwoBuf implements VersionTwoView {
      */
     public void setScore(float score) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeFloat(Floats.normalize(score));
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -193,6 +196,7 @@ public final class VersionTwoBuf implements VersionTwoView {
      */
     public void setName(String name) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(name);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -211,6 +215,7 @@ public final class VersionTwoBuf implements VersionTwoView {
      */
     public void setNotes(List<String> notes) {
         Writer writer = new Writer();
+        writer.enter();
         NOTES_ENCODER.encode(notes, writer);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }

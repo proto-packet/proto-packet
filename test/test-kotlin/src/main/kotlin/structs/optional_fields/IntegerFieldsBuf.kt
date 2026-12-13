@@ -117,6 +117,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 62, 4, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt128(five)
             Structs.put(bytes_, 15, writer)
             Structs.setBit(bytes_, 62, 4, true)
@@ -194,6 +195,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 63, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt128(ten)
             Structs.put(bytes_, 46, writer)
             Structs.setBit(bytes_, 63, 1, true)

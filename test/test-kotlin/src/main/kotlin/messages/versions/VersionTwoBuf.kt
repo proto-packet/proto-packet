@@ -51,6 +51,7 @@ class VersionTwoBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(if (isNew) 1 else 0)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -66,6 +67,7 @@ class VersionTwoBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(id)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -81,6 +83,7 @@ class VersionTwoBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeFloat(score)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -96,6 +99,7 @@ class VersionTwoBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(name)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -111,6 +115,7 @@ class VersionTwoBuf private constructor(private var bytes_: ByteArray) : Version
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             NOTES_ENCODER.encode(notes, writer)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }

@@ -26,6 +26,7 @@ class TextsBuf private constructor(private var bytes_: ByteArray) : TextsView, T
     /** Sets the `one` field. */
     fun setOne(one: String) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeString(one)
         bytes_ = Structs.setEntry(bytes_, 0, 2, 0, writer)
     }
@@ -33,6 +34,7 @@ class TextsBuf private constructor(private var bytes_: ByteArray) : TextsView, T
     /** Sets the `two` field. */
     fun setTwo(two: String) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeString(two)
         bytes_ = Structs.setEntry(bytes_, 0, 2, 1, writer)
     }
@@ -40,6 +42,7 @@ class TextsBuf private constructor(private var bytes_: ByteArray) : TextsView, T
     /** Sets the `three` field. */
     fun setThree(three: String) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeString(three)
         bytes_ = Structs.setEntry(bytes_, 0, 2, 2, writer)
     }

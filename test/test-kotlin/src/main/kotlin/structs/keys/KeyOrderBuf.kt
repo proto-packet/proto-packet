@@ -59,6 +59,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `signed` field. */
     fun setSigned(signed: Map<out Int, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIGNED_ENCODER.encode(signed, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 0, writer)
     }
@@ -94,6 +95,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `chars` field. */
     fun setChars(chars: Map<out Int, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         CHARS_ENCODER.encode(chars, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 1, writer)
     }
@@ -129,6 +131,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `floats` field. */
     fun setFloats(floats: Map<out Float, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         FLOATS_ENCODER.encode(floats, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 2, writer)
     }
@@ -164,6 +167,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `dates` field. */
     fun setDates(dates: Map<out Date, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         DATES_ENCODER.encode(dates, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 3, writer)
     }
@@ -199,6 +203,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `ids` field. */
     fun setIds(ids: Map<out UUID, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         IDS_ENCODER.encode(ids, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 4, writer)
     }
@@ -234,6 +239,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `lists` field. */
     fun setLists(lists: Map<out ByteList, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         LISTS_ENCODER.encode(lists, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 5, writer)
     }
@@ -269,6 +275,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `arrays` field. */
     fun setArrays(arrays: Map<out ShortList, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         ARRAYS_ENCODER.encode(arrays, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 6, writer)
     }
@@ -304,6 +311,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `maps` field. */
     fun setMaps(maps: Map<out SortedMap<Byte, Byte>, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         MAPS_ENCODER.encode(maps, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 7, writer)
     }
@@ -339,6 +347,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `pairs` field. */
     fun setPairs(pairs: Map<out Pair, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         PAIRS_ENCODER.encode(pairs, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 8, writer)
     }
@@ -374,6 +383,7 @@ class KeyOrderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `labeled` field. */
     fun setLabeled(labeled: Map<out Labeled, Byte>) {
         val writer: Writer = Writer()
+        writer.enter()
         LABELED_ENCODER.encode(labeled, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 9, 9, writer)
     }

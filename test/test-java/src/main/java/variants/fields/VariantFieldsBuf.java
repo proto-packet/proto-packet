@@ -84,6 +84,7 @@ public final class VariantFieldsBuf implements VariantFieldsView, VariantFieldsV
      */
     public void setOne(Source<Shape> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 1, 0, writer);
     }
@@ -95,6 +96,7 @@ public final class VariantFieldsBuf implements VariantFieldsView, VariantFieldsV
      */
     public void setTwo(Source<Shape> two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 1, 1, writer);
     }

@@ -60,6 +60,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: IntList) {
         val writer: Writer = Writer()
+        writer.enter()
         Lists.U32_LIST.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
     }
@@ -84,6 +85,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: BooleanList) {
         val writer: Writer = Writer()
+        writer.enter()
         Lists.BOOL_LIST.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 1, writer)
     }
@@ -108,6 +110,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: List<String>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 2, writer)
     }
@@ -132,6 +135,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: List<Source<Point>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 3, writer)
     }
@@ -156,6 +160,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: List<Source<SpecialTypes>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
     }
@@ -180,6 +185,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     fun setSix(six: List<ByteList>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 5, writer)
     }
@@ -212,6 +218,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Lists.U16_LIST.encode(seven, writer)
             bytes_ = Structs.setEntry(bytes_, 1, 7, 6, writer)
             Structs.setBit(bytes_, 0, 0, true)
@@ -239,6 +246,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     fun setEight(eight: List<Source<Empty>>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 7, writer)
     }

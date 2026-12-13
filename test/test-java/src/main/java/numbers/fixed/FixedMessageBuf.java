@@ -106,6 +106,7 @@ public final class FixedMessageBuf implements FixedMessageView {
      */
     public void setOne(BigDecimal one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(10, 2).encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -124,6 +125,7 @@ public final class FixedMessageBuf implements FixedMessageView {
      */
     public void setTwo(BigDecimal two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(38, 0).encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -142,6 +144,7 @@ public final class FixedMessageBuf implements FixedMessageView {
      */
     public void setThree(Map<? extends BigDecimal, ? extends String> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

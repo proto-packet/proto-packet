@@ -63,6 +63,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(one.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -78,6 +79,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeShort(two.toInt())
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -93,6 +95,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(three)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -108,6 +111,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(four)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -123,6 +127,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt128(five)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }
@@ -138,6 +143,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 6, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(six.toInt())
             bytes_ = Messages.setField(bytes_, 6, writer)
         }
@@ -153,6 +159,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 7, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeShort(seven.toInt())
             bytes_ = Messages.setField(bytes_, 7, writer)
         }
@@ -168,6 +175,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 8, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(eight)
             bytes_ = Messages.setField(bytes_, 8, writer)
         }
@@ -183,6 +191,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 9, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(nine)
             bytes_ = Messages.setField(bytes_, 9, writer)
         }
@@ -198,6 +207,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
             bytes_ = Messages.setField(bytes_, 10, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt128(ten)
             bytes_ = Messages.setField(bytes_, 10, writer)
         }

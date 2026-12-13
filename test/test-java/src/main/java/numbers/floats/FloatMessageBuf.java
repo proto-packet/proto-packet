@@ -105,6 +105,7 @@ public final class FloatMessageBuf implements FloatMessageView {
      */
     public void setOne(Float16 one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F16.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -123,6 +124,7 @@ public final class FloatMessageBuf implements FloatMessageView {
      */
     public void setTwo(Float128 two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F128.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -141,6 +143,7 @@ public final class FloatMessageBuf implements FloatMessageView {
      */
     public void setThree(List<Float128> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

@@ -68,6 +68,7 @@ private constructor(
     /** Sets the `count` field. */
     override fun setCount(count: Source<Int>) {
         val writer: Writer = Writer()
+        writer.enter()
         count.encodeTo(writer)
         Structs.put(bytes_, start_ + 12, writer)
     }

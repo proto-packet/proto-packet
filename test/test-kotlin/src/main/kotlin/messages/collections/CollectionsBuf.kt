@@ -72,6 +72,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Lists.U32_LIST.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -104,6 +105,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             TWO_ENCODER.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -136,6 +138,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -168,6 +171,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -202,6 +206,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FIVE_ENCODER.encode(five, writer)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }
@@ -236,6 +241,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 6, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             SIX_ENCODER.encode(six, writer)
             bytes_ = Messages.setField(bytes_, 6, writer)
         }
@@ -270,6 +276,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 7, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             SEVEN_ENCODER.encode(seven, writer)
             bytes_ = Messages.setField(bytes_, 7, writer)
         }
@@ -313,6 +320,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 8, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             EIGHT_ENCODER.encode(eight, writer)
             bytes_ = Messages.setField(bytes_, 8, writer)
         }
@@ -356,6 +364,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 9, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             NINE_ENCODER.encode(nine, writer)
             bytes_ = Messages.setField(bytes_, 9, writer)
         }
@@ -390,6 +399,7 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             bytes_ = Messages.setField(bytes_, 10, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             TEN_ENCODER.encode(ten, writer)
             bytes_ = Messages.setField(bytes_, 10, writer)
         }

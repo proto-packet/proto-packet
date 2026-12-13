@@ -56,6 +56,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             ONE_ENCODER.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -71,6 +72,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             TWO_ENCODER.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -86,6 +88,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -101,6 +104,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -116,6 +120,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FIVE_ENCODER.encode(five, writer)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }

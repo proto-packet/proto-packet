@@ -60,6 +60,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: TimeOfDay) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(one.nanos)
         Structs.put(bytes_, start_, writer)
     }
@@ -75,6 +76,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 32, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(two.nanos)
             Structs.put(bytes_, start_ + 8, writer)
             Structs.setBit(bytes_, start_ + 32, 0, true)
@@ -84,6 +86,7 @@ private constructor(
     /** Sets the `four` field. */
     override fun setFour(four: List<TimeOfDay>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         Structs.put(bytes_, start_ + 16, writer)
     }

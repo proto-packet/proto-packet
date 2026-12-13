@@ -98,6 +98,7 @@ public final class ClearNamesBuf implements ClearNamesView {
      */
     public void setName(byte name) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(name);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -116,6 +117,7 @@ public final class ClearNamesBuf implements ClearNamesView {
      */
     public void setClearName(byte clearName_) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(clearName_);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

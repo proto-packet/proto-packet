@@ -64,6 +64,7 @@ public final class NamedFieldsBuf implements NamedFieldsView, NamedFieldsViewMut
      */
     public void setOne(Source<GeneralFields> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 0, 0, writer);
     }

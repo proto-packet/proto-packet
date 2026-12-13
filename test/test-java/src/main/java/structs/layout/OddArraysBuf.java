@@ -90,6 +90,7 @@ public final class OddArraysBuf implements OddArraysView, OddArraysViewMut {
      */
     public void setFlags(List<BooleanList> flags) {
         Writer writer = new Writer();
+        writer.enter();
         FLAGS_ENCODER.encode(flags, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -113,6 +114,7 @@ public final class OddArraysBuf implements OddArraysView, OddArraysViewMut {
      */
     public void setEmpties(List<Empty> empties) {
         Writer writer = new Writer();
+        writer.enter();
         EMPTIES_ENCODER.encode(empties, writer);
         Structs.put(this.bytes, 2, writer);
     }

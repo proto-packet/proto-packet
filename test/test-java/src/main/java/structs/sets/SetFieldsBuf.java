@@ -139,6 +139,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setOne(Collection<? extends Integer> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 0, writer);
     }
@@ -190,6 +191,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setTwo(Collection<? extends String> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
     }
@@ -241,6 +243,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setThree(Collection<? extends Point> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 2, writer);
     }
@@ -292,6 +295,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setFour(Collection<? extends ByteList> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 3, writer);
     }
@@ -343,6 +347,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setFive(Collection<? extends SortedSet<Byte>> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 4, writer);
     }
@@ -394,6 +399,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setSix(Collection<? extends UUID> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 5, writer);
         Structs.setBit(this.bytes, 0, 0, true);
@@ -460,6 +466,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setSeven(Collection<? extends Empty> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 6, writer);
     }
@@ -511,6 +518,7 @@ public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
      */
     public void setEight(Collection<? extends Boolean> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
     }

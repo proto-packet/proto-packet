@@ -109,6 +109,7 @@ public final class VariantMessageBuf implements VariantMessageView {
      */
     public void setOne(Source<Shape> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -127,6 +128,7 @@ public final class VariantMessageBuf implements VariantMessageView {
      */
     public void setTwo(List<? extends Source<Shape>> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -163,6 +165,7 @@ public final class VariantMessageBuf implements VariantMessageView {
      */
     public void setThree(Map<? extends Shape, ? extends Source<Shape>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

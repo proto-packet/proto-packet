@@ -58,6 +58,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: UUID) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeUuid(two)
         Structs.put(bytes_, start_, writer)
     }

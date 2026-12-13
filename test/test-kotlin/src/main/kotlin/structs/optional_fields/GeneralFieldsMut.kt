@@ -76,6 +76,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 20, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeUuid(two)
             Structs.put(bytes_, start_, writer)
             Structs.setBit(bytes_, start_ + 20, 2, true)

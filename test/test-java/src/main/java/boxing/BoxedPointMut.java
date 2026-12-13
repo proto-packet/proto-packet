@@ -75,6 +75,7 @@ public final class BoxedPointMut implements BoxedPointView, BoxedPointViewMut {
      */
     public void setPoint(Source<Point> point) {
         Writer writer = new Writer();
+        writer.enter();
         point.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -86,6 +87,7 @@ public final class BoxedPointMut implements BoxedPointView, BoxedPointViewMut {
      */
     public void setPoint(Point point) {
         Writer writer = new Writer();
+        writer.enter();
         point.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }

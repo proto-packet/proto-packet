@@ -40,6 +40,7 @@ class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView, For
             Structs.setBit(bytes_, 4, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             BRANCHES_ENCODER.encode(branches, writer)
             bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
             Structs.setBit(bytes_, 4, 0, true)
