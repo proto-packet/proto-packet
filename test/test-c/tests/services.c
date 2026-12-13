@@ -918,7 +918,7 @@ static void test_vectors(void) {
         }
         count++;
     }
-    CHECK(count == 34);
+    CHECK(count == 42);
     (void)fclose(file);
 }
 
