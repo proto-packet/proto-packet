@@ -44,6 +44,21 @@ static void test_optional_fields(void) {
         "{\"leaf\":{\"value\":7}}"
     );
     support_check_json(&test_levels_structs_Bud_type, "{\"leaf\":null}", "{}");
+    support_check_json_error(
+        &test_levels_structs_Bud_type,
+        "{\"leaf\":null,\"leaf\":null}",
+        PP_ERROR_JSON_REPEATED
+    );
+    support_check_json_error(
+        &test_levels_structs_Bud_type,
+        "{\"leaf\":null,\"leaf\":{\"value\":7}}",
+        PP_ERROR_JSON_REPEATED
+    );
+    support_check_json_error(
+        &test_levels_structs_Bud_type,
+        "{\"leaf\":{\"value\":7},\"leaf\":null}",
+        PP_ERROR_JSON_REPEATED
+    );
     support_check_json(&test_levels_structs_Bud_type, "[null]", "{}");
     support_check_json(
         &test_levels_structs_Bud_type,

@@ -2,6 +2,7 @@
 
 #include <float.h>
 #include <math.h>
+#include <stdlib.h>
 
 /** Creates the `f16` of the `bits`. */
 static pp_f16 numbers_half(uint16_t bits) {
@@ -120,6 +121,8 @@ static void test_half_conversions(void) {
     CHECK(pp_f16_to_shortest_f64(numbers_half(0x7BFF)) == 65500.0);
     CHECK(pp_f16_to_shortest_f64(numbers_half(0x3C01)) == 1.001);
     CHECK(pp_f16_to_shortest_f64(numbers_half(0x0001)) == 6e-8);
+    CHECK(pp_f16_to_shortest_f64(numbers_half(0x2400)) == 0.01563);
+    CHECK(pp_f16_to_shortest_f64(numbers_half(0x1400)) == 0.000977);
 }
 
 /** An `f16` is valid without `-0.0` & other NaNs, & is ordered by number with NaN last. */
@@ -279,6 +282,42 @@ static void test_quad_text(void) {
         pp_f128 read = {{0, 0}};
         CHECK_OK(pp_f128_from_text(text, len, &read));
         CHECK(numbers_is_same_quad(read, value));
+    }
+
+    // long decimals with over 1000 significant digits and large zero runs round accurately
+    {
+        char *long_dec = support_alloc(12032);
+        long_dec[0] = '1';
+        long_dec[1] = '.';
+        memset(long_dec + 2, '0', 11650);
+        long_dec[11652] = '1';
+        long_dec[11653] = '\0';
+        pp_f128 one = numbers_quad_text("1.0");
+        CHECK(numbers_is_same_quad(numbers_quad_text(long_dec), one));
+
+        // zero-padded small fraction with large positive exponent equals 1.0
+        long_dec[0] = '0';
+        long_dec[1] = '.';
+        memset(long_dec + 2, '0', 5000);
+        memcpy(long_dec + 5002, "1e5001", 7);
+        CHECK(numbers_is_same_quad(numbers_quad_text(long_dec), one));
+
+        // integer with many trailing zeros and large negative exponent equals 1.0
+        long_dec[0] = '1';
+        memset(long_dec + 1, '0', 5000);
+        memcpy(long_dec + 5001, "e-5000", 7);
+        CHECK(numbers_is_same_quad(numbers_quad_text(long_dec), one));
+        free(long_dec);
+    }
+
+    // asymmetric power of 2 uses exact shorter upper half-ULP
+    {
+        pp_f128 pow2 = {{0, (uint64_t)(16383 - 20) << 48}};
+        char pow_text[PP_NUMBER_TEXT_SIZE];
+        size_t pow_len = pp_f128_to_text(pow2, pow_text);
+        pp_f128 read = {{0, 0}};
+        CHECK_OK(pp_f128_from_text(pow_text, pow_len, &read));
+        CHECK(numbers_is_same_quad(read, pow2));
     }
 
     // text that isn't a number is rejected
@@ -759,6 +798,21 @@ static void test_big_int_integers(void) {
         pp_error error = pp_bigint_from_text(invalid[i], strlen(invalid[i]), &arena, &value);
         if (!CHECK_ERROR(error, PP_ERROR_INVALID_BIG_INT)) {
             (void)fprintf(stderr, "  text: \"%s\"\n", invalid[i]);
+        }
+    }
+
+    // many leading zeros do not inflate allocation or break parsing
+    {
+        char zeros[2048];
+        memset(zeros, '0', 2000);
+        memcpy(zeros + 2000, "42", 3);
+        if (CHECK_OK(pp_bigint_from_text(zeros, 2002, &arena, &value))) {
+            numbers_check_bigint_text(value, "42");
+        }
+        zeros[0] = '-';
+        memset(zeros + 1, '0', 2000);
+        if (CHECK_OK(pp_bigint_from_text(zeros, 2001, &arena, &value))) {
+            numbers_check_bigint_text(value, "0");
         }
     }
 

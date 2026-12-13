@@ -620,6 +620,9 @@ pp_error pp_sort_elements(
 /* Public */
 
 pp_error pp_compare(const pp_type *type, const void *a, const void *b, int *order) {
+    if (order == NULL) {
+        return PP_ERROR_NULL;
+    }
     *order = 0;
     if (type == NULL || a == NULL || b == NULL) {
         return PP_ERROR_NULL;

@@ -626,7 +626,7 @@ static void test_implementation_errors(void) {
     );
     pp_arena_free(&arena);
 
-    // a response that can't be encoded, with the reason it can't as the message
+    // a response that can't be encoded fails as 500 without leaking the internal reason
     test_services_Greeter bad = greeter;
     bad.greet = greet_badly;
     service = test_services_Greeter_service(&bad);
@@ -638,7 +638,7 @@ static void test_implementation_errors(void) {
         name,
         strlen(name),
         PP_REASON_INTERNAL_SERVER_ERROR,
-        "invalid UTF-8"
+        NULL
     );
 }
 
@@ -1626,7 +1626,7 @@ static void test_http_clients(void) {
     pp_client_error error;
 
     // a call goes to the server, & its headers go with it
-    pp_curl_transport transport = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY};
+    pp_curl_transport transport = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY, 0};
     test_services_GreeterClient greeter_client = {pp_curl_transport_get(&transport)};
     test_structs_nested_Point point = {1, 2};
     test_structs_nested_Point stepped;
@@ -1638,7 +1638,7 @@ static void test_http_clients(void) {
     CHECK_OK(test_services_GreeterClient_sum(&greeter_client, &list, &arena, &sum, &error));
     CHECK(sum == 6);
     const pp_http_header key[] = {{"Authorization", "10"}};
-    pp_curl_transport keyed = {names_daemon.url, 1, key, curl_easy_init(), PP_FORMAT_BINARY};
+    pp_curl_transport keyed = {names_daemon.url, 1, key, curl_easy_init(), PP_FORMAT_BINARY, 0};
     test_services_NamesClient client = {pp_curl_transport_get(&keyed)};
     uint32_t one = 1;
     uint32_t found = 0;
@@ -1650,7 +1650,7 @@ static void test_http_clients(void) {
     // an error is the reason of its status, with its message from the body
     pp_error result = test_services_NamesClient_new_(&client, &one, &arena, &found, &error);
     services_check_client_reason(result, &error, PP_REASON_FORBIDDEN);
-    pp_curl_transport unkeyed_transport = {names_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY};
+    pp_curl_transport unkeyed_transport = {names_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY, 0};
     test_services_NamesClient unkeyed = {pp_curl_transport_get(&unkeyed_transport)};
     result = test_services_NamesClient_type(&unkeyed, &one, &arena, &found, &error);
     services_check_client_reason(result, &error, PP_REASON_UNAUTHORIZED);
@@ -1666,7 +1666,7 @@ static void test_http_clients(void) {
     services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
 
     // a call in JSON, & its error
-    pp_curl_transport json = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_JSON};
+    pp_curl_transport json = {greeter_daemon.url, 0, NULL, NULL, PP_FORMAT_JSON, 0};
     test_services_GreeterClient json_client = {pp_curl_transport_get(&json)};
     CHECK_OK(test_services_GreeterClient_step(&json_client, &point, &arena, &stepped, &error));
     CHECK(stepped.x == 2 && stepped.y == 3);
@@ -1682,7 +1682,7 @@ static void test_http_clients(void) {
     services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
 
     // a server that isn't there
-    pp_curl_transport closed = {"http://127.0.0.1:1/", 0, NULL, NULL, PP_FORMAT_BINARY};
+    pp_curl_transport closed = {"http://127.0.0.1:1/", 0, NULL, NULL, PP_FORMAT_BINARY, 0};
     test_services_GreeterClient closed_client = {pp_curl_transport_get(&closed)};
     result = test_services_GreeterClient_step(&closed_client, &point, &arena, &stepped, &error);
     services_check_transport_error(result, &error, NULL);
@@ -1774,7 +1774,7 @@ static void test_http_server(void) {
     pp_arena arena;
     pp_arena_init(&arena);
     pp_client_error error;
-    pp_curl_transport transport = {greeter_url, 0, NULL, NULL, PP_FORMAT_BINARY};
+    pp_curl_transport transport = {greeter_url, 0, NULL, NULL, PP_FORMAT_BINARY, 0};
     test_services_GreeterClient client = {pp_curl_transport_get(&transport)};
     const size_t count = 100000;
     uint32_t *numbers = support_alloc(count * sizeof *numbers);
@@ -1789,7 +1789,7 @@ static void test_http_server(void) {
 
     // a body of the limit is read, & a longer one is a status that isn't a reason
     const pp_http_header key[] = {{"Authorization", "10"}};
-    pp_curl_transport keyed = {names_daemon.url, 1, key, NULL, PP_FORMAT_BINARY};
+    pp_curl_transport keyed = {names_daemon.url, 1, key, NULL, PP_FORMAT_BINARY, 0};
     pp_transport raw = pp_curl_transport_get(&keyed);
     const uint8_t request[SERVICES_NAMES_LIMIT + 1] = {0};
     pp_bytes response;
@@ -1801,10 +1801,245 @@ static void test_http_server(void) {
         raw.call(&keyed, "services.Names", "type", request, len + 1, &arena, &response, &error);
     services_check_transport_error(result, &error, "unexpected status: 413");
 
+    // route, method, auth, and format are checked before body limit triggers 413
+    pp_curl_transport unkeyed = {names_daemon.url, 0, NULL, NULL, PP_FORMAT_BINARY, 0};
+    pp_transport unkeyed_raw = pp_curl_transport_get(&unkeyed);
+    result =
+        unkeyed_raw
+            .call(&unkeyed, "services.Names", "type", request, len + 1, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_UNAUTHORIZED);
+    result =
+        raw.call(&keyed, "services.Names", "missing", request, len + 1, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_NOT_FOUND);
+    (void)snprintf(url, sizeof url, "%s/services.Names/type", names_daemon.url);
+    CHECK(
+        services_send("PUT", url, "0123456789abcdef0123456789", &allows_post) == 405 && allows_post
+    );
+
     curl_global_cleanup();
     pp_arena_free(&arena);
     MHD_stop_daemon(names_daemon.daemon);
     MHD_stop_daemon(greeter_daemon.daemon);
+}
+
+/** Serves custom HTTP responses to test client hardening invariants. */
+static enum MHD_Result services_probe_handler(
+    void *state,
+    struct MHD_Connection *connection,
+    const char *url,
+    const char *method,
+    const char *version,
+    const char *upload_data,
+    size_t *upload_data_size,
+    void **request_state
+) {
+    (void)state;
+    (void)method;
+    (void)version;
+    (void)upload_data;
+    static char probe_marker;
+    if (*request_state == NULL) {
+        *request_state = &probe_marker;
+        return MHD_YES;
+    }
+    if (*upload_data_size != 0) {
+        *upload_data_size = 0;
+        return MHD_YES;
+    }
+    unsigned int status = 404;
+    const char *body = "Not Found";
+    size_t len = strlen(body);
+    const char *location = NULL;
+    char ct_buf[128];
+    if (strcmp(url, "/probe/redirect") == 0) {
+        status = 302;
+        body = "Found";
+        len = 5;
+        location = "/probe/big";
+    } else if (strcmp(url, "/probe/plain") == 0) {
+        status = 400;
+        body = "custom reason";
+        len = strlen(body);
+    } else if (strcmp(url, "/probe/bare") == 0) {
+        status = 400;
+        body = "Bad Request";
+        len = strlen(body);
+    } else if (strcmp(url, "/probe/invalid_utf8") == 0) {
+        status = 400;
+        body = "\xFF\xFE";
+        len = 2;
+    } else if (strcmp(url, "/probe/big") == 0) {
+        status = 200;
+        body = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        len = 64;
+    } else if (strcmp(url, "/probe/ct") == 0) {
+        const char *ct =
+            MHD_lookup_connection_value(connection, MHD_HEADER_KIND, MHD_HTTP_HEADER_CONTENT_TYPE);
+        status = 200;
+        if (ct == NULL) {
+            body = "";
+            len = 0;
+        } else {
+            len = (size_t)snprintf(ct_buf, sizeof ct_buf, "%s", ct);
+            if (len >= sizeof ct_buf) {
+                len = sizeof ct_buf - 1;
+            }
+            body = ct_buf;
+        }
+    }
+    uint8_t *copy = malloc(len + 1);
+    if (copy == NULL) {
+        return MHD_NO;
+    }
+    if (len != 0) {
+        memcpy(copy, body, len);
+    }
+    copy[len] = 0;
+    struct MHD_Response *response =
+        MHD_create_response_from_buffer_with_free_callback(len, copy, free);
+    if (response == NULL) {
+        free(copy);
+        return MHD_NO;
+    }
+    if (location != NULL) {
+        (void)MHD_add_response_header(response, "Location", location);
+    }
+    enum MHD_Result result = MHD_queue_response(connection, status, response);
+    MHD_destroy_response(response);
+    return result;
+}
+
+/** Tests HTTP client hardening for headers, URLs, redirects, response limits, and error bodies. */
+static void test_http_hardening(void) {
+    int listening = socket(AF_INET, SOCK_STREAM, 0);
+    if (!CHECK(listening >= 0)) {
+        return;
+    }
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof address);
+    address.sin_family = AF_INET;
+    (void)inet_pton(AF_INET, "127.0.0.1", &address.sin_addr);
+    socklen_t address_len = sizeof address;
+    if (!CHECK(
+            bind(listening, (struct sockaddr *)&address, address_len) == 0 &&
+            listen(listening, 16) == 0 &&
+            getsockname(listening, (struct sockaddr *)&address, &address_len) == 0
+        )) {
+        close(listening);
+        return;
+    }
+    struct MHD_Daemon *daemon = MHD_start_daemon(
+        MHD_USE_INTERNAL_POLLING_THREAD,
+        0,
+        NULL,
+        NULL,
+        services_probe_handler,
+        NULL,
+        MHD_OPTION_LISTEN_SOCKET,
+        listening,
+        MHD_OPTION_END
+    );
+    if (!CHECK(daemon != NULL)) {
+        close(listening);
+        return;
+    }
+    char probe_url[64];
+    (void)snprintf(probe_url, sizeof probe_url, "http://127.0.0.1:%u", ntohs(address.sin_port));
+
+    CHECK(curl_global_init(CURL_GLOBAL_DEFAULT) == CURLE_OK);
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_bytes response;
+    pp_client_error error;
+
+    // invalid base URLs and segments are rejected as transport errors
+    static const char *const bad_urls[] = {
+        "file:///etc/passwd",
+        "http://127.0.0.1:80?x=1",
+        "http://127.0.0.1:80#frag",
+        "http://",
+        "not-a-url",
+    };
+    for (size_t i = 0; i < sizeof bad_urls / sizeof bad_urls[0]; i++) {
+        pp_curl_transport bad = {bad_urls[i], 0, NULL, NULL, PP_FORMAT_BINARY, 0};
+        pp_transport raw = pp_curl_transport_get(&bad);
+        pp_error result = raw.call(&bad, "probe", "big", NULL, 0, &arena, &response, &error);
+        services_check_transport_error(result, &error, NULL);
+    }
+    pp_curl_transport base = {probe_url, 0, NULL, NULL, PP_FORMAT_BINARY, 0};
+    pp_transport raw = pp_curl_transport_get(&base);
+    static const char *const bad_segments[] = {"", ".", "..", "a/b", "a?b", "a#b", "a%20b", "a\nb"};
+    for (size_t i = 0; i < sizeof bad_segments / sizeof bad_segments[0]; i++) {
+        pp_error result =
+            raw.call(&base, bad_segments[i], "big", NULL, 0, &arena, &response, &error);
+        services_check_transport_error(result, &error, NULL);
+        result = raw.call(&base, "probe", bad_segments[i], NULL, 0, &arena, &response, &error);
+        services_check_transport_error(result, &error, NULL);
+    }
+
+    // CRLF and invalid headers are rejected, and NULL header fields return PP_ERROR_NULL
+    const pp_http_header crlf_name[] = {{"X-Bad\r\nEvil", "1"}};
+    pp_curl_transport bad_hdr = {probe_url, 1, crlf_name, NULL, PP_FORMAT_BINARY, 0};
+    pp_transport bad_raw = pp_curl_transport_get(&bad_hdr);
+    services_check_transport_error(
+        bad_raw.call(&bad_hdr, "probe", "big", NULL, 0, &arena, &response, &error),
+        &error,
+        NULL
+    );
+    const pp_http_header crlf_val[] = {{"X-Good", "ok\r\nInjected: 1"}};
+    bad_hdr.headers = crlf_val;
+    services_check_transport_error(
+        bad_raw.call(&bad_hdr, "probe", "big", NULL, 0, &arena, &response, &error),
+        &error,
+        NULL
+    );
+    const pp_http_header null_hdr[] = {{NULL, "1"}};
+    bad_hdr.headers = null_hdr;
+    CHECK_ERROR(
+        bad_raw.call(&bad_hdr, "probe", "big", NULL, 0, &arena, &response, &error),
+        PP_ERROR_NULL
+    );
+
+    // redirects are not followed
+    services_check_transport_error(
+        raw.call(&base, "probe", "redirect", NULL, 0, &arena, &response, &error),
+        &error,
+        "unexpected status: 302"
+    );
+
+    // response size limit is enforced
+    pp_curl_transport capped = {probe_url, 0, NULL, NULL, PP_FORMAT_BINARY, 16};
+    pp_transport capped_raw = pp_curl_transport_get(&capped);
+    services_check_transport_error(
+        capped_raw.call(&capped, "probe", "big", NULL, 0, &arena, &response, &error),
+        &error,
+        "response exceeds size limit"
+    );
+
+    // non-200 error bodies are preserved when valid UTF-8 and dropped when bare or invalid UTF-8
+    pp_error result = raw.call(&base, "probe", "plain", NULL, 0, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+    CHECK(error.service.message != NULL && strcmp(error.service.message, "custom reason") == 0);
+    result = raw.call(&base, "probe", "bare", NULL, 0, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+    CHECK(error.service.message == NULL);
+    result = raw.call(&base, "probe", "invalid_utf8", NULL, 0, &arena, &response, &error);
+    services_check_client_reason(result, &error, PP_REASON_BAD_REQUEST);
+    CHECK(error.service.message == NULL);
+
+    // user Content-Type header cannot override transport format Content-Type
+    const pp_http_header spoof[] = {{"content-type", "text/plain"}};
+    pp_curl_transport json_spoof = {probe_url, 1, spoof, NULL, PP_FORMAT_JSON, 0};
+    pp_transport json_raw = pp_curl_transport_get(&json_spoof);
+    CHECK_OK(json_raw.call(&json_spoof, "probe", "ct", NULL, 0, &arena, &response, &error));
+    CHECK(
+        response.len == strlen("application/json") &&
+        memcmp(response.data, "application/json", response.len) == 0
+    );
+
+    curl_global_cleanup();
+    pp_arena_free(&arena);
+    MHD_stop_daemon(daemon);
 }
 
 const test_case service_tests[] = {
@@ -1829,6 +2064,7 @@ const test_case service_tests[] = {
     {"client_errors", test_client_errors},
     {"http_clients", test_http_clients},
     {"http_server", test_http_server},
+    {"http_hardening", test_http_hardening},
 };
 
 const size_t service_test_count = sizeof service_tests / sizeof service_tests[0];

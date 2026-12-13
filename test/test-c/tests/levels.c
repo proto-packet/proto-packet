@@ -64,10 +64,10 @@ static void test_nested_levels(void) {
     levels_check_nodes(PP_MAX_NESTED_LEVELS + 1, PP_ERROR_NESTED_TOO_DEEP);
 }
 
-/** A value the reader skips has no limit on its depth. */
+/** A skipped JSON value is bounded in depth so deeply nested inputs cannot exhaust memory. */
 static void test_skipped_depth(void) {
-    size_t depth = 100000;
-    char *json = support_alloc(2 * depth + 64);
+    size_t depth = 128;
+    char *json = support_alloc(2 * (depth + 1) + 64);
     size_t at = (size_t)snprintf(json, 64, "{\"x\":1,\"y\":2,\"z\":");
     for (size_t i = 0; i < depth; i++) {
         json[at++] = '[';
@@ -85,6 +85,18 @@ static void test_skipped_depth(void) {
     CHECK_ERROR(
         test_structs_nested_Point_read_json(json, at, &arena, &point),
         PP_ERROR_JSON_SYNTAX
+    );
+    at = (size_t)snprintf(json, 64, "{\"x\":1,\"y\":2,\"z\":");
+    for (size_t i = 0; i < depth + 1; i++) {
+        json[at++] = '[';
+    }
+    for (size_t i = 0; i < depth + 1; i++) {
+        json[at++] = ']';
+    }
+    json[at++] = '}';
+    CHECK_ERROR(
+        test_structs_nested_Point_read_json(json, at, &arena, &point),
+        PP_ERROR_NESTED_TOO_DEEP
     );
     pp_arena_free(&arena);
     free(json);

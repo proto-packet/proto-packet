@@ -1591,16 +1591,20 @@ static inline pp_error pp_check_enum(uint16_t value) {
 /** Checks that the `value` is UTF-8, & adds its encoded length to the `len`. */
 pp_error pp_check_string(pp_string value, size_t *len);
 
-/** Checks the `value`, & adds its encoded length to the `len`. */
+/** Checks the `value`, and adds its encoded length to the `len`. */
 static inline pp_error pp_check_bitset(pp_bitset value, size_t *len) {
     if (value.len > 0 && value.bits == NULL) {
         return PP_ERROR_NULL;
     }
-    *len += value.len == 0 ? 0 : value.len / 8 + 1;
+    size_t size = value.len == 0 ? 0 : value.len / 8 + 1;
+    if (size > SIZE_MAX - *len) {
+        return PP_ERROR_TOO_LARGE;
+    }
+    *len += size;
     return PP_OK;
 }
 
-/** Checks the `value`, & adds its encoded length to the `len`. */
+/** Checks the `value`, and adds its encoded length to the `len`. */
 static inline pp_error pp_check_bigint(pp_bigint value, size_t *len) {
     if (value.len > 0 && value.data == NULL) {
         return PP_ERROR_NULL;
@@ -1608,14 +1612,20 @@ static inline pp_error pp_check_bigint(pp_bigint value, size_t *len) {
     if (!pp_bigint_is_valid(value)) {
         return PP_ERROR_INVALID_BIG_INT;
     }
+    if (value.len > SIZE_MAX - *len) {
+        return PP_ERROR_TOO_LARGE;
+    }
     *len += value.len;
     return PP_OK;
 }
 
-/** Checks the bytes of an unknown case of a variant, & adds their length to the `len`. */
+/** Checks the bytes of an unknown case of a variant, and adds their length to the `len`. */
 static inline pp_error pp_check_unknown(pp_bytes value, size_t *len) {
     if (value.len > 0 && value.data == NULL) {
         return PP_ERROR_NULL;
+    }
+    if (value.len > SIZE_MAX - *len) {
+        return PP_ERROR_TOO_LARGE;
     }
     *len += value.len;
     return PP_OK;
@@ -1626,9 +1636,9 @@ static inline pp_error pp_check_box(const void *box) {
     return box == NULL ? PP_ERROR_NULL : PP_OK;
 }
 
-/** Checks the `size` of a variable-size value, & adds it to the `len`. */
+/** Checks the `size` of a variable-size value, and adds it to the `len`. */
 static inline pp_error pp_check_size(size_t size, size_t *len) {
-    if (size > UINT32_MAX) {
+    if (size > UINT32_MAX || size > SIZE_MAX - *len) {
         return PP_ERROR_TOO_LARGE;
     }
     *len += size;
@@ -1637,7 +1647,17 @@ static inline pp_error pp_check_size(size_t size, size_t *len) {
 
 /** Adds the length of a message with no unknown fields, of `count` fields of the `size`. */
 static inline pp_error pp_check_message(size_t count, size_t size, size_t *len) {
-    return count == 0 ? PP_OK : pp_check_size(10 + PP_END_SIZE * (count - 1) + size, len);
+    if (count == 0) {
+        return PP_OK;
+    }
+    if (count > UINT16_MAX) {
+        return PP_ERROR_TOO_LARGE;
+    }
+    size_t header = 10 + PP_END_SIZE * (count - 1);
+    if (size > UINT32_MAX - header) {
+        return PP_ERROR_TOO_LARGE;
+    }
+    return pp_check_size(header + size, len);
 }
 
 static inline uint8_t *pp_put_u8(uint8_t *p, uint8_t value) {
