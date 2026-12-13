@@ -294,15 +294,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PointVisitor {
     {
         let mut x_: Option<i32> = None;
         let mut y_: Option<i32> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "x" => proto_packet::support::set_field(
                     &mut x_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<i32, _>(&mut map)?),
                     "x",
                 )?,
                 "y" => proto_packet::support::set_field(
                     &mut y_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<i32, _>(&mut map)?),
                     "y",
                 )?,
@@ -319,9 +322,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PointVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Point {
+        let value: super::Point = super::Point {
             x: proto_packet::support::next_element::<i32, _>(&mut seq, 0, &self)?,
             y: proto_packet::support::next_element::<i32, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

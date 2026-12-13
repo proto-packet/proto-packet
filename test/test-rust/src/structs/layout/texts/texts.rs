@@ -310,20 +310,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextsVisitor {
         let mut one_: Option<String> = None;
         let mut two_: Option<String> = None;
         let mut three_: Option<String> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "three",
                 )?,
@@ -341,10 +345,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Texts {
+        let value: super::Texts = super::Texts {
             one: proto_packet::support::next_element::<String, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<String, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<String, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

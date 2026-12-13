@@ -250,10 +250,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeywordVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut deprecated_: Option<bool> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "deprecated" => proto_packet::support::set_field(
                     &mut deprecated_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "deprecated",
                 )?,
@@ -269,8 +271,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeywordVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Keyword {
+        let value: super::Keyword = super::Keyword {
             deprecated: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

@@ -989,15 +989,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::Collections = <super::Collections as Default>::default();
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<Vec<u32>>, _>(&mut map)?,
                     "one",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<Vec<u32>, _>(
                         &mut map,
                     )?),
@@ -1005,11 +1008,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Vec<String>>, _>(&mut map)?,
                     "two",
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<Vec<String>, _>(
                         &mut map,
                     )?),
@@ -1017,6 +1022,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     proto_packet::support::next_value::<
                         Option<Vec<crate::messages::collections::Entry>>,
                         _,
@@ -1025,6 +1031,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         Vec<crate::messages::collections::Entry>,
                         _,
@@ -1033,11 +1040,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<[u16; 3]>, _>(&mut map)?,
                     "four",
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<[u16; 3], _>(
                         &mut map,
                     )?),
@@ -1045,11 +1054,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     proto_packet::support::next_value::<Option<[bool; 10]>, _>(&mut map)?,
                     "five",
                 )?,
                 "5" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     Some(proto_packet::support::next_encoded_value::<[bool; 10], _>(
                         &mut map,
                     )?),
@@ -1057,11 +1068,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut message.six,
+                    &mut seen[5],
                     proto_packet::support::next_value::<Option<[String; 2]>, _>(&mut map)?,
                     "six",
                 )?,
                 "6" => proto_packet::support::set_field(
                     &mut message.six,
+                    &mut seen[5],
                     Some(proto_packet::support::next_encoded_value::<[String; 2], _>(
                         &mut map,
                     )?),
@@ -1069,6 +1082,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut message.seven,
+                    &mut seen[6],
                     proto_packet::support::next_value::<
                         Option<std::collections::BTreeMap<String, u32>>,
                         _,
@@ -1077,6 +1091,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "7" => proto_packet::support::set_field(
                     &mut message.seven,
+                    &mut seen[6],
                     Some(proto_packet::support::next_encoded_value::<
                         std::collections::BTreeMap<String, u32>,
                         _,
@@ -1085,6 +1100,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut message.eight,
+                    &mut seen[7],
                     proto_packet::support::next_value::<
                         Option<
                             std::collections::BTreeMap<
@@ -1098,6 +1114,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "8" => proto_packet::support::set_field(
                     &mut message.eight,
+                    &mut seen[7],
                     Some(proto_packet::support::next_encoded_value::<
                         std::collections::BTreeMap<
                             crate::messages::collections::Entry,
@@ -1109,6 +1126,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "nine" => proto_packet::support::set_field(
                     &mut message.nine,
+                    &mut seen[8],
                     proto_packet::support::next_value::<
                         Option<Box<[crate::messages::collections::Entry; 2]>>,
                         _,
@@ -1117,6 +1135,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "9" => proto_packet::support::set_field(
                     &mut message.nine,
+                    &mut seen[8],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         [crate::messages::collections::Entry; 2],
                         _,
@@ -1125,6 +1144,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "ten" => proto_packet::support::set_field(
                     &mut message.ten,
+                    &mut seen[9],
                     proto_packet::support::next_value::<
                         Option<std::collections::BTreeSet<crate::messages::collections::Entry>>,
                         _,
@@ -1133,6 +1153,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
                 "10" => proto_packet::support::set_field(
                     &mut message.ten,
+                    &mut seen[9],
                     Some(proto_packet::support::next_encoded_value::<
                         std::collections::BTreeSet<crate::messages::collections::Entry>,
                         _,
@@ -1146,6 +1167,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CollectionsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

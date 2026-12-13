@@ -715,10 +715,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
         > = None;
         let mut nine_: Option<Vec<crate::numbers::floats::Halves>> = None;
         let mut ten_: Option<Vec<crate::numbers::floats::Quads>> = None;
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float16,
                         _,
@@ -727,6 +729,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float128,
                         _,
@@ -735,6 +738,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<proto_packet::types::Float16>, _>(
                         &mut map,
                     )?,
@@ -742,6 +746,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<proto_packet::types::Float128>, _>(
                         &mut map,
                     )?,
@@ -749,6 +754,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Float16>,
                         _,
@@ -757,6 +763,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         [proto_packet::types::Float128; 2],
                         _,
@@ -765,6 +772,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<proto_packet::types::Float16>,
                         _,
@@ -773,6 +781,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             proto_packet::types::Float128,
@@ -784,6 +793,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "nine" => proto_packet::support::set_field(
                     &mut nine_,
+                    &mut seen[8],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::numbers::floats::Halves>,
                         _,
@@ -792,6 +802,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "ten" => proto_packet::support::set_field(
                     &mut ten_,
+                    &mut seen[9],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::numbers::floats::Quads>,
                         _,
@@ -819,7 +830,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::FloatFields {
+        let value: super::FloatFields = super::FloatFields {
             one: proto_packet::support::next_element::<proto_packet::types::Float16, _>(
                 &mut seq, 0, &self,
             )?,
@@ -855,6 +866,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
             ten: proto_packet::support::next_element::<Vec<crate::numbers::floats::Quads>, _>(
                 &mut seq, 9, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 10, &self)?;
+        Ok(value)
     }
 }

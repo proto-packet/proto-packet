@@ -81,6 +81,9 @@ where
         Ok(format) => format,
         Err(error) => return error.into_response(),
     };
+    if !service.supports_format(format) {
+        return ServiceError::from(ServiceErrorReason::UnsupportedMediaType).into_response();
+    }
     let request: Bytes = match Bytes::from_request(Request::from_parts(parts, body), &()).await {
         Ok(request) => request,
         Err(rejection) => return rejection.into_response(),

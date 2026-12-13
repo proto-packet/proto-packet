@@ -308,10 +308,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PricesVisitor {
     {
         let mut low_: Option<proto_packet::types::Fixed64<10, 2>> = None;
         let mut high_: Option<proto_packet::types::Fixed64<10, 2>> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "low" => proto_packet::support::set_field(
                     &mut low_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Fixed64<10, 2>,
                         _,
@@ -320,6 +322,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PricesVisitor {
                 )?,
                 "high" => proto_packet::support::set_field(
                     &mut high_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Fixed64<10, 2>,
                         _,
@@ -339,13 +342,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PricesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Prices {
+        let value: super::Prices = super::Prices {
             low: proto_packet::support::next_element::<proto_packet::types::Fixed64<10, 2>, _>(
                 &mut seq, 0, &self,
             )?,
             high: proto_packet::support::next_element::<proto_packet::types::Fixed64<10, 2>, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

@@ -532,10 +532,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
         let mut six_: Option<
             std::collections::BTreeMap<proto_packet::types::BigInt, proto_packet::types::BigInt>,
         > = None;
+        let mut seen: [bool; 6] = [false; 6];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::BigInt,
                         _,
@@ -544,6 +546,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<proto_packet::types::BigInt>, _>(
                         &mut map,
                     )?,
@@ -551,6 +554,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::BigInt>,
                         _,
@@ -559,6 +563,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         [proto_packet::types::BigInt; 2],
                         _,
@@ -567,6 +572,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<proto_packet::types::BigInt>,
                         _,
@@ -575,6 +581,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             proto_packet::types::BigInt,
@@ -601,7 +608,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::BigIntFields {
+        let value: super::BigIntFields = super::BigIntFields {
             one: proto_packet::support::next_element::<proto_packet::types::BigInt, _>(
                 &mut seq, 0, &self,
             )?,
@@ -625,6 +632,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BigIntFieldsVisitor {
                 >,
                 _,
             >(&mut seq, 5, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 6, &self)?;
+        Ok(value)
     }
 }

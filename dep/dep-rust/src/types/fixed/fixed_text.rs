@@ -18,9 +18,10 @@ pub(crate) fn fixed_text(negative: bool, magnitude: u128, scale: u32) -> String 
 /// Parses the text of a decimal with at most `scale` digits after the point.
 ///
 /// # Note
-/// - The text is an optional `-`, digits, & then an optional `.` & from 1 to `scale` digits.
-/// - The result is the sign, the digits without the point, & the number after the point.
-pub(crate) fn parse_fixed_text(text: &str, scale: usize) -> Option<(bool, String, usize)> {
+/// - The text is an optional `-`, digits, and then an optional `.` and from 1 to `scale` digits.
+/// - Leading zeros of the integer part are trimmed without allocating.
+/// - The result is the sign, the trimmed integer digits, and the fractional digits.
+pub(crate) fn parse_fixed_text(text: &str, scale: usize) -> Option<(bool, &str, &str)> {
     let (negative, rest): (bool, &str) = match text.strip_prefix('-') {
         Some(rest) => (true, rest),
         None => (false, text),
@@ -34,5 +35,6 @@ pub(crate) fn parse_fixed_text(text: &str, scale: usize) -> Option<(bool, String
     if has_point && (fraction.is_empty() || fraction.len() > scale) {
         return None;
     }
-    Some((negative, format!("{integer}{fraction}"), fraction.len()))
+    let integer: &str = integer.trim_start_matches('0');
+    Some((negative, integer, fraction))
 }

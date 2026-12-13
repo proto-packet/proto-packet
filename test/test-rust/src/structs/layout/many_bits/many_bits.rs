@@ -576,55 +576,66 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ManyBitsVisitor {
         let mut eight_: Option<bool> = None;
         let mut nine_: Option<bool> = None;
         let mut ten_: Option<bool> = None;
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "three",
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "four",
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "five",
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "six",
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "seven",
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "eight",
                 )?,
                 "nine" => proto_packet::support::set_field(
                     &mut nine_,
+                    &mut seen[8],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "nine",
                 )?,
                 "ten" => proto_packet::support::set_field(
                     &mut ten_,
+                    &mut seen[9],
                     proto_packet::support::next_value::<Option<bool>, _>(&mut map)?,
                     "ten",
                 )?,
@@ -649,7 +660,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ManyBitsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::ManyBits {
+        let value: super::ManyBits = super::ManyBits {
             one: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<bool, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<bool, _>(&mut seq, 2, &self)?,
@@ -660,6 +671,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ManyBitsVisitor {
             eight: proto_packet::support::next_element::<bool, _>(&mut seq, 7, &self)?,
             nine: proto_packet::support::next_element::<bool, _>(&mut seq, 8, &self)?,
             ten: proto_packet::support::next_element::<Option<bool>, _>(&mut seq, 9, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 10, &self)?;
+        Ok(value)
     }
 }

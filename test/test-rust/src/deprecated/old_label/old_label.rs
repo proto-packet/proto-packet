@@ -361,15 +361,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OldLabelVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::OldLabel = <super::OldLabel as Default>::default();
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "text" => proto_packet::support::set_field(
                     &mut message.text,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<String>, _>(&mut map)?,
                     "text",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.text,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<String, _>(
                         &mut map,
                     )?),
@@ -382,6 +385,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OldLabelVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

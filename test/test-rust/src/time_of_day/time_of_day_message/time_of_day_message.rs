@@ -364,10 +364,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::TimeOfDayMessage = <super::TimeOfDayMessage as Default>::default();
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<proto_packet::types::TimeOfDay>, _>(
                         &mut map,
                     )?,
@@ -375,6 +377,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayMessageVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::TimeOfDay,
                         _,
@@ -388,6 +391,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

@@ -281,15 +281,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
     {
         let mut small_: Option<u8> = None;
         let mut large_: Option<u32> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "small" => proto_packet::support::set_field(
                     &mut small_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "small",
                 )?,
                 "large" => proto_packet::support::set_field(
                     &mut large_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "large",
                 )?,
@@ -306,9 +309,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PaddedVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Padded {
+        let value: super::Padded = super::Padded {
             small: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             large: proto_packet::support::next_element::<u32, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

@@ -432,10 +432,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
         let mut three_: Option<proto_packet::types::Millitime> = None;
         let mut four_: Option<proto_packet::types::Date> = None;
         let mut five_: Option<proto_packet::types::Duration> = None;
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<proto_packet::types::Nanotime>, _>(
                         &mut map,
                     )?,
@@ -443,6 +445,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<proto_packet::types::Microtime>, _>(
                         &mut map,
                     )?,
@@ -450,6 +453,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<proto_packet::types::Millitime>, _>(
                         &mut map,
                     )?,
@@ -457,6 +461,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<proto_packet::types::Date>, _>(
                         &mut map,
                     )?,
@@ -464,6 +469,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     proto_packet::support::next_value::<Option<proto_packet::types::Duration>, _>(
                         &mut map,
                     )?,
@@ -485,7 +491,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::TimeFields {
+        let value: super::TimeFields = super::TimeFields {
             one: proto_packet::support::next_element::<Option<proto_packet::types::Nanotime>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -501,6 +507,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
             five: proto_packet::support::next_element::<Option<proto_packet::types::Duration>, _>(
                 &mut seq, 4, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 5, &self)?;
+        Ok(value)
     }
 }

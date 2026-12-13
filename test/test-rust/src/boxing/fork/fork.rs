@@ -312,15 +312,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ForkVisitor {
     {
         let mut value_: Option<u32> = None;
         let mut branches_: Option<Box<[crate::boxing::Fork; 2]>> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "value" => proto_packet::support::set_field(
                     &mut value_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "value",
                 )?,
                 "branches" => proto_packet::support::set_field(
                     &mut branches_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Box<[crate::boxing::Fork; 2]>>, _>(
                         &mut map,
                     )?,
@@ -339,12 +342,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ForkVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Fork {
+        let value: super::Fork = super::Fork {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             branches: proto_packet::support::next_element::<
                 Option<Box<[crate::boxing::Fork; 2]>>,
                 _,
             >(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

@@ -82,6 +82,10 @@ impl<S: self::Names> proto_packet::service::Service for NamesService<S> {
 
     const CALLS: &'static [&'static str] = &["type", "self", "handle", "new"];
 
+    fn supports_format(&self, format: proto_packet::service::Format) -> bool {
+        proto_packet::support::supports_serial_format(format)
+    }
+
     async fn handle(
         &self,
         context: &Self::Context,

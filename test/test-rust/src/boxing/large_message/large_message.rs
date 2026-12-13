@@ -374,15 +374,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::LargeMessage = <super::LargeMessage as Default>::default();
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "large" => proto_packet::support::set_field(
                     &mut message.large,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<Box<[u8; 4194304]>>, _>(&mut map)?,
                     "large",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.large,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         [u8; 4194304],
                         _,
@@ -396,6 +399,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

@@ -339,20 +339,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for Vec3Visitor {
         let mut first_: Option<u32> = None;
         let mut y_: Option<u32> = None;
         let mut y_setter_: Option<u32> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "x" => proto_packet::support::set_field(
                     &mut first_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "x",
                 )?,
                 "y" => proto_packet::support::set_field(
                     &mut y_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "y",
                 )?,
                 "set_y" => proto_packet::support::set_field(
                     &mut y_setter_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "set_y",
                 )?,
@@ -370,10 +374,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for Vec3Visitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Vec3 {
+        let value: super::Vec3 = super::Vec3 {
             first: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             y: proto_packet::support::next_element::<u32, _>(&mut seq, 1, &self)?,
             y_setter: proto_packet::support::next_element::<u32, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

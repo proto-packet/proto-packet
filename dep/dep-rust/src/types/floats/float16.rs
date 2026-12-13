@@ -114,22 +114,101 @@ impl Float16 {
     /// Gets the shortest `f64` that rounds back to the float. (ex: `0.1`)
     ///
     /// # Note
-    /// - It is the value of the shortest decimal text of the float, as an `f64`.
+    /// - It uses the exact IEEE 754 rounding interval so asymmetric powers of 2 stay minimal.
     #[must_use]
     pub fn to_shortest_f64(self) -> f64 {
         let value: f64 = self.to_f64();
         if !value.is_finite() || value == 0.0 {
             return value;
         }
-        for precision in 0..5 {
-            let text: String = format!("{value:.precision$e}");
-            if let Ok(shortest) = text.parse::<f64>()
-                && Self::from_f64(shortest) == self
-            {
-                return shortest;
+        let mag_bits: u16 = self.bits & 0x7FFF;
+        let is_even: bool = mag_bits & 1 == 0;
+        let exp_field: i32 = i32::from(mag_bits >> Self::FRACTION_BITS);
+        let frac: u64 = u64::from(mag_bits & Self::FRACTION_MASK);
+        let (sig, bit_exp): (u64, i32) = if exp_field == 0 {
+            (frac, 1 - Self::BIAS - Self::FRACTION_BITS as i32)
+        } else {
+            (
+                frac | (1 << Self::FRACTION_BITS),
+                exp_field - Self::BIAS - Self::FRACTION_BITS as i32,
+            )
+        };
+        let asymmetric: bool = exp_field > 1 && frac == 0;
+        let (val_num, delta_lo, delta_hi, common_exp): (u128, u128, u128, i32) = if asymmetric {
+            (u128::from(sig) << 2, 1, 2, bit_exp - 2)
+        } else {
+            (u128::from(sig) << 1, 1, 1, bit_exp - 1)
+        };
+
+        let mut r_val: u128 = val_num;
+        let mut d_lo: u128 = delta_lo;
+        let mut d_hi: u128 = delta_hi;
+        let mut s: u128 = 1;
+        if common_exp >= 0 {
+            r_val <<= common_exp as u32;
+            d_lo <<= common_exp as u32;
+            d_hi <<= common_exp as u32;
+        } else {
+            s <<= common_exp.unsigned_abs();
+        }
+
+        let mut k: i32 = 0;
+        let mut hi: u128 = r_val + d_hi;
+        while hi > 10 * s || (is_even && hi == 10 * s) {
+            s *= 10;
+            k += 1;
+        }
+        while hi < s || (!is_even && hi == s) {
+            r_val *= 10;
+            d_lo *= 10;
+            d_hi *= 10;
+            hi = r_val + d_hi;
+            k -= 1;
+        }
+
+        let mut digits: u64 = 0;
+        loop {
+            let digit: u128 = r_val / s;
+            r_val %= s;
+            let low_ok: bool = if is_even { r_val <= d_lo } else { r_val < d_lo };
+            let high_ok: bool = if is_even {
+                r_val + d_hi >= s
+            } else {
+                r_val + d_hi > s
+            };
+            match (low_ok, high_ok) {
+                (false, false) => {
+                    digits = digits * 10 + digit as u64;
+                    r_val *= 10;
+                    d_lo *= 10;
+                    d_hi *= 10;
+                    k -= 1;
+                }
+                (true, false) => {
+                    digits = digits * 10 + digit as u64;
+                    break;
+                }
+                (false, true) => {
+                    digits = digits * 10 + digit as u64 + 1;
+                    break;
+                }
+                (true, true) => {
+                    let chosen: u64 = match (r_val * 2).cmp(&s) {
+                        std::cmp::Ordering::Less => digit as u64,
+                        std::cmp::Ordering::Greater => digit as u64 + 1,
+                        std::cmp::Ordering::Equal => digit as u64 + (digit as u64 & 1),
+                    };
+                    digits = digits * 10 + chosen;
+                    break;
+                }
             }
         }
-        value
+        let mag: f64 = if k >= 0 {
+            (digits as f64) * 10f64.powi(k)
+        } else {
+            (digits as f64) / 10f64.powi(-k)
+        };
+        if self.is_sign_negative() { -mag } else { mag }
     }
 }
 

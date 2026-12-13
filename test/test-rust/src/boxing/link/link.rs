@@ -285,15 +285,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LinkVisitor {
     {
         let mut value_: Option<u32> = None;
         let mut rest_: Option<crate::boxing::Chain> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "value" => proto_packet::support::set_field(
                     &mut value_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "value",
                 )?,
                 "rest" => proto_packet::support::set_field(
                     &mut rest_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<crate::boxing::Chain, _>(&mut map)?),
                     "rest",
                 )?,
@@ -310,11 +313,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LinkVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Link {
+        let value: super::Link = super::Link {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             rest: proto_packet::support::next_element::<crate::boxing::Chain, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

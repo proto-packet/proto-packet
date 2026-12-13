@@ -576,15 +576,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::VersionTwo = <super::VersionTwo as Default>::default();
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "is_new" => proto_packet::support::set_field(
                     &mut message.is_new,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<bool>, _>(&mut map)?,
                     "is_new",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.is_new,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<bool, _>(
                         &mut map,
                     )?),
@@ -592,11 +595,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
                 )?,
                 "id" => proto_packet::support::set_field(
                     &mut message.id,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "id",
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.id,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
@@ -604,6 +609,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
                 )?,
                 "score" => proto_packet::support::set_field(
                     &mut message.score,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<proto_packet::types::Float32>, _>(
                         &mut map,
                     )?,
@@ -611,6 +617,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.score,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::Float32,
                         _,
@@ -619,11 +626,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
                 )?,
                 "name" => proto_packet::support::set_field(
                     &mut message.name,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<String>, _>(&mut map)?,
                     "name",
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.name,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<String, _>(
                         &mut map,
                     )?),
@@ -631,11 +640,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
                 )?,
                 "notes" => proto_packet::support::set_field(
                     &mut message.notes,
+                    &mut seen[4],
                     proto_packet::support::next_value::<Option<Vec<String>>, _>(&mut map)?,
                     "notes",
                 )?,
                 "5" => proto_packet::support::set_field(
                     &mut message.notes,
+                    &mut seen[4],
                     Some(proto_packet::support::next_encoded_value::<Vec<String>, _>(
                         &mut map,
                     )?),
@@ -648,6 +659,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VersionTwoVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

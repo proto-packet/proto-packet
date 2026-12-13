@@ -719,10 +719,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
             >,
         > = None;
         let mut ten_: Option<Vec<crate::numbers::fixed::Prices>> = None;
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Fixed64<18, 2>,
                         _,
@@ -731,6 +733,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Fixed128<19, 2>,
                         _,
@@ -739,6 +742,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Fixed128<38, 38>,
                         _,
@@ -747,6 +751,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Fixed64<1, 0>,
                         _,
@@ -755,6 +760,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     proto_packet::support::next_value::<
                         Option<proto_packet::types::Fixed64<10, 2>>,
                         _,
@@ -763,6 +769,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Fixed64<10, 2>>,
                         _,
@@ -771,6 +778,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         [proto_packet::types::Fixed128<30, 10>; 2],
                         _,
@@ -779,6 +787,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<proto_packet::types::Fixed64<5, 0>>,
                         _,
@@ -787,6 +796,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "nine" => proto_packet::support::set_field(
                     &mut nine_,
+                    &mut seen[8],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             proto_packet::types::Fixed64<10, 2>,
@@ -798,6 +808,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
                 )?,
                 "ten" => proto_packet::support::set_field(
                     &mut ten_,
+                    &mut seen[9],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::numbers::fixed::Prices>,
                         _,
@@ -825,7 +836,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::FixedFields {
+        let value: super::FixedFields = super::FixedFields {
             one: proto_packet::support::next_element::<proto_packet::types::Fixed64<18, 2>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -863,6 +874,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedFieldsVisitor {
             ten: proto_packet::support::next_element::<Vec<crate::numbers::fixed::Prices>, _>(
                 &mut seq, 9, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 10, &self)?;
+        Ok(value)
     }
 }

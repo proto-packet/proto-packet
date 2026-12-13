@@ -314,15 +314,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
         let mut id_: Option<u8> = None;
         let mut texts_: Option<crate::structs::layout::Texts> = None;
         let mut note_: Option<String> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "id" => proto_packet::support::set_field(
                     &mut id_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "id",
                 )?,
                 "texts" => proto_packet::support::set_field(
                     &mut texts_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         crate::structs::layout::Texts,
                         _,
@@ -331,6 +334,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
                 )?,
                 "note" => proto_packet::support::set_field(
                     &mut note_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "note",
                 )?,
@@ -348,12 +352,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TextHolderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::TextHolder {
+        let value: super::TextHolder = super::TextHolder {
             id: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             texts: proto_packet::support::next_element::<crate::structs::layout::Texts, _>(
                 &mut seq, 1, &self,
             )?,
             note: proto_packet::support::next_element::<String, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

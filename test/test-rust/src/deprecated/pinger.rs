@@ -63,6 +63,10 @@ impl<S: self::Pinger> proto_packet::service::Service for PingerService<S> {
 
     const CALLS: &'static [&'static str] = &["ping", "old_ping"];
 
+    fn supports_format(&self, format: proto_packet::service::Format) -> bool {
+        proto_packet::support::supports_serial_format(format)
+    }
+
     async fn handle(
         &self,
         context: &Self::Context,

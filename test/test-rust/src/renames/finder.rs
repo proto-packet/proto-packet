@@ -56,6 +56,10 @@ impl<S: self::Finder> proto_packet::service::Service for FinderService<S> {
 
     const CALLS: &'static [&'static str] = &["get"];
 
+    fn supports_format(&self, format: proto_packet::service::Format) -> bool {
+        proto_packet::support::supports_serial_format(format)
+    }
+
     async fn handle(
         &self,
         context: &Self::Context,

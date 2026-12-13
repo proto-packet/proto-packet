@@ -540,10 +540,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::VariantMessage = <super::VariantMessage as Default>::default();
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<crate::variants::shapes::Shape>, _>(
                         &mut map,
                     )?,
@@ -551,6 +553,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::variants::shapes::Shape,
                         _,
@@ -559,6 +562,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<
                         Option<Vec<crate::variants::shapes::Shape>>,
                         _,
@@ -567,6 +571,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         Vec<crate::variants::shapes::Shape>,
                         _,
@@ -575,6 +580,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     proto_packet::support::next_value::<
                         Option<
                             std::collections::BTreeMap<
@@ -588,6 +594,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         std::collections::BTreeMap<
                             crate::variants::shapes::Shape,
@@ -604,6 +611,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

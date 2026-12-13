@@ -447,10 +447,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
             std::collections::BTreeMap<crate::enums::colors::Level, crate::enums::colors::Color>,
         > = None;
         let mut four_: Option<[crate::enums::colors::Level; 2]> = None;
+        let mut seen: [bool; 4] = [false; 4];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::enums::colors::Color>,
                         _,
@@ -459,6 +461,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         [crate::enums::colors::Color; 3],
                         _,
@@ -467,6 +470,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             crate::enums::colors::Level,
@@ -478,6 +482,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<[crate::enums::colors::Level; 2]>, _>(
                         &mut map,
                     )?,
@@ -498,7 +503,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::EnumCollections {
+        let value: super::EnumCollections = super::EnumCollections {
             one: proto_packet::support::next_element::<Vec<crate::enums::colors::Color>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -515,6 +520,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumCollectionsVisitor {
             four: proto_packet::support::next_element::<Option<[crate::enums::colors::Level; 2]>, _>(
                 &mut seq, 3, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 4, &self)?;
+        Ok(value)
     }
 }

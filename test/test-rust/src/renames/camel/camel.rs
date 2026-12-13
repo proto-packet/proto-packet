@@ -263,10 +263,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CamelVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut foo_bar_: Option<u8> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "fooBar" => proto_packet::support::set_field(
                     &mut foo_bar_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "fooBar",
                 )?,
@@ -282,8 +284,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for CamelVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Camel {
+        let value: super::Camel = super::Camel {
             foo_bar: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

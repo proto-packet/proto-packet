@@ -287,15 +287,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PairVisitor {
     {
         let mut first_: Option<u8> = None;
         let mut second_: Option<u16> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "first" => proto_packet::support::set_field(
                     &mut first_,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "first",
                 )?,
                 "second" => proto_packet::support::set_field(
                     &mut second_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u16, _>(&mut map)?),
                     "second",
                 )?,
@@ -312,9 +315,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PairVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Pair {
+        let value: super::Pair = super::Pair {
             first: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
             second: proto_packet::support::next_element::<u16, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

@@ -491,15 +491,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::Tree = <super::Tree as Default>::default();
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "value" => proto_packet::support::set_field(
                     &mut message.value,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "value",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.value,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
@@ -507,6 +510,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
                 )?,
                 "left" => proto_packet::support::set_field(
                     &mut message.left,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Box<crate::boxing::Tree>>, _>(
                         &mut map,
                     )?,
@@ -514,6 +518,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.left,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::boxing::Tree,
                         _,
@@ -522,6 +527,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
                 )?,
                 "right" => proto_packet::support::set_field(
                     &mut message.right,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<Box<crate::boxing::Tree>>, _>(
                         &mut map,
                     )?,
@@ -529,6 +535,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.right,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::boxing::Tree,
                         _,
@@ -542,6 +549,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

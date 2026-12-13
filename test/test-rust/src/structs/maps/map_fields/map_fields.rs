@@ -697,10 +697,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
         > = None;
         let mut seven_: Option<std::collections::BTreeMap<u32, crate::structs::empty::Empty>> =
             None;
+        let mut seen: [bool; 7] = [false; 7];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<u32, u64>,
                         _,
@@ -709,6 +711,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<String, String>,
                         _,
@@ -717,6 +720,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             crate::structs::nested::Point,
@@ -728,6 +732,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<Vec<u8>, Vec<String>>,
                         _,
@@ -736,6 +741,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<u8, std::collections::BTreeMap<u8, bool>>,
                         _,
@@ -744,6 +750,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     proto_packet::support::next_value::<
                         Option<
                             std::collections::BTreeMap<
@@ -757,6 +764,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<u32, crate::structs::empty::Empty>,
                         _,
@@ -781,7 +789,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::MapFields {
+        let value: super::MapFields = super::MapFields {
             one: proto_packet::support::next_element::<std::collections::BTreeMap<u32, u64>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -817,6 +825,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for MapFieldsVisitor {
                 std::collections::BTreeMap<u32, crate::structs::empty::Empty>,
                 _,
             >(&mut seq, 6, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 7, &self)?;
+        Ok(value)
     }
 }

@@ -261,10 +261,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HolderVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut point_: Option<crate::deprecated::OldPoint> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "point" => proto_packet::support::set_field(
                     &mut point_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::deprecated::OldPoint,
                         _,
@@ -283,10 +285,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HolderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Holder {
+        let value: super::Holder = super::Holder {
             point: proto_packet::support::next_element::<crate::deprecated::OldPoint, _>(
                 &mut seq, 0, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

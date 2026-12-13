@@ -293,3 +293,47 @@ fn serde() {
     );
     assert!(postcard::from_bytes::<BigInt>(&[2, 0x7F, 0x00]).is_err());
 }
+
+#[test]
+fn large_decimal_round_trips() {
+    // Leading zeros are trimmed before base conversion.
+    let zero_count: usize = if cfg!(miri) { 1_000 } else { 100_000 };
+    assert_eq!(
+        int(&format!("{}42", "0".repeat(zero_count))),
+        BigInt::from(42)
+    );
+    assert_eq!(
+        int(&format!("-{}42", "0".repeat(zero_count))),
+        BigInt::from(-42)
+    );
+
+    // Round-trip across schoolbook, Karatsuba, Knuth, and Newton-Raphson thresholds.
+    let sizes: &[usize] = if cfg!(miri) {
+        &[350]
+    } else {
+        &[255, 256, 257, 350, 512, 1_000, 5_000, 20_000]
+    };
+    for &digits in sizes {
+        let pow10: String = format!("1{}", "0".repeat(digits));
+        let nines: String = "9".repeat(digits);
+        let pattern: String = "1234567890987654321".chars().cycle().take(digits).collect();
+        let samples: Vec<String> = if cfg!(miri) {
+            vec![pow10, format!("-{nines}"), pattern]
+        } else {
+            vec![
+                pow10.clone(),
+                format!("-{pow10}"),
+                nines.clone(),
+                format!("-{nines}"),
+                pattern.clone(),
+                format!("-{pattern}"),
+            ]
+        };
+        for text in samples {
+            let parsed: BigInt = int(text.as_str());
+            assert_eq!(parsed.to_string(), text, "digits={digits}");
+            let encoded: Vec<u8> = encode_to_vec(&parsed).unwrap();
+            assert_eq!(BigInt::from_bytes(encoded).unwrap(), parsed);
+        }
+    }
+}

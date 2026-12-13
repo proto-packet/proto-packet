@@ -262,10 +262,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeStructVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut large_: Option<Box<[u8; 4194304]>> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "large" => proto_packet::support::set_field(
                     &mut large_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<Box<[u8; 4194304]>, _>(
                         &mut map,
                     )?),
@@ -283,10 +285,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LargeStructVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::LargeStruct {
+        let value: super::LargeStruct = super::LargeStruct {
             large: proto_packet::support::next_element::<Box<[u8; 4194304]>, _>(
                 &mut seq, 0, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

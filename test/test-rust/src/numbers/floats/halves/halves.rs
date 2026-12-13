@@ -298,10 +298,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HalvesVisitor {
     {
         let mut a_: Option<proto_packet::types::Float16> = None;
         let mut b_: Option<proto_packet::types::Float16> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "a" => proto_packet::support::set_field(
                     &mut a_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float16,
                         _,
@@ -310,6 +312,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HalvesVisitor {
                 )?,
                 "b" => proto_packet::support::set_field(
                     &mut b_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float16,
                         _,
@@ -329,13 +332,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HalvesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Halves {
+        let value: super::Halves = super::Halves {
             a: proto_packet::support::next_element::<proto_packet::types::Float16, _>(
                 &mut seq, 0, &self,
             )?,
             b: proto_packet::support::next_element::<proto_packet::types::Float16, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

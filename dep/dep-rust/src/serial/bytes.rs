@@ -1,5 +1,5 @@
-use crate::serial::{decode_base64, encode_base64};
-use serde::de::{Error, SeqAccess, Unexpected, Visitor};
+use crate::serial::{ArrayLen, decode_base64, encode_base64};
+use serde::de::{Error, IgnoredAny, SeqAccess, Unexpected, Visitor};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use std::fmt::Formatter;
 
@@ -37,16 +37,32 @@ impl Serialize for Bytes {
     }
 }
 
+impl Bytes {
+    //! Deserialization
+
+    /// Deserializes bytes, rejecting lengths other than `expected_len` when set.
+    pub(crate) fn deserialize_exact<'de, D>(
+        deserializer: D,
+        expected_len: Option<usize>,
+    ) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let visitor: BytesVisitor = BytesVisitor { expected_len };
+        if deserializer.is_human_readable() {
+            deserializer.deserialize_str(visitor)
+        } else {
+            deserializer.deserialize_byte_buf(visitor)
+        }
+    }
+}
+
 impl<'de> Deserialize<'de> for Bytes {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
-        if deserializer.is_human_readable() {
-            deserializer.deserialize_str(BytesVisitor)
-        } else {
-            deserializer.deserialize_byte_buf(BytesVisitor)
-        }
+        Self::deserialize_exact(deserializer, None)
     }
 }
 
@@ -65,7 +81,9 @@ where
 /// The visitor of [Bytes], as base-64 text or as bytes.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
-struct BytesVisitor;
+struct BytesVisitor {
+    expected_len: Option<usize>,
+}
 
 impl<'de> Visitor<'de> for BytesVisitor {
     type Value = Bytes;
@@ -78,15 +96,44 @@ impl<'de> Visitor<'de> for BytesVisitor {
     where
         E: Error,
     {
-        decode_base64(text)
-            .map(Bytes::new)
-            .ok_or_else(|| E::invalid_value(Unexpected::Str(text), &self))
+        if let Some(expected) = self.expected_len {
+            let Some(expected_text) = expected.div_ceil(3).checked_mul(4) else {
+                return Err(E::invalid_length(0, &ArrayLen(expected)));
+            };
+            let raw: &[u8] = text.as_bytes();
+            if !raw.len().is_multiple_of(4) {
+                return Err(E::invalid_value(Unexpected::Str(text), &self));
+            }
+            if raw.len() != expected_text {
+                let padding: usize = raw
+                    .iter()
+                    .rev()
+                    .take(2)
+                    .take_while(|c: &&u8| **c == b'=')
+                    .count();
+                let actual: usize = (raw.len() / 4) * 3 - padding;
+                return Err(E::invalid_length(actual, &ArrayLen(expected)));
+            }
+        }
+        let bytes: Vec<u8> =
+            decode_base64(text).ok_or_else(|| E::invalid_value(Unexpected::Str(text), &self))?;
+        if let Some(expected) = self.expected_len
+            && bytes.len() != expected
+        {
+            return Err(E::invalid_length(bytes.len(), &ArrayLen(expected)));
+        }
+        Ok(Bytes::new(bytes))
     }
 
     fn visit_bytes<E>(self, bytes: &[u8]) -> Result<Self::Value, E>
     where
         E: Error,
     {
+        if let Some(expected) = self.expected_len
+            && bytes.len() != expected
+        {
+            return Err(E::invalid_length(bytes.len(), &ArrayLen(expected)));
+        }
         Ok(Bytes::new(bytes.to_vec()))
     }
 
@@ -94,6 +141,11 @@ impl<'de> Visitor<'de> for BytesVisitor {
     where
         E: Error,
     {
+        if let Some(expected) = self.expected_len
+            && bytes.len() != expected
+        {
+            return Err(E::invalid_length(bytes.len(), &ArrayLen(expected)));
+        }
         Ok(Bytes::new(bytes))
     }
 
@@ -101,10 +153,28 @@ impl<'de> Visitor<'de> for BytesVisitor {
     where
         A: SeqAccess<'de>,
     {
-        let mut bytes: Vec<u8> = Vec::default();
-        while let Some(byte) = seq.next_element::<u8>()? {
-            bytes.push(byte);
+        match self.expected_len {
+            Some(expected) => {
+                let cap: usize = seq.size_hint().unwrap_or(0).min(expected).min(4096);
+                let mut bytes: Vec<u8> = Vec::with_capacity(cap);
+                while bytes.len() < expected {
+                    let Some(byte) = seq.next_element::<u8>()? else {
+                        return Err(A::Error::invalid_length(bytes.len(), &ArrayLen(expected)));
+                    };
+                    bytes.push(byte);
+                }
+                if seq.next_element::<IgnoredAny>()?.is_some() {
+                    return Err(A::Error::invalid_length(expected + 1, &ArrayLen(expected)));
+                }
+                Ok(Bytes::new(bytes))
+            }
+            None => {
+                let mut bytes: Vec<u8> = Vec::with_capacity(seq.size_hint().unwrap_or(0).min(4096));
+                while let Some(byte) = seq.next_element::<u8>()? {
+                    bytes.push(byte);
+                }
+                Ok(Bytes::new(bytes))
+            }
         }
-        Ok(Bytes::new(bytes))
     }
 }

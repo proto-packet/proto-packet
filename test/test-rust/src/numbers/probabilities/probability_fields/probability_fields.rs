@@ -619,10 +619,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
             >,
         > = None;
         let mut eight_: Option<Vec<crate::numbers::probabilities::Odds>> = None;
+        let mut seen: [bool; 8] = [false; 8];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Probability8,
                         _,
@@ -631,6 +633,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Probability16,
                         _,
@@ -639,6 +642,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Probability32,
                         _,
@@ -647,6 +651,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<
                         Option<proto_packet::types::Probability8>,
                         _,
@@ -655,6 +660,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Probability32>,
                         _,
@@ -663,6 +669,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         [proto_packet::types::Probability16; 3],
                         _,
@@ -671,6 +678,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             proto_packet::types::Probability8,
@@ -682,6 +690,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::numbers::probabilities::Odds>,
                         _,
@@ -707,7 +716,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::ProbabilityFields {
+        let value: super::ProbabilityFields = super::ProbabilityFields {
             one: proto_packet::support::next_element::<proto_packet::types::Probability8, _>(
                 &mut seq, 0, &self,
             )?,
@@ -738,6 +747,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityFieldsVisitor {
                 Vec<crate::numbers::probabilities::Odds>,
                 _,
             >(&mut seq, 7, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 8, &self)?;
+        Ok(value)
     }
 }

@@ -289,10 +289,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PotVisitor {
     {
         let mut bud_: Option<crate::levels::structs::Bud> = None;
         let mut buds_: Option<Vec<crate::levels::structs::Bud>> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "bud" => proto_packet::support::set_field(
                     &mut bud_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::levels::structs::Bud,
                         _,
@@ -301,6 +303,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PotVisitor {
                 )?,
                 "buds" => proto_packet::support::set_field(
                     &mut buds_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::levels::structs::Bud>,
                         _,
@@ -320,13 +323,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PotVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Pot {
+        let value: super::Pot = super::Pot {
             bud: proto_packet::support::next_element::<crate::levels::structs::Bud, _>(
                 &mut seq, 0, &self,
             )?,
             buds: proto_packet::support::next_element::<Vec<crate::levels::structs::Bud>, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

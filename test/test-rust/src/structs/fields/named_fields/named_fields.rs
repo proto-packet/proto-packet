@@ -243,10 +243,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut one_: Option<crate::structs::fields::GeneralFields> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::structs::fields::GeneralFields,
                         _,
@@ -265,10 +267,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::NamedFields {
+        let value: super::NamedFields = super::NamedFields {
             one: proto_packet::support::next_element::<crate::structs::fields::GeneralFields, _>(
                 &mut seq, 0, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

@@ -273,10 +273,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
     {
         let mut one_: Option<proto_packet::types::Uuid> = None;
         let mut two_: Option<String> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Uuid,
                         _,
@@ -285,6 +287,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "two",
                 )?,
@@ -301,11 +304,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SpecialTypesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::SpecialTypes {
+        let value: super::SpecialTypes = super::SpecialTypes {
             one: proto_packet::support::next_element::<proto_packet::types::Uuid, _>(
                 &mut seq, 0, &self,
             )?,
             two: proto_packet::support::next_element::<String, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

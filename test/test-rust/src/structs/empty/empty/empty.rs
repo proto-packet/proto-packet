@@ -204,10 +204,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
         Ok(super::Empty {})
     }
 
-    fn visit_seq<A>(self, _seq: A) -> Result<Self::Value, A::Error>
+    fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Empty {})
+        let value: super::Empty = super::Empty {};
+        proto_packet::support::end_seq(&mut seq, 0, &self)?;
+        Ok(value)
     }
 }

@@ -581,10 +581,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
         let mut buds_: Option<Vec<crate::levels::structs::Bud>> = None;
         let mut labels_: Option<std::collections::BTreeMap<u8, crate::levels::structs::Bud>> = None;
         let mut next_: Option<Box<crate::levels::structs::Branch>> = None;
+        let mut seen: [bool; 7] = [false; 7];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "leaf" => proto_packet::support::set_field(
                     &mut leaf_,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<crate::levels::structs::Leaf>, _>(
                         &mut map,
                     )?,
@@ -592,6 +594,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 )?,
                 "twig" => proto_packet::support::set_field(
                     &mut twig_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<crate::levels::structs::Twig>, _>(
                         &mut map,
                     )?,
@@ -599,6 +602,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 )?,
                 "bud" => proto_packet::support::set_field(
                     &mut bud_,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<crate::levels::structs::Bud>, _>(
                         &mut map,
                     )?,
@@ -606,6 +610,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 )?,
                 "pair" => proto_packet::support::set_field(
                     &mut pair_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<[crate::levels::structs::Bud; 2]>, _>(
                         &mut map,
                     )?,
@@ -613,6 +618,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 )?,
                 "buds" => proto_packet::support::set_field(
                     &mut buds_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::levels::structs::Bud>,
                         _,
@@ -621,6 +627,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 )?,
                 "labels" => proto_packet::support::set_field(
                     &mut labels_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<u8, crate::levels::structs::Bud>,
                         _,
@@ -629,6 +636,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 )?,
                 "next" => proto_packet::support::set_field(
                     &mut next_,
+                    &mut seen[6],
                     proto_packet::support::next_value::<
                         Option<Box<crate::levels::structs::Branch>>,
                         _,
@@ -653,7 +661,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Branch {
+        let value: super::Branch = super::Branch {
             leaf: proto_packet::support::next_element::<Option<crate::levels::structs::Leaf>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -677,6 +685,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BranchVisitor {
                 Option<Box<crate::levels::structs::Branch>>,
                 _,
             >(&mut seq, 6, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 7, &self)?;
+        Ok(value)
     }
 }

@@ -83,24 +83,46 @@ impl UnknownFields {
             .filter(|field: &FieldRef<'_>| known_tags.binary_search(&field.tag()).is_err()))
     }
 
-    /// Adds the field with the `tag` & the encoded `value`, in the order of the tag numbers.
-    ///
-    /// Returns `false` if there already is a field with the `tag`.
+    /// Appends the field with the `tag` and the encoded `value`.
     ///
     /// # Note
     /// - The type of the message has no field with the `tag`.
+    /// - Call [Self::finish_fields] once every field is pushed to sort and check for repeats.
+    ///
+    /// # Errors
+    /// Returns the repeated tag number if all tag numbers are already present or duplicated.
     #[cfg(feature = "serde")]
-    pub(crate) fn add_field(&mut self, tag: u16, value: Vec<u8>) -> bool {
-        match self
+    pub(crate) fn push_field(&mut self, tag: u16, value: Vec<u8>) -> Result<(), u16> {
+        if self.fields.len() == usize::from(u16::MAX) {
+            self.finish_fields()?;
+            return Err(tag);
+        }
+        self.fields.push((tag, value));
+        Ok(())
+    }
+
+    /// Sorts the fields by tag number and checks for repeated tag numbers.
+    ///
+    /// # Errors
+    /// Returns a repeated tag number if any tag appears more than once.
+    #[cfg(feature = "serde")]
+    pub(crate) fn finish_fields(&mut self) -> Result<(), u16> {
+        if self.fields.len() <= 1 {
+            return Ok(());
+        }
+        if !self
             .fields
-            .binary_search_by_key(&tag, |(field, _): &(u16, Vec<u8>)| *field)
+            .is_sorted_by_key(|(tag, _): &(u16, Vec<u8>)| *tag)
         {
-            Ok(_) => false,
-            Err(index) => {
-                self.fields.insert(index, (tag, value));
-                true
+            self.fields
+                .sort_unstable_by_key(|(tag, _): &(u16, Vec<u8>)| *tag);
+        }
+        for pair in self.fields.windows(2) {
+            if pair[0].0 == pair[1].0 {
+                return Err(pair[0].0);
             }
         }
+        Ok(())
     }
 
     /// Adds the `field`.

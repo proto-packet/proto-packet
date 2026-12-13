@@ -2,6 +2,22 @@ use crate::Error;
 use crate::io::{Element, decode, encode_to_vec};
 use crate::service::{ClientError, Format, ServiceError, ServiceErrorReason};
 
+/// Checks if the `format` is supported for a service without serde forms.
+#[must_use]
+pub const fn supports_format(format: Format) -> bool {
+    matches!(format, Format::Binary)
+}
+
+/// Checks if the `format` is supported for a service with serde forms.
+#[cfg(feature = "serde")]
+#[must_use]
+pub const fn supports_serial_format(format: Format) -> bool {
+    match format {
+        Format::Binary => true,
+        Format::Json => cfg!(feature = "json"),
+    }
+}
+
 /// Decodes the `request` of a call in the `format`, for a type without serde forms.
 ///
 /// # Errors
@@ -29,10 +45,8 @@ where
     T: Element,
 {
     match format {
-        Format::Binary => encode_to_vec(response).map_err(|error: Error| {
-            ServiceError::from(ServiceErrorReason::InternalServerError)
-                .with_message(error.to_string())
-        }),
+        Format::Binary => encode_to_vec(response)
+            .map_err(|_| ServiceError::from(ServiceErrorReason::InternalServerError)),
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }
 }
@@ -73,12 +87,8 @@ where
     match format {
         Format::Binary => encode_response(format, response),
         #[cfg(feature = "json")]
-        Format::Json => serde_json::to_vec(&crate::serial::Ser::new(response)).map_err(
-            |error: serde_json::Error| {
-                ServiceError::from(ServiceErrorReason::InternalServerError)
-                    .with_message(error.to_string())
-            },
-        ),
+        Format::Json => serde_json::to_vec(&crate::serial::Ser::new(response))
+            .map_err(|_| ServiceError::from(ServiceErrorReason::InternalServerError)),
         #[cfg(not(feature = "json"))]
         Format::Json => Err(ServiceErrorReason::UnsupportedMediaType.into()),
     }

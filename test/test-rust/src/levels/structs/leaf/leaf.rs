@@ -264,10 +264,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LeafVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut value_: Option<u32> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "value" => proto_packet::support::set_field(
                     &mut value_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "value",
                 )?,
@@ -283,8 +285,10 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LeafVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Leaf {
+        let value: super::Leaf = super::Leaf {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

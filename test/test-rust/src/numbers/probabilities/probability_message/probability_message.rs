@@ -422,10 +422,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityMessageVisitor {
     {
         let mut message: super::ProbabilityMessage =
             <super::ProbabilityMessage as Default>::default();
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<
                         Option<proto_packet::types::Probability8>,
                         _,
@@ -434,6 +436,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityMessageVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::Probability8,
                         _,
@@ -442,6 +445,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityMessageVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<
                         Option<proto_packet::types::Probability32>,
                         _,
@@ -450,6 +454,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityMessageVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::Probability32,
                         _,
@@ -463,6 +468,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ProbabilityMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

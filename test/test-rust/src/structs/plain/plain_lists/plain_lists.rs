@@ -625,10 +625,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
         let mut six_: Option<Vec<crate::structs::plain::Padded>> = None;
         let mut seven_: Option<Vec<proto_packet::types::Float64>> = None;
         let mut eight_: Option<Vec<char>> = None;
+        let mut seen: [bool; 8] = [false; 8];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::nested::Point>,
                         _,
@@ -637,6 +639,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Vector>,
                         _,
@@ -645,6 +648,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Triangle>,
                         _,
@@ -653,6 +657,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Weighted>,
                         _,
@@ -661,6 +666,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Glyph>,
                         _,
@@ -669,6 +675,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::plain::Padded>,
                         _,
@@ -677,6 +684,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Float64>,
                         _,
@@ -685,6 +693,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<Vec<char>, _>(&mut map)?),
                     "eight",
                 )?,
@@ -707,7 +716,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::PlainLists {
+        let value: super::PlainLists = super::PlainLists {
             one: proto_packet::support::next_element::<Vec<crate::structs::nested::Point>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -730,6 +739,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for PlainListsVisitor {
                 &mut seq, 6, &self,
             )?,
             eight: proto_packet::support::next_element::<Vec<char>, _>(&mut seq, 7, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 8, &self)?;
+        Ok(value)
     }
 }

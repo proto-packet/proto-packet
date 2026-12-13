@@ -290,15 +290,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagsVisitor {
     {
         let mut set_: Option<bool> = None;
         let mut count_: Option<u8> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "set" => proto_packet::support::set_field(
                     &mut set_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "set",
                 )?,
                 "count" => proto_packet::support::set_field(
                     &mut count_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "count",
                 )?,
@@ -315,9 +318,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Flags {
+        let value: super::Flags = super::Flags {
             set: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
             count: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

@@ -111,11 +111,41 @@ fn half_conversions() {
         (0x7BFF, "65500"),
         (0x3C01, "1.001"),
         (0x0001, "0.00000006"),
+        (0x2400, "0.01563"),
+        (0xA400, "-0.01563"),
         (0x7E00, "NaN"),
         (0xFC00, "-inf"),
     ];
     for (bits, text) in test_cases {
         assert_eq!(half(*bits).to_string(), *text, "{bits:#06X}");
+    }
+}
+
+#[test]
+#[cfg(not(miri))]
+fn half_shortest_is_minimal() {
+    // Every finite non-zero `f16` has no strictly shorter decimal rounding back to it.
+    for bits in 1..=0x7BFFu16 {
+        let value: Float16 = half(bits);
+        let shortest: f64 = value.to_shortest_f64();
+        assert_eq!(Float16::from_f64(shortest), value, "{bits:#06X}");
+        let formatted: String = format!("{shortest:e}");
+        let (mantissa, exp_str): (&str, &str) = formatted.split_once('e').unwrap();
+        let digits: String = mantissa.chars().filter(|c: &char| *c != '.').collect();
+        let exp: i32 = exp_str.parse().unwrap();
+        if digits.len() <= 1 {
+            continue;
+        }
+        let prefix: u64 = digits[..digits.len() - 1].parse().unwrap();
+        let scale: i32 = exp - (digits.len() as i32 - 2);
+        for candidate in [prefix, prefix + 1] {
+            let f: f64 = format!("{candidate}e{scale}").parse().unwrap();
+            assert_ne!(
+                Float16::from_f64(f),
+                value,
+                "shorter decimal {f} exists for {bits:#06X} (got {shortest})"
+            );
+        }
     }
 }
 
@@ -261,6 +291,124 @@ fn quad_text_round_trips() {
         "", "-", "1.", ".5", "1e", "1e+", "+1", " 1", "1 ", "0x1", "inf", "nan", "1,5",
     ] {
         assert_eq!(Float128::from_text(text), None, "{text:?}");
+    }
+}
+
+/// Multiplies a decimal digit string by 5.
+fn mul_decimal_by_5(digits: &str) -> String {
+    let mut out: Vec<u8> = Vec::with_capacity(digits.len() + 1);
+    let mut carry: u32 = 0;
+    for byte in digits.bytes().rev() {
+        let value: u32 = u32::from(byte - b'0') * 5 + carry;
+        out.push(b'0' + (value % 10) as u8);
+        carry = value / 10;
+    }
+    if carry > 0 {
+        out.push(b'0' + carry as u8);
+    }
+    out.reverse();
+    String::from_utf8(out).unwrap()
+}
+
+#[test]
+fn quad_asymmetric_and_long_decimals() {
+    // Asymmetric powers of 2 emit the shortest decimal and round-trip cleanly.
+    let asymmetric_exps: &[u128] = if cfg!(miri) {
+        &[0x3FF9, 0x3FFF, 0x4000]
+    } else {
+        &[
+            1, 2, 3, 4, 10, 100, 0x3FF0, 0x3FF8, 0x3FF9, 0x3FFA, 0x3FFB, 0x3FFC, 0x3FFD, 0x3FFE,
+            0x3FFF, 0x4000, 0x4001, 0x4002, 0x4010, 0x7FFD, 0x7FFE,
+        ]
+    };
+    for &exp in asymmetric_exps {
+        let value: Float128 = quad(exp << 112);
+        let text: String = value.to_text();
+        assert_eq!(
+            quad_text(text.as_str()),
+            value,
+            "exp={exp:#06X} text={text}"
+        );
+        // Verify no strictly shorter decimal rounds back to `value`.
+        let (mantissa, sci_exp): (String, i64) = if let Some((m, e)) = text.split_once('e') {
+            (m.replace('.', ""), e.parse().unwrap())
+        } else {
+            let trimmed: &str = text.trim_end_matches(".0");
+            if let Some((int_part, frac_part)) = trimmed.split_once('.') {
+                let combined: String = format!("{int_part}{frac_part}");
+                let lead: usize = combined.bytes().position(|b: u8| b != b'0').unwrap();
+                let sig: String = combined[lead..].trim_end_matches('0').to_string();
+                let exp: i64 = int_part.len() as i64 - 1 - lead as i64;
+                (sig, exp)
+            } else {
+                let sig: String = trimmed.trim_end_matches('0').to_string();
+                (sig, trimmed.len() as i64 - 1)
+            }
+        };
+        if mantissa.len() > 1 {
+            let prefix: &str = &mantissa[..mantissa.len() - 1];
+            let scale: i64 = sci_exp - (prefix.len() as i64 - 1);
+            let lo: String = format!("{prefix}e{scale}");
+            assert_ne!(
+                quad_text(lo.as_str()),
+                value,
+                "shorter decimal {lo} exists for exp={exp:#06X} (got {text})"
+            );
+            let mut hi_bytes: Vec<u8> = prefix.as_bytes().to_vec();
+            let mut carry: bool = true;
+            for byte in hi_bytes.iter_mut().rev() {
+                if *byte == b'9' {
+                    *byte = b'0';
+                } else {
+                    *byte += 1;
+                    carry = false;
+                    break;
+                }
+            }
+            if carry {
+                hi_bytes.insert(0, b'1');
+            }
+            let hi: String = format!("{}e{scale}", String::from_utf8(hi_bytes).unwrap());
+            assert_ne!(
+                quad_text(hi.as_str()),
+                value,
+                "shorter decimal {hi} exists for exp={exp:#06X} (got {text})"
+            );
+        }
+    }
+
+    // Large zero runs cancel large exponents without overflow or false zero/infinity.
+    let zeros_small: usize = if cfg!(miri) { 1_000 } else { 1_000_000 };
+    let big_int_cancel: String = format!("1{}e-{}", "0".repeat(zeros_small + 1), zeros_small + 1);
+    assert_eq!(quad_text(big_int_cancel.as_str()), Float128::from(1.0));
+    let big_frac_cancel: String = format!("0.{}1e+{}", "0".repeat(zeros_small), zeros_small + 1);
+    assert_eq!(quad_text(big_frac_cancel.as_str()), Float128::from(1.0));
+    let neg_frac_cancel: String = format!("-0.{}5e+{}", "0".repeat(zeros_small), zeros_small + 1);
+    assert_eq!(quad_text(neg_frac_cancel.as_str()), Float128::from(-5.0));
+
+    // Exact binary128 midpoint with sticky digits past full precision.
+    let mut five_pow_113: String = "1".to_string();
+    for _ in 0..113 {
+        five_pow_113 = mul_decimal_by_5(five_pow_113.as_str());
+    }
+    let frac_113: String = format!("{five_pow_113:0>113}");
+    let exact_mid: String = format!("1.{frac_113}");
+    assert_eq!(quad_text(exact_mid.as_str()).to_bits(), QUAD_ONE);
+
+    let trailing_zeros: String = format!("1.{frac_113}{}", "0".repeat(zeros_small));
+    assert_eq!(quad_text(trailing_zeros.as_str()).to_bits(), QUAD_ONE);
+
+    #[cfg(not(miri))]
+    {
+        let above_mid_sticky: String = format!("1.{frac_113}{}1", "0".repeat(12_000));
+        assert_eq!(quad_text(above_mid_sticky.as_str()).to_bits(), QUAD_ONE | 1);
+
+        let repeating: String = format!("1.{}", "3".repeat(15_000));
+        let short_repeating: String = format!("1.{}", "3".repeat(60));
+        assert_eq!(
+            quad_text(repeating.as_str()),
+            quad_text(short_repeating.as_str())
+        );
     }
 }
 

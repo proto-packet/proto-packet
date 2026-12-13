@@ -280,10 +280,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
     {
         let mut one_: Option<proto_packet::types::Float32> = None;
         let mut two_: Option<proto_packet::types::Float64> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
@@ -292,6 +294,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float64,
                         _,
@@ -311,13 +314,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FloatFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::FloatFields {
+        let value: super::FloatFields = super::FloatFields {
             one: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 0, &self,
             )?,
             two: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

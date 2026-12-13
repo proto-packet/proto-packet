@@ -8,10 +8,7 @@ impl Float128 {
     //! Text
     //!
     //! The text of a float is its shortest decimal that is read back as the float.
-    //! The math is exact, with integers of any size, so it is slow but never wrong.
-
-    /// The most significant digits any float needs to be read back as itself.
-    const MAX_DIGITS: u32 = 36;
+    //! It uses exact interval arithmetic on big integers to extract the shortest digits in one pass.
 
     /// The text of the NaN.
     const NAN_TEXT: &'static str = "NaN";
@@ -26,7 +23,7 @@ impl Float128 {
     ///
     /// # Note
     /// - A finite float is laid out like the text of an `f64` in JSON. (ex: `0.1`, `1.5e+300`)
-    /// - The NaN is `NaN`, & infinities are `Infinity` & `-Infinity`.
+    /// - The NaN is `NaN`, and infinities are `Infinity` and `-Infinity`.
     #[must_use]
     pub fn to_text(self) -> String {
         match self.parts() {
@@ -37,74 +34,100 @@ impl Float128 {
         }
     }
 
-    /// Gets the shortest decimal of the float of the `significand` & the `bit_exp`.
+    /// Gets the shortest decimal of the float of the `significand` and the `bit_exp`.
     fn shortest(self, significand: u128, bit_exp: i32) -> Decimal {
         let negative: bool = self.is_sign_negative();
         if significand == 0 {
             return Decimal::new(false, &[], 0);
         }
-        let top: f64 = f64::from(127 - significand.leading_zeros() as i32 + bit_exp);
-        let mut sci_exp: i64 = (top * std::f64::consts::LOG10_2).floor() as i64;
-        let mut decimal: Decimal = Decimal::new(negative, &[], 0);
-        for len in 1..=Self::MAX_DIGITS {
-            let (digits, exp): (u128, i64) =
-                Self::round_to_digits(significand, bit_exp, len, &mut sci_exp);
-            decimal = Decimal::new(negative, digits.to_string().as_bytes(), exp);
-            if Self::from_decimal(&decimal) == self {
+        let is_even: bool = significand & 1 == 0;
+        let asymmetric: bool =
+            significand == (1u128 << Self::FRACTION_BITS) && bit_exp > Self::MIN_BIT_EXP;
+        let (val_num, d_lo_num, d_hi_num, common_exp): (u128, u128, u128, i32) = if asymmetric {
+            (significand << 2, 1, 2, bit_exp - 2)
+        } else {
+            (significand << 1, 1, 1, bit_exp - 1)
+        };
+
+        let hi_num: u128 = val_num + d_hi_num;
+        let top_hi: f64 = f64::from(127 - hi_num.leading_zeros() as i32 + common_exp);
+        let mut k: i64 = (top_hi * std::f64::consts::LOG10_2).floor() as i64;
+
+        let mut r_val: BigUint = BigUint::from_u128(val_num);
+        let mut d_lo: BigUint = BigUint::from_u128(d_lo_num);
+        let mut d_hi: BigUint = BigUint::from_u128(d_hi_num);
+        let mut s: BigUint = BigUint::from_u128(1);
+        if common_exp >= 0 {
+            let shift: u64 = common_exp as u64;
+            r_val.shl(shift);
+            d_lo.shl(shift);
+            d_hi.shl(shift);
+        } else {
+            s.shl(u64::from(common_exp.unsigned_abs()));
+        }
+        if k >= 0 {
+            s.mul_pow10(k as u32);
+        } else {
+            let pow: BigUint = BigUint::pow10(k.unsigned_abs() as u32);
+            r_val = r_val.mul(&pow);
+            d_lo = d_lo.mul(&pow);
+            d_hi = d_hi.mul(&pow);
+        }
+
+        loop {
+            let mut hi: BigUint = r_val.clone();
+            hi.add_assign(&d_hi);
+            let mut ten_s: BigUint = s.clone();
+            ten_s.mul_add_small(10, 0);
+            if hi > ten_s || (is_even && hi == ten_s) {
+                s = ten_s;
+                k += 1;
+            } else if hi < s || (!is_even && hi == s) {
+                r_val.mul_add_small(10, 0);
+                d_lo.mul_add_small(10, 0);
+                d_hi.mul_add_small(10, 0);
+                k -= 1;
+            } else {
                 break;
             }
         }
-        decimal
-    }
 
-    /// Rounds `significand * 2^bit_exp` to the `len` digits, with ties to even.
-    ///
-    /// # Note
-    /// - The `sci_exp` is a guess of the exponent of the first digit, which is fixed in place.
-    /// - The result is the digits & the exponent of `10` they are multiplied by.
-    fn round_to_digits(
-        significand: u128,
-        bit_exp: i32,
-        len: u32,
-        sci_exp: &mut i64,
-    ) -> (u128, i64) {
-        let min: u128 = 10u128.pow(len - 1);
-        let max: u128 = 10u128.pow(len);
+        let mut digits: Vec<u8> = Vec::with_capacity(36);
         loop {
-            let exp: i64 = *sci_exp - i64::from(len) + 1;
-            let (mut num, den): (BigUint, BigUint) = Self::scaled(significand, bit_exp, -exp);
-            let digits: u128 = num.div_rem(&den);
-            if digits >= max {
-                *sci_exp += 1;
-            } else if digits < min {
-                *sci_exp -= 1;
-            } else {
-                let digits: u128 = digits + u128::from(Self::is_round_up(num, &den, digits));
-                return if digits == max {
-                    *sci_exp += 1;
-                    (min, exp + 1)
-                } else {
-                    (digits, exp)
-                };
+            let digit: u8 = r_val.div_rem(&s) as u8;
+            let low_ok: bool = if is_even { r_val <= d_lo } else { r_val < d_lo };
+            let mut hi_rem: BigUint = r_val.clone();
+            hi_rem.add_assign(&d_hi);
+            let high_ok: bool = if is_even { hi_rem >= s } else { hi_rem > s };
+            match (low_ok, high_ok) {
+                (false, false) => {
+                    digits.push(b'0' + digit);
+                    r_val.mul_add_small(10, 0);
+                    d_lo.mul_add_small(10, 0);
+                    d_hi.mul_add_small(10, 0);
+                    k -= 1;
+                }
+                (true, false) => {
+                    digits.push(b'0' + digit);
+                    break;
+                }
+                (false, true) => {
+                    digits.push(b'0' + digit + 1);
+                    break;
+                }
+                (true, true) => {
+                    r_val.shl(1);
+                    let chosen: u8 = match r_val.cmp(&s) {
+                        Ordering::Less => digit,
+                        Ordering::Greater => digit + 1,
+                        Ordering::Equal => digit + (digit & 1),
+                    };
+                    digits.push(b'0' + chosen);
+                    break;
+                }
             }
         }
-    }
-
-    /// Gets `significand * 2^bit_exp * 10^scale` as a numerator & a denominator.
-    fn scaled(significand: u128, bit_exp: i32, scale: i64) -> (BigUint, BigUint) {
-        let mut num: BigUint = BigUint::from_u128(significand);
-        let mut den: BigUint = BigUint::from_u128(1);
-        if bit_exp >= 0 {
-            num.shl(bit_exp as u64);
-        } else {
-            den.shl(u64::from(bit_exp.unsigned_abs()));
-        }
-        if scale >= 0 {
-            num.mul_pow10(scale as u32);
-        } else {
-            den.mul_pow10(scale.unsigned_abs() as u32);
-        }
-        (num, den)
+        Decimal::new(negative, digits.as_slice(), k)
     }
 
     /// Checks if the `quotient` with the remainder `rest` of a division by `den` rounds up.
@@ -136,7 +159,7 @@ impl Float128 {
     /// - The text is a decimal number, `NaN`, `Infinity` or `-Infinity`. (ex: `-1.25e-3`)
     /// - The float is the nearest to the number, with ties to even.
     /// - A number past the largest float is infinite.
-    /// - A number with more than 1000 significant digits is rejected.
+    /// - Trailing digits past full precision fold into a sticky digit.
     #[must_use]
     pub fn from_text(text: &str) -> Option<Self> {
         match text {

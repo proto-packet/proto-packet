@@ -411,15 +411,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EntryVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::Entry = <super::Entry as Default>::default();
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "key" => proto_packet::support::set_field(
                     &mut message.key,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<String>, _>(&mut map)?,
                     "key",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.key,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<String, _>(
                         &mut map,
                     )?),
@@ -427,11 +430,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EntryVisitor {
                 )?,
                 "value" => proto_packet::support::set_field(
                     &mut message.value,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "value",
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.value,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
@@ -444,6 +449,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EntryVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

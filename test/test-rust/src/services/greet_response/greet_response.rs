@@ -362,15 +362,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GreetResponseVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::GreetResponse = <super::GreetResponse as Default>::default();
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "greeting" => proto_packet::support::set_field(
                     &mut message.greeting,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<String>, _>(&mut map)?,
                     "greeting",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.greeting,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<String, _>(
                         &mut map,
                     )?),
@@ -383,6 +386,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GreetResponseVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

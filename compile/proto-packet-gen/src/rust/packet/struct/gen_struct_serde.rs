@@ -98,6 +98,10 @@ impl RustGenerator {
                 format!("let mut {}_: Option<{base}> = None;", field.rust_name())
             })
             .collect();
+        if !fields.is_empty() {
+            let len: usize = fields.len();
+            lines.push(format!("let mut seen: [bool; {len}] = [false; {len}];"));
+        }
         lines.push(self.struct_visit_keys(fields));
         let values: Vec<String> = fields
             .iter()
@@ -120,7 +124,10 @@ impl RustGenerator {
         }
         let mut arms: Vec<String> = fields
             .iter()
-            .map(|field: &StructFieldContext| self.struct_serde_field_arm(field))
+            .enumerate()
+            .map(|(index, field): (usize, &StructFieldContext)| {
+                self.struct_serde_field_arm(index, field)
+            })
             .collect();
         arms.push(format!("_ => {}::skip_value(&mut map)?,", Self::SUPPORT));
         format!(
@@ -130,14 +137,14 @@ impl RustGenerator {
         )
     }
 
-    /// Gets the match arm that reads the `field` into its variable.
-    fn struct_serde_field_arm(&self, field: &StructFieldContext) -> String {
+    /// Gets the match arm that reads the `field` at the `index` into its variable.
+    fn struct_serde_field_arm(&self, index: usize, field: &StructFieldContext) -> String {
         let is_base_optional: bool = matches!(field.type_tag(), TypeTag::Option { .. });
         let base: String = self.stored_value_type(field);
         let value: String =
             self.serde_field_value(base.as_str(), field.is_optional(), is_base_optional);
         format!(
-            "\"{0}\" => {1}::set_field(&mut {2}_, {value}, \"{0}\")?,",
+            "\"{0}\" => {1}::set_field(&mut {2}_, &mut seen[{index}], {value}, \"{0}\")?,",
             field.name(),
             Self::SUPPORT,
             field.rust_name()
@@ -181,10 +188,11 @@ impl RustGenerator {
             })
             .collect();
         format!(
-            "fn visit_seq<A>(self, {}seq: A) -> Result<Self::Value, A::Error> where A: {}::de::SeqAccess<'de>, {{ Ok({value_path} {{ {} }}) }}",
-            if fields.is_empty() { "_" } else { "mut " },
+            "fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error> where A: {}::de::SeqAccess<'de>, {{ let value: {value_path} = {value_path} {{ {} }}; {}::end_seq(&mut seq, {}, &self)?; Ok(value) }}",
             Self::SERDE,
-            values.join(", ")
+            values.join(", "),
+            Self::SUPPORT,
+            fields.len()
         )
     }
 }

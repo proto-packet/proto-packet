@@ -63,7 +63,11 @@ macro_rules! impl_serial_fixed {
                 where
                     E: Error,
                 {
-                    <$type<P, S>>::from_text(value.to_string().as_str())
+                    let _ = <$type<P, S>>::MAX_SCALED;
+                    <$int>::try_from(value)
+                        .ok()
+                        .and_then(|n: $int| n.checked_mul(<$int>::pow(10, S)))
+                        .and_then(<$type<P, S>>::from_scaled)
                         .ok_or_else(|| E::invalid_value(Unexpected::Unsigned(value), &self))
                 }
 
@@ -71,8 +75,35 @@ macro_rules! impl_serial_fixed {
                 where
                     E: Error,
                 {
-                    <$type<P, S>>::from_text(value.to_string().as_str())
+                    let _ = <$type<P, S>>::MAX_SCALED;
+                    <$int>::from(value)
+                        .checked_mul(<$int>::pow(10, S))
+                        .and_then(<$type<P, S>>::from_scaled)
                         .ok_or_else(|| E::invalid_value(Unexpected::Signed(value), &self))
+                }
+
+                fn visit_u128<E>(self, value: u128) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    let _ = <$type<P, S>>::MAX_SCALED;
+                    <$int>::try_from(value)
+                        .ok()
+                        .and_then(|n: $int| n.checked_mul(<$int>::pow(10, S)))
+                        .and_then(<$type<P, S>>::from_scaled)
+                        .ok_or_else(|| E::custom("a decimal out of range"))
+                }
+
+                fn visit_i128<E>(self, value: i128) -> Result<Self::Value, E>
+                where
+                    E: Error,
+                {
+                    let _ = <$type<P, S>>::MAX_SCALED;
+                    <$int>::try_from(value)
+                        .ok()
+                        .and_then(|n: $int| n.checked_mul(<$int>::pow(10, S)))
+                        .and_then(<$type<P, S>>::from_scaled)
+                        .ok_or_else(|| E::custom("a decimal out of range"))
                 }
             }
         )*

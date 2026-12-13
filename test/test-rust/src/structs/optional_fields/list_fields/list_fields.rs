@@ -374,20 +374,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         let mut one_: Option<[u8; 3]> = None;
         let mut two_: Option<Vec<u8>> = None;
         let mut three_: Option<std::collections::BTreeMap<String, u8>> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<[u8; 3]>, _>(&mut map)?,
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Vec<u8>>, _>(&mut map)?,
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     proto_packet::support::next_value::<
                         Option<std::collections::BTreeMap<String, u8>>,
                         _,
@@ -408,13 +412,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::ListFields {
+        let value: super::ListFields = super::ListFields {
             one: proto_packet::support::next_element::<Option<[u8; 3]>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Option<Vec<u8>>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<
                 Option<std::collections::BTreeMap<String, u8>>,
                 _,
             >(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

@@ -264,10 +264,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TwigVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut leaf_: Option<crate::levels::structs::Leaf> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "leaf" => proto_packet::support::set_field(
                     &mut leaf_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::levels::structs::Leaf,
                         _,
@@ -286,10 +288,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TwigVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Twig {
+        let value: super::Twig = super::Twig {
             leaf: proto_packet::support::next_element::<crate::levels::structs::Leaf, _>(
                 &mut seq, 0, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

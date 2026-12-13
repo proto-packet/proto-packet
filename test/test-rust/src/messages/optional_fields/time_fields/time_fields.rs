@@ -591,10 +591,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::TimeFields = <super::TimeFields as Default>::default();
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         Option<proto_packet::types::Nanotime>,
                         _,
@@ -603,6 +605,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<proto_packet::types::Nanotime>,
                         _,
@@ -611,6 +614,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         Option<proto_packet::types::Microtime>,
                         _,
@@ -619,6 +623,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<proto_packet::types::Microtime>,
                         _,
@@ -627,6 +632,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Option<proto_packet::types::Millitime>,
                         _,
@@ -635,6 +641,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<proto_packet::types::Millitime>,
                         _,
@@ -643,6 +650,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         Option<proto_packet::types::Date>,
                         _,
@@ -651,6 +659,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<proto_packet::types::Date>,
                         _,
@@ -659,6 +668,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Option<proto_packet::types::Duration>,
                         _,
@@ -667,6 +677,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
                 "5" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<proto_packet::types::Duration>,
                         _,
@@ -680,6 +691,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeFieldsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

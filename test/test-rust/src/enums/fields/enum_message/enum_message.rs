@@ -531,10 +531,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::EnumMessage = <super::EnumMessage as Default>::default();
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<crate::enums::colors::Color>, _>(
                         &mut map,
                     )?,
@@ -542,6 +544,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::enums::colors::Color,
                         _,
@@ -550,6 +553,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Vec<crate::enums::colors::Color>>, _>(
                         &mut map,
                     )?,
@@ -557,6 +561,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         Vec<crate::enums::colors::Color>,
                         _,
@@ -565,6 +570,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     proto_packet::support::next_value::<
                         Option<
                             std::collections::BTreeMap<
@@ -578,6 +584,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         std::collections::BTreeMap<
                             crate::enums::colors::Color,
@@ -594,6 +601,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EnumMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }
