@@ -226,11 +226,13 @@ TEST(float16_conversions) {
     }
 
     // the JSON of an `f16` is its shortest decimal
-    const std::array<std::pair<std::uint16_t, std::string_view>, 6> texts = {{
+    const std::array<std::pair<std::uint16_t, std::string_view>, 8> texts = {{
         {0x2E66, "0.1"},
         {0x7BFF, "65500.0"},
         {0x3C01, "1.001"},
         {0x0001, "6e-8"},
+        {0x2400, "0.01563"},
+        {0x1400, "0.000977"},
         {0x7E00, R"("NaN")"},
         {0xFC00, R"("-Infinity")"},
     }};
@@ -362,6 +364,18 @@ TEST(float128_text) {
         const Float128 float128 = Float128::from_f64(value);
         CHECK(quad_text(float128.to_text()) == float128);
     }
+
+    // long decimals with over 1000 significant digits and large zero runs round accurately
+    const std::string long_one = "1." + std::string(11650, '0') + "1";
+    CHECK(quad_text(long_one) == quad(quad_one));
+    const std::string zero_frac = "0." + std::string(5000, '0') + "1e5001";
+    CHECK(quad_text(zero_frac) == quad(quad_one));
+    const std::string zero_int = "1" + std::string(5000, '0') + "e-5000";
+    CHECK(quad_text(zero_int) == quad(quad_one));
+
+    // asymmetric power of 2 uses exact shorter upper half-ULP
+    const Float128 pow2 = quad(static_cast<u128>(16383 - 20) << 112);
+    CHECK(quad_text(pow2.to_text()) == pow2);
 
     // text that isn't a number is rejected
     for (const std::string_view text :

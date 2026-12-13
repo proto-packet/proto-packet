@@ -155,7 +155,7 @@ inline Error Type<::app::model::defaults::Blocked>::read_json(JsonReader& in, Va
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::app::model::defaults::Blocked>::validate(Bytes bytes) {

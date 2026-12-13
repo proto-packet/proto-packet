@@ -155,24 +155,21 @@ inline bool parse_magnitude(std::string_view digits, u128 max, bool negative, u1
     return true;
 }
 
-/// Parses the `text` of an unsigned integer of up to the `max`, as Rust's `str::parse` does.
+/// Parses the `text` of an unsigned integer of up to the `max`.
 ///
 /// # Note
-/// - The text may start with `+`, & has only digits after it.
+/// - The text must contain only ASCII digits, and a leading `+` is rejected.
 inline bool parse_unsigned(std::string_view text, u128 max, u128& value) {
-    if (!text.empty() && text[0] == '+') {
-        text.remove_prefix(1);
-    }
     return parse_magnitude(text, max, false, value);
 }
 
-/// Parses the `text` of a signed integer from `-max - 1` to the `max`, as Rust's `str::parse` does.
+/// Parses the `text` of a signed integer from `-max - 1` to the `max`.
 ///
 /// # Note
-/// - The text may start with `+` or `-`, & has only digits after it.
+/// - The text may start with `-` and has only ASCII digits after it.
 inline bool parse_signed(std::string_view text, u128 max, i128& value) {
     const bool negative = !text.empty() && text[0] == '-';
-    if (!text.empty() && (text[0] == '+' || text[0] == '-')) {
+    if (negative) {
         text.remove_prefix(1);
     }
     u128 magnitude = 0;

@@ -470,7 +470,7 @@ inline Error Type<::structs::arrays::ArrayFields>::write_json(JsonWriter& out, c
 inline Error Type<::structs::arrays::ArrayFields>::read_json(JsonReader& in, Value& value) {
     value.five.reset();
     value.eight.reset();
-    std::array<bool, 6> seen = {};
+    std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<Array<F32, 3>>(in, value.one, seen[0]);
@@ -485,7 +485,7 @@ inline Error Type<::structs::arrays::ArrayFields>::read_json(JsonReader& in, Val
             return read_json_field<Array<Array<U8, 3>, 2>>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_slot<Array<U16, 4>>(in, value.five);
+            return read_json_slot<Array<U16, 4>>(in, value.five, seen[6]);
         }
         if (key == "six") {
             return read_json_field<List<Array<U32, 2>>>(in, value.six, seen[4]);
@@ -494,14 +494,14 @@ inline Error Type<::structs::arrays::ArrayFields>::read_json(JsonReader& in, Val
             return read_json_field<Array<String, 2>>(in, value.seven, seen[5]);
         }
         if (key == "eight") {
-            return read_json_slot<Array<List<U8>, 2>>(in, value.eight);
+            return read_json_slot<Array<List<U8>, 2>>(in, value.eight, seen[7]);
         }
         return in.skip();
     });
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<6>(seen);
 }
 
 inline Error Type<::structs::arrays::ArrayFields>::validate(Bytes bytes) {

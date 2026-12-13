@@ -78,9 +78,17 @@ inline Error Type<::messages::empty::Empty>::write_json(JsonWriter& out, const V
 
 inline Error Type<::messages::empty::Empty>::read_json(JsonReader& in, Value& value) {
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
-        return read_json_unknown_field(in, key, value.unknown_fields);
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::empty::Empty>::validate(Bytes bytes) {
@@ -90,9 +98,13 @@ inline Error Type<::messages::empty::Empty>::validate(Bytes bytes) {
 }
 
 inline std::strong_ordering Type<::messages::empty::Empty>::compare(const Value& a, const Value& b) {
-    return compare_messages(tags, FieldLens<0>{}, a.unknown_fields, FieldLens<0>{}, b.unknown_fields, [&](std::size_t) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, std::optional<FieldLens<0>>(FieldLens<0>{}), a.unknown_fields, std::optional<FieldLens<0>>(FieldLens<0>{}), b.unknown_fields, [&](std::size_t) {
         return std::strong_ordering::equal;
     });
+    if (order) {
+        return *order;
+    }
+    return a.unknown_fields <=> b.unknown_fields;
 }
 
 inline Error Type<::messages::empty::Empty>::measure(const Builder&, std::size_t&) {

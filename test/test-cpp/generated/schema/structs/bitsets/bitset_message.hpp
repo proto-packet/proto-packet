@@ -64,7 +64,11 @@ namespace proto_packet::codec {
 inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_value<BitsetCodec>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<BitsetCodec>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -117,15 +121,24 @@ inline Error Type<::structs::bitsets::BitsetMessage>::write_json(JsonWriter& out
 inline Error Type<::structs::bitsets::BitsetMessage>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 1> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<BitsetCodec>(in, value.one);
+            return read_json_slot<BitsetCodec>(in, value.one, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<BitsetCodec>(in, value.one);
+            return read_json_encoded_slot<BitsetCodec>(in, value.one, seen[0]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::structs::bitsets::BitsetMessage>::validate(Bytes bytes) {
@@ -147,10 +160,7 @@ inline std::strong_ordering Type<::structs::bitsets::BitsetMessage>::compare(con
     };
     const std::optional<FieldLens<1>> a_lens = lens(a);
     const std::optional<FieldLens<1>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.unknown_fields), std::tie(b.one, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<BitsetCodec>(a.one, b.one);
@@ -160,12 +170,20 @@ inline std::strong_ordering Type<::structs::bitsets::BitsetMessage>::compare(con
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.one, a.unknown_fields), std::tie(b.one, b.unknown_fields));
 }
 
 inline Error Type<::structs::bitsets::BitsetMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<BitsetCodec>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<BitsetCodec>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }

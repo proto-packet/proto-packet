@@ -102,22 +102,38 @@ namespace proto_packet::codec {
 inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_value<Option<Bool>>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<Bool>>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_value<Option<UuidCodec>>(*value.two, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<UuidCodec>>(*value.two, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_value<Option<Char>>(*value.three, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<Char>>(*value.three, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_value<Option<String>>(*value.four, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<String>>(*value.four, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -218,33 +234,42 @@ inline Error Type<::messages::optional_fields::GeneralFields>::read_json(JsonRea
     value.three.reset();
     value.four.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 4> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<Bool>>(in, value.one);
+            return read_json_slot<Option<Bool>>(in, value.one, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<Bool>>(in, value.one);
+            return read_json_encoded_slot<Option<Bool>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Option<UuidCodec>>(in, value.two);
+            return read_json_slot<Option<UuidCodec>>(in, value.two, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Option<UuidCodec>>(in, value.two);
+            return read_json_encoded_slot<Option<UuidCodec>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<Option<Char>>(in, value.three);
+            return read_json_slot<Option<Char>>(in, value.three, seen[2]);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Option<Char>>(in, value.three);
+            return read_json_encoded_slot<Option<Char>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<Option<String>>(in, value.four);
+            return read_json_slot<Option<String>>(in, value.four, seen[3]);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Option<String>>(in, value.four);
+            return read_json_encoded_slot<Option<String>>(in, value.four, seen[3]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::optional_fields::GeneralFields>::validate(Bytes bytes) {
@@ -275,10 +300,7 @@ inline std::strong_ordering Type<::messages::optional_fields::GeneralFields>::co
     };
     const std::optional<FieldLens<4>> a_lens = lens(a);
     const std::optional<FieldLens<4>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<Option<Bool>>(a.one, b.one);
@@ -297,27 +319,47 @@ inline std::strong_ordering Type<::messages::optional_fields::GeneralFields>::co
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.one, a.two, a.three, a.four, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.unknown_fields));
 }
 
 inline Error Type<::messages::optional_fields::GeneralFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Option<Bool>>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<Bool>>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Option<UuidCodec>>(*value.two, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<UuidCodec>>(*value.two, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Option<Char>>(*value.three, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<Char>>(*value.three, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<Option<String>>(*value.four, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<String>>(*value.four, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }

@@ -331,7 +331,7 @@ inline Error Type<::structs::maps::MapFields>::write_json(JsonWriter& out, const
 
 inline Error Type<::structs::maps::MapFields>::read_json(JsonReader& in, Value& value) {
     value.six.reset();
-    std::array<bool, 6> seen = {};
+    std::array<bool, 7> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<MapCodec<U32, U64>>(in, value.one, seen[0]);
@@ -349,7 +349,7 @@ inline Error Type<::structs::maps::MapFields>::read_json(JsonReader& in, Value& 
             return read_json_field<MapCodec<U8, MapCodec<U8, Bool>>>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_slot<MapCodec<UuidCodec, Array<F32, 2>>>(in, value.six);
+            return read_json_slot<MapCodec<UuidCodec, Array<F32, 2>>>(in, value.six, seen[6]);
         }
         if (key == "seven") {
             return read_json_field<MapCodec<U32, Type<::structs::empty::Empty>>>(in, value.seven, seen[5]);
@@ -359,7 +359,7 @@ inline Error Type<::structs::maps::MapFields>::read_json(JsonReader& in, Value& 
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<6>(seen);
 }
 
 inline Error Type<::structs::maps::MapFields>::validate(Bytes bytes) {

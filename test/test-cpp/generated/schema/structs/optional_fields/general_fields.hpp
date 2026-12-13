@@ -283,18 +283,19 @@ inline Error Type<::structs::optional_fields::GeneralFields>::read_json(JsonRead
     value.two.reset();
     value.three.reset();
     value.four.reset();
+    std::array<bool, 4> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Bool>(in, value.one);
+            return read_json_slot<Bool>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<UuidCodec>(in, value.two);
+            return read_json_slot<UuidCodec>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<Char>(in, value.three);
+            return read_json_slot<Char>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<String>(in, value.four);
+            return read_json_slot<String>(in, value.four, seen[3]);
         }
         return in.skip();
     });

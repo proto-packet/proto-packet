@@ -222,7 +222,7 @@ inline Error Type<::structs::fields::GeneralFields>::read_json(JsonReader& in, V
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<4>(seen);
 }
 
 inline Error Type<::structs::fields::GeneralFields>::validate(Bytes bytes) {

@@ -159,20 +159,20 @@ inline Error Type<::boxing::Node>::read_json(JsonReader& in, Value& value, int l
         return error;
     }
     value.next.reset();
-    std::array<bool, 1> seen = {};
+    std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "value") {
             return read_json_field<U32>(in, value.value, seen[0], levels);
         }
         if (key == "next") {
-            return read_json_slot<Boxed<Type<::boxing::Node>>>(in, value.next, levels);
+            return read_json_slot<Boxed<Type<::boxing::Node>>>(in, value.next, seen[1], levels);
         }
         return in.skip();
     });
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::boxing::Node>::validate(Bytes bytes, int levels) {

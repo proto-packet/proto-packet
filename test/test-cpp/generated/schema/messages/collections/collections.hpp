@@ -250,52 +250,92 @@ namespace proto_packet::codec {
 inline Error Type<::messages::collections::Collections>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_value<List<U32>>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<List<U32>>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_value<List<String>>(*value.two, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<List<String>>(*value.two, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_value<List<Type<::messages::collections::Entry>>>(*value.three, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<List<Type<::messages::collections::Entry>>>(*value.three, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_value<Array<U16, 3>>(*value.four, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Array<U16, 3>>(*value.four, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_value<Array<Bool, 10>>(*value.five, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Array<Bool, 10>>(*value.five, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.six) {
-        if (const Error error = measure_value<Array<String, 2>>(*value.six, size.add(6)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Array<String, 2>>(*value.six, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(6, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.seven) {
-        if (const Error error = measure_value<MapCodec<String, U32>>(*value.seven, size.add(7)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<MapCodec<String, U32>>(*value.seven, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(7, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.eight) {
-        if (const Error error = measure_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, size.add(8)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(8, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.nine) {
-        if (const Error error = measure_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, size.add(9)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(9, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.ten) {
-        if (const Error error = measure_value<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, size.add(10)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(10, field_len); error != Error::None) {
             return error;
         }
     }
@@ -492,69 +532,78 @@ inline Error Type<::messages::collections::Collections>::read_json(JsonReader& i
     value.nine.reset();
     value.ten.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 10> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<List<U32>>(in, value.one);
+            return read_json_slot<List<U32>>(in, value.one, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<List<U32>>(in, value.one);
+            return read_json_encoded_slot<List<U32>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<List<String>>(in, value.two);
+            return read_json_slot<List<String>>(in, value.two, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<List<String>>(in, value.two);
+            return read_json_encoded_slot<List<String>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<List<Type<::messages::collections::Entry>>>(in, value.three);
+            return read_json_slot<List<Type<::messages::collections::Entry>>>(in, value.three, seen[2]);
         }
         if (key == "3") {
-            return read_json_encoded_slot<List<Type<::messages::collections::Entry>>>(in, value.three);
+            return read_json_encoded_slot<List<Type<::messages::collections::Entry>>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<Array<U16, 3>>(in, value.four);
+            return read_json_slot<Array<U16, 3>>(in, value.four, seen[3]);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Array<U16, 3>>(in, value.four);
+            return read_json_encoded_slot<Array<U16, 3>>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_slot<Array<Bool, 10>>(in, value.five);
+            return read_json_slot<Array<Bool, 10>>(in, value.five, seen[4]);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Array<Bool, 10>>(in, value.five);
+            return read_json_encoded_slot<Array<Bool, 10>>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_slot<Array<String, 2>>(in, value.six);
+            return read_json_slot<Array<String, 2>>(in, value.six, seen[5]);
         }
         if (key == "6") {
-            return read_json_encoded_slot<Array<String, 2>>(in, value.six);
+            return read_json_encoded_slot<Array<String, 2>>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_slot<MapCodec<String, U32>>(in, value.seven);
+            return read_json_slot<MapCodec<String, U32>>(in, value.seven, seen[6]);
         }
         if (key == "7") {
-            return read_json_encoded_slot<MapCodec<String, U32>>(in, value.seven);
+            return read_json_encoded_slot<MapCodec<String, U32>>(in, value.seven, seen[6]);
         }
         if (key == "eight") {
-            return read_json_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight);
+            return read_json_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight, seen[7]);
         }
         if (key == "8") {
-            return read_json_encoded_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight);
+            return read_json_encoded_slot<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(in, value.eight, seen[7]);
         }
         if (key == "nine") {
-            return read_json_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine);
+            return read_json_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine, seen[8]);
         }
         if (key == "9") {
-            return read_json_encoded_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine);
+            return read_json_encoded_slot<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(in, value.nine, seen[8]);
         }
         if (key == "ten") {
-            return read_json_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten);
+            return read_json_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten, seen[9]);
         }
         if (key == "10") {
-            return read_json_encoded_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten);
+            return read_json_encoded_slot<SetCodec<Type<::messages::collections::Entry>>>(in, value.ten, seen[9]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::collections::Collections>::validate(Bytes bytes) {
@@ -603,10 +652,7 @@ inline std::strong_ordering Type<::messages::collections::Collections>::compare(
     };
     const std::optional<FieldLens<10>> a_lens = lens(a);
     const std::optional<FieldLens<10>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<List<U32>>(a.one, b.one);
@@ -643,57 +689,101 @@ inline std::strong_ordering Type<::messages::collections::Collections>::compare(
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
 }
 
 inline Error Type<::messages::collections::Collections>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<List<U32>>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<List<U32>>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<List<String>>(*value.two, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<List<String>>(*value.two, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<List<Type<::messages::collections::Entry>>>(*value.three, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<List<Type<::messages::collections::Entry>>>(*value.three, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<Array<U16, 3>>(*value.four, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Array<U16, 3>>(*value.four, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_source<Array<Bool, 10>>(*value.five, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Array<Bool, 10>>(*value.five, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.six) {
-        if (const Error error = measure_source<Array<String, 2>>(*value.six, size.add(6)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Array<String, 2>>(*value.six, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(6, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.seven) {
-        if (const Error error = measure_source<MapCodec<String, U32>>(*value.seven, size.add(7)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<MapCodec<String, U32>>(*value.seven, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(7, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.eight) {
-        if (const Error error = measure_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, size.add(8)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(*value.eight, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(8, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.nine) {
-        if (const Error error = measure_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, size.add(9)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(*value.nine, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(9, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.ten) {
-        if (const Error error = measure_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, size.add(10)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<SetCodec<Type<::messages::collections::Entry>>>(*value.ten, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(10, field_len); error != Error::None) {
             return error;
         }
     }

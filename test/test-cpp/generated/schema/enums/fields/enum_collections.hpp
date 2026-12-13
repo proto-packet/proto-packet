@@ -273,7 +273,7 @@ inline Error Type<::enums::fields::EnumCollections>::write_json(JsonWriter& out,
 
 inline Error Type<::enums::fields::EnumCollections>::read_json(JsonReader& in, Value& value) {
     value.four.reset();
-    std::array<bool, 3> seen = {};
+    std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<List<Enum<::enums::colors::Color>>>(in, value.one, seen[0]);
@@ -285,14 +285,14 @@ inline Error Type<::enums::fields::EnumCollections>::read_json(JsonReader& in, V
             return read_json_field<MapCodec<Enum<::enums::colors::Level>, Enum<::enums::colors::Color>>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<Array<Enum<::enums::colors::Level>, 2>>(in, value.four);
+            return read_json_slot<Array<Enum<::enums::colors::Level>, 2>>(in, value.four, seen[3]);
         }
         return in.skip();
     });
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<3>(seen);
 }
 
 inline Error Type<::enums::fields::EnumCollections>::validate(Bytes bytes) {

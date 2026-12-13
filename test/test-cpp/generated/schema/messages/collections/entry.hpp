@@ -76,12 +76,20 @@ namespace proto_packet::codec {
 inline Error Type<::messages::collections::Entry>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.key) {
-        if (const Error error = measure_value<String>(*value.key, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<String>(*value.key, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.value) {
-        if (const Error error = measure_value<U32>(*value.value, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U32>(*value.value, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
@@ -150,21 +158,30 @@ inline Error Type<::messages::collections::Entry>::read_json(JsonReader& in, Val
     value.key.reset();
     value.value.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 2> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "key") {
-            return read_json_slot<String>(in, value.key);
+            return read_json_slot<String>(in, value.key, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<String>(in, value.key);
+            return read_json_encoded_slot<String>(in, value.key, seen[0]);
         }
         if (key == "value") {
-            return read_json_slot<U32>(in, value.value);
+            return read_json_slot<U32>(in, value.value, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<U32>(in, value.value);
+            return read_json_encoded_slot<U32>(in, value.value, seen[1]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::collections::Entry>::validate(Bytes bytes) {
@@ -189,10 +206,7 @@ inline std::strong_ordering Type<::messages::collections::Entry>::compare(const 
     };
     const std::optional<FieldLens<2>> a_lens = lens(a);
     const std::optional<FieldLens<2>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.key, a.value, a.unknown_fields), std::tie(b.key, b.value, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<String>(a.key, b.key);
@@ -205,17 +219,29 @@ inline std::strong_ordering Type<::messages::collections::Entry>::compare(const 
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.key, a.value, a.unknown_fields), std::tie(b.key, b.value, b.unknown_fields));
 }
 
 inline Error Type<::messages::collections::Entry>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.key) {
-        if (const Error error = measure_source<String>(*value.key, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<String>(*value.key, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.value) {
-        if (const Error error = measure_source<U32>(*value.value, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U32>(*value.value, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }

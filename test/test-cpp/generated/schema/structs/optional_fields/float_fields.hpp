@@ -191,12 +191,13 @@ inline Error Type<::structs::optional_fields::FloatFields>::write_json(JsonWrite
 inline Error Type<::structs::optional_fields::FloatFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
     value.two.reset();
+    std::array<bool, 2> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<F32>(in, value.one);
+            return read_json_slot<F32>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<F64>(in, value.two);
+            return read_json_slot<F64>(in, value.two, seen[1]);
         }
         return in.skip();
     });

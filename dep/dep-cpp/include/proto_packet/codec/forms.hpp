@@ -136,7 +136,7 @@ Error splice_entry(std::vector<std::uint8_t>& bytes, std::size_t offset, std::si
     const Bytes entry = entry_at(entries, count, index);
     const auto start = offset + static_cast<std::size_t>(entry.data() - entries.data());
     const std::size_t old = entry.size();
-    if (bytes.size() - old + len > max_size) {
+    if (len > max_size || bytes.size() - old > max_size - len) {
         return Error::TooLarge;
     }
     std::vector<std::uint8_t> out(bytes.size() - old + len);
@@ -224,6 +224,7 @@ Error rewrite_message(std::vector<std::uint8_t>& bytes, std::uint16_t tag, bool 
     std::size_t count = 0;
     std::size_t high = 0;
     std::size_t values = 0;
+    bool overflow = false;
     std::uint64_t bits = 0;
     each_changed_field(message, tag, is_present, [&](std::uint16_t t, std::optional<Bytes> old) {
         ++count;
@@ -232,16 +233,25 @@ Error rewrite_message(std::vector<std::uint8_t>& bytes, std::uint16_t tag, bool 
         } else {
             ++high;
         }
-        values += old ? old->size() : len;
+        const std::size_t size = old ? old->size() : len;
+        if (size > max_size - values) {
+            overflow = true;
+        } else {
+            values += size;
+        }
     });
     if (count == 0) {
         bytes.clear();
         return Error::None;
     }
-    const std::size_t total = high_tags_offset + 2 * high + end_size * (count - 1) + values;
-    if (count > 0xFFFF || total > max_size) {
+    if (overflow || count > 0xFFFF) {
         return Error::TooLarge;
     }
+    const std::size_t header = high_tags_offset + 2 * high + end_size * (count - 1);
+    if (values > max_size - header) {
+        return Error::TooLarge;
+    }
+    const std::size_t total = header + values;
     std::vector<std::uint8_t> out(total);
     detail::store_u16(out.data(), static_cast<std::uint16_t>(high));
     detail::store_u64(out.data() + 2, bits);

@@ -377,7 +377,7 @@ inline Error Type<::structs::optional_values::OptionalValues>::write_json(JsonWr
 inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonReader& in, Value& value) {
     value.four.reset();
     value.five.reset();
-    std::array<bool, 6> seen = {};
+    std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<List<Option<U32>>>(in, value.one, seen[0]);
@@ -389,10 +389,10 @@ inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonRea
             return read_json_field<MapCodec<Option<U8>, Option<String>>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<Option<U8>>(in, value.four);
+            return read_json_slot<Option<U8>>(in, value.four, seen[6]);
         }
         if (key == "five") {
-            return read_json_slot<Option<String>>(in, value.five);
+            return read_json_slot<Option<String>>(in, value.five, seen[7]);
         }
         if (key == "six") {
             return read_json_field<List<Option<Enum<::structs::optional_values::Color>>>>(in, value.six, seen[3]);
@@ -408,7 +408,7 @@ inline Error Type<::structs::optional_values::OptionalValues>::read_json(JsonRea
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<6>(seen);
 }
 
 inline Error Type<::structs::optional_values::OptionalValues>::validate(Bytes bytes) {

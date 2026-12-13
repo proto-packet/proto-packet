@@ -148,9 +148,10 @@ inline Error Type<::levels::structs::Bud>::read_json(JsonReader& in, Value& valu
         return error;
     }
     value.leaf.reset();
+    std::array<bool, 1> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "leaf") {
-            return read_json_slot<Type<::levels::structs::Leaf>>(in, value.leaf, levels);
+            return read_json_slot<Type<::levels::structs::Leaf>>(in, value.leaf, seen[0], levels);
         }
         return in.skip();
     });

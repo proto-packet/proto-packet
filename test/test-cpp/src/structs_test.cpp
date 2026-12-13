@@ -63,6 +63,12 @@ TEST(struct_json_fields) {
                 proto_packet::Error::RepeatedField);
     CHECK(*proto_packet::from_json<Point>(R"({"x":1,"y":2,"z":3})") == (Point{.x = 1, .y = 2}));
     CHECK(*proto_packet::from_json<GeneralFields>(R"({"one":null})") == GeneralFields{});
+    CHECK_ERROR(proto_packet::from_json<GeneralFields>(R"({"one":null,"one":null})"),
+                proto_packet::Error::RepeatedField);
+    CHECK_ERROR(proto_packet::from_json<GeneralFields>(R"({"one":null,"one":true})"),
+                proto_packet::Error::RepeatedField);
+    CHECK_ERROR(proto_packet::from_json<GeneralFields>(R"({"one":true,"one":null})"),
+                proto_packet::Error::RepeatedField);
 }
 
 /// A string is well-formed UTF-8, in the bytes & in the JSON.

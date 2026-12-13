@@ -177,13 +177,13 @@ inline Error Type<::messages::nested::MessageFields>::write_json(JsonWriter& out
 
 inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
-    std::array<bool, 2> seen = {};
+    std::array<bool, 3> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<Type<::messages::nested::Label>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Type<::messages::nested::Label>>(in, value.two);
+            return read_json_slot<Type<::messages::nested::Label>>(in, value.two, seen[2]);
         }
         if (key == "three") {
             return read_json_field<U32>(in, value.three, seen[1]);
@@ -193,7 +193,7 @@ inline Error Type<::messages::nested::MessageFields>::read_json(JsonReader& in, 
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::messages::nested::MessageFields>::validate(Bytes bytes) {

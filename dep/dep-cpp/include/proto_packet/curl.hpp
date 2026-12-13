@@ -1,9 +1,11 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <limits>
 #include <memory>
 #include <mutex>
 #include <new>
@@ -30,7 +32,7 @@ using CurlHandle = std::unique_ptr<CURL, decltype(&curl_easy_cleanup)>;
 /// A list of headers of libcurl, which it frees.
 using CurlHeaders = std::unique_ptr<curl_slist, decltype(&curl_slist_free_all)>;
 
-/// The idle handles of a transport & its copies, which keep their connections for the next calls.
+/// The idle handles of a transport and its copies, which keep their connections for the next calls.
 ///
 /// # Note
 /// - A call takes a handle, so the calls on other threads have handles of their own.
@@ -69,15 +71,26 @@ private:
 /// The body of a response, which grows as libcurl reads it.
 struct CurlBody {
     std::vector<std::uint8_t> data;
+    std::size_t limit = 0;
+    bool too_large = false;
     bool out_of_memory = false;
 };
 
 /// Appends the `count` bytes of the `data` to the [CurlBody] that is the `state`.
 inline std::size_t curl_write(char* data, std::size_t size, std::size_t count, void* state) {
     auto* body = static_cast<CurlBody*>(state);
+    if (size != 0 && count > std::numeric_limits<std::size_t>::max() / size) {
+        body->too_large = true;
+        return 0;
+    }
     const std::size_t len = size * count;
+    if (len > body->limit - body->data.size()) {
+        body->too_large = true;
+        return 0;
+    }
     try {
-        body->data.insert(body->data.end(), data, data + len);
+        body->data.insert(body->data.end(), reinterpret_cast<const std::uint8_t*>(data),
+                          reinterpret_cast<const std::uint8_t*>(data) + len);
     } catch (...) {
         body->out_of_memory = true;
         return 0;
@@ -85,9 +98,62 @@ inline std::size_t curl_write(char* data, std::size_t size, std::size_t count, v
     return len;
 }
 
-/// Gets the error of a response with the `status` & the `body`, which isn't a success.
+/// Checks if `c` is an RFC 9110 header token character.
+constexpr bool is_http_tchar(char c) noexcept {
+    if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) {
+        return true;
+    }
+    constexpr std::string_view special = "!#$%&'*+-.^_`|~";
+    return special.find(c) != std::string_view::npos;
+}
+
+/// Checks if a header `name` is a non-empty HTTP token.
+constexpr bool is_valid_header_name(std::string_view name) noexcept {
+    return !name.empty() && std::ranges::all_of(name, is_http_tchar);
+}
+
+/// Checks if a header `value` contains no CR, LF, NUL, or other control characters.
+constexpr bool is_valid_header_value(std::string_view value) noexcept {
+    return std::ranges::all_of(value, [](char c) {
+        const auto byte = static_cast<unsigned char>(c);
+        return (byte >= 0x20 && byte != 0x7F) || c == '\t';
+    });
+}
+
+/// Checks if `segment` is a single safe URL path segment.
+constexpr bool is_valid_url_segment(std::string_view segment) noexcept {
+    if (segment.empty() || segment == "." || segment == "..") {
+        return false;
+    }
+    return std::ranges::all_of(segment, [](char c) {
+        const auto byte = static_cast<unsigned char>(c);
+        return byte > 0x20 && byte != 0x7F && c != '/' && c != '\\' && c != '?' && c != '#' &&
+               c != '%';
+    });
+}
+
+/// Checks if `base` is an HTTP or HTTPS base URL without query, fragment, or control characters.
+constexpr bool is_valid_base_url(std::string_view base) noexcept {
+    std::size_t scheme_len = 0;
+    if (base.size() >= 7 && equal_ignoring_ascii_case(slice(base, 0, 7), "http://")) {
+        scheme_len = 7;
+    } else if (base.size() >= 8 && equal_ignoring_ascii_case(slice(base, 0, 8), "https://")) {
+        scheme_len = 8;
+    } else {
+        return false;
+    }
+    if (base.size() <= scheme_len || base[scheme_len] == '/') {
+        return false;
+    }
+    return std::ranges::all_of(base, [](char c) {
+        const auto byte = static_cast<unsigned char>(c);
+        return byte > 0x20 && byte != 0x7F && c != '?' && c != '#';
+    });
+}
+
+/// Gets the error of a response with the `status` and the `body`, which isn't a success.
 ///
-/// A status that is a reason is a service error, & its message follows the reason phrase & `: `.
+/// A status that is a reason is a service error, with a UTF-8 body preserved as its message.
 inline ClientError curl_status_error(long status, const std::vector<std::uint8_t>& body) {
     const std::optional<ServiceErrorReason> reason =
         status > 0 && status <= UINT16_MAX
@@ -97,12 +163,20 @@ inline ClientError curl_status_error(long status, const std::vector<std::uint8_t
         return ClientError::transport("unexpected status: " + std::to_string(status));
     }
     const std::string_view text(reinterpret_cast<const char*>(body.data()), body.size());
-    const std::string_view phrase = reason_phrase(*reason);
-    if (text.size() > phrase.size() + 2 && text.starts_with(phrase) &&
-        text.substr(phrase.size(), 2) == ": ") {
-        return ServiceError(*reason, std::string(text.substr(phrase.size() + 2)));
+    if (text.empty() || !is_utf8(text)) {
+        return *reason;
     }
-    return *reason;
+    const std::string_view phrase = reason_phrase(*reason);
+    if (text.starts_with(phrase)) {
+        const std::string_view rest = text.substr(phrase.size());
+        if (rest.empty()) {
+            return *reason;
+        }
+        if (rest.starts_with(": ")) {
+            return ServiceError(*reason, std::string(rest.substr(2)));
+        }
+    }
+    return ServiceError(*reason, std::string(text));
 }
 
 } // namespace proto_packet::detail
@@ -113,12 +187,16 @@ namespace proto_packet {
 ///
 /// # Note
 /// - Each call is a `POST` of its request to `{url}/{name}/{call}`, with the media type of its format.
+/// - Redirects are disabled and default connection and request timeouts are set before `setup`.
 /// - An error is the reason of its status, with the body after its reason phrase as its message.
-/// - A status that isn't a reason, & a call libcurl can't make, are `Transport` errors.
-/// - A transport & its copies keep their connections for the next calls, & can call on many threads.
+/// - A status that isn't a reason, and a call libcurl can't make, are `Transport` errors.
+/// - A transport and its copies keep their connections for the next calls, and can call on many threads.
 /// - The program calls `curl_global_init` before the first call, as libcurl needs.
 class HttpTransport final : public Transport {
 public:
+    /// The default maximum response size in bytes.
+    static constexpr std::size_t default_max_response_bytes = std::size_t{64} << 20;
+
     /// Creates a new `HttpTransport` of the services at the `url`. (ex: `https://example.com/api`)
     explicit HttpTransport(std::string url)
         : url_(std::move(url)), pool_(std::make_shared<detail::CurlPool>()) {
@@ -127,10 +205,10 @@ public:
         }
     }
 
-    /// Gets a copy that sends the header with the `name` & the `value` with every call. (ex: `Authorization`)
+    /// Gets a copy that sends the header with the `name` and the `value` with every call. (ex: `Authorization`)
     HttpTransport with_header(std::string_view name, std::string_view value) const {
         HttpTransport copy = *this;
-        copy.headers_.push_back(std::string(name) + ": " + std::string(value));
+        copy.headers_.emplace_back(std::string(name), std::string(value));
         return copy;
     }
 
@@ -141,10 +219,17 @@ public:
         return copy;
     }
 
+    /// Gets a copy with a maximum response size of `max_bytes`, or the default when 0.
+    HttpTransport with_max_response_bytes(std::size_t max_bytes) const {
+        HttpTransport copy = *this;
+        copy.max_response_bytes_ = max_bytes;
+        return copy;
+    }
+
     /// Gets a copy whose `setup` sets more options of the handle of each call. (ex: a timeout)
     ///
     /// # Note
-    /// - The `setup` runs after the options of the call are set, & can run on many threads at once.
+    /// - The `setup` runs after the options of the call are set, and can run on many threads at once.
     HttpTransport with_setup(std::function<void(CURL*)> setup) const {
         HttpTransport copy = *this;
         copy.setup_ = std::move(setup);
@@ -157,6 +242,23 @@ public:
 
     ClientResult<std::vector<std::uint8_t>> call(std::string_view service, std::string_view call,
                                                  Bytes request) const override {
+        if (format_ != Format::Binary && format_ != Format::Json) {
+            return ClientError::transport("invalid format");
+        }
+        if (!detail::is_valid_base_url(url_)) {
+            return ClientError::transport("invalid base URL");
+        }
+        if (!detail::is_valid_url_segment(service)) {
+            return ClientError::transport("invalid service name");
+        }
+        if (!detail::is_valid_url_segment(call)) {
+            return ClientError::transport("invalid call name");
+        }
+        for (const auto& [name, value] : headers_) {
+            if (!detail::is_valid_header_name(name) || !detail::is_valid_header_value(value)) {
+                return ClientError::transport("invalid HTTP header");
+            }
+        }
         detail::CurlHandle handle = pool_->take();
         const detail::CurlHeaders headers = header_list();
         if (handle == nullptr || headers == nullptr) {
@@ -164,6 +266,7 @@ public:
         }
         const std::string url = url_ + "/" + std::string(service) + "/" + std::string(call);
         detail::CurlBody body;
+        body.limit = max_response_bytes_ == 0 ? default_max_response_bytes : max_response_bytes_;
         std::array<char, CURL_ERROR_SIZE> message{};
         CURLcode code = set_options(handle.get(), url, headers.get(), request, body, message);
         if (code == CURLE_OK) {
@@ -176,6 +279,9 @@ public:
         pool_->give(std::move(handle));
         if (body.out_of_memory) {
             throw std::bad_alloc();
+        }
+        if (body.too_large) {
+            return ClientError::transport("response exceeds size limit");
         }
         if (code != CURLE_OK) {
             return ClientError::transport(message[0] != '\0' ? std::string(message.data())
@@ -192,27 +298,37 @@ private:
     ///
     /// Without the `Expect` header, libcurl sends a large request without waiting for the server.
     detail::CurlHeaders header_list() const {
-        const std::string content_type = "Content-Type: " + std::string(media_type(format_));
-        detail::CurlHeaders list(curl_slist_append(nullptr, content_type.c_str()),
-                                 curl_slist_free_all);
-        for (const std::string& header : headers_) {
-            append(list, header.c_str());
+        detail::CurlHeaders list(nullptr, curl_slist_free_all);
+        bool ok = true;
+        for (const auto& [name, value] : headers_) {
+            if (!detail::equal_ignoring_ascii_case(name, "Content-Type")) {
+                std::string line;
+                line.reserve(name.size() + 2 + value.size());
+                line += name;
+                line += ": ";
+                line += value;
+                ok = ok && append(list, line.c_str());
+            }
         }
-        append(list, "Expect:");
+        const std::string content_type = "Content-Type: " + std::string(media_type(format_));
+        ok = ok && append(list, content_type.c_str());
+        ok = ok && append(list, "Expect:");
+        if (!ok) {
+            list.reset();
+        }
         return list;
     }
 
-    /// Appends the `line` to the `list`, which is null after it when libcurl can't append it.
-    static void append(detail::CurlHeaders& list, const char* line) {
-        if (list == nullptr) {
-            return;
-        }
+    /// Appends the `line` to the `list`. Returns false when libcurl can't append it.
+    static bool append(detail::CurlHeaders& list, const char* line) {
         curl_slist* const old = list.release();
         curl_slist* const appended = curl_slist_append(old, line);
         if (appended == nullptr) {
             curl_slist_free_all(old);
+            return false;
         }
         list.reset(appended);
+        return true;
     }
 
     /// Sets the options of the `handle` of a call to the `url`, which reads into the `body`.
@@ -221,6 +337,23 @@ private:
                          std::array<char, CURL_ERROR_SIZE>& message) const {
         const char* data = request.empty() ? "" : reinterpret_cast<const char*>(request.data());
         CURLcode code = curl_easy_setopt(handle, CURLOPT_ERRORBUFFER, message.data());
+        if (code == CURLE_OK) {
+            code = curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 0L);
+        }
+        if (code == CURLE_OK) {
+#ifdef CURLOPT_PROTOCOLS_STR
+            code = curl_easy_setopt(handle, CURLOPT_PROTOCOLS_STR, "http,https");
+#else
+            code = curl_easy_setopt(handle, CURLOPT_PROTOCOLS,
+                                    static_cast<long>(CURLPROTO_HTTP | CURLPROTO_HTTPS));
+#endif
+        }
+        if (code == CURLE_OK) {
+            code = curl_easy_setopt(handle, CURLOPT_CONNECTTIMEOUT, 10L);
+        }
+        if (code == CURLE_OK) {
+            code = curl_easy_setopt(handle, CURLOPT_TIMEOUT, 30L);
+        }
         if (code == CURLE_OK) {
             code = curl_easy_setopt(handle, CURLOPT_URL, url.c_str());
         }
@@ -247,8 +380,9 @@ private:
     }
 
     std::string url_;
-    std::vector<std::string> headers_;
+    std::vector<std::pair<std::string, std::string>> headers_;
     Format format_ = Format::Binary;
+    std::size_t max_response_bytes_ = default_max_response_bytes;
     std::function<void(CURL*)> setup_;
     std::shared_ptr<detail::CurlPool> pool_;
 };

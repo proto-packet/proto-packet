@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <limits>
 #include <optional>
 #include <ranges>
 #include <span>
@@ -174,13 +175,16 @@ inline Error check_bitset(Bytes bytes) noexcept {
     if (bytes.empty()) {
         return Error::None;
     }
+    if (bytes.size() > std::numeric_limits<std::size_t>::max() / 8) {
+        return Error::TooLarge;
+    }
     const std::uint8_t last = bytes.back();
     return last == 0 || (bytes.size() == 1 && last == 1) ? Error::InvalidBitPadding : Error::None;
 }
 
 /// Checks the `bytes` of the `count` bits of an array.
 inline Error check_bits(Bytes bytes, std::size_t count) noexcept {
-    const std::size_t size = (count + 7) / 8;
+    const std::size_t size = count / 8 + (count % 8 != 0 ? 1 : 0);
     if (bytes.size() != size) {
         return bytes.size() < size ? Error::TooShort : Error::TooLong;
     }
@@ -196,8 +200,18 @@ Error check_array(Bytes bytes, std::size_t count, int levels) {
     if constexpr (E::is_bool) {
         return check_bits(bytes, count);
     } else if constexpr (E::is_fixed) {
-        if (bytes.size() != count * E::size) {
-            return bytes.size() < count * E::size ? Error::TooShort : Error::TooLong;
+        if constexpr (E::size == 0) {
+            if (!bytes.empty()) {
+                return Error::TooLong;
+            }
+        } else {
+            if (count > bytes.size() / E::size) {
+                return Error::TooShort;
+            }
+            const std::size_t expected = count * E::size;
+            if (bytes.size() != expected) {
+                return bytes.size() < expected ? Error::TooShort : Error::TooLong;
+            }
         }
         for (std::size_t i = 0; i < count; ++i) {
             if (const Error error = check_fixed<E>(bytes.data() + i * E::size, levels);
@@ -235,7 +249,7 @@ Error check_list(Bytes bytes, int levels) {
             return Error::InvalidList;
         }
         const Bytes rest = bytes.subspan(4);
-        if (rest.size() < end_size * (count - 1)) {
+        if (count - 1 > rest.size() / end_size) {
             return Error::TooShort;
         }
         return read_entries(rest, count, [&](std::size_t, Bytes entry) {

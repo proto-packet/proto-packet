@@ -187,6 +187,21 @@ public:
         return true;
     }
 
+    /// Replaces the fields with `fields`, sorting by tag and rejecting tag 0 or duplicates.
+    bool assign_unsorted(std::vector<UnknownField> fields) {
+        std::ranges::sort(fields, {}, &UnknownField::tag);
+        if (!fields.empty() && fields.front().tag == 0) {
+            return false;
+        }
+        for (std::size_t i = 1; i < fields.size(); ++i) {
+            if (fields[i - 1].tag == fields[i].tag) {
+                return false;
+            }
+        }
+        fields_ = std::move(fields);
+        return true;
+    }
+
     /// Removes the field with the `tag`. Returns `true` if there was one.
     bool erase(std::uint16_t tag) {
         const auto field = lower_bound(tag);

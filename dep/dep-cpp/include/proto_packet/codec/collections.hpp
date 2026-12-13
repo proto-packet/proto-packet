@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <ranges>
 #include <string>
@@ -28,7 +29,7 @@ struct Elements {
 
     /// Gets the size of the bits of `count` `bool` elements of an array.
     static constexpr std::size_t bits_size(std::size_t count) noexcept {
-        return (count + 7) / 8;
+        return count / 8 + (count % 8 != 0 ? 1 : 0);
     }
 
     /// Gets the size of a bitset of `count` bits, with its end bit.
@@ -39,7 +40,7 @@ struct Elements {
     /// Adds the length of the `count` `values` to `len`, as a list if it `is_list`.
     ///
     /// # Note
-    /// - A list has a count & ends when its elements aren't fixed-size or have no size.
+    /// - A list has a count and ends when its elements aren't fixed-size or have no size.
     template <typename R>
     static Error measure(const R& values, std::size_t count, bool is_list, std::size_t& len,
                          int levels) {
@@ -47,18 +48,36 @@ struct Elements {
             return Error::None;
         }
         if constexpr (E::is_bool) {
-            len += is_list ? bitset_size(count) : bits_size(count);
+            const std::size_t size = is_list ? bitset_size(count) : bits_size(count);
+            if (size > std::numeric_limits<std::size_t>::max() - len) {
+                return Error::TooLarge;
+            }
+            len += size;
             return Error::None;
         } else {
             const bool has_ends = !E::is_fixed || (is_list && E::size == 0);
-            std::size_t total = has_ends ? end_size * (count - 1) + (is_list ? 4 : 0) : 0;
+            std::size_t total = 0;
+            if (has_ends) {
+                const std::size_t prefix = is_list ? 4 : 0;
+                if (count > max_size || count - 1 > (max_size - prefix) / end_size) {
+                    return Error::TooLarge;
+                }
+                total = end_size * (count - 1) + prefix;
+            }
+            const std::size_t limit =
+                has_ends ? max_size : std::numeric_limits<std::size_t>::max();
             for (const Value& value : values) {
-                if (const Error error = measure_value<E>(value, total, levels);
+                std::size_t item = 0;
+                if (const Error error = measure_value<E>(value, item, levels);
                     error != Error::None) {
                     return error;
                 }
+                if (item > limit - total) {
+                    return Error::TooLarge;
+                }
+                total += item;
             }
-            if (has_ends && (count > max_size || total > max_size)) {
+            if (total > std::numeric_limits<std::size_t>::max() - len) {
                 return Error::TooLarge;
             }
             len += total;
@@ -108,6 +127,9 @@ struct Elements {
         if (bytes.empty()) {
             return Error::None;
         }
+        if (bytes.size() > std::numeric_limits<std::size_t>::max() / 8) {
+            return Error::TooLarge;
+        }
         const std::uint8_t last = bytes.back();
         if (last == 0 || (bytes.size() == 1 && last == 1)) {
             return Error::InvalidBitPadding;
@@ -139,8 +161,18 @@ struct Elements {
     template <typename F>
     static Error read_array(Bytes bytes, std::size_t count, int levels, F&& slot) {
         if constexpr (E::is_fixed) {
-            if (bytes.size() != count * E::size) {
-                return bytes.size() < count * E::size ? Error::TooShort : Error::TooLong;
+            if constexpr (E::size == 0) {
+                if (!bytes.empty()) {
+                    return Error::TooLong;
+                }
+            } else {
+                if (count > bytes.size() / E::size) {
+                    return Error::TooShort;
+                }
+                const std::size_t expected = count * E::size;
+                if (bytes.size() != expected) {
+                    return bytes.size() < expected ? Error::TooShort : Error::TooLong;
+                }
             }
             for (std::size_t i = 0; i < count; ++i) {
                 const std::uint8_t* p = bytes.data() + i * E::size;
@@ -184,7 +216,7 @@ struct Elements {
                 return Error::InvalidList;
             }
             const Bytes rest = bytes.subspan(4);
-            if (rest.size() < end_size * (count - 1)) {
+            if (count - 1 > rest.size() / end_size) {
                 return Error::TooShort;
             }
             values.resize(count);
@@ -575,6 +607,13 @@ struct Array : Traits {
             if (const Error error = in.string(text); error != Error::None) {
                 return error;
             }
+            if (text.size() % 4 != 0) {
+                return Error::InvalidText;
+            }
+            constexpr std::size_t expected_text = (N / 3 + (N % 3 != 0 ? 1 : 0)) * 4;
+            if (text.size() != expected_text) {
+                return Error::InvalidJson;
+            }
             std::vector<std::uint8_t> bytes;
             if (!detail::read_base64(text, bytes)) {
                 return Error::InvalidText;
@@ -582,7 +621,9 @@ struct Array : Traits {
             if (bytes.size() != N) {
                 return Error::InvalidJson;
             }
-            std::memcpy(value.data(), bytes.data(), N);
+            if constexpr (N > 0) {
+                std::memcpy(value.data(), bytes.data(), N);
+            }
             return Error::None;
         } else {
             std::size_t i = 0;

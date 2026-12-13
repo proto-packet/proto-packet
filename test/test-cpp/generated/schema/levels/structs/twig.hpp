@@ -121,7 +121,7 @@ inline Error Type<::levels::structs::Twig>::read_json(JsonReader& in, Value& val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::levels::structs::Twig>::validate_fixed(const std::uint8_t* p) {

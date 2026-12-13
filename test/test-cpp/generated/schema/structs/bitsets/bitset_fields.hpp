@@ -205,13 +205,13 @@ inline Error Type<::structs::bitsets::BitsetFields>::write_json(JsonWriter& out,
 
 inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
-    std::array<bool, 3> seen = {};
+    std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<BitsetCodec>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<BitsetCodec>(in, value.two);
+            return read_json_slot<BitsetCodec>(in, value.two, seen[3]);
         }
         if (key == "three") {
             return read_json_field<List<BitsetCodec>>(in, value.three, seen[1]);
@@ -224,7 +224,7 @@ inline Error Type<::structs::bitsets::BitsetFields>::read_json(JsonReader& in, V
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<3>(seen);
 }
 
 inline Error Type<::structs::bitsets::BitsetFields>::validate(Bytes bytes) {

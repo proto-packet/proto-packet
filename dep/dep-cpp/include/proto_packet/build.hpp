@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstring>
 #include <functional>
+#include <limits>
 #include <new>
 #include <optional>
 #include <ranges>
@@ -455,18 +456,40 @@ Error measure_elements(const R& elements, const P& project, bool is_list, std::s
         return Error::None;
     }
     if constexpr (E::is_bool) {
-        len += is_list ? Elements<E>::bitset_size(count) : Elements<E>::bits_size(count);
+        const std::size_t size =
+            is_list ? Elements<E>::bitset_size(count) : Elements<E>::bits_size(count);
+        if (size > std::numeric_limits<std::size_t>::max() - len) {
+            return Error::TooLarge;
+        }
+        len += size;
         return Error::None;
     } else {
         const bool has_ends = !E::is_fixed || (is_list && E::size == 0);
-        std::size_t total = has_ends ? end_size * (count - 1) + (is_list ? 4 : 0) : 0;
+        std::size_t total = 0;
+        if (has_ends) {
+            const std::size_t prefix = is_list ? 4 : 0;
+            if (count > max_size || count - 1 > (max_size - prefix) / end_size) {
+                return Error::TooLarge;
+            }
+            total = end_size * (count - 1) + prefix;
+        }
+        const std::size_t limit = has_ends ? max_size : std::numeric_limits<std::size_t>::max();
         const Error error = each(elements, [&](const auto& element) {
-            return measure_source<E>(project(element), total, levels);
+            std::size_t item = 0;
+            if (const Error item_error = measure_source<E>(project(element), item, levels);
+                item_error != Error::None) {
+                return item_error;
+            }
+            if (item > limit - total) {
+                return Error::TooLarge;
+            }
+            total += item;
+            return Error::None;
         });
         if (error != Error::None) {
             return error;
         }
-        if (has_ends && (count > max_size || total > max_size)) {
+        if (total > std::numeric_limits<std::size_t>::max() - len) {
             return Error::TooLarge;
         }
         len += total;

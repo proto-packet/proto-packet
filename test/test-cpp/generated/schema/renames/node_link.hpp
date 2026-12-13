@@ -121,7 +121,7 @@ inline Error Type<::renames::NodeLink>::read_json(JsonReader& in, Value& value) 
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::renames::NodeLink>::validate_fixed(const std::uint8_t* p) {

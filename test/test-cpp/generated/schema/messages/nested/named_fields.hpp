@@ -128,27 +128,47 @@ inline Error Type<::messages::nested::NamedFields>::measure(const Value& value, 
     }
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.one, size.add(1), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.one, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_value<Type<::structs::types::SpecialTypes>>(*value.two, size.add(2), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::structs::types::SpecialTypes>>(*value.two, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_value<Type<::messages::nested::Label>>(*value.three, size.add(3), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::messages::nested::Label>>(*value.three, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.four, size.add(4), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.four, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_value<Boxed<Type<::messages::nested::NamedFields>>>(*value.five, size.add(5), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Boxed<Type<::messages::nested::NamedFields>>>(*value.five, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -271,39 +291,48 @@ inline Error Type<::messages::nested::NamedFields>::read_json(JsonReader& in, Va
     value.four.reset();
     value.five.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 5> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Type<::structs::nested::Point>>(in, value.one, levels);
+            return read_json_slot<Type<::structs::nested::Point>>(in, value.one, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Type<::structs::nested::Point>>(in, value.one, levels);
+            return read_json_encoded_slot<Type<::structs::nested::Point>>(in, value.one, seen[0], levels);
         }
         if (key == "two") {
-            return read_json_slot<Type<::structs::types::SpecialTypes>>(in, value.two, levels);
+            return read_json_slot<Type<::structs::types::SpecialTypes>>(in, value.two, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::structs::types::SpecialTypes>>(in, value.two, levels);
+            return read_json_encoded_slot<Type<::structs::types::SpecialTypes>>(in, value.two, seen[1], levels);
         }
         if (key == "three") {
-            return read_json_slot<Type<::messages::nested::Label>>(in, value.three, levels);
+            return read_json_slot<Type<::messages::nested::Label>>(in, value.three, seen[2], levels);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Type<::messages::nested::Label>>(in, value.three, levels);
+            return read_json_encoded_slot<Type<::messages::nested::Label>>(in, value.three, seen[2], levels);
         }
         if (key == "four") {
-            return read_json_slot<Type<::structs::empty::Empty>>(in, value.four, levels);
+            return read_json_slot<Type<::structs::empty::Empty>>(in, value.four, seen[3], levels);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Type<::structs::empty::Empty>>(in, value.four, levels);
+            return read_json_encoded_slot<Type<::structs::empty::Empty>>(in, value.four, seen[3], levels);
         }
         if (key == "five") {
-            return read_json_slot<Boxed<Type<::messages::nested::NamedFields>>>(in, value.five, levels);
+            return read_json_slot<Boxed<Type<::messages::nested::NamedFields>>>(in, value.five, seen[4], levels);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Boxed<Type<::messages::nested::NamedFields>>>(in, value.five, levels);
+            return read_json_encoded_slot<Boxed<Type<::messages::nested::NamedFields>>>(in, value.five, seen[4], levels);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::nested::NamedFields>::validate(Bytes bytes, int levels) {
@@ -340,10 +369,7 @@ inline std::strong_ordering Type<::messages::nested::NamedFields>::compare(const
     };
     const std::optional<FieldLens<5>> a_lens = lens(a);
     const std::optional<FieldLens<5>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.five, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<Type<::structs::nested::Point>>(a.one, b.one);
@@ -365,6 +391,10 @@ inline std::strong_ordering Type<::messages::nested::NamedFields>::compare(const
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.one, a.two, a.three, a.four, a.five, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.unknown_fields));
 }
 
 inline Error Type<::messages::nested::NamedFields>::measure(const Builder& value, std::size_t& len, int levels) {
@@ -373,27 +403,47 @@ inline Error Type<::messages::nested::NamedFields>::measure(const Builder& value
     }
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.one, size.add(1), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.one, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(*value.two, size.add(2), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::structs::types::SpecialTypes>>(*value.two, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Type<::messages::nested::Label>>(*value.three, size.add(3), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::messages::nested::Label>>(*value.three, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.four, size.add(4), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.four, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_source<Boxed<Type<::messages::nested::NamedFields>>>(*value.five, size.add(5), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Boxed<Type<::messages::nested::NamedFields>>>(*value.five, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }

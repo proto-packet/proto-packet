@@ -182,6 +182,25 @@ public:
         limbs_.insert(limbs_.begin(), limbs, 0);
     }
 
+    /// Adds the `other` integer to this one.
+    void add_assign(const BigUint& other) {
+        const std::size_t n = std::max(limbs_.size(), other.limbs_.size());
+        if (limbs_.size() < n) {
+            limbs_.resize(n, 0);
+        }
+        std::uint64_t carry = 0;
+        for (std::size_t i = 0; i < n; ++i) {
+            const std::uint64_t b = i < other.limbs_.size() ? other.limbs_[i] : 0U;
+            const std::uint64_t sum = std::uint64_t{limbs_[i]} + b + carry;
+            limbs_[i] = static_cast<std::uint32_t>(sum);
+            carry = sum >> 32;
+        }
+        if (carry != 0) {
+            limbs_.push_back(static_cast<std::uint32_t>(carry));
+        }
+        trim();
+    }
+
     /// Subtracts the `other` integer, which isn't more than this one.
     void sub_assign(const BigUint& other) noexcept {
         bool borrow = false;
@@ -248,14 +267,17 @@ private:
 /// - The digits are ASCII, with no leading & no trailing zeros, so 0 has no digits.
 /// - It is the text of a number that is too precise for an `f64`. (ex: an `f128`)
 struct Decimal {
-    /// The most significant digits of a parsed number, since the math of many is slow.
-    static constexpr std::size_t max_digits = 1000;
+    /// The maximum exact significant digits retained before folding remaining digits into a sticky digit.
+    static constexpr std::size_t max_digits = 11600;
 
     /// The largest exponent of a parsed number, which any larger one is clamped to.
     ///
     /// # Note
     /// - No float type has a value near this, so a clamped number is still 0 or infinite.
     static constexpr std::int64_t max_exp = 1000000;
+
+    /// The bound on the raw parsed exponent before adding the decimal-point shift.
+    static constexpr std::int64_t max_raw_exp = 1000000000000;
 
     /// Checks if the number is negative.
     bool negative = false;
@@ -279,9 +301,9 @@ struct Decimal {
     /// Parses the `text` of a number. (ex: `-1.25e-3`)
     ///
     /// # Note
-    /// - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
-    /// - The exponent is an `e` or an `E`, an optional sign & digits.
-    /// - Text with more than [max_digits] significant digits is rejected.
+    /// - The text is an optional `-`, digits, an optional `.` and digits, and an optional exponent.
+    /// - Leading and trailing zeros are trimmed on the input slices before allocation.
+    /// - Significant digits past [max_digits] fold into a trailing sticky `'1'`.
     static std::optional<Decimal> parse(std::string_view text) {
         const bool negative = !text.empty() && text[0] == '-';
         text.remove_prefix(negative ? 1 : 0);
@@ -297,17 +319,57 @@ struct Decimal {
                 return std::nullopt;
             }
         }
-        const std::optional<std::int64_t> exp = parse_exp(text);
-        if (!exp) {
+        const std::optional<std::int64_t> raw_exp = parse_exp(text);
+        if (!raw_exp) {
             return std::nullopt;
         }
-        std::string digits(integer);
-        digits += fraction;
-        Decimal decimal = of(negative, digits, *exp - static_cast<std::int64_t>(fraction.size()));
-        if (decimal.digits.size() > max_digits) {
-            return std::nullopt;
+
+        const std::size_t int_start = std::min(integer.find_first_not_of('0'), integer.size());
+        const std::size_t frac_last = fraction.find_last_not_of('0');
+        const std::size_t frac_end = frac_last == std::string_view::npos ? 0 : frac_last + 1;
+
+        std::string_view head;
+        std::string_view tail;
+        std::int64_t shift = 0;
+        if (int_start < integer.size()) {
+            if (frac_end > 0) {
+                head = integer.substr(int_start);
+                tail = fraction.substr(0, frac_end);
+                shift = -clamp_shift(frac_end);
+            } else {
+                const std::size_t int_last = integer.find_last_not_of('0');
+                const std::size_t int_end =
+                    int_last == std::string_view::npos ? int_start : int_last + 1;
+                head = integer.substr(int_start, int_end - int_start);
+                shift = clamp_shift(integer.size() - int_end);
+            }
+        } else if (frac_end > 0) {
+            const std::size_t frac_start =
+                std::min(fraction.substr(0, frac_end).find_first_not_of('0'), frac_end);
+            head = fraction.substr(frac_start, frac_end - frac_start);
+            shift = -clamp_shift(frac_end);
+        } else {
+            return Decimal{.negative = negative, .digits = {}, .exp = 0};
         }
-        return decimal;
+
+        const std::size_t total_len = head.size() + tail.size();
+        std::string digits;
+        std::int64_t extra_exp = 0;
+        if (total_len <= max_digits) {
+            digits.reserve(total_len);
+            digits.append(head);
+            digits.append(tail);
+        } else {
+            digits.reserve(max_digits + 1);
+            const std::size_t take_head = std::min(head.size(), max_digits);
+            digits.append(head.substr(0, take_head));
+            const std::size_t take_tail = max_digits - take_head;
+            digits.append(tail.substr(0, take_tail));
+            digits.push_back('1');
+            extra_exp = clamp_shift(total_len - (max_digits + 1));
+        }
+        const std::int64_t exp = std::clamp(*raw_exp + shift + extra_exp, -max_exp, max_exp);
+        return Decimal{.negative = negative, .digits = std::move(digits), .exp = exp};
     }
 
     /// Checks if the number is 0.
@@ -372,6 +434,12 @@ private:
         return digits;
     }
 
+    /// Clamps a non-negative size to [max_raw_exp].
+    static constexpr std::int64_t clamp_shift(std::size_t value) noexcept {
+        return value > static_cast<std::size_t>(max_raw_exp) ? max_raw_exp
+                                                             : static_cast<std::int64_t>(value);
+    }
+
     /// Parses the exponent in the `text`, which is empty when there is none.
     static std::optional<std::int64_t> parse_exp(std::string_view text) noexcept {
         if (text.empty()) {
@@ -391,7 +459,7 @@ private:
         }
         std::int64_t exp = 0;
         for (const char digit : digits) {
-            exp = std::min(exp * 10 + (digit - '0'), max_exp);
+            exp = std::min(exp * 10 + (digit - '0'), max_raw_exp);
         }
         return negative ? -exp : exp;
     }

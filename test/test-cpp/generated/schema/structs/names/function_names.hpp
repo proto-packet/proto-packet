@@ -268,7 +268,7 @@ inline Error Type<::structs::names::FunctionNames>::read_json(JsonReader& in, Va
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<5>(seen);
 }
 
 inline Error Type<::structs::names::FunctionNames>::validate_fixed(const std::uint8_t* p) {

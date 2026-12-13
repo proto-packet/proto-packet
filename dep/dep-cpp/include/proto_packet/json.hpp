@@ -596,11 +596,25 @@ private:
         const std::string_view mantissa = detail::slice(text, 0, e);
         const std::size_t dot = mantissa.find('.');
         const std::string_view integer = detail::slice(mantissa, 0, dot);
-        std::int64_t place = static_cast<std::int64_t>(integer.size()) - 1;
-        if (integer == "0" && dot != std::string_view::npos) {
+        constexpr std::int64_t max_exp = 1000000000000;
+        std::int64_t place = 0;
+        if (integer == "0") {
+            if (dot == std::string_view::npos) {
+                return false;
+            }
             const std::string_view fraction = detail::slice(mantissa, integer.size() + 1);
             const std::size_t first = fraction.find_first_not_of('0');
-            place = -static_cast<std::int64_t>(first) - 1;
+            if (first == std::string_view::npos) {
+                return false;
+            }
+            place = first >= static_cast<std::size_t>(max_exp)
+                        ? -max_exp
+                        : -static_cast<std::int64_t>(first) - 1;
+        } else {
+            const std::size_t digits = integer.size() - 1;
+            place = digits >= static_cast<std::size_t>(max_exp)
+                        ? max_exp
+                        : static_cast<std::int64_t>(digits);
         }
         std::int64_t exponent = 0;
         if (e != std::string_view::npos) {
@@ -610,7 +624,7 @@ private:
                 digits.remove_prefix(1);
             }
             for (const char c : digits) {
-                exponent = exponent < 100000 ? exponent * 10 + (c - '0') : exponent;
+                exponent = std::min(exponent * 10 + (c - '0'), max_exp);
             }
             exponent = is_negative ? -exponent : exponent;
         }

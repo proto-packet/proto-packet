@@ -163,7 +163,7 @@ inline Error Type<::structs::lists::Tree>::read_json(JsonReader& in, Value& valu
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::structs::lists::Tree>::validate(Bytes bytes, int levels) {

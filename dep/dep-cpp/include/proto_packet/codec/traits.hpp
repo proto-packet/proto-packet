@@ -179,12 +179,12 @@ inline Error check_size(std::size_t len) noexcept {
 template <typename F>
 Error read_entries(Bytes bytes, std::size_t count, F&& entry) {
     if (count == 0) {
-        return Error::None;
+        return bytes.empty() ? Error::None : Error::TooLong;
     }
-    const std::size_t ends = end_size * (count - 1);
-    if (bytes.size() < ends) {
+    if (count - 1 > bytes.size() / end_size) {
         return Error::TooShort;
     }
+    const std::size_t ends = end_size * (count - 1);
     std::size_t start = ends;
     for (std::size_t i = 0; i < count; ++i) {
         const std::size_t end =

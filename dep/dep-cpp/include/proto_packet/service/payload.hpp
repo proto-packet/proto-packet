@@ -72,7 +72,7 @@ ServiceResult<std::vector<std::uint8_t>> encode_response(Format format,
     ServiceResult<std::vector<std::uint8_t>> result(std::in_place);
     if (const Error error = detail::encode_payload<C>(format, response, *result);
         error != Error::None) {
-        return ServiceError(ServiceErrorReason::InternalServerError, std::string(message(error)));
+        return ServiceErrorReason::InternalServerError;
     }
     return result;
 }

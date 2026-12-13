@@ -717,7 +717,12 @@ impl CppGenerator {
     fn struct_read_json(&self, members: &[StructMember<'_>], levels: CodecLevels) -> Block {
         let arg: &str = levels.arg();
         let mut block: Block = levels.enter();
-        let mut required: usize = 0;
+        let required: usize = members
+            .iter()
+            .filter(|member: &&StructMember<'_>| !member.presence.is_optional())
+            .count();
+        let mut req_index: usize = 0;
+        let mut opt_index: usize = required;
         let mut keys: Block = Block::default();
         for member in members {
             let ident: &str = member.ident.as_str();
@@ -725,26 +730,33 @@ impl CppGenerator {
             if member.presence.is_optional() {
                 block.add_semi(format!("value.{ident}.reset()"));
                 keys.add_semi(format!(
-                    "    return read_json_slot<{}>(in, value.{ident}{arg})",
+                    "    return read_json_slot<{}>(in, value.{ident}, seen[{opt_index}]{arg})",
                     member.codec
                 ));
+                opt_index += 1;
             } else {
                 keys.add_semi(format!(
-                    "    return read_json_field<{}>(in, value.{ident}, seen[{required}]{arg})",
+                    "    return read_json_field<{}>(in, value.{ident}, seen[{req_index}]{arg})",
                     member.codec
                 ));
-                required += 1;
+                req_index += 1;
             }
             keys.add_literal("}");
         }
         keys.add_semi("return in.skip()");
+        if members.is_empty() {
+            return block.with_statement(
+                LambdaCall::new("return read_object(in, ", keys)
+                    .with_param("std::string_view", "key"),
+            );
+        }
+        block.add_semi(format!("std::array<bool, {}> seen = {{}}", members.len()));
         if required == 0 {
             return block.with_statement(
                 LambdaCall::new("return read_object(in, ", keys)
                     .with_param("std::string_view", "key"),
             );
         }
-        block.add_semi(format!("std::array<bool, {required}> seen = {{}}"));
         block.add_statement(
             LambdaCall::new("const Error error = read_object(in, ", keys)
                 .with_param("std::string_view", "key"),
@@ -752,6 +764,6 @@ impl CppGenerator {
         block.add_literal("if (error != Error::None) {");
         block.add_semi("    return error");
         block.add_literal("}");
-        block.with_semi("return check_seen(seen)")
+        block.with_semi(format!("return check_seen<{required}>(seen)"))
     }
 }

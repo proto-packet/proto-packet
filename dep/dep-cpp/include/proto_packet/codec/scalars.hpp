@@ -383,6 +383,9 @@ struct Float : FixedTraits<sizeof(F)> {
             }
         }
         value = static_cast<F>(f);
+        if (value == 0) {
+            value = 0;
+        }
         return Error::None;
     }
 

@@ -457,7 +457,7 @@ inline Error Type<::numbers::fixed::FixedFields>::write_json(JsonWriter& out, co
 
 inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Value& value) {
     value.five.reset();
-    std::array<bool, 9> seen = {};
+    std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<FixedCodec<18, 2>>(in, value.one, seen[0]);
@@ -472,7 +472,7 @@ inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Valu
             return read_json_field<FixedCodec<1, 0>>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_slot<FixedCodec<10, 2>>(in, value.five);
+            return read_json_slot<FixedCodec<10, 2>>(in, value.five, seen[9]);
         }
         if (key == "six") {
             return read_json_field<List<FixedCodec<10, 2>>>(in, value.six, seen[4]);
@@ -494,7 +494,7 @@ inline Error Type<::numbers::fixed::FixedFields>::read_json(JsonReader& in, Valu
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<9>(seen);
 }
 
 inline Error Type<::numbers::fixed::FixedFields>::validate(Bytes bytes) {

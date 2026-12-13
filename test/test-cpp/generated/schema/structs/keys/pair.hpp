@@ -169,10 +169,10 @@ inline Error Type<::structs::keys::Pair>::write_json(JsonWriter& out, const Valu
 
 inline Error Type<::structs::keys::Pair>::read_json(JsonReader& in, Value& value) {
     value.first.reset();
-    std::array<bool, 1> seen = {};
+    std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "first") {
-            return read_json_slot<U8>(in, value.first);
+            return read_json_slot<U8>(in, value.first, seen[1]);
         }
         if (key == "second") {
             return read_json_field<U16>(in, value.second, seen[0]);
@@ -182,7 +182,7 @@ inline Error Type<::structs::keys::Pair>::read_json(JsonReader& in, Value& value
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::structs::keys::Pair>::validate_fixed(const std::uint8_t* p) {

@@ -111,22 +111,38 @@ namespace proto_packet::codec {
 inline Error Type<::imports::Aliases>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.empty_struct) {
-        if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.empty_struct, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::structs::empty::Empty>>(*value.empty_struct, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.empty_message) {
-        if (const Error error = measure_value<Type<::messages::empty::Empty>>(*value.empty_message, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::messages::empty::Empty>>(*value.empty_message, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.point) {
-        if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.point, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::structs::nested::Point>>(*value.point, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.boxing_point) {
-        if (const Error error = measure_value<Type<::boxing::Point>>(*value.boxing_point, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::boxing::Point>>(*value.boxing_point, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
@@ -227,33 +243,42 @@ inline Error Type<::imports::Aliases>::read_json(JsonReader& in, Value& value) {
     value.point.reset();
     value.boxing_point.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 4> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "empty_struct") {
-            return read_json_slot<Type<::structs::empty::Empty>>(in, value.empty_struct);
+            return read_json_slot<Type<::structs::empty::Empty>>(in, value.empty_struct, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Type<::structs::empty::Empty>>(in, value.empty_struct);
+            return read_json_encoded_slot<Type<::structs::empty::Empty>>(in, value.empty_struct, seen[0]);
         }
         if (key == "empty_message") {
-            return read_json_slot<Type<::messages::empty::Empty>>(in, value.empty_message);
+            return read_json_slot<Type<::messages::empty::Empty>>(in, value.empty_message, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::messages::empty::Empty>>(in, value.empty_message);
+            return read_json_encoded_slot<Type<::messages::empty::Empty>>(in, value.empty_message, seen[1]);
         }
         if (key == "point") {
-            return read_json_slot<Type<::structs::nested::Point>>(in, value.point);
+            return read_json_slot<Type<::structs::nested::Point>>(in, value.point, seen[2]);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Type<::structs::nested::Point>>(in, value.point);
+            return read_json_encoded_slot<Type<::structs::nested::Point>>(in, value.point, seen[2]);
         }
         if (key == "boxing_point") {
-            return read_json_slot<Type<::boxing::Point>>(in, value.boxing_point);
+            return read_json_slot<Type<::boxing::Point>>(in, value.boxing_point, seen[3]);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Type<::boxing::Point>>(in, value.boxing_point);
+            return read_json_encoded_slot<Type<::boxing::Point>>(in, value.boxing_point, seen[3]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::imports::Aliases>::validate(Bytes bytes) {
@@ -284,10 +309,7 @@ inline std::strong_ordering Type<::imports::Aliases>::compare(const Value& a, co
     };
     const std::optional<FieldLens<4>> a_lens = lens(a);
     const std::optional<FieldLens<4>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.empty_struct, a.empty_message, a.point, a.boxing_point, a.unknown_fields), std::tie(b.empty_struct, b.empty_message, b.point, b.boxing_point, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<Type<::structs::empty::Empty>>(a.empty_struct, b.empty_struct);
@@ -306,27 +328,47 @@ inline std::strong_ordering Type<::imports::Aliases>::compare(const Value& a, co
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.empty_struct, a.empty_message, a.point, a.boxing_point, a.unknown_fields), std::tie(b.empty_struct, b.empty_message, b.point, b.boxing_point, b.unknown_fields));
 }
 
 inline Error Type<::imports::Aliases>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.empty_struct) {
-        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.empty_struct, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::structs::empty::Empty>>(*value.empty_struct, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.empty_message) {
-        if (const Error error = measure_source<Type<::messages::empty::Empty>>(*value.empty_message, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::messages::empty::Empty>>(*value.empty_message, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.point) {
-        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.point, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::structs::nested::Point>>(*value.point, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.boxing_point) {
-        if (const Error error = measure_source<Type<::boxing::Point>>(*value.boxing_point, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::boxing::Point>>(*value.boxing_point, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
