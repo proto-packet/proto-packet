@@ -1,0 +1,11 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+if(@PP_INSTALL_CURL@)
+    find_dependency(CURL)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/ProtoPacketTargets.cmake")
+
+check_required_components(ProtoPacket)

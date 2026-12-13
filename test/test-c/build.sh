@@ -87,3 +87,67 @@ for file in "$FUZZ_DIR/fuzz_targets/"*.c; do
     fi
 done
 rm -r "$seeds"
+
+# Install: stage the runtime and verify both CMake find_package and pkg-config
+install_dir="$(mktemp -d)"
+"$CMAKE" -S "$DEP_C_DIR" -B "$install_dir/dep-build" -DCMAKE_C_COMPILER="$CC" \
+    -DCMAKE_INSTALL_PREFIX="$install_dir/prefix" > /dev/null
+"$CMAKE" --build "$install_dir/dep-build" --parallel > /dev/null
+"$CMAKE" --install "$install_dir/dep-build" > /dev/null
+cat > "$install_dir/consumer.c" << 'EOF'
+#include "proto_packet.h"
+#include "proto_packet_curl.h"
+#include "proto_packet_microhttpd.h"
+
+int main(void) {
+    pp_arena arena;
+    pp_arena_init(&arena);
+    pp_arena_free(&arena);
+    pp_curl_transport curl = {0};
+    (void)pp_curl_transport_get(&curl);
+    struct MHD_Daemon *(*volatile start)(
+        pp_microhttpd_server *,
+        unsigned int,
+        uint16_t,
+        const struct MHD_OptionItem *
+    ) = pp_microhttpd_start;
+    if (start == NULL) {
+        return 1;
+    }
+    return pp_error_text(PP_OK) == NULL ? 1 : 0;
+}
+EOF
+cat > "$install_dir/CMakeLists.txt" << 'EOF'
+cmake_minimum_required(VERSION 3.16)
+project(proto_packet_consumer LANGUAGES C)
+find_package(ProtoPacket CONFIG REQUIRED)
+add_executable(consumer consumer.c)
+target_link_libraries(
+    consumer
+    PRIVATE
+    ProtoPacket::proto_packet
+    ProtoPacket::proto_packet_curl
+    ProtoPacket::proto_packet_microhttpd
+)
+EOF
+"$CMAKE" -S "$install_dir" -B "$install_dir/consumer-build" -DCMAKE_C_COMPILER="$CC" \
+    -DCMAKE_PREFIX_PATH="$install_dir/prefix" > /dev/null
+"$CMAKE" --build "$install_dir/consumer-build" --parallel > /dev/null
+"$install_dir/consumer-build/consumer"
+if command -v pkg-config > /dev/null; then
+    pc_path="$install_dir/prefix/lib/pkgconfig:$install_dir/prefix/lib64/pkgconfig"
+    for dir in "$install_dir/prefix/lib/"*/pkgconfig; do
+        if [[ -d "$dir" ]]; then
+            pc_path="$dir:$pc_path"
+        fi
+    done
+    PKG_CONFIG_PATH="$pc_path" pkg-config --validate proto-packet proto-packet-curl \
+        proto-packet-microhttpd
+    # shellcheck disable=SC2046
+    "$CC" -std=c11 "$install_dir/consumer.c" \
+        $(PKG_CONFIG_PATH="$pc_path" pkg-config --cflags --libs proto-packet-curl \
+            proto-packet-microhttpd) \
+        -o "$install_dir/consumer_pc"
+    "$install_dir/consumer_pc"
+fi
+rm -r "$install_dir"

@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=@PP_PC_LIBDIR@
+includedir=@PP_PC_INCLUDEDIR@
+
+Name: proto-packet-curl
+Description: HTTP client transport for ProtoPacket C runtime
+Version: @PROJECT_VERSION@
+Requires: proto-packet libcurl
+Libs: -L${libdir} -lproto_packet_curl
+Cflags: -I${includedir}
