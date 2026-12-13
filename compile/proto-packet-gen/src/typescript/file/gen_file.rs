@@ -263,10 +263,8 @@ impl FileContext<'_> {
             match &type_code.value {
                 ValueCode::Codec { codec_type, .. } => {
                     Self::codec_doc(&mut code, type_code);
-                    code.line(format!(
-                        "export declare const {}: {codec_type};",
-                        type_code.name
-                    ));
+                    let head: String = format!("export declare const {}: ", type_code.name);
+                    code.annotated(head.as_str(), codec_type.as_str(), ";");
                     if let Some(forms) = &type_code.forms {
                         code.blank();
                         code.lines(forms.types.as_str());

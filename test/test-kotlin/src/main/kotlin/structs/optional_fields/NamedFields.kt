@@ -149,25 +149,36 @@ class NamedFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): NamedFields {
             reader.enter()
-            reader.beginObject()
             var one: GeneralFields? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            one = GeneralFields.readJson(reader)
-                        }
-                    }
-                    else -> reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    one = GeneralFields.readJson(reader)
                 }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (one != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                one = GeneralFields.readJson(reader)
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            reader.endObject()
             reader.exit()
             return NamedFields(one)
         }

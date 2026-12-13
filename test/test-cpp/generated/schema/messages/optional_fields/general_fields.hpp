@@ -15,7 +15,7 @@ inline bool operator==(const GeneralFields& a, const GeneralFields& b) {
 }
 
 inline std::strong_ordering operator<=>(const GeneralFields& a, const GeneralFields& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::optional_fields::GeneralFields>>(a, b);
+    return proto_packet::codec::Type<::messages::optional_fields::GeneralFields>::compare(a, b);
 }
 
 inline proto_packet::Result<GeneralFieldsRef> GeneralFieldsRef::from_bytes(proto_packet::Bytes bytes) {
@@ -264,6 +264,36 @@ inline Error Type<::messages::optional_fields::GeneralFields>::validate(Bytes by
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::optional_fields::GeneralFields>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Option<Bool>, Option<UuidCodec>, Option<Char>, Option<String>>(value.one, value.two, value.three, value.four);
+    };
+    const std::optional<FieldLens<4>> a_lens = lens(a);
+    const std::optional<FieldLens<4>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Option<Bool>>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<Option<UuidCodec>>(a.two, b.two);
+            }
+            case 2: {
+                return compare_field<Option<Char>>(a.three, b.three);
+            }
+            case 3: {
+                return compare_field<Option<String>>(a.four, b.four);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

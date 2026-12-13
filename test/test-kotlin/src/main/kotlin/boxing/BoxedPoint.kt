@@ -128,21 +128,28 @@ class BoxedPoint(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): BoxedPoint {
             reader.enter()
-            reader.beginObject()
             var point: Point? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "point" -> {
-                        if (point != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "point")
+                point = Point.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "point" -> {
+                            if (point != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            point = Point.readJson(reader)
                         }
-                        point = Point.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (point == null) {
                 throw Json.missingField(reader, "point")
             }

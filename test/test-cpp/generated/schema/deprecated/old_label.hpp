@@ -4,6 +4,8 @@
 
 #include "old_label.decl.hpp"
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 inline bool operator==(const OldLabel& a, const OldLabel& b) {
@@ -12,7 +14,7 @@ inline bool operator==(const OldLabel& a, const OldLabel& b) {
 }
 
 inline std::strong_ordering operator<=>(const OldLabel& a, const OldLabel& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::deprecated::OldLabel>>(a, b);
+    return proto_packet::codec::Type<::deprecated::OldLabel>::compare(a, b);
 }
 
 inline proto_packet::Result<OldLabelRef> OldLabelRef::from_bytes(proto_packet::Bytes bytes) {
@@ -140,6 +142,27 @@ inline Error Type<::deprecated::OldLabel>::validate(Bytes bytes) {
     });
 }
 
+inline std::strong_ordering Type<::deprecated::OldLabel>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<String>(value.text);
+    };
+    const std::optional<FieldLens<1>> a_lens = lens(a);
+    const std::optional<FieldLens<1>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.text, a.unknown_fields), std::tie(b.text, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<String>(a.text, b.text);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
+}
+
 inline Error Type<::deprecated::OldLabel>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.text) {
@@ -161,3 +184,5 @@ inline std::uint8_t* Type<::deprecated::OldLabel>::write(const Builder& value, s
 }
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

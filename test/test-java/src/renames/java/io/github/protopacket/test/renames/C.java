@@ -137,8 +137,16 @@ public final class C implements Packet, Comparable<C>, CView {
      */
     public static C readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         C value = new C();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "value");
+            value.value = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

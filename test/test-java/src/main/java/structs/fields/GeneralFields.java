@@ -269,8 +269,22 @@ public final class GeneralFields implements Packet, Comparable<GeneralFields>, G
      */
     public static GeneralFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         GeneralFields value = new GeneralFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = reader.nextBoolean();
+            Json.element(reader, "two");
+            value.two = Scalars.UUID_CODEC.readJson(reader);
+            Json.element(reader, "three");
+            value.three = Json.readChar(reader);
+            Json.element(reader, "four");
+            value.four = reader.nextString();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

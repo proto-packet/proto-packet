@@ -173,35 +173,46 @@ class TextHolder(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): TextHolder {
             reader.enter()
-            reader.beginObject()
             var id: Byte? = null
             var texts: Texts? = null
             var note: String? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "id" -> {
-                        if (id != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "id")
+                id = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "texts")
+                texts = Texts.readJson(reader)
+                Json.element(reader, "note")
+                note = reader.nextString()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "id" -> {
+                            if (id != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            id = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        id = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "texts" -> {
-                        if (texts != null) {
-                            throw Json.repeatedField(reader, name)
+                        "texts" -> {
+                            if (texts != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            texts = Texts.readJson(reader)
                         }
-                        texts = Texts.readJson(reader)
-                    }
-                    "note" -> {
-                        if (note != null) {
-                            throw Json.repeatedField(reader, name)
+                        "note" -> {
+                            if (note != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            note = reader.nextString()
                         }
-                        note = reader.nextString()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (id == null) {
                 throw Json.missingField(reader, "id")
             }

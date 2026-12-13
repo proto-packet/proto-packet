@@ -194,39 +194,54 @@ class MessageFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): MessageFields {
             reader.enter()
-            reader.beginObject()
             var one: Label? = null
             var two: Label? = null
             var three: Int? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = Label.readJson(reader)
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Label.readJson(reader)
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Label.readJson(reader)
+                }
+                Json.element(reader, "three")
+                three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            two = Label.readJson(reader)
+                            one = Label.readJson(reader)
                         }
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Label.readJson(reader)
+                            }
                         }
-                        three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

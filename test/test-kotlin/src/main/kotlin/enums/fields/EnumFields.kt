@@ -200,46 +200,63 @@ class EnumFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): EnumFields {
             reader.enter()
-            reader.beginObject()
             var one: Color? = null
             var two: Color? = null
             var three: Byte? = null
             var four: Level? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = Color.readJson(reader)
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Color.readJson(reader)
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Color.readJson(reader)
+                }
+                Json.element(reader, "three")
+                three = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "four")
+                four = Level.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            two = Color.readJson(reader)
+                            one = Color.readJson(reader)
                         }
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Color.readJson(reader)
+                            }
                         }
-                        three = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        four = Level.readJson(reader)
+                        "four" -> {
+                            if (four != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            four = Level.readJson(reader)
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

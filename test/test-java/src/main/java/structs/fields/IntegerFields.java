@@ -506,8 +506,34 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
      */
     public static IntegerFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         IntegerFields value = new IntegerFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "two");
+            value.two = (short) Json.readInt(reader, 0, 0xFFFF);
+            Json.element(reader, "three");
+            value.three = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "four");
+            value.four = Json.readU64(reader);
+            Json.element(reader, "five");
+            value.five = Scalars.U128.readJson(reader);
+            Json.element(reader, "six");
+            value.six = (byte) Json.readInt(reader, Byte.MIN_VALUE, Byte.MAX_VALUE);
+            Json.element(reader, "seven");
+            value.seven = (short) Json.readInt(reader, Short.MIN_VALUE, Short.MAX_VALUE);
+            Json.element(reader, "eight");
+            value.eight = (int) Json.readInt(reader, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            Json.element(reader, "nine");
+            value.nine = Json.readI64(reader);
+            Json.element(reader, "ten");
+            value.ten = Scalars.I128.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

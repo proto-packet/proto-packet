@@ -24,6 +24,7 @@ impl CSharpGenerator {
             let mut property: Property =
                 Property::from((field.form_ident(), field.view_type(context)));
             self.add_docs(&mut property, field.docs(), Some(fallback.as_str()));
+            self.add_obsolete(&mut property, field.docs().is_deprecated());
             view.add_property(property);
         }
         view
@@ -73,21 +74,26 @@ impl CSharpGenerator {
                 .with_comment(" Gets the tag number of the case."),
         );
         for case in cases {
+            let is_deprecated: bool = case.docs().is_deprecated();
             match case.value_tag() {
                 Some(value_tag) => {
                     let signature: Signature = self
                         .try_get_signature(case, context.view_type_of(value_tag).as_str())
-                        .with_result("bool");
+                        .with_result(self.obsolete_line("bool", is_deprecated));
                     view.add_signature_dec(SignatureDec::from(signature).with_comment(format!(
                         " Gets the value of the <c>{}</c> case. Returns <c>false</c> if it is \
                          another case.",
                         case.name()
                     )));
                 }
-                None => view.add_property(
-                    Property::from((format!("Is{}", case.ident()), "bool"))
-                        .with_comment(format!(" Checks if it is the <c>{}</c> case.", case.name())),
-                ),
+                None => {
+                    view.add_property(self.with_obsolete(
+                        Property::from((format!("Is{}", case.ident()), "bool")).with_comment(
+                            format!(" Checks if it is the <c>{}</c> case.", case.name()),
+                        ),
+                        is_deprecated,
+                    ))
+                }
             }
         }
         view

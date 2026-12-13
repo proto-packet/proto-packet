@@ -52,6 +52,7 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     private static final Codec<ByteList> ONE_CODEC = Lists.u8List(3);
     private static final Codec<SortedMap<String, Byte>> THREE_CODEC =
             Containers.map(Scalars.STRING, Scalars.U8);
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
     private ByteList one;
     private ByteList two;
     private SortedMap<String, Byte> three;
@@ -445,7 +446,43 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
 
     @Override
     public int compareTo(ListFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? ONE_CODEC.encodedLength(this.one) : -1,
+                            this.two != null ? Lists.U8_LIST.encodedLength(this.two) : -1,
+                            this.three != null ? THREE_CODEC.encodedLength(this.three) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? ONE_CODEC.encodedLength(other.one) : -1,
+                            other.two != null ? Lists.U8_LIST.encodedLength(other.two) : -1,
+                            other.three != null ? THREE_CODEC.encodedLength(other.three) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = ONE_CODEC.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = Lists.U8_LIST.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = THREE_CODEC.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 3, 65536);
     }
 
     @Override

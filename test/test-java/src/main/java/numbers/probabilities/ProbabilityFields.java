@@ -487,8 +487,34 @@ public final class ProbabilityFields
      */
     public static ProbabilityFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         ProbabilityFields value = new ProbabilityFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Scalars.P8.readJson(reader);
+            Json.element(reader, "two");
+            value.two = Scalars.P16.readJson(reader);
+            Json.element(reader, "three");
+            value.three = Scalars.P32.readJson(reader);
+            Json.element(reader, "four");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.four = Scalars.P8.readJson(reader);
+            }
+            Json.element(reader, "five");
+            value.five = FIVE_CODEC.readJson(reader);
+            Json.element(reader, "six");
+            value.six = SIX_CODEC.readJson(reader);
+            Json.element(reader, "seven");
+            value.seven = SEVEN_CODEC.readJson(reader);
+            Json.element(reader, "eight");
+            value.eight = EIGHT_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

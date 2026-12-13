@@ -15,6 +15,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::ProtoPacket.Test.Deprecated.IOldPointView
 {
     /// <summary>
@@ -164,6 +165,7 @@ public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="OldPoint"/>.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldPointCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.OldPoint, global::ProtoPacket.Test.Deprecated.OldPointRef>
 {
     /// <summary>
@@ -282,6 +284,7 @@ public readonly struct OldPointCodec : global::ProtoPacket.Codecs.IRefCodec<glob
 /// <summary>
 /// A ref of an encoded <see cref="OldPoint"/>, whose values are read when they are used.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldPointRef : global::ProtoPacket.Test.Deprecated.IOldPointView
 {
     private readonly global::System.ReadOnlyMemory<byte> _bytes;
@@ -342,6 +345,7 @@ public readonly struct OldPointRef : global::ProtoPacket.Test.Deprecated.IOldPoi
 /// <summary>
 /// A buffer of an encoded <see cref="OldPoint"/>, whose values are set in its bytes.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointView
 {
     private byte[] _bytes;
@@ -438,6 +442,7 @@ public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointV
 /// <summary>
 /// A mutable ref of an encoded <see cref="OldPoint"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldPointMut
 {
     private readonly global::System.Memory<byte> _bytes;
@@ -484,6 +489,7 @@ public readonly struct OldPointMut
 /// <summary>
 /// A builder of an encoded <see cref="OldPoint"/>, from the values of the program.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldPointBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.OldPointBuilder>
 {
     /// <summary>
@@ -530,6 +536,7 @@ public readonly struct OldPointBuilder : global::ProtoPacket.Codecs.IEncoder<glo
 /// <summary>
 /// The read access to a <see cref="OldPoint"/>, which its native value, its ref and its buffer have.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public interface IOldPointView
 {
     /// <summary>

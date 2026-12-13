@@ -12,13 +12,9 @@
 #include <utility>
 #include <vector>
 
+#include <proto_packet/int128.hpp>
+
 namespace proto_packet {
-
-/// A `u128`, which is an extension of GCC & Clang.
-__extension__ using u128 = unsigned __int128;
-
-/// An `i128`, which is an extension of GCC & Clang.
-__extension__ using i128 = __int128;
 
 /// A `date`, as days since 1970-01-01.
 using Date = std::chrono::sys_days;

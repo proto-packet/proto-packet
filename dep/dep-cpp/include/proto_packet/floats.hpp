@@ -20,15 +20,6 @@
 
 namespace proto_packet::detail {
 
-/// Gets the number of bits up to the highest 1 bit of the `value`, which is 0 for 0.
-constexpr int bit_width(u128 value) noexcept {
-    const auto high = static_cast<std::uint64_t>(value >> 64);
-    if (high != 0) {
-        return 64 + std::bit_width(high);
-    }
-    return std::bit_width(static_cast<std::uint64_t>(value));
-}
-
 /// Gets `10` to the power of `exp`, which is at most 38.
 constexpr u128 pow10(int exp) noexcept {
     u128 value = 1;
@@ -560,9 +551,9 @@ private:
                 rest.shl(-bit_exp);
             }
             u128 quotient = rest.div_rem(shifted);
-            if (quotient >> (fraction_bits + 1) != 0) {
+            if ((quotient >> (fraction_bits + 1)) != 0) {
                 ++bit_exp;
-            } else if (quotient >> fraction_bits == 0 && bit_exp > min_bit_exp) {
+            } else if ((quotient >> fraction_bits) == 0 && bit_exp > min_bit_exp) {
                 --bit_exp;
             } else {
                 quotient += static_cast<u128>(is_round_up(std::move(rest), shifted, quotient));
@@ -577,7 +568,7 @@ private:
     /// - The `significand` is less than `2^113`, or is `2^113` from rounding up.
     /// - A normal `significand` has its 113th bit, which adds 1 to the exponent bits.
     static u128 magnitude_bits(u128 significand, std::int64_t bit_exp) noexcept {
-        const std::int64_t exp = significand >> fraction_bits != 0 ? bit_exp - min_bit_exp : 0;
+        const std::int64_t exp = (significand >> fraction_bits) != 0 ? bit_exp - min_bit_exp : 0;
         const u128 bits = (static_cast<u128>(exp) << fraction_bits) + significand;
         return std::min(bits, exp_mask);
     }

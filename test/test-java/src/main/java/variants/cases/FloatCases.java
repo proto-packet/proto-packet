@@ -59,7 +59,23 @@ public sealed interface FloatCases extends Packet, Comparable<FloatCases>, Float
 
     @Override
     default int compareTo(FloatCases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a ->
+                    Messages.compareLittleEndian(
+                            Float.floatToIntBits(a.value()),
+                            Float.floatToIntBits(((One) other).value()),
+                            4);
+            case Two a ->
+                    Messages.compareLittleEndian(
+                            Double.doubleToLongBits(a.value()),
+                            Double.doubleToLongBits(((Two) other).value()),
+                            8);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

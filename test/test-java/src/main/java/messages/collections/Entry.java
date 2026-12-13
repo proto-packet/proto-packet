@@ -41,6 +41,7 @@ public final class Entry implements Packet, Comparable<Entry>, EntryView {
     public static final Codec<Entry> CODEC =
             Named.message(Entry::decode, EntryRef::validate, Entry::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2};
     private String key;
     private int value;
     private boolean hasValue;
@@ -362,7 +363,35 @@ public final class Entry implements Packet, Comparable<Entry>, EntryView {
 
     @Override
     public int compareTo(Entry other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.key != null ? Scalars.STRING.encodedLength(this.key) : -1,
+                            this.hasValue ? 4 : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.key != null ? Scalars.STRING.encodedLength(other.key) : -1,
+                            other.hasValue ? 4 : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.key != null) {
+            order = Scalars.STRING.compareEncoded(this.key, other.key);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasValue) {
+            order = Messages.compareLittleEndian(this.value, other.value, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 65536);
     }
 
     @Override

@@ -78,7 +78,19 @@ public sealed interface Shape extends Packet, Comparable<Shape>, ShapeView {
 
     @Override
     default int compareTo(Shape other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Circle a -> Messages.compareLittleEndian(a.value(), ((Circle) other).value(), 4);
+            case Square a -> Point.CODEC.compareEncoded(a.value(), ((Square) other).value());
+            case Text a -> Scalars.STRING.compareEncoded(a.value(), ((Text) other).value());
+            case Flag a ->
+                    Messages.compareLittleEndian(
+                            (a.value() ? 1 : 0), (((Flag) other).value() ? 1 : 0), 1);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

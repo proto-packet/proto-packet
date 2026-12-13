@@ -17,7 +17,7 @@ npx tsc -p tests
 npx tsc
 node --test
 
-# Compile Schema: the test schema & the renames of this language
+# Compile Schema: the test schema, & the renames & wide types of this language
 "$PACKET" compile --lang typescript "$ROOT_DIR/test/schema" "$TS_DIR/src"
 "$PACKET" compile --lang typescript "$TS_DIR/schema" "$TS_DIR/renames"
 

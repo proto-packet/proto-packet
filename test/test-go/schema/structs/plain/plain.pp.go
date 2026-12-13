@@ -114,36 +114,49 @@ func (v *Vector) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Vector) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Vector{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "x":
-				if r.Once(&seen[0]) {
-					v.X = r.Float32()
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			v.X = r.Float32()
+		}
+		if r.Field(1, 3) {
+			v.Y = r.Float32()
+		}
+		if r.Field(2, 3) {
+			v.Z = r.Float32()
+		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "x":
+					if r.Once(&seen[0]) {
+						v.X = r.Float32()
+					}
+				case "y":
+					if r.Once(&seen[1]) {
+						v.Y = r.Float32()
+					}
+				case "z":
+					if r.Once(&seen[2]) {
+						v.Z = r.Float32()
+					}
+				default:
+					r.Skip()
 				}
-			case "y":
-				if r.Once(&seen[1]) {
-					v.Y = r.Float32()
-				}
-			case "z":
-				if r.Once(&seen[2]) {
-					v.Z = r.Float32()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "x")
+		r.Require(seen[1], "y")
+		r.Require(seen[2], "z")
 	}
-	r.Require(seen[0], "x")
-	r.Require(seen[1], "y")
-	r.Require(seen[2], "z")
 	r.Exit()
 }
 
@@ -450,38 +463,55 @@ func (v *Triangle) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Triangle) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Triangle{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "corners":
-				if r.Once(&seen[0]) {
-					i0 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i0, 3) {
-							v.Corners[i0].DecodeJSON(r)
-							i0++
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			i0 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i0, 3) {
+					v.Corners[i0].DecodeJSON(r)
+					i0++
+				}
+			}
+			r.Len(i0, 3)
+		}
+		if r.Field(1, 2) {
+			v.Normal.DecodeJSON(r)
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "corners":
+					if r.Once(&seen[0]) {
+						i1 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i1, 3) {
+								v.Corners[i1].DecodeJSON(r)
+								i1++
+							}
 						}
+						r.Len(i1, 3)
 					}
-					r.Len(i0, 3)
+				case "normal":
+					if r.Once(&seen[1]) {
+						v.Normal.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
 				}
-			case "normal":
-				if r.Once(&seen[1]) {
-					v.Normal.DecodeJSON(r)
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "corners")
+		r.Require(seen[1], "normal")
 	}
-	r.Require(seen[0], "corners")
-	r.Require(seen[1], "normal")
 	r.Exit()
 }
 
@@ -750,31 +780,41 @@ func (v *Weighted) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Weighted) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Weighted{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "id":
-				if r.Once(&seen[0]) {
-					v.Id = uint32(r.Uint(32))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Id = uint32(r.Uint(32))
+		}
+		if r.Field(1, 2) {
+			v.Weight = r.Float32()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "id":
+					if r.Once(&seen[0]) {
+						v.Id = uint32(r.Uint(32))
+					}
+				case "weight":
+					if r.Once(&seen[1]) {
+						v.Weight = r.Float32()
+					}
+				default:
+					r.Skip()
 				}
-			case "weight":
-				if r.Once(&seen[1]) {
-					v.Weight = r.Float32()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "id")
+		r.Require(seen[1], "weight")
 	}
-	r.Require(seen[0], "id")
-	r.Require(seen[1], "weight")
 	r.Exit()
 }
 
@@ -1049,36 +1089,49 @@ func (v *Glyph) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Glyph) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Glyph{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "character":
-				if r.Once(&seen[0]) {
-					v.Character = r.Char()
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			v.Character = r.Char()
+		}
+		if r.Field(1, 3) {
+			v.Width = r.Float64()
+		}
+		if r.Field(2, 3) {
+			v.Id = r.UUID()
+		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "character":
+					if r.Once(&seen[0]) {
+						v.Character = r.Char()
+					}
+				case "width":
+					if r.Once(&seen[1]) {
+						v.Width = r.Float64()
+					}
+				case "id":
+					if r.Once(&seen[2]) {
+						v.Id = r.UUID()
+					}
+				default:
+					r.Skip()
 				}
-			case "width":
-				if r.Once(&seen[1]) {
-					v.Width = r.Float64()
-				}
-			case "id":
-				if r.Once(&seen[2]) {
-					v.Id = r.UUID()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "character")
+		r.Require(seen[1], "width")
+		r.Require(seen[2], "id")
 	}
-	r.Require(seen[0], "character")
-	r.Require(seen[1], "width")
-	r.Require(seen[2], "id")
 	r.Exit()
 }
 
@@ -1372,31 +1425,41 @@ func (v *Letters) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Letters) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Letters{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "first":
-				if r.Once(&seen[0]) {
-					v.First = r.Char()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.First = r.Char()
+		}
+		if r.Field(1, 2) {
+			v.Second = r.Char()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "first":
+					if r.Once(&seen[0]) {
+						v.First = r.Char()
+					}
+				case "second":
+					if r.Once(&seen[1]) {
+						v.Second = r.Char()
+					}
+				default:
+					r.Skip()
 				}
-			case "second":
-				if r.Once(&seen[1]) {
-					v.Second = r.Char()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "first")
+		r.Require(seen[1], "second")
 	}
-	r.Require(seen[0], "first")
-	r.Require(seen[1], "second")
 	r.Exit()
 }
 
@@ -1661,31 +1724,41 @@ func (v *Wide) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Wide) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Wide{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "x":
-				if r.Once(&seen[0]) {
-					v.X = r.Float64()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.X = r.Float64()
+		}
+		if r.Field(1, 2) {
+			v.Y = r.Float64()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "x":
+					if r.Once(&seen[0]) {
+						v.X = r.Float64()
+					}
+				case "y":
+					if r.Once(&seen[1]) {
+						v.Y = r.Float64()
+					}
+				default:
+					r.Skip()
 				}
-			case "y":
-				if r.Once(&seen[1]) {
-					v.Y = r.Float64()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "x")
+		r.Require(seen[1], "y")
 	}
-	r.Require(seen[0], "x")
-	r.Require(seen[1], "y")
 	r.Exit()
 }
 
@@ -1946,31 +2019,41 @@ func (v *Padded) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Padded) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Padded{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "small":
-				if r.Once(&seen[0]) {
-					v.Small = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Small = uint8(r.Uint(8))
+		}
+		if r.Field(1, 2) {
+			v.Large = uint32(r.Uint(32))
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "small":
+					if r.Once(&seen[0]) {
+						v.Small = uint8(r.Uint(8))
+					}
+				case "large":
+					if r.Once(&seen[1]) {
+						v.Large = uint32(r.Uint(32))
+					}
+				default:
+					r.Skip()
 				}
-			case "large":
-				if r.Once(&seen[1]) {
-					v.Large = uint32(r.Uint(32))
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "small")
+		r.Require(seen[1], "large")
 	}
-	r.Require(seen[0], "small")
-	r.Require(seen[1], "large")
 	r.Exit()
 }
 
@@ -2461,101 +2544,169 @@ func (v *PlainLists) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *PlainLists) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = PlainLists{}
-	var seen [8]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.One)
-							x0.DecodeJSON(r)
-						}
-					}
+	if r.FieldsStart() {
+		if r.Field(0, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.One)
+					x0.DecodeJSON(r)
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x1 := protopacket.Grow(&v.Two)
-							x1.DecodeJSON(r)
-						}
-					}
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Three)
-							x2.DecodeJSON(r)
-						}
-					}
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x3 := protopacket.Grow(&v.Four)
-							x3.DecodeJSON(r)
-						}
-					}
-				}
-			case "five":
-				if r.Once(&seen[4]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x4 := protopacket.Grow(&v.Five)
-							x4.DecodeJSON(r)
-						}
-					}
-				}
-			case "six":
-				if r.Once(&seen[5]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x5 := protopacket.Grow(&v.Six)
-							x5.DecodeJSON(r)
-						}
-					}
-				}
-			case "seven":
-				if r.Once(&seen[6]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x6 := protopacket.Grow(&v.Seven)
-							(*x6) = r.Float64()
-						}
-					}
-				}
-			case "eight":
-				if r.Once(&seen[7]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x7 := protopacket.Grow(&v.Eight)
-							(*x7) = r.Char()
-						}
-					}
-				}
-			default:
-				r.Skip()
 			}
 		}
+		if r.Field(1, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x1 := protopacket.Grow(&v.Two)
+					x1.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(2, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Three)
+					x2.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(3, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x3 := protopacket.Grow(&v.Four)
+					x3.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(4, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x4 := protopacket.Grow(&v.Five)
+					x4.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(5, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x5 := protopacket.Grow(&v.Six)
+					x5.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(6, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x6 := protopacket.Grow(&v.Seven)
+					(*x6) = r.Float64()
+				}
+			}
+		}
+		if r.Field(7, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x7 := protopacket.Grow(&v.Eight)
+					(*x7) = r.Char()
+				}
+			}
+		}
+		r.FieldsEnd(8)
+	} else {
+		var seen [8]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x8 := protopacket.Grow(&v.One)
+								x8.DecodeJSON(r)
+							}
+						}
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x9 := protopacket.Grow(&v.Two)
+								x9.DecodeJSON(r)
+							}
+						}
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x10 := protopacket.Grow(&v.Three)
+								x10.DecodeJSON(r)
+							}
+						}
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x11 := protopacket.Grow(&v.Four)
+								x11.DecodeJSON(r)
+							}
+						}
+					}
+				case "five":
+					if r.Once(&seen[4]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x12 := protopacket.Grow(&v.Five)
+								x12.DecodeJSON(r)
+							}
+						}
+					}
+				case "six":
+					if r.Once(&seen[5]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x13 := protopacket.Grow(&v.Six)
+								x13.DecodeJSON(r)
+							}
+						}
+					}
+				case "seven":
+					if r.Once(&seen[6]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x14 := protopacket.Grow(&v.Seven)
+								(*x14) = r.Float64()
+							}
+						}
+					}
+				case "eight":
+					if r.Once(&seen[7]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x15 := protopacket.Grow(&v.Eight)
+								(*x15) = r.Char()
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
+		r.Require(seen[7], "eight")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "five")
-	r.Require(seen[5], "six")
-	r.Require(seen[6], "seven")
-	r.Require(seen[7], "eight")
 	r.Exit()
 }
 

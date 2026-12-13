@@ -235,61 +235,100 @@ func (v *BitsetFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *BitsetFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = BitsetFields{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.Bitset()
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.Bitset()
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Three)
-							(*x0) = r.Bitset()
-						}
-					}
-				}
-			case "four":
-				if r.Once(&seen[2]) {
-					v.Four = make(map[protopacket.Bitset]protopacket.Bitset)
-					if r.ArrayStart() {
-						for r.Next() {
-							var x1 protopacket.Entry[protopacket.Bitset, protopacket.Bitset]
-							if r.PairKey() {
-								x1.Key = r.Bitset()
-								r.PairValue()
-								x1.Value = r.Bitset()
-								r.PairEnd()
-							}
-							if _, ok1 := v.Four[x1.Key]; ok1 {
-								r.Fail("a repeated key")
-							}
-							v.Four[x1.Key] = x1.Value
-						}
-					}
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 4) {
+			v.One = r.Bitset()
+		}
+		if r.Field(1, 4) {
+			if !r.Null() {
+				v.Two.Value = r.Bitset()
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 4) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Three)
+					(*x0) = r.Bitset()
+				}
+			}
+		}
+		if r.Field(3, 4) {
+			v.Four = make(map[protopacket.Bitset]protopacket.Bitset)
+			if r.ArrayStart() {
+				for r.Next() {
+					var x1 protopacket.Entry[protopacket.Bitset, protopacket.Bitset]
+					if r.PairKey() {
+						x1.Key = r.Bitset()
+						r.PairValue()
+						x1.Value = r.Bitset()
+						r.PairEnd()
+					}
+					if _, ok1 := v.Four[x1.Key]; ok1 {
+						r.Fail("a repeated key")
+					}
+					v.Four[x1.Key] = x1.Value
+				}
+			}
+		}
+		r.FieldsEnd(4)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.Bitset()
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = r.Bitset()
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x2 := protopacket.Grow(&v.Three)
+								(*x2) = r.Bitset()
+							}
+						}
+					}
+				case "four":
+					if r.Once(&seen[2]) {
+						v.Four = make(map[protopacket.Bitset]protopacket.Bitset)
+						if r.ArrayStart() {
+							for r.Next() {
+								var x3 protopacket.Entry[protopacket.Bitset, protopacket.Bitset]
+								if r.PairKey() {
+									x3.Key = r.Bitset()
+									r.PairValue()
+									x3.Value = r.Bitset()
+									r.PairEnd()
+								}
+								if _, ok3 := v.Four[x3.Key]; ok3 {
+									r.Fail("a repeated key")
+								}
+								v.Four[x3.Key] = x3.Value
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
+		r.Require(seen[2], "four")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
-	r.Require(seen[2], "four")
 	r.Exit()
 }
 

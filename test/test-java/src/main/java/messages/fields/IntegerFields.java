@@ -67,6 +67,7 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
             Named.message(
                     IntegerFields::decode, IntegerFieldsRef::validate, IntegerFields::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
     private byte one;
     private boolean hasOne;
     private short two;
@@ -1192,7 +1193,99 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
 
     @Override
     public int compareTo(IntegerFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasOne ? 1 : -1,
+                            this.hasTwo ? 2 : -1,
+                            this.hasThree ? 4 : -1,
+                            this.hasFour ? 8 : -1,
+                            this.five != null ? 16 : -1,
+                            this.hasSix ? 1 : -1,
+                            this.hasSeven ? 2 : -1,
+                            this.hasEight ? 4 : -1,
+                            this.hasNine ? 8 : -1,
+                            this.ten != null ? 16 : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasOne ? 1 : -1,
+                            other.hasTwo ? 2 : -1,
+                            other.hasThree ? 4 : -1,
+                            other.hasFour ? 8 : -1,
+                            other.five != null ? 16 : -1,
+                            other.hasSix ? 1 : -1,
+                            other.hasSeven ? 2 : -1,
+                            other.hasEight ? 4 : -1,
+                            other.hasNine ? 8 : -1,
+                            other.ten != null ? 16 : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasOne) {
+            order = Messages.compareLittleEndian(this.one, other.one, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasTwo) {
+            order = Messages.compareLittleEndian(this.two, other.two, 2);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasThree) {
+            order = Messages.compareLittleEndian(this.three, other.three, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasFour) {
+            order = Messages.compareLittleEndian(this.four, other.four, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.five != null) {
+            order = Scalars.U128.compareEncoded(this.five, other.five);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasSix) {
+            order = Messages.compareLittleEndian(this.six, other.six, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasSeven) {
+            order = Messages.compareLittleEndian(this.seven, other.seven, 2);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasEight) {
+            order = Messages.compareLittleEndian(this.eight, other.eight, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasNine) {
+            order = Messages.compareLittleEndian(this.nine, other.nine, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.ten != null) {
+            order = Scalars.I128.compareEncoded(this.ten, other.ten);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 10, 65536);
     }
 
     @Override

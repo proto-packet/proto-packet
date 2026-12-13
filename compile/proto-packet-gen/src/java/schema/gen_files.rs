@@ -1,4 +1,4 @@
-use crate::java::{JavaFile, JavaGenerator};
+use crate::java::{JavaFile, JavaFormat, JavaGenerator};
 use crate::jvm::{JvmContext, JvmGenerator};
 use crate::{Docs, GenError, GeneratedFile, GeneratedFileQueue, NameErrors};
 use code_gen::Statement;
@@ -162,17 +162,17 @@ impl JavaGenerator {
     ///
     /// # Note
     /// - The code is under the line that marks the file as generated, the package & the imports.
+    /// - The file is as google-java-format formats it, so no build step formats it.
     fn gen_file(&self, mod_path: &ModPath, file: &JavaFile, code: String) -> GeneratedFile {
         let mut content: String = format!(
             "{}\n\npackage {};\n\n",
             GeneratedFile::marker_line("//"),
             file.package()
         );
-        let imports: Vec<String> = file.imports();
-        for import in &imports {
-            content.push_str(format!("import {import};\n").as_str());
-        }
+        let code: String = JavaFormat::lines(code.as_str());
+        let imports: String = JavaFormat::imports(&file.imports(), code.as_str());
         if !imports.is_empty() {
+            content.push_str(imports.as_str());
             content.push('\n');
         }
         content.push_str(code.as_str());

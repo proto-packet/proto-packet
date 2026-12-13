@@ -145,25 +145,36 @@ class Bud(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Bud {
             reader.enter()
-            reader.beginObject()
             var leaf: Leaf? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "leaf" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (leaf != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            leaf = Leaf.readJson(reader)
-                        }
-                    }
-                    else -> reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "leaf")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    leaf = Leaf.readJson(reader)
                 }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "leaf" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (leaf != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                leaf = Leaf.readJson(reader)
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            reader.endObject()
             reader.exit()
             return Bud(leaf)
         }

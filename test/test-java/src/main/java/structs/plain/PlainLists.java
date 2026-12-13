@@ -465,8 +465,30 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
      */
     public static PlainLists readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         PlainLists value = new PlainLists();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = ONE_CODEC.readJson(reader);
+            Json.element(reader, "two");
+            value.two = TWO_CODEC.readJson(reader);
+            Json.element(reader, "three");
+            value.three = THREE_CODEC.readJson(reader);
+            Json.element(reader, "four");
+            value.four = FOUR_CODEC.readJson(reader);
+            Json.element(reader, "five");
+            value.five = FIVE_CODEC.readJson(reader);
+            Json.element(reader, "six");
+            value.six = SIX_CODEC.readJson(reader);
+            Json.element(reader, "seven");
+            value.seven = Lists.F64_LIST.readJson(reader);
+            Json.element(reader, "eight");
+            value.eight = Lists.CHAR_LIST.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -52,6 +52,7 @@ public final class EnumMessage implements Packet, Comparable<EnumMessage>, EnumM
     private static final Codec<List<Color>> TWO_CODEC = Containers.list(Color.CODEC);
     private static final Codec<SortedMap<Color, Level>> THREE_CODEC =
             Containers.map(Color.CODEC, Level.CODEC);
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
     private Color one;
     private List<Color> two;
     private SortedMap<Color, Level> three;
@@ -445,7 +446,43 @@ public final class EnumMessage implements Packet, Comparable<EnumMessage>, EnumM
 
     @Override
     public int compareTo(EnumMessage other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? 2 : -1,
+                            this.two != null ? TWO_CODEC.encodedLength(this.two) : -1,
+                            this.three != null ? THREE_CODEC.encodedLength(this.three) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? 2 : -1,
+                            other.two != null ? TWO_CODEC.encodedLength(other.two) : -1,
+                            other.three != null ? THREE_CODEC.encodedLength(other.three) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Messages.compareTags(this.one.tagNumber(), other.one.tagNumber());
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = TWO_CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = THREE_CODEC.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 3, 65536);
     }
 
     @Override

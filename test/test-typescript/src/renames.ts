@@ -609,7 +609,7 @@ export type ValueView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Value}, with its case & the view of its value. */
+/** A ref of an encoded {@link Value}, with its case & the ref of its value. */
 export type ValueRef = pp.VariantRef<Value> & ValueView;
 
 /** A buf of an encoded {@link Value}, which owns its bytes & is set to a value. */

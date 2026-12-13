@@ -192,42 +192,55 @@ class GeneralFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): GeneralFields {
             reader.enter()
-            reader.beginObject()
             var one: Boolean? = null
             var two: UUID? = null
             var three: Int? = null
             var four: String? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = reader.nextBoolean()
+                Json.element(reader, "two")
+                two = Scalars.UUID_CODEC.readJson(reader)
+                Json.element(reader, "three")
+                three = Json.readChar(reader)
+                Json.element(reader, "four")
+                four = reader.nextString()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            one = reader.nextBoolean()
                         }
-                        one = reader.nextBoolean()
-                    }
-                    "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (two != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            two = Scalars.UUID_CODEC.readJson(reader)
                         }
-                        two = Scalars.UUID_CODEC.readJson(reader)
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = Json.readChar(reader)
                         }
-                        three = Json.readChar(reader)
-                    }
-                    "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
+                        "four" -> {
+                            if (four != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            four = reader.nextString()
                         }
-                        four = reader.nextString()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

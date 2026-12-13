@@ -4,6 +4,8 @@
 
 #include <proto_packet/service.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 /// A service with a deprecated call.
@@ -28,7 +30,7 @@ public:
     /// An old ping. Use a ping instead.
     ///
     /// @deprecated
-    virtual proto_packet::ServiceResult<std::uint8_t> old_ping(const Context& context, std::uint8_t request) = 0;
+    [[deprecated]] virtual proto_packet::ServiceResult<std::uint8_t> old_ping(const Context& context, std::uint8_t request) = 0;
 };
 
 /// An implementation of `Pinger` as a runtime service.
@@ -82,7 +84,7 @@ public:
     /// Makes the `old_ping` call.
     ///
     /// @deprecated
-    proto_packet::ClientResult<std::uint8_t> old_ping(const std::uint8_t& request) const {
+    [[deprecated]] proto_packet::ClientResult<std::uint8_t> old_ping(const std::uint8_t& request) const {
         return proto_packet::make_call<proto_packet::codec::U8, proto_packet::codec::U8>(transport_, "deprecated.Pinger", "old_ping", request);
     }
 
@@ -91,3 +93,5 @@ private:
 };
 
 } // namespace deprecated
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

@@ -72,16 +72,20 @@ func (v *Empty) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Empty) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Empty{}
-	if r.ObjectStart() {
-		for r.More() {
-			r.Key()
-			r.Skip()
+	if r.FieldsStart() {
+		r.FieldsEnd(0)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				r.Key()
+				r.Skip()
+			}
 		}
 	}
 	r.Exit()

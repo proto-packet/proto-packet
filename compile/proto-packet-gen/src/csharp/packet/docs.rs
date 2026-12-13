@@ -1,6 +1,56 @@
 use crate::Docs;
 use crate::csharp::CSharpGenerator;
-use code_gen::csharp::WithComments;
+use code_gen::csharp::{WithAttributes, WithComments};
+
+impl CSharpGenerator {
+    //! Constants
+
+    /// The C# attribute of a deprecated element.
+    const OBSOLETE: &str = "global::System.Obsolete(\"The schema deprecates it.\")";
+
+    /// The C# attribute of a deprecated member of a type of the namespace, as a line before it.
+    ///
+    /// # Note
+    /// - The enum cases & signature declarations of code-gen have no attributes.
+    const OBSOLETE_LINE: &str = "[global::System.Obsolete(\"The schema deprecates it.\")]\n    ";
+}
+
+impl CSharpGenerator {
+    //! Obsolete
+
+    /// Adds the `Obsolete` attribute to the `element` if it `is_deprecated`.
+    pub(crate) fn add_obsolete<E>(&self, element: &mut E, is_deprecated: bool)
+    where
+        E: WithAttributes,
+    {
+        if is_deprecated {
+            element.add_attribute(Self::OBSOLETE);
+        }
+    }
+
+    /// Adds the `Obsolete` attribute to the `element` if it `is_deprecated`. Returns the element.
+    pub(crate) fn with_obsolete<E>(&self, mut element: E, is_deprecated: bool) -> E
+    where
+        E: WithAttributes,
+    {
+        self.add_obsolete(&mut element, is_deprecated);
+        element
+    }
+
+    /// Gets the `Obsolete` attribute line to put before the `text` of a member, if it
+    /// `is_deprecated`, with the text.
+    ///
+    /// # Note
+    /// - The member is in a type of the namespace, so it is indented once.
+    /// - The `text` is the start of an enum case or of a signature declaration.
+    pub(crate) fn obsolete_line(&self, text: &str, is_deprecated: bool) -> String {
+        if is_deprecated {
+            format!("{}{text}", Self::OBSOLETE_LINE)
+        } else {
+            text.to_string()
+        }
+    }
+}
 
 impl CSharpGenerator {
     //! Docs

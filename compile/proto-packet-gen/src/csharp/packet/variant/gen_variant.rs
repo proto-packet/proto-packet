@@ -3,12 +3,14 @@ use crate::csharp::packet::forms::FormNames;
 use crate::csharp::packet::variant::VariantCaseContext;
 use crate::csharp::{CSharpContext, CSharpGenerator};
 use code_gen::csharp::{
-    Access, Class, Constructor, Modifier, Property, Struct, WithAccess, WithBaseTypes,
+    Access, Class, Constructor, Interface, Modifier, Property, Struct, WithAccess, WithBaseTypes,
     WithComments, WithConstructors, WithFunctions, WithModifiers, WithNestedTypes, WithProperties,
     WithVarParams,
 };
 use code_gen::{Statement, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, TypeDec, Variant, VariantCase, WithCaseName};
+use proto_packet_tree::{
+    QualifiedNameRef, TypeDec, Variant, VariantCase, WithCaseName, WithDeprecated,
+};
 
 impl CSharpGenerator {
     //! Variant
@@ -33,7 +35,9 @@ impl CSharpGenerator {
             .with_modifier(Modifier::Abstract)
             .with_base_type(names.view_path())
             .with_constructor(Constructor::from(type_ident).with_access(Access::Private));
+        let is_deprecated: bool = type_dec.is_deprecated();
         self.add_docs(&mut class, &Docs::of_type(type_dec), None);
+        self.add_obsolete(&mut class, is_deprecated);
         let (properties, functions) = self.native_variant_view(context, &names, &cases);
         for property in properties {
             class.add_property(property);
@@ -47,13 +51,17 @@ impl CSharpGenerator {
         }
         class.add_nested_type(self.unrecognized_class(type_path, &cases));
         let codec: Struct = self.gen_variant_codec(context, &cases, &names);
+        let ref_struct: Struct = self.gen_variant_ref(context, &names, &cases);
+        let buf: Class = self.gen_variant_buf(context, &names, &cases);
+        let builder: Class = self.gen_variant_builder(context, &names, &cases);
+        let view: Interface = self.gen_variant_view(context, &names, &cases);
         vec![
             class.to_code(),
-            codec.to_code(),
-            self.gen_variant_ref(context, &names, &cases).to_code(),
-            self.gen_variant_buf(context, &names, &cases).to_code(),
-            self.gen_variant_builder(context, &names, &cases).to_code(),
-            self.gen_variant_view(context, &names, &cases).to_code(),
+            self.with_obsolete(codec, is_deprecated).to_code(),
+            self.with_obsolete(ref_struct, is_deprecated).to_code(),
+            self.with_obsolete(buf, is_deprecated).to_code(),
+            self.with_obsolete(builder, is_deprecated).to_code(),
+            self.with_obsolete(view, is_deprecated).to_code(),
         ]
     }
 
@@ -90,6 +98,7 @@ impl CSharpGenerator {
             .with_base_type(type_path);
         let fallback: String = format!("The <c>{}</c> case.", case.name());
         self.add_docs(&mut class, case.docs(), Some(fallback.as_str()));
+        self.add_obsolete(&mut class, case.docs().is_deprecated());
         if let Some(value_tag) = case.value_tag() {
             let value_type: String = context.type_of(value_tag);
             class.add_constructor(

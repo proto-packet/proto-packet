@@ -125,36 +125,52 @@ func (v *VariantFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *VariantFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = VariantFields{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					shapes.DecodeShapeJSON(r, &v.One)
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					shapes.DecodeShapeJSON(r, &v.Two.Value)
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					v.Three = uint8(r.Uint(8))
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			shapes.DecodeShapeJSON(r, &v.One)
+		}
+		if r.Field(1, 3) {
+			if !r.Null() {
+				shapes.DecodeShapeJSON(r, &v.Two.Value)
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 3) {
+			v.Three = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						shapes.DecodeShapeJSON(r, &v.One)
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						shapes.DecodeShapeJSON(r, &v.Two.Value)
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						v.Three = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
 	r.Exit()
 }
 

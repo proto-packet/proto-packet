@@ -59,6 +59,7 @@ public final class FunctionNames implements Packet, Comparable<FunctionNames>, F
             Named.message(
                     FunctionNames::decode, FunctionNamesRef::validate, FunctionNames::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5, 6, 7, 8};
     private byte default_;
     private boolean hasDefault;
     private byte new_;
@@ -1008,7 +1009,83 @@ public final class FunctionNames implements Packet, Comparable<FunctionNames>, F
 
     @Override
     public int compareTo(FunctionNames other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasDefault ? 1 : -1,
+                            this.hasNew ? 1 : -1,
+                            this.hasValidate ? 1 : -1,
+                            this.hasAsBytes ? 1 : -1,
+                            this.hasUnknownFields ? 1 : -1,
+                            this.hasEncodeToVec ? 1 : -1,
+                            this.hasMin ? 1 : -1,
+                            this.hasInto ? 1 : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasDefault ? 1 : -1,
+                            other.hasNew ? 1 : -1,
+                            other.hasValidate ? 1 : -1,
+                            other.hasAsBytes ? 1 : -1,
+                            other.hasUnknownFields ? 1 : -1,
+                            other.hasEncodeToVec ? 1 : -1,
+                            other.hasMin ? 1 : -1,
+                            other.hasInto ? 1 : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasDefault) {
+            order = Messages.compareLittleEndian(this.default_, other.default_, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasNew) {
+            order = Messages.compareLittleEndian(this.new_, other.new_, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasValidate) {
+            order = Messages.compareLittleEndian(this.validate, other.validate, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasAsBytes) {
+            order = Messages.compareLittleEndian(this.asBytes, other.asBytes, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasUnknownFields) {
+            order = Messages.compareLittleEndian(this.unknownFields_, other.unknownFields_, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasEncodeToVec) {
+            order = Messages.compareLittleEndian(this.encodeToVec, other.encodeToVec, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasMin) {
+            order = Messages.compareLittleEndian(this.min, other.min, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasInto) {
+            order = Messages.compareLittleEndian(this.into, other.into, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 8, 65536);
     }
 
     @Override

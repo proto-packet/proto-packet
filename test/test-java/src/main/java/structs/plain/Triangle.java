@@ -184,8 +184,18 @@ public final class Triangle implements Packet, Comparable<Triangle>, TriangleVie
      */
     public static Triangle readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Triangle value = new Triangle();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "corners");
+            value.corners = CORNERS_CODEC.readJson(reader);
+            Json.element(reader, "normal");
+            value.normal = Vector.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

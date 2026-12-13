@@ -1,7 +1,7 @@
 use crate::cpp::{CppGenerator, FunctionDef, ProjectContext, Specialization};
 use code_gen::cpp::{Enum, EnumCase, SwitchCase, SwitchStatement, WithComments};
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, TypeDec, WithCaseName};
+use proto_packet_tree::{QualifiedNameRef, TypeDec, WithCaseName, WithDeprecated};
 
 impl CppGenerator {
     //! Enums
@@ -10,19 +10,26 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A value is its tag number, so a value of a tag number the enum doesn't know is kept.
+    /// - A deprecated case has the attribute after its name, where C++ puts it.
     pub(crate) fn gen_enum(
         &self,
         type_dec: &TypeDec,
         enumeration: &proto_packet_tree::Enum,
     ) -> Enum {
-        let mut result: Enum =
-            Enum::from(Self::LANGUAGE.type_name(type_dec)).with_underlying_type("std::uint16_t");
+        let name: String = self.deprecated_name(Self::LANGUAGE.type_name(type_dec), type_dec);
+        let mut result: Enum = Enum::from(name).with_underlying_type("std::uint16_t");
         for comment in self.type_docs(type_dec) {
             result.add_comment(comment);
         }
         for case in enumeration.cases() {
+            let attribute: &str = if case.is_deprecated() {
+                " [[deprecated]]"
+            } else {
+                ""
+            };
             let mut cpp_case: EnumCase =
-                EnumCase::from(self.case_ident(case)).with_value(case.tag_number().to_string());
+                EnumCase::from(format!("{}{attribute}", self.case_ident(case)))
+                    .with_value(case.tag_number().to_string());
             for comment in self.member_docs(case) {
                 cpp_case.add_comment(comment);
             }

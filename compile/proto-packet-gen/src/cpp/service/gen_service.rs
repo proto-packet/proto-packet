@@ -1,10 +1,12 @@
 use crate::cpp::{CppGenerator, FunctionDef, Indented, ProjectContext};
 use code_gen::cpp::{
-    Access, Class, Generic, Modifier, Signature, SignatureDec, Var, WithAccess, WithComments,
-    WithGenerics, WithModifiers, WithVarParams,
+    Access, Class, Constructor, Generic, Modifier, Signature, SignatureDec, Var, WithAccess,
+    WithAttributes, WithComments, WithGenerics, WithModifiers, WithVarParams,
 };
 use code_gen::{Block, Statement, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, TypeDec, WithCallName};
+use proto_packet_tree::{
+    QualifiedNameRef, Service, ServiceCall, TypeDec, WithCallName, WithDeprecated,
+};
 
 impl CppGenerator {
     //! Services
@@ -39,10 +41,16 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A call takes its context by reference & its request by value, so an implementation can move from it.
+    /// - The destructor is written like a constructor, since the name of the class can have an attribute.
     fn service_class(&self, cx: &ProjectContext, type_dec: &TypeDec, service: &Service) -> Class {
-        let mut class: Class = Class::from(Self::LANGUAGE.type_name(type_dec))
+        let type_name: &str = Self::LANGUAGE.type_name(type_dec);
+        let destructor: Constructor = Constructor::from(format!("~{type_name}"))
+            .with_access(Access::Public)
+            .with_modifier(Modifier::Virtual)
+            .with_modifier(Modifier::Default);
+        let mut class: Class = Class::from(self.deprecated_name(type_name, type_dec))
             .with_generic(Generic::from(Self::CONTEXT).with_default("std::monostate"))
-            .with_virtual_destructor(true);
+            .with_constructor(destructor);
         for comment in self.type_docs(type_dec) {
             class.add_comment(comment);
         }
@@ -55,6 +63,9 @@ impl CppGenerator {
                 .with_modifier(Modifier::Virtual)
                 .with_modifier(Modifier::PureVirtual);
             let mut dec: SignatureDec = SignatureDec::from(signature).with_access(Access::Public);
+            if call.is_deprecated() {
+                dec.add_attribute("deprecated");
+            }
             for comment in self.member_docs(call) {
                 dec.add_comment(comment);
             }
@@ -121,7 +132,8 @@ impl CppGenerator {
                 Self::CONTEXT
             ))
             .with_literal(format!(
-                "class {dispatcher} : public proto_packet::Service<{}> {{",
+                "class {}{dispatcher} : public proto_packet::Service<{}> {{",
+                self.deprecated(cx.is_deprecated(name)),
                 Self::CONTEXT
             ))
             .with_literal("public:")

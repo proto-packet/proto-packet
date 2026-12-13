@@ -99,3 +99,33 @@ variant Expr {
     // The sum of two expressions.
     Add: box Sum = 2;
 }
+
+// An enum, whose first case isn't zeros.
+enum Shade {
+    // The first case.
+    Light = 1;
+
+    // The second case.
+    Dark = 2;
+}
+
+// A struct with a boxed array of enums.
+struct Shades {
+    // The boxed shades.
+    shades: box [2]Shade;
+}
+
+// A struct that holds a shaded, so the second case of a shaded leads back to it.
+struct ShadedLink {
+    // The rest of the chain.
+    rest: Shaded;
+}
+
+// A variant whose default case is an enum, with a case that leads back to it.
+variant Shaded {
+    // The default case.
+    Shade: Shade = 1;
+
+    // The next link, whose default value would hold a shaded again.
+    Next: box ShadedLink = 2;
+}

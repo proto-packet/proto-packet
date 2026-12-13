@@ -179,8 +179,18 @@ public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNa
      */
     public static ClearNames readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         ClearNames value = new ClearNames();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "name");
+            value.name = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "clear_name");
+            value.clearName = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

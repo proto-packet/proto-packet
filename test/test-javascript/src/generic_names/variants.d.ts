@@ -32,7 +32,7 @@ export type AView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link A}, with its case & the view of its value. */
+/** A ref of an encoded {@link A}, with its case & the ref of its value. */
 export type ARef = pp.VariantRef<A> & AView;
 
 /** A buf of an encoded {@link A}, which owns its bytes & is set to a value. */
@@ -85,7 +85,7 @@ export type EView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link E}, with its case & the view of its value. */
+/** A ref of an encoded {@link E}, with its case & the ref of its value. */
 export type ERef = pp.VariantRef<E> & EView;
 
 /** A buf of an encoded {@link E}, which owns its bytes & is set to a value. */

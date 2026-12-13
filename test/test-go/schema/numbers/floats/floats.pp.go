@@ -98,31 +98,41 @@ func (v *Halves) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Halves) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Halves{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "a":
-				if r.Once(&seen[0]) {
-					v.A = r.Float16()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.A = r.Float16()
+		}
+		if r.Field(1, 2) {
+			v.B = r.Float16()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "a":
+					if r.Once(&seen[0]) {
+						v.A = r.Float16()
+					}
+				case "b":
+					if r.Once(&seen[1]) {
+						v.B = r.Float16()
+					}
+				default:
+					r.Skip()
 				}
-			case "b":
-				if r.Once(&seen[1]) {
-					v.B = r.Float16()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "a")
+		r.Require(seen[1], "b")
 	}
-	r.Require(seen[0], "a")
-	r.Require(seen[1], "b")
 	r.Exit()
 }
 
@@ -387,31 +397,41 @@ func (v *Quads) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Quads) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Quads{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "a":
-				if r.Once(&seen[0]) {
-					v.A = r.Float128()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.A = r.Float128()
+		}
+		if r.Field(1, 2) {
+			v.B = r.Float128()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "a":
+					if r.Once(&seen[0]) {
+						v.A = r.Float128()
+					}
+				case "b":
+					if r.Once(&seen[1]) {
+						v.B = r.Float128()
+					}
+				default:
+					r.Skip()
 				}
-			case "b":
-				if r.Once(&seen[1]) {
-					v.B = r.Float128()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "a")
+		r.Require(seen[1], "b")
 	}
-	r.Require(seen[0], "a")
-	r.Require(seen[1], "b")
 	r.Exit()
 }
 
@@ -967,116 +987,201 @@ func (v *FloatFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = FloatFields{}
-	var seen [8]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.Float16()
-				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = r.Float128()
-				}
-			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = r.Float16()
-					v.Three.Valid = true
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value = r.Float128()
-					v.Four.Valid = true
-				}
-			case "five":
-				if r.Once(&seen[2]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Five)
-							(*x0) = r.Float16()
-						}
-					}
-				}
-			case "six":
-				if r.Once(&seen[3]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 2) {
-							v.Six[i1] = r.Float128()
-							i1++
-						}
-					}
-					r.Len(i1, 2)
-				}
-			case "seven":
-				if r.Once(&seen[4]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Seven)
-							(*x2) = r.Float16()
-						}
-					}
-					if !protopacket.SortUnique(v.Seven, protopacket.Float16.Compare) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "eight":
-				if r.Once(&seen[5]) {
-					v.Eight = make(map[protopacket.Float128]protopacket.Float16)
-					if r.ArrayStart() {
-						for r.Next() {
-							var x3 protopacket.Entry[protopacket.Float128, protopacket.Float16]
-							if r.PairKey() {
-								x3.Key = r.Float128()
-								r.PairValue()
-								x3.Value = r.Float16()
-								r.PairEnd()
-							}
-							if _, ok3 := v.Eight[x3.Key]; ok3 {
-								r.Fail("a repeated key")
-							}
-							v.Eight[x3.Key] = x3.Value
-						}
-					}
-				}
-			case "nine":
-				if r.Once(&seen[6]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x4 := protopacket.Grow(&v.Nine)
-							x4.DecodeJSON(r)
-						}
-					}
-				}
-			case "ten":
-				if r.Once(&seen[7]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x5 := protopacket.Grow(&v.Ten)
-							x5.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 10) {
+			v.One = r.Float16()
+		}
+		if r.Field(1, 10) {
+			v.Two = r.Float128()
+		}
+		if r.Field(2, 10) {
+			if !r.Null() {
+				v.Three.Value = r.Float16()
+				v.Three.Valid = true
 			}
 		}
+		if r.Field(3, 10) {
+			if !r.Null() {
+				v.Four.Value = r.Float128()
+				v.Four.Valid = true
+			}
+		}
+		if r.Field(4, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Five)
+					(*x0) = r.Float16()
+				}
+			}
+		}
+		if r.Field(5, 10) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 2) {
+					v.Six[i1] = r.Float128()
+					i1++
+				}
+			}
+			r.Len(i1, 2)
+		}
+		if r.Field(6, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Seven)
+					(*x2) = r.Float16()
+				}
+			}
+			if !protopacket.SortUnique(v.Seven, protopacket.Float16.Compare) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(7, 10) {
+			v.Eight = make(map[protopacket.Float128]protopacket.Float16)
+			if r.ArrayStart() {
+				for r.Next() {
+					var x3 protopacket.Entry[protopacket.Float128, protopacket.Float16]
+					if r.PairKey() {
+						x3.Key = r.Float128()
+						r.PairValue()
+						x3.Value = r.Float16()
+						r.PairEnd()
+					}
+					if _, ok3 := v.Eight[x3.Key]; ok3 {
+						r.Fail("a repeated key")
+					}
+					v.Eight[x3.Key] = x3.Value
+				}
+			}
+		}
+		if r.Field(8, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x4 := protopacket.Grow(&v.Nine)
+					x4.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(9, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x5 := protopacket.Grow(&v.Ten)
+					x5.DecodeJSON(r)
+				}
+			}
+		}
+		r.FieldsEnd(10)
+	} else {
+		var seen [8]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.Float16()
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = r.Float128()
+					}
+				case "three":
+					if !r.Null() && r.NotRepeated(v.Three.Valid) {
+						v.Three.Value = r.Float16()
+						v.Three.Valid = true
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						v.Four.Value = r.Float128()
+						v.Four.Valid = true
+					}
+				case "five":
+					if r.Once(&seen[2]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x6 := protopacket.Grow(&v.Five)
+								(*x6) = r.Float16()
+							}
+						}
+					}
+				case "six":
+					if r.Once(&seen[3]) {
+						i7 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i7, 2) {
+								v.Six[i7] = r.Float128()
+								i7++
+							}
+						}
+						r.Len(i7, 2)
+					}
+				case "seven":
+					if r.Once(&seen[4]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x8 := protopacket.Grow(&v.Seven)
+								(*x8) = r.Float16()
+							}
+						}
+						if !protopacket.SortUnique(v.Seven, protopacket.Float16.Compare) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "eight":
+					if r.Once(&seen[5]) {
+						v.Eight = make(map[protopacket.Float128]protopacket.Float16)
+						if r.ArrayStart() {
+							for r.Next() {
+								var x9 protopacket.Entry[protopacket.Float128, protopacket.Float16]
+								if r.PairKey() {
+									x9.Key = r.Float128()
+									r.PairValue()
+									x9.Value = r.Float16()
+									r.PairEnd()
+								}
+								if _, ok9 := v.Eight[x9.Key]; ok9 {
+									r.Fail("a repeated key")
+								}
+								v.Eight[x9.Key] = x9.Value
+							}
+						}
+					}
+				case "nine":
+					if r.Once(&seen[6]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x10 := protopacket.Grow(&v.Nine)
+								x10.DecodeJSON(r)
+							}
+						}
+					}
+				case "ten":
+					if r.Once(&seen[7]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x11 := protopacket.Grow(&v.Ten)
+								x11.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "five")
+		r.Require(seen[3], "six")
+		r.Require(seen[4], "seven")
+		r.Require(seen[5], "eight")
+		r.Require(seen[6], "nine")
+		r.Require(seen[7], "ten")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "five")
-	r.Require(seen[3], "six")
-	r.Require(seen[4], "seven")
-	r.Require(seen[5], "eight")
-	r.Require(seen[6], "nine")
-	r.Require(seen[7], "ten")
 	r.Exit()
 }
 

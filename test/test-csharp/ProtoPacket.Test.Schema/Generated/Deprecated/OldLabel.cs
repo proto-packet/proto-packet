@@ -15,6 +15,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public sealed partial class OldLabel : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.OldLabel>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.OldLabel>, global::ProtoPacket.Test.Deprecated.IOldLabelView
 {
     internal global::ProtoPacket.UnknownFields? _unknownFields;
@@ -171,6 +172,7 @@ public sealed partial class OldLabel : global::System.IEquatable<global::ProtoPa
 /// <summary>
 /// The codec of <see cref="OldLabel"/>.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldLabelCodec : global::ProtoPacket.Codecs.IRefCodec<global::ProtoPacket.Test.Deprecated.OldLabel, global::ProtoPacket.Test.Deprecated.OldLabelRef>
 {
     /// <summary>
@@ -335,6 +337,7 @@ public readonly struct OldLabelCodec : global::ProtoPacket.Codecs.IRefCodec<glob
 /// <summary>
 /// A ref of an encoded <see cref="OldLabel"/>, whose values are read when they are used.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldLabelRef : global::ProtoPacket.Test.Deprecated.IOldLabelView
 {
     private readonly global::System.ReadOnlyMemory<byte> _bytes;
@@ -405,6 +408,7 @@ public readonly struct OldLabelRef : global::ProtoPacket.Test.Deprecated.IOldLab
 /// <summary>
 /// A buffer of an encoded <see cref="OldLabel"/>, whose values are set in its bytes.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public sealed class OldLabelBuf : global::ProtoPacket.Test.Deprecated.IOldLabelView
 {
     private byte[] _bytes;
@@ -500,6 +504,7 @@ public sealed class OldLabelBuf : global::ProtoPacket.Test.Deprecated.IOldLabelV
 /// <summary>
 /// A builder of an encoded <see cref="OldLabel"/>, from the values of the program.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public readonly struct OldLabelBuilder : global::ProtoPacket.Codecs.IEncoder<global::ProtoPacket.Test.Deprecated.OldLabelBuilder>
 {
     /// <summary>
@@ -560,6 +565,7 @@ public readonly struct OldLabelBuilder : global::ProtoPacket.Codecs.IEncoder<glo
 /// <summary>
 /// The read access to a <see cref="OldLabel"/>, which its native value, its ref and its buffer have.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public interface IOldLabelView
 {
     /// <summary>

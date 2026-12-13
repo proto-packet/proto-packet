@@ -76,7 +76,17 @@ public sealed interface Expression extends Packet, Comparable<Expression>, Expre
 
     @Override
     default int compareTo(Expression other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Number a -> Messages.compareLittleEndian(a.value(), ((Number) other).value(), 8);
+            case Negate a -> Expression.CODEC.compareEncoded(a.value(), ((Negate) other).value());
+            case Pair a -> Pair.VALUE_CODEC.compareEncoded(a.value(), ((Pair) other).value());
+            case All a -> All.VALUE_CODEC.compareEncoded(a.value(), ((All) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

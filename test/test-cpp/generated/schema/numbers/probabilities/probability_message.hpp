@@ -13,7 +13,7 @@ inline bool operator==(const ProbabilityMessage& a, const ProbabilityMessage& b)
 }
 
 inline std::strong_ordering operator<=>(const ProbabilityMessage& a, const ProbabilityMessage& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::numbers::probabilities::ProbabilityMessage>>(a, b);
+    return proto_packet::codec::Type<::numbers::probabilities::ProbabilityMessage>::compare(a, b);
 }
 
 inline proto_packet::Result<ProbabilityMessageRef> ProbabilityMessageRef::from_bytes(proto_packet::Bytes bytes) {
@@ -178,6 +178,30 @@ inline Error Type<::numbers::probabilities::ProbabilityMessage>::validate(Bytes 
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::numbers::probabilities::ProbabilityMessage>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<P8, P32>(value.one, value.two);
+    };
+    const std::optional<FieldLens<2>> a_lens = lens(a);
+    const std::optional<FieldLens<2>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.unknown_fields), std::tie(b.one, b.two, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<P8>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<P32>(a.two, b.two);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

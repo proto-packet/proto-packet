@@ -245,6 +245,8 @@ FIELDS(::boxing::Link, FIELD(value), FIELD(rest));
 FIELDS(::boxing::Node, FIELD(value), FIELD(next));
 FIELDS(::boxing::Point, FIELD(x), FIELD(y));
 FIELDS(::boxing::Tree, FIELD(value), FIELD(left), FIELD(right));
+// The deprecated types & members are tested like the others, without their warnings.
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 VARIANT(::deprecated::Amount, VALUE_CASE(Number, number), VALUE_CASE(OldNumber, old_number),
         EMPTY_CASE(Nothing, nothing));
 FIELDS(::deprecated::Holder, FIELD(point));
@@ -253,6 +255,7 @@ FIELDS(::deprecated::Label, FIELD(text), FIELD(old_text));
 FIELDS(::deprecated::OldLabel, FIELD(text));
 FIELDS(::deprecated::OldPoint, FIELD(x));
 FIELDS(::deprecated::Sizes, FIELD(width), FIELD(old_width), FIELD(old_names));
+PROTO_PACKET_ALLOW_DEPRECATED_END
 FIELDS(::enums::fields::EnumCollections, FIELD(one), FIELD(two), FIELD(three), FIELD(four));
 FIELDS(::enums::fields::EnumFields, FIELD(one), FIELD(two), FIELD(three), FIELD(four));
 FIELDS(::enums::fields::EnumMessage, FIELD(one), FIELD(two), FIELD(three));

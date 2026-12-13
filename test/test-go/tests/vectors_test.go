@@ -5,7 +5,11 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"reflect"
+	"strings"
 	"testing"
+
+	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
 
 // vector is a line of the test vectors: a value of a type, as JSON & as hex.
@@ -73,6 +77,104 @@ func TestVectors(t *testing.T) {
 		if encoded := encode(t, read); !bytes.Equal(encoded, b) {
 			t.Errorf("line %d: %s from JSON\n got: %x\nwant: %s", i+1, v.Type, encoded, v.Hex)
 		}
+	}
+}
+
+// TestVectorsJSONArray checks that the JSON of each vector of a struct reads as an array of its
+// fields too, like Rust reads it.
+func TestVectorsJSONArray(t *testing.T) {
+	structs := 0
+	for i, v := range readVectors(t) {
+		if formsOf[v.Type].newMut == nil {
+			continue
+		}
+		structs++
+		c := codecs[v.Type]
+		b := unhex(t, v.Hex)
+		decoded, err := c.unmarshal(b)
+		if err != nil {
+			t.Errorf("line %d: decode %s %s: %v", i+1, v.Type, v.Hex, err)
+			continue
+		}
+		text := jsonArray(t, decoded, v.JSON)
+		read, err := c.unmarshalJSON([]byte(text))
+		if err != nil {
+			t.Errorf("line %d: read %s %s: %v", i+1, v.Type, text, err)
+			continue
+		}
+		if encoded := encode(t, read); !bytes.Equal(encoded, b) {
+			t.Errorf("line %d: %s from %s\n got: %x\nwant: %s", i+1, v.Type, text, encoded, v.Hex)
+		}
+	}
+	if structs == 0 {
+		t.Fatal("no vectors of structs")
+	}
+}
+
+// jsonArray gets the JSON of the struct as an array of its fields, from the object of its fields.
+//   - An absent field is null, or an empty array when its type is optional.
+//   - A present field of an optional type is in an array.
+func jsonArray(t *testing.T, v value, object string) string {
+	t.Helper()
+	values := objectValues(t, object)
+	fields := reflect.ValueOf(v).Elem()
+	elements := make([]string, fields.NumField())
+	for i := range elements {
+		field := fields.Field(i)
+		nested := isOption(field.Type()) && isOption(field.Type().Field(0).Type)
+		switch {
+		case isAbsent(field) && nested:
+			elements[i] = "[]"
+		case isAbsent(field):
+			elements[i] = "null"
+		case len(values) == 0:
+			t.Fatalf("no value of field %d in %s", i, object)
+		case nested:
+			elements[i], values = "["+values[0]+"]", values[1:]
+		default:
+			elements[i], values = values[0], values[1:]
+		}
+	}
+	return "[" + strings.Join(elements, ",") + "]"
+}
+
+// objectValues gets the values of the entries of the JSON object, in their order.
+func objectValues(t *testing.T, object string) []string {
+	t.Helper()
+	decoder := json.NewDecoder(strings.NewReader(object))
+	if _, err := decoder.Token(); err != nil {
+		t.Fatal(err)
+	}
+	var values []string
+	for decoder.More() {
+		if _, err := decoder.Token(); err != nil {
+			t.Fatal(err)
+		}
+		var value json.RawMessage
+		if err := decoder.Decode(&value); err != nil {
+			t.Fatal(err)
+		}
+		values = append(values, string(value))
+	}
+	return values
+}
+
+// isOption checks if the type is a protopacket.Option.
+func isOption(typ reflect.Type) bool {
+	option := reflect.TypeFor[protopacket.Option[bool]]()
+	return typ.Kind() == reflect.Struct && typ.PkgPath() == option.PkgPath() &&
+		strings.HasPrefix(typ.Name(), "Option[")
+}
+
+// isAbsent checks if the field is an absent optional field: an option without its value, or nil.
+func isAbsent(field reflect.Value) bool {
+	switch {
+	case isOption(field.Type()):
+		return !field.FieldByName("Valid").Bool()
+	case field.Kind() == reflect.Pointer || field.Kind() == reflect.Interface:
+		return field.IsNil()
+	default:
+		return false
 	}
 }
 

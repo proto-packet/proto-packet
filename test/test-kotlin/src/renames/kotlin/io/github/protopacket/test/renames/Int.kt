@@ -125,21 +125,28 @@ class Int(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Int {
             reader.enter()
-            reader.beginObject()
             var fun_: kotlin.Int? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "fun" -> {
-                        if (fun_ != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "fun")
+                fun_ = Json.readInt(reader, -0x8000_0000L, 0x7FFF_FFFF).toInt()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "fun" -> {
+                            if (fun_ != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            fun_ = Json.readInt(reader, -0x8000_0000L, 0x7FFF_FFFF).toInt()
                         }
-                        fun_ = Json.readInt(reader, -0x8000_0000L, 0x7FFF_FFFF).toInt()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (fun_ == null) {
                 throw Json.missingField(reader, "fun")
             }

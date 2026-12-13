@@ -21,8 +21,11 @@
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
 #include <proto_packet/detail/bytes.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/order.hpp>
+
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
 namespace proto_packet {
 
@@ -1133,3 +1136,5 @@ template <>
 inline constexpr bool enable_borrowed_range<proto_packet::UnknownFieldsRef> = true;
 
 } // namespace std::ranges
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

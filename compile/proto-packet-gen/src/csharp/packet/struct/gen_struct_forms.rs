@@ -234,11 +234,12 @@ impl CSharpGenerator {
     pub(crate) fn setter_function(&self, context: &CSharpContext, field: &CSharpField) -> Function {
         let signature: Signature = Signature::from(format!("Set{}", field.ident()))
             .with_param(("value", field.property_type(context)));
-        Function::from(signature)
+        let function: Function = Function::from(signature)
             .with_comment(format!(
                 " Sets the <c>{}</c> field to the <paramref name=\"value\"/>.",
                 field.name()
             ))
-            .with_access(Access::Public)
+            .with_access(Access::Public);
+        self.with_obsolete(function, field.docs().is_deprecated())
     }
 }

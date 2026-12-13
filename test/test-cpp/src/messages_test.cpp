@@ -78,4 +78,19 @@ TEST(message_order) {
     b.id = 2;
     CHECK(a < b);
     CHECK(VersionOne{} < a);
+
+    // a value is compared by its bytes, so 256 is before 2 in little-endian
+    a.id = 256;
+    CHECK(a < b);
+
+    // the header is compared first, & a field it doesn't know has a tag bit too
+    CHECK(a.unknown_fields.insert(9, test::bytes("01")));
+    CHECK(b < a);
+
+    // a message that can't be encoded is after one that can
+    VersionOne invalid;
+    invalid.name = std::string("\xFF");
+    CHECK(a < invalid);
+    CHECK(invalid == invalid);
+    CHECK((invalid <=> invalid) == 0);
 }

@@ -6,7 +6,7 @@ repositories {
     mavenCentral()
 }
 
-// The formatter of the code, which `build.sh` runs.
+// The formatter of the tests & the check of the generated code, which `build.sh` runs.
 val googleJavaFormat: Configuration = configurations.create("googleJavaFormat")
 
 dependencies {
@@ -45,21 +45,33 @@ tasks.test {
     systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
 }
 
-// Formats the generated code & the tests in the AOSP style, like the runtime.
-tasks.register<JavaExec>("format") {
-    classpath = googleJavaFormat
-    mainClass = "com.google.googlejavaformat.java.Main"
-    jvmArgs(
-        listOf("api", "code", "file", "parser", "tree", "util").map { name: String ->
-            "--add-exports=jdk.compiler/com.sun.tools.javac.$name=ALL-UNNAMED"
-        },
-    )
-    val files: FileTree = fileTree("src") { include("**/*.java") }
-    inputs.files(files)
-    argumentProviders.add(
-        CommandLineArgumentProvider {
-            listOf("--aosp", "--skip-javadoc-formatting", "--replace") +
-                files.files.map { file: File -> file.absolutePath }.sorted()
-        },
-    )
+// Registers the task with the `name` that runs the formatter in the AOSP style, like the runtime.
+// - The `mode` is the option that says what it does with the `files`.
+fun registerFormat(name: String, mode: List<String>, files: FileTree) {
+    tasks.register<JavaExec>(name) {
+        classpath = googleJavaFormat
+        mainClass = "com.google.googlejavaformat.java.Main"
+        jvmArgs(
+            listOf("api", "code", "file", "parser", "tree", "util").map { module: String ->
+                "--add-exports=jdk.compiler/com.sun.tools.javac.$module=ALL-UNNAMED"
+            },
+        )
+        inputs.files(files)
+        argumentProviders.add(
+            CommandLineArgumentProvider {
+                listOf("--aosp", "--skip-javadoc-formatting") + mode +
+                    files.files.map { file: File -> file.absolutePath }.sorted()
+            },
+        )
+    }
 }
+
+// Formats the tests.
+registerFormat("format", listOf("--replace"), fileTree("src/test") { include("**/*.java") })
+
+// Checks that the formatter leaves the generated code as it is, & names each file it would change.
+registerFormat(
+    "checkFormat",
+    listOf("--dry-run", "--set-exit-if-changed"),
+    fileTree("src") { include("main/**/*.java", "renames/**/*.java") },
+)

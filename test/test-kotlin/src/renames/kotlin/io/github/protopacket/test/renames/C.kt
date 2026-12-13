@@ -124,21 +124,28 @@ class C(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): C {
             reader.enter()
-            reader.beginObject()
             var value: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "value" -> {
-                        if (value != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "value")
+                value = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "value" -> {
+                            if (value != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            value = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        value = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (value == null) {
                 throw Json.missingField(reader, "value")
             }

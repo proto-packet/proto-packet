@@ -49,7 +49,14 @@ public sealed interface NamedCases extends Packet, Comparable<NamedCases>, Named
 
     @Override
     default int compareTo(NamedCases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a -> GeneralCases.CODEC.compareEncoded(a.value(), ((One) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

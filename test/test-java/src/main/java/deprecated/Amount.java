@@ -73,7 +73,17 @@ public sealed interface Amount extends Packet, Comparable<Amount>, AmountView {
 
     @Override
     default int compareTo(Amount other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Number a -> Messages.compareLittleEndian(a.value(), ((Number) other).value(), 4);
+            case OldNumber a ->
+                    Messages.compareLittleEndian(a.value(), ((OldNumber) other).value(), 2);
+            case Nothing a -> 0;
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

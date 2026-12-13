@@ -232,8 +232,20 @@ public final class TextHolder implements Packet, Comparable<TextHolder>, TextHol
      */
     public static TextHolder readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         TextHolder value = new TextHolder();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "id");
+            value.id = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "texts");
+            value.texts = Texts.readJson(reader);
+            Json.element(reader, "note");
+            value.note = reader.nextString();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

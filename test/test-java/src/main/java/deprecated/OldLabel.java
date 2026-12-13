@@ -41,6 +41,7 @@ public final class OldLabel implements Packet, Comparable<OldLabel>, OldLabelVie
     public static final Codec<OldLabel> CODEC =
             Named.message(OldLabel::decode, OldLabelRef::validate, OldLabel::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private String text;
     private List<UnknownField> unknownFields = List.of();
 
@@ -260,7 +261,27 @@ public final class OldLabel implements Packet, Comparable<OldLabel>, OldLabelVie
 
     @Override
     public int compareTo(OldLabel other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.text != null ? Scalars.STRING.encodedLength(this.text) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.text != null ? Scalars.STRING.encodedLength(other.text) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.text != null) {
+            order = Scalars.STRING.compareEncoded(this.text, other.text);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

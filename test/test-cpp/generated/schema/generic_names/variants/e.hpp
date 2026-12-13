@@ -24,7 +24,7 @@ inline bool operator==(const E& a, const E& b) {
 }
 
 inline std::strong_ordering operator<=>(const E& a, const E& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::generic_names::variants::E>>(a, b);
+    return proto_packet::codec::Type<::generic_names::variants::E>::compare(a, b);
 }
 
 inline proto_packet::Result<ERef> ERef::from_bytes(proto_packet::Bytes bytes) {
@@ -211,6 +211,19 @@ inline Error Type<::generic_names::variants::E>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::generic_names::variants::E>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 1: {
+                return compare_value<U8>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::generic_names::variants::E>::measure(const Builder& value, std::size_t& len) {

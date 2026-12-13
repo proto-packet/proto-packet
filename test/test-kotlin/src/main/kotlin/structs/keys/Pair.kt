@@ -162,32 +162,45 @@ class Pair(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Pair {
             reader.enter()
-            reader.beginObject()
             var first: Byte? = null
             var second: Short? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "first" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (first != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "first")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    first = Json.readInt(reader, 0, 0xFF).toByte()
+                }
+                Json.element(reader, "second")
+                second = Json.readInt(reader, 0, 0xFFFF).toShort()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "first" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (first != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                first = Json.readInt(reader, 0, 0xFF).toByte()
+                            }
+                        }
+                        "second" -> {
+                            if (second != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            first = Json.readInt(reader, 0, 0xFF).toByte()
+                            second = Json.readInt(reader, 0, 0xFFFF).toShort()
                         }
+                        else -> reader.skipValue()
                     }
-                    "second" -> {
-                        if (second != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        second = Json.readInt(reader, 0, 0xFFFF).toShort()
-                    }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (second == null) {
                 throw Json.missingField(reader, "second")
             }

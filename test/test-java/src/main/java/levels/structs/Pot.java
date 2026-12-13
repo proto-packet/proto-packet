@@ -185,8 +185,18 @@ public final class Pot implements Packet, Comparable<Pot>, PotView {
      */
     public static Pot readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Pot value = new Pot();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "bud");
+            value.bud = Bud.readJson(reader);
+            Json.element(reader, "buds");
+            value.buds = BUDS_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

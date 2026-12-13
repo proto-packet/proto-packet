@@ -16,7 +16,7 @@ inline bool operator==(const BoxedMessage& a, const BoxedMessage& b) {
 }
 
 inline std::strong_ordering operator<=>(const BoxedMessage& a, const BoxedMessage& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::BoxedMessage>>(a, b);
+    return proto_packet::codec::Type<::boxing::BoxedMessage>::compare(a, b);
 }
 
 inline proto_packet::Result<BoxedMessageRef> BoxedMessageRef::from_bytes(proto_packet::Bytes bytes) {
@@ -225,6 +225,33 @@ inline Error Type<::boxing::BoxedMessage>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::boxing::BoxedMessage>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Boxed<Type<::boxing::Point>>, Boxed<Array<U8, 2>>, Option<Boxed<Type<::boxing::Point>>>>(value.one, value.two, value.three);
+    };
+    const std::optional<FieldLens<3>> a_lens = lens(a);
+    const std::optional<FieldLens<3>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.unknown_fields), std::tie(b.one, b.two, b.three, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Boxed<Type<::boxing::Point>>>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<Boxed<Array<U8, 2>>>(a.two, b.two);
+            }
+            case 2: {
+                return compare_field<Option<Boxed<Type<::boxing::Point>>>>(a.three, b.three);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

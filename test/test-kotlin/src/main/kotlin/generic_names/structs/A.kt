@@ -125,21 +125,28 @@ class A(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): A {
             reader.enter()
-            reader.beginObject()
             var one: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            one = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        one = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

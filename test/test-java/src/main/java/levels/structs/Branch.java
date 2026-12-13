@@ -571,8 +571,48 @@ public final class Branch implements Packet, Comparable<Branch>, BranchView {
      */
     public static Branch readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Branch value = new Branch();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "leaf");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.leaf = Leaf.readJson(reader);
+            }
+            Json.element(reader, "twig");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.twig = Twig.readJson(reader);
+            }
+            Json.element(reader, "bud");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.bud = Bud.readJson(reader);
+            }
+            Json.element(reader, "pair");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.pair = PAIR_CODEC.readJson(reader);
+            }
+            Json.element(reader, "buds");
+            value.buds = BUDS_CODEC.readJson(reader);
+            Json.element(reader, "labels");
+            value.labels = LABELS_CODEC.readJson(reader);
+            Json.element(reader, "next");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.next = Branch.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

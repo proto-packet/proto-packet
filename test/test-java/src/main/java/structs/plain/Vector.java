@@ -219,8 +219,20 @@ public final class Vector implements Packet, Comparable<Vector>, VectorView {
      */
     public static Vector readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Vector value = new Vector();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "x");
+            value.x = Floats.normalize(Json.readF32(reader));
+            Json.element(reader, "y");
+            value.y = Floats.normalize(Json.readF32(reader));
+            Json.element(reader, "z");
+            value.z = Floats.normalize(Json.readF32(reader));
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

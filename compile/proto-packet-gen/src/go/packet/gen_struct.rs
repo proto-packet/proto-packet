@@ -419,8 +419,7 @@ impl GoFile<'_> {
     /// Writes the `DecodeJSON` method.
     ///
     /// # Note
-    /// - A field that isn't optional can't be missing, & a key of another name is skipped.
-    /// - An optional field of a type that isn't optional is absent when it is null.
+    /// - A struct is an object of its fields by name, or an array of them like Rust reads it.
     fn gen_struct_decode_json(
         &self,
         code: &mut GoCode,
@@ -430,12 +429,53 @@ impl GoFile<'_> {
     ) {
         code.start_fn();
         code.blank();
-        code.line("// DecodeJSON reads the struct from JSON.");
+        code.line("// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.");
         code.open(
             format!("func (v *{type_name}) DecodeJSON(r *protopacket.JSONReader) {{").as_str(),
         );
         self.enter(code, "r");
         code.line(format!("*v = {type_name}{{}}").as_str());
+        code.open("if r.FieldsStart() {");
+        self.read_struct_json_array(code, fields, names);
+        code.reopen("} else {");
+        self.read_struct_json_object(code, fields, names);
+        code.close();
+        code.line("r.Exit()");
+        code.close();
+    }
+
+    /// Writes the JSON reading of the array of the struct's fields, after its start.
+    ///
+    /// # Note
+    /// - Every field is there, in the order they are declared.
+    /// - An optional field is null when it is absent, unless its base type is optional.
+    fn read_struct_json_array(
+        &self,
+        code: &mut GoCode,
+        fields: &[GoStructField<'_>],
+        names: &[String],
+    ) {
+        let count: usize = fields.len();
+        for (index, (field, name)) in fields.iter().zip(names).enumerate() {
+            code.open(format!("if r.Field({index}, {count}) {{").as_str());
+            let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
+            self.read_json_member(code, is_boxed, type_tag, format!("v.{name}").as_str());
+            code.close();
+        }
+        code.line(format!("r.FieldsEnd({count})").as_str());
+    }
+
+    /// Writes the JSON reading of the object of the struct's fields.
+    ///
+    /// # Note
+    /// - A field that isn't optional can't be missing, & a key of another name is skipped.
+    /// - An optional field of a type that isn't optional is absent when it is null.
+    fn read_struct_json_object(
+        &self,
+        code: &mut GoCode,
+        fields: &[GoStructField<'_>],
+        names: &[String],
+    ) {
         let required: usize = fields
             .iter()
             .filter(|field| field.presence == FieldPresence::Required)
@@ -479,8 +519,6 @@ impl GoFile<'_> {
                 index += 1;
             }
         }
-        code.line("r.Exit()");
-        code.close();
     }
 
     /// Writes the JSON reading of an optional field.

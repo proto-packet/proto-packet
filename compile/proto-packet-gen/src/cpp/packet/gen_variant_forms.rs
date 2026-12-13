@@ -2,7 +2,7 @@ use super::gen_forms::FormType;
 use super::gen_variant::VariantMember;
 use crate::cpp::{CppGenerator, FormClass, FormFunction, FormsCode, ProjectContext};
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Variant, VariantCase, WithCaseName};
+use proto_packet_tree::{QualifiedNameRef, Variant, VariantCase, WithCaseName, WithDeprecated};
 
 impl CppGenerator {
     //! Variant Forms
@@ -44,6 +44,7 @@ impl CppGenerator {
             let case_name: &str = Self::LANGUAGE.case_name(member.case);
             let schema_name: &str = member.case.case_name().value();
             let tag: u16 = member.tag;
+            let is_deprecated: bool = member.case.is_deprecated();
             match (&member.form_codec, member.case.type_tag()) {
                 (Some(codec), Some(type_tag)) => {
                     ref_class.add_function(
@@ -51,6 +52,7 @@ impl CppGenerator {
                             format!("std::optional<{}>", self.ref_type(cx, type_tag)),
                             self.prefixed_ident("as", case_name),
                         )
+                        .with_deprecated(is_deprecated)
                         .with_comments([format!(
                             " Gets the value of the `{schema_name}` case, if the variant is it."
                         )])
@@ -61,6 +63,7 @@ impl CppGenerator {
                     );
                     buf_class.add_function(
                         self.setter(cx, self.prefixed_ident("set", case_name), type_tag)
+                            .with_deprecated(is_deprecated)
                             .with_comments([format!(
                                 " Sets the variant to the `{schema_name}` case."
                             )])
@@ -73,6 +76,7 @@ impl CppGenerator {
                 _ => {
                     ref_class.add_function(
                         FormFunction::new("bool", self.prefixed_ident("is", case_name))
+                            .with_deprecated(is_deprecated)
                             .with_comments([format!(
                                 " Checks if the variant is the `{schema_name}` case."
                             )])
@@ -83,6 +87,7 @@ impl CppGenerator {
                     );
                     buf_class.add_function(
                         FormFunction::new("void", self.prefixed_ident("set", case_name))
+                            .with_deprecated(is_deprecated)
                             .with_comments([format!(
                                 " Sets the variant to the `{schema_name}` case."
                             )])

@@ -238,46 +238,63 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): BitsetFields {
             reader.enter()
-            reader.beginObject()
             var one: Bitset? = null
             var two: Bitset? = null
             var three: List<Bitset>? = null
             var four: SortedMap<Bitset, Bitset>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = Scalars.BITSET.readJson(reader)
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Scalars.BITSET.readJson(reader)
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Scalars.BITSET.readJson(reader)
+                }
+                Json.element(reader, "three")
+                three = THREE_CODEC.readJson(reader)
+                Json.element(reader, "four")
+                four = FOUR_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            two = Scalars.BITSET.readJson(reader)
+                            one = Scalars.BITSET.readJson(reader)
                         }
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Scalars.BITSET.readJson(reader)
+                            }
                         }
-                        three = THREE_CODEC.readJson(reader)
-                    }
-                    "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = THREE_CODEC.readJson(reader)
                         }
-                        four = FOUR_CODEC.readJson(reader)
+                        "four" -> {
+                            if (four != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            four = FOUR_CODEC.readJson(reader)
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

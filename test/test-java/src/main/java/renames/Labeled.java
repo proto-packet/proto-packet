@@ -43,6 +43,7 @@ public final class Labeled implements Packet, Comparable<Labeled>, LabeledView {
     public static final Codec<Labeled> CODEC =
             Named.message(Labeled::decode, LabeledRef::validate, Labeled::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2};
     private String name;
     private NodeLink link;
     private List<UnknownField> unknownFields = List.of();
@@ -348,7 +349,35 @@ public final class Labeled implements Packet, Comparable<Labeled>, LabeledView {
 
     @Override
     public int compareTo(Labeled other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.name != null ? Scalars.STRING.encodedLength(this.name) : -1,
+                            this.link != null ? NodeLink.CODEC.encodedLength(this.link) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.name != null ? Scalars.STRING.encodedLength(other.name) : -1,
+                            other.link != null ? NodeLink.CODEC.encodedLength(other.link) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.name != null) {
+            order = Scalars.STRING.compareEncoded(this.name, other.name);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.link != null) {
+            order = NodeLink.CODEC.compareEncoded(this.link, other.link);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 65536);
     }
 
     @Override

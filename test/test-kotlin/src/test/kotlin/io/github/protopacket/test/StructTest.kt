@@ -150,6 +150,18 @@ class StructTest {
         assertNotEquals(IntegerFields(), IntegerFields.fromJson("""{"one":0}"""))
     }
 
+    @Test
+    fun jsonArrayOfFields() {
+        assertEquals(Vector(1f, 2f, 3f), Vector.fromJson("[1, 2, 3]"))
+        assertThrows(JsonException::class.java) { Vector.fromJson("[1, 2]") }
+        assertThrows(JsonException::class.java) { Vector.fromJson("[1, 2, 3, 4]") }
+        assertThrows(JsonException::class.java) { Vector.fromJson("[1, 2, null]") }
+        assertEquals(
+            IntegerFields(one = 1),
+            IntegerFields.fromJson("[1, null, null, null, null, null, null, null, null, null]"),
+        )
+    }
+
     private companion object {
         /** The JSON of a [SetFields] with every set empty. */
         const val EMPTY_SETS: String =

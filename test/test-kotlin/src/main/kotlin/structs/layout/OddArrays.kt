@@ -184,35 +184,46 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): OddArrays {
             reader.enter()
-            reader.beginObject()
             var flags: List<BooleanList>? = null
             var empties: List<Empty>? = null
             var last: Boolean? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "flags" -> {
-                        if (flags != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "flags")
+                flags = FLAGS_CODEC.readJson(reader)
+                Json.element(reader, "empties")
+                empties = EMPTIES_CODEC.readJson(reader)
+                Json.element(reader, "last")
+                last = reader.nextBoolean()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "flags" -> {
+                            if (flags != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            flags = FLAGS_CODEC.readJson(reader)
                         }
-                        flags = FLAGS_CODEC.readJson(reader)
-                    }
-                    "empties" -> {
-                        if (empties != null) {
-                            throw Json.repeatedField(reader, name)
+                        "empties" -> {
+                            if (empties != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            empties = EMPTIES_CODEC.readJson(reader)
                         }
-                        empties = EMPTIES_CODEC.readJson(reader)
-                    }
-                    "last" -> {
-                        if (last != null) {
-                            throw Json.repeatedField(reader, name)
+                        "last" -> {
+                            if (last != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            last = reader.nextBoolean()
                         }
-                        last = reader.nextBoolean()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (flags == null) {
                 throw Json.missingField(reader, "flags")
             }

@@ -115,9 +115,12 @@ impl JavaGenerator {
     }
 
     /// Generates the constant of the tag numbers of the `fields`, in order.
-    fn gen_tag_numbers(&self, fields: &[StoredField]) -> Field {
+    pub(crate) fn gen_tag_numbers<'a, I>(&self, fields: I) -> Field
+    where
+        I: IntoIterator<Item = &'a StoredField<'a>>,
+    {
         let mut tags: Vec<u16> = fields
-            .iter()
+            .into_iter()
             .map(|field: &StoredField| field.field.tag_number.expect("a message field"))
             .collect();
         tags.sort_unstable();

@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -44,6 +45,18 @@ std::strong_ordering compare(const T& a, const T& b) {
 template <typename T>
 bool equal(const T& a, const T& b) {
     return Order<T>::equal(a, b);
+}
+
+/// Compares the values of the tuples `a` & `b` in turn, in the order of the format.
+template <typename... T>
+std::strong_ordering compare_each(const std::tuple<const T&...>& a,
+                                  const std::tuple<const T&...>& b) {
+    std::strong_ordering order = std::strong_ordering::equal;
+    [&]<std::size_t... I>(std::index_sequence<I...>) {
+        static_cast<void>(
+            (((order = proto_packet::compare(std::get<I>(a), std::get<I>(b))) == 0) && ...));
+    }(std::index_sequence_for<T...>{});
+    return order;
 }
 
 /// The order of the format, as a comparator of the ordered containers.

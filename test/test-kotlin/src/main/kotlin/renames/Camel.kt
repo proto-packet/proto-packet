@@ -127,21 +127,28 @@ class Camel(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Camel {
             reader.enter()
-            reader.beginObject()
             var fooBar: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "fooBar" -> {
-                        if (fooBar != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "fooBar")
+                fooBar = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "fooBar" -> {
+                            if (fooBar != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            fooBar = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        fooBar = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (fooBar == null) {
                 throw Json.missingField(reader, "fooBar")
             }

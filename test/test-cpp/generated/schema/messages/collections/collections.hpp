@@ -23,7 +23,7 @@ inline bool operator==(const Collections& a, const Collections& b) {
 }
 
 inline std::strong_ordering operator<=>(const Collections& a, const Collections& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::collections::Collections>>(a, b);
+    return proto_packet::codec::Type<::messages::collections::Collections>::compare(a, b);
 }
 
 inline proto_packet::Result<CollectionsRef> CollectionsRef::from_bytes(proto_packet::Bytes bytes) {
@@ -534,6 +534,54 @@ inline Error Type<::messages::collections::Collections>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::collections::Collections>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<List<U32>, List<String>, List<Type<::messages::collections::Entry>>, Array<U16, 3>, Array<Bool, 10>, Array<String, 2>, MapCodec<String, U32>, MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>, Boxed<Array<Type<::messages::collections::Entry>, 2>>, SetCodec<Type<::messages::collections::Entry>>>(value.one, value.two, value.three, value.four, value.five, value.six, value.seven, value.eight, value.nine, value.ten);
+    };
+    const std::optional<FieldLens<10>> a_lens = lens(a);
+    const std::optional<FieldLens<10>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<List<U32>>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<List<String>>(a.two, b.two);
+            }
+            case 2: {
+                return compare_field<List<Type<::messages::collections::Entry>>>(a.three, b.three);
+            }
+            case 3: {
+                return compare_field<Array<U16, 3>>(a.four, b.four);
+            }
+            case 4: {
+                return compare_field<Array<Bool, 10>>(a.five, b.five);
+            }
+            case 5: {
+                return compare_field<Array<String, 2>>(a.six, b.six);
+            }
+            case 6: {
+                return compare_field<MapCodec<String, U32>>(a.seven, b.seven);
+            }
+            case 7: {
+                return compare_field<MapCodec<Type<::messages::collections::Entry>, Type<::messages::collections::Entry>>>(a.eight, b.eight);
+            }
+            case 8: {
+                return compare_field<Boxed<Array<Type<::messages::collections::Entry>, 2>>>(a.nine, b.nine);
+            }
+            case 9: {
+                return compare_field<SetCodec<Type<::messages::collections::Entry>>>(a.ten, b.ten);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

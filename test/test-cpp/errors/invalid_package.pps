@@ -1,0 +1,7 @@
+// error: CLI_INVALID_OPTION
+// package: app::std
+
+// A struct, with a package whose namespace the generated code can't be in.
+struct Bad {
+    one: u8;
+}

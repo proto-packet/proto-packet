@@ -1084,6 +1084,7 @@ struct test_boxing_Chain {
 };
 
 enum {
+    /** The end of the chain. */
     test_boxing_Chain_End = 1,
     test_boxing_Chain_Next = 2,
 };
@@ -1276,6 +1277,12 @@ struct test_deprecated_Amount {
 enum {
     test_deprecated_Amount_Number = 1,
     test_deprecated_Amount_OldNumber = 2,
+
+    /**
+     * No amount. Use a number of 0 instead.
+     *
+     * @deprecated
+     */
     test_deprecated_Amount_Nothing = 3,
 };
 
@@ -1527,6 +1534,7 @@ struct test_generic_names_variants_E {
 };
 
 enum {
+    /** A case without a value. */
     test_generic_names_variants_E_None = 1,
     test_generic_names_variants_E_One = 2,
 };
@@ -6331,8 +6339,11 @@ struct test_variants_empty_cases_Value {
 };
 
 enum {
+    /** No value. */
     test_variants_empty_cases_Value_None = 1,
     test_variants_empty_cases_Value_Number = 2,
+
+    /** A value that isn't known. */
     test_variants_empty_cases_Value_Unknown = 3,
 };
 
@@ -6361,7 +6372,10 @@ struct test_variants_empty_cases_Signal {
 };
 
 enum {
+    /** A start. */
     test_variants_empty_cases_Signal_Start = 1,
+
+    /** A stop. */
     test_variants_empty_cases_Signal_Stop = 2,
 };
 
@@ -6582,7 +6596,10 @@ struct test_variants_names_EmptyFormNames {
 };
 
 enum {
+    /** A case named like the ref of a type. */
     test_variants_names_EmptyFormNames_Ref = 1,
+
+    /** A case named like the view of a type. */
     test_variants_names_EmptyFormNames_View = 2,
 };
 

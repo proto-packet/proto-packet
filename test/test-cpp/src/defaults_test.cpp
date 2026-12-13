@@ -10,6 +10,10 @@
 #include "defaults/looped.hpp"
 #include "defaults/looped_list.hpp"
 #include "defaults/number_default.hpp"
+#include "defaults/shade.hpp"
+#include "defaults/shaded.hpp"
+#include "defaults/shaded_link.hpp"
+#include "defaults/shades.hpp"
 #include "defaults/unknown_default.hpp"
 #include "test.hpp"
 
@@ -21,6 +25,10 @@ using app::model::defaults::ListDefault;
 using app::model::defaults::Looped;
 using app::model::defaults::LoopedList;
 using app::model::defaults::NumberDefault;
+using app::model::defaults::Shade;
+using app::model::defaults::Shaded;
+using app::model::defaults::ShadedLink;
+using app::model::defaults::Shades;
 using app::model::defaults::UnknownDefault;
 
 /// A variant is created with its first case with a default value, which can hold a declared type.
@@ -57,4 +65,20 @@ TEST(variant_ending_default) {
 
     const Expr expr;
     CHECK_EQ(std::get<Expr::Number>(expr.value).value, std::int64_t{0});
+}
+
+/// A variant whose default case is an enum is its first case, with a case that leads back to it.
+TEST(variant_enum_default) {
+    const Shaded shaded;
+    CHECK(std::get<Shaded::Shade>(shaded.value).value == Shade::Light);
+    CHECK(std::get<Shaded::Shade>(ShadedLink{}.rest.value).value == Shade::Light);
+    const Shaded next{Shaded::Next{ShadedLink{}}};
+    CHECK(*proto_packet::decode<Shaded>(*proto_packet::encode(next)) == next);
+}
+
+/// A boxed array of enums is filled with the first case.
+TEST(boxed_enum_array_default) {
+    const Shades shades;
+    CHECK(*shades.shades == proto_packet::filled<2>(Shade::Light));
+    CHECK(*proto_packet::decode<Shades>(*proto_packet::encode(shades)) == shades);
 }

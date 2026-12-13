@@ -138,8 +138,8 @@ TEST(invalid_vectors) {
     }
 }
 
-/// Checks the setters of the bufs of each two vectors of a type, setting the first to the second.
-TEST(vector_setters) {
+/// Checks each two vectors of a type: the setters of a buf of the first, & the order of both.
+TEST(vector_pairs) {
     std::map<std::string, std::vector<std::string>> types;
     for (const Vector& vector : read_vectors()) {
         types[vector.type].push_back(vector.hex);
@@ -162,6 +162,6 @@ TEST(vector_setters) {
         }
     }
     if (!failures.empty()) {
-        test::fail(__FILE__, __LINE__, "failed setters:" + failures);
+        test::fail(__FILE__, __LINE__, "failed pairs:" + failures);
     }
 }

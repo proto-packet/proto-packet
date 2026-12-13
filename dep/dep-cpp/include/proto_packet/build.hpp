@@ -20,9 +20,12 @@
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
 #include <proto_packet/detail/bytes.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/refs.hpp>
 #include <proto_packet/result.hpp>
+
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
 namespace proto_packet::build {
 
@@ -806,3 +809,5 @@ Result<std::size_t> encode_to(const S& source, std::span<std::uint8_t> target) {
 }
 
 } // namespace proto_packet::build
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

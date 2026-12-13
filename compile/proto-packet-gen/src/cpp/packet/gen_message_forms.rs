@@ -3,7 +3,7 @@ use super::gen_message::MessageMember;
 use crate::cpp::{CppGenerator, FormClass, FormFunction, FormsCode, ProjectContext};
 use code_gen::cpp::{Class, Field, WithComments};
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, WithTypeTag};
+use proto_packet_tree::{QualifiedNameRef, WithDeprecated, WithTypeTag};
 
 impl CppGenerator {
     //! Message Forms
@@ -24,6 +24,7 @@ impl CppGenerator {
         let mut ref_class: FormClass = self.ref_class(&ty);
         let mut buf_class: FormClass = self.buf_class(&ty, false);
         for member in members {
+            let is_deprecated: bool = member.field.is_deprecated();
             ref_class.add_function(self.message_getter(cx, member));
             let field_name: &str = Self::LANGUAGE.field_name(member.field);
             let set: FormFunction = self
@@ -32,6 +33,7 @@ impl CppGenerator {
                     self.prefixed_ident("set", field_name),
                     member.field.type_tag(),
                 )
+                .with_deprecated(is_deprecated)
                 .with_comments([format!(" Sets the `{field_name}` field.")])
                 .with_body(Block::default().with_semi(format!(
                     "return proto_packet::codec::set_field<{}>(encoded_, {}, value)",
@@ -40,6 +42,7 @@ impl CppGenerator {
             buf_class.add_function(set);
             let clear: FormFunction =
                 FormFunction::new("void", self.prefixed_ident("clear", field_name))
+                    .with_deprecated(is_deprecated)
                     .with_comments([format!(
                         " Clears the `{field_name}` field, so it is absent."
                     )])
@@ -74,6 +77,7 @@ impl CppGenerator {
             ),
             self.getter_ident(&member.ident),
         )
+        .with_deprecated(member.field.is_deprecated())
         .with_comments(self.member_docs(member.field))
         .with_tail(" const noexcept")
         .with_body(Block::default().with_semi(format!(
@@ -92,7 +96,7 @@ impl CppGenerator {
         ty: &FormType,
         members: &[MessageMember<'_>],
     ) -> Class {
-        let mut class: Class = Class::from(ty.form("Builder"))
+        let mut class: Class = Class::from(ty.class_name("Builder"))
             .with_struct(true)
             .with_comment(format!(
                 " The fields of a `{}` to encode, whose values can be borrowed.",
@@ -103,7 +107,7 @@ impl CppGenerator {
                 cx,
                 member.ident.clone(),
                 member.field.type_tag(),
-                member.field.is_boxed(),
+                (member.field.is_boxed(), member.field.is_deprecated()),
                 true,
             );
             for comment in self.member_docs(member.field) {

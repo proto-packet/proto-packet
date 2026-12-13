@@ -150,28 +150,37 @@ class SpecialTypes(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): SpecialTypes {
             reader.enter()
-            reader.beginObject()
             var one: UUID? = null
             var two: String? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Scalars.UUID_CODEC.readJson(reader)
+                Json.element(reader, "two")
+                two = reader.nextString()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            one = Scalars.UUID_CODEC.readJson(reader)
                         }
-                        one = Scalars.UUID_CODEC.readJson(reader)
-                    }
-                    "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (two != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            two = reader.nextString()
                         }
-                        two = reader.nextString()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

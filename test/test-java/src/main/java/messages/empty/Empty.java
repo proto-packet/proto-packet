@@ -31,6 +31,7 @@ public final class Empty implements Packet, Comparable<Empty>, EmptyView {
     public static final Codec<Empty> CODEC =
             Named.message(Empty::decode, EmptyRef::validate, Empty::readJson);
 
+    private static final int[] TAG_NUMBERS = {};
     private List<UnknownField> unknownFields = List.of();
 
     /**
@@ -156,7 +157,17 @@ public final class Empty implements Packet, Comparable<Empty>, EmptyView {
 
     @Override
     public int compareTo(Empty other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {},
+                        this.unknownFields,
+                        new int[] {},
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 0, 65536);
     }
 
     @Override

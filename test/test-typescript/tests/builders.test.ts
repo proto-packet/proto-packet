@@ -201,6 +201,14 @@ test('each form of a type has its view, which narrows a variant by its case', ()
     assert.ok(view.case === 'Square');
     assert.equal(view.value.y, 4);
   }
+
+  // the value of a variant's ref & buf is typed as the ref of the case's value
+  const forms: ShapeTwoRef[] = [new ShapeTwoRef(ShapeTwo.encode(shape)), ShapeTwoBuf.from(shape)];
+  for (const form of forms) {
+    assert.ok(form.case === 'Square');
+    const corner: PointRef = form.value;
+    assert.equal(hex(corner.$bytes), hex(Point.encode({ x: 3, y: 4 })));
+  }
 });
 
 test('the setters of a form are in place where the size of a field is fixed', (): void => {

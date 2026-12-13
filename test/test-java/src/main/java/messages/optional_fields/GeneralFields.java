@@ -54,6 +54,7 @@ public final class GeneralFields implements Packet, Comparable<GeneralFields>, G
     private static final Codec<Optional<UUID>> TWO_CODEC = Containers.option(Scalars.UUID_CODEC);
     private static final Codec<Optional<Integer>> THREE_CODEC = Containers.option(Scalars.CHAR);
     private static final Codec<Optional<String>> FOUR_CODEC = Containers.option(Scalars.STRING);
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4};
     private Optional<Boolean> one;
     private Optional<UUID> two;
     private Optional<Integer> three;
@@ -517,7 +518,51 @@ public final class GeneralFields implements Packet, Comparable<GeneralFields>, G
 
     @Override
     public int compareTo(GeneralFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? ONE_CODEC.encodedLength(this.one) : -1,
+                            this.two != null ? TWO_CODEC.encodedLength(this.two) : -1,
+                            this.three != null ? THREE_CODEC.encodedLength(this.three) : -1,
+                            this.four != null ? FOUR_CODEC.encodedLength(this.four) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? ONE_CODEC.encodedLength(other.one) : -1,
+                            other.two != null ? TWO_CODEC.encodedLength(other.two) : -1,
+                            other.three != null ? THREE_CODEC.encodedLength(other.three) : -1,
+                            other.four != null ? FOUR_CODEC.encodedLength(other.four) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = ONE_CODEC.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = TWO_CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = THREE_CODEC.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.four != null) {
+            order = FOUR_CODEC.compareEncoded(this.four, other.four);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 4, 65536);
     }
 
     @Override

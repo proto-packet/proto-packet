@@ -49,14 +49,18 @@ impl FileContext<'_> {
         code.open(format!("export interface {name} {{"));
         for (index, field) in structure.fields().iter().enumerate() {
             let field_name: String = self.generator().field_name(field);
-            let line: String = if field.is_optional() {
+            let (prefix, annotation): (String, String) = if field.is_optional() {
                 let native: String = self.native_type(field.base_type_tag());
-                format!("{field_name}?: {native} | undefined;")
+                (format!("{field_name}?: "), format!("{native} | undefined"))
             } else {
-                format!("{field_name}: {};", self.native_type(field.type_tag()))
+                (
+                    format!("{field_name}: "),
+                    self.native_type(field.type_tag()),
+                )
             };
             let doc: Vec<String> = ScriptCode::doc_lines(&Docs::of_member(field));
-            Self::gen_member(code, index, doc.as_slice(), line.as_str());
+            Self::gen_member_doc(code, index, doc.as_slice());
+            code.annotated(prefix.as_str(), annotation.as_str(), ";");
         }
         code.close("}");
     }

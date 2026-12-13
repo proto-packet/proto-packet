@@ -279,6 +279,19 @@ impl Primitive {
         format!("{function}({a}, {b})")
     }
 
+    /// Gets the expression of the bits the `stored` number is written as.
+    ///
+    /// # Note
+    /// - A float is stored normalized, so its bits are the bits it is written as.
+    pub(crate) fn bits(self, stored: &str) -> String {
+        match self {
+            Self::Bool => format!("({stored} ? 1 : 0)"),
+            Self::F32 => format!("Float.floatToIntBits({stored})"),
+            Self::F64 => format!("Double.doubleToLongBits({stored})"),
+            _ => stored.to_string(),
+        }
+    }
+
     /// Gets the expression that checks if the stored numbers `a` & `b` are equal.
     pub(crate) fn equal(self, a: &str, b: &str) -> String {
         match self {

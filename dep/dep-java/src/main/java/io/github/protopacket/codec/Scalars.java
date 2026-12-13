@@ -1006,7 +1006,17 @@ public final class Scalars {
                 }
 
                 @Override
+                public int encodedLength(String value) {
+                    return Strings.utf8Length(value);
+                }
+
+                @Override
                 public int compare(String a, String b) {
+                    return Strings.compare(a, b);
+                }
+
+                @Override
+                public int compareEncoded(String a, String b) {
                     return Strings.compare(a, b);
                 }
 

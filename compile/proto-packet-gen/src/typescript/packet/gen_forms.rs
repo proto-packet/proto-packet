@@ -129,7 +129,8 @@ impl FileContext<'_> {
     pub(crate) fn gen_type_getter(code: &mut ScriptCode, mode: ClassMode, name: &str, codec: &str) {
         match mode {
             ClassMode::Typed => {
-                code.open(format!("protected override get $type(): {codec} {{"));
+                code.annotated("protected override get $type(): ", codec, " {");
+                code.level_in();
                 code.line(format!("return {name};"));
                 code.close("}");
             }
@@ -138,7 +139,7 @@ impl FileContext<'_> {
                 code.line(format!("return {name};"));
                 code.close("}");
             }
-            ClassMode::Declared => code.line(format!("protected get $type(): {codec};")),
+            ClassMode::Declared => code.annotated("protected get $type(): ", codec, ";"),
         }
     }
 
@@ -166,10 +167,13 @@ impl FileContext<'_> {
         }
         let FormProperty { name, get_type, .. } = property;
         match mode {
-            ClassMode::Typed => code.open(format!("get {name}(): {get_type} {{")),
+            ClassMode::Typed => {
+                code.annotated(format!("get {name}(): ").as_str(), get_type, " {");
+                code.level_in();
+            }
             ClassMode::Untyped => code.open(format!("get {name}() {{")),
             ClassMode::Declared => {
-                code.line(format!("get {name}(): {get_type};"));
+                code.annotated(format!("get {name}(): ").as_str(), get_type, ";");
                 return;
             }
         }
@@ -191,11 +195,14 @@ impl FileContext<'_> {
         };
         match mode {
             ClassMode::Typed => {
-                code.open(format!("override get {name}(): {get_type} {{"));
+                code.annotated(format!("override get {name}(): ").as_str(), get_type, " {");
+                code.level_in();
                 code.line(format!("return super.{name};"));
                 code.close("}");
                 code.blank();
-                code.open(format!("override set {name}(value: {set_type}) {{"));
+                let head: String = format!("override set {name}");
+                code.annotated_param(head.as_str(), "value", set_type, " {");
+                code.level_in();
                 code.expr("", statement, ";");
                 code.close("}");
             }
@@ -209,8 +216,8 @@ impl FileContext<'_> {
                 code.close("}");
             }
             ClassMode::Declared => {
-                code.line(format!("get {name}(): {get_type};"));
-                code.line(format!("set {name}(value: {set_type});"));
+                code.annotated(format!("get {name}(): ").as_str(), get_type, ";");
+                code.annotated_param(format!("set {name}").as_str(), "value", set_type, ";");
             }
         }
     }

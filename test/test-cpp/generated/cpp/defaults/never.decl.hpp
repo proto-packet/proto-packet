@@ -122,6 +122,7 @@ struct Type<::app::model::defaults::Never> : VariantTraits {
     static Error read(Bytes bytes, Value& value);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value);
+    static std::strong_ordering compare(const Value& a, const Value& b);
     static Error validate(Bytes bytes);
 };
 

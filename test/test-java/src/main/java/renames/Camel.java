@@ -142,8 +142,16 @@ public final class Camel implements Packet, Comparable<Camel>, CamelView {
      */
     public static Camel readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Camel value = new Camel();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "fooBar");
+            value.fooBar = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

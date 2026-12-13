@@ -240,8 +240,20 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
      */
     public static ListFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         ListFields value = new ListFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = ONE_CODEC.readJson(reader);
+            Json.element(reader, "two");
+            value.two = Lists.U8_LIST.readJson(reader);
+            Json.element(reader, "three");
+            value.three = THREE_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

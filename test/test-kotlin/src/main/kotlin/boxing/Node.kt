@@ -163,32 +163,45 @@ class Node(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Node {
             reader.enter()
-            reader.beginObject()
             var value: Int? = null
             var next: Node? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "value" -> {
-                        if (value != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "next" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (next != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "value")
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "next")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    next = Node.readJson(reader)
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "value" -> {
+                            if (value != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            next = Node.readJson(reader)
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
+                        "next" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (next != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                next = Node.readJson(reader)
+                            }
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (value == null) {
                 throw Json.missingField(reader, "value")
             }

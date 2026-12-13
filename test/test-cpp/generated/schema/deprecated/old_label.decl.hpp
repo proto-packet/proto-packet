@@ -4,6 +4,8 @@
 
 #include <proto_packet/proto_packet.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 class OldLabelBuf;
@@ -18,7 +20,7 @@ class OldLabelBuf;
 ///     text: string = 1;
 /// }
 /// ```
-struct OldLabel {
+struct [[deprecated]] OldLabel {
     /// The text.
     std::optional<std::string> text;
 
@@ -33,7 +35,7 @@ inline bool operator==(const OldLabel& a, const OldLabel& b);
 inline std::strong_ordering operator<=>(const OldLabel& a, const OldLabel& b);
 
 /// A view of an encoded `OldLabel`, whose bytes were checked like decoding.
-class OldLabelRef {
+class [[deprecated]] OldLabelRef {
 public:
     /// Creates a ref of the `bytes`, after checking them like decoding.
     static proto_packet::Result<OldLabelRef> from_bytes(proto_packet::Bytes bytes);
@@ -69,7 +71,7 @@ private:
 };
 
 /// An encoded `OldLabel` that owns its bytes, which were checked like decoding.
-class OldLabelBuf {
+class [[deprecated]] OldLabelBuf {
 public:
     /// Creates a buf of the `bytes`, after checking them like decoding.
     static proto_packet::Result<OldLabelBuf> from_bytes(std::vector<std::uint8_t> bytes);
@@ -117,7 +119,7 @@ private:
 };
 
 /// The fields of a `OldLabel` to encode, whose values can be borrowed.
-struct OldLabelBuilder {
+struct [[deprecated]] OldLabelBuilder {
     /// The text.
     std::optional<std::string_view> text;
 };
@@ -143,9 +145,12 @@ struct Type<::deprecated::OldLabel> : MessageTraits {
     static Error read(Bytes bytes, Value& value);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value);
+    static std::strong_ordering compare(const Value& a, const Value& b);
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

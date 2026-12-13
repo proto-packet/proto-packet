@@ -133,46 +133,65 @@ func (v *FunctionNames) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = FunctionNames{}
-	var seen [5]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "new":
-				if r.Once(&seen[0]) {
-					v.New = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 5) {
+			v.New = uint8(r.Uint(8))
+		}
+		if r.Field(1, 5) {
+			v.Decode = uint8(r.Uint(8))
+		}
+		if r.Field(2, 5) {
+			v.AsBytes = uint8(r.Uint(8))
+		}
+		if r.Field(3, 5) {
+			v.Min = uint8(r.Uint(8))
+		}
+		if r.Field(4, 5) {
+			v.Into = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(5)
+	} else {
+		var seen [5]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "new":
+					if r.Once(&seen[0]) {
+						v.New = uint8(r.Uint(8))
+					}
+				case "decode":
+					if r.Once(&seen[1]) {
+						v.Decode = uint8(r.Uint(8))
+					}
+				case "as_bytes":
+					if r.Once(&seen[2]) {
+						v.AsBytes = uint8(r.Uint(8))
+					}
+				case "min":
+					if r.Once(&seen[3]) {
+						v.Min = uint8(r.Uint(8))
+					}
+				case "into":
+					if r.Once(&seen[4]) {
+						v.Into = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
 				}
-			case "decode":
-				if r.Once(&seen[1]) {
-					v.Decode = uint8(r.Uint(8))
-				}
-			case "as_bytes":
-				if r.Once(&seen[2]) {
-					v.AsBytes = uint8(r.Uint(8))
-				}
-			case "min":
-				if r.Once(&seen[3]) {
-					v.Min = uint8(r.Uint(8))
-				}
-			case "into":
-				if r.Once(&seen[4]) {
-					v.Into = uint8(r.Uint(8))
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "new")
+		r.Require(seen[1], "decode")
+		r.Require(seen[2], "as_bytes")
+		r.Require(seen[3], "min")
+		r.Require(seen[4], "into")
 	}
-	r.Require(seen[0], "new")
-	r.Require(seen[1], "decode")
-	r.Require(seen[2], "as_bytes")
-	r.Require(seen[3], "min")
-	r.Require(seen[4], "into")
 	r.Exit()
 }
 
@@ -501,26 +520,33 @@ func (v *KeywordNames) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *KeywordNames) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = KeywordNames{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "option":
-				if r.Once(&seen[0]) {
-					v.Option = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Option = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "option":
+					if r.Once(&seen[0]) {
+						v.Option = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "option")
 	}
-	r.Require(seen[0], "option")
 	r.Exit()
 }
 
@@ -746,31 +772,41 @@ func (v *ClearNames) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = ClearNames{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "name":
-				if r.Once(&seen[0]) {
-					v.Name = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Name = uint8(r.Uint(8))
+		}
+		if r.Field(1, 2) {
+			v.ClearName = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "name":
+					if r.Once(&seen[0]) {
+						v.Name = uint8(r.Uint(8))
+					}
+				case "clear_name":
+					if r.Once(&seen[1]) {
+						v.ClearName = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
 				}
-			case "clear_name":
-				if r.Once(&seen[1]) {
-					v.ClearName = uint8(r.Uint(8))
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "name")
+		r.Require(seen[1], "clear_name")
 	}
-	r.Require(seen[0], "name")
-	r.Require(seen[1], "clear_name")
 	r.Exit()
 }
 

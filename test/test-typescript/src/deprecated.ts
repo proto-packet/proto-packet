@@ -782,7 +782,7 @@ export type AmountView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Amount}, with its case & the view of its value. */
+/** A ref of an encoded {@link Amount}, with its case & the ref of its value. */
 export type AmountRef = pp.VariantRef<Amount> & AmountView;
 
 /** A buf of an encoded {@link Amount}, which owns its bytes & is set to a value. */

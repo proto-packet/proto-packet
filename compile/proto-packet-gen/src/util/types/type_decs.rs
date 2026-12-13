@@ -1,6 +1,6 @@
 use proto_packet_tree::{
     LinkedProject, MessageField, QualifiedName, SchemaFile, ServiceCall, StructField, TypeDec,
-    TypeTag, VariantCase, WithTypeTag,
+    TypeTag, VariantCase, WithDeprecated, WithTypeTag,
 };
 use std::collections::BTreeSet;
 
@@ -47,6 +47,20 @@ pub(crate) fn used_types(type_dec: &TypeDec) -> Vec<&TypeTag> {
                 .map(|(type_tag, _): (&TypeTag, bool)| type_tag)
                 .collect()
         }
+    }
+}
+
+/// Checks if a field, a case or a call of the `type_dec` is deprecated.
+pub(crate) fn has_deprecated_member(type_dec: &TypeDec) -> bool {
+    match type_dec {
+        TypeDec::Struct(structure) => structure.fields().iter().any(WithDeprecated::is_deprecated),
+        TypeDec::Message(message) => message.fields().iter().any(WithDeprecated::is_deprecated),
+        TypeDec::Enum(enumeration) => enumeration
+            .cases()
+            .iter()
+            .any(WithDeprecated::is_deprecated),
+        TypeDec::Variant(variant) => variant.cases().iter().any(WithDeprecated::is_deprecated),
+        TypeDec::Service(service) => service.calls().iter().any(WithDeprecated::is_deprecated),
     }
 }
 

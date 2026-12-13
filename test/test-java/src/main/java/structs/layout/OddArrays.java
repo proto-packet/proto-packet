@@ -229,8 +229,20 @@ public final class OddArrays implements Packet, Comparable<OddArrays>, OddArrays
      */
     public static OddArrays readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         OddArrays value = new OddArrays();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "flags");
+            value.flags = FLAGS_CODEC.readJson(reader);
+            Json.element(reader, "empties");
+            value.empties = EMPTIES_CODEC.readJson(reader);
+            Json.element(reader, "last");
+            value.last = reader.nextBoolean();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

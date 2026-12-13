@@ -405,7 +405,6 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): KeyOrder {
             reader.enter()
-            reader.beginObject()
             var signed: SortedMap<Int, Byte>? = null
             var chars: SortedMap<Int, Byte>? = null
             var floats: SortedMap<Float, Byte>? = null
@@ -416,73 +415,99 @@ private constructor(
             var maps: SortedMap<SortedMap<Byte, Byte>, Byte>? = null
             var pairs: SortedMap<Pair, Byte>? = null
             var labeled: SortedMap<Labeled, Byte>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "signed" -> {
-                        if (signed != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "signed")
+                signed = SIGNED_CODEC.readJson(reader)
+                Json.element(reader, "chars")
+                chars = CHARS_CODEC.readJson(reader)
+                Json.element(reader, "floats")
+                floats = FLOATS_CODEC.readJson(reader)
+                Json.element(reader, "dates")
+                dates = DATES_CODEC.readJson(reader)
+                Json.element(reader, "ids")
+                ids = IDS_CODEC.readJson(reader)
+                Json.element(reader, "lists")
+                lists = LISTS_CODEC.readJson(reader)
+                Json.element(reader, "arrays")
+                arrays = ARRAYS_CODEC.readJson(reader)
+                Json.element(reader, "maps")
+                maps = MAPS_CODEC.readJson(reader)
+                Json.element(reader, "pairs")
+                pairs = PAIRS_CODEC.readJson(reader)
+                Json.element(reader, "labeled")
+                labeled = LABELED_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "signed" -> {
+                            if (signed != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            signed = SIGNED_CODEC.readJson(reader)
                         }
-                        signed = SIGNED_CODEC.readJson(reader)
-                    }
-                    "chars" -> {
-                        if (chars != null) {
-                            throw Json.repeatedField(reader, name)
+                        "chars" -> {
+                            if (chars != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            chars = CHARS_CODEC.readJson(reader)
                         }
-                        chars = CHARS_CODEC.readJson(reader)
-                    }
-                    "floats" -> {
-                        if (floats != null) {
-                            throw Json.repeatedField(reader, name)
+                        "floats" -> {
+                            if (floats != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            floats = FLOATS_CODEC.readJson(reader)
                         }
-                        floats = FLOATS_CODEC.readJson(reader)
-                    }
-                    "dates" -> {
-                        if (dates != null) {
-                            throw Json.repeatedField(reader, name)
+                        "dates" -> {
+                            if (dates != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            dates = DATES_CODEC.readJson(reader)
                         }
-                        dates = DATES_CODEC.readJson(reader)
-                    }
-                    "ids" -> {
-                        if (ids != null) {
-                            throw Json.repeatedField(reader, name)
+                        "ids" -> {
+                            if (ids != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            ids = IDS_CODEC.readJson(reader)
                         }
-                        ids = IDS_CODEC.readJson(reader)
-                    }
-                    "lists" -> {
-                        if (lists != null) {
-                            throw Json.repeatedField(reader, name)
+                        "lists" -> {
+                            if (lists != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            lists = LISTS_CODEC.readJson(reader)
                         }
-                        lists = LISTS_CODEC.readJson(reader)
-                    }
-                    "arrays" -> {
-                        if (arrays != null) {
-                            throw Json.repeatedField(reader, name)
+                        "arrays" -> {
+                            if (arrays != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            arrays = ARRAYS_CODEC.readJson(reader)
                         }
-                        arrays = ARRAYS_CODEC.readJson(reader)
-                    }
-                    "maps" -> {
-                        if (maps != null) {
-                            throw Json.repeatedField(reader, name)
+                        "maps" -> {
+                            if (maps != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            maps = MAPS_CODEC.readJson(reader)
                         }
-                        maps = MAPS_CODEC.readJson(reader)
-                    }
-                    "pairs" -> {
-                        if (pairs != null) {
-                            throw Json.repeatedField(reader, name)
+                        "pairs" -> {
+                            if (pairs != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            pairs = PAIRS_CODEC.readJson(reader)
                         }
-                        pairs = PAIRS_CODEC.readJson(reader)
-                    }
-                    "labeled" -> {
-                        if (labeled != null) {
-                            throw Json.repeatedField(reader, name)
+                        "labeled" -> {
+                            if (labeled != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            labeled = LABELED_CODEC.readJson(reader)
                         }
-                        labeled = LABELED_CODEC.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (signed == null) {
                 throw Json.missingField(reader, "signed")
             }

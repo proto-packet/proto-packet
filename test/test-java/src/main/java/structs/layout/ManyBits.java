@@ -546,8 +546,39 @@ public final class ManyBits implements Packet, Comparable<ManyBits>, ManyBitsVie
      */
     public static ManyBits readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         ManyBits value = new ManyBits();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = reader.nextBoolean();
+            Json.element(reader, "two");
+            value.two = reader.nextBoolean();
+            Json.element(reader, "three");
+            value.three = reader.nextBoolean();
+            Json.element(reader, "four");
+            value.four = reader.nextBoolean();
+            Json.element(reader, "five");
+            value.five = reader.nextBoolean();
+            Json.element(reader, "six");
+            value.six = reader.nextBoolean();
+            Json.element(reader, "seven");
+            value.seven = reader.nextBoolean();
+            Json.element(reader, "eight");
+            value.eight = reader.nextBoolean();
+            Json.element(reader, "nine");
+            value.nine = reader.nextBoolean();
+            Json.element(reader, "ten");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.ten = reader.nextBoolean();
+                value.hasTen = true;
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

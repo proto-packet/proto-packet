@@ -800,7 +800,7 @@ export type FixedCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FixedCase}, with its case & the view of its value. */
+/** A ref of an encoded {@link FixedCase}, with its case & the ref of its value. */
 export type FixedCaseRef = pp.VariantRef<FixedCase> & FixedCaseView;
 
 /** A buf of an encoded {@link FixedCase}, which owns its bytes & is set to a value. */

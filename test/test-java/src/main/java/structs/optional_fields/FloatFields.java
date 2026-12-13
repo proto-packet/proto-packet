@@ -268,8 +268,28 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
      */
     public static FloatFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         FloatFields value = new FloatFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.one = Floats.normalize(Json.readF32(reader));
+                value.hasOne = true;
+            }
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Floats.normalize(Json.readF64(reader));
+                value.hasTwo = true;
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {

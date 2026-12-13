@@ -2,12 +2,12 @@ use crate::Docs;
 use crate::csharp::packet::forms::FormNames;
 use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ViewSource};
 use code_gen::csharp::{
-    Access, Class, Field, Modifier, Property, Struct, WithAccess, WithBaseTypes, WithComments,
-    WithFields, WithFunctions, WithModifiers, WithProperties,
+    Access, Class, Field, Interface, Modifier, Property, Struct, WithAccess, WithBaseTypes,
+    WithComments, WithFields, WithFunctions, WithModifiers, WithProperties,
 };
 use code_gen::{Statement, WithStatements};
 use proto_packet_tree::{
-    Message, MessageField, QualifiedNameRef, TypeDec, WithFieldName, WithTypeTag,
+    Message, MessageField, QualifiedNameRef, TypeDec, WithDeprecated, WithFieldName, WithTypeTag,
 };
 
 impl CSharpGenerator {
@@ -33,7 +33,9 @@ impl CSharpGenerator {
                 Field::from(("_unknownFields", "global::ProtoPacket.UnknownFields?"))
                     .with_access(Access::Internal),
             );
+        let is_deprecated: bool = type_dec.is_deprecated();
         self.add_docs(&mut class, &Docs::of_type(type_dec), None);
+        self.add_obsolete(&mut class, is_deprecated);
         for field in &fields {
             class.add_property(self.field_property(context, field));
         }
@@ -44,13 +46,17 @@ impl CSharpGenerator {
         }
         self.add_class_members(&mut class, type_path, names.codec_path());
         let codec: Struct = self.gen_message_codec(context, &fields, &names);
+        let ref_struct: Struct = self.gen_message_ref(context, &names, &fields);
+        let buf: Class = self.gen_message_buf(context, &names, &fields);
+        let builder: Struct = self.gen_message_builder(context, &names, &fields);
+        let view: Interface = self.gen_fields_view(context, &names, &fields);
         vec![
             class.to_code(),
-            codec.to_code(),
-            self.gen_message_ref(context, &names, &fields).to_code(),
-            self.gen_message_buf(context, &names, &fields).to_code(),
-            self.gen_message_builder(context, &names, &fields).to_code(),
-            self.gen_fields_view(context, &names, &fields).to_code(),
+            self.with_obsolete(codec, is_deprecated).to_code(),
+            self.with_obsolete(ref_struct, is_deprecated).to_code(),
+            self.with_obsolete(buf, is_deprecated).to_code(),
+            self.with_obsolete(builder, is_deprecated).to_code(),
+            self.with_obsolete(view, is_deprecated).to_code(),
         ]
     }
 

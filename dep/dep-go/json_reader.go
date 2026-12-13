@@ -99,6 +99,29 @@ func (r *JSONReader) Require(seen bool, name string) {
 	}
 }
 
+// FieldsStart reads the start of the array of a struct's fields when an array is next, & gets
+// whether it was.
+func (r *JSONReader) FieldsStart() bool {
+	return r.peek() == '[' && r.ArrayStart()
+}
+
+// Field reads the comma before the field at the index of the array of a struct's fields of the
+// count, & fails when the array ends before it.
+func (r *JSONReader) Field(index, count int) bool {
+	if !r.Next() {
+		r.Len(index, count)
+		return false
+	}
+	return true
+}
+
+// FieldsEnd reads the end of the array of a struct's fields, & fails when it has more than the count.
+func (r *JSONReader) FieldsEnd(count int) {
+	if r.Next() {
+		r.Fail("more than " + strconv.Itoa(count) + " elements")
+	}
+}
+
 // space skips whitespace.
 func (r *JSONReader) space() {
 	for r.pos < len(r.data) {

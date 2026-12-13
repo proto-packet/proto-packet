@@ -4,7 +4,7 @@ use crate::cpp::{CppGenerator, FormClass, FormFunction, FormsCode, ProjectContex
 use crate::{FieldLayout, FieldPresence};
 use code_gen::cpp::{Class, Field, WithComments};
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, TypeTag, WithTypeTag};
+use proto_packet_tree::{QualifiedNameRef, TypeTag, WithDeprecated, WithTypeTag};
 
 impl CppGenerator {
     //! Struct Forms
@@ -77,6 +77,7 @@ impl CppGenerator {
             self.ref_type(cx, member.field.type_tag()),
             self.getter_ident(&member.ident),
         )
+        .with_deprecated(member.field.is_deprecated())
         .with_comments(self.member_docs(member.field))
         .with_tail(" const noexcept")
         .with_body(body)
@@ -130,14 +131,17 @@ impl CppGenerator {
                 ),
             ),
         };
+        let is_deprecated: bool = member.field.is_deprecated();
         let mut setters: Vec<FormFunction> = vec![
             self.setter(cx, self.prefixed_ident("set", name), value_tag)
+                .with_deprecated(is_deprecated)
                 .with_comments([format!(" Sets the `{name}` field.")])
                 .with_body(Block::default().with_semi(set)),
         ];
         if is_optional {
             setters.push(
                 FormFunction::new("void", self.prefixed_ident("clear", name))
+                    .with_deprecated(is_deprecated)
                     .with_comments([format!(" Clears the `{name}` field, so it is absent.")])
                     .with_body(Block::default().with_semi(clear)),
             );
@@ -152,7 +156,7 @@ impl CppGenerator {
         ty: &FormType,
         members: &[StructMember<'_>],
     ) -> Class {
-        let mut class: Class = Class::from(ty.form("Builder"))
+        let mut class: Class = Class::from(ty.class_name("Builder"))
             .with_struct(true)
             .with_comment(format!(
                 " The fields of a `{}` to encode, whose values can be borrowed.",
@@ -163,7 +167,7 @@ impl CppGenerator {
                 cx,
                 member.ident.clone(),
                 member.field.type_tag(),
-                member.field.is_boxed(),
+                (member.field.is_boxed(), member.field.is_deprecated()),
                 false,
             );
             for comment in self.member_docs(member.field) {

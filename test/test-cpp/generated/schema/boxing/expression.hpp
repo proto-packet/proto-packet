@@ -30,7 +30,7 @@ inline bool operator==(const Expression& a, const Expression& b) {
 }
 
 inline std::strong_ordering operator<=>(const Expression& a, const Expression& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::Expression>>(a, b);
+    return proto_packet::codec::Type<::boxing::Expression>::compare(a, b);
 }
 
 inline proto_packet::Result<ExpressionRef> ExpressionRef::from_bytes(proto_packet::Bytes bytes) {
@@ -302,6 +302,28 @@ inline Error Type<::boxing::Expression>::validate(Bytes bytes, int levels) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::boxing::Expression>::compare(const Value& a, const Value& b) {
+    return compare_variants<4>({1, 2, 3, 4}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<I64>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<Boxed<Type<::boxing::Expression>>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            case 2: {
+                return compare_value<Boxed<Array<Type<::boxing::Expression>, 2>>>(std::get<2>(a.value).value, std::get<2>(b.value).value);
+            }
+            case 3: {
+                return compare_value<List<Type<::boxing::Expression>>>(std::get<3>(a.value).value, std::get<3>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::boxing::Expression>::measure(const Builder& value, std::size_t& len, int levels) {

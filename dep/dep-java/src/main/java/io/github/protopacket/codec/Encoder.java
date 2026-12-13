@@ -1,6 +1,9 @@
 package io.github.protopacket.codec;
 
+import io.github.protopacket.EncodeException;
 import io.github.protopacket.Writer;
+
+import java.util.Arrays;
 
 /**
  * The encoding of the values of a type, which a codec also decodes.
@@ -71,4 +74,44 @@ public interface Encoder<T> {
      * @param writer the writer
      */
     void encode(T value, Writer writer);
+
+    /**
+     * Gets the length of the encoding of the value.
+     *
+     * <p>The value is encoded to count its bytes, unless every encoding is the same size or the
+     * type counts them without encoding.
+     *
+     * @param value the value
+     * @return the length
+     * @throws EncodeException if the value can't be encoded
+     */
+    default int encodedLength(T value) {
+        int size = size();
+        if (size != VARIABLE) {
+            return size;
+        }
+        Writer writer = new Writer();
+        encode(value, writer);
+        return writer.length();
+    }
+
+    /**
+     * Compares the encodings of two values by their unsigned bytes, with an encoding before the
+     * ones it starts.
+     *
+     * <p>The values are encoded to compare them, unless the type compares them without encoding.
+     *
+     * @param a the first value
+     * @param b the second value
+     * @return the order of the encoding of {@code a} to the encoding of {@code b}
+     * @throws EncodeException if a value can't be encoded
+     */
+    default int compareEncoded(T a, T b) {
+        Writer writer = new Writer();
+        encode(a, writer);
+        byte[] encoded = writer.toByteArray();
+        writer.clear();
+        encode(b, writer);
+        return Arrays.compareUnsigned(encoded, writer.toByteArray());
+    }
 }

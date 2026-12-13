@@ -19,7 +19,7 @@ inline bool operator==(const Vine& a, const Vine& b) {
 }
 
 inline std::strong_ordering operator<=>(const Vine& a, const Vine& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::levels::messages::Vine>>(a, b);
+    return proto_packet::codec::Type<::levels::messages::Vine>::compare(a, b);
 }
 
 inline proto_packet::Result<VineRef> VineRef::from_bytes(proto_packet::Bytes bytes) {
@@ -326,6 +326,39 @@ inline Error Type<::levels::messages::Vine>::validate(Bytes bytes, int levels) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::levels::messages::Vine>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U32, Type<::levels::structs::Leaf>, Type<::levels::structs::Bud>, List<Type<::levels::structs::Bud>>, Boxed<Type<::levels::messages::Vine>>>(value.length, value.leaf, value.bud, value.buds, value.next);
+    };
+    const std::optional<FieldLens<5>> a_lens = lens(a);
+    const std::optional<FieldLens<5>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.length, a.leaf, a.bud, a.buds, a.next, a.unknown_fields), std::tie(b.length, b.leaf, b.bud, b.buds, b.next, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U32>(a.length, b.length);
+            }
+            case 1: {
+                return compare_field<Type<::levels::structs::Leaf>>(a.leaf, b.leaf);
+            }
+            case 2: {
+                return compare_field<Type<::levels::structs::Bud>>(a.bud, b.bud);
+            }
+            case 3: {
+                return compare_field<List<Type<::levels::structs::Bud>>>(a.buds, b.buds);
+            }
+            case 4: {
+                return compare_field<Boxed<Type<::levels::messages::Vine>>>(a.next, b.next);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

@@ -7,7 +7,9 @@ use code_gen::csharp::{
     WithVarParams,
 };
 use code_gen::{Statement, WithStatements};
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, TypeDec, TypeTag, WithCallName};
+use proto_packet_tree::{
+    QualifiedNameRef, Service, ServiceCall, TypeDec, TypeTag, WithCallName, WithDeprecated,
+};
 
 impl CSharpGenerator {
     //! Constants
@@ -47,16 +49,20 @@ impl CSharpGenerator {
         type_dec: &TypeDec,
         service: &Service,
     ) -> Vec<String> {
+        let is_deprecated: bool = service.is_deprecated();
         let interface_ident: String = self.interface_ident(self.type_ident(service));
         let interface: Interface =
             self.gen_service_interface(context, type_dec, service, interface_ident.as_str());
         let dispatcher: Class =
             self.gen_service_dispatcher(context, name, service, interface_ident.as_str());
-        let mut types: Vec<String> = vec![interface.to_code(), dispatcher.to_code()];
+        let mut types: Vec<String> = vec![
+            self.with_obsolete(interface, is_deprecated).to_code(),
+            self.with_obsolete(dispatcher, is_deprecated).to_code(),
+        ];
         if !service.calls().is_empty() {
             let client: Class =
                 self.gen_service_client(context, name, service, interface_ident.as_str());
-            types.push(client.to_code());
+            types.push(self.with_obsolete(client, is_deprecated).to_code());
         }
         types
     }
@@ -82,14 +88,15 @@ impl CSharpGenerator {
                 .with_access(Access::Public);
         self.add_docs(&mut interface, &Docs::of_type(type_dec), None);
         for call in service.calls() {
+            let result: String = format!(
+                "global::System.Threading.Tasks.Task<{}>",
+                context.type_of(call.response())
+            );
             let signature: Signature = Signature::from(self.call_ident(call, interface_ident))
                 .with_param(("context", Self::CONTEXT))
                 .with_param(("request", context.type_of(call.request())))
                 .with_param(("cancellationToken", Self::CANCELLATION_TOKEN))
-                .with_result(format!(
-                    "global::System.Threading.Tasks.Task<{}>",
-                    context.type_of(call.response())
-                ));
+                .with_result(self.obsolete_line(result.as_str(), call.is_deprecated()));
             let mut dec: SignatureDec = SignatureDec::from(signature);
             let fallback: String = format!("The <c>{}</c> call.", call.call_name());
             self.add_docs(&mut dec, &Docs::of_member(call), Some(fallback.as_str()));

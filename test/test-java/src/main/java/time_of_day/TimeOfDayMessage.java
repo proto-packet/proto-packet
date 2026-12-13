@@ -42,6 +42,7 @@ public final class TimeOfDayMessage
                     TimeOfDayMessageRef::validate,
                     TimeOfDayMessage::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private long one;
     private boolean hasOne;
     private List<UnknownField> unknownFields = List.of();
@@ -277,7 +278,23 @@ public final class TimeOfDayMessage
 
     @Override
     public int compareTo(TimeOfDayMessage other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.hasOne ? 8 : -1},
+                        this.unknownFields,
+                        new int[] {other.hasOne ? 8 : -1},
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasOne) {
+            order = Messages.compareLittleEndian(this.one, other.one, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

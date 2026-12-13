@@ -40,6 +40,7 @@ public final class BitsetMessage implements Packet, Comparable<BitsetMessage>, B
             Named.message(
                     BitsetMessage::decode, BitsetMessageRef::validate, BitsetMessage::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private Bitset one;
     private List<UnknownField> unknownFields = List.of();
 
@@ -260,7 +261,25 @@ public final class BitsetMessage implements Packet, Comparable<BitsetMessage>, B
 
     @Override
     public int compareTo(BitsetMessage other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.one != null ? Scalars.BITSET.encodedLength(this.one) : -1},
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? Scalars.BITSET.encodedLength(other.one) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Scalars.BITSET.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

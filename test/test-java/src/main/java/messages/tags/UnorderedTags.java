@@ -49,6 +49,7 @@ public final class UnorderedTags implements Packet, Comparable<UnorderedTags>, U
             Named.message(
                     UnorderedTags::decode, UnorderedTagsRef::validate, UnorderedTags::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
     private String three;
     private String one;
     private String two;
@@ -440,7 +441,43 @@ public final class UnorderedTags implements Packet, Comparable<UnorderedTags>, U
 
     @Override
     public int compareTo(UnorderedTags other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? Scalars.STRING.encodedLength(this.one) : -1,
+                            this.two != null ? Scalars.STRING.encodedLength(this.two) : -1,
+                            this.three != null ? Scalars.STRING.encodedLength(this.three) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? Scalars.STRING.encodedLength(other.one) : -1,
+                            other.two != null ? Scalars.STRING.encodedLength(other.two) : -1,
+                            other.three != null ? Scalars.STRING.encodedLength(other.three) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Scalars.STRING.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = Scalars.STRING.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = Scalars.STRING.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 3, 65536);
     }
 
     @Override

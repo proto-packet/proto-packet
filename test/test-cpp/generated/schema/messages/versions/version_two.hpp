@@ -16,7 +16,7 @@ inline bool operator==(const VersionTwo& a, const VersionTwo& b) {
 }
 
 inline std::strong_ordering operator<=>(const VersionTwo& a, const VersionTwo& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::versions::VersionTwo>>(a, b);
+    return proto_packet::codec::Type<::messages::versions::VersionTwo>::compare(a, b);
 }
 
 inline proto_packet::Result<VersionTwoRef> VersionTwoRef::from_bytes(proto_packet::Bytes bytes) {
@@ -308,6 +308,39 @@ inline Error Type<::messages::versions::VersionTwo>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::versions::VersionTwo>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Bool, U32, F32, String, List<String>>(value.is_new, value.id, value.score, value.name, value.notes);
+    };
+    const std::optional<FieldLens<5>> a_lens = lens(a);
+    const std::optional<FieldLens<5>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.is_new, a.id, a.score, a.name, a.notes, a.unknown_fields), std::tie(b.is_new, b.id, b.score, b.name, b.notes, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Bool>(a.is_new, b.is_new);
+            }
+            case 1: {
+                return compare_field<U32>(a.id, b.id);
+            }
+            case 2: {
+                return compare_field<F32>(a.score, b.score);
+            }
+            case 3: {
+                return compare_field<String>(a.name, b.name);
+            }
+            case 4: {
+                return compare_field<List<String>>(a.notes, b.notes);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

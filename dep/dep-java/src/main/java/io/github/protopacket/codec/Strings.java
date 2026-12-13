@@ -1,5 +1,7 @@
 package io.github.protopacket.codec;
 
+import io.github.protopacket.EncodeException;
+
 /** The functions of strings, which are ordered by their UTF-8 bytes. */
 public final class Strings {
 
@@ -22,6 +24,35 @@ public final class Strings {
             }
         }
         return Integer.compare(a.length(), b.length());
+    }
+
+    /**
+     * Gets the length of the UTF-8 bytes of a string.
+     *
+     * @param value the string
+     * @return the length
+     * @throws EncodeException if the string has half of a surrogate pair
+     */
+    public static int utf8Length(String value) {
+        int count = value.length();
+        int length = count;
+        for (int index = 0; index < count; index++) {
+            char c = value.charAt(index);
+            if (c < 0x80) {
+                continue;
+            }
+            if (c < 0x800 || !Character.isSurrogate(c)) {
+                length += c < 0x800 ? 1 : 2;
+                continue;
+            }
+            char low = index + 1 < count ? value.charAt(index + 1) : 0;
+            if (!Character.isHighSurrogate(c) || !Character.isLowSurrogate(low)) {
+                throw new EncodeException(EncodeException.Reason.INVALID_STRING);
+            }
+            length += 2;
+            index++;
+        }
+        return length;
     }
 
     /**

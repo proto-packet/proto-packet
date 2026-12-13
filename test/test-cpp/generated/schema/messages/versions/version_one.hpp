@@ -13,7 +13,7 @@ inline bool operator==(const VersionOne& a, const VersionOne& b) {
 }
 
 inline std::strong_ordering operator<=>(const VersionOne& a, const VersionOne& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::versions::VersionOne>>(a, b);
+    return proto_packet::codec::Type<::messages::versions::VersionOne>::compare(a, b);
 }
 
 inline proto_packet::Result<VersionOneRef> VersionOneRef::from_bytes(proto_packet::Bytes bytes) {
@@ -178,6 +178,30 @@ inline Error Type<::messages::versions::VersionOne>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::versions::VersionOne>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U32, String>(value.id, value.name);
+    };
+    const std::optional<FieldLens<2>> a_lens = lens(a);
+    const std::optional<FieldLens<2>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.id, a.name, a.unknown_fields), std::tie(b.id, b.name, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U32>(a.id, b.id);
+            }
+            case 1: {
+                return compare_field<String>(a.name, b.name);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

@@ -524,7 +524,50 @@ impl KotlinGenerator {
         target
     }
 
+    /// Gets the statements that read the JSON array of a struct's `fields` to their `locals`.
+    ///
+    /// # Note
+    /// - The array has an element for each field, in the order they are declared.
+    /// - A `null` is an absent optional value, even when the type of a value is optional.
+    fn gen_struct_read_json_array(
+        &self,
+        file: &KotlinFile,
+        locals: &Locals,
+        fields: &[StoredField],
+        local_names: &[String],
+    ) -> Block {
+        let reader: &str = locals.reader.as_str();
+        let mut block: Block = Block::default().with_literal(format!("{reader}.beginArray()"));
+        for (field, local) in fields.iter().zip(local_names) {
+            block.add_literal(format!(
+                "{}.element({reader}, \"{}\")",
+                file.rt("codec.Json"),
+                field.field.schema_name
+            ));
+            let read: String = self.read_json_value(file, &field.kind, field.type_tag(), reader);
+            let set: String = format!("{local} = {read}");
+            if !field.is_optional() {
+                block.add_literal(set);
+                continue;
+            }
+            block.add_statement(
+                IfStatement::from(format!(
+                    "{reader}.peek() == {}.Token.NULL",
+                    file.rt("json.JsonReader")
+                ))
+                .with_success_statements(
+                    Block::default().with_literal(format!("{reader}.nextNull()")),
+                )
+                .with_else_statements(Block::default().with_literal(set)),
+            );
+        }
+        block.with_literal(format!("{reader}.endArray()"))
+    }
+
     /// Generates the static `readJson` function of a struct.
+    ///
+    /// # Note
+    /// - A struct is read from a JSON object by field name, or from a JSON array of its fields.
     fn gen_struct_read_json(
         &self,
         file: &KotlinFile,
@@ -537,8 +580,7 @@ impl KotlinGenerator {
         let json: String = file.rt("codec.Json");
         let mut function: Function = self
             .gen_read_json_signature(file, locals)
-            .with_literal(format!("{reader}.enter()"))
-            .with_literal(format!("{reader}.beginObject()"));
+            .with_literal(format!("{reader}.enter()"));
         let local_names: Vec<String> = fields
             .iter()
             .map(|field: &StoredField| {
@@ -569,8 +611,23 @@ impl KotlinGenerator {
             )));
             loop_.add_statement(when);
         }
-        function.add_statement(loop_);
-        function.add_literal(format!("{reader}.endObject()"));
+        let object: Block = Block::default()
+            .with_literal(format!("{reader}.beginObject()"))
+            .with_statement(loop_)
+            .with_literal(format!("{reader}.endObject()"));
+        function.add_statement(
+            IfStatement::from(format!(
+                "{reader}.peek() == {}.Token.BEGIN_ARRAY",
+                file.rt("json.JsonReader")
+            ))
+            .with_success_statements(self.gen_struct_read_json_array(
+                file,
+                locals,
+                fields,
+                &local_names,
+            ))
+            .with_else_statements(object),
+        );
         for (field, local) in fields.iter().zip(&local_names) {
             if !field.is_optional() {
                 function.add_statement(

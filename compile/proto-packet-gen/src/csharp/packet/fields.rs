@@ -16,6 +16,9 @@ impl CSharpGenerator {
     //! Fields
 
     /// Creates the property of the `field` of a struct or a message.
+    ///
+    /// # Note
+    /// - A required property can't be obsolete, so a deprecated field is obsolete when optional.
     pub(crate) fn field_property(&self, context: &CSharpContext, field: &CSharpField) -> Property {
         let fallback: String = format!("Gets or sets the <c>{}</c> field.", field.name());
         let mut property: Property = Property::from((field.ident(), field.property_type(context)))
@@ -26,6 +29,10 @@ impl CSharpGenerator {
             property.add_modifier(Modifier::Required);
         }
         self.add_docs(&mut property, field.docs(), Some(fallback.as_str()));
+        self.add_obsolete(
+            &mut property,
+            field.docs().is_deprecated() && field.is_optional(),
+        );
         property
     }
 
@@ -41,6 +48,7 @@ impl CSharpGenerator {
             .with_access(Access::Public)
             .with_expression(value);
         self.add_docs(&mut property, field.docs(), Some(fallback.as_str()));
+        self.add_obsolete(&mut property, field.docs().is_deprecated());
         property
     }
 
@@ -64,6 +72,9 @@ impl CSharpGenerator {
     }
 
     /// Creates the property of the builder of the `field`.
+    ///
+    /// # Note
+    /// - A required property can't be obsolete, so a deprecated field is obsolete when optional.
     pub(crate) fn builder_property(
         &self,
         context: &CSharpContext,
@@ -79,6 +90,10 @@ impl CSharpGenerator {
             property.add_modifier(Modifier::Required);
         }
         self.add_docs(&mut property, field.docs(), Some(fallback.as_str()));
+        self.add_obsolete(
+            &mut property,
+            field.docs().is_deprecated() && field.is_optional(),
+        );
         property
     }
 

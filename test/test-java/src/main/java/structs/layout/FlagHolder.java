@@ -221,8 +221,20 @@ public final class FlagHolder implements Packet, Comparable<FlagHolder>, FlagHol
      */
     public static FlagHolder readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         FlagHolder value = new FlagHolder();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "first");
+            value.first = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "flags");
+            value.flags = Flags.readJson(reader);
+            Json.element(reader, "last");
+            value.last = reader.nextBoolean();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -5,8 +5,11 @@
 #include <string_view>
 
 #include <proto_packet/detail/bytes.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/json.hpp>
+
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
 namespace proto_packet::codec {
 
@@ -227,3 +230,5 @@ private:
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

@@ -58,7 +58,15 @@ public sealed interface EmptyFormNames
 
     @Override
     default int compareTo(EmptyFormNames other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Ref a -> 0;
+            case View a -> 0;
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

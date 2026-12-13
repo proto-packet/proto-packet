@@ -396,7 +396,7 @@ export type BitsetVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link BitsetVariant}, with its case & the view of its value. */
+/** A ref of an encoded {@link BitsetVariant}, with its case & the ref of its value. */
 export type BitsetVariantRef = pp.VariantRef<BitsetVariant> & BitsetVariantView;
 
 /** A buf of an encoded {@link BitsetVariant}, which owns its bytes & is set to a value. */

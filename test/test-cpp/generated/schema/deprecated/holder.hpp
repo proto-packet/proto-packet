@@ -6,6 +6,8 @@
 
 #include "old_point.hpp"
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 inline bool operator==(const Holder& a, const Holder& b) {
@@ -128,3 +130,5 @@ inline Error Type<::deprecated::Holder>::validate(Bytes bytes) {
 }
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

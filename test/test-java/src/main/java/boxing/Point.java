@@ -179,8 +179,18 @@ public final class Point implements Packet, Comparable<Point>, PointView {
      */
     public static Point readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Point value = new Point();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "x");
+            value.x = (int) Json.readInt(reader, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            Json.element(reader, "y");
+            value.y = (int) Json.readInt(reader, Integer.MIN_VALUE, Integer.MAX_VALUE);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

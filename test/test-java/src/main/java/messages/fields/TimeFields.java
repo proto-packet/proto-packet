@@ -54,6 +54,7 @@ public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFie
     public static final Codec<TimeFields> CODEC =
             Named.message(TimeFields::decode, TimeFieldsRef::validate, TimeFields::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5};
     private long one;
     private boolean hasOne;
     private long two;
@@ -697,7 +698,59 @@ public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFie
 
     @Override
     public int compareTo(TimeFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasOne ? 8 : -1,
+                            this.hasTwo ? 8 : -1,
+                            this.hasThree ? 8 : -1,
+                            this.hasFour ? 4 : -1,
+                            this.hasFive ? 8 : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasOne ? 8 : -1,
+                            other.hasTwo ? 8 : -1,
+                            other.hasThree ? 8 : -1,
+                            other.hasFour ? 4 : -1,
+                            other.hasFive ? 8 : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasOne) {
+            order = Messages.compareLittleEndian(this.one, other.one, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasTwo) {
+            order = Messages.compareLittleEndian(this.two, other.two, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasThree) {
+            order = Messages.compareLittleEndian(this.three, other.three, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasFour) {
+            order = Messages.compareLittleEndian(this.four, other.four, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasFive) {
+            order = Messages.compareLittleEndian(this.five, other.five, 8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 5, 65536);
     }
 
     @Override

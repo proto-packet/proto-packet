@@ -4,6 +4,8 @@
 
 #include <proto_packet/proto_packet.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 class AmountBuf;
@@ -31,14 +33,14 @@ struct Amount {
     /// An old number. Use a number instead.
     ///
     /// @deprecated
-    struct OldNumber {
+    struct [[deprecated]] OldNumber {
         std::uint16_t value = {};
     };
 
     /// No amount. Use a number of 0 instead.
     ///
     /// @deprecated
-    struct Nothing {};
+    struct [[deprecated]] Nothing {};
 
     /// The case, with the default case first.
     std::variant<Number, OldNumber, Nothing, proto_packet::UnknownCase> value;
@@ -81,10 +83,10 @@ public:
     std::optional<std::uint32_t> as_number() const noexcept;
 
     /// Gets the value of the `OldNumber` case, if the variant is it.
-    std::optional<std::uint16_t> as_old_number() const noexcept;
+    [[deprecated]] std::optional<std::uint16_t> as_old_number() const noexcept;
 
     /// Checks if the variant is the `Nothing` case.
-    bool is_nothing() const noexcept;
+    [[deprecated]] bool is_nothing() const noexcept;
 
 private:
     friend class proto_packet::Result<AmountRef>;
@@ -132,10 +134,10 @@ public:
     proto_packet::Error set_number(std::uint32_t value);
 
     /// Sets the variant to the `OldNumber` case.
-    proto_packet::Error set_old_number(std::uint16_t value);
+    [[deprecated]] proto_packet::Error set_old_number(std::uint16_t value);
 
     /// Sets the variant to the `Nothing` case.
-    void set_nothing();
+    [[deprecated]] void set_nothing();
 
 private:
     friend class proto_packet::Result<AmountBuf>;
@@ -156,14 +158,14 @@ struct AmountBuilder {
     /// An old number. Use a number instead.
     ///
     /// @deprecated
-    struct OldNumber {
+    struct [[deprecated]] OldNumber {
         std::uint16_t value = {};
     };
 
     /// No amount. Use a number of 0 instead.
     ///
     /// @deprecated
-    struct Nothing {};
+    struct [[deprecated]] Nothing {};
 
     /// The case, with the default case first.
     std::variant<Number, OldNumber, Nothing> value = Number{};
@@ -190,9 +192,12 @@ struct Type<::deprecated::Amount> : VariantTraits {
     static Error read(Bytes bytes, Value& value);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value);
+    static std::strong_ordering compare(const Value& a, const Value& b);
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

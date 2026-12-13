@@ -185,8 +185,18 @@ public final class Tree implements Packet, Comparable<Tree>, TreeView {
      */
     public static Tree readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Tree value = new Tree();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "value");
+            value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "children");
+            value.children = CHILDREN_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -11,7 +11,7 @@ inline bool operator==(const Never& a, const Never& b) {
 }
 
 inline std::strong_ordering operator<=>(const Never& a, const Never& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::defaults::Never>>(a, b);
+    return proto_packet::codec::Type<::app::model::defaults::Never>::compare(a, b);
 }
 
 inline proto_packet::Result<NeverRef> NeverRef::from_bytes(proto_packet::Bytes bytes) {
@@ -120,6 +120,12 @@ inline Error Type<::app::model::defaults::Never>::validate(Bytes bytes) {
         return error;
     }
     return check_unknown_case(tag);
+}
+
+inline std::strong_ordering Type<::app::model::defaults::Never>::compare(const Value& a, const Value& b) {
+    return compare_variants<0>({}, a.value, b.value, [&](std::size_t) {
+        return std::strong_ordering::equal;
+    });
 }
 
 } // namespace proto_packet::codec

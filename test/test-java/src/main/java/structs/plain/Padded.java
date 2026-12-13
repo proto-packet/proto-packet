@@ -179,8 +179,18 @@ public final class Padded implements Packet, Comparable<Padded>, PaddedView {
      */
     public static Padded readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Padded value = new Padded();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "small");
+            value.small = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "large");
+            value.large = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

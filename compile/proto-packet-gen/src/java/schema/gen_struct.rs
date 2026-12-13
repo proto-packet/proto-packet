@@ -557,7 +557,58 @@ impl JavaGenerator {
         )
     }
 
+    /// Gets the statement that reads the JSON array of a struct's `fields`, & returns the value.
+    ///
+    /// # Note
+    /// - The array has an element for each field, in the order they are declared.
+    /// - A `null` is an absent optional value, even when the type of a value is optional.
+    fn gen_struct_read_json_array(
+        &self,
+        file: &JavaFile,
+        locals: &Locals,
+        fields: &[LaidField],
+    ) -> IfStatement {
+        let reader: &str = locals.reader.as_str();
+        let value: &str = locals.value.as_str();
+        let token: String = file.rt("json.JsonReader");
+        let mut block: Block = Block::default().with_semi(format!("{reader}.beginArray()"));
+        for field in fields {
+            let stored: &StoredField = &field.stored;
+            block.add_semi(format!(
+                "{}.element({reader}, \"{}\")",
+                file.rt("codec.Json"),
+                stored.field.schema_name
+            ));
+            let read: String =
+                self.read_json_value(file, &field.kind, stored.field.type_tag, reader);
+            let set: String = format!("{} = {read}", stored.stored(value));
+            if !stored.field.is_optional {
+                block.add_semi(set);
+                continue;
+            }
+            let mut set: Block = Block::default().with_semi(set);
+            if stored.has_flag() {
+                set.add_semi(format!("{value}.{} = true", stored.field.has()));
+            }
+            block.add_statement(
+                IfStatement::from(format!("{reader}.peek() == {token}.Token.NULL"))
+                    .with_success_statements(
+                        Block::default().with_semi(format!("{reader}.nextNull()")),
+                    )
+                    .with_else_statements(set),
+            );
+        }
+        block.add_semi(format!("{reader}.endArray()"));
+        block.add_semi(format!("{reader}.exit()"));
+        block.add_semi(format!("return {value}"));
+        IfStatement::from(format!("{reader}.peek() == {token}.Token.BEGIN_ARRAY"))
+            .with_success_statements(block)
+    }
+
     /// Generates the static `readJson` function of a struct.
+    ///
+    /// # Note
+    /// - A struct is read from a JSON object by field name, or from a JSON array of its fields.
     fn gen_struct_read_json(
         &self,
         file: &JavaFile,
@@ -571,8 +622,9 @@ impl JavaGenerator {
         let mut function: Function = self
             .gen_read_json_signature(file, locals)
             .with_semi(format!("{reader}.enter()"))
-            .with_semi(format!("{reader}.beginObject()"))
-            .with_semi(format!("{0} {value} = new {0}()", file.type_name()));
+            .with_semi(format!("{0} {value} = new {0}()", file.type_name()))
+            .with_statement(self.gen_struct_read_json_array(file, locals, fields))
+            .with_semi(format!("{reader}.beginObject()"));
         let required: Vec<&LaidField> = fields
             .iter()
             .filter(|field: &&LaidField| !field.stored.field.is_optional)

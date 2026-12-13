@@ -318,81 +318,136 @@ func (v *BigIntFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = BigIntFields{}
-	var seen [5]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.BigInt()
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.BigInt()
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Three)
-							(*x0) = r.BigInt()
-						}
-					}
-				}
-			case "four":
-				if r.Once(&seen[2]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 2) {
-							v.Four[i1] = r.BigInt()
-							i1++
-						}
-					}
-					r.Len(i1, 2)
-				}
-			case "five":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Five)
-							(*x2) = r.BigInt()
-						}
-					}
-					if !protopacket.SortUnique(v.Five, protopacket.CompareBigInt) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "six":
-				if r.Once(&seen[4]) {
-					if r.ObjectStart() {
-						for r.More() {
-							var x3 protopacket.Entry[protopacket.BigInt, protopacket.BigInt]
-							x3.Key = r.KeyBigInt()
-							x3.Value = r.BigInt()
-							v.Six = append(v.Six, x3)
-						}
-					}
-					if !protopacket.SortUniqueKeys(v.Six, protopacket.CompareBigInt) {
-						r.Fail("a repeated key")
-					}
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 6) {
+			v.One = r.BigInt()
+		}
+		if r.Field(1, 6) {
+			if !r.Null() {
+				v.Two.Value = r.BigInt()
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 6) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Three)
+					(*x0) = r.BigInt()
+				}
+			}
+		}
+		if r.Field(3, 6) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 2) {
+					v.Four[i1] = r.BigInt()
+					i1++
+				}
+			}
+			r.Len(i1, 2)
+		}
+		if r.Field(4, 6) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Five)
+					(*x2) = r.BigInt()
+				}
+			}
+			if !protopacket.SortUnique(v.Five, protopacket.CompareBigInt) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(5, 6) {
+			if r.ObjectStart() {
+				for r.More() {
+					var x3 protopacket.Entry[protopacket.BigInt, protopacket.BigInt]
+					x3.Key = r.KeyBigInt()
+					x3.Value = r.BigInt()
+					v.Six = append(v.Six, x3)
+				}
+			}
+			if !protopacket.SortUniqueKeys(v.Six, protopacket.CompareBigInt) {
+				r.Fail("a repeated key")
+			}
+		}
+		r.FieldsEnd(6)
+	} else {
+		var seen [5]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.BigInt()
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = r.BigInt()
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x4 := protopacket.Grow(&v.Three)
+								(*x4) = r.BigInt()
+							}
+						}
+					}
+				case "four":
+					if r.Once(&seen[2]) {
+						i5 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i5, 2) {
+								v.Four[i5] = r.BigInt()
+								i5++
+							}
+						}
+						r.Len(i5, 2)
+					}
+				case "five":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x6 := protopacket.Grow(&v.Five)
+								(*x6) = r.BigInt()
+							}
+						}
+						if !protopacket.SortUnique(v.Five, protopacket.CompareBigInt) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "six":
+					if r.Once(&seen[4]) {
+						if r.ObjectStart() {
+							for r.More() {
+								var x7 protopacket.Entry[protopacket.BigInt, protopacket.BigInt]
+								x7.Key = r.KeyBigInt()
+								x7.Value = r.BigInt()
+								v.Six = append(v.Six, x7)
+							}
+						}
+						if !protopacket.SortUniqueKeys(v.Six, protopacket.CompareBigInt) {
+							r.Fail("a repeated key")
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
+		r.Require(seen[2], "four")
+		r.Require(seen[3], "five")
+		r.Require(seen[4], "six")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
-	r.Require(seen[2], "four")
-	r.Require(seen[3], "five")
-	r.Require(seen[4], "six")
 	r.Exit()
 }
 

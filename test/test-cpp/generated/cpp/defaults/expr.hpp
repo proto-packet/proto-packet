@@ -26,7 +26,7 @@ inline bool operator==(const Expr& a, const Expr& b) {
 }
 
 inline std::strong_ordering operator<=>(const Expr& a, const Expr& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::defaults::Expr>>(a, b);
+    return proto_packet::codec::Type<::app::model::defaults::Expr>::compare(a, b);
 }
 
 inline proto_packet::Result<ExprRef> ExprRef::from_bytes(proto_packet::Bytes bytes) {
@@ -226,6 +226,22 @@ inline Error Type<::app::model::defaults::Expr>::validate(Bytes bytes, int level
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::app::model::defaults::Expr>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<I64>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<Boxed<Type<::app::model::defaults::Sum>>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::app::model::defaults::Expr>::measure(const Builder& value, std::size_t& len, int levels) {

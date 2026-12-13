@@ -37,6 +37,7 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
     public static final Codec<NamedFields> CODEC =
             Named.message(NamedFields::decode, NamedFieldsRef::validate, NamedFields::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private GeneralFields one;
     private List<UnknownField> unknownFields = List.of();
 
@@ -257,7 +258,27 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
 
     @Override
     public int compareTo(NamedFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? GeneralFields.CODEC.encodedLength(this.one) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? GeneralFields.CODEC.encodedLength(other.one) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = GeneralFields.CODEC.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

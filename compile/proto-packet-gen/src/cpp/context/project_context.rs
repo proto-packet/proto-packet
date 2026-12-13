@@ -1,4 +1,4 @@
-use crate::cpp::VariantIncludes;
+use crate::cpp::{Deprecated, VariantIncludes};
 use crate::{ProjectLayout, ProjectLevels};
 use proto_packet_tree::{QualifiedName, QualifiedNameRef, TypeTag};
 use std::collections::{BTreeMap, BTreeSet};
@@ -14,13 +14,14 @@ pub(crate) struct ProjectContext {
     variant_includes: BTreeMap<QualifiedName, VariantIncludes>,
     first_cases: BTreeMap<QualifiedName, String>,
     self_built: BTreeSet<QualifiedName>,
+    deprecated: Deprecated,
 }
 
 impl ProjectContext {
     //! Construction
 
-    /// Creates a new [ProjectContext].
-    pub(crate) const fn new(
+    /// Creates a new [ProjectContext], without deprecated types.
+    pub(crate) fn new(
         layout: ProjectLayout,
         levels: ProjectLevels,
         type_names: BTreeMap<QualifiedName, String>,
@@ -37,7 +38,18 @@ impl ProjectContext {
             variant_includes,
             first_cases,
             self_built,
+            deprecated: Deprecated::default(),
         }
+    }
+}
+
+impl ProjectContext {
+    //! Builder
+
+    /// Sets the `deprecated` types. Returns the context itself.
+    pub(crate) fn with_deprecated(mut self, deprecated: Deprecated) -> Self {
+        self.deprecated = deprecated;
+        self
     }
 }
 
@@ -93,5 +105,15 @@ impl ProjectContext {
     /// Checks if the `type_tag` is a type that is its own builder. (see [Self::is_self_built])
     pub(crate) fn is_self_built_type(&self, type_tag: &TypeTag) -> bool {
         matches!(type_tag, TypeTag::Named(name) if self.is_self_built(name.to_ref()))
+    }
+
+    /// Checks if the type with the `name` is deprecated.
+    pub(crate) fn is_deprecated(&self, name: QualifiedNameRef<'_>) -> bool {
+        self.deprecated.types.contains(name.value())
+    }
+
+    /// Checks if the code of the type with the `name` uses a deprecated element.
+    pub(crate) fn uses_deprecated(&self, name: QualifiedNameRef<'_>) -> bool {
+        self.deprecated.users.contains(name.value())
     }
 }

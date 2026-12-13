@@ -27,7 +27,7 @@ inline bool operator==(const ListDefault& a, const ListDefault& b) {
 }
 
 inline std::strong_ordering operator<=>(const ListDefault& a, const ListDefault& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::defaults::ListDefault>>(a, b);
+    return proto_packet::codec::Type<::app::model::defaults::ListDefault>::compare(a, b);
 }
 
 inline proto_packet::Result<ListDefaultRef> ListDefaultRef::from_bytes(proto_packet::Bytes bytes) {
@@ -216,6 +216,22 @@ inline Error Type<::app::model::defaults::ListDefault>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::app::model::defaults::ListDefault>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({2, 1}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<List<Type<::app::model::defaults::Leaf>>>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<Type<::app::model::defaults::Never>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::app::model::defaults::ListDefault>::measure(const Builder& value, std::size_t& len) {

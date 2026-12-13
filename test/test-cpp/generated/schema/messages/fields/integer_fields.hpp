@@ -21,7 +21,7 @@ inline bool operator==(const IntegerFields& a, const IntegerFields& b) {
 }
 
 inline std::strong_ordering operator<=>(const IntegerFields& a, const IntegerFields& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::fields::IntegerFields>>(a, b);
+    return proto_packet::codec::Type<::messages::fields::IntegerFields>::compare(a, b);
 }
 
 inline proto_packet::Result<IntegerFieldsRef> IntegerFieldsRef::from_bytes(proto_packet::Bytes bytes) {
@@ -522,6 +522,54 @@ inline Error Type<::messages::fields::IntegerFields>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::fields::IntegerFields>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U8, U16, U32, U64, U128, I8, I16, I32, I64, I128>(value.one, value.two, value.three, value.four, value.five, value.six, value.seven, value.eight, value.nine, value.ten);
+    };
+    const std::optional<FieldLens<10>> a_lens = lens(a);
+    const std::optional<FieldLens<10>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U8>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<U16>(a.two, b.two);
+            }
+            case 2: {
+                return compare_field<U32>(a.three, b.three);
+            }
+            case 3: {
+                return compare_field<U64>(a.four, b.four);
+            }
+            case 4: {
+                return compare_field<U128>(a.five, b.five);
+            }
+            case 5: {
+                return compare_field<I8>(a.six, b.six);
+            }
+            case 6: {
+                return compare_field<I16>(a.seven, b.seven);
+            }
+            case 7: {
+                return compare_field<I32>(a.eight, b.eight);
+            }
+            case 8: {
+                return compare_field<I64>(a.nine, b.nine);
+            }
+            case 9: {
+                return compare_field<I128>(a.ten, b.ten);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

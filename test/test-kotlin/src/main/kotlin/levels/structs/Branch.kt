@@ -381,7 +381,6 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Branch {
             reader.enter()
-            reader.beginObject()
             var leaf: Leaf? = null
             var twig: Twig? = null
             var bud: Bud? = null
@@ -389,75 +388,115 @@ private constructor(
             var buds: List<Bud>? = null
             var labels: SortedMap<Byte, Bud>? = null
             var next: Branch? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "leaf" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (leaf != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            leaf = Leaf.readJson(reader)
-                        }
-                    }
-                    "twig" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (twig != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            twig = Twig.readJson(reader)
-                        }
-                    }
-                    "bud" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (bud != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            bud = Bud.readJson(reader)
-                        }
-                    }
-                    "pair" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (pair != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            pair = PAIR_CODEC.readJson(reader)
-                        }
-                    }
-                    "buds" -> {
-                        if (buds != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        buds = BUDS_CODEC.readJson(reader)
-                    }
-                    "labels" -> {
-                        if (labels != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        labels = LABELS_CODEC.readJson(reader)
-                    }
-                    "next" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (next != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            next = Branch.readJson(reader)
-                        }
-                    }
-                    else -> reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "leaf")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    leaf = Leaf.readJson(reader)
                 }
+                Json.element(reader, "twig")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    twig = Twig.readJson(reader)
+                }
+                Json.element(reader, "bud")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    bud = Bud.readJson(reader)
+                }
+                Json.element(reader, "pair")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    pair = PAIR_CODEC.readJson(reader)
+                }
+                Json.element(reader, "buds")
+                buds = BUDS_CODEC.readJson(reader)
+                Json.element(reader, "labels")
+                labels = LABELS_CODEC.readJson(reader)
+                Json.element(reader, "next")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    next = Branch.readJson(reader)
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "leaf" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (leaf != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                leaf = Leaf.readJson(reader)
+                            }
+                        }
+                        "twig" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (twig != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                twig = Twig.readJson(reader)
+                            }
+                        }
+                        "bud" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (bud != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                bud = Bud.readJson(reader)
+                            }
+                        }
+                        "pair" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (pair != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                pair = PAIR_CODEC.readJson(reader)
+                            }
+                        }
+                        "buds" -> {
+                            if (buds != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            buds = BUDS_CODEC.readJson(reader)
+                        }
+                        "labels" -> {
+                            if (labels != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            labels = LABELS_CODEC.readJson(reader)
+                        }
+                        "next" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (next != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                next = Branch.readJson(reader)
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            reader.endObject()
             if (buds == null) {
                 throw Json.missingField(reader, "buds")
             }

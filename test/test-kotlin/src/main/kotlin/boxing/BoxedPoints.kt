@@ -140,21 +140,28 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): BoxedPoints {
             reader.enter()
-            reader.beginObject()
             var points: List<BoxedPoint>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "points" -> {
-                        if (points != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "points")
+                points = POINTS_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "points" -> {
+                            if (points != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            points = POINTS_CODEC.readJson(reader)
                         }
-                        points = POINTS_CODEC.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (points == null) {
                 throw Json.missingField(reader, "points")
             }

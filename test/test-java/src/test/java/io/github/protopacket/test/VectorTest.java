@@ -148,6 +148,57 @@ class VectorTest {
     }
 
     /**
+     * Checks that each message & variant is ordered by its bytes, without being written: against
+     * the decoded changes of its vector & every vector of its type.
+     */
+    @TestFactory
+    Stream<DynamicTest> byteOrder() throws Exception {
+        List<Vector> vectors = Vectors.all();
+        return vectors.stream()
+                .filter(Vectors::isByteOrdered)
+                .map(
+                        (Vector vector) ->
+                                dynamicTest(
+                                        vector.toString(),
+                                        () -> {
+                                            Functions functions = functions(vector);
+                                            Packet value = functions.decode(vector.bytes());
+                                            List<byte[]> others = changes(vector.bytes());
+                                            for (Vector other : vectors) {
+                                                if (other.type().equals(vector.type())) {
+                                                    others.add(other.bytes());
+                                                }
+                                            }
+                                            for (byte[] bytes : others) {
+                                                Packet other;
+                                                try {
+                                                    other = functions.decode(bytes);
+                                                } catch (DecodeException error) {
+                                                    continue;
+                                                }
+                                                assertEquals(
+                                                        Integer.signum(
+                                                                Arrays.compareUnsigned(
+                                                                        vector.bytes(), bytes)),
+                                                        Integer.signum(compare(value, other)),
+                                                        Vectors.HEX.formatHex(bytes));
+                                            }
+                                        }));
+    }
+
+    /**
+     * Compares two values of a generated type.
+     *
+     * @param a the first value
+     * @param b the second value
+     * @return the order of {@code a} to {@code b}
+     */
+    @SuppressWarnings("unchecked")
+    private static int compare(Packet a, Packet b) {
+        return ((Comparable<Packet>) a).compareTo(b);
+    }
+
+    /**
      * Gets the changes of the {@code bytes}: every flipped bit, every shorter prefix & one appended
      * {@code 0} byte.
      *

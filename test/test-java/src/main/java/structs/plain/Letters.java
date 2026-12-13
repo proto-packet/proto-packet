@@ -179,8 +179,18 @@ public final class Letters implements Packet, Comparable<Letters>, LettersView {
      */
     public static Letters readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Letters value = new Letters();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "first");
+            value.first = Json.readChar(reader);
+            Json.element(reader, "second");
+            value.second = Json.readChar(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -41,6 +41,7 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     public static final Codec<FloatFields> CODEC =
             Named.message(FloatFields::decode, FloatFieldsRef::validate, FloatFields::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2};
     private float one;
     private boolean hasOne;
     private double two;
@@ -378,7 +379,35 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
 
     @Override
     public int compareTo(FloatFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.hasOne ? 4 : -1, this.hasTwo ? 8 : -1},
+                        this.unknownFields,
+                        new int[] {other.hasOne ? 4 : -1, other.hasTwo ? 8 : -1},
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasOne) {
+            order =
+                    Messages.compareLittleEndian(
+                            Float.floatToIntBits(this.one), Float.floatToIntBits(other.one), 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasTwo) {
+            order =
+                    Messages.compareLittleEndian(
+                            Double.doubleToLongBits(this.two),
+                            Double.doubleToLongBits(other.two),
+                            8);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 65536);
     }
 
     @Override

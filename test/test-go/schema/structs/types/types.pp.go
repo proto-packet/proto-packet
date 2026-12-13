@@ -98,31 +98,41 @@ func (v *SpecialTypes) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *SpecialTypes) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = SpecialTypes{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.UUID()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.One = r.UUID()
+		}
+		if r.Field(1, 2) {
+			v.Two = r.String()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.UUID()
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = r.String()
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = r.String()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
 	r.Exit()
 }
 

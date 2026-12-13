@@ -167,37 +167,65 @@ func (v *GeneralFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = GeneralFields{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = r.Bool()
-					v.One.Valid = true
+	if r.FieldsStart() {
+		if r.Field(0, 4) {
+			if !r.Null() {
+				v.One.Value = r.Bool()
+				v.One.Valid = true
+			}
+		}
+		if r.Field(1, 4) {
+			if !r.Null() {
+				v.Two.Value = r.UUID()
+				v.Two.Valid = true
+			}
+		}
+		if r.Field(2, 4) {
+			if !r.Null() {
+				v.Three.Value = r.Char()
+				v.Three.Valid = true
+			}
+		}
+		if r.Field(3, 4) {
+			if !r.Null() {
+				v.Four.Value = r.String()
+				v.Four.Valid = true
+			}
+		}
+		r.FieldsEnd(4)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if !r.Null() && r.NotRepeated(v.One.Valid) {
+						v.One.Value = r.Bool()
+						v.One.Valid = true
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = r.UUID()
+						v.Two.Valid = true
+					}
+				case "three":
+					if !r.Null() && r.NotRepeated(v.Three.Valid) {
+						v.Three.Value = r.Char()
+						v.Three.Valid = true
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						v.Four.Value = r.String()
+						v.Four.Valid = true
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.UUID()
-					v.Two.Valid = true
-				}
-			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = r.Char()
-					v.Three.Valid = true
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value = r.String()
-					v.Four.Valid = true
-				}
-			default:
-				r.Skip()
 			}
 		}
 	}
@@ -776,67 +804,131 @@ func (v *IntegerFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = IntegerFields{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = uint8(r.Uint(8))
-					v.One.Valid = true
+	if r.FieldsStart() {
+		if r.Field(0, 10) {
+			if !r.Null() {
+				v.One.Value = uint8(r.Uint(8))
+				v.One.Valid = true
+			}
+		}
+		if r.Field(1, 10) {
+			if !r.Null() {
+				v.Two.Value = uint16(r.Uint(16))
+				v.Two.Valid = true
+			}
+		}
+		if r.Field(2, 10) {
+			if !r.Null() {
+				v.Three.Value = uint32(r.Uint(32))
+				v.Three.Valid = true
+			}
+		}
+		if r.Field(3, 10) {
+			if !r.Null() {
+				v.Four.Value = r.Uint64()
+				v.Four.Valid = true
+			}
+		}
+		if r.Field(4, 10) {
+			if !r.Null() {
+				v.Five.Value = r.Uint128()
+				v.Five.Valid = true
+			}
+		}
+		if r.Field(5, 10) {
+			if !r.Null() {
+				v.Six.Value = int8(r.Int(8))
+				v.Six.Valid = true
+			}
+		}
+		if r.Field(6, 10) {
+			if !r.Null() {
+				v.Seven.Value = int16(r.Int(16))
+				v.Seven.Valid = true
+			}
+		}
+		if r.Field(7, 10) {
+			if !r.Null() {
+				v.Eight.Value = int32(r.Int(32))
+				v.Eight.Valid = true
+			}
+		}
+		if r.Field(8, 10) {
+			if !r.Null() {
+				v.Nine.Value = r.Int64()
+				v.Nine.Valid = true
+			}
+		}
+		if r.Field(9, 10) {
+			if !r.Null() {
+				v.Ten.Value = r.Int128()
+				v.Ten.Valid = true
+			}
+		}
+		r.FieldsEnd(10)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if !r.Null() && r.NotRepeated(v.One.Valid) {
+						v.One.Value = uint8(r.Uint(8))
+						v.One.Valid = true
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = uint16(r.Uint(16))
+						v.Two.Valid = true
+					}
+				case "three":
+					if !r.Null() && r.NotRepeated(v.Three.Valid) {
+						v.Three.Value = uint32(r.Uint(32))
+						v.Three.Valid = true
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						v.Four.Value = r.Uint64()
+						v.Four.Valid = true
+					}
+				case "five":
+					if !r.Null() && r.NotRepeated(v.Five.Valid) {
+						v.Five.Value = r.Uint128()
+						v.Five.Valid = true
+					}
+				case "six":
+					if !r.Null() && r.NotRepeated(v.Six.Valid) {
+						v.Six.Value = int8(r.Int(8))
+						v.Six.Valid = true
+					}
+				case "seven":
+					if !r.Null() && r.NotRepeated(v.Seven.Valid) {
+						v.Seven.Value = int16(r.Int(16))
+						v.Seven.Valid = true
+					}
+				case "eight":
+					if !r.Null() && r.NotRepeated(v.Eight.Valid) {
+						v.Eight.Value = int32(r.Int(32))
+						v.Eight.Valid = true
+					}
+				case "nine":
+					if !r.Null() && r.NotRepeated(v.Nine.Valid) {
+						v.Nine.Value = r.Int64()
+						v.Nine.Valid = true
+					}
+				case "ten":
+					if !r.Null() && r.NotRepeated(v.Ten.Valid) {
+						v.Ten.Value = r.Int128()
+						v.Ten.Valid = true
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = uint16(r.Uint(16))
-					v.Two.Valid = true
-				}
-			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = uint32(r.Uint(32))
-					v.Three.Valid = true
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value = r.Uint64()
-					v.Four.Valid = true
-				}
-			case "five":
-				if !r.Null() && r.NotRepeated(v.Five.Valid) {
-					v.Five.Value = r.Uint128()
-					v.Five.Valid = true
-				}
-			case "six":
-				if !r.Null() && r.NotRepeated(v.Six.Valid) {
-					v.Six.Value = int8(r.Int(8))
-					v.Six.Valid = true
-				}
-			case "seven":
-				if !r.Null() && r.NotRepeated(v.Seven.Valid) {
-					v.Seven.Value = int16(r.Int(16))
-					v.Seven.Valid = true
-				}
-			case "eight":
-				if !r.Null() && r.NotRepeated(v.Eight.Valid) {
-					v.Eight.Value = int32(r.Int(32))
-					v.Eight.Valid = true
-				}
-			case "nine":
-				if !r.Null() && r.NotRepeated(v.Nine.Valid) {
-					v.Nine.Value = r.Int64()
-					v.Nine.Valid = true
-				}
-			case "ten":
-				if !r.Null() && r.NotRepeated(v.Ten.Valid) {
-					v.Ten.Value = r.Int128()
-					v.Ten.Valid = true
-				}
-			default:
-				r.Skip()
 			}
 		}
 	}
@@ -1539,27 +1631,43 @@ func (v *FloatFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = FloatFields{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = r.Float32()
-					v.One.Valid = true
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			if !r.Null() {
+				v.One.Value = r.Float32()
+				v.One.Valid = true
+			}
+		}
+		if r.Field(1, 2) {
+			if !r.Null() {
+				v.Two.Value = r.Float64()
+				v.Two.Valid = true
+			}
+		}
+		r.FieldsEnd(2)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if !r.Null() && r.NotRepeated(v.One.Valid) {
+						v.One.Value = r.Float32()
+						v.One.Valid = true
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = r.Float64()
+						v.Two.Valid = true
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.Float64()
-					v.Two.Valid = true
-				}
-			default:
-				r.Skip()
 			}
 		}
 	}
@@ -1958,42 +2066,76 @@ func (v *TimeFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = TimeFields{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = protopacket.Nanotime(r.Int64())
-					v.One.Valid = true
+	if r.FieldsStart() {
+		if r.Field(0, 5) {
+			if !r.Null() {
+				v.One.Value = protopacket.Nanotime(r.Int64())
+				v.One.Valid = true
+			}
+		}
+		if r.Field(1, 5) {
+			if !r.Null() {
+				v.Two.Value = protopacket.Microtime(r.Int64())
+				v.Two.Valid = true
+			}
+		}
+		if r.Field(2, 5) {
+			if !r.Null() {
+				v.Three.Value = protopacket.Millitime(r.Int64())
+				v.Three.Valid = true
+			}
+		}
+		if r.Field(3, 5) {
+			if !r.Null() {
+				v.Four.Value = r.Date()
+				v.Four.Valid = true
+			}
+		}
+		if r.Field(4, 5) {
+			if !r.Null() {
+				v.Five.Value = protopacket.Duration(r.Int64())
+				v.Five.Valid = true
+			}
+		}
+		r.FieldsEnd(5)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if !r.Null() && r.NotRepeated(v.One.Valid) {
+						v.One.Value = protopacket.Nanotime(r.Int64())
+						v.One.Valid = true
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = protopacket.Microtime(r.Int64())
+						v.Two.Valid = true
+					}
+				case "three":
+					if !r.Null() && r.NotRepeated(v.Three.Valid) {
+						v.Three.Value = protopacket.Millitime(r.Int64())
+						v.Three.Valid = true
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						v.Four.Value = r.Date()
+						v.Four.Valid = true
+					}
+				case "five":
+					if !r.Null() && r.NotRepeated(v.Five.Valid) {
+						v.Five.Value = protopacket.Duration(r.Int64())
+						v.Five.Valid = true
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = protopacket.Microtime(r.Int64())
-					v.Two.Valid = true
-				}
-			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = protopacket.Millitime(r.Int64())
-					v.Three.Valid = true
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value = r.Date()
-					v.Four.Valid = true
-				}
-			case "five":
-				if !r.Null() && r.NotRepeated(v.Five.Valid) {
-					v.Five.Value = protopacket.Duration(r.Int64())
-					v.Five.Valid = true
-				}
-			default:
-				r.Skip()
 			}
 		}
 	}
@@ -2543,43 +2685,76 @@ func (v *ListFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = ListFields{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					r.ByteArray(v.One.Value[:])
-					v.One.Valid = true
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.Bytes()
-					v.Two.Valid = true
-				}
-			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = make(map[string]uint8)
-					if r.ObjectStart() {
-						for r.More() {
-							var x0 protopacket.Entry[string, uint8]
-							x0.Key = r.KeyString()
-							x0.Value = uint8(r.Uint(8))
-							if _, ok0 := v.Three.Value[x0.Key]; ok0 {
-								r.Fail("a repeated key")
-							}
-							v.Three.Value[x0.Key] = x0.Value
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			if !r.Null() {
+				r.ByteArray(v.One.Value[:])
+				v.One.Valid = true
+			}
+		}
+		if r.Field(1, 3) {
+			if !r.Null() {
+				v.Two.Value = r.Bytes()
+				v.Two.Valid = true
+			}
+		}
+		if r.Field(2, 3) {
+			if !r.Null() {
+				v.Three.Value = make(map[string]uint8)
+				if r.ObjectStart() {
+					for r.More() {
+						var x0 protopacket.Entry[string, uint8]
+						x0.Key = r.KeyString()
+						x0.Value = uint8(r.Uint(8))
+						if _, ok0 := v.Three.Value[x0.Key]; ok0 {
+							r.Fail("a repeated key")
 						}
+						v.Three.Value[x0.Key] = x0.Value
 					}
-					v.Three.Valid = true
 				}
-			default:
-				r.Skip()
+				v.Three.Valid = true
+			}
+		}
+		r.FieldsEnd(3)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if !r.Null() && r.NotRepeated(v.One.Valid) {
+						r.ByteArray(v.One.Value[:])
+						v.One.Valid = true
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = r.Bytes()
+						v.Two.Valid = true
+					}
+				case "three":
+					if !r.Null() && r.NotRepeated(v.Three.Valid) {
+						v.Three.Value = make(map[string]uint8)
+						if r.ObjectStart() {
+							for r.More() {
+								var x1 protopacket.Entry[string, uint8]
+								x1.Key = r.KeyString()
+								x1.Value = uint8(r.Uint(8))
+								if _, ok1 := v.Three.Value[x1.Key]; ok1 {
+									r.Fail("a repeated key")
+								}
+								v.Three.Value[x1.Key] = x1.Value
+							}
+						}
+						v.Three.Valid = true
+					}
+				default:
+					r.Skip()
+				}
 			}
 		}
 	}
@@ -3035,22 +3210,32 @@ func (v *NamedFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = NamedFields{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value.DecodeJSON(r)
-					v.One.Valid = true
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			if !r.Null() {
+				v.One.Value.DecodeJSON(r)
+				v.One.Valid = true
+			}
+		}
+		r.FieldsEnd(1)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if !r.Null() && r.NotRepeated(v.One.Valid) {
+						v.One.Value.DecodeJSON(r)
+						v.One.Valid = true
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
 	}

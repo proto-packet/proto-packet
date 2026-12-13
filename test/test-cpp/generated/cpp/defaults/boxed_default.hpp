@@ -27,7 +27,7 @@ inline bool operator==(const BoxedDefault& a, const BoxedDefault& b) {
 }
 
 inline std::strong_ordering operator<=>(const BoxedDefault& a, const BoxedDefault& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::defaults::BoxedDefault>>(a, b);
+    return proto_packet::codec::Type<::app::model::defaults::BoxedDefault>::compare(a, b);
 }
 
 inline proto_packet::Result<BoxedDefaultRef> BoxedDefaultRef::from_bytes(proto_packet::Bytes bytes) {
@@ -216,6 +216,22 @@ inline Error Type<::app::model::defaults::BoxedDefault>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::app::model::defaults::BoxedDefault>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({2, 1}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<Boxed<Type<::app::model::defaults::Leaf>>>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<Type<::app::model::defaults::Never>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::app::model::defaults::BoxedDefault>::measure(const Builder& value, std::size_t& len) {

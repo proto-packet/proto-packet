@@ -76,7 +76,17 @@ public sealed interface FunctionNames extends Packet, Comparable<FunctionNames>,
 
     @Override
     default int compareTo(FunctionNames other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Bytes a -> Messages.compareLittleEndian(a.value(), ((Bytes) other).value(), 1);
+            case Ref a -> Messages.compareLittleEndian(a.value(), ((Ref) other).value(), 1);
+            case Variant a -> Messages.compareLittleEndian(a.value(), ((Variant) other).value(), 1);
+            case View a -> Messages.compareLittleEndian(a.value(), ((View) other).value(), 1);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

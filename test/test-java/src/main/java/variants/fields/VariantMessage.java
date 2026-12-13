@@ -53,6 +53,7 @@ public final class VariantMessage
     private static final Codec<List<Shape>> TWO_CODEC = Containers.list(Shape.CODEC);
     private static final Codec<SortedMap<Shape, Shape>> THREE_CODEC =
             Containers.map(Shape.CODEC, Shape.CODEC);
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
     private Shape one;
     private List<Shape> two;
     private SortedMap<Shape, Shape> three;
@@ -445,7 +446,43 @@ public final class VariantMessage
 
     @Override
     public int compareTo(VariantMessage other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? Shape.CODEC.encodedLength(this.one) : -1,
+                            this.two != null ? TWO_CODEC.encodedLength(this.two) : -1,
+                            this.three != null ? THREE_CODEC.encodedLength(this.three) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? Shape.CODEC.encodedLength(other.one) : -1,
+                            other.two != null ? TWO_CODEC.encodedLength(other.two) : -1,
+                            other.three != null ? THREE_CODEC.encodedLength(other.three) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Shape.CODEC.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = TWO_CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = THREE_CODEC.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 3, 65536);
     }
 
     @Override

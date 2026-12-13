@@ -361,96 +361,162 @@ func (v *ListFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = ListFields{}
-	var seen [7]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.One)
-							(*x0) = uint32(r.Uint(32))
-						}
-					}
+	if r.FieldsStart() {
+		if r.Field(0, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.One)
+					(*x0) = uint32(r.Uint(32))
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = r.Bools()
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x1 := protopacket.Grow(&v.Three)
-							(*x1) = r.String()
-						}
-					}
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Four)
-							x2.DecodeJSON(r)
-						}
-					}
-				}
-			case "five":
-				if r.Once(&seen[4]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x3 := protopacket.Grow(&v.Five)
-							x3.DecodeJSON(r)
-						}
-					}
-				}
-			case "six":
-				if r.Once(&seen[5]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x4 := protopacket.Grow(&v.Six)
-							(*x4) = r.Bytes()
-						}
-					}
-				}
-			case "seven":
-				if !r.Null() && r.NotRepeated(v.Seven.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x5 := protopacket.Grow(&v.Seven.Value)
-							(*x5) = uint16(r.Uint(16))
-						}
-					}
-					v.Seven.Valid = true
-				}
-			case "eight":
-				if r.Once(&seen[6]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x6 := protopacket.Grow(&v.Eight)
-							x6.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
 			}
 		}
+		if r.Field(1, 8) {
+			v.Two = r.Bools()
+		}
+		if r.Field(2, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x1 := protopacket.Grow(&v.Three)
+					(*x1) = r.String()
+				}
+			}
+		}
+		if r.Field(3, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Four)
+					x2.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(4, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x3 := protopacket.Grow(&v.Five)
+					x3.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(5, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x4 := protopacket.Grow(&v.Six)
+					(*x4) = r.Bytes()
+				}
+			}
+		}
+		if r.Field(6, 8) {
+			if !r.Null() {
+				if r.ArrayStart() {
+					for r.Next() {
+						x5 := protopacket.Grow(&v.Seven.Value)
+						(*x5) = uint16(r.Uint(16))
+					}
+				}
+				v.Seven.Valid = true
+			}
+		}
+		if r.Field(7, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x6 := protopacket.Grow(&v.Eight)
+					x6.DecodeJSON(r)
+				}
+			}
+		}
+		r.FieldsEnd(8)
+	} else {
+		var seen [7]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x7 := protopacket.Grow(&v.One)
+								(*x7) = uint32(r.Uint(32))
+							}
+						}
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = r.Bools()
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x8 := protopacket.Grow(&v.Three)
+								(*x8) = r.String()
+							}
+						}
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x9 := protopacket.Grow(&v.Four)
+								x9.DecodeJSON(r)
+							}
+						}
+					}
+				case "five":
+					if r.Once(&seen[4]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x10 := protopacket.Grow(&v.Five)
+								x10.DecodeJSON(r)
+							}
+						}
+					}
+				case "six":
+					if r.Once(&seen[5]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x11 := protopacket.Grow(&v.Six)
+								(*x11) = r.Bytes()
+							}
+						}
+					}
+				case "seven":
+					if !r.Null() && r.NotRepeated(v.Seven.Valid) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x12 := protopacket.Grow(&v.Seven.Value)
+								(*x12) = uint16(r.Uint(16))
+							}
+						}
+						v.Seven.Valid = true
+					}
+				case "eight":
+					if r.Once(&seen[6]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x13 := protopacket.Grow(&v.Eight)
+								x13.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "eight")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "five")
-	r.Require(seen[5], "six")
-	r.Require(seen[6], "eight")
 	r.Exit()
 }
 
@@ -1115,36 +1181,51 @@ func (v *Tree) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Tree{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "value":
-				if r.Once(&seen[0]) {
-					v.Value = uint32(r.Uint(32))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Value = uint32(r.Uint(32))
+		}
+		if r.Field(1, 2) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Children)
+					x0.DecodeJSON(r)
 				}
-			case "children":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Children)
-							x0.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "value":
+					if r.Once(&seen[0]) {
+						v.Value = uint32(r.Uint(32))
+					}
+				case "children":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x1 := protopacket.Grow(&v.Children)
+								x1.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "value")
+		r.Require(seen[1], "children")
 	}
-	r.Require(seen[0], "value")
-	r.Require(seen[1], "children")
 	r.Exit()
 }
 

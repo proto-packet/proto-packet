@@ -231,8 +231,20 @@ public final class Texts implements Packet, Comparable<Texts>, TextsView {
      */
     public static Texts readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Texts value = new Texts();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = reader.nextString();
+            Json.element(reader, "two");
+            value.two = reader.nextString();
+            Json.element(reader, "three");
+            value.three = reader.nextString();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

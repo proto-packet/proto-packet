@@ -60,7 +60,15 @@ public sealed interface BigIntCase extends Packet, Comparable<BigIntCase>, BigIn
 
     @Override
     default int compareTo(BigIntCase other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Value a -> Scalars.BIG_INT.compareEncoded(a.value(), ((Value) other).value());
+            case List a -> List.VALUE_CODEC.compareEncoded(a.value(), ((List) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

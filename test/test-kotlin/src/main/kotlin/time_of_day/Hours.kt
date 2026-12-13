@@ -144,28 +144,37 @@ class Hours(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Hours {
             reader.enter()
-            reader.beginObject()
             var opens: TimeOfDay? = null
             var closes: TimeOfDay? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "opens" -> {
-                        if (opens != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "opens")
+                opens = TimeOfDay(Json.readTimeOfDay(reader))
+                Json.element(reader, "closes")
+                closes = TimeOfDay(Json.readTimeOfDay(reader))
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "opens" -> {
+                            if (opens != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            opens = TimeOfDay(Json.readTimeOfDay(reader))
                         }
-                        opens = TimeOfDay(Json.readTimeOfDay(reader))
-                    }
-                    "closes" -> {
-                        if (closes != null) {
-                            throw Json.repeatedField(reader, name)
+                        "closes" -> {
+                            if (closes != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            closes = TimeOfDay(Json.readTimeOfDay(reader))
                         }
-                        closes = TimeOfDay(Json.readTimeOfDay(reader))
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (opens == null) {
                 throw Json.missingField(reader, "opens")
             }

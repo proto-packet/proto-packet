@@ -55,6 +55,7 @@ public final class Vine implements Packet, Comparable<Vine>, VineView {
             Named.message(Vine::decode, VineRef::validate, Vine::readJson);
 
     private static final Codec<List<Bud>> BUDS_CODEC = Containers.list(Bud.CODEC);
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5};
     private int length;
     private boolean hasLength;
     private Leaf leaf;
@@ -635,7 +636,59 @@ public final class Vine implements Packet, Comparable<Vine>, VineView {
 
     @Override
     public int compareTo(Vine other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasLength ? 4 : -1,
+                            this.leaf != null ? Leaf.CODEC.encodedLength(this.leaf) : -1,
+                            this.bud != null ? Bud.CODEC.encodedLength(this.bud) : -1,
+                            this.buds != null ? BUDS_CODEC.encodedLength(this.buds) : -1,
+                            this.next != null ? Vine.CODEC.encodedLength(this.next) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasLength ? 4 : -1,
+                            other.leaf != null ? Leaf.CODEC.encodedLength(other.leaf) : -1,
+                            other.bud != null ? Bud.CODEC.encodedLength(other.bud) : -1,
+                            other.buds != null ? BUDS_CODEC.encodedLength(other.buds) : -1,
+                            other.next != null ? Vine.CODEC.encodedLength(other.next) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasLength) {
+            order = Messages.compareLittleEndian(this.length, other.length, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.leaf != null) {
+            order = Leaf.CODEC.compareEncoded(this.leaf, other.leaf);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.bud != null) {
+            order = Bud.CODEC.compareEncoded(this.bud, other.bud);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.buds != null) {
+            order = BUDS_CODEC.compareEncoded(this.buds, other.buds);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.next != null) {
+            order = Vine.CODEC.compareEncoded(this.next, other.next);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 5, 65536);
     }
 
     @Override

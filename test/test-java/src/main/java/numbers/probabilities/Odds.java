@@ -183,8 +183,18 @@ public final class Odds implements Packet, Comparable<Odds>, OddsView {
      */
     public static Odds readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Odds value = new Odds();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "win");
+            value.win = Scalars.P16.readJson(reader);
+            Json.element(reader, "loss");
+            value.loss = Scalars.P16.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

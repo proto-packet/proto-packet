@@ -146,8 +146,9 @@ impl CppGenerator {
     /// - An array is its elements' defaults. (ex: an array of enums is filled with the first case)
     /// - An array of values of a class type has the defaults of its constructor.
     /// - A time point has a default constructor that sets it to 1970-01-01.
-    /// - An `f16`, an `f128`, a decimal & a probability are 0 by their default constructor.
+    /// - A `u128`, an `i128`, an `f16`, an `f128`, a decimal & a probability are 0 by their default constructor.
     /// - Any other value is zeros. (ex: a number or a duration)
+    /// - A box holds the default of its value, & a box of zeros is its default constructor.
     pub(crate) fn default_value(
         &self,
         cx: &ProjectContext,
@@ -155,9 +156,15 @@ impl CppGenerator {
         is_boxed: bool,
     ) -> Option<String> {
         if cx.layout().is_held_boxed(is_boxed, type_tag) {
-            return None;
+            return match type_tag {
+                TypeTag::Option { .. } => None,
+                _ => self
+                    .default_value(cx, type_tag, false)
+                    .filter(|value: &String| value != "{}"),
+            };
         }
         match type_tag {
+            TypeTag::Integer(IntegerType::UnsignedInt128 | IntegerType::SignedInt128) => None,
             TypeTag::General(GeneralType::Boolean | GeneralType::Character)
             | TypeTag::Integer(_)
             | TypeTag::Float(FloatType::Float32 | FloatType::Float64)

@@ -183,8 +183,18 @@ public final class Halves implements Packet, Comparable<Halves>, HalvesView {
      */
     public static Halves readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Halves value = new Halves();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "a");
+            value.a = Scalars.F16.readJson(reader);
+            Json.element(reader, "b");
+            value.b = Scalars.F16.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

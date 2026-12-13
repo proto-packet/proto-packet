@@ -258,53 +258,72 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): TimeOfDayFields {
             reader.enter()
-            reader.beginObject()
             var one: TimeOfDay? = null
             var two: TimeOfDay? = null
             var three: List<TimeOfDay>? = null
             var four: List<TimeOfDay>? = null
             var five: List<Hours>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = TimeOfDay(Json.readTimeOfDay(reader))
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = TimeOfDay(Json.readTimeOfDay(reader))
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = TimeOfDay(Json.readTimeOfDay(reader))
+                }
+                Json.element(reader, "three")
+                three = THREE_CODEC.readJson(reader)
+                Json.element(reader, "four")
+                four = FOUR_CODEC.readJson(reader)
+                Json.element(reader, "five")
+                five = FIVE_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            two = TimeOfDay(Json.readTimeOfDay(reader))
+                            one = TimeOfDay(Json.readTimeOfDay(reader))
                         }
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = TimeOfDay(Json.readTimeOfDay(reader))
+                            }
                         }
-                        three = THREE_CODEC.readJson(reader)
-                    }
-                    "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = THREE_CODEC.readJson(reader)
                         }
-                        four = FOUR_CODEC.readJson(reader)
-                    }
-                    "five" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
+                        "four" -> {
+                            if (four != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            four = FOUR_CODEC.readJson(reader)
                         }
-                        five = FIVE_CODEC.readJson(reader)
+                        "five" -> {
+                            if (five != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            five = FIVE_CODEC.readJson(reader)
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

@@ -177,6 +177,23 @@ public final class ByteList extends AbstractList<Byte> implements RandomAccess {
         writer.base64(this.values, this.from, this.size);
     }
 
+    /**
+     * Compares the values to the values of another list as unsigned bytes, with a list before the
+     * ones it starts.
+     *
+     * @param other the other list
+     * @return the order of this list to the {@code other}
+     */
+    public int compareUnsigned(ByteList other) {
+        return Arrays.compareUnsigned(
+                this.values,
+                this.from,
+                this.from + this.size,
+                other.values,
+                other.from,
+                other.from + other.size);
+    }
+
     @Override
     public boolean equals(Object other) {
         if (other instanceof ByteList list) {

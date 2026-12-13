@@ -94,31 +94,41 @@ func (v *Odds) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Odds) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Odds{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "win":
-				if r.Once(&seen[0]) {
-					v.Win = protopacket.Probability16Of(r.Probability())
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Win = protopacket.Probability16Of(r.Probability())
+		}
+		if r.Field(1, 2) {
+			v.Loss = protopacket.Probability16Of(r.Probability())
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "win":
+					if r.Once(&seen[0]) {
+						v.Win = protopacket.Probability16Of(r.Probability())
+					}
+				case "loss":
+					if r.Once(&seen[1]) {
+						v.Loss = protopacket.Probability16Of(r.Probability())
+					}
+				default:
+					r.Skip()
 				}
-			case "loss":
-				if r.Once(&seen[1]) {
-					v.Loss = protopacket.Probability16Of(r.Probability())
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "win")
+		r.Require(seen[1], "loss")
 	}
-	r.Require(seen[0], "win")
-	r.Require(seen[1], "loss")
 	r.Exit()
 }
 
@@ -562,93 +572,156 @@ func (v *ProbabilityFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = ProbabilityFields{}
-	var seen [7]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = protopacket.Probability8Of(r.Probability())
-				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = protopacket.Probability16Of(r.Probability())
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = protopacket.Probability32Of(r.Probability())
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value = protopacket.Probability8Of(r.Probability())
-					v.Four.Valid = true
-				}
-			case "five":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Five)
-							(*x0) = protopacket.Probability32Of(r.Probability())
-						}
-					}
-				}
-			case "six":
-				if r.Once(&seen[4]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 3) {
-							v.Six[i1] = protopacket.Probability16Of(r.Probability())
-							i1++
-						}
-					}
-					r.Len(i1, 3)
-				}
-			case "seven":
-				if r.Once(&seen[5]) {
-					v.Seven = make(map[protopacket.Probability8]protopacket.Probability32)
-					if r.ArrayStart() {
-						for r.Next() {
-							var x2 protopacket.Entry[protopacket.Probability8, protopacket.Probability32]
-							if r.PairKey() {
-								x2.Key = protopacket.Probability8Of(r.Probability())
-								r.PairValue()
-								x2.Value = protopacket.Probability32Of(r.Probability())
-								r.PairEnd()
-							}
-							if _, ok2 := v.Seven[x2.Key]; ok2 {
-								r.Fail("a repeated key")
-							}
-							v.Seven[x2.Key] = x2.Value
-						}
-					}
-				}
-			case "eight":
-				if r.Once(&seen[6]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x3 := protopacket.Grow(&v.Eight)
-							x3.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 8) {
+			v.One = protopacket.Probability8Of(r.Probability())
+		}
+		if r.Field(1, 8) {
+			v.Two = protopacket.Probability16Of(r.Probability())
+		}
+		if r.Field(2, 8) {
+			v.Three = protopacket.Probability32Of(r.Probability())
+		}
+		if r.Field(3, 8) {
+			if !r.Null() {
+				v.Four.Value = protopacket.Probability8Of(r.Probability())
+				v.Four.Valid = true
 			}
 		}
+		if r.Field(4, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Five)
+					(*x0) = protopacket.Probability32Of(r.Probability())
+				}
+			}
+		}
+		if r.Field(5, 8) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 3) {
+					v.Six[i1] = protopacket.Probability16Of(r.Probability())
+					i1++
+				}
+			}
+			r.Len(i1, 3)
+		}
+		if r.Field(6, 8) {
+			v.Seven = make(map[protopacket.Probability8]protopacket.Probability32)
+			if r.ArrayStart() {
+				for r.Next() {
+					var x2 protopacket.Entry[protopacket.Probability8, protopacket.Probability32]
+					if r.PairKey() {
+						x2.Key = protopacket.Probability8Of(r.Probability())
+						r.PairValue()
+						x2.Value = protopacket.Probability32Of(r.Probability())
+						r.PairEnd()
+					}
+					if _, ok2 := v.Seven[x2.Key]; ok2 {
+						r.Fail("a repeated key")
+					}
+					v.Seven[x2.Key] = x2.Value
+				}
+			}
+		}
+		if r.Field(7, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x3 := protopacket.Grow(&v.Eight)
+					x3.DecodeJSON(r)
+				}
+			}
+		}
+		r.FieldsEnd(8)
+	} else {
+		var seen [7]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = protopacket.Probability8Of(r.Probability())
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = protopacket.Probability16Of(r.Probability())
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = protopacket.Probability32Of(r.Probability())
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						v.Four.Value = protopacket.Probability8Of(r.Probability())
+						v.Four.Valid = true
+					}
+				case "five":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x4 := protopacket.Grow(&v.Five)
+								(*x4) = protopacket.Probability32Of(r.Probability())
+							}
+						}
+					}
+				case "six":
+					if r.Once(&seen[4]) {
+						i5 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i5, 3) {
+								v.Six[i5] = protopacket.Probability16Of(r.Probability())
+								i5++
+							}
+						}
+						r.Len(i5, 3)
+					}
+				case "seven":
+					if r.Once(&seen[5]) {
+						v.Seven = make(map[protopacket.Probability8]protopacket.Probability32)
+						if r.ArrayStart() {
+							for r.Next() {
+								var x6 protopacket.Entry[protopacket.Probability8, protopacket.Probability32]
+								if r.PairKey() {
+									x6.Key = protopacket.Probability8Of(r.Probability())
+									r.PairValue()
+									x6.Value = protopacket.Probability32Of(r.Probability())
+									r.PairEnd()
+								}
+								if _, ok6 := v.Seven[x6.Key]; ok6 {
+									r.Fail("a repeated key")
+								}
+								v.Seven[x6.Key] = x6.Value
+							}
+						}
+					}
+				case "eight":
+					if r.Once(&seen[6]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x7 := protopacket.Grow(&v.Eight)
+								x7.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "five")
+		r.Require(seen[4], "six")
+		r.Require(seen[5], "seven")
+		r.Require(seen[6], "eight")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "five")
-	r.Require(seen[4], "six")
-	r.Require(seen[5], "seven")
-	r.Require(seen[6], "eight")
 	r.Exit()
 }
 

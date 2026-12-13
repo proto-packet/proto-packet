@@ -148,6 +148,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - The value of a case the code doesn't know is kept as its bytes.
+    /// - A case without a value has its docs on its constant, since it has no union member.
     pub(crate) fn write_variant(
         &self,
         context: &CContext<'_>,
@@ -166,7 +167,10 @@ impl CGenerator {
         code.push_str(&format!("{}}};\n}};\n", Self::INDENT));
         if !members.is_empty() {
             code.push_str("\nenum {\n");
-            for member in &members {
+            for (index, member) in members.iter().enumerate() {
+                if member.c_type.is_none() {
+                    self.write_member_doc(member, index, 1, code);
+                }
                 self.write_constant(member, code);
             }
             code.push_str("};\n");

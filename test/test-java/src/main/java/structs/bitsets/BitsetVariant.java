@@ -52,7 +52,14 @@ public sealed interface BitsetVariant extends Packet, Comparable<BitsetVariant>,
 
     @Override
     default int compareTo(BitsetVariant other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Bits a -> Scalars.BITSET.compareEncoded(a.value(), ((Bits) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

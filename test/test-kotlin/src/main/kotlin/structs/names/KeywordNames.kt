@@ -128,21 +128,28 @@ class KeywordNames(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): KeywordNames {
             reader.enter()
-            reader.beginObject()
             var option: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "option" -> {
-                        if (option != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "option")
+                option = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "option" -> {
+                            if (option != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            option = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        option = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (option == null) {
                 throw Json.missingField(reader, "option")
             }

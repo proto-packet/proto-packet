@@ -20,7 +20,7 @@ inline bool operator==(const Aliases& a, const Aliases& b) {
 }
 
 inline std::strong_ordering operator<=>(const Aliases& a, const Aliases& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::imports::Aliases>>(a, b);
+    return proto_packet::codec::Type<::imports::Aliases>::compare(a, b);
 }
 
 inline proto_packet::Result<AliasesRef> AliasesRef::from_bytes(proto_packet::Bytes bytes) {
@@ -273,6 +273,36 @@ inline Error Type<::imports::Aliases>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::imports::Aliases>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Type<::structs::empty::Empty>, Type<::messages::empty::Empty>, Type<::structs::nested::Point>, Type<::boxing::Point>>(value.empty_struct, value.empty_message, value.point, value.boxing_point);
+    };
+    const std::optional<FieldLens<4>> a_lens = lens(a);
+    const std::optional<FieldLens<4>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.empty_struct, a.empty_message, a.point, a.boxing_point, a.unknown_fields), std::tie(b.empty_struct, b.empty_message, b.point, b.boxing_point, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Type<::structs::empty::Empty>>(a.empty_struct, b.empty_struct);
+            }
+            case 1: {
+                return compare_field<Type<::messages::empty::Empty>>(a.empty_message, b.empty_message);
+            }
+            case 2: {
+                return compare_field<Type<::structs::nested::Point>>(a.point, b.point);
+            }
+            case 3: {
+                return compare_field<Type<::boxing::Point>>(a.boxing_point, b.boxing_point);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

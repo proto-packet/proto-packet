@@ -4,6 +4,8 @@
 
 #include <proto_packet/proto_packet.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 class OldPointBuf;
@@ -18,7 +20,7 @@ class OldPointBuf;
 ///     x: u8;
 /// }
 /// ```
-struct OldPoint {
+struct [[deprecated]] OldPoint {
     /// The x coordinate.
     std::uint8_t x = {};
 };
@@ -30,7 +32,7 @@ inline bool operator==(const OldPoint& a, const OldPoint& b);
 inline std::strong_ordering operator<=>(const OldPoint& a, const OldPoint& b);
 
 /// A view of an encoded `OldPoint`, whose bytes were checked like decoding.
-class OldPointRef {
+class [[deprecated]] OldPointRef {
 public:
     /// Creates a ref of the `bytes`, after checking them like decoding.
     static proto_packet::Result<OldPointRef> from_bytes(proto_packet::Bytes bytes);
@@ -64,7 +66,7 @@ private:
 
 /// A view of an encoded `OldPoint` that sets its fixed-size fields in place.
 /// Its bytes were checked like decoding.
-class OldPointMut {
+class [[deprecated]] OldPointMut {
 public:
     /// Creates a mut of the `bytes`, after checking them like decoding.
     static proto_packet::Result<OldPointMut> from_bytes(std::span<std::uint8_t> bytes);
@@ -99,7 +101,7 @@ private:
 };
 
 /// An encoded `OldPoint` that owns its bytes, which were checked like decoding.
-class OldPointBuf {
+class [[deprecated]] OldPointBuf {
 public:
     /// Creates a buf of the `bytes`, after checking them like decoding.
     static proto_packet::Result<OldPointBuf> from_bytes(std::vector<std::uint8_t> bytes);
@@ -172,3 +174,5 @@ struct Type<::deprecated::OldPoint> : FixedTraits<1> {
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

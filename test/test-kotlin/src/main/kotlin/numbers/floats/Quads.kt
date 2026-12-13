@@ -144,28 +144,37 @@ class Quads(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Quads {
             reader.enter()
-            reader.beginObject()
             var a: Float128? = null
             var b: Float128? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "a" -> {
-                        if (a != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "a")
+                a = Scalars.F128.readJson(reader)
+                Json.element(reader, "b")
+                b = Scalars.F128.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "a" -> {
+                            if (a != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            a = Scalars.F128.readJson(reader)
                         }
-                        a = Scalars.F128.readJson(reader)
-                    }
-                    "b" -> {
-                        if (b != null) {
-                            throw Json.repeatedField(reader, name)
+                        "b" -> {
+                            if (b != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            b = Scalars.F128.readJson(reader)
                         }
-                        b = Scalars.F128.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (a == null) {
                 throw Json.missingField(reader, "a")
             }

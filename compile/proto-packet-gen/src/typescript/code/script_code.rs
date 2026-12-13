@@ -17,7 +17,7 @@ impl ScriptCode {
     pub(crate) const WIDTH: usize = 120;
 
     /// The indent of a level.
-    const INDENT: &str = "  ";
+    pub(crate) const INDENT: &str = "  ";
 }
 
 impl ScriptCode {
@@ -93,16 +93,30 @@ impl ScriptCode {
     /// # Note
     /// - The declaration is broken when its first line doesn't fit, so the value is a level in.
     /// - (ex: `export const Name =` & `pp.struct({` on the next line)
+    /// - The type of a prefix that doesn't fit is broken instead, like Prettier. (ex: `Name: T = `)
     pub(crate) fn open_declaration(&mut self, prefix: &str, value: &str) -> bool {
         let line: String = format!("{prefix}{value}");
         if self.fits(line.as_str()) {
             self.open(line);
-            false
-        } else {
-            self.open(prefix.trim_end());
-            self.open(value);
-            true
+            return false;
         }
+        if !self.fits(prefix.trim_end())
+            && let Some((head, annotation)) = Self::split_annotation(prefix)
+        {
+            self.annotated(head, annotation, format!(" = {value}").as_str());
+            self.level_in();
+            return false;
+        }
+        self.open(prefix.trim_end());
+        self.open(value);
+        true
+    }
+
+    /// Splits the `prefix` of a declaration into its head & its type. (ex: `export const Name: ` & `T`)
+    fn split_annotation(prefix: &str) -> Option<(&str, &str)> {
+        let colon: usize = prefix.find(": ")? + 2;
+        let annotation: &str = prefix[colon..].strip_suffix(" = ")?;
+        Some((&prefix[..colon], annotation))
     }
 
     /// Closes a declaration with the `line`, which `is_broken` after its prefix.
@@ -116,7 +130,13 @@ impl ScriptCode {
     /// Checks if the `line` fits at the current level.
     #[must_use]
     pub(crate) fn fits(&self, line: &str) -> bool {
-        self.level * Self::INDENT.len() + line.len() <= Self::WIDTH
+        self.level_width() + line.len() <= Self::WIDTH
+    }
+
+    /// Gets the width of the indent of the current level.
+    #[must_use]
+    pub(crate) const fn level_width(&self) -> usize {
+        self.level * Self::INDENT.len()
     }
 }
 

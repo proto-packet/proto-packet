@@ -329,7 +329,6 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): ProbabilityFields {
             reader.enter()
-            reader.beginObject()
             var one: Probability8? = null
             var two: Probability16? = null
             var three: Probability32? = null
@@ -338,65 +337,91 @@ private constructor(
             var six: List<Probability16>? = null
             var seven: SortedMap<Probability8, Probability32>? = null
             var eight: List<Odds>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = Scalars.P8.readJson(reader)
-                    }
-                    "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        two = Scalars.P16.readJson(reader)
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        three = Scalars.P32.readJson(reader)
-                    }
-                    "four" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (four != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Scalars.P8.readJson(reader)
+                Json.element(reader, "two")
+                two = Scalars.P16.readJson(reader)
+                Json.element(reader, "three")
+                three = Scalars.P32.readJson(reader)
+                Json.element(reader, "four")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    four = Scalars.P8.readJson(reader)
+                }
+                Json.element(reader, "five")
+                five = FIVE_CODEC.readJson(reader)
+                Json.element(reader, "six")
+                six = SIX_CODEC.readJson(reader)
+                Json.element(reader, "seven")
+                seven = SEVEN_CODEC.readJson(reader)
+                Json.element(reader, "eight")
+                eight = EIGHT_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            four = Scalars.P8.readJson(reader)
+                            one = Scalars.P8.readJson(reader)
                         }
-                    }
-                    "five" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (two != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            two = Scalars.P16.readJson(reader)
                         }
-                        five = FIVE_CODEC.readJson(reader)
-                    }
-                    "six" -> {
-                        if (six != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = Scalars.P32.readJson(reader)
                         }
-                        six = SIX_CODEC.readJson(reader)
-                    }
-                    "seven" -> {
-                        if (seven != null) {
-                            throw Json.repeatedField(reader, name)
+                        "four" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (four != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                four = Scalars.P8.readJson(reader)
+                            }
                         }
-                        seven = SEVEN_CODEC.readJson(reader)
-                    }
-                    "eight" -> {
-                        if (eight != null) {
-                            throw Json.repeatedField(reader, name)
+                        "five" -> {
+                            if (five != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            five = FIVE_CODEC.readJson(reader)
                         }
-                        eight = EIGHT_CODEC.readJson(reader)
+                        "six" -> {
+                            if (six != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            six = SIX_CODEC.readJson(reader)
+                        }
+                        "seven" -> {
+                            if (seven != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            seven = SEVEN_CODEC.readJson(reader)
+                        }
+                        "eight" -> {
+                            if (eight != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            eight = EIGHT_CODEC.readJson(reader)
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

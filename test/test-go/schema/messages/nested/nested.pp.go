@@ -903,36 +903,52 @@ func (v *MessageFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *MessageFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = MessageFields{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One.DecodeJSON(r)
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value.DecodeJSON(r)
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					v.Three = uint32(r.Uint(32))
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			v.One.DecodeJSON(r)
+		}
+		if r.Field(1, 3) {
+			if !r.Null() {
+				v.Two.Value.DecodeJSON(r)
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 3) {
+			v.Three = uint32(r.Uint(32))
+		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One.DecodeJSON(r)
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value.DecodeJSON(r)
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						v.Three = uint32(r.Uint(32))
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
 	r.Exit()
 }
 

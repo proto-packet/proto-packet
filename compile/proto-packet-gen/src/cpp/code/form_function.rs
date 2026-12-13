@@ -8,6 +8,7 @@ use code_gen::{Block, WithStatements};
 #[must_use]
 pub(crate) struct FormFunction {
     comments: Vec<String>,
+    is_deprecated: bool,
     is_static: bool,
     is_template: bool,
     result: String,
@@ -28,6 +29,7 @@ impl FormFunction {
     {
         Self {
             comments: Vec::default(),
+            is_deprecated: false,
             is_static: false,
             is_template: false,
             result: result.into(),
@@ -49,6 +51,12 @@ impl FormFunction {
         S: Into<String>,
     {
         self.comments.extend(comments.into_iter().map(Into::into));
+        self
+    }
+
+    /// Sets if the function `is_deprecated`. Returns the function itself.
+    pub(crate) fn with_deprecated(mut self, is_deprecated: bool) -> Self {
+        self.is_deprecated = is_deprecated;
         self
     }
 
@@ -91,6 +99,9 @@ impl FormFunction {
     //! Code
 
     /// Gets the declaration in the class.
+    ///
+    /// # Note
+    /// - A deprecated function has the attribute in its declaration, which its definition keeps.
     pub(crate) fn declaration(&self) -> Block {
         let mut block: Block = Block::default();
         for comment in &self.comments {
@@ -104,9 +115,14 @@ impl FormFunction {
             .iter()
             .map(|(param_type, name): &(String, String)| format!("{param_type} {name}"))
             .collect();
+        let deprecated: &str = if self.is_deprecated {
+            "[[deprecated]] "
+        } else {
+            ""
+        };
         let start: &str = if self.is_static { "static " } else { "" };
         block.with_semi(format!(
-            "{start}{} {}({}){}",
+            "{deprecated}{start}{} {}({}){}",
             self.result,
             self.name,
             params.join(", "),

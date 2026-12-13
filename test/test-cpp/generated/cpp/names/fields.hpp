@@ -13,7 +13,7 @@ inline bool operator==(const Fields& a, const Fields& b) {
 }
 
 inline std::strong_ordering operator<=>(const Fields& a, const Fields& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::names::Fields>>(a, b);
+    return proto_packet::codec::Type<::app::model::names::Fields>::compare(a, b);
 }
 
 inline proto_packet::Result<FieldsRef> FieldsRef::from_bytes(proto_packet::Bytes bytes) {
@@ -178,6 +178,30 @@ inline Error Type<::app::model::names::Fields>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::app::model::names::Fields>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U8, String>(value.unknown_fields_, value.delete_);
+    };
+    const std::optional<FieldLens<2>> a_lens = lens(a);
+    const std::optional<FieldLens<2>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.unknown_fields_, a.delete_, a.unknown_fields), std::tie(b.unknown_fields_, b.delete_, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U8>(a.unknown_fields_, b.unknown_fields_);
+            }
+            case 1: {
+                return compare_field<String>(a.delete_, b.delete_);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

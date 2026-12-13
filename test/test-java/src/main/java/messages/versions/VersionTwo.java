@@ -53,6 +53,7 @@ public final class VersionTwo implements Packet, Comparable<VersionTwo>, Version
             Named.message(VersionTwo::decode, VersionTwoRef::validate, VersionTwo::readJson);
 
     private static final Codec<List<String>> NOTES_CODEC = Containers.list(Scalars.STRING);
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5};
     private boolean isNew;
     private boolean hasIsNew;
     private int id;
@@ -665,7 +666,61 @@ public final class VersionTwo implements Packet, Comparable<VersionTwo>, Version
 
     @Override
     public int compareTo(VersionTwo other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasIsNew ? 1 : -1,
+                            this.hasId ? 4 : -1,
+                            this.hasScore ? 4 : -1,
+                            this.name != null ? Scalars.STRING.encodedLength(this.name) : -1,
+                            this.notes != null ? NOTES_CODEC.encodedLength(this.notes) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasIsNew ? 1 : -1,
+                            other.hasId ? 4 : -1,
+                            other.hasScore ? 4 : -1,
+                            other.name != null ? Scalars.STRING.encodedLength(other.name) : -1,
+                            other.notes != null ? NOTES_CODEC.encodedLength(other.notes) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasIsNew) {
+            order = Messages.compareLittleEndian((this.isNew ? 1 : 0), (other.isNew ? 1 : 0), 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasId) {
+            order = Messages.compareLittleEndian(this.id, other.id, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasScore) {
+            order =
+                    Messages.compareLittleEndian(
+                            Float.floatToIntBits(this.score), Float.floatToIntBits(other.score), 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.name != null) {
+            order = Scalars.STRING.compareEncoded(this.name, other.name);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.notes != null) {
+            order = NOTES_CODEC.compareEncoded(this.notes, other.notes);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 5, 65536);
     }
 
     @Override

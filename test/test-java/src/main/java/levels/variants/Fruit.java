@@ -83,7 +83,19 @@ public sealed interface Fruit extends Packet, Comparable<Fruit>, FruitView {
 
     @Override
     default int compareTo(Fruit other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Seed a -> Messages.compareLittleEndian(a.value(), ((Seed) other).value(), 4);
+            case Leaf a ->
+                    levels.structs.Leaf.CODEC.compareEncoded(a.value(), ((Leaf) other).value());
+            case Bud a -> levels.structs.Bud.CODEC.compareEncoded(a.value(), ((Bud) other).value());
+            case Buds a -> Buds.VALUE_CODEC.compareEncoded(a.value(), ((Buds) other).value());
+            case Inner a -> Fruit.CODEC.compareEncoded(a.value(), ((Inner) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

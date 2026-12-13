@@ -23,7 +23,7 @@ inline bool operator==(const NamedCases& a, const NamedCases& b) {
 }
 
 inline std::strong_ordering operator<=>(const NamedCases& a, const NamedCases& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::cases::NamedCases>>(a, b);
+    return proto_packet::codec::Type<::variants::cases::NamedCases>::compare(a, b);
 }
 
 inline proto_packet::Result<NamedCasesRef> NamedCasesRef::from_bytes(proto_packet::Bytes bytes) {
@@ -176,6 +176,19 @@ inline Error Type<::variants::cases::NamedCases>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::variants::cases::NamedCases>::compare(const Value& a, const Value& b) {
+    return compare_variants<1>({1}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<Type<::variants::cases::GeneralCases>>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::variants::cases::NamedCases>::measure(const Builder& value, std::size_t& len) {

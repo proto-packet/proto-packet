@@ -85,6 +85,7 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
             Containers.map(Entry.CODEC, Entry.CODEC);
     private static final Codec<List<Entry>> NINE_CODEC = Containers.array(Entry.CODEC, 2);
     private static final Codec<SortedSet<Entry>> TEN_CODEC = Containers.set(Entry.CODEC);
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
     private IntList one;
     private List<String> two;
     private List<Entry> three;
@@ -1085,7 +1086,99 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
 
     @Override
     public int compareTo(Collections other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? Lists.U32_LIST.encodedLength(this.one) : -1,
+                            this.two != null ? TWO_CODEC.encodedLength(this.two) : -1,
+                            this.three != null ? THREE_CODEC.encodedLength(this.three) : -1,
+                            this.four != null ? FOUR_CODEC.encodedLength(this.four) : -1,
+                            this.five != null ? FIVE_CODEC.encodedLength(this.five) : -1,
+                            this.six != null ? SIX_CODEC.encodedLength(this.six) : -1,
+                            this.seven != null ? SEVEN_CODEC.encodedLength(this.seven) : -1,
+                            this.eight != null ? EIGHT_CODEC.encodedLength(this.eight) : -1,
+                            this.nine != null ? NINE_CODEC.encodedLength(this.nine) : -1,
+                            this.ten != null ? TEN_CODEC.encodedLength(this.ten) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? Lists.U32_LIST.encodedLength(other.one) : -1,
+                            other.two != null ? TWO_CODEC.encodedLength(other.two) : -1,
+                            other.three != null ? THREE_CODEC.encodedLength(other.three) : -1,
+                            other.four != null ? FOUR_CODEC.encodedLength(other.four) : -1,
+                            other.five != null ? FIVE_CODEC.encodedLength(other.five) : -1,
+                            other.six != null ? SIX_CODEC.encodedLength(other.six) : -1,
+                            other.seven != null ? SEVEN_CODEC.encodedLength(other.seven) : -1,
+                            other.eight != null ? EIGHT_CODEC.encodedLength(other.eight) : -1,
+                            other.nine != null ? NINE_CODEC.encodedLength(other.nine) : -1,
+                            other.ten != null ? TEN_CODEC.encodedLength(other.ten) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Lists.U32_LIST.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = TWO_CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = THREE_CODEC.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.four != null) {
+            order = FOUR_CODEC.compareEncoded(this.four, other.four);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.five != null) {
+            order = FIVE_CODEC.compareEncoded(this.five, other.five);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.six != null) {
+            order = SIX_CODEC.compareEncoded(this.six, other.six);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.seven != null) {
+            order = SEVEN_CODEC.compareEncoded(this.seven, other.seven);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.eight != null) {
+            order = EIGHT_CODEC.compareEncoded(this.eight, other.eight);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.nine != null) {
+            order = NINE_CODEC.compareEncoded(this.nine, other.nine);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.ten != null) {
+            order = TEN_CODEC.compareEncoded(this.ten, other.ten);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 10, 65536);
     }
 
     @Override

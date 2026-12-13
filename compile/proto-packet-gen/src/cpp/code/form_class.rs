@@ -9,6 +9,7 @@ use code_gen::{Block, CodeBuffer, EmptyLine, Statement, WithStatements};
 #[must_use]
 pub(crate) struct FormClass {
     comments: Vec<String>,
+    is_deprecated: bool,
     name: String,
     public: Block,
     private: Block,
@@ -25,6 +26,7 @@ impl FormClass {
     {
         Self {
             comments: Vec::default(),
+            is_deprecated: false,
             name: name.into(),
             public: Block::default(),
             private: Block::default(),
@@ -42,6 +44,12 @@ impl FormClass {
         S: Into<String>,
     {
         self.comments.push(comment.into());
+        self
+    }
+
+    /// Sets if the class `is_deprecated`. Returns the class itself.
+    pub(crate) fn with_deprecated(mut self, is_deprecated: bool) -> Self {
+        self.is_deprecated = is_deprecated;
         self
     }
 
@@ -81,7 +89,15 @@ impl Statement for FormClass {
         for comment in &self.comments {
             CommentType::LineDoc.write_line(b, level, comment.as_str());
         }
-        b.line(level, format!("class {} {{", self.name).as_str());
+        let deprecated: &str = if self.is_deprecated {
+            "[[deprecated]] "
+        } else {
+            ""
+        };
+        b.line(
+            level,
+            format!("class {deprecated}{} {{", self.name).as_str(),
+        );
         b.line(level, "public:");
         self.public.write(b, level + 1);
         if !self.private.statements().is_empty() {

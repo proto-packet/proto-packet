@@ -803,6 +803,19 @@ public final class Json {
     }
 
     /**
+     * Starts reading the element of a field, in the JSON array of a struct's fields.
+     *
+     * @param reader the reader
+     * @param name the name of the field
+     * @throws JsonException if the array has no more elements
+     */
+    public static void element(JsonReader reader, String name) throws JsonException {
+        if (!reader.hasNext()) {
+            throw missingField(reader, name);
+        }
+    }
+
+    /**
      * Reads a value from the base-64 text of its encoding, as a field or a case by tag number.
      *
      * @param <T> the type of the value

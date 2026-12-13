@@ -58,9 +58,14 @@ impl FileContext<'_> {
         code.open(format!("export interface {} {{", forms.view));
         for (index, member) in members.iter().enumerate() {
             let form_type: String = self.form_type(member.field.type_tag(), Form::View);
-            let line: String = format!("readonly {}?: {form_type} | undefined;", member.name);
+            let prefix: String = format!("readonly {}?: ", member.name);
             let doc: Vec<String> = ScriptCode::doc_lines(&Docs::of_member(member.field));
-            Self::gen_member(&mut code, index, doc.as_slice(), line.as_str());
+            Self::gen_member_doc(&mut code, index, doc.as_slice());
+            code.annotated(
+                prefix.as_str(),
+                format!("{form_type} | undefined").as_str(),
+                ";",
+            );
         }
         let doc: [String; 1] = [
             "The fields with tag numbers no field of the type has, in the order of their tags."

@@ -21,7 +21,7 @@ inline bool operator==(const EmptyFormNames& a, const EmptyFormNames& b) {
 }
 
 inline std::strong_ordering operator<=>(const EmptyFormNames& a, const EmptyFormNames& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::names::EmptyFormNames>>(a, b);
+    return proto_packet::codec::Type<::variants::names::EmptyFormNames>::compare(a, b);
 }
 
 inline proto_packet::Result<EmptyFormNamesRef> EmptyFormNamesRef::from_bytes(proto_packet::Bytes bytes) {
@@ -203,6 +203,12 @@ inline Error Type<::variants::names::EmptyFormNames>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::variants::names::EmptyFormNames>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t) {
+        return std::strong_ordering::equal;
+    });
 }
 
 inline Error Type<::variants::names::EmptyFormNames>::measure(const Builder&, std::size_t& len) {

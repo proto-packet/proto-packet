@@ -38,6 +38,7 @@ public final class GreetRequest implements Packet, Comparable<GreetRequest>, Gre
     public static final Codec<GreetRequest> CODEC =
             Named.message(GreetRequest::decode, GreetRequestRef::validate, GreetRequest::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private String name;
     private List<UnknownField> unknownFields = List.of();
 
@@ -257,7 +258,27 @@ public final class GreetRequest implements Packet, Comparable<GreetRequest>, Gre
 
     @Override
     public int compareTo(GreetRequest other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.name != null ? Scalars.STRING.encodedLength(this.name) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.name != null ? Scalars.STRING.encodedLength(other.name) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.name != null) {
+            order = Scalars.STRING.compareEncoded(this.name, other.name);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

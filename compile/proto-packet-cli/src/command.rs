@@ -227,6 +227,7 @@ impl Command {
     ///
     /// # Errors
     /// - A `--package` or a `--serde` the language doesn't use, or a `--package` it needs.
+    /// - A `--package` the language can't use. (ex: `app::std` in C++)
     pub(crate) fn generator(&self) -> Result<Box<dyn Generator>, Vec<Report>> {
         let (language, package, serde): (Language, Option<&str>, bool) = self.generator_options();
         self.check_generator_options(language, package, serde)
@@ -247,6 +248,9 @@ impl Command {
     }
 
     /// Checks that the `language` uses the `package` & the `serde` flag, & has a package it needs.
+    ///
+    /// # Note
+    /// - A package of C++ is a namespace. (see [CppGenerator::is_namespace])
     fn check_generator_options(
         &self,
         language: Language,
@@ -263,6 +267,16 @@ impl Command {
             Err(CliError::MissingOption {
                 language,
                 option: "package",
+            })
+        } else if let Some(package) = package
+            && language == Language::Cpp
+            && !CppGenerator::is_namespace(package)
+        {
+            Err(CliError::InvalidOption {
+                language,
+                option: "package",
+                value: package.to_string(),
+                message: "it isn't a namespace of identifiers C++ doesn't reserve",
             })
         } else if serde && language != Language::Rust {
             Err(CliError::UnusedOption {

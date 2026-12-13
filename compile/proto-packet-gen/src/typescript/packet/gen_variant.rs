@@ -24,6 +24,30 @@ impl Member<'_> {
     }
 }
 
+/// A case of a variant in a type, with its doc comment & its properties.
+#[derive(Clone, Eq, PartialEq, Debug)]
+struct CaseType {
+    /// The doc comment, which is empty when the case has none.
+    doc: String,
+
+    /// The key & the type of each property. (ex: `readonly case` & `'Circle'`)
+    properties: Vec<(String, String)>,
+}
+
+impl CaseType {
+    //! Properties
+
+    /// Gets the object of the case on one line. (ex: `{ case: 'Circle'; value: number }`)
+    fn single(&self) -> String {
+        let properties: Vec<String> = self
+            .properties
+            .iter()
+            .map(|(key, annotation): &(String, String)| format!("{key}: {annotation}"))
+            .collect();
+        format!("{{ {} }}", properties.join("; "))
+    }
+}
+
 impl FileContext<'_> {
     //! Variant Types
 
@@ -38,79 +62,139 @@ impl FileContext<'_> {
         name: &str,
         variant: &Variant,
     ) {
-        let cases: Vec<(String, Vec<String>)> = self.variant_cases(variant, None);
+        let cases: Vec<CaseType> = self.variant_cases(variant, None);
         Self::gen_cases_type(code, name, cases.as_slice());
     }
 
-    /// Gets the doc comment & the properties of each case of the `variant`, of the `form` if any.
+    /// Gets each case of the `variant`, of the `form` if any.
     ///
     /// # Note
-    /// - The properties of a view are read-only, & its value is the view of the native value.
-    fn variant_cases(
-        &mut self,
-        variant: &Variant,
-        form: Option<Form>,
-    ) -> Vec<(String, Vec<String>)> {
+    /// - The properties of a form are read-only, & its value is the form of the native value.
+    /// - The cases of a ref have no doc comments, since the view has them.
+    fn variant_cases(&mut self, variant: &Variant, form: Option<Form>) -> Vec<CaseType> {
         let readonly: &str = if form.is_some() { "readonly " } else { "" };
-        let mut cases: Vec<(String, Vec<String>)> = Vec::default();
+        let mut cases: Vec<CaseType> = Vec::default();
         for case in variant.cases() {
             let mut doc: ScriptCode = ScriptCode::default();
-            doc.docs(&Docs::of_member(case));
-            let mut properties: Vec<String> = vec![format!(
-                "{readonly}case: '{}'",
-                self.generator().case_name(case)
+            if form != Some(Form::Ref) {
+                doc.docs(&Docs::of_member(case));
+            }
+            let mut properties: Vec<(String, String)> = vec![(
+                format!("{readonly}case"),
+                format!("'{}'", self.generator().case_name(case)),
             )];
             if let Some(type_tag) = case.type_tag() {
                 let value_type: String = match form {
                     Some(form) => self.form_type(type_tag, form),
                     None => self.native_type(type_tag),
                 };
-                properties.push(format!("{readonly}value: {value_type}"));
+                properties.push((format!("{readonly}value"), value_type));
             }
-            cases.push((doc.into(), properties));
+            cases.push(CaseType {
+                doc: doc.into(),
+                properties,
+            });
         }
         cases
     }
 
-    /// Writes the union type with the `name` of the `cases`, each with its doc & its properties.
+    /// Writes the union type with the `name` of the `cases`.
     ///
     /// # Note
-    /// - A case is on one line when it fits & has no doc, & so is the union when no case has one.
-    /// - The last case is the unknown case.
-    fn gen_cases_type(code: &mut ScriptCode, name: &str, cases: &[(String, Vec<String>)]) {
-        let singles: Vec<String> = cases
-            .iter()
-            .map(|(_, properties): &(String, Vec<String>)| {
-                format!("{{ {} }}", properties.join("; "))
-            })
-            .chain(["pp.UnknownCase".to_string()])
-            .collect();
-        let line: String = format!("export type {name} = {};", singles.join(" | "));
-        let has_docs: bool = cases
-            .iter()
-            .any(|(doc, _): &(String, Vec<String>)| !doc.is_empty());
+    /// - The union is on one line when it fits & no case has a doc.
+    fn gen_cases_type(code: &mut ScriptCode, name: &str, cases: &[CaseType]) {
+        let line: String = format!("export type {name} = {};", Self::cases_union(cases));
+        let has_docs: bool = cases.iter().any(|case: &CaseType| !case.doc.is_empty());
         if !has_docs && code.fits(line.as_str()) {
             code.line(line);
             return;
         }
         code.open(format!("export type {name} ="));
-        for ((doc, properties), single) in cases.iter().zip(&singles) {
-            let line: String = format!("| {single}");
-            if doc.is_empty() && code.fits(line.as_str()) {
-                code.line(line);
-            } else {
-                code.line("| {");
-                for line in doc.lines() {
-                    code.line(format!("    {line}"));
-                }
-                for property in properties {
-                    code.line(format!("    {property};"));
-                }
-                code.line("  }");
-            }
-        }
-        code.line("| pp.UnknownCase;");
+        Self::gen_case_lines(code, cases, ";");
         code.outdent();
+    }
+
+    /// Writes the type with the `name` of the `base` class & the `other` type, broken like Prettier.
+    ///
+    /// # Note
+    /// - (ex: `export type ShapeRef = pp.VariantRef<Shape> & ShapeView;`)
+    /// - The other type is on the next line when it doesn't fit, & the base too when it doesn't.
+    /// - The other type is a union of the `cases` in parentheses when it has them, & broken then.
+    fn gen_intersection_type(
+        code: &mut ScriptCode,
+        name: &str,
+        base: &str,
+        other: &str,
+        cases: Option<&[CaseType]>,
+    ) {
+        let line: String = format!("export type {name} = {base} & {other};");
+        if code.fits(line.as_str()) {
+            code.line(line);
+            return;
+        }
+        let head: String = format!("export type {name} = {base} &");
+        let is_broken: bool = !code.fits(head.as_str());
+        if is_broken {
+            code.open(format!("export type {name} ="));
+            let line: String = format!("{base} & {other};");
+            if code.fits(line.as_str()) {
+                code.line(line);
+                code.outdent();
+                return;
+            }
+            code.line(format!("{base} &"));
+        } else {
+            code.line(head);
+        }
+        code.level_in();
+        let line: String = format!("{other};");
+        match cases {
+            Some(cases) if !code.fits(line.as_str()) => {
+                code.open("(");
+                Self::gen_case_lines(code, cases, "");
+                code.close(");");
+            }
+            _ => code.line(line),
+        }
+        code.outdent();
+        if is_broken {
+            code.outdent();
+        }
+    }
+
+    /// Gets the union of the `cases` & the unknown case on one line.
+    fn cases_union(cases: &[CaseType]) -> String {
+        let singles: Vec<String> = cases
+            .iter()
+            .map(CaseType::single)
+            .chain(["pp.UnknownCase".to_string()])
+            .collect();
+        singles.join(" | ")
+    }
+
+    /// Writes each of the `cases` & then the unknown case after `| `, with the `suffix` after the last.
+    ///
+    /// # Note
+    /// - A case is on one line when it fits & has no doc, & else each property is on its own line.
+    fn gen_case_lines(code: &mut ScriptCode, cases: &[CaseType], suffix: &str) {
+        for case in cases {
+            let line: String = format!("| {}", case.single());
+            if case.doc.is_empty() && code.fits(line.as_str()) {
+                code.line(line);
+                continue;
+            }
+            code.line("| {");
+            code.level_in();
+            code.level_in();
+            code.lines(case.doc.as_str());
+            for (key, annotation) in &case.properties {
+                code.annotated(format!("{key}: ").as_str(), annotation, ";");
+            }
+            code.outdent();
+            code.line("}");
+            code.outdent();
+        }
+        code.line(format!("| pp.UnknownCase{suffix}"));
     }
 }
 
@@ -409,30 +493,42 @@ impl FileContext<'_> {
     ///
     /// # Note
     /// - The view is a union of read-only cases, which the native value, the ref & the buf have.
-    /// - The ref & the buf are a class of the runtime with the case & the value, & the view.
-    /// - The value of a ref is typed as its view, though it is its ref, so a ref narrows by case.
+    /// - The ref & the buf are a class of the runtime with the case & the value, & a union of cases.
+    /// - The value of a ref or a buf is the ref of the value, so a ref narrows by case to it.
+    /// - The ref & the buf have the cases of the view when each value is its view.
     pub(crate) fn gen_variant_forms(&mut self, name: &str, variant: &Variant) -> FormsCode {
         let view: String = self.generator().form_name(variant, "View");
         let reference: String = self.generator().form_name(variant, "Ref");
         let buf: String = self.generator().form_name(variant, "Buf");
         let mut types: ScriptCode = ScriptCode::default();
         types.doc(&Self::view_doc(name, "cases"));
-        let cases: Vec<(String, Vec<String>)> = self.variant_cases(variant, Some(Form::View));
-        Self::gen_cases_type(&mut types, view.as_str(), cases.as_slice());
+        let view_cases: Vec<CaseType> = self.variant_cases(variant, Some(Form::View));
+        Self::gen_cases_type(&mut types, view.as_str(), view_cases.as_slice());
+        let ref_cases: Vec<CaseType> = self.variant_cases(variant, Some(Form::Ref));
+        let is_view: bool = ref_cases.iter().zip(&view_cases).all(
+            |(ref_case, view_case): (&CaseType, &CaseType)| {
+                ref_case.properties == view_case.properties
+            },
+        );
         types.blank();
         types.doc(&[format!(
-            "A ref of an encoded {{@link {name}}}, with its case & the view of its value."
+            "A ref of an encoded {{@link {name}}}, with its case & the ref of its value."
         )]);
-        types.line(format!(
-            "export type {reference} = pp.VariantRef<{name}> & {view};"
-        ));
+        let ref_base: String = format!("pp.VariantRef<{name}>");
+        if is_view {
+            Self::gen_intersection_type(&mut types, &reference, &ref_base, &view, None);
+        } else {
+            let union: String = format!("({})", Self::cases_union(ref_cases.as_slice()));
+            let cases: Option<&[CaseType]> = Some(ref_cases.as_slice());
+            Self::gen_intersection_type(&mut types, &reference, &ref_base, &union, cases);
+        }
         types.blank();
         types.doc(&[format!(
             "A buf of an encoded {{@link {name}}}, which owns its bytes & is set to a value."
         )]);
-        types.line(format!(
-            "export type {buf} = pp.VariantBuf<{name}> & {view};"
-        ));
+        let buf_base: String = format!("pp.VariantBuf<{name}>");
+        let cases: &str = if is_view { &view } else { &reference };
+        Self::gen_intersection_type(&mut types, &buf, &buf_base, cases, None);
         let classes: [(String, &str); 2] = [(reference, "Ref"), (buf, "Buf")];
         self.gen_forms_code(types.into(), |code: &mut ScriptCode, mode: ClassMode| {
             for (index, (class_name, property)) in classes.iter().enumerate() {
@@ -447,15 +543,18 @@ impl FileContext<'_> {
                 let class_type: String = format!("pp.PacketClass<{name}, {class_name}>");
                 match mode {
                     ClassMode::Typed => {
-                        let target: String = format!("export const {class_name}: {class_type} = ");
+                        let head: String = format!("export const {class_name}: ");
+                        let value: String = format!("{name}.{property}");
+                        code.declare(head.as_str(), class_type.as_str(), value.as_str());
+                    }
+                    ClassMode::Untyped => {
+                        let target: String = format!("export const {class_name} = ");
                         let value: ScriptExpr = ScriptExpr::text(format!("{name}.{property}"));
                         code.assign(target.as_str(), &value, ";");
                     }
-                    ClassMode::Untyped => {
-                        code.line(format!("export const {class_name} = {name}.{property};"));
-                    }
                     ClassMode::Declared => {
-                        code.line(format!("export declare const {class_name}: {class_type};"));
+                        let head: String = format!("export declare const {class_name}: ");
+                        code.annotated(head.as_str(), class_type.as_str(), ";");
                     }
                 }
             }

@@ -1,5 +1,5 @@
-use crate::GeneratedFileQueue;
 use crate::rust::{ModFile, RustGenerator};
+use crate::{GeneratedFileQueue, has_deprecated_member};
 use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{ModPath, ModPathRef, Project, SchemaFile, TypeDec, WithDeprecated};
 use std::collections::BTreeMap;
@@ -131,24 +131,6 @@ impl RustGenerator {
         project
             .schema_files()
             .flat_map(|(_, schema_file): (&ModPath, &SchemaFile)| schema_file.type_decs())
-            .any(|type_dec: &TypeDec| {
-                type_dec.is_deprecated() || self.has_deprecated_member(type_dec)
-            })
-    }
-
-    /// Checks if a field, a case or a call of the `type_dec` is deprecated.
-    fn has_deprecated_member(&self, type_dec: &TypeDec) -> bool {
-        match type_dec {
-            TypeDec::Struct(structure) => {
-                structure.fields().iter().any(WithDeprecated::is_deprecated)
-            }
-            TypeDec::Message(message) => message.fields().iter().any(WithDeprecated::is_deprecated),
-            TypeDec::Enum(enumeration) => enumeration
-                .cases()
-                .iter()
-                .any(WithDeprecated::is_deprecated),
-            TypeDec::Variant(variant) => variant.cases().iter().any(WithDeprecated::is_deprecated),
-            TypeDec::Service(service) => service.calls().iter().any(WithDeprecated::is_deprecated),
-        }
+            .any(|type_dec: &TypeDec| type_dec.is_deprecated() || has_deprecated_member(type_dec))
     }
 }

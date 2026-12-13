@@ -2,6 +2,7 @@ package io.github.protopacket.test;
 
 import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
+import io.github.protopacket.PacketEnum;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 
@@ -37,6 +38,27 @@ final class Vectors {
      */
     static Class<?> type(String name) throws ClassNotFoundException {
         return Class.forName(RENAMES.getOrDefault(name, name));
+    }
+
+    /**
+     * Checks if the type of the {@code vector} is ordered by its bytes: a message or a variant.
+     *
+     * <p>An enum is ordered by its tag number, & a struct by its fields, which has a mut.
+     *
+     * @param vector the vector
+     * @return whether it is ordered by its bytes
+     */
+    static boolean isByteOrdered(Vector vector) {
+        try {
+            Class<?> type = type(vector.type());
+            if (PacketEnum.class.isAssignableFrom(type)) {
+                return false;
+            }
+            Class.forName(type.getName() + "Mut");
+            return false;
+        } catch (ClassNotFoundException error) {
+            return true;
+        }
     }
 
     /**
