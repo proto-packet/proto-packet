@@ -6,6 +6,7 @@ pub use chain_builder::*;
 pub use chain_ref::*;
 pub use chain_view::*;
 
+#[allow(clippy::module_inception)]
 mod chain;
 mod chain_buf;
 mod chain_builder;

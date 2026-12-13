@@ -41,6 +41,7 @@ impl RustGenerator {
             .with_comment("")
             .with_comment(" # Safety")
             .with_comment(" The `bytes` must be a valid encoding.")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_const(true)
             .with_literal("Self { bytes }")

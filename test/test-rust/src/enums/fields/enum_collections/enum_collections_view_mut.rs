@@ -33,6 +33,7 @@ impl EnumCollectionsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::EnumCollectionsView<'_> {
         match self {
             Self::Native(native) => super::EnumCollectionsView::Native(native),

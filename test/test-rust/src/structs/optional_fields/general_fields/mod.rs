@@ -8,6 +8,7 @@ pub use general_fields_ref::*;
 pub use general_fields_view::*;
 pub use general_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod general_fields;
 mod general_fields_buf;
 mod general_fields_builder;

@@ -6,6 +6,7 @@ pub use integer_fields_builder::*;
 pub use integer_fields_ref::*;
 pub use integer_fields_view::*;
 
+#[allow(clippy::module_inception)]
 mod integer_fields;
 mod integer_fields_buf;
 mod integer_fields_builder;

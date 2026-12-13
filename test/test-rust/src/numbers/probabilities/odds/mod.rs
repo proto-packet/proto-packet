@@ -8,6 +8,7 @@ pub use odds_ref::*;
 pub use odds_view::*;
 pub use odds_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod odds;
 mod odds_buf;
 mod odds_builder;

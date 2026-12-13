@@ -348,7 +348,7 @@ impl RustGenerator {
         .with_comment("")
         .with_comment(" # Safety")
         .with_comment(" The `encoder` must be of the count of the fields that are encoded.")
-        .with_attribute("inline(always)");
+        .with_attribute("inline");
         let statements: Vec<String> = context
             .fields_by_tag()
             .map(|field: &MessageFieldContext| {

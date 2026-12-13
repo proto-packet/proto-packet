@@ -1,7 +1,11 @@
 use crate::rust::{Form, ModFile, ProjectContext, RustGenerator};
-use crate::{GeneratedFile, GeneratedFileQueue};
+use crate::{GeneratedFile, GeneratedFileQueue, has_deprecated_member, used_types};
 use code_gen::{Block, Statement};
-use proto_packet_tree::{LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, WithTypeName};
+use proto_packet_tree::{
+    LinkedProject, QualifiedName, QualifiedNameRef, TypeDec, TypeTag, WithDeprecated, WithTypeName,
+};
+use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 impl RustGenerator {
@@ -11,10 +15,15 @@ impl RustGenerator {
     ///
     /// # Note
     /// - Every type declaration is a folder in the folder of its schema file's module.
-    /// - The folder of a type declaration has a file for each of its forms, & a `mod.rs` file.
-    /// - An enum & a service are one file, in the folder of its schema file's module.
+    /// - The folder of a type declaration has a file for each of its forms, and a `mod.rs` file.
+    /// - An enum and a service are one file, in the folder of its schema file's module.
     pub(crate) fn gen_type_dec_files(&self, project: &LinkedProject, queue: &GeneratedFileQueue) {
         let project_context: ProjectContext = self.project_context(project);
+        let deprecated_types: BTreeSet<QualifiedName> = project
+            .type_decs()
+            .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| type_dec.is_deprecated())
+            .map(|(name, _): (QualifiedName, &TypeDec)| name)
+            .collect();
         for (mod_path, schema_file) in project.schema_files() {
             let mod_folder: PathBuf = self.mod_folder(mod_path.to_ref());
             for type_dec in schema_file.type_decs() {
@@ -22,24 +31,40 @@ impl RustGenerator {
                     QualifiedName::from_parts(mod_path.to_ref(), type_dec.type_name());
                 let files: Vec<(String, Block)> =
                     self.gen_type_dec(&project_context, name.to_ref(), type_dec);
+                let allow_deprecated: bool = self.touches_deprecated(&deprecated_types, type_dec);
                 match self.type_dec_folder(mod_folder.as_path(), type_dec) {
                     Some(folder) => {
-                        queue.push(self.gen_type_dec_mod_file(folder.as_path(), &files));
-                        self.push_type_dec_files(queue, folder.as_path(), files);
+                        queue.push(self.gen_type_dec_mod_file(
+                            folder.as_path(),
+                            &files,
+                            type_dec.is_deprecated(),
+                        ));
+                        self.push_type_dec_files(queue, folder.as_path(), files, allow_deprecated);
                     }
-                    None => self.push_type_dec_files(queue, mod_folder.as_path(), files),
+                    None => self.push_type_dec_files(
+                        queue,
+                        mod_folder.as_path(),
+                        files,
+                        allow_deprecated,
+                    ),
                 }
             }
         }
     }
 
     /// Generates the `mod.rs` file of the type declaration `folder`, with a module for each file.
-    fn gen_type_dec_mod_file(&self, folder: &Path, files: &[(String, Block)]) -> GeneratedFile {
+    fn gen_type_dec_mod_file(
+        &self,
+        folder: &Path,
+        files: &[(String, Block)],
+        is_deprecated: bool,
+    ) -> GeneratedFile {
         let mut mod_file: ModFile = ModFile::default();
         for (ident, _) in files {
-            mod_file.add_type_dec_mod(ident.clone());
+            mod_file.add_type_dec_mod(ident.clone(), is_deprecated);
         }
-        let code: String = self.gen_mod_file(&mod_file).to_code();
+        let folder_name: Option<&str> = folder.file_name().and_then(OsStr::to_str);
+        let code: String = self.gen_mod_file(folder_name, &mod_file).to_code();
         self.generated_file(self.mod_file_path(folder), code)
     }
 
@@ -49,14 +74,47 @@ impl RustGenerator {
         queue: &GeneratedFileQueue,
         folder: &Path,
         files: Vec<(String, Block)>,
+        allow_deprecated: bool,
     ) {
         for (ident, block) in files {
             let file_name: String = format!("{}.rs", self.mod_file_name(ident.as_str()));
-            queue.push(self.generated_file(folder.join(file_name), block.to_code()));
+            let code: String = if allow_deprecated {
+                format!("#![allow(deprecated)]\n\n{}", block.to_code())
+            } else {
+                block.to_code()
+            };
+            queue.push(self.generated_file(folder.join(file_name), code));
         }
     }
 
-    /// Generates the code & the module identifier of each file of the `type_dec` with the `name`.
+    /// Checks if the `type_dec` is deprecated, has a deprecated member, or references a deprecated type.
+    fn touches_deprecated(
+        &self,
+        deprecated_types: &BTreeSet<QualifiedName>,
+        type_dec: &TypeDec,
+    ) -> bool {
+        fn tag_uses_deprecated(deprecated_types: &BTreeSet<QualifiedName>, tag: &TypeTag) -> bool {
+            match tag {
+                TypeTag::Named(name) => deprecated_types.contains(name),
+                TypeTag::List { base }
+                | TypeTag::Array { base, .. }
+                | TypeTag::Set { base }
+                | TypeTag::Option { base } => tag_uses_deprecated(deprecated_types, base),
+                TypeTag::Map { key, value } => {
+                    tag_uses_deprecated(deprecated_types, key)
+                        || tag_uses_deprecated(deprecated_types, value)
+                }
+                _ => false,
+            }
+        }
+        type_dec.is_deprecated()
+            || has_deprecated_member(type_dec)
+            || used_types(type_dec)
+                .into_iter()
+                .any(|tag: &TypeTag| tag_uses_deprecated(deprecated_types, tag))
+    }
+
+    /// Generates the code and the module identifier of each file of the `type_dec` with the `name`.
     fn gen_type_dec(
         &self,
         project_context: &ProjectContext,

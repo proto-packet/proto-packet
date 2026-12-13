@@ -5,8 +5,11 @@ pub use holder::*;
 pub use keyword::*;
 pub use label::*;
 pub use level::*;
+#[allow(deprecated)]
 pub use old_greeter::*;
+#[allow(deprecated)]
 pub use old_label::*;
+#[allow(deprecated)]
 pub use old_point::*;
 pub use pinger::*;
 pub use sizes::*;

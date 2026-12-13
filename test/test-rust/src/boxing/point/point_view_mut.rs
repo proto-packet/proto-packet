@@ -33,6 +33,7 @@ impl PointViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::PointView<'_> {
         match self {
             Self::Native(native) => super::PointView::Native(native),

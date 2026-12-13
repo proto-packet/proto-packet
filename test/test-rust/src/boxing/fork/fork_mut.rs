@@ -23,6 +23,7 @@ impl<'a> ForkMut<'a> {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: &'a mut [u8]) -> Self {
         Self { bytes }
     }
@@ -32,12 +33,14 @@ impl ForkMut<'_> {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::ForkRef<'_> {
         unsafe { super::ForkRef::new_unchecked(self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         self.bytes
     }
@@ -94,5 +97,30 @@ impl ForkMut<'_> {
         let bytes: &[u8] = self.as_bytes();
         target[..bytes.len()].copy_from_slice(bytes);
         bytes.len()
+    }
+}
+
+unsafe impl proto_packet::io::Source for ForkMut<'_> {
+    type Native = super::Fork;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        super::ForkRef::validate_nested(Self::as_bytes(self), levels)?;
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

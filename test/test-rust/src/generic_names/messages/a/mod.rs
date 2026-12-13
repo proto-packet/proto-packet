@@ -6,6 +6,7 @@ pub use a_builder::*;
 pub use a_ref::*;
 pub use a_view::*;
 
+#[allow(clippy::module_inception)]
 mod a;
 mod a_buf;
 mod a_builder;

@@ -2,4 +2,5 @@
 
 pub use empty::*;
 
+#[allow(clippy::module_inception)]
 mod empty;

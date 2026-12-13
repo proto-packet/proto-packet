@@ -8,6 +8,7 @@ pub use bitset_fields_ref::*;
 pub use bitset_fields_view::*;
 pub use bitset_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod bitset_fields;
 mod bitset_fields_buf;
 mod bitset_fields_builder;

@@ -12,24 +12,28 @@ pub enum TextHolderView<'a> {
 }
 
 impl<'a> From<&'a super::TextHolder> for TextHolderView<'a> {
+    #[inline]
     fn from(value: &'a super::TextHolder) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::TextHolderRef<'a>> for TextHolderView<'a> {
+    #[inline]
     fn from(value: super::TextHolderRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::TextHolderMut<'_>> for TextHolderView<'a> {
+    #[inline]
     fn from(value: &'a super::TextHolderMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::TextHolderBuf> for TextHolderView<'a> {
+    #[inline]
     fn from(value: &'a super::TextHolderBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -127,5 +131,27 @@ impl TextHolderView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for TextHolderView<'_> {
+    type Native = super::TextHolder;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

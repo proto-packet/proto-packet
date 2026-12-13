@@ -6,6 +6,7 @@ pub use edge_tags_builder::*;
 pub use edge_tags_ref::*;
 pub use edge_tags_view::*;
 
+#[allow(clippy::module_inception)]
 mod edge_tags;
 mod edge_tags_buf;
 mod edge_tags_builder;

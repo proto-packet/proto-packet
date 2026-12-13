@@ -8,6 +8,7 @@ pub use boxed_fields_ref::*;
 pub use boxed_fields_view::*;
 pub use boxed_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod boxed_fields;
 mod boxed_fields_buf;
 mod boxed_fields_builder;

@@ -8,6 +8,7 @@ pub use camel_ref::*;
 pub use camel_view::*;
 pub use camel_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod camel;
 mod camel_buf;
 mod camel_builder;

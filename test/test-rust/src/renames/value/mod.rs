@@ -6,6 +6,7 @@ pub use value_builder::*;
 pub use value_ref::*;
 pub use value_view::*;
 
+#[allow(clippy::module_inception)]
 mod value;
 mod value_buf;
 mod value_builder;

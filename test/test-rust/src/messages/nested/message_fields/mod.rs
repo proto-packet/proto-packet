@@ -8,6 +8,7 @@ pub use message_fields_ref::*;
 pub use message_fields_view::*;
 pub use message_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod message_fields;
 mod message_fields_buf;
 mod message_fields_builder;

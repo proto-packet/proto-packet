@@ -33,6 +33,7 @@ impl TextHolderViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::TextHolderView<'_> {
         match self {
             Self::Native(native) => super::TextHolderView::Native(native),

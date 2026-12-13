@@ -12,18 +12,21 @@ pub enum FunctionNamesView<'a> {
 }
 
 impl<'a> From<&'a super::FunctionNames> for FunctionNamesView<'a> {
+    #[inline]
     fn from(value: &'a super::FunctionNames) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::FunctionNamesRef<'a>> for FunctionNamesView<'a> {
+    #[inline]
     fn from(value: super::FunctionNamesRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::FunctionNamesBuf> for FunctionNamesView<'a> {
+    #[inline]
     fn from(value: &'a super::FunctionNamesBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -129,6 +132,28 @@ impl FunctionNamesView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for FunctionNamesView<'_> {
+    type Native = super::FunctionNames;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

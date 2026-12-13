@@ -6,6 +6,7 @@ pub use integer_cases_builder::*;
 pub use integer_cases_ref::*;
 pub use integer_cases_view::*;
 
+#[allow(clippy::module_inception)]
 mod integer_cases;
 mod integer_cases_buf;
 mod integer_cases_builder;

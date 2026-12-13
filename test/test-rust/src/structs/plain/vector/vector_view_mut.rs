@@ -33,6 +33,7 @@ impl VectorViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::VectorView<'_> {
         match self {
             Self::Native(native) => super::VectorView::Native(native),

@@ -8,6 +8,7 @@ pub use triangle_ref::*;
 pub use triangle_view::*;
 pub use triangle_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod triangle;
 mod triangle_buf;
 mod triangle_builder;

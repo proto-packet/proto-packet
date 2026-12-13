@@ -6,6 +6,7 @@ pub use boxed_message_builder::*;
 pub use boxed_message_ref::*;
 pub use boxed_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod boxed_message;
 mod boxed_message_buf;
 mod boxed_message_builder;

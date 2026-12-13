@@ -33,6 +33,7 @@ impl FloatFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::FloatFieldsView<'_> {
         match self {
             Self::Native(native) => super::FloatFieldsView::Native(native),

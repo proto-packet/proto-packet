@@ -33,6 +33,7 @@ impl StructFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::StructFieldsView<'_> {
         match self {
             Self::Native(native) => super::StructFieldsView::Native(native),

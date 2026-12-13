@@ -12,24 +12,28 @@ pub enum HalvesView<'a> {
 }
 
 impl<'a> From<&'a super::Halves> for HalvesView<'a> {
+    #[inline]
     fn from(value: &'a super::Halves) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::HalvesRef<'a>> for HalvesView<'a> {
+    #[inline]
     fn from(value: super::HalvesRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::HalvesMut<'_>> for HalvesView<'a> {
+    #[inline]
     fn from(value: &'a super::HalvesMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::HalvesBuf> for HalvesView<'a> {
+    #[inline]
     fn from(value: &'a super::HalvesBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -112,5 +116,27 @@ impl HalvesView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for HalvesView<'_> {
+    type Native = super::Halves;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

@@ -33,6 +33,7 @@ impl TreeViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::TreeView<'_> {
         match self {
             Self::Native(native) => super::TreeView::Native(native),

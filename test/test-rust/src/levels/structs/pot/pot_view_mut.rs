@@ -33,6 +33,7 @@ impl PotViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::PotView<'_> {
         match self {
             Self::Native(native) => super::PotView::Native(native),

@@ -33,6 +33,7 @@ impl PairViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::PairView<'_> {
         match self {
             Self::Native(native) => super::PairView::Native(native),

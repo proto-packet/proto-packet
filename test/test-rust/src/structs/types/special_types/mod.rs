@@ -8,6 +8,7 @@ pub use special_types_ref::*;
 pub use special_types_view::*;
 pub use special_types_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod special_types;
 mod special_types_buf;
 mod special_types_builder;

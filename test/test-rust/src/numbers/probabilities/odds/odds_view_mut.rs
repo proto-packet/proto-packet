@@ -33,6 +33,7 @@ impl OddsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::OddsView<'_> {
         match self {
             Self::Native(native) => super::OddsView::Native(native),

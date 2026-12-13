@@ -33,6 +33,7 @@ impl BranchViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::BranchView<'_> {
         match self {
             Self::Native(native) => super::BranchView::Native(native),

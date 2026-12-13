@@ -12,18 +12,21 @@ pub enum FixedCaseView<'a> {
 }
 
 impl<'a> From<&'a super::FixedCase> for FixedCaseView<'a> {
+    #[inline]
     fn from(value: &'a super::FixedCase) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::FixedCaseRef<'a>> for FixedCaseView<'a> {
+    #[inline]
     fn from(value: super::FixedCaseRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::FixedCaseBuf> for FixedCaseView<'a> {
+    #[inline]
     fn from(value: &'a super::FixedCaseBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -111,6 +114,28 @@ impl FixedCaseView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for FixedCaseView<'_> {
+    type Native = super::FixedCase;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

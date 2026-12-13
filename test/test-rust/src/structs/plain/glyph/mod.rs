@@ -8,6 +8,7 @@ pub use glyph_ref::*;
 pub use glyph_view::*;
 pub use glyph_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod glyph;
 mod glyph_buf;
 mod glyph_builder;

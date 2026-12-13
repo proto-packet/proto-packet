@@ -6,6 +6,7 @@ pub use shape_builder::*;
 pub use shape_ref::*;
 pub use shape_view::*;
 
+#[allow(clippy::module_inception)]
 mod shape;
 mod shape_buf;
 mod shape_builder;

@@ -8,6 +8,7 @@ pub use big_int_fields_ref::*;
 pub use big_int_fields_view::*;
 pub use big_int_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod big_int_fields;
 mod big_int_fields_buf;
 mod big_int_fields_builder;

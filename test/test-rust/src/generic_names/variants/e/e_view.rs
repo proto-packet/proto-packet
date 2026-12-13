@@ -12,18 +12,21 @@ pub enum EView<'a> {
 }
 
 impl<'a> From<&'a super::E> for EView<'a> {
+    #[inline]
     fn from(value: &'a super::E) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::ERef<'a>> for EView<'a> {
+    #[inline]
     fn from(value: super::ERef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::EBuf> for EView<'a> {
+    #[inline]
     fn from(value: &'a super::EBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -109,6 +112,28 @@ impl EView<'_> {
             Self::Native(native) => unsafe { super::E::encode_to_slice_unchecked(native, target) },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for EView<'_> {
+    type Native = super::E;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

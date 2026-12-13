@@ -8,6 +8,7 @@ pub use twig_ref::*;
 pub use twig_view::*;
 pub use twig_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod twig;
 mod twig_buf;
 mod twig_builder;

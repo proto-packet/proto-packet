@@ -12,18 +12,21 @@ pub enum NamedFieldsView<'a> {
 }
 
 impl<'a> From<&'a super::NamedFields> for NamedFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::NamedFields) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::NamedFieldsRef<'a>> for NamedFieldsView<'a> {
+    #[inline]
     fn from(value: super::NamedFieldsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::NamedFieldsBuf> for NamedFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::NamedFieldsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -106,5 +109,27 @@ impl NamedFieldsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for NamedFieldsView<'_> {
+    type Native = super::NamedFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

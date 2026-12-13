@@ -8,6 +8,7 @@ pub use set_fields_ref::*;
 pub use set_fields_view::*;
 pub use set_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod set_fields;
 mod set_fields_buf;
 mod set_fields_builder;

@@ -12,18 +12,21 @@ pub enum CollectionsView<'a> {
 }
 
 impl<'a> From<&'a super::Collections> for CollectionsView<'a> {
+    #[inline]
     fn from(value: &'a super::Collections) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::CollectionsRef<'a>> for CollectionsView<'a> {
+    #[inline]
     fn from(value: super::CollectionsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::CollectionsBuf> for CollectionsView<'a> {
+    #[inline]
     fn from(value: &'a super::CollectionsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -217,5 +220,27 @@ impl CollectionsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for CollectionsView<'_> {
+    type Native = super::Collections;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

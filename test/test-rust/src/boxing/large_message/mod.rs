@@ -6,6 +6,7 @@ pub use large_message_builder::*;
 pub use large_message_ref::*;
 pub use large_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod large_message;
 mod large_message_buf;
 mod large_message_builder;

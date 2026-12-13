@@ -3,5 +3,6 @@
 pub use collections::*;
 pub use entry::*;
 
+#[allow(clippy::module_inception)]
 mod collections;
 mod entry;

@@ -6,6 +6,7 @@ pub use bitset_message_builder::*;
 pub use bitset_message_ref::*;
 pub use bitset_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod bitset_message;
 mod bitset_message_buf;
 mod bitset_message_builder;

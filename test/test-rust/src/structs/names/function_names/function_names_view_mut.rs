@@ -33,6 +33,7 @@ impl FunctionNamesViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::FunctionNamesView<'_> {
         match self {
             Self::Native(native) => super::FunctionNamesView::Native(native),

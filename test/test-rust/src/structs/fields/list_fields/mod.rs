@@ -8,6 +8,7 @@ pub use list_fields_ref::*;
 pub use list_fields_view::*;
 pub use list_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod list_fields;
 mod list_fields_buf;
 mod list_fields_builder;

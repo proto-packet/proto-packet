@@ -23,6 +23,7 @@ impl<'a> TriangleMut<'a> {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: &'a mut [u8]) -> Self {
         Self { bytes }
     }
@@ -32,12 +33,14 @@ impl TriangleMut<'_> {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::TriangleRef<'_> {
         unsafe { super::TriangleRef::new_unchecked(self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         self.bytes
     }
@@ -114,5 +117,24 @@ impl TriangleMut<'_> {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         target[..48].copy_from_slice(self.as_bytes());
         48
+    }
+}
+
+unsafe impl proto_packet::io::Source for TriangleMut<'_> {
+    type Native = super::Triangle;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

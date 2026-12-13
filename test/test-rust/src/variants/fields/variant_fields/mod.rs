@@ -8,6 +8,7 @@ pub use variant_fields_ref::*;
 pub use variant_fields_view::*;
 pub use variant_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod variant_fields;
 mod variant_fields_buf;
 mod variant_fields_builder;

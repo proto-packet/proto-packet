@@ -12,18 +12,21 @@ pub enum EnumMessageView<'a> {
 }
 
 impl<'a> From<&'a super::EnumMessage> for EnumMessageView<'a> {
+    #[inline]
     fn from(value: &'a super::EnumMessage) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::EnumMessageRef<'a>> for EnumMessageView<'a> {
+    #[inline]
     fn from(value: super::EnumMessageRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::EnumMessageBuf> for EnumMessageView<'a> {
+    #[inline]
     fn from(value: &'a super::EnumMessageBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -128,5 +131,27 @@ impl EnumMessageView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for EnumMessageView<'_> {
+    type Native = super::EnumMessage;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

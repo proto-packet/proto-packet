@@ -33,6 +33,7 @@ impl IntegerFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::IntegerFieldsView<'_> {
         match self {
             Self::Native(native) => super::IntegerFieldsView::Native(native),

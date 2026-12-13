@@ -33,6 +33,7 @@ impl Vec3ViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::Vec3View<'_> {
         match self {
             Self::Native(native) => super::Vec3View::Native(native),

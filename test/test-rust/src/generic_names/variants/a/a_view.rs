@@ -12,18 +12,21 @@ pub enum AView<'a> {
 }
 
 impl<'a> From<&'a super::A> for AView<'a> {
+    #[inline]
     fn from(value: &'a super::A) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::ARef<'a>> for AView<'a> {
+    #[inline]
     fn from(value: super::ARef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::ABuf> for AView<'a> {
+    #[inline]
     fn from(value: &'a super::ABuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -100,6 +103,28 @@ impl AView<'_> {
             Self::Native(native) => unsafe { super::A::encode_to_slice_unchecked(native, target) },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for AView<'_> {
+    type Native = super::A;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

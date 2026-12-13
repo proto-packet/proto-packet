@@ -33,6 +33,7 @@ impl LabeledViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::LabeledView<'_> {
         match self {
             Self::Native(native) => super::LabeledView::Native(native),

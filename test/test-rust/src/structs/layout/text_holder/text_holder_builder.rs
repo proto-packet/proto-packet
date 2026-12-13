@@ -21,7 +21,7 @@ impl TextHolderBuilder<'_> {
     ///
     /// # Errors
     /// Returns an error if the builder can't be encoded.
-    #[inline(always)]
+    #[inline]
     pub fn encoded_len(&self) -> Result<usize, proto_packet::Error> {
         proto_packet::support::check_struct_lens([5, self.texts.encoded_len()?, self.note.len()])
     }
@@ -32,7 +32,7 @@ impl TextHolderBuilder<'_> {
     ///
     /// # Errors
     /// Returns an error if the builder can't be encoded or the `target` is too short.
-    #[inline(always)]
+    #[inline]
     pub fn encode_to_slice(&self, target: &mut [u8]) -> Result<usize, proto_packet::Error> {
         proto_packet::support::check_len(target, self.encoded_len()?)?;
         Ok(unsafe { self.encode_to_slice_unchecked(target) })
@@ -55,7 +55,7 @@ impl TextHolderBuilder<'_> {
     ///
     /// # Safety
     /// The `target` must be at least the encoded length.
-    #[inline(always)]
+    #[inline]
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         use proto_packet::support;
 

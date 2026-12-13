@@ -23,6 +23,7 @@ impl VersionTwoBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,18 +55,21 @@ impl VersionTwoBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::VersionTwoRef<'_> {
         unsafe { super::VersionTwoRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -166,7 +170,10 @@ impl VersionTwoBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_notes_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
+    pub fn set_notes_at<S>(&mut self, index: usize, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<String, _>(
                 match self.as_ref().notes() {
@@ -174,7 +181,7 @@ impl VersionTwoBuf {
                     None => &[],
                 },
                 index,
-                &value,
+                value,
             )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
@@ -244,5 +251,24 @@ impl VersionTwoBuf {
     /// Decodes the [VersionTwo](super::VersionTwo).
     pub fn decode(&self) -> super::VersionTwo {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for VersionTwoBuf {
+    type Native = super::VersionTwo;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

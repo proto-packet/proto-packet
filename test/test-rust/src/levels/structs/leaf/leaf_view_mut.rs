@@ -33,6 +33,7 @@ impl LeafViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::LeafView<'_> {
         match self {
             Self::Native(native) => super::LeafView::Native(native),

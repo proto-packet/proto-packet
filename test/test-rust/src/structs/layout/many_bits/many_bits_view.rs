@@ -12,24 +12,28 @@ pub enum ManyBitsView<'a> {
 }
 
 impl<'a> From<&'a super::ManyBits> for ManyBitsView<'a> {
+    #[inline]
     fn from(value: &'a super::ManyBits) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::ManyBitsRef<'a>> for ManyBitsView<'a> {
+    #[inline]
     fn from(value: super::ManyBitsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::ManyBitsMut<'_>> for ManyBitsView<'a> {
+    #[inline]
     fn from(value: &'a super::ManyBitsMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::ManyBitsBuf> for ManyBitsView<'a> {
+    #[inline]
     fn from(value: &'a super::ManyBitsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -186,5 +190,27 @@ impl ManyBitsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for ManyBitsView<'_> {
+    type Native = super::ManyBits;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

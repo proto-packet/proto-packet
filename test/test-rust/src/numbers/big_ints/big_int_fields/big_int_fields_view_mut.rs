@@ -33,6 +33,7 @@ impl BigIntFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::BigIntFieldsView<'_> {
         match self {
             Self::Native(native) => super::BigIntFieldsView::Native(native),

@@ -12,24 +12,28 @@ pub enum BranchView<'a> {
 }
 
 impl<'a> From<&'a super::Branch> for BranchView<'a> {
+    #[inline]
     fn from(value: &'a super::Branch) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::BranchRef<'a>> for BranchView<'a> {
+    #[inline]
     fn from(value: super::BranchRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::BranchMut<'_>> for BranchView<'a> {
+    #[inline]
     fn from(value: &'a super::BranchMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::BranchBuf> for BranchView<'a> {
+    #[inline]
     fn from(value: &'a super::BranchBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -170,5 +174,41 @@ impl BranchView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for BranchView<'_> {
+    type Native = super::Branch;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        match self {
+            Self::Native(native) => {
+                <super::Branch as proto_packet::io::Source>::source_len_nested(native, levels)
+            }
+            Self::Encoded(encoded) => {
+                <super::BranchRef<'_> as proto_packet::io::Source>::source_len_nested(
+                    encoded, levels,
+                )
+            }
+        }
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

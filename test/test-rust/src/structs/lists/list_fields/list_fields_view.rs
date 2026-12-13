@@ -12,24 +12,28 @@ pub enum ListFieldsView<'a> {
 }
 
 impl<'a> From<&'a super::ListFields> for ListFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::ListFields) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::ListFieldsRef<'a>> for ListFieldsView<'a> {
+    #[inline]
     fn from(value: super::ListFieldsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::ListFieldsMut<'_>> for ListFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::ListFieldsMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::ListFieldsBuf> for ListFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::ListFieldsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -180,5 +184,27 @@ impl ListFieldsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for ListFieldsView<'_> {
+    type Native = super::ListFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

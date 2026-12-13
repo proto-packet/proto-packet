@@ -8,6 +8,7 @@ pub use point_ref::*;
 pub use point_view::*;
 pub use point_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod point;
 mod point_buf;
 mod point_builder;

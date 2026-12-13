@@ -6,6 +6,7 @@ pub use named_cases_builder::*;
 pub use named_cases_ref::*;
 pub use named_cases_view::*;
 
+#[allow(clippy::module_inception)]
 mod named_cases;
 mod named_cases_buf;
 mod named_cases_builder;

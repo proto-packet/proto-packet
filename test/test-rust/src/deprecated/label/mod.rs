@@ -6,6 +6,7 @@ pub use label_builder::*;
 pub use label_ref::*;
 pub use label_view::*;
 
+#[allow(clippy::module_inception)]
 mod label;
 mod label_buf;
 mod label_builder;

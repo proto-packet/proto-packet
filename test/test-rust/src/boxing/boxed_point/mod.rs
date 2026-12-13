@@ -8,6 +8,7 @@ pub use boxed_point_ref::*;
 pub use boxed_point_view::*;
 pub use boxed_point_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod boxed_point;
 mod boxed_point_buf;
 mod boxed_point_builder;

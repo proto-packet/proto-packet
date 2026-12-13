@@ -112,7 +112,7 @@ impl Empty {
     ///
     /// # Safety
     /// The `encoder` must be of the count of the fields that are encoded.
-    #[inline(always)]
+    #[inline]
     unsafe fn encode_fields_(&self, encoder: proto_packet::support::MessageEncoder<'_>) -> usize {
         encoder.finish()
     }

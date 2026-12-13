@@ -12,18 +12,21 @@ pub enum GeneralFieldsView<'a> {
 }
 
 impl<'a> From<&'a super::GeneralFields> for GeneralFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::GeneralFields) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::GeneralFieldsRef<'a>> for GeneralFieldsView<'a> {
+    #[inline]
     fn from(value: super::GeneralFieldsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::GeneralFieldsBuf> for GeneralFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::GeneralFieldsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -129,5 +132,27 @@ impl GeneralFieldsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for GeneralFieldsView<'_> {
+    type Native = super::GeneralFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

@@ -1,8 +1,8 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext, TypedField};
 use code_gen::rust::{
     Enum, EnumCase, EnumFields, Function, ImplBlock, MatchCase, MatchStatement, Receiver, RustType,
-    Signature, Var, WithComments, WithFunctions, WithGenerics, WithReceiver, WithResult,
-    WithVarParams,
+    Signature, Var, WithAttributes, WithComments, WithFunctions, WithGenerics, WithReceiver,
+    WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -45,6 +45,8 @@ impl RustGenerator {
         }
         block.add_empty_line();
         block.add_statement(self.gen_view_encoding(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_view_source(context));
     }
 
     /// Generates the declaration.
@@ -126,7 +128,11 @@ impl RustGenerator {
         ImplBlock::from(view)
             .with_generic("'a")
             .with_for_trait(format!("From<{source}>").as_str())
-            .with_function(Function::from(signature).with_literal(expression))
+            .with_function(
+                Function::from(signature)
+                    .with_attribute("inline")
+                    .with_literal(expression),
+            )
     }
 
     /// Generates the equality of two views.

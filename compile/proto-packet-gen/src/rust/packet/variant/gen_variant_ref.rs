@@ -3,8 +3,8 @@ use crate::rust::{
     VariantCaseContext, VariantContext,
 };
 use code_gen::rust::{
-    Access, Function, ImplBlock, Receiver, Signature, WithAccess, WithComments, WithFunctions,
-    WithGenerics, WithReceiver, WithResult,
+    Access, Function, ImplBlock, Receiver, Signature, WithAccess, WithAttributes, WithComments,
+    WithFunctions, WithGenerics, WithReceiver, WithResult,
 };
 use code_gen::{Block, WithStatements};
 
@@ -42,6 +42,8 @@ impl RustGenerator {
             context,
             format!("unsafe {{ super::{native}::decode_unchecked(self.bytes) }}"),
         ));
+        block.add_empty_line();
+        block.add_statement(self.gen_encoded_form_source(context, self.ref_type(context, "'_")));
         block.add_empty_line();
         block.add_statement(self.gen_variant_case_enum(context, Form::Ref));
     }
@@ -91,6 +93,7 @@ impl RustGenerator {
             .with_comment(
                 " Gets the encoded variant, with the tag number of its case & the bytes of its value.",
             )
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_const(true)
             .with_literal(format!(

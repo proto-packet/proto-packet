@@ -23,6 +23,7 @@ impl EmptyFormNamesBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,18 +55,21 @@ impl EmptyFormNamesBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::EmptyFormNamesRef<'_> {
         unsafe { super::EmptyFormNamesRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -150,5 +154,24 @@ impl EmptyFormNamesBuf {
     /// Decodes the [EmptyFormNames](super::EmptyFormNames).
     pub fn decode(&self) -> super::EmptyFormNames {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for EmptyFormNamesBuf {
+    type Native = super::EmptyFormNames;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

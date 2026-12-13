@@ -3,7 +3,8 @@ use crate::rust::{
 };
 use code_gen::rust::{
     Access, Enum, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature, Var,
-    WithAccess, WithComments, WithFunctions, WithGenerics, WithReceiver, WithResult, WithVarParams,
+    WithAccess, WithAttributes, WithComments, WithFunctions, WithGenerics, WithReceiver,
+    WithResult, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 
@@ -103,6 +104,7 @@ impl RustGenerator {
             .with_result(format!("super::{view}<'_>"));
         let as_view: Function = Function::from(signature)
             .with_comment(" Gets the view.")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_statement(self.view_match(
                 format!("super::{view}::{}(native)", Self::VIEW_NATIVE),

@@ -8,6 +8,7 @@ pub use leaf_ref::*;
 pub use leaf_view::*;
 pub use leaf_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod leaf;
 mod leaf_buf;
 mod leaf_builder;

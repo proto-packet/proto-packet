@@ -6,6 +6,7 @@ pub use function_names_builder::*;
 pub use function_names_ref::*;
 pub use function_names_view::*;
 
+#[allow(clippy::module_inception)]
 mod function_names;
 mod function_names_buf;
 mod function_names_builder;

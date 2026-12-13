@@ -30,8 +30,16 @@ impl<S> SilentService<S> {
 
     /// Gets the implementation of the service.
     #[must_use]
+    #[inline]
     pub const fn service(&self) -> &S {
         &self.service
+    }
+
+    /// Converts the wrapper into its service implementation.
+    #[must_use]
+    #[inline]
+    pub fn into_service(self) -> S {
+        self.service
     }
 }
 

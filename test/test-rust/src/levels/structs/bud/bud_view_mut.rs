@@ -33,6 +33,7 @@ impl BudViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::BudView<'_> {
         match self {
             Self::Native(native) => super::BudView::Native(native),

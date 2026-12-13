@@ -8,6 +8,7 @@ pub use array_fields_ref::*;
 pub use array_fields_view::*;
 pub use array_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod array_fields;
 mod array_fields_buf;
 mod array_fields_builder;

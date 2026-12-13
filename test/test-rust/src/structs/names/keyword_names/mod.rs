@@ -8,6 +8,7 @@ pub use keyword_names_ref::*;
 pub use keyword_names_view::*;
 pub use keyword_names_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod keyword_names;
 mod keyword_names_buf;
 mod keyword_names_builder;

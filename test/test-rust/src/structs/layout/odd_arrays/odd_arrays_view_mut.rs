@@ -33,6 +33,7 @@ impl OddArraysViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::OddArraysView<'_> {
         match self {
             Self::Native(native) => super::OddArraysView::Native(native),

@@ -23,6 +23,7 @@ impl FixedMessageBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,18 +55,21 @@ impl FixedMessageBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::FixedMessageRef<'_> {
         unsafe { super::FixedMessageRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -142,11 +146,14 @@ impl FixedMessageBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_three_entry(
+    pub fn set_three_entry<S>(
         &mut self,
         key: &proto_packet::types::Fixed64<10, 2>,
-        value: &str,
-    ) -> Result<(), proto_packet::Error> {
+        value: &S,
+    ) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 proto_packet::types::Fixed64<10, 2>,
@@ -159,7 +166,7 @@ impl FixedMessageBuf {
                     None => &[],
                 },
                 key,
-                &value,
+                value,
             )?;
             proto_packet::support::set_field_value_unchecked(
                 &mut self.bytes,
@@ -262,5 +269,24 @@ impl FixedMessageBuf {
     /// Decodes the [FixedMessage](super::FixedMessage).
     pub fn decode(&self) -> super::FixedMessage {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for FixedMessageBuf {
+    type Native = super::FixedMessage;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

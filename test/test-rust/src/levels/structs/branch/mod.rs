@@ -8,6 +8,7 @@ pub use branch_ref::*;
 pub use branch_view::*;
 pub use branch_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod branch;
 mod branch_buf;
 mod branch_builder;

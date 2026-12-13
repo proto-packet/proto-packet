@@ -33,6 +33,7 @@ impl PricesViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::PricesView<'_> {
         match self {
             Self::Native(native) => super::PricesView::Native(native),

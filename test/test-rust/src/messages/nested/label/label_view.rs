@@ -12,18 +12,21 @@ pub enum LabelView<'a> {
 }
 
 impl<'a> From<&'a super::Label> for LabelView<'a> {
+    #[inline]
     fn from(value: &'a super::Label) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::LabelRef<'a>> for LabelView<'a> {
+    #[inline]
     fn from(value: super::LabelRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::LabelBuf> for LabelView<'a> {
+    #[inline]
     fn from(value: &'a super::LabelBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -102,5 +105,27 @@ impl LabelView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LabelView<'_> {
+    type Native = super::Label;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

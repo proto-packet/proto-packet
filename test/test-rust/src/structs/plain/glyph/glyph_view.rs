@@ -12,24 +12,28 @@ pub enum GlyphView<'a> {
 }
 
 impl<'a> From<&'a super::Glyph> for GlyphView<'a> {
+    #[inline]
     fn from(value: &'a super::Glyph) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::GlyphRef<'a>> for GlyphView<'a> {
+    #[inline]
     fn from(value: super::GlyphRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::GlyphMut<'_>> for GlyphView<'a> {
+    #[inline]
     fn from(value: &'a super::GlyphMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::GlyphBuf> for GlyphView<'a> {
+    #[inline]
     fn from(value: &'a super::GlyphBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -122,5 +126,27 @@ impl GlyphView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for GlyphView<'_> {
+    type Native = super::Glyph;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

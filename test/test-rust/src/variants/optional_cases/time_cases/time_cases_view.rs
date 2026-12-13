@@ -12,18 +12,21 @@ pub enum TimeCasesView<'a> {
 }
 
 impl<'a> From<&'a super::TimeCases> for TimeCasesView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeCases) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::TimeCasesRef<'a>> for TimeCasesView<'a> {
+    #[inline]
     fn from(value: super::TimeCasesRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::TimeCasesBuf> for TimeCasesView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeCasesBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -172,6 +175,28 @@ impl TimeCasesView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for TimeCasesView<'_> {
+    type Native = super::TimeCases;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

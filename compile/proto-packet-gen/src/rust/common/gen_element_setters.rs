@@ -1,8 +1,8 @@
 use crate::rust::{FieldKind, Rewrite, RustGenerator, TypedField};
 use code_gen::WithStatements;
 use code_gen::rust::{
-    Access, Function, Receiver, Signature, Var, WithAccess, WithComments, WithReceiver, WithResult,
-    WithVarParams,
+    Access, Function, Receiver, Signature, Var, WithAccess, WithComments, WithFnGenerics,
+    WithReceiver, WithResult, WithVarParams,
 };
 use proto_packet_tree::{GeneralType, TypeTag};
 
@@ -250,13 +250,19 @@ impl RustGenerator {
                 let function: String = format!("array_with_element_unchecked::<{base}, {len}, _>");
                 vec![self.rewritten_list_setter(field, rewrite, tag, base, function)]
             }
-            (TypeTag::Set { .. }, FieldKind::Set { base, .. }) => vec![
-                self.rewritten_set_adder(field, rewrite, base),
-                self.rewritten_set_remover(field, rewrite, base),
+            (TypeTag::Set { base: tag }, FieldKind::Set { base, .. }) => vec![
+                self.rewritten_set_adder(field, rewrite, tag, base),
+                self.rewritten_set_remover(field, rewrite, tag, base),
             ],
-            (TypeTag::Map { value: tag, .. }, FieldKind::Map { key, value, .. }) => vec![
-                self.rewritten_map_setter(field, rewrite, tag, key, value),
-                self.rewritten_map_remover(field, rewrite, key, value),
+            (
+                TypeTag::Map {
+                    key: key_tag,
+                    value: value_tag,
+                },
+                FieldKind::Map { key, value, .. },
+            ) => vec![
+                self.rewritten_map_setter(field, rewrite, key_tag, value_tag, key, value),
+                self.rewritten_map_remover(field, rewrite, key_tag, key, value),
             ],
             _ => Vec::default(),
         };
@@ -279,8 +285,7 @@ impl RustGenerator {
     where
         F: TypedField,
     {
-        let (param, value): (String, &str) = self.element_param(tag, base);
-        let call: String = format!("{function}({}, index, {value})", rewrite.bytes());
+        let call: String = format!("{function}({}, index, value)", rewrite.bytes());
         let mut errors: Vec<String> =
             vec![" Returns an error if the `index` is past the last element.".to_string()];
         if field.is_optional() && matches!(field.kind(), FieldKind::Array { .. }) {
@@ -293,10 +298,11 @@ impl RustGenerator {
             " Returns an error if the {} would be too large.",
             rewrite.noun()
         ));
+        let mut signature: Signature = Signature::from(self.element_setter_ident(field))
+            .with_param(Var::from(("index", "usize")));
+        self.add_element_source_param(&mut signature, "value", "S", tag, base);
         self.rewritten_setter_start(
-            Signature::from(self.element_setter_ident(field))
-                .with_param(Var::from(("index", "usize")))
-                .with_param(Var::from(("value", param))),
+            signature,
             format!(
                 " Sets the element at the `index` of the `{}` field.",
                 field.name()
@@ -309,21 +315,21 @@ impl RustGenerator {
     /// Generates the setter of an entry of the map `field`.
     ///
     /// # Note
-    /// - The values have the `tag` type, & the `key` & the `value` are the Rust types.
+    /// - The keys have the `key_tag` type and the values have the `value_tag` type.
     fn rewritten_map_setter<F>(
         &self,
         field: &F,
         rewrite: &Rewrite<'_>,
-        tag: &TypeTag,
+        key_tag: &TypeTag,
+        value_tag: &TypeTag,
         key: &str,
         value: &str,
     ) -> Function
     where
         F: TypedField,
     {
-        let (param, argument): (String, &str) = self.element_param(tag, value);
         let call: String = format!(
-            "map_with_entry_unchecked::<{key}, {value}, _, _>({}, key, {argument})",
+            "map_with_entry_unchecked::<{key}, {value}, _, _>({}, key, value)",
             rewrite.bytes()
         );
         let errors: Vec<String> = vec![
@@ -334,10 +340,17 @@ impl RustGenerator {
                 rewrite.noun()
             ),
         ];
+        let mut signature: Signature = Signature::from(self.element_setter_ident(field));
+        let (key_generic, value_generic): (&str, &str) =
+            if self.is_source_element(key_tag) && self.is_source_element(value_tag) {
+                ("K", "V")
+            } else {
+                ("S", "S")
+            };
+        self.add_element_source_param(&mut signature, "key", key_generic, key_tag, key);
+        self.add_element_source_param(&mut signature, "value", value_generic, value_tag, value);
         self.rewritten_setter_start(
-            Signature::from(self.element_setter_ident(field))
-                .with_param(Var::from(("key", self.key_param(field, key))))
-                .with_param(Var::from(("value", param))),
+            signature,
             format!(
                 " Sets the value of the `key` of the `{}` field.",
                 field.name()
@@ -350,11 +363,12 @@ impl RustGenerator {
     /// Generates the remover of an entry of the map `field`.
     ///
     /// # Note
-    /// - The `key` & the `value` are the Rust types of the map.
+    /// - The `key` and the `value` are the Rust types of the map.
     fn rewritten_map_remover<F>(
         &self,
         field: &F,
         rewrite: &Rewrite<'_>,
+        key_tag: &TypeTag,
         key: &str,
         value: &str,
     ) -> Function
@@ -369,9 +383,10 @@ impl RustGenerator {
             " Returns an error if the {} can't be encoded again.",
             rewrite.noun()
         )];
+        let mut signature: Signature = Signature::from(self.entry_remover_ident(field));
+        self.add_element_source_param(&mut signature, "key", "S", key_tag, key);
         self.rewritten_editor_start(
-            Signature::from(self.entry_remover_ident(field))
-                .with_param(Var::from(("key", self.key_param(field, key)))),
+            signature,
             format!(
                 " Removes the `key` from the `{}` field. Returns if it was in the map.",
                 field.name()
@@ -385,7 +400,13 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The elements have the `base` Rust type.
-    fn rewritten_set_adder<F>(&self, field: &F, rewrite: &Rewrite<'_>, base: &str) -> Function
+    fn rewritten_set_adder<F>(
+        &self,
+        field: &F,
+        rewrite: &Rewrite<'_>,
+        base_tag: &TypeTag,
+        base: &str,
+    ) -> Function
     where
         F: TypedField,
     {
@@ -400,9 +421,10 @@ impl RustGenerator {
                 rewrite.noun()
             ),
         ];
+        let mut signature: Signature = Signature::from(self.element_setter_ident(field));
+        self.add_element_source_param(&mut signature, "value", "S", base_tag, base);
         self.rewritten_editor_start(
-            Signature::from(self.element_setter_ident(field))
-                .with_param(Var::from(("value", self.key_param(field, base)))),
+            signature,
             format!(
                 " Adds the `value` to the `{}` field. Returns if it wasn't in the set.",
                 field.name()
@@ -416,7 +438,13 @@ impl RustGenerator {
     ///
     /// # Note
     /// - The elements have the `base` Rust type.
-    fn rewritten_set_remover<F>(&self, field: &F, rewrite: &Rewrite<'_>, base: &str) -> Function
+    fn rewritten_set_remover<F>(
+        &self,
+        field: &F,
+        rewrite: &Rewrite<'_>,
+        base_tag: &TypeTag,
+        base: &str,
+    ) -> Function
     where
         F: TypedField,
     {
@@ -428,9 +456,10 @@ impl RustGenerator {
             " Returns an error if the {} can't be encoded again.",
             rewrite.noun()
         )];
+        let mut signature: Signature = Signature::from(self.element_remover_ident(field));
+        self.add_element_source_param(&mut signature, "value", "S", base_tag, base);
         self.rewritten_editor_start(
-            Signature::from(self.element_remover_ident(field))
-                .with_param(Var::from(("value", self.key_param(field, base)))),
+            signature,
             format!(
                 " Removes the `value` from the `{}` field. Returns if it was in the set.",
                 field.name()
@@ -502,31 +531,51 @@ impl RustGenerator {
         )
     }
 
+    /// Checks if an element or key of the `type_tag` accepts any `Source` in a buf setter.
+    fn is_source_element(&self, type_tag: &TypeTag) -> bool {
+        matches!(
+            type_tag,
+            TypeTag::General(GeneralType::String | GeneralType::BigInt | GeneralType::Bitset)
+                | TypeTag::Named(_)
+                | TypeTag::List { .. }
+                | TypeTag::Set { .. }
+                | TypeTag::Map { .. }
+        )
+    }
+
+    /// Adds a parameter for an element or key of the `type_tag` to the `signature`.
+    fn add_element_source_param(
+        &self,
+        signature: &mut Signature,
+        param_name: &str,
+        generic_name: &str,
+        type_tag: &TypeTag,
+        rust: &str,
+    ) {
+        if self.is_source_element(type_tag) {
+            let bound: String = format!("{}::Source<Native = {rust}> + ?Sized", Self::IO);
+            signature.add_generic(Var::from((generic_name, bound.as_str())));
+            signature.add_param(Var::from((param_name, format!("&{generic_name}"))));
+        } else {
+            signature.add_param(Var::from((param_name, format!("&{rust}"))));
+        }
+    }
+
     /// Gets the parameter type of a key of the map `field` or an element of the set `field`.
     ///
     /// # Note
-    /// - A key or an element of the `rust` type is borrowed, & text is a `&str`.
+    /// - A key or an element of the `rust` type is borrowed, and text is a `&str`.
     fn key_param<F>(&self, field: &F, rust: &str) -> String
     where
         F: TypedField,
     {
         match field.type_tag() {
-            TypeTag::Map { key: type_tag, .. } | TypeTag::Set { base: type_tag } => {
-                self.element_param(type_tag, rust).0
+            TypeTag::Map { key, .. } | TypeTag::Set { base: key }
+                if matches!(key.as_ref(), TypeTag::General(GeneralType::String)) =>
+            {
+                "&str".to_string()
             }
             _ => format!("&{rust}"),
-        }
-    }
-
-    /// Gets the parameter type & the source expression of an element of the `type_tag`.
-    ///
-    /// # Note
-    /// - The source expression borrows the parameter `value`.
-    /// - Text is a `&str`, & any other element is a borrow of the `rust` type.
-    fn element_param(&self, type_tag: &TypeTag, rust: &str) -> (String, &'static str) {
-        match type_tag {
-            TypeTag::General(GeneralType::String) => ("&str".to_string(), "&value"),
-            _ => (format!("&{rust}"), "value"),
         }
     }
 }

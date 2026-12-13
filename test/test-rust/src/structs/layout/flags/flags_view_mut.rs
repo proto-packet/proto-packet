@@ -33,6 +33,7 @@ impl FlagsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::FlagsView<'_> {
         match self {
             Self::Native(native) => super::FlagsView::Native(native),

@@ -23,6 +23,7 @@ impl VariantMessageBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,18 +55,21 @@ impl VariantMessageBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::VariantMessageRef<'_> {
         unsafe { super::VariantMessageRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -166,11 +170,10 @@ impl VariantMessageBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_two_at(
-        &mut self,
-        index: usize,
-        value: &crate::variants::shapes::Shape,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_two_at<S>(&mut self, index: usize, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::variants::shapes::Shape> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::list_with_element_unchecked::<
                 crate::variants::shapes::Shape,
@@ -196,11 +199,11 @@ impl VariantMessageBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the message would be too large.
-    pub fn set_three_entry(
-        &mut self,
-        key: &crate::variants::shapes::Shape,
-        value: &crate::variants::shapes::Shape,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_three_entry<K, V>(&mut self, key: &K, value: &V) -> Result<(), proto_packet::Error>
+    where
+        K: proto_packet::io::Source<Native = crate::variants::shapes::Shape> + ?Sized,
+        V: proto_packet::io::Source<Native = crate::variants::shapes::Shape> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::variants::shapes::Shape,
@@ -227,10 +230,10 @@ impl VariantMessageBuf {
     ///
     /// # Errors
     /// Returns an error if the message can't be encoded again.
-    pub fn remove_three_entry(
-        &mut self,
-        key: &crate::variants::shapes::Shape,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_three_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::variants::shapes::Shape> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::variants::shapes::Shape,
@@ -316,5 +319,24 @@ impl VariantMessageBuf {
     /// Decodes the [VariantMessage](super::VariantMessage).
     pub fn decode(&self) -> super::VariantMessage {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for VariantMessageBuf {
+    type Native = super::VariantMessage;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

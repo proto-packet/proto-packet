@@ -6,6 +6,7 @@ pub use time_cases_builder::*;
 pub use time_cases_ref::*;
 pub use time_cases_view::*;
 
+#[allow(clippy::module_inception)]
 mod time_cases;
 mod time_cases_buf;
 mod time_cases_builder;

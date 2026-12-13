@@ -6,6 +6,7 @@ pub use vine_builder::*;
 pub use vine_ref::*;
 pub use vine_view::*;
 
+#[allow(clippy::module_inception)]
 mod vine;
 mod vine_buf;
 mod vine_builder;

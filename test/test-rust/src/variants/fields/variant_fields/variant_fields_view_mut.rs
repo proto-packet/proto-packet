@@ -33,6 +33,7 @@ impl VariantFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::VariantFieldsView<'_> {
         match self {
             Self::Native(native) => super::VariantFieldsView::Native(native),

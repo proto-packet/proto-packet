@@ -98,7 +98,7 @@ fn optional_elements() {
     assert_eq!(encoded.set_five_at(0, 1), Err(Error::IndexOutOfRange));
     let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&arrays()).unwrap();
     assert_eq!(buf.set_five_at(0, 1), Err(Error::IndexOutOfRange));
-    assert_eq!(buf.set_eight_at(0, &vec![1]), Err(Error::IndexOutOfRange));
+    assert_eq!(buf.set_eight_at(0, &[1u8][..]), Err(Error::IndexOutOfRange));
     assert_eq!(buf.as_bytes(), encode!(&arrays()).as_slice());
 
     // an element of a present array is set in every form
@@ -110,7 +110,7 @@ fn optional_elements() {
     assert_eq!(expected.set_eight_at(0, vec![7, 7]), Some(vec![1]));
     let mut buf: ArrayFieldsBuf = ArrayFieldsBuf::try_from(&present).unwrap();
     buf.set_five_at(1, 9).unwrap();
-    buf.set_eight_at(0, &vec![7, 7]).unwrap();
+    buf.set_eight_at(0, &[7u8, 7][..]).unwrap();
     assert_eq!(buf.as_bytes(), encode!(&expected).as_slice());
 
     // the element that is in the header is set through the view too

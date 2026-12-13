@@ -8,6 +8,7 @@ pub use texts_ref::*;
 pub use texts_view::*;
 pub use texts_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod texts;
 mod texts_buf;
 mod texts_builder;

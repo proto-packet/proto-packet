@@ -6,6 +6,7 @@ pub use general_cases_builder::*;
 pub use general_cases_ref::*;
 pub use general_cases_view::*;
 
+#[allow(clippy::module_inception)]
 mod general_cases;
 mod general_cases_buf;
 mod general_cases_builder;

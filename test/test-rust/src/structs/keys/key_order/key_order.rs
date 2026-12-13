@@ -53,6 +53,7 @@ impl KeyOrder {
     //! Construction
 
     /// Creates a new [KeyOrder].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         signed: std::collections::BTreeMap<i32, u8>,
         chars: std::collections::BTreeMap<char, u8>,

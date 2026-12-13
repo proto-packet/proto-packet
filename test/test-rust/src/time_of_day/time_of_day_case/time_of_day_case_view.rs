@@ -12,18 +12,21 @@ pub enum TimeOfDayCaseView<'a> {
 }
 
 impl<'a> From<&'a super::TimeOfDayCase> for TimeOfDayCaseView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeOfDayCase) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::TimeOfDayCaseRef<'a>> for TimeOfDayCaseView<'a> {
+    #[inline]
     fn from(value: super::TimeOfDayCaseRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::TimeOfDayCaseBuf> for TimeOfDayCaseView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeOfDayCaseBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -102,6 +105,28 @@ impl TimeOfDayCaseView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for TimeOfDayCaseView<'_> {
+    type Native = super::TimeOfDayCase;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

@@ -6,6 +6,7 @@ pub use named_fields_builder::*;
 pub use named_fields_ref::*;
 pub use named_fields_view::*;
 
+#[allow(clippy::module_inception)]
 mod named_fields;
 mod named_fields_buf;
 mod named_fields_builder;

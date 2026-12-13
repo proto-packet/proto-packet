@@ -12,24 +12,28 @@ pub enum BoxedPointView<'a> {
 }
 
 impl<'a> From<&'a super::BoxedPoint> for BoxedPointView<'a> {
+    #[inline]
     fn from(value: &'a super::BoxedPoint) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::BoxedPointRef<'a>> for BoxedPointView<'a> {
+    #[inline]
     fn from(value: super::BoxedPointRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::BoxedPointMut<'_>> for BoxedPointView<'a> {
+    #[inline]
     fn from(value: &'a super::BoxedPointMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::BoxedPointBuf> for BoxedPointView<'a> {
+    #[inline]
     fn from(value: &'a super::BoxedPointBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -106,5 +110,27 @@ impl BoxedPointView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for BoxedPointView<'_> {
+    type Native = super::BoxedPoint;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

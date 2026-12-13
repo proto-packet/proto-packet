@@ -45,6 +45,7 @@ impl OptionalValues {
     //! Construction
 
     /// Creates a new [OptionalValues].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: Vec<Option<u32>>,
         two: [Option<String>; 3],

@@ -33,6 +33,7 @@ impl QuadsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::QuadsView<'_> {
         match self {
             Self::Native(native) => super::QuadsView::Native(native),

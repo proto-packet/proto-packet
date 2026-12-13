@@ -6,6 +6,7 @@ pub use shape_two_builder::*;
 pub use shape_two_ref::*;
 pub use shape_two_view::*;
 
+#[allow(clippy::module_inception)]
 mod shape_two;
 mod shape_two_buf;
 mod shape_two_builder;

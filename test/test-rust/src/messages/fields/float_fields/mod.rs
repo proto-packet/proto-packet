@@ -6,6 +6,7 @@ pub use float_fields_builder::*;
 pub use float_fields_ref::*;
 pub use float_fields_view::*;
 
+#[allow(clippy::module_inception)]
 mod float_fields;
 mod float_fields_buf;
 mod float_fields_builder;

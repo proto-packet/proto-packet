@@ -6,6 +6,7 @@ pub use e_builder::*;
 pub use e_ref::*;
 pub use e_view::*;
 
+#[allow(clippy::module_inception)]
 mod e;
 mod e_buf;
 mod e_builder;

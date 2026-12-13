@@ -8,6 +8,7 @@ pub use weighted_ref::*;
 pub use weighted_view::*;
 pub use weighted_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod weighted;
 mod weighted_buf;
 mod weighted_builder;

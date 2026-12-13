@@ -8,6 +8,7 @@ pub use time_of_day_fields_ref::*;
 pub use time_of_day_fields_view::*;
 pub use time_of_day_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod time_of_day_fields;
 mod time_of_day_fields_buf;
 mod time_of_day_fields_builder;

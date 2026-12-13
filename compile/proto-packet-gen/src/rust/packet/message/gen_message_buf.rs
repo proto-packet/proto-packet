@@ -34,6 +34,8 @@ impl RustGenerator {
         block.add_statement(self.gen_encoded_form_encoding(context, buf.as_str()));
         block.add_empty_line();
         block.add_statement(self.gen_buf_decoding(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_encoded_form_source(context, buf.as_str()));
     }
 
     /// Generates the impl block with the setters of the fields.

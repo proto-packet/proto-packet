@@ -8,6 +8,7 @@ pub use flags_ref::*;
 pub use flags_view::*;
 pub use flags_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod flags;
 mod flags_buf;
 mod flags_builder;

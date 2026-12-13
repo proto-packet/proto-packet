@@ -33,6 +33,7 @@ impl ManyBitsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::ManyBitsView<'_> {
         match self {
             Self::Native(native) => super::ManyBitsView::Native(native),

@@ -8,6 +8,7 @@ pub use holder_ref::*;
 pub use holder_view::*;
 pub use holder_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod holder;
 mod holder_buf;
 mod holder_builder;

@@ -36,6 +36,10 @@ impl RustGenerator {
         );
         block.add_empty_line();
         block.add_statement(self.gen_buf_decoding(context));
+        block.add_empty_line();
+        block.add_statement(
+            self.gen_encoded_form_source(context, self.form_ident(context, Form::Buf)),
+        );
     }
 
     /// Generates the conversion from the native struct, by encoding it.

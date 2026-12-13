@@ -12,24 +12,28 @@ pub enum KeywordView<'a> {
 }
 
 impl<'a> From<&'a super::Keyword> for KeywordView<'a> {
+    #[inline]
     fn from(value: &'a super::Keyword) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::KeywordRef<'a>> for KeywordView<'a> {
+    #[inline]
     fn from(value: super::KeywordRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::KeywordMut<'_>> for KeywordView<'a> {
+    #[inline]
     fn from(value: &'a super::KeywordMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::KeywordBuf> for KeywordView<'a> {
+    #[inline]
     fn from(value: &'a super::KeywordBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -105,5 +109,27 @@ impl KeywordView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for KeywordView<'_> {
+    type Native = super::Keyword;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

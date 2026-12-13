@@ -6,6 +6,7 @@ pub use time_of_day_case_builder::*;
 pub use time_of_day_case_ref::*;
 pub use time_of_day_case_view::*;
 
+#[allow(clippy::module_inception)]
 mod time_of_day_case;
 mod time_of_day_case_buf;
 mod time_of_day_case_builder;

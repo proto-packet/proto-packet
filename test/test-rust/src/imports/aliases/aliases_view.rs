@@ -12,18 +12,21 @@ pub enum AliasesView<'a> {
 }
 
 impl<'a> From<&'a super::Aliases> for AliasesView<'a> {
+    #[inline]
     fn from(value: &'a super::Aliases) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::AliasesRef<'a>> for AliasesView<'a> {
+    #[inline]
     fn from(value: super::AliasesRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::AliasesBuf> for AliasesView<'a> {
+    #[inline]
     fn from(value: &'a super::AliasesBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -141,5 +144,27 @@ impl AliasesView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for AliasesView<'_> {
+    type Native = super::Aliases;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

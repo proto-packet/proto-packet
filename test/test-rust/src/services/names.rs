@@ -70,8 +70,16 @@ impl<S> NamesService<S> {
 
     /// Gets the implementation of the service.
     #[must_use]
+    #[inline]
     pub const fn service(&self) -> &S {
         &self.service
+    }
+
+    /// Converts the wrapper into its service implementation.
+    #[must_use]
+    #[inline]
+    pub fn into_service(self) -> S {
+        self.service
     }
 }
 
@@ -136,6 +144,24 @@ impl<T> NamesClient<T> {
     /// Creates a new [NamesClient].
     pub const fn new(transport: T) -> Self {
         Self { transport }
+    }
+}
+
+impl<T> NamesClient<T> {
+    //! Properties
+
+    /// Gets the transport.
+    #[must_use]
+    #[inline]
+    pub const fn transport(&self) -> &T {
+        &self.transport
+    }
+
+    /// Converts the client into its transport.
+    #[must_use]
+    #[inline]
+    pub fn into_transport(self) -> T {
+        self.transport
     }
 }
 

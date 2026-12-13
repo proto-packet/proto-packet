@@ -45,6 +45,7 @@ impl ArrayFields {
     //! Construction
 
     /// Creates a new [ArrayFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: [proto_packet::types::Float32; 3],
         two: [bool; 2],

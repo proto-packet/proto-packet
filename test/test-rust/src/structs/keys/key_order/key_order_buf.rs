@@ -23,6 +23,7 @@ impl KeyOrderBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,23 +55,27 @@ impl KeyOrderBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::KeyOrderRef<'_> {
         unsafe { super::KeyOrderRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the mut of the bytes.
+    #[inline]
     pub fn as_mut(&mut self) -> super::KeyOrderMut<'_> {
         unsafe { super::KeyOrderMut::new_unchecked(&mut self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -431,11 +436,10 @@ impl KeyOrderBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_lists_entry(
-        &mut self,
-        key: &Vec<u8>,
-        value: &u8,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_lists_entry<S>(&mut self, key: &S, value: &u8) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 Vec<u8>,
@@ -451,7 +455,10 @@ impl KeyOrderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_lists_entry(&mut self, key: &Vec<u8>) -> Result<bool, proto_packet::Error> {
+    pub fn remove_lists_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<Vec<u8>, u8, _>(
                 self.as_ref().lists().as_bytes(),
@@ -511,11 +518,10 @@ impl KeyOrderBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_maps_entry(
-        &mut self,
-        key: &std::collections::BTreeMap<u8, u8>,
-        value: &u8,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_maps_entry<S>(&mut self, key: &S, value: &u8) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeMap<u8, u8>> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 std::collections::BTreeMap<u8, u8>,
@@ -531,10 +537,10 @@ impl KeyOrderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_maps_entry(
-        &mut self,
-        key: &std::collections::BTreeMap<u8, u8>,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_maps_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeMap<u8, u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<
                 std::collections::BTreeMap<u8, u8>,
@@ -556,11 +562,10 @@ impl KeyOrderBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_pairs_entry(
-        &mut self,
-        key: &crate::structs::keys::Pair,
-        value: &u8,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_pairs_entry<S>(&mut self, key: &S, value: &u8) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::keys::Pair> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::structs::keys::Pair,
@@ -576,10 +581,10 @@ impl KeyOrderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_pairs_entry(
-        &mut self,
-        key: &crate::structs::keys::Pair,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_pairs_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::keys::Pair> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::structs::keys::Pair,
@@ -601,11 +606,10 @@ impl KeyOrderBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_labeled_entry(
-        &mut self,
-        key: &crate::structs::keys::Labeled,
-        value: &u8,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_labeled_entry<S>(&mut self, key: &S, value: &u8) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::keys::Labeled> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::structs::keys::Labeled,
@@ -621,10 +625,10 @@ impl KeyOrderBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_labeled_entry(
-        &mut self,
-        key: &crate::structs::keys::Labeled,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_labeled_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::keys::Labeled> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::structs::keys::Labeled,
@@ -701,5 +705,24 @@ impl KeyOrderBuf {
     /// Decodes the [KeyOrder](super::KeyOrder).
     pub fn decode(&self) -> super::KeyOrder {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for KeyOrderBuf {
+    type Native = super::KeyOrder;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

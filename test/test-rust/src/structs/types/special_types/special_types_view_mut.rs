@@ -33,6 +33,7 @@ impl SpecialTypesViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::SpecialTypesView<'_> {
         match self {
             Self::Native(native) => super::SpecialTypesView::Native(native),

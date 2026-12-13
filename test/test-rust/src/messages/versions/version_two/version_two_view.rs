@@ -12,18 +12,21 @@ pub enum VersionTwoView<'a> {
 }
 
 impl<'a> From<&'a super::VersionTwo> for VersionTwoView<'a> {
+    #[inline]
     fn from(value: &'a super::VersionTwo) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::VersionTwoRef<'a>> for VersionTwoView<'a> {
+    #[inline]
     fn from(value: super::VersionTwoRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::VersionTwoBuf> for VersionTwoView<'a> {
+    #[inline]
     fn from(value: &'a super::VersionTwoBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -140,5 +143,27 @@ impl VersionTwoView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for VersionTwoView<'_> {
+    type Native = super::VersionTwo;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

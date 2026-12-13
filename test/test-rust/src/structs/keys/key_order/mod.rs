@@ -8,6 +8,7 @@ pub use key_order_ref::*;
 pub use key_order_view::*;
 pub use key_order_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod key_order;
 mod key_order_buf;
 mod key_order_builder;

@@ -33,6 +33,7 @@ impl GlyphViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::GlyphView<'_> {
         match self {
             Self::Native(native) => super::GlyphView::Native(native),

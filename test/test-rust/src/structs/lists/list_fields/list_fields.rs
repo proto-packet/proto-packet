@@ -45,6 +45,7 @@ impl ListFields {
     //! Construction
 
     /// Creates a new [ListFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: Vec<u32>,
         two: Vec<bool>,

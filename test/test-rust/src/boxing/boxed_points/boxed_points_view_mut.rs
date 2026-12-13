@@ -33,6 +33,7 @@ impl BoxedPointsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::BoxedPointsView<'_> {
         match self {
             Self::Native(native) => super::BoxedPointsView::Native(native),

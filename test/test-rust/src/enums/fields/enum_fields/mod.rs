@@ -8,6 +8,7 @@ pub use enum_fields_ref::*;
 pub use enum_fields_view::*;
 pub use enum_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod enum_fields;
 mod enum_fields_buf;
 mod enum_fields_builder;

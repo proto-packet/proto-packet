@@ -1,7 +1,7 @@
 use crate::rust::{Form, RustGenerator, TypeDecContext};
 use code_gen::rust::{
-    ConstInit, Function, ImplBlock, Receiver, Signature, Var, WithFunctions, WithReceiver,
-    WithResult, WithTypeDecs, WithUnsafeFlag, WithVarParams,
+    ConstInit, Function, ImplBlock, Receiver, RustType, Signature, Var, WithAttributes,
+    WithFunctions, WithReceiver, WithResult, WithTypeDecs, WithUnsafeFlag, WithVarParams,
 };
 use code_gen::{Literal, WithStatements};
 
@@ -292,6 +292,96 @@ impl RustGenerator {
                 .with_result("usize"),
         )
         .with_literal("unsafe { Self::encode_to_slice_unchecked(self, target) }")
+    }
+
+    /// Generates the `Source` impl of an encoded form (`Ref`, `Mut`, or `Buf`).
+    ///
+    /// # Note
+    /// - A counted type validates nested levels in `source_len_nested` before reporting its length.
+    /// - `source_bytes` exposes the already-encoded bytes for zero-copy writes.
+    pub(crate) fn gen_encoded_form_source<C, T>(&self, context: &C, target: T) -> ImplBlock
+    where
+        C: TypeDecContext,
+        T: Into<RustType>,
+    {
+        let native: String = self.form_ident(context, Form::Native);
+        let ref_ident: String = self.form_ident(context, Form::Ref);
+        let mut source: ImplBlock = ImplBlock::from(target)
+            .with_unsafe(true)
+            .with_for_trait(format!("{}::Source", Self::IO).as_str())
+            .with_type_dec(Var::from(("Native", format!("super::{native}"))));
+        source.add_function(self.gen_source_len().with_attribute("inline"));
+        if context.levels().is_counted() {
+            let nested: Function = Function::from(
+                Signature::from("source_len_nested")
+                    .with_receiver(Receiver::Borrowed)
+                    .with_param(Var::from(("levels", "usize")))
+                    .with_result(format!("Result<usize, {}>", Self::ERROR)),
+            )
+            .with_attribute("inline")
+            .with_semi(format!(
+                "super::{ref_ident}::validate_nested(Self::as_bytes(self), levels)?"
+            ))
+            .with_literal("Self::encoded_len(self)");
+            source.add_function(nested);
+        }
+        let source_bytes: Function = Function::from(
+            Signature::from("source_bytes")
+                .with_receiver(Receiver::Borrowed)
+                .with_result("Option<&[u8]>"),
+        )
+        .with_attribute("inline")
+        .with_literal("Some(Self::as_bytes(self))");
+        source.add_function(source_bytes);
+        source.with_function(self.gen_encode_source_unchecked().with_attribute("inline"))
+    }
+
+    /// Generates the `Source` impl of the view enum.
+    pub(crate) fn gen_view_source<C>(&self, context: &C) -> ImplBlock
+    where
+        C: TypeDecContext,
+    {
+        let native: String = self.form_ident(context, Form::Native);
+        let ref_ident: String = self.form_ident(context, Form::Ref);
+        let view: String = format!("{}<'_>", self.form_ident(context, Form::View));
+        let mut source: ImplBlock = ImplBlock::from(view)
+            .with_unsafe(true)
+            .with_for_trait(format!("{}::Source", Self::IO).as_str())
+            .with_type_dec(Var::from(("Native", format!("super::{native}"))));
+        source.add_function(self.gen_source_len().with_attribute("inline"));
+        if context.levels().is_counted() {
+            let nested: Function = Function::from(
+                Signature::from("source_len_nested")
+                    .with_receiver(Receiver::Borrowed)
+                    .with_param(Var::from(("levels", "usize")))
+                    .with_result(format!("Result<usize, {}>", Self::ERROR)),
+            )
+            .with_attribute("inline")
+            .with_statement(self.view_match(
+                format!(
+                    "<super::{native} as {}::Source>::source_len_nested(native, levels)",
+                    Self::IO
+                ),
+                format!(
+                    "<super::{ref_ident}<'_> as {}::Source>::source_len_nested(encoded, levels)",
+                    Self::IO
+                ),
+            ));
+            source.add_function(nested);
+        }
+        let source_bytes: Function = Function::from(
+            Signature::from("source_bytes")
+                .with_receiver(Receiver::Borrowed)
+                .with_result("Option<&[u8]>"),
+        )
+        .with_attribute("inline")
+        .with_literal(format!(
+            "match self {{ Self::{}(_) => None, Self::{}(encoded) => Some(encoded.as_bytes()), }}",
+            Self::VIEW_NATIVE,
+            Self::VIEW_ENCODED
+        ));
+        source.add_function(source_bytes);
+        source.with_function(self.gen_encode_source_unchecked().with_attribute("inline"))
     }
 
     /// Sorts the `functions` in the `order` their trait declares them.

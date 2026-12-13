@@ -33,6 +33,7 @@ impl TimeFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::TimeFieldsView<'_> {
         match self {
             Self::Native(native) => super::TimeFieldsView::Native(native),

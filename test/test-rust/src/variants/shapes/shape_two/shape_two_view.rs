@@ -12,18 +12,21 @@ pub enum ShapeTwoView<'a> {
 }
 
 impl<'a> From<&'a super::ShapeTwo> for ShapeTwoView<'a> {
+    #[inline]
     fn from(value: &'a super::ShapeTwo) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::ShapeTwoRef<'a>> for ShapeTwoView<'a> {
+    #[inline]
     fn from(value: super::ShapeTwoRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::ShapeTwoBuf> for ShapeTwoView<'a> {
+    #[inline]
     fn from(value: &'a super::ShapeTwoBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -144,6 +147,28 @@ impl ShapeTwoView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for ShapeTwoView<'_> {
+    type Native = super::ShapeTwo;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

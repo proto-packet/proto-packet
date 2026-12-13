@@ -8,6 +8,7 @@ pub use keyword_ref::*;
 pub use keyword_view::*;
 pub use keyword_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod keyword;
 mod keyword_buf;
 mod keyword_builder;

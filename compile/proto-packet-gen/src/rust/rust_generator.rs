@@ -14,6 +14,7 @@ use std::thread::Scope;
 #[derive(Clone, Debug, Default)]
 pub struct RustGenerator {
     serde: bool,
+    serde_feature: Option<String>,
 }
 
 impl RustGenerator {
@@ -26,13 +27,24 @@ impl RustGenerator {
 impl RustGenerator {
     //! Serde
 
+    /// Checks if the `feature` is a valid Cargo feature name.
+    #[must_use]
+    pub fn is_feature(feature: &str) -> bool {
+        let mut chars = feature.chars();
+        let Some(first) = chars.next() else {
+            return false;
+        };
+        (first.is_ascii_alphanumeric() || first == '_')
+            && chars.all(|c: char| c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '+' | '.'))
+    }
+
     /// Checks if the generated types implement serde.
     ///
     /// # Note
     /// - The generated code then needs the `serde` feature of the runtime.
     #[must_use]
     pub const fn is_serde(&self) -> bool {
-        self.serde
+        self.serde || self.serde_feature.is_some()
     }
 
     /// Sets if the generated types implement serde.
@@ -43,6 +55,23 @@ impl RustGenerator {
     /// Sets if the generated types implement serde. Returns the generator itself.
     pub const fn with_serde(mut self, serde: bool) -> Self {
         self.serde = serde;
+        self
+    }
+
+    /// Gets the Cargo feature that gates the generated serde impls, if any.
+    #[must_use]
+    pub fn serde_feature(&self) -> Option<&str> {
+        self.serde_feature.as_deref()
+    }
+
+    /// Sets the Cargo feature that gates the generated serde impls.
+    pub fn set_serde_feature(&mut self, feature: Option<String>) {
+        self.serde_feature = feature;
+    }
+
+    /// Sets the Cargo feature that gates the generated serde impls. Returns the generator itself.
+    pub fn with_serde_feature(mut self, feature: Option<String>) -> Self {
+        self.serde_feature = feature;
         self
     }
 }

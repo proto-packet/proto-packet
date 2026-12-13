@@ -23,6 +23,7 @@ impl HalvesBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -52,23 +53,27 @@ impl HalvesBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::HalvesRef<'_> {
         unsafe { super::HalvesRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the mut of the bytes.
+    #[inline]
     pub fn as_mut(&mut self) -> super::HalvesMut<'_> {
         unsafe { super::HalvesMut::new_unchecked(&mut self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -146,5 +151,24 @@ impl HalvesBuf {
     /// Decodes the [Halves](super::Halves).
     pub fn decode(&self) -> super::Halves {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for HalvesBuf {
+    type Native = super::Halves;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

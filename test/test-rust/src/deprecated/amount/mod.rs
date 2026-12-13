@@ -6,6 +6,7 @@ pub use amount_builder::*;
 pub use amount_ref::*;
 pub use amount_view::*;
 
+#[allow(clippy::module_inception)]
 mod amount;
 mod amount_buf;
 mod amount_builder;

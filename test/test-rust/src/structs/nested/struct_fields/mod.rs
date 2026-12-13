@@ -8,6 +8,7 @@ pub use struct_fields_ref::*;
 pub use struct_fields_view::*;
 pub use struct_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod struct_fields;
 mod struct_fields_buf;
 mod struct_fields_builder;

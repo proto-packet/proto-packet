@@ -6,6 +6,7 @@ pub use aliases_builder::*;
 pub use aliases_ref::*;
 pub use aliases_view::*;
 
+#[allow(clippy::module_inception)]
 mod aliases;
 mod aliases_buf;
 mod aliases_builder;
