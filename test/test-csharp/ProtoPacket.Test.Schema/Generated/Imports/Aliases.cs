@@ -394,7 +394,7 @@ public readonly struct AliasesCodec : global::ProtoPacket.Codecs.IRefCodec<globa
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Messages.Empty_.Empty> field1 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Structs.Nested.Point> field2 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Point> field3 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("empty_struct"u8))
@@ -446,7 +446,7 @@ public readonly struct AliasesCodec : global::ProtoPacket.Codecs.IRefCodec<globa
             EmptyMessage = field1.IsSet ? field1.Value : null,
             Point = field2.IsSet ? field2.Value : null,
             BoxingPoint = field3.IsSet ? field3.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

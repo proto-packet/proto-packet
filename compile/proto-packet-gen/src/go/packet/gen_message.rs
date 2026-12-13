@@ -296,18 +296,19 @@ impl GoFile<'_> {
         );
         self.enter(code, "r");
         code.line(format!("*v = {type_name}{{}}").as_str());
+        if !fields.is_empty() {
+            code.line(format!("var seen [{}]bool", fields.len()).as_str());
+        }
         code.open("if r.ObjectStart() {");
         code.open("for r.More() {");
         code.line("switch key := r.Key(); string(key) {");
-        for field in fields {
+        for (index, field) in fields.iter().enumerate() {
             let slot: Slot = field.slot(self);
-            let present: String = slot.present();
             let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
             code.open(format!("case \"{}\":", field.field.field_name().value()).as_str());
-            if matches!(type_tag, TypeTag::Option { .. }) {
-                code.open(format!("if r.NotRepeated({present}) {{").as_str());
-            } else {
-                code.open(format!("if !r.Null() && r.NotRepeated({present}) {{").as_str());
+            code.open(format!("if r.Once(&seen[{index}]) {{").as_str());
+            if !matches!(type_tag, TypeTag::Option { .. }) {
+                code.open("if !r.Null() {");
             }
             if let Some(before) = slot.before_set(self.go_type(type_tag).as_str()) {
                 code.line(before.as_str());
@@ -320,11 +321,14 @@ impl GoFile<'_> {
             if let Some(after) = slot.after_set() {
                 code.line(after.as_str());
             }
+            if !matches!(type_tag, TypeTag::Option { .. }) {
+                code.close();
+            }
             code.close();
             code.end_case();
             let tag: u16 = field.tag();
             code.open(format!("case \"{tag}\":").as_str());
-            code.open(format!("if r.NotRepeated({present}) {{").as_str());
+            code.open(format!("if r.Once(&seen[{index}]) {{").as_str());
             code.open(
                 format!("if _, err := v.decodeField({tag}, r.Bytes(), r.Levels()); err != nil {{")
                     .as_str(),
@@ -344,6 +348,7 @@ impl GoFile<'_> {
         code.line("}");
         code.close();
         code.close();
+        code.line("r.FinishUnknownFields(v.UnknownFields)");
         code.line("r.Exit()");
         code.close();
     }

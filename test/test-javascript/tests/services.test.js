@@ -636,7 +636,7 @@ test('a call named like a keyword or a member is a method with its name in the s
 
 test('every call of the test services that every language shares', async () => {
   const vectors = readCallVectors();
-  assert.equal(vectors.length, 34);
+  assert.equal(vectors.length, 42);
   for (const vector of vectors) {
     const message = JSON.stringify(vector);
     const service = SERVICES.get(vector.service);

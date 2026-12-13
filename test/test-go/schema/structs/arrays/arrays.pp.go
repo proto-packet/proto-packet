@@ -406,7 +406,7 @@ func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(8)
 	} else {
-		var seen [6]bool
+		var seen [8]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -448,19 +448,21 @@ func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i10, 2)
 					}
 				case "five":
-					if !r.Null() && r.NotRepeated(v.Five.Valid) {
-						i11 := 0
-						if r.ArrayStart() {
-							for r.Next() && r.Below(i11, 4) {
-								v.Five.Value[i11] = uint16(r.Uint(16))
-								i11++
+					if r.Once(&seen[4]) {
+						if !r.Null() {
+							i11 := 0
+							if r.ArrayStart() {
+								for r.Next() && r.Below(i11, 4) {
+									v.Five.Value[i11] = uint16(r.Uint(16))
+									i11++
+								}
 							}
+							r.Len(i11, 4)
+							v.Five.Valid = true
 						}
-						r.Len(i11, 4)
-						v.Five.Valid = true
 					}
 				case "six":
-					if r.Once(&seen[4]) {
+					if r.Once(&seen[5]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x12 := protopacket.Grow(&v.Six)
@@ -476,7 +478,7 @@ func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "seven":
-					if r.Once(&seen[5]) {
+					if r.Once(&seen[6]) {
 						i14 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i14, 2) {
@@ -487,16 +489,18 @@ func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i14, 2)
 					}
 				case "eight":
-					if !r.Null() && r.NotRepeated(v.Eight.Valid) {
-						i15 := 0
-						if r.ArrayStart() {
-							for r.Next() && r.Below(i15, 2) {
-								v.Eight.Value[i15] = r.Bytes()
-								i15++
+					if r.Once(&seen[7]) {
+						if !r.Null() {
+							i15 := 0
+							if r.ArrayStart() {
+								for r.Next() && r.Below(i15, 2) {
+									v.Eight.Value[i15] = r.Bytes()
+									i15++
+								}
 							}
+							r.Len(i15, 2)
+							v.Eight.Valid = true
 						}
-						r.Len(i15, 2)
-						v.Eight.Valid = true
 					}
 				default:
 					r.Skip()
@@ -507,8 +511,8 @@ func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "two")
 		r.Require(seen[2], "three")
 		r.Require(seen[3], "four")
-		r.Require(seen[4], "six")
-		r.Require(seen[5], "seven")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
 	}
 	r.Exit()
 }

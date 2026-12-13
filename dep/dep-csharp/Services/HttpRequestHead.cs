@@ -24,7 +24,15 @@ public sealed class HttpRequestHead
         Method = method;
         Path = path;
         Query = query;
-        Headers = new Dictionary<string, string>(headers, StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string> copy = new Dictionary<string, string>(
+            headers.Count, StringComparer.OrdinalIgnoreCase);
+        foreach ((string name, string value) in headers)
+        {
+            copy[name] = copy.TryGetValue(name, out string? existing)
+                ? $"{existing}, {value}"
+                : value;
+        }
+        Headers = copy;
     }
 
     /// <summary>

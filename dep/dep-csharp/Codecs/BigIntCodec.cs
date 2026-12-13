@@ -100,11 +100,19 @@ public readonly struct BigIntCodec : ICodec<BigInteger>
     /// </summary>
     private static BigInteger Parse(string text)
     {
-        ReadOnlySpan<char> digits = text.StartsWith('-') ? text.AsSpan(1) : text;
+        bool isNegative = text.StartsWith('-');
+        ReadOnlySpan<char> digits = isNegative ? text.AsSpan(1) : text.AsSpan();
         if (digits.IsEmpty || digits.ContainsAnyExceptInRange('0', '9'))
         {
             throw PacketException.Json("expected the decimal text of an integer");
         }
-        return BigInteger.Parse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        ReadOnlySpan<char> significant = digits.TrimStart('0');
+        if (significant.IsEmpty)
+        {
+            return BigInteger.Zero;
+        }
+        BigInteger magnitude = BigInteger.Parse(
+            significant, NumberStyles.None, CultureInfo.InvariantCulture);
+        return isNegative ? BigInteger.Negate(magnitude) : magnitude;
     }
 }

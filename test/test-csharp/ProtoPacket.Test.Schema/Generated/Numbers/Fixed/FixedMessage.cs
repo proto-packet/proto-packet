@@ -362,7 +362,7 @@ public readonly struct FixedMessageCodec : global::ProtoPacket.Codecs.IRefCodec<
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit0>> field1 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>> field2 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("one"u8))
@@ -406,7 +406,7 @@ public readonly struct FixedMessageCodec : global::ProtoPacket.Codecs.IRefCodec<
             One = field0.IsSet ? field0.Value : null,
             Two = field1.IsSet ? field1.Value : null,
             Three = field2.IsSet ? field2.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

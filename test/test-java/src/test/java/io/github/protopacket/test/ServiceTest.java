@@ -439,7 +439,7 @@ class ServiceTest {
     @Test
     void vectors() throws Exception {
         List<String> lines = Files.readAllLines(Path.of(System.getProperty("serviceVectors")));
-        assertEquals(34, lines.size());
+        assertEquals(42, lines.size());
         for (String line : lines) {
             JsonReader reader = new JsonReader(line);
             reader.beginObject();

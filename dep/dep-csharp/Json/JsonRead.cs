@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -17,12 +18,14 @@ namespace ProtoPacket.Codecs;
 public static class JsonRead
 {
     /// <summary>
+    /// The maximum JSON container nesting depth accepted while parsing.
+    /// </summary>
+    public const int MaxDepth = 128;
+
+    /// <summary>
     /// Gets the options of a reader of a value.
     /// </summary>
-    /// <remarks>
-    /// The depth isn't limited here, since a value is only read as deep as its type goes.
-    /// </remarks>
-    public static JsonReaderOptions Options => new JsonReaderOptions { MaxDepth = int.MaxValue };
+    public static JsonReaderOptions Options => new JsonReaderOptions { MaxDepth = MaxDepth };
 
     /// <summary>
     /// Creates the exception of a token that isn't the <paramref name="expected"/> one.
@@ -177,7 +180,7 @@ public static class JsonRead
     /// </summary>
     /// <remarks>
     /// <list type="bullet">
-    /// <item>The text is digits after an optional sign, as Rust parses it. (ex: <c>+007</c>)</item>
+    /// <item>The text is digits after an optional <c>-</c> for signed types.</item>
     /// <item>The number is within a <c>u64</c> or an <c>i64</c>, as Rust reads it.</item>
     /// </list>
     /// </remarks>
@@ -221,7 +224,7 @@ public static class JsonRead
     }
 
     /// <summary>
-    /// Parses the integer of a text key, of a type whose values are text. (ex: <c>"+7"</c>)
+    /// Parses the integer of a text key, of a type whose values are text. (ex: <c>"7"</c>)
     /// </summary>
     public static Int128 IntegerKey(ReadOnlySpan<byte> key, Int128 min, Int128 max)
     {
@@ -368,6 +371,29 @@ public static class JsonRead
     }
 
     /// <summary>
+    /// Reads the bytes of base-64 text of the <paramref name="expectedLength"/>, checking the length before decoding.
+    /// </summary>
+    public static byte[] Bytes(ref Utf8JsonReader reader, int expectedLength)
+    {
+        if (reader.TokenType != JsonTokenType.String)
+        {
+            throw Unexpected(ref reader, "base-64 text");
+        }
+        ReadOnlySpan<byte> text = Utf8(ref reader);
+        int length = Base64Text.DecodedLength(text);
+        if (length < 0)
+        {
+            throw PacketException.Json("invalid base-64 text");
+        }
+        if (length != expectedLength)
+        {
+            throw PacketException.Json($"expected {expectedLength} bytes, got {length}");
+        }
+        return Base64Text.Decode(text)
+            ?? throw PacketException.Json("invalid base-64 text");
+    }
+
+    /// <summary>
     /// Reads a value from the base-64 text of its encoding.
     /// </summary>
     /// <remarks>
@@ -403,6 +429,53 @@ public static class JsonRead
         {
             throw Repeated($"field `{tag}`");
         }
+    }
+
+    /// <summary>
+    /// Appends the value of the unknown field with the <paramref name="tag"/> to the list for deferred sorting.
+    /// </summary>
+    /// <exception cref="PacketException">The value isn't base-64.</exception>
+    public static void UnknownField(
+        ref Utf8JsonReader reader,
+        ushort tag,
+        ref List<KeyValuePair<ushort, byte[]>>? unknownFields)
+    {
+        unknownFields ??= [];
+        unknownFields.Add(new KeyValuePair<ushort, byte[]>(tag, Bytes(ref reader)));
+    }
+
+    /// <summary>
+    /// Sorts the collected unknown fields and rejects any duplicate tag numbers.
+    /// </summary>
+    /// <exception cref="PacketException">A tag number appears more than once.</exception>
+    public static UnknownFields? FinishUnknownFields(
+        List<KeyValuePair<ushort, byte[]>>? unknownFields)
+    {
+        if (unknownFields is null || unknownFields.Count == 0)
+        {
+            return null;
+        }
+        bool isOrdered = true;
+        for (int index = 1; index < unknownFields.Count; index++)
+        {
+            if (unknownFields[index - 1].Key >= unknownFields[index].Key)
+            {
+                isOrdered = false;
+                break;
+            }
+        }
+        if (!isOrdered)
+        {
+            unknownFields.Sort(static (x, y) => x.Key.CompareTo(y.Key));
+            for (int index = 1; index < unknownFields.Count; index++)
+            {
+                if (unknownFields[index - 1].Key == unknownFields[index].Key)
+                {
+                    throw Repeated($"field `{unknownFields[index].Key}`");
+                }
+            }
+        }
+        return new UnknownFields(unknownFields);
     }
 
     /// <summary>
@@ -513,14 +586,14 @@ public static class JsonRead
     }
 
     /// <summary>
-    /// Parses the digits of an integer after an optional sign, where <c>-</c> needs a signed type.
+    /// Parses the digits of an integer after an optional <c>-</c>, which needs a signed type.
     /// </summary>
     private static Integer ParseInteger(ReadOnlySpan<byte> text, bool isSigned)
     {
         bool isNegative = false;
-        if (!text.IsEmpty && (text[0] == (byte)'+' || (isSigned && text[0] == (byte)'-')))
+        if (!text.IsEmpty && isSigned && text[0] == (byte)'-')
         {
-            isNegative = text[0] == (byte)'-';
+            isNegative = true;
             text = text[1..];
         }
         if (text.IsEmpty)

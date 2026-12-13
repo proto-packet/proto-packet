@@ -49,7 +49,7 @@ public static class ServiceCalls
     /// </summary>
     /// <exception cref="ServiceException">
     /// <list type="bullet">
-    /// <item><c>InternalServerError</c>: the response can't be encoded, with the reason.</item>
+    /// <item><c>InternalServerError</c>: the response can't be encoded.</item>
     /// <item><c>UnsupportedMediaType</c>: the format isn't a case.</item>
     /// </list>
     /// </exception>
@@ -67,8 +67,7 @@ public static class ServiceCalls
         }
         catch (PacketException exception)
         {
-            throw new ServiceException(
-                ServiceErrorReason.InternalServerError, exception.Message, exception);
+            throw new ServiceException(ServiceErrorReason.InternalServerError, null, exception);
         }
     }
 

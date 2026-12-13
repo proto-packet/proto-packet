@@ -642,13 +642,16 @@ func (v *Bud) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(1)
 	} else {
+		var seen [1]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
 				case "leaf":
-					if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
-						v.Leaf.Value.DecodeJSON(r)
-						v.Leaf.Valid = true
+					if r.Once(&seen[0]) {
+						if !r.Null() {
+							v.Leaf.Value.DecodeJSON(r)
+							v.Leaf.Valid = true
+						}
 					}
 				default:
 					r.Skip()
@@ -1638,39 +1641,47 @@ func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(7)
 	} else {
-		var seen [2]bool
+		var seen [7]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
 				case "leaf":
-					if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
-						v.Leaf.Value.DecodeJSON(r)
-						v.Leaf.Valid = true
+					if r.Once(&seen[0]) {
+						if !r.Null() {
+							v.Leaf.Value.DecodeJSON(r)
+							v.Leaf.Valid = true
+						}
 					}
 				case "twig":
-					if !r.Null() && r.NotRepeated(v.Twig.Valid) {
-						v.Twig.Value.DecodeJSON(r)
-						v.Twig.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Twig.Value.DecodeJSON(r)
+							v.Twig.Valid = true
+						}
 					}
 				case "bud":
-					if !r.Null() && r.NotRepeated(v.Bud.Valid) {
-						v.Bud.Value.DecodeJSON(r)
-						v.Bud.Valid = true
+					if r.Once(&seen[2]) {
+						if !r.Null() {
+							v.Bud.Value.DecodeJSON(r)
+							v.Bud.Valid = true
+						}
 					}
 				case "pair":
-					if !r.Null() && r.NotRepeated(v.Pair.Valid) {
-						i3 := 0
-						if r.ArrayStart() {
-							for r.Next() && r.Below(i3, 2) {
-								v.Pair.Value[i3].DecodeJSON(r)
-								i3++
+					if r.Once(&seen[3]) {
+						if !r.Null() {
+							i3 := 0
+							if r.ArrayStart() {
+								for r.Next() && r.Below(i3, 2) {
+									v.Pair.Value[i3].DecodeJSON(r)
+									i3++
+								}
 							}
+							r.Len(i3, 2)
+							v.Pair.Valid = true
 						}
-						r.Len(i3, 2)
-						v.Pair.Valid = true
 					}
 				case "buds":
-					if r.Once(&seen[0]) {
+					if r.Once(&seen[4]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x4 := protopacket.Grow(&v.Buds)
@@ -1679,7 +1690,7 @@ func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "labels":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[5]) {
 						v.Labels = make(map[uint8]Bud)
 						if r.ObjectStart() {
 							for r.More() {
@@ -1694,17 +1705,19 @@ func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "next":
-					if !r.Null() && r.NotRepeated(v.Next != nil) {
-						v.Next = new(Branch)
-						v.Next.DecodeJSON(r)
+					if r.Once(&seen[6]) {
+						if !r.Null() {
+							v.Next = new(Branch)
+							v.Next.DecodeJSON(r)
+						}
 					}
 				default:
 					r.Skip()
 				}
 			}
 		}
-		r.Require(seen[0], "buds")
-		r.Require(seen[1], "labels")
+		r.Require(seen[4], "buds")
+		r.Require(seen[5], "labels")
 	}
 	r.Exit()
 }

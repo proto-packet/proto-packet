@@ -128,17 +128,19 @@ func (v *Pair) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(2)
 	} else {
-		var seen [1]bool
+		var seen [2]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
 				case "first":
-					if !r.Null() && r.NotRepeated(v.First.Valid) {
-						v.First.Value = uint8(r.Uint(8))
-						v.First.Valid = true
+					if r.Once(&seen[0]) {
+						if !r.Null() {
+							v.First.Value = uint8(r.Uint(8))
+							v.First.Valid = true
+						}
 					}
 				case "second":
-					if r.Once(&seen[0]) {
+					if r.Once(&seen[1]) {
 						v.Second = uint16(r.Uint(16))
 					}
 				default:
@@ -146,7 +148,7 @@ func (v *Pair) DecodeJSON(r *protopacket.JSONReader) {
 				}
 			}
 		}
-		r.Require(seen[0], "second")
+		r.Require(seen[1], "second")
 	}
 	r.Exit()
 }

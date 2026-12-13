@@ -124,23 +124,28 @@ func compareEntries[K, V any](a, b []Entry[K, V], key func(K, K) int, value func
 
 // CompareEncoded compares the encodings of two messages or variants.
 //
-// A value that can't be encoded is compared as no bytes.
+// A value that can't be encoded sorts before any value that can.
 func CompareEncoded(a, b Encodable) int {
-	return bytes.Compare(encodeOrEmpty(a), encodeOrEmpty(b))
+	ab, aOK := encodeForCompare(a)
+	bb, bOK := encodeForCompare(b)
+	if aOK != bOK {
+		return CompareBool(aOK, bOK)
+	}
+	return bytes.Compare(ab, bb)
 }
 
-// encodeOrEmpty encodes the value, or gets no bytes when it can't be encoded.
-func encodeOrEmpty(v Encodable) []byte {
+// encodeForCompare encodes the value and reports whether encoding succeeded.
+func encodeForCompare(v Encodable) ([]byte, bool) {
 	if v == nil {
-		return nil
+		return nil, false
 	}
 	e := NewEncoder(nil)
 	v.EncodePacket(&e)
 	encoded, err := e.Finish(nil)
 	if err != nil {
-		return nil
+		return nil, false
 	}
-	return encoded
+	return encoded, true
 }
 
 // Order gets the indexes of the n elements in increasing order, or nil when they already are.

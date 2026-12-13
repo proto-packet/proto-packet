@@ -143,27 +143,32 @@ func (v *Entry) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Entry{}
+	var seen [2]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "key":
-				if !r.Null() && r.NotRepeated(v.Key.Valid) {
-					v.Key.Value = r.String()
-					v.Key.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Key.Value = r.String()
+						v.Key.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Key.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "value":
-				if !r.Null() && r.NotRepeated(v.Value.Valid) {
-					v.Value.Value = uint32(r.Uint(32))
-					v.Value.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Value.Value = uint32(r.Uint(32))
+						v.Value.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Value.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -177,6 +182,7 @@ func (v *Entry) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -926,188 +932,209 @@ func (v *Collections) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Collections{}
+	var seen [10]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.One.Value)
-							(*x0) = uint32(r.Uint(32))
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x0 := protopacket.Grow(&v.One.Value)
+								(*x0) = uint32(r.Uint(32))
+							}
 						}
+						v.One.Valid = true
 					}
-					v.One.Valid = true
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x1 := protopacket.Grow(&v.Two.Value)
-							(*x1) = r.String()
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x1 := protopacket.Grow(&v.Two.Value)
+								(*x1) = r.String()
+							}
 						}
+						v.Two.Valid = true
 					}
-					v.Two.Valid = true
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Three.Value)
-							x2.DecodeJSON(r)
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x2 := protopacket.Grow(&v.Three.Value)
+								x2.DecodeJSON(r)
+							}
 						}
+						v.Three.Valid = true
 					}
-					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					i3 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i3, 3) {
-							v.Four.Value[i3] = uint16(r.Uint(16))
-							i3++
+				if r.Once(&seen[3]) {
+					if !r.Null() {
+						i3 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i3, 3) {
+								v.Four.Value[i3] = uint16(r.Uint(16))
+								i3++
+							}
 						}
+						r.Len(i3, 3)
+						v.Four.Valid = true
 					}
-					r.Len(i3, 3)
-					v.Four.Valid = true
 				}
 			case "4":
-				if r.NotRepeated(v.Four.Valid) {
+				if r.Once(&seen[3]) {
 					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "five":
-				if !r.Null() && r.NotRepeated(v.Five.Valid) {
-					r.BoolArray(v.Five.Value[:])
-					v.Five.Valid = true
+				if r.Once(&seen[4]) {
+					if !r.Null() {
+						r.BoolArray(v.Five.Value[:])
+						v.Five.Valid = true
+					}
 				}
 			case "5":
-				if r.NotRepeated(v.Five.Valid) {
+				if r.Once(&seen[4]) {
 					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "six":
-				if !r.Null() && r.NotRepeated(v.Six.Valid) {
-					i4 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i4, 2) {
-							v.Six.Value[i4] = r.String()
-							i4++
+				if r.Once(&seen[5]) {
+					if !r.Null() {
+						i4 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i4, 2) {
+								v.Six.Value[i4] = r.String()
+								i4++
+							}
 						}
+						r.Len(i4, 2)
+						v.Six.Valid = true
 					}
-					r.Len(i4, 2)
-					v.Six.Valid = true
 				}
 			case "6":
-				if r.NotRepeated(v.Six.Valid) {
+				if r.Once(&seen[5]) {
 					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "seven":
-				if !r.Null() && r.NotRepeated(v.Seven.Valid) {
-					v.Seven.Value = make(map[string]uint32)
-					if r.ObjectStart() {
-						for r.More() {
-							var x5 protopacket.Entry[string, uint32]
-							x5.Key = r.KeyString()
-							x5.Value = uint32(r.Uint(32))
-							if _, ok5 := v.Seven.Value[x5.Key]; ok5 {
-								r.Fail("a repeated key")
+				if r.Once(&seen[6]) {
+					if !r.Null() {
+						v.Seven.Value = make(map[string]uint32)
+						if r.ObjectStart() {
+							for r.More() {
+								var x5 protopacket.Entry[string, uint32]
+								x5.Key = r.KeyString()
+								x5.Value = uint32(r.Uint(32))
+								if _, ok5 := v.Seven.Value[x5.Key]; ok5 {
+									r.Fail("a repeated key")
+								}
+								v.Seven.Value[x5.Key] = x5.Value
 							}
-							v.Seven.Value[x5.Key] = x5.Value
 						}
+						v.Seven.Valid = true
 					}
-					v.Seven.Valid = true
 				}
 			case "7":
-				if r.NotRepeated(v.Seven.Valid) {
+				if r.Once(&seen[6]) {
 					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "eight":
-				if !r.Null() && r.NotRepeated(v.Eight.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							var x6 protopacket.Entry[Entry, Entry]
-							if r.PairKey() {
-								x6.Key.DecodeJSON(r)
-								r.PairValue()
-								x6.Value.DecodeJSON(r)
-								r.PairEnd()
+				if r.Once(&seen[7]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								var x6 protopacket.Entry[Entry, Entry]
+								if r.PairKey() {
+									x6.Key.DecodeJSON(r)
+									r.PairValue()
+									x6.Value.DecodeJSON(r)
+									r.PairEnd()
+								}
+								v.Eight.Value = append(v.Eight.Value, x6)
 							}
-							v.Eight.Value = append(v.Eight.Value, x6)
 						}
+						if !protopacket.SortUniqueKeys(v.Eight.Value, func(a0, b0 Entry) int {
+							return protopacket.CompareEncoded(&a0, &b0)
+						}) {
+							r.Fail("a repeated key")
+						}
+						v.Eight.Valid = true
 					}
-					if !protopacket.SortUniqueKeys(v.Eight.Value, func(a0, b0 Entry) int {
-						return protopacket.CompareEncoded(&a0, &b0)
-					}) {
-						r.Fail("a repeated key")
-					}
-					v.Eight.Valid = true
 				}
 			case "8":
-				if r.NotRepeated(v.Eight.Valid) {
+				if r.Once(&seen[7]) {
 					if _, err := v.decodeField(8, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "nine":
-				if !r.Null() && r.NotRepeated(v.Nine != nil) {
-					v.Nine = new([2]Entry)
-					i7 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i7, 2) {
-							(*v.Nine)[i7].DecodeJSON(r)
-							i7++
+				if r.Once(&seen[8]) {
+					if !r.Null() {
+						v.Nine = new([2]Entry)
+						i7 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i7, 2) {
+								(*v.Nine)[i7].DecodeJSON(r)
+								i7++
+							}
 						}
+						r.Len(i7, 2)
 					}
-					r.Len(i7, 2)
 				}
 			case "9":
-				if r.NotRepeated(v.Nine != nil) {
+				if r.Once(&seen[8]) {
 					if _, err := v.decodeField(9, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "ten":
-				if !r.Null() && r.NotRepeated(v.Ten.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x8 := protopacket.Grow(&v.Ten.Value)
-							x8.DecodeJSON(r)
+				if r.Once(&seen[9]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x8 := protopacket.Grow(&v.Ten.Value)
+								x8.DecodeJSON(r)
+							}
 						}
+						if !protopacket.SortUnique(v.Ten.Value, func(a0, b0 Entry) int {
+							return protopacket.CompareEncoded(&a0, &b0)
+						}) {
+							r.Fail("a repeated element")
+						}
+						v.Ten.Valid = true
 					}
-					if !protopacket.SortUnique(v.Ten.Value, func(a0, b0 Entry) int {
-						return protopacket.CompareEncoded(&a0, &b0)
-					}) {
-						r.Fail("a repeated element")
-					}
-					v.Ten.Valid = true
 				}
 			case "10":
-				if r.NotRepeated(v.Ten.Valid) {
+				if r.Once(&seen[9]) {
 					if _, err := v.decodeField(10, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1121,6 +1148,7 @@ func (v *Collections) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

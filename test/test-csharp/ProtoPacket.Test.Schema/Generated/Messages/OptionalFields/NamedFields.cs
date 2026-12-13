@@ -298,7 +298,7 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<g
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Messages.OptionalFields.GeneralFields?> field0 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("one"u8))
@@ -326,7 +326,7 @@ public readonly struct NamedFieldsCodec : global::ProtoPacket.Codecs.IRefCodec<g
         return new global::ProtoPacket.Test.Messages.OptionalFields.NamedFields
         {
             One = field0.Option,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

@@ -126,10 +126,7 @@ func (h *handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeText(w, http.StatusRequestEntityTooLarge, "Content Too Large")
 		return
 	} else if err != nil {
-		writeError(w, &protopacket.ServiceError{
-			Reason:  protopacket.ReasonBadRequest,
-			Message: protopacket.Some(err.Error()),
-		})
+		writeError(w, &protopacket.ServiceError{Reason: protopacket.ReasonBadRequest})
 		return
 	}
 	response, err := h.service.Handle(ctx, call, format, request)
@@ -150,6 +147,9 @@ func callFormat(r *http.Request) (protopacket.Format, bool) {
 		return protopacket.FormatFromName(name)
 	}
 	if contentType := r.Header.Values("Content-Type"); len(contentType) > 0 {
+		if len(contentType) > 1 {
+			return protopacket.FormatBinary, false
+		}
 		mediaType, _, _ := strings.Cut(contentType[0], ";")
 		if !isASCII(mediaType) {
 			return protopacket.FormatBinary, false

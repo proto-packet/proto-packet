@@ -432,7 +432,7 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(8)
 	} else {
-		var seen [7]bool
+		var seen [8]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -486,17 +486,19 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "seven":
-					if !r.Null() && r.NotRepeated(v.Seven.Valid) {
-						if r.ArrayStart() {
-							for r.Next() {
-								x12 := protopacket.Grow(&v.Seven.Value)
-								(*x12) = uint16(r.Uint(16))
+					if r.Once(&seen[6]) {
+						if !r.Null() {
+							if r.ArrayStart() {
+								for r.Next() {
+									x12 := protopacket.Grow(&v.Seven.Value)
+									(*x12) = uint16(r.Uint(16))
+								}
 							}
+							v.Seven.Valid = true
 						}
-						v.Seven.Valid = true
 					}
 				case "eight":
-					if r.Once(&seen[6]) {
+					if r.Once(&seen[7]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x13 := protopacket.Grow(&v.Eight)
@@ -515,7 +517,7 @@ func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[3], "four")
 		r.Require(seen[4], "five")
 		r.Require(seen[5], "six")
-		r.Require(seen[6], "eight")
+		r.Require(seen[7], "eight")
 	}
 	r.Exit()
 }

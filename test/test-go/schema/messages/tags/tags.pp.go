@@ -144,27 +144,32 @@ func (v *EdgeTags) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = EdgeTags{}
+	var seen [2]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "min":
-				if !r.Null() && r.NotRepeated(v.Min.Valid) {
-					v.Min.Value = uint32(r.Uint(32))
-					v.Min.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Min.Value = uint32(r.Uint(32))
+						v.Min.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Min.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "max":
-				if !r.Null() && r.NotRepeated(v.Max.Valid) {
-					v.Max.Value = uint32(r.Uint(32))
-					v.Max.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Max.Value = uint32(r.Uint(32))
+						v.Max.Valid = true
+					}
 				}
 			case "65535":
-				if r.NotRepeated(v.Max.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(65535, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -178,6 +183,7 @@ func (v *EdgeTags) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -495,38 +501,45 @@ func (v *UnorderedTags) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = UnorderedTags{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = r.String()
-					v.Three.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Three.Value = r.String()
+						v.Three.Valid = true
+					}
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = r.String()
-					v.One.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.One.Value = r.String()
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.String()
-					v.Two.Valid = true
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Two.Value = r.String()
+						v.Two.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -540,6 +553,7 @@ func (v *UnorderedTags) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

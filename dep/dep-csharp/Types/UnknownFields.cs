@@ -18,7 +18,23 @@ namespace ProtoPacket;
 public sealed class UnknownFields
     : IEquatable<UnknownFields>, IEnumerable<KeyValuePair<ushort, byte[]>>
 {
-    private readonly List<KeyValuePair<ushort, byte[]>> _fields = [];
+    private readonly List<KeyValuePair<ushort, byte[]>> _fields;
+
+    /// <summary>
+    /// Creates a new empty unknown fields collection.
+    /// </summary>
+    public UnknownFields()
+    {
+        _fields = [];
+    }
+
+    /// <summary>
+    /// Creates a new unknown fields collection from already sorted and unique fields.
+    /// </summary>
+    internal UnknownFields(List<KeyValuePair<ushort, byte[]>> sortedFields)
+    {
+        _fields = sortedFields;
+    }
 
     /// <summary>
     /// Gets the number of fields.

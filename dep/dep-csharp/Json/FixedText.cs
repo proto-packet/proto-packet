@@ -14,10 +14,10 @@ internal static class FixedText
     /// <exception cref="InvalidOperationException">The precision isn't from the <paramref name="least"/> to the <paramref name="most"/>, or the scale is more.</exception>
     public static UInt128 MaxScaled(int precision, int scale, int least, int most)
     {
-        if (precision < least || precision > most || scale > precision)
+        if (precision < least || precision > most || scale < 0 || scale > precision)
         {
             throw new InvalidOperationException(
-                $"fixed<{precision}, {scale}> needs a precision from {least} to {most} and a scale up to it");
+                $"fixed<{precision}, {scale}> needs a precision from {least} to {most} and a scale from 0 to it");
         }
         UInt128 max = UInt128.Zero;
         for (int digit = 0; digit < precision; digit++)
@@ -71,13 +71,35 @@ internal static class FixedText
         {
             return false;
         }
-        foreach (char digit in string.Concat(integer, fraction))
+        foreach (char digit in integer)
         {
-            if (!char.IsAsciiDigit(digit) || magnitude > (max - (uint)(digit - '0')) / 10)
+            if (!char.IsAsciiDigit(digit))
             {
                 return false;
             }
-            magnitude = magnitude * 10 + (uint)(digit - '0');
+            if (magnitude == UInt128.Zero && digit == '0')
+            {
+                continue;
+            }
+            uint value = (uint)(digit - '0');
+            if (magnitude > (max - value) / 10)
+            {
+                return false;
+            }
+            magnitude = magnitude * 10 + value;
+        }
+        foreach (char digit in fraction)
+        {
+            if (!char.IsAsciiDigit(digit))
+            {
+                return false;
+            }
+            uint value = (uint)(digit - '0');
+            if (magnitude > (max - value) / 10)
+            {
+                return false;
+            }
+            magnitude = magnitude * 10 + value;
         }
         for (int index = fraction.Length; index < scale; index++)
         {

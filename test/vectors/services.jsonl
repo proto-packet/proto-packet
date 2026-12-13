@@ -32,3 +32,11 @@
 {"service":"services.Names","call":"new","format":"binary","request":"01000000","response":"05000000"}
 {"service":"services.Names","call":"type","format":"json","request":"1","response":"2"}
 {"service":"services.Silent","call":"anything","format":"binary","request":"","status":404}
+{"service":"services.Greeter","call":"greet","format":"binary","request":"c0ff0000000000000000","status":400}
+{"service":"services.Greeter","call":"greet","format":"json","request":"{\"name\":null,\"name\":\"Ada\"}","status":400}
+{"service":"services.Greeter","call":"greet","format":"json","request":"{\"name\":\"Ada\",\"name\":null}","status":400}
+{"service":"services.Greeter","call":"greet","format":"json","request":"{\"name\":null,\"name\":null}","status":400}
+{"service":"services.Greeter","call":"greet","format":"json","request":"{\"name\":null,\"1\":\"QWRh\"}","status":400}
+{"service":"services.Greeter","call":"greet","format":"json","request":"{\"name\":\"\\uD800\"}","status":400}
+{"service":"services.Greeter","call":"step","format":"json","request":"{\"x\":1,\"y\":2,\"x\":3}","status":400}
+{"service":"services.Names","call":"type","format":"json","request":"-0","status":400}

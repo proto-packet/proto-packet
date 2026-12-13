@@ -12,6 +12,7 @@ namespace ProtoPacket.Codecs;
 public struct JsonField<T>
 {
     private T _value;
+    private bool _seen;
 
     /// <summary>
     /// Checks if the field is set.
@@ -48,15 +49,21 @@ public struct JsonField<T>
     /// <remarks>
     /// The reader is on the name of the property.
     /// </remarks>
-    /// <exception cref="PacketException">The value isn't valid, or the field is set.</exception>
+    /// <exception cref="PacketException">The value isn't valid, or the field is repeated.</exception>
     public void ReadOptional<TCodec>(ref Utf8JsonReader reader, int levels, string name)
         where TCodec : ICodec<T>
     {
         JsonRead.Value(ref reader);
-        if (reader.TokenType != JsonTokenType.Null)
+        if (reader.TokenType == JsonTokenType.Null)
         {
-            Set(TCodec.ReadJson(ref reader, levels), name);
+            if (_seen)
+            {
+                throw JsonRead.Repeated($"field `{name}`");
+            }
+            _seen = true;
+            return;
         }
+        Set(TCodec.ReadJson(ref reader, levels), name);
     }
 
     /// <summary>
@@ -75,14 +82,15 @@ public struct JsonField<T>
     /// <summary>
     /// Sets the <paramref name="value"/> of the field with the <paramref name="name"/>.
     /// </summary>
-    /// <exception cref="PacketException">The field is set.</exception>
+    /// <exception cref="PacketException">The field is repeated.</exception>
     public void Set(T value, string name)
     {
-        if (IsSet)
+        if (_seen)
         {
             throw JsonRead.Repeated($"field `{name}`");
         }
         _value = value;
+        _seen = true;
         IsSet = true;
     }
 

@@ -366,7 +366,7 @@ public readonly struct UnorderedTagsCodec : global::ProtoPacket.Codecs.IRefCodec
         global::ProtoPacket.Codecs.JsonField<string> field0 = default;
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;
         global::ProtoPacket.Codecs.JsonField<string> field2 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("three"u8))
@@ -410,7 +410,7 @@ public readonly struct UnorderedTagsCodec : global::ProtoPacket.Codecs.IRefCodec
             Three = field0.IsSet ? field0.Value : null,
             One = field1.IsSet ? field1.Value : null,
             Two = field2.IsSet ? field2.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

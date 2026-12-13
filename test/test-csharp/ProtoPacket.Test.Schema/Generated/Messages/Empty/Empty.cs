@@ -261,7 +261,7 @@ public readonly struct EmptyCodec : global::ProtoPacket.Codecs.IRefCodec<global:
     {
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             ushort tag = global::ProtoPacket.Codecs.JsonRead.Tag(ref reader);
@@ -278,7 +278,7 @@ public readonly struct EmptyCodec : global::ProtoPacket.Codecs.IRefCodec<global:
         }
         return new global::ProtoPacket.Test.Messages.Empty_.Empty
         {
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

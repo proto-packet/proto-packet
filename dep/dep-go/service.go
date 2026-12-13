@@ -142,7 +142,7 @@ func DecodeRequest(
 
 // EncodeResponse encodes the response of a call in the format, with the fns that encode the type.
 //
-// A response that can't be encoded is an InternalServerError, with the reason as the message.
+// A response that can't be encoded is an InternalServerError.
 // A format the runtime doesn't have is an UnsupportedMediaType.
 func EncodeResponse(
 	format Format,
@@ -164,7 +164,7 @@ func EncodeResponse(
 		return nil, &ServiceError{Reason: ReasonUnsupportedMediaType}
 	}
 	if err != nil {
-		return nil, &ServiceError{Reason: ReasonInternalServerError, Message: Some(err.Error())}
+		return nil, &ServiceError{Reason: ReasonInternalServerError}
 	}
 	return response, nil
 }

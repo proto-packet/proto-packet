@@ -120,16 +120,19 @@ func (v *A) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = A{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = uint8(r.Uint(8))
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value = uint8(r.Uint(8))
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -143,6 +146,7 @@ func (v *A) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

@@ -228,6 +228,10 @@ class IntCodec(Codec[int]):
         return value
 
     def encode(self, v: int, out: bytearray, levels: int) -> None:
+        if isinstance(v, bool):
+            encode_error(
+                Reason.OUT_OF_RANGE, f"{v!r} isn't a value of its integer type"
+            )
         out += self._struct.pack(v)
 
     def read(self, m: memoryview, s: int, e: int) -> Any:
@@ -239,6 +243,8 @@ class IntCodec(Codec[int]):
         return values
 
     def encode_packed(self, values: Sequence[int], out: bytearray, levels: int) -> None:
+        if any(isinstance(v, bool) for v in values):
+            encode_error(Reason.OUT_OF_RANGE, "a bool isn't a value of an integer type")
         out += struct.pack(f"<{len(values)}{self._code}", *values)
 
     def check(self, v: int) -> int:
@@ -291,7 +297,7 @@ class Int128Codec(IntCodec):
         return int.from_bytes(b[s:e], "little", signed=self._signed)
 
     def encode(self, v: int, out: bytearray, levels: int) -> None:
-        out += v.to_bytes(16, "little", signed=self._signed)
+        out += self.raw(v)
 
     def read(self, m: memoryview, s: int, e: int) -> Any:
         return int.from_bytes(m[s:e], "little", signed=self._signed)
@@ -300,6 +306,10 @@ class Int128Codec(IntCodec):
         return int.from_bytes(raw, "little", signed=self._signed)
 
     def raw(self, v: int) -> Any:
+        if isinstance(v, bool):
+            encode_error(
+                Reason.OUT_OF_RANGE, f"{v!r} isn't a value of its integer type"
+            )
         return v.to_bytes(16, "little", signed=self._signed)
 
     def decode_packed(self, b: bytes, s: int, e: int, levels: int) -> tuple[int, ...]:
@@ -310,9 +320,8 @@ class Int128Codec(IntCodec):
         )
 
     def encode_packed(self, values: Sequence[int], out: bytearray, levels: int) -> None:
-        signed: bool = self._signed
         for v in values:
-            out += v.to_bytes(16, "little", signed=signed)
+            out += self.raw(v)
 
     def read_json(self, j: Any, levels: int) -> int:
         if type(j) is int and not -(2**63) <= j < 2**64:
@@ -327,18 +336,24 @@ _F32_NAN_BITS: Final = 0x7FC0_0000
 _F64_NAN_BITS: Final = 0x7FF8_0000_0000_0000
 
 
-def check_f32(b: bytes, s: int) -> None:
+def check_f32(b: bytes, s: int) -> float:
     """Checks the `f32` at `s`, which is `0.0` or a NaN, is `0.0` or the one NaN."""
     bits: int = int.from_bytes(b[s : s + 4], "little")
-    if bits != 0 and bits != _F32_NAN_BITS:
-        decode_error(Reason.INVALID_FLOAT)
+    if bits == 0:
+        return 0.0
+    if bits == _F32_NAN_BITS:
+        return NAN
+    decode_error(Reason.INVALID_FLOAT)
 
 
-def check_f64(b: bytes, s: int) -> None:
+def check_f64(b: bytes, s: int) -> float:
     """Checks the `f64` at `s`, which is `0.0` or a NaN, is `0.0` or the one NaN."""
     bits: int = int.from_bytes(b[s : s + 8], "little")
-    if bits != 0 and bits != _F64_NAN_BITS:
-        decode_error(Reason.INVALID_FLOAT)
+    if bits == 0:
+        return 0.0
+    if bits == _F64_NAN_BITS:
+        return NAN
+    decode_error(Reason.INVALID_FLOAT)
 
 
 def canonical(v: float) -> float:
@@ -515,7 +530,7 @@ class CharCodec(Codec[str]):
         return v
 
     def read_key_text(self, text: str) -> str:
-        if len(text) != 1:
+        if len(text) != 1 or 0xD800 <= ord(text) <= 0xDFFF:
             fail(f"expected one character, got {json_string(text)}")
         return text
 
@@ -559,15 +574,24 @@ class UuidCodec(Codec[uuid.UUID]):
         return str(v)
 
     def read_key_text(self, text: str) -> uuid.UUID:
-        if len(text) != 36:
-            fail(f"expected a `uuid`, got {json_string(text)}")
-        try:
-            value: uuid.UUID = uuid.UUID(text)
-        except ValueError:
-            fail(f"expected a `uuid`, got {json_string(text)}")
-        if str(value) != text.lower():
-            fail(f"expected a `uuid`, got {json_string(text)}")
-        return value
+        body: str = text
+        if len(body) == 45 and body.startswith("urn:uuid:"):
+            body = body[9:]
+        elif len(body) == 38 and body.startswith("{") and body.endswith("}"):
+            body = body[1:-1]
+        if len(body) == 32:
+            if not all(ch in "0123456789abcdefABCDEF" for ch in body):
+                fail(f"expected a `uuid`, got {json_string(text)}")
+            return uuid.UUID(hex=body)
+        if len(body) == 36:
+            try:
+                value: uuid.UUID = uuid.UUID(body)
+            except ValueError:
+                fail(f"expected a `uuid`, got {json_string(text)}")
+            if str(value) != body.lower():
+                fail(f"expected a `uuid`, got {json_string(text)}")
+            return value
+        fail(f"expected a `uuid`, got {json_string(text)}")
 
 
 def to_str(b: bytes, s: int, e: int) -> str:
@@ -615,6 +639,10 @@ class StringCodec(Codec[str]):
         return v
 
     def read_key_text(self, text: str) -> str:
+        try:
+            text.encode("utf-8")
+        except UnicodeEncodeError:
+            fail("a string with a surrogate")
         return text
 
 

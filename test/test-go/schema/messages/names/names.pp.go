@@ -288,93 +288,110 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = FunctionNames{}
+	var seen [8]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "default":
-				if !r.Null() && r.NotRepeated(v.Default.Valid) {
-					v.Default.Value = uint8(r.Uint(8))
-					v.Default.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Default.Value = uint8(r.Uint(8))
+						v.Default.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Default.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "new":
-				if !r.Null() && r.NotRepeated(v.New.Valid) {
-					v.New.Value = uint8(r.Uint(8))
-					v.New.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.New.Value = uint8(r.Uint(8))
+						v.New.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.New.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "validate":
-				if !r.Null() && r.NotRepeated(v.Validate.Valid) {
-					v.Validate.Value = uint8(r.Uint(8))
-					v.Validate.Valid = true
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Validate.Value = uint8(r.Uint(8))
+						v.Validate.Valid = true
+					}
 				}
 			case "3":
-				if r.NotRepeated(v.Validate.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "as_bytes":
-				if !r.Null() && r.NotRepeated(v.AsBytes.Valid) {
-					v.AsBytes.Value = uint8(r.Uint(8))
-					v.AsBytes.Valid = true
+				if r.Once(&seen[3]) {
+					if !r.Null() {
+						v.AsBytes.Value = uint8(r.Uint(8))
+						v.AsBytes.Valid = true
+					}
 				}
 			case "4":
-				if r.NotRepeated(v.AsBytes.Valid) {
+				if r.Once(&seen[3]) {
 					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "unknown_fields":
-				if !r.Null() && r.NotRepeated(v.UnknownFields_.Valid) {
-					v.UnknownFields_.Value = uint8(r.Uint(8))
-					v.UnknownFields_.Valid = true
+				if r.Once(&seen[4]) {
+					if !r.Null() {
+						v.UnknownFields_.Value = uint8(r.Uint(8))
+						v.UnknownFields_.Valid = true
+					}
 				}
 			case "5":
-				if r.NotRepeated(v.UnknownFields_.Valid) {
+				if r.Once(&seen[4]) {
 					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "encode_to_vec":
-				if !r.Null() && r.NotRepeated(v.EncodeToVec.Valid) {
-					v.EncodeToVec.Value = uint8(r.Uint(8))
-					v.EncodeToVec.Valid = true
+				if r.Once(&seen[5]) {
+					if !r.Null() {
+						v.EncodeToVec.Value = uint8(r.Uint(8))
+						v.EncodeToVec.Valid = true
+					}
 				}
 			case "6":
-				if r.NotRepeated(v.EncodeToVec.Valid) {
+				if r.Once(&seen[5]) {
 					if _, err := v.decodeField(6, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "min":
-				if !r.Null() && r.NotRepeated(v.Min.Valid) {
-					v.Min.Value = uint8(r.Uint(8))
-					v.Min.Valid = true
+				if r.Once(&seen[6]) {
+					if !r.Null() {
+						v.Min.Value = uint8(r.Uint(8))
+						v.Min.Valid = true
+					}
 				}
 			case "7":
-				if r.NotRepeated(v.Min.Valid) {
+				if r.Once(&seen[6]) {
 					if _, err := v.decodeField(7, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "into":
-				if !r.Null() && r.NotRepeated(v.Into.Valid) {
-					v.Into.Value = uint8(r.Uint(8))
-					v.Into.Valid = true
+				if r.Once(&seen[7]) {
+					if !r.Null() {
+						v.Into.Value = uint8(r.Uint(8))
+						v.Into.Valid = true
+					}
 				}
 			case "8":
-				if r.NotRepeated(v.Into.Valid) {
+				if r.Once(&seen[7]) {
 					if _, err := v.decodeField(8, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -388,6 +405,7 @@ func (v *FunctionNames) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -842,27 +860,32 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = ClearNames{}
+	var seen [2]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "name":
-				if !r.Null() && r.NotRepeated(v.Name.Valid) {
-					v.Name.Value = uint8(r.Uint(8))
-					v.Name.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Name.Value = uint8(r.Uint(8))
+						v.Name.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Name.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "clear_name":
-				if !r.Null() && r.NotRepeated(v.ClearName.Valid) {
-					v.ClearName.Value = uint8(r.Uint(8))
-					v.ClearName.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.ClearName.Value = uint8(r.Uint(8))
+						v.ClearName.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.ClearName.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -876,6 +899,7 @@ func (v *ClearNames) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

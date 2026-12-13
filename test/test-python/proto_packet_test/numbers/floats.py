@@ -708,9 +708,9 @@ class _Halves__Codec(pps.StructCodec[Halves]):
         pps.check_size(s, e, 4)
         a_, b_ = _Halves__S0.unpack_from(b, s)
         if a_ == 0.0 or a_ != a_:
-            pps.check_f16(b, s)
+            a_ = pps.check_f16(b, s)
         if b_ == 0.0 or b_ != b_:
-            pps.check_f16(b, s + 2)
+            b_ = pps.check_f16(b, s + 2)
         return Halves(a_, b_)
 
     def encode(self, v: Halves, out: bytearray, levels: int) -> None:
@@ -740,9 +740,9 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
             pps.invalid_bits()
         p = pps.tail(s + 69, e, (e0, e1, e2, e3))
         if one_ == 0.0 or one_ != one_:
-            pps.check_f16(b, s)
-        if three_ == 0.0 or three_ != three_:
-            pps.check_f16(b, s + 18)
+            one_ = pps.check_f16(b, s)
+        if bits & 1 and (three_ == 0.0 or three_ != three_):
+            three_ = pps.check_f16(b, s + 18)
         three_ = three_ if bits & 1 else pps.zeros(b, s + 18, s + 20)
         four_ = pps.F128.of(four_) if bits & 2 else pps.zeros(b, s + 20, s + 36)
         return FloatFields(

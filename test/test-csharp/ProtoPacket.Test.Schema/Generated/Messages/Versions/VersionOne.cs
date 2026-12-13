@@ -330,7 +330,7 @@ public readonly struct VersionOneCodec : global::ProtoPacket.Codecs.IRefCodec<gl
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("id"u8))
@@ -366,7 +366,7 @@ public readonly struct VersionOneCodec : global::ProtoPacket.Codecs.IRefCodec<gl
         {
             Id = field0.IsSet ? field0.Value : null,
             Name = field1.IsSet ? field1.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

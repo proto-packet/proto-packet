@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Numerics;
+using System.Text;
 
 namespace ProtoPacket.Codecs;
 
@@ -8,15 +9,10 @@ namespace ProtoPacket.Codecs;
 /// The text of an <c>f128</c>, which is its shortest decimal that is read back as it.
 /// </summary>
 /// <remarks>
-/// The math is exact, with integers of any size, so it is slow but never wrong.
+/// It uses exact interval arithmetic on big integers to extract the shortest digits in one pass.
 /// </remarks>
 internal static class Float128Text
 {
-    /// <summary>
-    /// The most significant digits any float needs to be read back as itself.
-    /// </summary>
-    private const int MaxDigits = 36;
-
     /// <summary>
     /// The largest exponent of the first digit of a finite float.
     /// </summary>
@@ -79,88 +75,99 @@ internal static class Float128Text
         {
             return Decimal.Create(false, "", 0);
         }
-        double top = 127 - (int)UInt128.LeadingZeroCount(significand) + bitExponent;
-        long sciExponent = (long)Math.Floor(top * 0.301029995663981195213738894724493027);
-        Decimal number = Decimal.Create(isNegative, "", 0);
-        for (int length = 1; length <= MaxDigits; length++)
+        bool isEven = (significand & 1) == 0;
+        bool asymmetric = significand == (UInt128.One << Float128.FractionBits)
+            && bitExponent > Float128.MinBitExponent;
+        (UInt128 valNum, UInt128 dLoNum, UInt128 dHiNum, int commonExp) = asymmetric
+            ? (significand << 2, UInt128.One, (UInt128)2, bitExponent - 2)
+            : (significand << 1, UInt128.One, UInt128.One, bitExponent - 1);
+
+        UInt128 hiNum = valNum + dHiNum;
+        double topHi = 127 - (int)UInt128.LeadingZeroCount(hiNum) + commonExp;
+        long k = (long)Math.Floor(topHi * 0.301029995663981195213738894724493027);
+
+        BigInteger rVal = valNum;
+        BigInteger dLo = dLoNum;
+        BigInteger dHi = dHiNum;
+        BigInteger s = BigInteger.One;
+        if (commonExp >= 0)
         {
-            (BigInteger digits, long exponent) = RoundToDigits(
-                significand, bitExponent, length, ref sciExponent);
-            string text = digits.ToString(CultureInfo.InvariantCulture);
-            number = Decimal.Create(isNegative, text, exponent);
-            if (FromDecimal(number) == value)
+            rVal <<= commonExp;
+            dLo <<= commonExp;
+            dHi <<= commonExp;
+        }
+        else
+        {
+            s <<= -commonExp;
+        }
+        if (k >= 0)
+        {
+            s *= BigInteger.Pow(10, (int)k);
+        }
+        else
+        {
+            BigInteger pow = BigInteger.Pow(10, (int)-k);
+            rVal *= pow;
+            dLo *= pow;
+            dHi *= pow;
+        }
+
+        while (true)
+        {
+            BigInteger hi = rVal + dHi;
+            BigInteger tenS = s * 10;
+            if (hi > tenS || (isEven && hi == tenS))
+            {
+                s = tenS;
+                k++;
+            }
+            else if (hi < s || (!isEven && hi == s))
+            {
+                rVal *= 10;
+                dLo *= 10;
+                dHi *= 10;
+                k--;
+            }
+            else
             {
                 break;
             }
         }
-        return number;
-    }
 
-    /// <summary>
-    /// Rounds the significand times 2 to the exponent to the <paramref name="length"/> of digits, with ties to even.
-    /// </summary>
-    /// <remarks>
-    /// <list type="bullet">
-    /// <item>The <paramref name="sciExponent"/> is a guess of the exponent of the first digit, which is fixed in place.</item>
-    /// <item>The result is the digits and the exponent of 10 they are multiplied by.</item>
-    /// </list>
-    /// </remarks>
-    private static (BigInteger Digits, long Exponent) RoundToDigits(
-        UInt128 significand, int bitExponent, int length, ref long sciExponent)
-    {
-        BigInteger min = BigInteger.Pow(10, length - 1);
-        BigInteger max = BigInteger.Pow(10, length);
+        StringBuilder digits = new StringBuilder(36);
         while (true)
         {
-            long exponent = sciExponent - length + 1;
-            (BigInteger numerator, BigInteger denominator) = Scaled(significand, bitExponent, -exponent);
-            BigInteger digits = BigInteger.DivRem(numerator, denominator, out BigInteger rest);
-            if (digits >= max)
+            int digit = (int)BigInteger.DivRem(rVal, s, out rVal);
+            bool lowOk = isEven ? rVal <= dLo : rVal < dLo;
+            BigInteger hiRem = rVal + dHi;
+            bool highOk = isEven ? hiRem >= s : hiRem > s;
+            if (!lowOk && !highOk)
             {
-                sciExponent++;
+                digits.Append((char)('0' + digit));
+                rVal *= 10;
+                dLo *= 10;
+                dHi *= 10;
+                k--;
             }
-            else if (digits < min)
+            else if (lowOk && !highOk)
             {
-                sciExponent--;
+                digits.Append((char)('0' + digit));
+                break;
+            }
+            else if (!lowOk && highOk)
+            {
+                digits.Append((char)('0' + digit + 1));
+                break;
             }
             else
             {
-                digits += IsRoundUp(rest, denominator, digits) ? 1 : 0;
-                if (digits == max)
-                {
-                    sciExponent++;
-                    return (min, exponent + 1);
-                }
-                return (digits, exponent);
+                int cmp = BigInteger.Compare(rVal << 1, s);
+                int chosen = cmp < 0 ? digit : cmp > 0 ? digit + 1 : digit + (digit & 1);
+                digits.Append((char)('0' + chosen));
+                break;
             }
         }
-    }
-
-    /// <summary>
-    /// Gets the significand times 2 to the exponent times 10 to the <paramref name="scale"/>, as a fraction.
-    /// </summary>
-    private static (BigInteger Numerator, BigInteger Denominator) Scaled(
-        UInt128 significand, int bitExponent, long scale)
-    {
-        BigInteger numerator = significand;
-        BigInteger denominator = BigInteger.One;
-        if (bitExponent >= 0)
-        {
-            numerator <<= bitExponent;
-        }
-        else
-        {
-            denominator <<= -bitExponent;
-        }
-        if (scale >= 0)
-        {
-            numerator *= BigInteger.Pow(10, (int)scale);
-        }
-        else
-        {
-            denominator *= BigInteger.Pow(10, (int)-scale);
-        }
-        return (numerator, denominator);
+        return Decimal.Create(isNegative, digits.ToString(), k);
     }
 
     /// <summary>
@@ -272,9 +279,9 @@ internal static class Float128Text
     private readonly struct Decimal
     {
         /// <summary>
-        /// The most significant digits of a parsed number, since the math of more is slow.
+        /// The maximum number of exact significant digits retained before sticky truncation.
         /// </summary>
-        private const int MaxDigits = 1000;
+        private const int MaxDigits = 11_600;
 
         /// <summary>
         /// The largest exponent of a parsed number, which any larger one is clamped to.
@@ -283,6 +290,11 @@ internal static class Float128Text
         /// No float type has a value near this, so a clamped number is still 0 or infinite.
         /// </remarks>
         private const long MaxExponent = 1_000_000;
+
+        /// <summary>
+        /// The bound on the raw parsed exponent before adding the decimal-point shift.
+        /// </summary>
+        private const long MaxRawExponent = 1_000_000_000_000;
 
         private readonly string _digits;
 
@@ -333,7 +345,8 @@ internal static class Float128Text
         /// <list type="bullet">
         /// <item>The text is an optional <c>-</c>, digits, an optional <c>.</c> and digits, and an optional exponent.</item>
         /// <item>The exponent is an <c>e</c> or an <c>E</c>, an optional sign and digits.</item>
-        /// <item>Text with more than 1000 significant digits is rejected.</item>
+        /// <item>Leading and trailing zeros are trimmed on the input slices before any allocation.</item>
+        /// <item>Significant digits past <see cref="MaxDigits"/> are folded into a trailing sticky <c>1</c>.</item>
         /// </list>
         /// </remarks>
         public static Decimal? Parse(ReadOnlySpan<char> text)
@@ -356,13 +369,78 @@ internal static class Float128Text
                     return null;
                 }
             }
-            if (ParseExponent(rest) is not long exponent)
+            if (ParseExponent(rest) is not long rawExponent)
             {
                 return null;
             }
-            string digits = string.Concat(integer, fraction);
-            Decimal number = Create(isNegative, digits, exponent - fraction.Length);
-            return number._digits.Length <= MaxDigits ? number : null;
+
+            int intStart = integer.IndexOfAnyExcept('0');
+            if (intStart < 0)
+            {
+                intStart = integer.Length;
+            }
+            int fracLast = fraction.LastIndexOfAnyExcept('0');
+            int fracEnd = fracLast < 0 ? 0 : fracLast + 1;
+
+            ReadOnlySpan<char> head;
+            ReadOnlySpan<char> tail;
+            long shift;
+            if (intStart < integer.Length)
+            {
+                if (fracEnd > 0)
+                {
+                    head = integer[intStart..];
+                    tail = fraction[..fracEnd];
+                    shift = -fracEnd;
+                }
+                else
+                {
+                    int intLast = integer.LastIndexOfAnyExcept('0');
+                    int intEnd = intLast < 0 ? intStart : intLast + 1;
+                    head = integer[intStart..intEnd];
+                    tail = [];
+                    shift = integer.Length - intEnd;
+                }
+            }
+            else if (fracEnd > 0)
+            {
+                ReadOnlySpan<char> activeFraction = fraction[..fracEnd];
+                int fracStart = activeFraction.IndexOfAnyExcept('0');
+                if (fracStart < 0)
+                {
+                    fracStart = fracEnd;
+                }
+                head = activeFraction[fracStart..];
+                tail = [];
+                shift = -fracEnd;
+            }
+            else
+            {
+                return new Decimal(isNegative, "", 0);
+            }
+
+            int totalLength = head.Length + tail.Length;
+            string digits;
+            long extraExponent;
+            if (totalLength <= MaxDigits)
+            {
+                digits = string.Concat(head, tail);
+                extraExponent = 0;
+            }
+            else
+            {
+                int takeHead = Math.Min(head.Length, MaxDigits);
+                int takeTail = MaxDigits - takeHead;
+                char[] buffer = new char[MaxDigits + 1];
+                head[..takeHead].CopyTo(buffer);
+                tail[..takeTail].CopyTo(buffer.AsSpan(takeHead));
+                buffer[MaxDigits] = '1';
+                digits = new string(buffer);
+                extraExponent = totalLength - (MaxDigits + 1);
+            }
+            long netExponent = rawExponent + shift + extraExponent;
+            long exponent = Math.Clamp(netExponent, -MaxExponent, MaxExponent);
+            return new Decimal(isNegative, digits, exponent);
         }
 
         /// <summary>
@@ -451,7 +529,7 @@ internal static class Float128Text
             long exponent = 0;
             foreach (char digit in digits)
             {
-                exponent = Math.Min(exponent * 10 + (digit - '0'), MaxExponent);
+                exponent = Math.Min(exponent * 10 + (digit - '0'), MaxRawExponent);
             }
             return isNegative ? -exponent : exponent;
         }

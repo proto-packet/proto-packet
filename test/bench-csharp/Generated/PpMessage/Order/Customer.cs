@@ -387,7 +387,7 @@ public readonly struct CustomerCodec : global::ProtoPacket.Codecs.IRefCodec<glob
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;
         global::ProtoPacket.Codecs.JsonField<string> field2 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bench.PpMessage.Order_.Address> field3 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("id"u8))
@@ -439,7 +439,7 @@ public readonly struct CustomerCodec : global::ProtoPacket.Codecs.IRefCodec<glob
             Name = field1.IsSet ? field1.Value : null,
             Email = field2.IsSet ? field2.Value : null,
             Address = field3.IsSet ? field3.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

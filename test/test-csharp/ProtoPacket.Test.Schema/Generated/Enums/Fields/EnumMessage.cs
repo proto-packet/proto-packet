@@ -362,7 +362,7 @@ public readonly struct EnumMessageCodec : global::ProtoPacket.Codecs.IRefCodec<g
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Enums.Colors.Color> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Enums.Colors.Color>> field1 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.Level>> field2 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("one"u8))
@@ -406,7 +406,7 @@ public readonly struct EnumMessageCodec : global::ProtoPacket.Codecs.IRefCodec<g
             One = field0.IsSet ? field0.Value : null,
             Two = field1.IsSet ? field1.Value : null,
             Three = field2.IsSet ? field2.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

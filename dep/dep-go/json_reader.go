@@ -775,12 +775,25 @@ func (r *JSONReader) Bytes() []byte {
 
 // ByteArray reads the bytes of the target from padded base-64 text of exactly as many bytes.
 func (r *JSONReader) ByteArray(target []byte) {
-	v := r.Bytes()
-	if r.err == nil && len(v) != len(target) {
-		r.Fail("base-64 of " + strconv.Itoa(len(v)) + " bytes, not " + strconv.Itoa(len(target)))
+	text, ok := r.text()
+	if !ok {
 		return
 	}
-	copy(target, v)
+	decodedLen, ok := base64DecodedLen(text)
+	if !ok {
+		r.Fail("invalid base-64")
+		return
+	}
+	if decodedLen != len(target) {
+		r.Fail("base-64 of " + strconv.Itoa(decodedLen) + " bytes, not " + strconv.Itoa(len(target)))
+		return
+	}
+	v, ok := decodeBase64(target[:0], text)
+	if !ok {
+		r.Fail("invalid base-64")
+		return
+	}
+	_ = v
 }
 
 // Bools reads an array of bools, & gets nil for none.
@@ -914,14 +927,33 @@ func (r *JSONReader) UnknownField(fields *UnknownFields, tag uint16) {
 		r.Fail("invalid base-64")
 		return
 	}
-	i, found := slices.BinarySearchFunc(*fields, tag, func(f UnknownField, tag uint16) int {
-		return compareOrdered(f.Tag, tag)
-	})
-	if found {
-		r.Fail("a repeated field")
+	*fields = append(*fields, UnknownField{Tag: tag, Value: value})
+}
+
+// FinishUnknownFields sorts the unknown fields by tag and fails if any tag is repeated.
+func (r *JSONReader) FinishUnknownFields(fields UnknownFields) {
+	if len(fields) < 2 {
 		return
 	}
-	*fields = slices.Insert(*fields, i, UnknownField{Tag: tag, Value: value})
+	ordered := true
+	for i := 1; i < len(fields); i++ {
+		if fields[i-1].Tag >= fields[i].Tag {
+			ordered = false
+			break
+		}
+	}
+	if ordered {
+		return
+	}
+	slices.SortFunc(fields, func(a, b UnknownField) int {
+		return compareOrdered(a.Tag, b.Tag)
+	})
+	for i := 1; i < len(fields); i++ {
+		if fields[i-1].Tag == fields[i].Tag {
+			r.Fail("a repeated field")
+			return
+		}
+	}
 }
 
 // Skip reads any value, which is ignored.
@@ -968,11 +1000,8 @@ func IsDigits(text []byte) bool {
 	return len(text) > 0
 }
 
-// ParseUint64Text parses a u64 like Rust: digits with an optional '+' & leading zeros.
+// ParseUint64Text parses a u64 as decimal digits with leading zeros allowed and no sign.
 func ParseUint64Text(text []byte) (uint64, bool) {
-	if len(text) > 0 && text[0] == '+' {
-		text = text[1:]
-	}
 	if len(text) == 0 || text[0] < '0' || text[0] > '9' {
 		return 0, false
 	}
@@ -980,17 +1009,14 @@ func ParseUint64Text(text []byte) (uint64, bool) {
 	return v, err == nil
 }
 
-// ParseInt64Text parses an i64 like Rust: digits with an optional sign & leading zeros.
+// ParseInt64Text parses an i64 as decimal digits with an optional '-' sign and leading zeros allowed.
 func ParseInt64Text(text []byte) (int64, bool) {
 	body := text
-	if len(body) > 0 && (body[0] == '+' || body[0] == '-') {
+	if len(body) > 0 && body[0] == '-' {
 		body = body[1:]
 	}
 	if len(body) == 0 || body[0] < '0' || body[0] > '9' {
 		return 0, false
-	}
-	if text[0] == '+' {
-		text = body
 	}
 	v, err := strconv.ParseInt(string(text), 10, 64)
 	return v, err == nil

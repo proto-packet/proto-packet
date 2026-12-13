@@ -158,7 +158,7 @@ func (v *EnumFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(4)
 	} else {
-		var seen [3]bool
+		var seen [4]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -167,16 +167,18 @@ func (v *EnumFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.One.DecodeJSON(r)
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two.Valid) {
-						v.Two.Value.DecodeJSON(r)
-						v.Two.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Two.Value.DecodeJSON(r)
+							v.Two.Valid = true
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						v.Three = uint8(r.Uint(8))
 					}
 				case "four":
-					if r.Once(&seen[2]) {
+					if r.Once(&seen[3]) {
 						v.Four.DecodeJSON(r)
 					}
 				default:
@@ -185,8 +187,8 @@ func (v *EnumFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
-		r.Require(seen[2], "four")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
 	}
 	r.Exit()
 }
@@ -752,7 +754,7 @@ func (v *EnumCollections) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(4)
 	} else {
-		var seen [3]bool
+		var seen [4]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -792,16 +794,18 @@ func (v *EnumCollections) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "four":
-					if !r.Null() && r.NotRepeated(v.Four.Valid) {
-						i7 := 0
-						if r.ArrayStart() {
-							for r.Next() && r.Below(i7, 2) {
-								v.Four.Value[i7].DecodeJSON(r)
-								i7++
+					if r.Once(&seen[3]) {
+						if !r.Null() {
+							i7 := 0
+							if r.ArrayStart() {
+								for r.Next() && r.Below(i7, 2) {
+									v.Four.Value[i7].DecodeJSON(r)
+									i7++
+								}
 							}
+							r.Len(i7, 2)
+							v.Four.Valid = true
 						}
-						r.Len(i7, 2)
-						v.Four.Valid = true
 					}
 				default:
 					r.Skip()
@@ -1601,54 +1605,61 @@ func (v *EnumMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = EnumMessage{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value.DecodeJSON(r)
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value.DecodeJSON(r)
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Two.Value)
-							x0.DecodeJSON(r)
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x0 := protopacket.Grow(&v.Two.Value)
+								x0.DecodeJSON(r)
+							}
 						}
+						v.Two.Valid = true
 					}
-					v.Two.Valid = true
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = make(map[colors.Color]colors.Level)
-					if r.ObjectStart() {
-						for r.More() {
-							var x1 protopacket.Entry[colors.Color, colors.Level]
-							x1.Key = protopacket.KeyEnum(r, colors.ParseColor)
-							x1.Value.DecodeJSON(r)
-							if _, ok1 := v.Three.Value[x1.Key]; ok1 {
-								r.Fail("a repeated key")
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Three.Value = make(map[colors.Color]colors.Level)
+						if r.ObjectStart() {
+							for r.More() {
+								var x1 protopacket.Entry[colors.Color, colors.Level]
+								x1.Key = protopacket.KeyEnum(r, colors.ParseColor)
+								x1.Value.DecodeJSON(r)
+								if _, ok1 := v.Three.Value[x1.Key]; ok1 {
+									r.Fail("a repeated key")
+								}
+								v.Three.Value[x1.Key] = x1.Value
 							}
-							v.Three.Value[x1.Key] = x1.Value
 						}
+						v.Three.Valid = true
 					}
-					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1662,6 +1673,7 @@ func (v *EnumMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

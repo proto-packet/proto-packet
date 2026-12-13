@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,6 +26,21 @@ namespace ProtoPacket.Services;
 /// <typeparam name="TContext">The context of a call, which every service of the router takes.</typeparam>
 public class ServiceRouter<TContext>
 {
+    /// <summary>
+    /// The default maximum request body size in bytes.
+    /// </summary>
+    public const int DefaultMaxRequestBytes = 2 * 1024 * 1024;
+
+    /// <summary>
+    /// The HTTP status code for a request body that exceeds the configured limit.
+    /// </summary>
+    private const int PayloadTooLargeStatusCode = 413;
+
+    /// <summary>
+    /// The chunk size for streaming request bodies.
+    /// </summary>
+    private const int BufferSize = 8 * 1024;
+
     /// <summary>
     /// The start of the query parameter with the name of the format of a call.
     /// </summary>
@@ -149,6 +165,99 @@ public class ServiceRouter<TContext>
         {
             return Error(ServiceErrorReason.InternalServerError, null, exception);
         }
+    }
+
+    /// <summary>
+    /// Routes an HTTP request with a streamed body, using <see cref="DefaultMaxRequestBytes"/> as the limit.
+    /// </summary>
+    public Task<HttpReply> RouteAsync(
+        HttpRequestHead request,
+        Stream body,
+        long? contentLength,
+        CancellationToken cancellationToken)
+    {
+        return RouteAsync(request, body, contentLength, DefaultMaxRequestBytes, cancellationToken);
+    }
+
+    /// <summary>
+    /// Routes an HTTP request with a streamed body, reading the body only after authorization and format checks.
+    /// </summary>
+    public async Task<HttpReply> RouteAsync(
+        HttpRequestHead request,
+        Stream body,
+        long? contentLength,
+        int maxRequestBytes,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(body);
+        ArgumentOutOfRangeException.ThrowIfNegative(maxRequestBytes);
+        if (!_calls.TryGetValue(request.Path, out (IService<TContext> Service, string Call) target))
+        {
+            return Error(ServiceErrorReason.NotFound, null);
+        }
+        if (request.Method != "POST")
+        {
+            return Error(ServiceErrorReason.MethodNotAllowed, null);
+        }
+        try
+        {
+            TContext context = await _authorizer
+                .AuthorizeAsync(target.Service.Name, target.Call, request, cancellationToken)
+                .ConfigureAwait(false);
+            string? contentType = request.Headers.GetValueOrDefault("Content-Type");
+            if (CallFormat(request.Query, contentType) is not Format format)
+            {
+                return Error(ServiceErrorReason.UnsupportedMediaType, null);
+            }
+            if (contentLength is long declared && declared > maxRequestBytes)
+            {
+                return PayloadTooLarge();
+            }
+            using MemoryStream buffer = new MemoryStream();
+            byte[] chunk = new byte[BufferSize];
+            int total = 0;
+            while (true)
+            {
+                int read = await body
+                    .ReadAsync(chunk, cancellationToken)
+                    .ConfigureAwait(false);
+                if (read == 0)
+                {
+                    break;
+                }
+                if (read > maxRequestBytes - total)
+                {
+                    return PayloadTooLarge();
+                }
+                buffer.Write(chunk, 0, read);
+                total += read;
+            }
+            ReadOnlyMemory<byte> bytes = total == 0
+                ? ReadOnlyMemory<byte>.Empty
+                : buffer.GetBuffer().AsMemory(0, total);
+            byte[] response = await target.Service
+                .HandleAsync(context, target.Call, format, bytes, cancellationToken)
+                .ConfigureAwait(false);
+            return new HttpReply(200, format.MediaType, response);
+        }
+        catch (ServiceException exception)
+        {
+            return Error(exception.Reason, exception.Detail);
+        }
+        catch (Exception exception)
+        {
+            return Error(ServiceErrorReason.InternalServerError, null, exception);
+        }
+    }
+
+    /// <summary>
+    /// Gets the reply for a request body that exceeds the configured byte limit.
+    /// </summary>
+    private static HttpReply PayloadTooLarge()
+    {
+        return new HttpReply(
+            PayloadTooLargeStatusCode, ErrorType, Encoding.UTF8.GetBytes("Payload Too Large"));
     }
 
     /// <summary>

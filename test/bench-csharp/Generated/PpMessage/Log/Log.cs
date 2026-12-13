@@ -297,7 +297,7 @@ public readonly struct LogCodec : global::ProtoPacket.Codecs.IRefCodec<global::P
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpMessage.Log_.LogEntry>> field0 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("entries"u8))
@@ -325,7 +325,7 @@ public readonly struct LogCodec : global::ProtoPacket.Codecs.IRefCodec<global::P
         return new global::ProtoPacket.Bench.PpMessage.Log_.Log
         {
             Entries = field0.IsSet ? field0.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

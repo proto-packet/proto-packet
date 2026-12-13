@@ -807,7 +807,7 @@ func (v *MapFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(7)
 	} else {
-		var seen [6]bool
+		var seen [7]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -910,30 +910,32 @@ func (v *MapFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "six":
-					if !r.Null() && r.NotRepeated(v.Six.Valid) {
-						v.Six.Value = make(map[protopacket.UUID][2]float32)
-						if r.ObjectStart() {
-							for r.More() {
-								var x17 protopacket.Entry[protopacket.UUID, [2]float32]
-								x17.Key = r.KeyUUID()
-								i18 := 0
-								if r.ArrayStart() {
-									for r.Next() && r.Below(i18, 2) {
-										x17.Value[i18] = r.Float32()
-										i18++
+					if r.Once(&seen[5]) {
+						if !r.Null() {
+							v.Six.Value = make(map[protopacket.UUID][2]float32)
+							if r.ObjectStart() {
+								for r.More() {
+									var x17 protopacket.Entry[protopacket.UUID, [2]float32]
+									x17.Key = r.KeyUUID()
+									i18 := 0
+									if r.ArrayStart() {
+										for r.Next() && r.Below(i18, 2) {
+											x17.Value[i18] = r.Float32()
+											i18++
+										}
 									}
+									r.Len(i18, 2)
+									if _, ok17 := v.Six.Value[x17.Key]; ok17 {
+										r.Fail("a repeated key")
+									}
+									v.Six.Value[x17.Key] = x17.Value
 								}
-								r.Len(i18, 2)
-								if _, ok17 := v.Six.Value[x17.Key]; ok17 {
-									r.Fail("a repeated key")
-								}
-								v.Six.Value[x17.Key] = x17.Value
 							}
+							v.Six.Valid = true
 						}
-						v.Six.Valid = true
 					}
 				case "seven":
-					if r.Once(&seen[5]) {
+					if r.Once(&seen[6]) {
 						v.Seven = make(map[uint32]empty.Empty)
 						if r.ObjectStart() {
 							for r.More() {
@@ -957,7 +959,7 @@ func (v *MapFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[2], "three")
 		r.Require(seen[3], "four")
 		r.Require(seen[4], "five")
-		r.Require(seen[5], "seven")
+		r.Require(seen[6], "seven")
 	}
 	r.Exit()
 }

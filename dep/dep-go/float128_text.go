@@ -8,24 +8,24 @@ import (
 )
 
 // The text of an f128 is its shortest decimal that is read back as the float.
-// The math is exact, with integers of any size, so it is slow but never wrong.
+// It uses exact interval arithmetic on big integers to extract the shortest digits in one pass.
 
 // The limits of the decimals of an f128.
 const (
-	// f128MaxDigits is the most significant digits any f128 needs to be read back as itself.
-	f128MaxDigits = 36
-
 	// f128MaxSciExp is the largest exponent of the first digit of a finite f128.
-	f128MaxSciExp = 4932
+	f128MaxSciExp int64 = 4932
 
 	// f128MinSciExp is the exponent of the first digit below which an f128 is 0.
-	f128MinSciExp = -4967
+	f128MinSciExp int64 = -4967
 
-	// decimalMaxDigits is the most significant digits of a parsed number, whose math is slow.
-	decimalMaxDigits = 1000
+	// decimalMaxDigits is the maximum number of exact significant digits retained before sticky truncation.
+	decimalMaxDigits = 11_600
 
 	// decimalMaxExp is the largest exponent of a parsed number, which a larger one is clamped to.
-	decimalMaxExp = 1_000_000
+	decimalMaxExp int64 = 1_000_000
+
+	// decimalMaxRawExp is the bound on the raw parsed exponent before adding the decimal-point shift.
+	decimalMaxRawExp int64 = 1_000_000_000_000
 )
 
 // decimal is a decimal number, its digits times 10^exp.
@@ -34,13 +34,13 @@ const (
 type decimal struct {
 	negative bool
 	digits   string
-	exp      int
+	exp      int64
 }
 
 // newDecimal creates the decimal of the digits times 10^exp, with the zeros at either end removed.
-func newDecimal(negative bool, digits string, exp int) decimal {
+func newDecimal(negative bool, digits string, exp int64) decimal {
 	trimmed := strings.TrimRight(digits, "0")
-	exp += len(digits) - len(trimmed)
+	exp += int64(len(digits) - len(trimmed))
 	return decimal{negative: negative, digits: strings.TrimLeft(trimmed, "0"), exp: exp}
 }
 
@@ -48,6 +48,8 @@ func newDecimal(negative bool, digits string, exp int) decimal {
 //
 // The text is an optional '-', digits, an optional '.' & digits, & an optional exponent.
 // The exponent is an 'e' or an 'E', an optional sign & digits.
+// Leading and trailing zeros are trimmed on the input slices before allocation.
+// Significant digits past decimalMaxDigits are folded into a trailing sticky '1'.
 func parseDecimal(text string) (decimal, bool) {
 	negative := strings.HasPrefix(text, "-")
 	if negative {
@@ -63,12 +65,64 @@ func parseDecimal(text string) (decimal, bool) {
 			return decimal{}, false
 		}
 	}
-	exp, ok := parseExp(text)
+	rawExp, ok := parseExp(text)
 	if !ok {
 		return decimal{}, false
 	}
-	d := newDecimal(negative, integer+fraction, exp-len(fraction))
-	return d, len(d.digits) <= decimalMaxDigits
+
+	intStart := 0
+	for intStart < len(integer) && integer[intStart] == '0' {
+		intStart++
+	}
+	fracEnd := len(fraction)
+	for fracEnd > 0 && fraction[fracEnd-1] == '0' {
+		fracEnd--
+	}
+
+	var head, tail string
+	var shift int64
+	if intStart < len(integer) {
+		if fracEnd > 0 {
+			head = integer[intStart:]
+			tail = fraction[:fracEnd]
+			shift = -int64(fracEnd)
+		} else {
+			intEnd := len(integer)
+			for intEnd > intStart && integer[intEnd-1] == '0' {
+				intEnd--
+			}
+			head = integer[intStart:intEnd]
+			shift = int64(len(integer) - intEnd)
+		}
+	} else if fracEnd > 0 {
+		fracStart := 0
+		for fracStart < fracEnd && fraction[fracStart] == '0' {
+			fracStart++
+		}
+		head = fraction[fracStart:fracEnd]
+		shift = -int64(fracEnd)
+	} else {
+		return decimal{negative: negative}, true
+	}
+
+	totalLen := len(head) + len(tail)
+	var digits string
+	var extraExp int64
+	if totalLen <= decimalMaxDigits {
+		digits = head + tail
+	} else {
+		takeHead := min(len(head), decimalMaxDigits)
+		takeTail := decimalMaxDigits - takeHead
+		buf := make([]byte, decimalMaxDigits+1)
+		copy(buf, head[:takeHead])
+		copy(buf[takeHead:], tail[:takeTail])
+		buf[decimalMaxDigits] = '1'
+		digits = string(buf)
+		extraExp = int64(totalLen - (decimalMaxDigits + 1))
+	}
+	netExp := rawExp + shift + extraExp
+	exp := min(max(netExp, -decimalMaxExp), decimalMaxExp)
+	return decimal{negative: negative, digits: digits, exp: exp}, true
 }
 
 // splitDigits splits the leading ASCII digits from the text.
@@ -81,7 +135,7 @@ func splitDigits(text string) (string, string) {
 }
 
 // parseExp parses the exponent of a number, which is empty when there is none.
-func parseExp(text string) (int, bool) {
+func parseExp(text string) (int64, bool) {
 	if text == "" {
 		return 0, true
 	}
@@ -97,9 +151,9 @@ func parseExp(text string) (int, bool) {
 	if digits == "" || rest != "" {
 		return 0, false
 	}
-	exp := 0
-	for _, c := range []byte(digits) {
-		exp = min(exp*10+int(c-'0'), decimalMaxExp)
+	var exp int64
+	for i := 0; i < len(digits); i++ {
+		exp = min(exp*10+int64(digits[i]-'0'), decimalMaxRawExp)
 	}
 	if negative {
 		return -exp, true
@@ -108,8 +162,8 @@ func parseExp(text string) (int, bool) {
 }
 
 // sciExp gets the exponent of the first digit in scientific notation. (ex: 2 for 123)
-func (d decimal) sciExp() int {
-	return d.exp + len(d.digits) - 1
+func (d decimal) sciExp() int64 {
+	return d.exp + int64(len(d.digits)) - 1
 }
 
 // text gets the text of the number, laid out like the text of an f64 in JSON.
@@ -137,19 +191,19 @@ func (d decimal) text() string {
 			expSign = "-"
 		}
 		exp := max(sciExp, -sciExp)
-		return sign + d.digits[:1] + point + d.digits[1:] + "e" + expSign + strconv.Itoa(exp)
+		return sign + d.digits[:1] + point + d.digits[1:] + "e" + expSign + strconv.FormatInt(exp, 10)
 	case d.exp >= 0:
-		return sign + d.digits + strings.Repeat("0", d.exp) + ".0"
+		return sign + d.digits + strings.Repeat("0", int(d.exp)) + ".0"
 	case sciExp >= 0:
-		return sign + d.digits[:sciExp+1] + "." + d.digits[sciExp+1:]
+		return sign + d.digits[:int(sciExp)+1] + "." + d.digits[int(sciExp)+1:]
 	default:
-		return sign + "0." + strings.Repeat("0", -sciExp-1) + d.digits
+		return sign + "0." + strings.Repeat("0", int(-sciExp)-1) + d.digits
 	}
 }
 
 // pow10 gets 10^n.
-func pow10(n int) *big.Int {
-	return new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(n)), nil)
+func pow10(n int64) *big.Int {
+	return new(big.Int).Exp(big.NewInt(10), big.NewInt(n), nil)
 }
 
 // shortest gets the shortest decimal of the float of the significand & the exponent of its lowest bit.
@@ -158,61 +212,104 @@ func (f Float128) shortest(significand *big.Int, bitExp int) decimal {
 	if significand.Sign() == 0 {
 		return decimal{}
 	}
-	top := float64(significand.BitLen() - 1 + bitExp)
-	sciExp := int(math.Floor(top * math.Log10(2)))
-	var d decimal
-	for n := 1; n <= f128MaxDigits; n++ {
-		digits, exp := roundToDigits(significand, bitExp, n, &sciExp)
-		d = newDecimal(negative, digits.String(), exp)
-		if float128Of(d) == f {
+	isEven := significand.Bit(0) == 0
+	oneShift112 := new(big.Int).Lsh(big.NewInt(1), 112)
+	asymmetric := significand.Cmp(oneShift112) == 0 && bitExp > f128MinBitExp
+
+	var rVal, dLo, dHi *big.Int
+	var commonExp int
+	if asymmetric {
+		rVal = new(big.Int).Lsh(significand, 2)
+		dLo = big.NewInt(1)
+		dHi = big.NewInt(2)
+		commonExp = bitExp - 2
+	} else {
+		rVal = new(big.Int).Lsh(significand, 1)
+		dLo = big.NewInt(1)
+		dHi = big.NewInt(1)
+		commonExp = bitExp - 1
+	}
+
+	hiNum := new(big.Int).Add(rVal, dHi)
+	topHi := float64(hiNum.BitLen() - 1 + commonExp)
+	k := int64(math.Floor(topHi * math.Log10(2)))
+
+	s := big.NewInt(1)
+	if commonExp >= 0 {
+		shift := uint(commonExp)
+		rVal.Lsh(rVal, shift)
+		dLo.Lsh(dLo, shift)
+		dHi.Lsh(dHi, shift)
+	} else {
+		s.Lsh(s, uint(-commonExp))
+	}
+	if k >= 0 {
+		s.Mul(s, pow10(k))
+	} else {
+		p := pow10(-k)
+		rVal.Mul(rVal, p)
+		dLo.Mul(dLo, p)
+		dHi.Mul(dHi, p)
+	}
+
+	ten := big.NewInt(10)
+	hi := new(big.Int)
+	tenS := new(big.Int)
+	for {
+		hi.Add(rVal, dHi)
+		tenS.Mul(s, ten)
+		if cmpTen := hi.Cmp(tenS); cmpTen > 0 || (isEven && cmpTen == 0) {
+			s.Set(tenS)
+			k++
+		} else if cmpS := hi.Cmp(s); cmpS < 0 || (!isEven && cmpS == 0) {
+			rVal.Mul(rVal, ten)
+			dLo.Mul(dLo, ten)
+			dHi.Mul(dHi, ten)
+			k--
+		} else {
 			break
 		}
 	}
-	return d
-}
 
-// roundToDigits rounds `significand * 2^bitExp` to the n digits, with ties to even.
-//
-// The sciExp is a guess of the exponent of the first digit, which is fixed in place.
-// The result is the digits & the exponent of 10 they are multiplied by.
-func roundToDigits(significand *big.Int, bitExp, n int, sciExp *int) (*big.Int, int) {
-	low, high := pow10(n-1), pow10(n)
+	digits := make([]byte, 0, 36)
+	q := new(big.Int)
+	hiRem := new(big.Int)
 	for {
-		exp := *sciExp - n + 1
-		num, den := scaled(significand, bitExp, -exp)
-		digits, rest := new(big.Int).QuoRem(num, den, new(big.Int))
+		q.QuoRem(rVal, s, rVal)
+		digit := byte(q.Uint64())
+		cmpLow := rVal.Cmp(dLo)
+		lowOk := cmpLow < 0 || (isEven && cmpLow == 0)
+		hiRem.Add(rVal, dHi)
+		cmpHigh := hiRem.Cmp(s)
+		highOk := cmpHigh > 0 || (isEven && cmpHigh == 0)
 		switch {
-		case digits.Cmp(high) >= 0:
-			*sciExp++
-		case digits.Cmp(low) < 0:
-			*sciExp--
+		case !lowOk && !highOk:
+			digits = append(digits, '0'+digit)
+			rVal.Mul(rVal, ten)
+			dLo.Mul(dLo, ten)
+			dHi.Mul(dHi, ten)
+			k--
+		case lowOk && !highOk:
+			digits = append(digits, '0'+digit)
+			return newDecimal(negative, string(digits), k)
+		case !lowOk && highOk:
+			digits = append(digits, '0'+digit+1)
+			return newDecimal(negative, string(digits), k)
 		default:
-			if isRoundUp(rest, den, digits) {
-				digits.Add(digits, big.NewInt(1))
+			rVal.Lsh(rVal, 1)
+			var chosen byte
+			switch rVal.Cmp(s) {
+			case -1:
+				chosen = digit
+			case 1:
+				chosen = digit + 1
+			default:
+				chosen = digit + (digit & 1)
 			}
-			if digits.Cmp(high) == 0 {
-				*sciExp++
-				return low, exp + 1
-			}
-			return digits, exp
+			digits = append(digits, '0'+chosen)
+			return newDecimal(negative, string(digits), k)
 		}
 	}
-}
-
-// scaled gets `significand * 2^bitExp * 10^scale` as a numerator & a denominator.
-func scaled(significand *big.Int, bitExp, scale int) (*big.Int, *big.Int) {
-	num, den := new(big.Int).Set(significand), big.NewInt(1)
-	if bitExp >= 0 {
-		num.Lsh(num, uint(bitExp))
-	} else {
-		den.Lsh(den, uint(-bitExp))
-	}
-	if scale >= 0 {
-		num.Mul(num, pow10(scale))
-	} else {
-		den.Mul(den, pow10(-scale))
-	}
-	return num, den
 }
 
 // isRoundUp checks if a quotient with the rest of a division by the den rounds up, with ties to even.

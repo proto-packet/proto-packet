@@ -507,7 +507,7 @@ public readonly struct EventCodec : global::ProtoPacket.Codecs.IRefCodec<global:
         global::ProtoPacket.Codecs.JsonField<long> field5 = default;
         global::ProtoPacket.Codecs.JsonField<string> field6 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field7 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("id"u8))
@@ -591,7 +591,7 @@ public readonly struct EventCodec : global::ProtoPacket.Codecs.IRefCodec<global:
             Price = field5.IsSet ? field5.Value : null,
             Region = field6.IsSet ? field6.Value : null,
             Flags = field7.IsSet ? field7.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

@@ -508,7 +508,7 @@ func (v *StructFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(4)
 	} else {
-		var seen [2]bool
+		var seen [4]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -517,18 +517,22 @@ func (v *StructFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.One.DecodeJSON(r)
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two.Valid) {
-						v.Two.Value.DecodeJSON(r)
-						v.Two.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Two.Value.DecodeJSON(r)
+							v.Two.Valid = true
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						v.Three.DecodeJSON(r)
 					}
 				case "four":
-					if !r.Null() && r.NotRepeated(v.Four.Valid) {
-						v.Four.Value.DecodeJSON(r)
-						v.Four.Valid = true
+					if r.Once(&seen[3]) {
+						if !r.Null() {
+							v.Four.Value.DecodeJSON(r)
+							v.Four.Valid = true
+						}
 					}
 				default:
 					r.Skip()
@@ -536,7 +540,7 @@ func (v *StructFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
+		r.Require(seen[2], "three")
 	}
 	r.Exit()
 }

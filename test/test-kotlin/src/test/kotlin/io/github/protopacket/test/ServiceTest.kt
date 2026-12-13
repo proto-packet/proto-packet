@@ -328,7 +328,7 @@ class ServiceTest {
     @Test
     fun vectors() {
         val lines: List<String> = Files.readAllLines(Path.of(System.getProperty("serviceVectors")))
-        assertEquals(34, lines.size)
+        assertEquals(42, lines.size)
         for (line in lines) {
             val reader = JsonReader(line)
             var serviceName: String? = null

@@ -633,7 +633,7 @@ func (v *BoxedFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(5)
 	} else {
-		var seen [3]bool
+		var seen [5]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -643,12 +643,14 @@ func (v *BoxedFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.One.DecodeJSON(r)
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two != nil) {
-						v.Two = new(Point)
-						v.Two.DecodeJSON(r)
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Two = new(Point)
+							v.Two.DecodeJSON(r)
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						v.Three = new([3]uint16)
 						i2 := 0
 						if r.ArrayStart() {
@@ -660,19 +662,21 @@ func (v *BoxedFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i2, 3)
 					}
 				case "four":
-					if !r.Null() && r.NotRepeated(v.Four != nil) {
-						v.Four = new([2]string)
-						i3 := 0
-						if r.ArrayStart() {
-							for r.Next() && r.Below(i3, 2) {
-								(*v.Four)[i3] = r.String()
-								i3++
+					if r.Once(&seen[3]) {
+						if !r.Null() {
+							v.Four = new([2]string)
+							i3 := 0
+							if r.ArrayStart() {
+								for r.Next() && r.Below(i3, 2) {
+									(*v.Four)[i3] = r.String()
+									i3++
+								}
 							}
+							r.Len(i3, 2)
 						}
-						r.Len(i3, 2)
 					}
 				case "five":
-					if r.Once(&seen[2]) {
+					if r.Once(&seen[4]) {
 						v.Five.DecodeJSON(r)
 					}
 				default:
@@ -681,8 +685,8 @@ func (v *BoxedFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
-		r.Require(seen[2], "five")
+		r.Require(seen[2], "three")
+		r.Require(seen[4], "five")
 	}
 	r.Exit()
 }
@@ -1841,7 +1845,7 @@ func (v *Node) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(2)
 	} else {
-		var seen [1]bool
+		var seen [2]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -1850,9 +1854,11 @@ func (v *Node) DecodeJSON(r *protopacket.JSONReader) {
 						v.Value = uint32(r.Uint(32))
 					}
 				case "next":
-					if !r.Null() && r.NotRepeated(v.Next != nil) {
-						v.Next = new(Node)
-						v.Next.DecodeJSON(r)
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Next = new(Node)
+							v.Next.DecodeJSON(r)
+						}
 					}
 				default:
 					r.Skip()
@@ -2208,7 +2214,7 @@ func (v *Fork) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(2)
 	} else {
-		var seen [1]bool
+		var seen [2]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -2217,16 +2223,18 @@ func (v *Fork) DecodeJSON(r *protopacket.JSONReader) {
 						v.Value = uint32(r.Uint(32))
 					}
 				case "branches":
-					if !r.Null() && r.NotRepeated(v.Branches != nil) {
-						v.Branches = new([2]Fork)
-						i1 := 0
-						if r.ArrayStart() {
-							for r.Next() && r.Below(i1, 2) {
-								(*v.Branches)[i1].DecodeJSON(r)
-								i1++
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Branches = new([2]Fork)
+							i1 := 0
+							if r.ArrayStart() {
+								for r.Next() && r.Below(i1, 2) {
+									(*v.Branches)[i1].DecodeJSON(r)
+									i1++
+								}
 							}
+							r.Len(i1, 2)
 						}
-						r.Len(i1, 2)
 					}
 				default:
 					r.Skip()
@@ -2645,33 +2653,38 @@ func (v *BoxedMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = BoxedMessage{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One != nil) {
-					v.One = new(Point)
-					v.One.DecodeJSON(r)
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One = new(Point)
+						v.One.DecodeJSON(r)
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One != nil) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two != nil) {
-					v.Two = new([2]byte)
-					r.ByteArray((*v.Two)[:])
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Two = new([2]byte)
+						r.ByteArray((*v.Two)[:])
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Two != nil) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if !r.Null() {
 						v.Three.Value = new(Point)
 						v.Three.Value.DecodeJSON(r)
@@ -2679,7 +2692,7 @@ func (v *BoxedMessage) DecodeJSON(r *protopacket.JSONReader) {
 					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -2693,6 +2706,7 @@ func (v *BoxedMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -3072,38 +3086,45 @@ func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Tree{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "value":
-				if !r.Null() && r.NotRepeated(v.Value.Valid) {
-					v.Value.Value = uint32(r.Uint(32))
-					v.Value.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Value.Value = uint32(r.Uint(32))
+						v.Value.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Value.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "left":
-				if !r.Null() && r.NotRepeated(v.Left != nil) {
-					v.Left = new(Tree)
-					v.Left.DecodeJSON(r)
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Left = new(Tree)
+						v.Left.DecodeJSON(r)
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Left != nil) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "right":
-				if !r.Null() && r.NotRepeated(v.Right != nil) {
-					v.Right = new(Tree)
-					v.Right.DecodeJSON(r)
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Right = new(Tree)
+						v.Right.DecodeJSON(r)
+					}
 				}
 			case "3":
-				if r.NotRepeated(v.Right != nil) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -3117,6 +3138,7 @@ func (v *Tree) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -4891,16 +4913,19 @@ func (v *LargeMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = LargeMessage{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "large":
-				if !r.Null() && r.NotRepeated(v.Large != nil) {
-					v.Large = new([4194304]byte)
-					r.ByteArray((*v.Large)[:])
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Large = new([4194304]byte)
+						r.ByteArray((*v.Large)[:])
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Large != nil) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -4914,6 +4939,7 @@ func (v *LargeMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

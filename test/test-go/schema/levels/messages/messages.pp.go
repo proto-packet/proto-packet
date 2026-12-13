@@ -228,65 +228,76 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Vine{}
+	var seen [5]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "length":
-				if !r.Null() && r.NotRepeated(v.Length.Valid) {
-					v.Length.Value = uint32(r.Uint(32))
-					v.Length.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Length.Value = uint32(r.Uint(32))
+						v.Length.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Length.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "leaf":
-				if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
-					v.Leaf.Value.DecodeJSON(r)
-					v.Leaf.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Leaf.Value.DecodeJSON(r)
+						v.Leaf.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Leaf.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "bud":
-				if !r.Null() && r.NotRepeated(v.Bud.Valid) {
-					v.Bud.Value.DecodeJSON(r)
-					v.Bud.Valid = true
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Bud.Value.DecodeJSON(r)
+						v.Bud.Valid = true
+					}
 				}
 			case "3":
-				if r.NotRepeated(v.Bud.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "buds":
-				if !r.Null() && r.NotRepeated(v.Buds.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Buds.Value)
-							x0.DecodeJSON(r)
+				if r.Once(&seen[3]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x0 := protopacket.Grow(&v.Buds.Value)
+								x0.DecodeJSON(r)
+							}
 						}
+						v.Buds.Valid = true
 					}
-					v.Buds.Valid = true
 				}
 			case "4":
-				if r.NotRepeated(v.Buds.Valid) {
+				if r.Once(&seen[3]) {
 					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "next":
-				if !r.Null() && r.NotRepeated(v.Next != nil) {
-					v.Next = new(Vine)
-					v.Next.DecodeJSON(r)
+				if r.Once(&seen[4]) {
+					if !r.Null() {
+						v.Next = new(Vine)
+						v.Next.DecodeJSON(r)
+					}
 				}
 			case "5":
-				if r.NotRepeated(v.Next != nil) {
+				if r.Once(&seen[4]) {
 					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -300,6 +311,7 @@ func (v *Vine) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

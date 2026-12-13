@@ -994,11 +994,11 @@ class _Vector__Codec(pps.StructCodec[Vector]):
         pps.check_size(s, e, 12)
         x_, y_, z_ = _Vector__S0.unpack_from(b, s)
         if x_ == 0.0 or x_ != x_:
-            pps.check_f32(b, s)
+            x_ = pps.check_f32(b, s)
         if y_ == 0.0 or y_ != y_:
-            pps.check_f32(b, s + 4)
+            y_ = pps.check_f32(b, s + 4)
         if z_ == 0.0 or z_ != z_:
-            pps.check_f32(b, s + 8)
+            z_ = pps.check_f32(b, s + 8)
         return Vector(x_, y_, z_)
 
     def encode(self, v: Vector, out: bytearray, levels: int) -> None:
@@ -1031,7 +1031,7 @@ class _Weighted__Codec(pps.StructCodec[Weighted]):
         pps.check_size(s, e, 8)
         id_, weight_ = _Weighted__S0.unpack_from(b, s)
         if weight_ == 0.0 or weight_ != weight_:
-            pps.check_f32(b, s + 4)
+            weight_ = pps.check_f32(b, s + 4)
         return Weighted(id_, weight_)
 
     def encode(self, v: Weighted, out: bytearray, levels: int) -> None:
@@ -1045,7 +1045,7 @@ class _Glyph__Codec(pps.StructCodec[Glyph]):
         pps.check_size(s, e, 28)
         character_, width_, id_ = _Glyph__S0.unpack_from(b, s)
         if width_ == 0.0 or width_ != width_:
-            pps.check_f64(b, s + 4)
+            width_ = pps.check_f64(b, s + 4)
         return Glyph(pps.CHAR.of(character_), width_, pps.UUID.of(id_))
 
     def encode(self, v: Glyph, out: bytearray, levels: int) -> None:
@@ -1075,9 +1075,9 @@ class _Wide__Codec(pps.StructCodec[Wide]):
         pps.check_size(s, e, 16)
         x_, y_ = _Wide__S0.unpack_from(b, s)
         if x_ == 0.0 or x_ != x_:
-            pps.check_f64(b, s)
+            x_ = pps.check_f64(b, s)
         if y_ == 0.0 or y_ != y_:
-            pps.check_f64(b, s + 8)
+            y_ = pps.check_f64(b, s + 8)
         return Wide(x_, y_)
 
     def encode(self, v: Wide, out: bytearray, levels: int) -> None:

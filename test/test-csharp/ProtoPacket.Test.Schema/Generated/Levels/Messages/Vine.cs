@@ -426,7 +426,7 @@ public readonly struct VineCodec : global::ProtoPacket.Codecs.IRefCodec<global::
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Levels.Structs.Bud> field2 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>> field3 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Levels.Messages.Vine> field4 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("length"u8))
@@ -486,7 +486,7 @@ public readonly struct VineCodec : global::ProtoPacket.Codecs.IRefCodec<global::
             Bud = field2.IsSet ? field2.Value : null,
             Buds = field3.IsSet ? field3.Value : null,
             Next = field4.IsSet ? field4.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

@@ -4,7 +4,6 @@ import (
 	"math"
 	"math/big"
 	"math/bits"
-	"strconv"
 )
 
 // The sign, the exponent & the NaN bits of an f16, & of the high half of an f128.
@@ -134,18 +133,119 @@ func (f Float16) Float32() float32 {
 }
 
 // shortest gets the shortest f64 that is read back as the float. (ex: 0.1)
+//
+// It uses the exact IEEE 754 rounding interval so asymmetric powers of 2 stay minimal.
 func (f Float16) shortest() float64 {
 	v := f.Float64()
 	if !f.IsFinite() || v == 0 {
 		return v
 	}
-	for precision := range 5 {
-		text := strconv.FormatFloat(v, 'e', precision, 64)
-		if shortest, err := strconv.ParseFloat(text, 64); err == nil && Float16From(shortest) == f {
-			return shortest
+	magBits := f.bits & 0x7FFF
+	isEven := magBits&1 == 0
+	expField := int(magBits >> 10)
+	frac := uint64(magBits & 0x03FF)
+	var sig uint64
+	var bitExp int
+	if expField == 0 {
+		sig = frac
+		bitExp = 1 - 15 - 10
+	} else {
+		sig = frac | (1 << 10)
+		bitExp = expField - 15 - 10
+	}
+	asymmetric := expField > 1 && frac == 0
+	var rVal, dLo, dHi uint64
+	var commonExp int
+	if asymmetric {
+		rVal, dLo, dHi, commonExp = sig<<2, 1, 2, bitExp-2
+	} else {
+		rVal, dLo, dHi, commonExp = sig<<1, 1, 1, bitExp-1
+	}
+
+	s := uint64(1)
+	if commonExp >= 0 {
+		rVal <<= uint(commonExp)
+		dLo <<= uint(commonExp)
+		dHi <<= uint(commonExp)
+	} else {
+		s <<= uint(-commonExp)
+	}
+
+	k := 0
+	hi := rVal + dHi
+	for hi > 10*s || (isEven && hi == 10*s) {
+		s *= 10
+		k++
+	}
+	for hi < s || (!isEven && hi == s) {
+		rVal *= 10
+		dLo *= 10
+		dHi *= 10
+		hi = rVal + dHi
+		k--
+	}
+
+	var digits uint64
+	for {
+		digit := rVal / s
+		rVal %= s
+		lowOk := rVal < dLo || (isEven && rVal == dLo)
+		highOk := rVal+dHi > s || (isEven && rVal+dHi == s)
+		switch {
+		case !lowOk && !highOk:
+			digits = digits*10 + digit
+			rVal *= 10
+			dLo *= 10
+			dHi *= 10
+			k--
+		case lowOk && !highOk:
+			digits = digits*10 + digit
+			goto done
+		case !lowOk && highOk:
+			digits = digits*10 + digit + 1
+			goto done
+		default:
+			twoR := rVal * 2
+			var chosen uint64
+			switch {
+			case twoR < s:
+				chosen = digit
+			case twoR > s:
+				chosen = digit + 1
+			default:
+				chosen = digit + (digit & 1)
+			}
+			digits = digits*10 + chosen
+			goto done
 		}
 	}
-	return v
+done:
+	var mag float64
+	if k >= 0 {
+		mag = float64(digits) * pow10Float64(k)
+	} else {
+		mag = float64(digits) / pow10Float64(-k)
+	}
+	if f.bits&f16Sign != 0 {
+		return -mag
+	}
+	return mag
+}
+
+// pow10Float64 computes 10^exp as a float64.
+func pow10Float64(exp int) float64 {
+	result := 1.0
+	factor := 10.0
+	for exp > 0 {
+		if exp&1 != 0 {
+			result *= factor
+		}
+		exp >>= 1
+		if exp > 0 {
+			factor *= factor
+		}
+	}
+	return result
 }
 
 // Compare compares the float with another, by number with the NaN last.
@@ -328,7 +428,7 @@ func (f Float128) String() string {
 // ParseFloat128 parses the text of a float, which is the f128 nearest to it with ties to even.
 //
 // The text is a decimal number, NaN, Infinity or -Infinity. (ex: -1.25e-3)
-// A number past the largest float is infinite, & one with more than 1000 digits is rejected.
+// A number past the largest float is infinite, and trailing digits past full precision fold into a sticky digit.
 func ParseFloat128(text string) (Float128, bool) {
 	switch text {
 	case "NaN":

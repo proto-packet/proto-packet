@@ -671,7 +671,7 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(8)
 	} else {
-		var seen [7]bool
+		var seen [8]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -688,12 +688,14 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.Three = protopacket.Probability32Of(r.Probability())
 					}
 				case "four":
-					if !r.Null() && r.NotRepeated(v.Four.Valid) {
-						v.Four.Value = protopacket.Probability8Of(r.Probability())
-						v.Four.Valid = true
+					if r.Once(&seen[3]) {
+						if !r.Null() {
+							v.Four.Value = protopacket.Probability8Of(r.Probability())
+							v.Four.Valid = true
+						}
 					}
 				case "five":
-					if r.Once(&seen[3]) {
+					if r.Once(&seen[4]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x4 := protopacket.Grow(&v.Five)
@@ -702,7 +704,7 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "six":
-					if r.Once(&seen[4]) {
+					if r.Once(&seen[5]) {
 						i5 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i5, 3) {
@@ -713,7 +715,7 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i5, 3)
 					}
 				case "seven":
-					if r.Once(&seen[5]) {
+					if r.Once(&seen[6]) {
 						v.Seven = make(map[protopacket.Probability8]protopacket.Probability32)
 						if r.ArrayStart() {
 							for r.Next() {
@@ -732,7 +734,7 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "eight":
-					if r.Once(&seen[6]) {
+					if r.Once(&seen[7]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x7 := protopacket.Grow(&v.Eight)
@@ -748,10 +750,10 @@ func (v *ProbabilityFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[0], "one")
 		r.Require(seen[1], "two")
 		r.Require(seen[2], "three")
-		r.Require(seen[3], "five")
-		r.Require(seen[4], "six")
-		r.Require(seen[5], "seven")
-		r.Require(seen[6], "eight")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
+		r.Require(seen[7], "eight")
 	}
 	r.Exit()
 }
@@ -1579,27 +1581,32 @@ func (v *ProbabilityMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = ProbabilityMessage{}
+	var seen [2]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = protopacket.Probability8Of(r.Probability())
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value = protopacket.Probability8Of(r.Probability())
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = protopacket.Probability32Of(r.Probability())
-					v.Two.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Two.Value = protopacket.Probability32Of(r.Probability())
+						v.Two.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1613,6 +1620,7 @@ func (v *ProbabilityMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

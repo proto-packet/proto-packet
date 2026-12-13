@@ -18,7 +18,9 @@ impl CSharpGenerator {
         type_path: &str,
     ) -> Function {
         let mut function: Function = self.codec_read_json(type_path);
-        let locals: [&str; 1] = ["global::ProtoPacket.UnknownFields? unknownFields = null"];
+        let locals: [&str; 1] = [
+            "global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null",
+        ];
         let other: Block = self.json_tag_read(context, fields);
         self.add_json_fields_read(&mut function, context, fields, &locals, other);
         let values: Vec<String> = fields
@@ -26,7 +28,11 @@ impl CSharpGenerator {
             .enumerate()
             .map(|(index, field): (usize, &CSharpField)| self.json_field_value(field, index))
             .collect();
-        let extra: Option<&str> = Some("_unknownFields = unknownFields");
+        let finish: String = format!(
+            "_unknownFields = {}.FinishUnknownFields(unknownFields)",
+            Self::JSON_READ
+        );
+        let extra: Option<&str> = Some(finish.as_str());
         self.add_new_value(&mut function, type_path, fields, values, extra);
         function
     }

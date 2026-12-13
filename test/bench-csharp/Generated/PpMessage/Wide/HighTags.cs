@@ -1324,7 +1324,7 @@ public readonly struct HighTagsCodec : global::ProtoPacket.Codecs.IRefCodec<glob
         global::ProtoPacket.Codecs.JsonField<uint> field29 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field30 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field31 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("f01"u8))
@@ -1600,7 +1600,7 @@ public readonly struct HighTagsCodec : global::ProtoPacket.Codecs.IRefCodec<glob
             F30 = field29.IsSet ? field29.Value : null,
             F31 = field30.IsSet ? field30.Value : null,
             F32 = field31.IsSet ? field31.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }
