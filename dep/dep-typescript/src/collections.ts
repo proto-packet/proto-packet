@@ -75,6 +75,9 @@ function writeEnded<T>(
   levels: number,
   isCounted: boolean,
 ): void {
+  if (count === 0) {
+    return;
+  }
   const start: number = w.length;
   if (isCounted) {
     const offset: number = w.reserve(4);
@@ -119,6 +122,10 @@ function checkEnded<T>(
   levels: number,
   read?: (index: number, from: number, to: number) => void,
 ): void {
+  if (count === 0) {
+    r.exact(start, end, 0);
+    return;
+  }
   const size: number = 4 * (count - 1);
   if (end - start < size) {
     throw tooShort(size, end - start);
@@ -442,11 +449,13 @@ export class ArrayCodec<T, V> implements Codec<T[], ListView<V>> {
   }
 
   readJson(json: Json, levels: number): T[] {
-    const values: T[] = readList(this.element, json, levels);
-    if (values.length !== this.len) {
-      throw invalidJson(`expected an array of ${this.len} elements, got ${values.length}`);
+    if (!Array.isArray(json)) {
+      throw invalidJson(`expected an array, got ${jsonType(json)}`);
     }
-    return values;
+    if (json.length !== this.len) {
+      throw invalidJson(`expected an array of ${this.len} elements, got ${json.length}`);
+    }
+    return readList(this.element, json, levels);
   }
 }
 

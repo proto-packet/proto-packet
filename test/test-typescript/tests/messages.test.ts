@@ -111,9 +111,20 @@ test('imported types with aliases', (): void => {
 test('invalid messages fail with their reason', (): void => {
   throwsReason(() => GeneralFields.decode(new Uint8Array(9)), 'TooShort');
   throwsReason(() => GeneralFields.decode(new Uint8Array(10)), 'InvalidMessage');
+  const impossibleHigh: Uint8Array = Uint8Array.of(0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0);
+  throwsReason(() => VersionOne.decode(impossibleHigh), 'InvalidMessage');
   const high: Uint8Array = Uint8Array.of(2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 70, 0, 70, 0, 4, 0, 0, 0);
   throwsReason(() => VersionOne.decode(high), 'InvalidMessage');
   const ends: Uint8Array = Uint8Array.of(0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0);
   throwsReason(() => VersionOne.decode(ends), 'InvalidEnd');
   throwsReason(() => GeneralFields.fromJson('[]'), 'InvalidJson');
+  // duplicate optional fields are rejected even when null or mixed with tag keys
+  throwsReason(() => VersionOne.fromJson('{"id":1,"id":null}'), 'InvalidJson');
+  throwsReason(() => VersionOne.fromJson('{"id":null,"id":1}'), 'InvalidJson');
+  throwsReason(() => VersionOne.fromJson('{"id":null,"id":null}'), 'InvalidJson');
+  throwsReason(() => VersionOne.fromJson('{"id":null,"2":"BwAAAA=="}'), 'InvalidJson');
+  throwsReason(() => VersionOne.fromJson('{"2":"BwAAAA==","id":null}'), 'InvalidJson');
+  // leading plus is rejected in quoted 64-bit and 128-bit integers
+  throwsReason(() => IntegerFields.fromJson('{"four":"+4"}'), 'InvalidJson');
+  throwsReason(() => IntegerFields.fromJson('{"five":"+5"}'), 'InvalidJson');
 });

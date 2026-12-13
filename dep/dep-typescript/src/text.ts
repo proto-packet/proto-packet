@@ -95,6 +95,20 @@ export function encodeBase64(bytes: Uint8Array): string {
   return text;
 }
 
+/** Gets the decoded byte length of padded base-64 `text` without decoding it, or `undefined` if invalid. */
+export function base64DecodedLength(text: string): number | undefined {
+  if (text.length % 4 !== 0) {
+    return undefined;
+  }
+  let padding: number = 0;
+  if (text.endsWith('==')) {
+    padding = 2;
+  } else if (text.endsWith('=')) {
+    padding = 1;
+  }
+  return (text.length / 4) * 3 - padding;
+}
+
 /**
  * Decodes the base-64 `text`, which has its `=` padding.
  *

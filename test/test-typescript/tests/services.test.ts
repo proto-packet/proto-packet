@@ -784,3 +784,84 @@ test('a Node server serves a fetch handler', async (): Promise<void> => {
     assert.equal(await response.text(), 'Internal Server Error');
   });
 });
+
+test('HTTP hardening enforces limits, host validation, timeouts, redirects, and error scrubbing', async (): Promise<void> => {
+  // encodeResponse strips internal codec error messages from 500 responses
+  assert.throws(
+    (): Uint8Array => encodeResponse(f64, 'binary', 'bad' as unknown as number),
+    (error: unknown): boolean =>
+      error instanceof ServiceError && error.reason === 'InternalServerError' && error.message === '',
+  );
+
+  // fetchHandler enforces maxRequestBytes (both Content-Length pre-check and streaming)
+  const limited = fetchHandler(new GreeterService(greeter), { maxRequestBytes: 8 });
+  const okRes: Response = await limited(
+    new Request('http://localhost/services.Greeter/step', {
+      method: 'POST',
+      headers: { 'content-type': 'application/octet-stream' },
+      body: Point.encode({ x: 1, y: 2 }),
+    }),
+  );
+  assert.equal(okRes.status, 200);
+  const tooLargeRes: Response = await limited(
+    new Request('http://localhost/services.Greeter/greet', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'content-length': '64' },
+      body: JSON.stringify({ name: 'a'.repeat(50) }),
+    }),
+  );
+  assert.equal(tooLargeRes.status, 413);
+  assert.equal(await tooLargeRes.text(), 'Payload Too Large');
+
+  // Node adapter rejects Host header path and query injection
+  await withNodeServer(limited, async (url: string): Promise<void> => {
+    assert.equal(await postWithHost(url, '/other', 'evil.com/services.Greeter/greet?fmt=json#'), 400);
+    assert.equal(await postWithHost(url, '/other', 'user@evil.com'), 400);
+  });
+
+  // HTTP client validates path segments, preserves base query, enforces response limit, and rejects redirects
+  const transport: Transport = httpTransport('http://localhost/api?token=1', {
+    fetch: async (request: Request): Promise<Response> => {
+      assert.equal(request.redirect, 'error');
+      const url: URL = new URL(request.url);
+      if (url.pathname === '/api/services.Greeter/query') {
+        assert.equal(url.search, '?token=1');
+        return new Response(Uint8Array.of(42));
+      }
+      if (url.pathname === '/api/services.Greeter/big') {
+        return new Response(new Uint8Array(64));
+      }
+      if (url.pathname === '/api/services.Greeter/proxy') {
+        return new Response('upstream gateway failed', { status: 502 });
+      }
+      return new Response('Not Found', { status: 404 });
+    },
+    maxResponseBytes: 32,
+  });
+  assert.deepEqual(await transport.call('services.Greeter', 'query', new Uint8Array()), Uint8Array.of(42));
+  await rejectsKind(transport.call('services.Greeter', '../evil', new Uint8Array()), 'Transport');
+  await rejectsKind(transport.call('a/b', 'step', new Uint8Array()), 'Transport');
+  await rejectsKind(transport.call('services.Greeter', 'big', new Uint8Array()), 'Transport');
+  await rejectsClientReason(
+    transport.call('services.Greeter', 'proxy', new Uint8Array()),
+    'BadGateway',
+    'upstream gateway failed',
+  );
+
+  // invalid header throws ClientError('Transport'), and mutating options.headers after creation has no effect
+  const mutableHeaders: Record<string, string> = { authorization: '10' };
+  const snapshotted: Transport = httpTransport('http://localhost', {
+    headers: mutableHeaders,
+    fetch: async (request: Request): Promise<Response> => {
+      assert.equal(request.headers.get('authorization'), '10');
+      return new Response(new Uint8Array());
+    },
+  });
+  mutableHeaders['authorization'] = '999';
+  await snapshotted.call('services.Greeter', 'step', new Uint8Array());
+  const badHeader: Transport = httpTransport('http://localhost', {
+    headers: { 'bad\r\nheader': 'x' },
+    fetch: async (): Promise<Response> => new Response(new Uint8Array()),
+  });
+  await rejectsKind(badHeader.call('services.Greeter', 'step', new Uint8Array()), 'Transport');
+});

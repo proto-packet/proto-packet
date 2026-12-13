@@ -208,8 +208,11 @@ export class Writer {
     const offset: number = this.reserve(4);
     if (value !== value) {
       this.view.setUint32(offset, 0x7fc0_0000, true);
-    } else if (value !== 0) {
-      this.view.setFloat32(offset, value, true);
+    } else {
+      const rounded: number = Math.fround(value);
+      if (rounded !== 0) {
+        this.view.setFloat32(offset, rounded, true);
+      }
     }
   }
 

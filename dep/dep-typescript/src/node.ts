@@ -72,8 +72,7 @@ async function handle(handler: (request: Request) => Promise<Response>, request:
 function toFetchRequest(request: IncomingMessage): Request {
   const target: string = request.url ?? '/';
   const scheme: string = 'encrypted' in request.socket ? 'https' : 'http';
-  const host: string = request.headers.host ?? 'localhost';
-  const url: URL = target.startsWith('/') ? new URL(scheme + '://' + host + target) : new URL(target);
+  const url: URL = target.startsWith('/') ? buildOriginUrl(scheme, request.headers.host, target) : new URL(target);
   const headers: Headers = new Headers();
   for (let i: number = 0; i + 1 < request.rawHeaders.length; i += 2) {
     headers.append(request.rawHeaders[i]!, request.rawHeaders[i + 1]!);
@@ -83,4 +82,23 @@ function toFetchRequest(request: IncomingMessage): Request {
     return new Request(url, { method, headers });
   }
   return new Request(url, { method, headers, body: ReadableStream.from(request), duplex: 'half' });
+}
+
+/** Validates the `Host` header as an authority and combines it with the request `target`. */
+function buildOriginUrl(scheme: string, hostHeader: string | undefined, target: string): URL {
+  const host: string = hostHeader ?? 'localhost';
+  if (host === '' || /[/?#\\@\s\x00-\x1f\x7f]/.test(host)) {
+    throw new Error('invalid host header');
+  }
+  const origin: URL = new URL(scheme + '://' + host);
+  if (
+    origin.pathname !== '/' ||
+    origin.search !== '' ||
+    origin.hash !== '' ||
+    origin.username !== '' ||
+    origin.password !== ''
+  ) {
+    throw new Error('invalid host header');
+  }
+  return new URL(origin.origin + target);
 }

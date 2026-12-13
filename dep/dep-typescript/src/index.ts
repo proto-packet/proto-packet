@@ -39,7 +39,11 @@ export { Float128 } from './float128.ts';
 export {
   type Authorize,
   authorizedFetchHandler,
+  DEFAULT_MAX_REQUEST_BYTES,
+  DEFAULT_MAX_RESPONSE_BYTES,
+  DEFAULT_TIMEOUT_MS,
   fetchHandler,
+  type FetchHandlerOptions,
   type HttpTransportOptions,
   httpTransport,
 } from './http.ts';

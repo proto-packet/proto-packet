@@ -108,7 +108,7 @@ export class EncodedList<V> implements ListView<V> {
       return undefined;
     }
     if (this.codec === undefined) {
-      return this.r.bit(this.start + (at >> 3), at & 7) as V;
+      return this.r.bit(this.start + (at >>> 3), at & 7) as V;
     }
     return this.codec.view(this.r, this.startOf(at), this.endOf(at));
   }
@@ -122,7 +122,7 @@ export class EncodedList<V> implements ListView<V> {
   /** Decodes the element at the `index`, which is in the list. */
   decode(index: number): unknown {
     if (this.codec === undefined) {
-      return this.r.bit(this.start + (index >> 3), index & 7);
+      return this.r.bit(this.start + (index >>> 3), index & 7);
     }
     return this.codec.read(this.r, this.startOf(index), this.endOf(index), MAX_LEVELS);
   }

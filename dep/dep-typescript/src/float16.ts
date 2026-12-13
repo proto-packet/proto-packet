@@ -85,7 +85,7 @@ export function f16Round(value: number): number {
 /**
  * Gets the shortest number that is read back as the same `f16` as the `value`. (ex: `0.1`)
  *
- * - It is the value of the shortest decimal of the `f16`, rounded with ties to even.
+ * - It uses the exact IEEE 754 rounding interval so asymmetric powers of 2 stay minimal.
  */
 export function f16Shortest(value: number): number {
   const bits: number = f16Bits(value);
@@ -93,15 +93,87 @@ export function f16Shortest(value: number): number {
   if (exact === 0 || exact !== exact || exact === Infinity || exact === -Infinity) {
     return exact;
   }
-  const [digits, exponent]: [string, number] = exactDigits(Math.abs(exact));
-  for (let len: number = 1; len < digits.length; len++) {
-    const [rounded, roundedExponent]: [string, number] = roundDigits(digits, exponent, len);
-    const shortest: number = Number(rounded + 'e' + roundedExponent);
-    if (f16Bits(exact < 0 ? -shortest : shortest) === bits) {
-      return exact < 0 ? -shortest : shortest;
+  const magBits: number = bits & 0x7fff;
+  const isEven: boolean = (magBits & 1) === 0;
+  const expField: number = magBits >>> 10;
+  const frac: number = magBits & 0x3ff;
+  let sig: number;
+  let bitExp: number;
+  if (expField === 0) {
+    sig = frac;
+    bitExp = -24;
+  } else {
+    sig = frac | 0x400;
+    bitExp = expField - 25;
+  }
+  const asymmetric: boolean = expField > 1 && frac === 0;
+  let rVal: number;
+  let dLo: number;
+  let dHi: number;
+  let commonExp: number;
+  if (asymmetric) {
+    rVal = sig * 4;
+    dLo = 1;
+    dHi = 2;
+    commonExp = bitExp - 2;
+  } else {
+    rVal = sig * 2;
+    dLo = 1;
+    dHi = 1;
+    commonExp = bitExp - 1;
+  }
+
+  let s: number = 1;
+  if (commonExp >= 0) {
+    const scale: number = 2 ** commonExp;
+    rVal *= scale;
+    dLo *= scale;
+    dHi *= scale;
+  } else {
+    s = 2 ** -commonExp;
+  }
+
+  let k: number = 0;
+  let hi: number = rVal + dHi;
+  while (hi > 10 * s || (isEven && hi === 10 * s)) {
+    s *= 10;
+    k++;
+  }
+  while (hi < s || (!isEven && hi === s)) {
+    rVal *= 10;
+    dLo *= 10;
+    dHi *= 10;
+    hi = rVal + dHi;
+    k--;
+  }
+
+  let digits: number = 0;
+  for (;;) {
+    const digit: number = Math.floor(rVal / s);
+    rVal -= digit * s;
+    const lowOk: boolean = isEven ? rVal <= dLo : rVal < dLo;
+    const highOk: boolean = isEven ? rVal + dHi >= s : rVal + dHi > s;
+    if (!lowOk && !highOk) {
+      digits = digits * 10 + digit;
+      rVal *= 10;
+      dLo *= 10;
+      dHi *= 10;
+      k--;
+    } else if (lowOk && !highOk) {
+      digits = digits * 10 + digit;
+      break;
+    } else if (!lowOk) {
+      digits = digits * 10 + digit + 1;
+      break;
+    } else {
+      const doubled: number = rVal * 2;
+      const chosen: number = doubled < s ? digit : doubled > s ? digit + 1 : digit + (digit & 1);
+      digits = digits * 10 + chosen;
+      break;
     }
   }
-  return exact;
+  const mag: number = k >= 0 ? digits * 10 ** k : digits / 10 ** -k;
+  return (bits & 0x8000) !== 0 ? -mag : mag;
 }
 
 /**
@@ -111,34 +183,4 @@ export function f16Shortest(value: number): number {
  */
 export function f16Text(value: number): string {
   return f64Text(f16Shortest(value));
-}
-
-/**
- * Gets every digit of the positive `value` of an `f16` & the exponent of the last one.
- *
- * - The `value` is an integer times a power of 2, so its decimal has an end.
- */
-function exactDigits(value: number): [string, number] {
-  let power: number = 0;
-  let integer: number = value;
-  while (!Number.isInteger(integer)) {
-    integer *= 2;
-    power++;
-  }
-  const digits: bigint = BigInt(integer) * 5n ** BigInt(power);
-  return [String(digits), -power];
-}
-
-/**
- * Rounds the `digits` times `10^exponent` to the `len` digits, with a tie going to the even ones.
- *
- * - The result is the digits & the exponent of the last one.
- */
-function roundDigits(digits: string, exponent: number, len: number): [string, number] {
-  const cut: number = digits.length - len;
-  const kept: bigint = BigInt(digits.slice(0, len));
-  const rest: string = digits.slice(len);
-  const half: string = '5'.padEnd(cut, '0');
-  const isUp: boolean = rest > half || (rest === half && kept % 2n === 1n);
-  return [String(isUp ? kept + 1n : kept), exponent + cut];
 }

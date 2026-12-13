@@ -30,20 +30,23 @@ const FRACTION_MASK: bigint = (1n << FRACTION_BITS) - 1n;
 /** The bits of the one NaN. */
 const NAN_BITS: bigint = 0x7fff8n << 108n;
 
-/** The most significant digits any float needs to be read back as itself. */
-const MAX_DIGITS: number = 36;
-
 /** The largest exponent of the first digit of a finite float. */
 const MAX_SCI_EXP: number = 4932;
 
 /** The exponent of the first digit below which a float is 0. (half of `2^-16494` is `3e-4966`) */
 const MIN_SCI_EXP: number = -4967;
 
-/** The most significant digits of a parsed number, since its math is slow for more. */
-const MAX_PARSED_DIGITS: number = 1000;
+/** The maximum significant digits retained before folding remaining digits into a sticky 1. */
+const MAX_PARSED_DIGITS: number = 11_600;
 
-/** The largest exponent of a parsed number, which any larger one is clamped to. */
+/** The largest net exponent of a parsed number, which any larger one is clamped to. */
 const MAX_PARSED_EXP: number = 1_000_000;
+
+/** The bound on the raw parsed exponent before adding the decimal-point shift. */
+const MAX_RAW_EXP: number = 1_000_000_000_000;
+
+/** The leading significand bit of a normal float. */
+const NORMAL_BIT: bigint = 1n << FRACTION_BITS;
 
 /** The bytes of an `f64`, split into its parts. */
 const F64_VIEW: DataView = new DataView(new ArrayBuffer(8));
@@ -128,7 +131,7 @@ export class Float128 {
    * - The text is a decimal number, `NaN`, `Infinity` or `-Infinity`. (ex: `-1.25e-3`)
    * - The float is the nearest to the number, with a tie going to the even one.
    * - A number past the largest float is infinite.
-   * - Returns `undefined` for other text, & for a number of more than 1,000 significant digits.
+   * - Trailing digits past full precision fold into a sticky digit.
    */
   static parse(text: string): Float128 | undefined {
     if (text === 'NaN') {
@@ -221,22 +224,97 @@ export class Float128 {
   /**
    * Gets the shortest decimal of `significand * 2^bitExp`, which is read back as the float.
    *
+   * - Uses exact interval arithmetic so asymmetric powers of 2 stay minimal.
    * - The result is the digits, with no zeros at either end, & the exponent of the last one.
    */
   private shortest(significand: bigint, bitExp: number): [string, number] {
     if (significand === 0n) {
       return ['', 0];
     }
-    const top: number = bitLength(significand) - 1 + bitExp;
-    const sciExp: { value: number } = { value: Math.floor(top * Math.log10(2)) };
-    let decimal: Decimal = { negative: false, digits: '', exp: 0 };
-    for (let len: number = 1; len <= MAX_DIGITS; len++) {
-      const [digits, exp]: [bigint, number] = roundToDigits(significand, bitExp, len, sciExp);
-      decimal = newDecimal(this.isNegative(), String(digits), exp);
-      if (fromDecimal(decimal).bits === this.bits) {
+    const isEven: boolean = (significand & 1n) === 0n;
+    const asymmetric: boolean = significand === NORMAL_BIT && bitExp > MIN_BIT_EXP;
+    let valNum: bigint;
+    let dLoNum: bigint;
+    let dHiNum: bigint;
+    let commonExp: number;
+    if (asymmetric) {
+      valNum = significand << 2n;
+      dLoNum = 1n;
+      dHiNum = 2n;
+      commonExp = bitExp - 2;
+    } else {
+      valNum = significand << 1n;
+      dLoNum = 1n;
+      dHiNum = 1n;
+      commonExp = bitExp - 1;
+    }
+
+    const hiNum: bigint = valNum + dHiNum;
+    let k: number = Math.floor((bitLength(hiNum) - 1 + commonExp) * Math.LOG10E * Math.LN2);
+
+    let rVal: bigint = valNum;
+    let dLo: bigint = dLoNum;
+    let dHi: bigint = dHiNum;
+    let s: bigint = 1n;
+    if (commonExp >= 0) {
+      const shift: bigint = BigInt(commonExp);
+      rVal <<= shift;
+      dLo <<= shift;
+      dHi <<= shift;
+    } else {
+      s <<= BigInt(-commonExp);
+    }
+    if (k >= 0) {
+      s *= 10n ** BigInt(k);
+    } else {
+      const pow: bigint = 10n ** BigInt(-k);
+      rVal *= pow;
+      dLo *= pow;
+      dHi *= pow;
+    }
+
+    for (;;) {
+      const hi: bigint = rVal + dHi;
+      const tenS: bigint = s * 10n;
+      if (hi > tenS || (isEven && hi === tenS)) {
+        s = tenS;
+        k++;
+      } else if (hi < s || (!isEven && hi === s)) {
+        rVal *= 10n;
+        dLo *= 10n;
+        dHi *= 10n;
+        k--;
+      } else {
         break;
       }
     }
+
+    let digits: string = '';
+    for (;;) {
+      const digit: number = Number(rVal / s);
+      rVal %= s;
+      const lowOk: boolean = isEven ? rVal <= dLo : rVal < dLo;
+      const highOk: boolean = isEven ? rVal + dHi >= s : rVal + dHi > s;
+      if (!lowOk && !highOk) {
+        digits += String(digit);
+        rVal *= 10n;
+        dLo *= 10n;
+        dHi *= 10n;
+        k--;
+      } else if (lowOk && !highOk) {
+        digits += String(digit);
+        break;
+      } else if (!lowOk) {
+        digits += String(digit + 1);
+        break;
+      } else {
+        const doubled: bigint = rVal << 1n;
+        const chosen: number = doubled < s ? digit : doubled > s ? digit + 1 : digit + (digit & 1);
+        digits += String(chosen);
+        break;
+      }
+    }
+    const decimal: Decimal = newDecimal(this.isNegative(), digits, k);
     return [decimal.digits, decimal.exp];
   }
 }
@@ -281,51 +359,6 @@ function roundToNumber(significand: bigint, bitExp: number): number {
   return Number(isUp ? quotient + 1n : quotient) * 2 ** lowExp;
 }
 
-/**
- * Rounds `significand * 2^bitExp` to the `len` digits, with a tie going to the even ones.
- *
- * - The `sciExp` is a guess of the exponent of the first digit, which is fixed in place.
- * - The result is the digits & the exponent of the last one.
- */
-function roundToDigits(significand: bigint, bitExp: number, len: number, sciExp: { value: number }): [bigint, number] {
-  const min: bigint = 10n ** BigInt(len - 1);
-  const max: bigint = 10n ** BigInt(len);
-  for (;;) {
-    const exp: number = sciExp.value - len + 1;
-    const [num, den]: [bigint, bigint] = scaled(significand, bitExp, -exp);
-    const digits: bigint = num / den;
-    if (digits >= max) {
-      sciExp.value++;
-    } else if (digits < min) {
-      sciExp.value--;
-    } else {
-      const rounded: bigint = isRoundUp(num - digits * den, den, digits) ? digits + 1n : digits;
-      if (rounded === max) {
-        sciExp.value++;
-        return [min, exp + 1];
-      }
-      return [rounded, exp];
-    }
-  }
-}
-
-/** Gets `significand * 2^bitExp * 10^scale` as a numerator & a denominator. */
-function scaled(significand: bigint, bitExp: number, scale: number): [bigint, bigint] {
-  let num: bigint = significand;
-  let den: bigint = 1n;
-  if (bitExp >= 0) {
-    num <<= BigInt(bitExp);
-  } else {
-    den <<= BigInt(-bitExp);
-  }
-  if (scale >= 0) {
-    num *= 10n ** BigInt(scale);
-  } else {
-    den *= 10n ** BigInt(-scale);
-  }
-  return [num, den];
-}
-
 /** Checks if the `quotient` with the remainder `rest` of a division by `den` rounds up, with a tie to even. */
 function isRoundUp(rest: bigint, den: bigint, quotient: bigint): boolean {
   const twice: bigint = rest * 2n;
@@ -346,32 +379,151 @@ interface Decimal {
 
 /** Creates the decimal of the `digits` times `10^exp`, without the zeros at either end of them. */
 function newDecimal(negative: boolean, digits: string, exp: number): Decimal {
-  const trimmed: string = digits.replace(/^0+/, '');
-  const significant: string = trimmed.replace(/0+$/, '');
-  return { negative, digits: significant, exp: exp + trimmed.length - significant.length };
+  let start: number = 0;
+  while (start < digits.length && digits.charCodeAt(start) === 0x30) {
+    start++;
+  }
+  let end: number = digits.length;
+  while (end > start && digits.charCodeAt(end - 1) === 0x30) {
+    end--;
+  }
+  return { negative, digits: digits.slice(start, end), exp: exp + (digits.length - end) };
 }
 
 /**
  * Parses the `text` of a decimal number. (ex: `-1.25e-3`)
  *
  * - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
- * - The exponent is an `e` or an `E`, an optional sign & digits, & one past 1,000,000 is clamped to it.
- * - Text with more than 1,000 significant digits isn't a decimal.
+ * - Leading and trailing zeros are trimmed before allocating significant digits.
+ * - Significant digits past 11,600 fold into a trailing sticky `1`.
  */
 function parseDecimal(text: string): Decimal | undefined {
-  const match: RegExpExecArray | null = /^(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?)([0-9]+))?$/.exec(text);
-  if (match === null) {
+  let index: number = 0;
+  const negative: boolean = text.charCodeAt(0) === 0x2d;
+  if (negative) {
+    index = 1;
+  }
+  const integerStart: number = index;
+  index = skipDigits(text, index);
+  if (index === integerStart) {
     return undefined;
   }
-  const [, sign, integer, fraction = '', expSign, expDigits = '0'] = match;
-  const digits: string = expDigits.replace(/^0+/, '');
-  const exp: number = digits.length > 7 ? MAX_PARSED_EXP : Math.min(Number(digits), MAX_PARSED_EXP);
-  const decimal: Decimal = newDecimal(
-    sign === '-',
-    integer! + fraction,
-    (expSign === '-' ? -exp : exp) - fraction.length,
-  );
-  return decimal.digits.length <= MAX_PARSED_DIGITS ? decimal : undefined;
+  const integerEnd: number = index;
+  let fractionStart: number = index;
+  let fractionEnd: number = index;
+  if (index < text.length && text.charCodeAt(index) === 0x2e) {
+    fractionStart = index + 1;
+    index = skipDigits(text, fractionStart);
+    if (index === fractionStart) {
+      return undefined;
+    }
+    fractionEnd = index;
+  }
+  let rawExp: number = 0;
+  if (index < text.length) {
+    const e: number = text.charCodeAt(index);
+    if (e !== 0x65 && e !== 0x45) {
+      return undefined;
+    }
+    index++;
+    let isExpNegative: boolean = false;
+    if (index < text.length) {
+      const signChar: number = text.charCodeAt(index);
+      if (signChar === 0x2d || signChar === 0x2b) {
+        isExpNegative = signChar === 0x2d;
+        index++;
+      }
+    }
+    const expStart: number = index;
+    index = skipDigits(text, expStart);
+    if (index === expStart || index !== text.length) {
+      return undefined;
+    }
+    for (let at: number = expStart; at < index; at++) {
+      rawExp = Math.min(rawExp * 10 + (text.charCodeAt(at) - 0x30), MAX_RAW_EXP);
+    }
+    if (isExpNegative) {
+      rawExp = -rawExp;
+    }
+  }
+
+  let intStart: number = integerStart;
+  while (intStart < integerEnd && text.charCodeAt(intStart) === 0x30) {
+    intStart++;
+  }
+  let fracEnd: number = fractionEnd;
+  while (fracEnd > fractionStart && text.charCodeAt(fracEnd - 1) === 0x30) {
+    fracEnd--;
+  }
+
+  let headStart: number;
+  let headEnd: number;
+  let tailStart: number;
+  let tailEnd: number;
+  let shift: number;
+  if (intStart < integerEnd) {
+    if (fracEnd > fractionStart) {
+      headStart = intStart;
+      headEnd = integerEnd;
+      tailStart = fractionStart;
+      tailEnd = fracEnd;
+      shift = -(fracEnd - fractionStart);
+    } else {
+      let intEnd: number = integerEnd;
+      while (intEnd > intStart && text.charCodeAt(intEnd - 1) === 0x30) {
+        intEnd--;
+      }
+      headStart = intStart;
+      headEnd = intEnd;
+      tailStart = 0;
+      tailEnd = 0;
+      shift = integerEnd - intEnd;
+    }
+  } else if (fracEnd > fractionStart) {
+    let fracStart: number = fractionStart;
+    while (fracStart < fracEnd && text.charCodeAt(fracStart) === 0x30) {
+      fracStart++;
+    }
+    headStart = fracStart;
+    headEnd = fracEnd;
+    tailStart = 0;
+    tailEnd = 0;
+    shift = -(fracEnd - fractionStart);
+  } else {
+    return { negative, digits: '', exp: 0 };
+  }
+
+  const headLen: number = headEnd - headStart;
+  const tailLen: number = tailEnd - tailStart;
+  const totalLen: number = headLen + tailLen;
+  let digits: string;
+  let extraExp: number;
+  if (totalLen <= MAX_PARSED_DIGITS) {
+    digits =
+      tailLen === 0 ? text.slice(headStart, headEnd) : text.slice(headStart, headEnd) + text.slice(tailStart, tailEnd);
+    extraExp = 0;
+  } else {
+    const takeHead: number = Math.min(headLen, MAX_PARSED_DIGITS);
+    const takeTail: number = MAX_PARSED_DIGITS - takeHead;
+    digits = text.slice(headStart, headStart + takeHead) + text.slice(tailStart, tailStart + takeTail) + '1';
+    extraExp = totalLen - (MAX_PARSED_DIGITS + 1);
+  }
+  const netExp: number = rawExp + shift + extraExp;
+  const exp: number = Math.max(-MAX_PARSED_EXP, Math.min(MAX_PARSED_EXP, netExp));
+  return { negative, digits, exp };
+}
+
+/** Skips ASCII digits in `text` starting at `index`. */
+function skipDigits(text: string, index: number): number {
+  let at: number = index;
+  while (at < text.length) {
+    const code: number = text.charCodeAt(at);
+    if (code < 0x30 || code > 0x39) {
+      break;
+    }
+    at++;
+  }
+  return at;
 }
 
 /** Gets the float nearest to the `decimal`, with a tie going to the even one. */
