@@ -178,32 +178,45 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Fork {
             reader.enter()
-            reader.beginObject()
             var value: Int? = null
             var branches: List<Fork>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "value" -> {
-                        if (value != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "branches" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (branches != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "value")
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "branches")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    branches = BRANCHES_CODEC.readJson(reader)
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "value" -> {
+                            if (value != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            branches = BRANCHES_CODEC.readJson(reader)
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
+                        "branches" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (branches != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                branches = BRANCHES_CODEC.readJson(reader)
+                            }
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (value == null) {
                 throw Json.missingField(reader, "value")
             }

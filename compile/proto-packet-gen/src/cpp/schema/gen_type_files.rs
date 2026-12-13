@@ -110,6 +110,7 @@ impl CppGenerator {
     ) -> GeneratedFile {
         Header::default()
             .with_includes(vec![Self::RUNTIME_HEADER.to_string()], false)
+            .with_deprecated_uses(cx.uses_deprecated(name))
             .with_namespace(
                 self.type_namespace(name).as_str(),
                 Block::default().with_statement(self.gen_enum(type_dec, enumeration)),
@@ -142,6 +143,7 @@ impl CppGenerator {
         Header::default()
             .with_includes(vec![Self::SERVICE_HEADER.to_string()], false)
             .with_includes(includes, true)
+            .with_deprecated_uses(cx.uses_deprecated(name))
             .with_namespace(
                 self.type_namespace(name).as_str(),
                 self.gen_service(cx, name, type_dec, service),
@@ -187,7 +189,8 @@ impl CppGenerator {
         }
         let mut header: Header = Header::default()
             .with_includes(vec![Self::RUNTIME_HEADER.to_string()], false)
-            .with_includes(includes, true);
+            .with_includes(includes, true)
+            .with_deprecated_uses(cx.uses_deprecated(name));
         let mut own: Vec<String> = declared.remove(&namespace).unwrap_or_default();
         own.push(format!("class {}Buf;", cx.type_cpp_name(name)));
         for (other, structs) in declared {
@@ -232,6 +235,7 @@ impl CppGenerator {
         Header::default()
             .with_includes(vec![decl], true)
             .with_includes(includes, true)
+            .with_deprecated_uses(cx.uses_deprecated(name))
             .with_namespace(self.type_namespace(name).as_str(), operators)
             .with_namespace("proto_packet::codec", functions)
             .file(self.type_path(cx, name, Self::EXTENSION))

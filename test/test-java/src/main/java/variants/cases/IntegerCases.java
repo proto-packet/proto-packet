@@ -123,7 +123,23 @@ public sealed interface IntegerCases extends Packet, Comparable<IntegerCases>, I
 
     @Override
     default int compareTo(IntegerCases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a -> Messages.compareLittleEndian(a.value(), ((One) other).value(), 1);
+            case Two a -> Messages.compareLittleEndian(a.value(), ((Two) other).value(), 2);
+            case Three a -> Messages.compareLittleEndian(a.value(), ((Three) other).value(), 4);
+            case Four a -> Messages.compareLittleEndian(a.value(), ((Four) other).value(), 8);
+            case Five a -> Scalars.U128.compareEncoded(a.value(), ((Five) other).value());
+            case Six a -> Messages.compareLittleEndian(a.value(), ((Six) other).value(), 1);
+            case Seven a -> Messages.compareLittleEndian(a.value(), ((Seven) other).value(), 2);
+            case Eight a -> Messages.compareLittleEndian(a.value(), ((Eight) other).value(), 4);
+            case Nine a -> Messages.compareLittleEndian(a.value(), ((Nine) other).value(), 8);
+            case Ten a -> Scalars.I128.compareEncoded(a.value(), ((Ten) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

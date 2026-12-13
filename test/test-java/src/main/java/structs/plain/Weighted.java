@@ -180,8 +180,18 @@ public final class Weighted implements Packet, Comparable<Weighted>, WeightedVie
      */
     public static Weighted readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Weighted value = new Weighted();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "id");
+            value.id = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "weight");
+            value.weight = Floats.normalize(Json.readF32(reader));
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

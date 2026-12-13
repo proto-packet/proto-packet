@@ -39,7 +39,13 @@ public sealed interface Empty extends Packet, Comparable<Empty>, EmptyView {
 
     @Override
     default int compareTo(Empty other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

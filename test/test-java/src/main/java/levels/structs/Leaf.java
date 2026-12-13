@@ -140,8 +140,16 @@ public final class Leaf implements Packet, Comparable<Leaf>, LeafView {
      */
     public static Leaf readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Leaf value = new Leaf();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "value");
+            value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

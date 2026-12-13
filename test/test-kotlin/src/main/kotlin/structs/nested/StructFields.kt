@@ -232,50 +232,71 @@ class StructFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): StructFields {
             reader.enter()
-            reader.beginObject()
             var one: Point? = null
             var two: Point? = null
             var three: SpecialTypes? = null
             var four: SpecialTypes? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = Point.readJson(reader)
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            two = Point.readJson(reader)
-                        }
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        three = SpecialTypes.readJson(reader)
-                    }
-                    "four" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (four != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            four = SpecialTypes.readJson(reader)
-                        }
-                    }
-                    else -> reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Point.readJson(reader)
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Point.readJson(reader)
                 }
+                Json.element(reader, "three")
+                three = SpecialTypes.readJson(reader)
+                Json.element(reader, "four")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    four = SpecialTypes.readJson(reader)
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            one = Point.readJson(reader)
+                        }
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Point.readJson(reader)
+                            }
+                        }
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = SpecialTypes.readJson(reader)
+                        }
+                        "four" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (four != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                four = SpecialTypes.readJson(reader)
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

@@ -107,6 +107,7 @@ impl CppGenerator {
                 levels,
                 self.message_validate(&members, levels),
             ),
+            self.compare_function(&cpp_type, self.message_compare(&members)),
             self.builder_function(
                 &cpp_type,
                 "measure",
@@ -138,7 +139,8 @@ impl CppGenerator {
     /// # Note
     /// - Each field is optional, & the struct keeps the fields it doesn't know.
     fn message_class(&self, cx: &ProjectContext, type_dec: &TypeDec, message: &Message) -> Class {
-        let mut class: Class = Class::from(Self::LANGUAGE.type_name(type_dec)).with_struct(true);
+        let name: String = self.deprecated_name(Self::LANGUAGE.type_name(type_dec), type_dec);
+        let mut class: Class = Class::from(name).with_struct(true);
         for comment in self.type_docs(type_dec) {
             class.add_comment(comment);
         }
@@ -146,7 +148,7 @@ impl CppGenerator {
             let member_type: String = self.member_type(cx, field.type_tag(), field.is_boxed());
             let mut member: Field = Field::from((
                 self.message_field_ident(field),
-                format!("std::optional<{member_type}>"),
+                self.deprecated_name(&format!("std::optional<{member_type}>"), field),
             ))
             .with_access(Access::Public);
             for comment in self.member_docs(field) {
@@ -280,6 +282,85 @@ impl CppGenerator {
                 .with_param("std::uint16_t", "tag")
                 .with_param("Bytes", "field"),
         )
+    }
+
+    /// Gets the body of the `compare` function of a message, with its `members` by tag.
+    ///
+    /// # Note
+    /// - The messages are compared from the lengths & the values of their fields, as in Rust.
+    /// - A field that can't be measured is in a message that is written to compare it.
+    /// - Two messages that can't be written are compared by their fields.
+    fn message_compare(&self, members: &[MessageMember<'_>]) -> Block {
+        let unknown: &str = Self::UNKNOWN_FIELDS;
+        let compare: Block = self.merged_switch(
+            "index",
+            members
+                .iter()
+                .enumerate()
+                .map(|(index, member): (usize, &MessageMember<'_>)| {
+                    (
+                        index.to_string(),
+                        format!(
+                            "return compare_field<{}>(a.{1}, b.{1})",
+                            member.codec, member.ident
+                        ),
+                    )
+                })
+                .collect(),
+            "return std::strong_ordering::equal",
+        );
+        if members.is_empty() {
+            return Block::default().with_statement(
+                LambdaCall::new(
+                    format!(
+                        "return compare_messages(tags, FieldLens<0>{{}}, a.{unknown}, \
+                         FieldLens<0>{{}}, b.{unknown}, "
+                    ),
+                    compare,
+                )
+                .with_param("std::size_t", "index"),
+            );
+        }
+        let codecs: Vec<&str> = members
+            .iter()
+            .map(|member: &MessageMember<'_>| member.codec.as_str())
+            .collect();
+        let fields = |message: &str| -> String {
+            members
+                .iter()
+                .map(|member: &MessageMember<'_>| format!("{message}.{}", member.ident))
+                .collect::<Vec<String>>()
+                .join(", ")
+        };
+        let lens: String = format!("std::optional<FieldLens<{}>>", members.len());
+        Block::default()
+            .with_literal("const auto lens = [](const Value& value) {")
+            .with_statement(Indented(Block::default().with_semi(format!(
+                "return field_lens<{}>({})",
+                codecs.join(", "),
+                fields("value")
+            ))))
+            .with_semi("}")
+            .with_semi(format!("const {lens} a_lens = lens(a)"))
+            .with_semi(format!("const {lens} b_lens = lens(b)"))
+            .with_literal("if (!a_lens || !b_lens) {")
+            .with_statement(Indented(Block::default().with_semi(format!(
+                "return compare_unmeasured<Type>(a, b, std::tie({}, a.{unknown}), \
+                 std::tie({}, b.{unknown}))",
+                fields("a"),
+                fields("b")
+            ))))
+            .with_literal("}")
+            .with_statement(
+                LambdaCall::new(
+                    format!(
+                        "return compare_messages(tags, *a_lens, a.{unknown}, \
+                         *b_lens, b.{unknown}, "
+                    ),
+                    compare,
+                )
+                .with_param("std::size_t", "index"),
+            )
     }
 
     /// Gets the body of the `read` function of a message, with its `members` by tag.

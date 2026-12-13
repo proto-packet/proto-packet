@@ -146,7 +146,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A number is 0 & an enum is its first case, as in its native type.
-    /// - An `f16` & an `f128` have a default constructor that sets them to 0.
+    /// - A `u128`, an `i128`, an `f16` & an `f128` have a default constructor that sets them to 0.
     /// - An array of bytes is a span of a fixed size, which has no default.
     pub(crate) fn builder_default(
         &self,
@@ -155,6 +155,7 @@ impl CppGenerator {
         is_boxed: bool,
     ) -> Option<String> {
         match type_tag {
+            TypeTag::Integer(IntegerType::UnsignedInt128 | IntegerType::SignedInt128) => None,
             TypeTag::General(GeneralType::Boolean | GeneralType::Character)
             | TypeTag::Integer(_)
             | TypeTag::Float(FloatType::Float32 | FloatType::Float64)

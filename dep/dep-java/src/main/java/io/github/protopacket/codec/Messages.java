@@ -436,4 +436,195 @@ public final class Messages {
     public static int compareBytes(byte[] a, byte[] b) {
         return Arrays.compareUnsigned(a, b);
     }
+
+    /**
+     * Compares the little-endian bytes of two numbers of the {@code size}.
+     *
+     * @param a the first number, of which the low bytes are compared
+     * @param b the second number, of which the low bytes are compared
+     * @param size the number of bytes, from 1 to 8
+     * @return the order of the bytes of {@code a} to the bytes of {@code b}
+     */
+    public static int compareLittleEndian(long a, long b, int size) {
+        long mask = size == 8 ? -1L : (1L << (8 * size)) - 1;
+        return Long.compareUnsigned(Long.reverseBytes(a & mask), Long.reverseBytes(b & mask));
+    }
+
+    /**
+     * Compares the headers of the encodings of two messages of a type, without writing them.
+     *
+     * <p>The header is the count of the high tag numbers, the bits, the high tag numbers and the
+     * ends. With the same header, two messages have the same fields and every value but the last
+     * has the same length in both. So their values are compared next, in the order of their tag
+     * numbers.
+     *
+     * @param tags the tag numbers of the known fields, in order
+     * @param a the lengths of the values of the known fields of the first message, or -1 for each
+     *     absent field
+     * @param aUnknown the unknown fields of the first message
+     * @param b the lengths of the values of the known fields of the second message, or -1 for each
+     *     absent field
+     * @param bUnknown the unknown fields of the second message
+     * @return the order of the header of {@code a} to the header of {@code b}
+     */
+    public static int compareHeaders(
+            int[] tags,
+            int[] a,
+            List<UnknownField> aUnknown,
+            int[] b,
+            List<UnknownField> bUnknown) {
+        long[] x = orderFields(tags, a, aUnknown);
+        long[] y = orderFields(tags, b, bUnknown);
+        if (x.length == 0 || y.length == 0) {
+            return Integer.compare(Math.min(x.length, 1), Math.min(y.length, 1));
+        }
+        int order = compareLittleEndian(highCount(x), highCount(y), 2);
+        if (order == 0) {
+            order = compareLittleEndian(bits(x), bits(y), 8);
+        }
+        for (int index = 0; order == 0 && index < x.length; index++) {
+            if (tag(x[index]) > 64) {
+                order = compareLittleEndian(tag(x[index]), tag(y[index]), 2);
+            }
+        }
+        long aEnd = 4L * (x.length - 1);
+        long bEnd = aEnd;
+        for (int index = 0; order == 0 && index < x.length - 1; index++) {
+            aEnd += length(x[index]);
+            bEnd += length(y[index]);
+            order = compareLittleEndian(aEnd, bEnd, 4);
+        }
+        return order;
+    }
+
+    /**
+     * Compares the values of the unknown fields with tag numbers above {@code from} and below
+     * {@code to}, of two messages with the same header.
+     *
+     * @param a the unknown fields of the first message
+     * @param b the unknown fields of the second message
+     * @param from the tag number below them
+     * @param to the tag number above them
+     * @return the order of the values of {@code a} to the values of {@code b}
+     * @see #compareHeaders
+     */
+    public static int compareUnknownValues(
+            List<UnknownField> a, List<UnknownField> b, int from, int to) {
+        int index = 0;
+        for (UnknownField field : a) {
+            if (field.tagNumber() > from && field.tagNumber() < to) {
+                while (b.get(index).tagNumber() != field.tagNumber()) {
+                    index++;
+                }
+                int order = field.value().compareUnsigned(b.get(index).value());
+                if (order != 0) {
+                    return order;
+                }
+            }
+        }
+        return 0;
+    }
+
+    /**
+     * Compares the tag numbers of the cases of two variants, by their little-endian bytes.
+     *
+     * @param a the tag number of the first case
+     * @param b the tag number of the second case
+     * @return the order of the bytes of {@code a} to the bytes of {@code b}
+     */
+    public static int compareTags(int a, int b) {
+        return compareLittleEndian(a, b, 2);
+    }
+
+    /**
+     * Gets the fields of a message in the order of their tag numbers, as each tag number above the
+     * length of its value.
+     *
+     * @param tags the tag numbers of the known fields, in order
+     * @param lengths the lengths of the values of the known fields, or -1 for each absent field
+     * @param unknown the unknown fields
+     * @return the fields
+     */
+    private static long[] orderFields(int[] tags, int[] lengths, List<UnknownField> unknown) {
+        int count = unknown.size();
+        for (int length : lengths) {
+            count += length < 0 ? 0 : 1;
+        }
+        long[] fields = new long[count];
+        int known = 0;
+        int index = 0;
+        for (UnknownField field : unknown) {
+            for (; known < tags.length && tags[known] < field.tagNumber(); known++) {
+                if (lengths[known] >= 0) {
+                    fields[index++] = field(tags[known], lengths[known]);
+                }
+            }
+            fields[index++] = field(field.tagNumber(), field.value().size());
+        }
+        for (; known < tags.length; known++) {
+            if (lengths[known] >= 0) {
+                fields[index++] = field(tags[known], lengths[known]);
+            }
+        }
+        return fields;
+    }
+
+    /**
+     * Gets a field of the tag number with the length of its value.
+     *
+     * @param tag the tag number
+     * @param length the length
+     * @return the field
+     */
+    private static long field(int tag, int length) {
+        return (long) tag << 32 | Integer.toUnsignedLong(length);
+    }
+
+    /**
+     * Gets the tag number of a field.
+     *
+     * @param field the field
+     * @return the tag number
+     */
+    private static int tag(long field) {
+        return (int) (field >>> 32);
+    }
+
+    /**
+     * Gets the length of the value of a field.
+     *
+     * @param field the field
+     * @return the length
+     */
+    private static long length(long field) {
+        return field & 0xFFFF_FFFFL;
+    }
+
+    /**
+     * Gets the number of the fields with a tag number above 64.
+     *
+     * @param fields the fields
+     * @return the number
+     */
+    private static int highCount(long[] fields) {
+        int count = 0;
+        for (long field : fields) {
+            count += tag(field) > 64 ? 1 : 0;
+        }
+        return count;
+    }
+
+    /**
+     * Gets the bits of the tag numbers of the fields, from 1 to 64.
+     *
+     * @param fields the fields
+     * @return the bits, with the bit {@code n - 1} for the tag number {@code n}
+     */
+    private static long bits(long[] fields) {
+        long bits = 0;
+        for (long field : fields) {
+            bits |= tag(field) <= 64 ? 1L << (tag(field) - 1) : 0;
+        }
+        return bits;
+    }
 }

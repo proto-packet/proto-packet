@@ -98,31 +98,41 @@ func (v *Hours) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Hours) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Hours{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "opens":
-				if r.Once(&seen[0]) {
-					v.Opens = r.TimeOfDay()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Opens = r.TimeOfDay()
+		}
+		if r.Field(1, 2) {
+			v.Closes = r.TimeOfDay()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "opens":
+					if r.Once(&seen[0]) {
+						v.Opens = r.TimeOfDay()
+					}
+				case "closes":
+					if r.Once(&seen[1]) {
+						v.Closes = r.TimeOfDay()
+					}
+				default:
+					r.Skip()
 				}
-			case "closes":
-				if r.Once(&seen[1]) {
-					v.Closes = r.TimeOfDay()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "opens")
+		r.Require(seen[1], "closes")
 	}
-	r.Require(seen[0], "opens")
-	r.Require(seen[1], "closes")
 	r.Exit()
 }
 
@@ -491,63 +501,102 @@ func (v *TimeOfDayFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = TimeOfDayFields{}
-	var seen [4]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.TimeOfDay()
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.TimeOfDay()
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Three)
-							(*x0) = r.TimeOfDay()
-						}
-					}
-				}
-			case "four":
-				if r.Once(&seen[2]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 2) {
-							v.Four[i1] = r.TimeOfDay()
-							i1++
-						}
-					}
-					r.Len(i1, 2)
-				}
-			case "five":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Five)
-							x2.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 5) {
+			v.One = r.TimeOfDay()
+		}
+		if r.Field(1, 5) {
+			if !r.Null() {
+				v.Two.Value = r.TimeOfDay()
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 5) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Three)
+					(*x0) = r.TimeOfDay()
+				}
+			}
+		}
+		if r.Field(3, 5) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 2) {
+					v.Four[i1] = r.TimeOfDay()
+					i1++
+				}
+			}
+			r.Len(i1, 2)
+		}
+		if r.Field(4, 5) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Five)
+					x2.DecodeJSON(r)
+				}
+			}
+		}
+		r.FieldsEnd(5)
+	} else {
+		var seen [4]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.TimeOfDay()
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value = r.TimeOfDay()
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x3 := protopacket.Grow(&v.Three)
+								(*x3) = r.TimeOfDay()
+							}
+						}
+					}
+				case "four":
+					if r.Once(&seen[2]) {
+						i4 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i4, 2) {
+								v.Four[i4] = r.TimeOfDay()
+								i4++
+							}
+						}
+						r.Len(i4, 2)
+					}
+				case "five":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x5 := protopacket.Grow(&v.Five)
+								x5.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
+		r.Require(seen[2], "four")
+		r.Require(seen[3], "five")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
-	r.Require(seen[2], "four")
-	r.Require(seen[3], "five")
 	r.Exit()
 }
 

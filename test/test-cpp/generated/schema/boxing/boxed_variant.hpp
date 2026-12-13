@@ -29,7 +29,7 @@ inline bool operator==(const BoxedVariant& a, const BoxedVariant& b) {
 }
 
 inline std::strong_ordering operator<=>(const BoxedVariant& a, const BoxedVariant& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::BoxedVariant>>(a, b);
+    return proto_packet::codec::Type<::boxing::BoxedVariant>::compare(a, b);
 }
 
 inline proto_packet::Result<BoxedVariantRef> BoxedVariantRef::from_bytes(proto_packet::Bytes bytes) {
@@ -253,6 +253,25 @@ inline Error Type<::boxing::BoxedVariant>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::boxing::BoxedVariant>::compare(const Value& a, const Value& b) {
+    return compare_variants<3>({1, 2, 3}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<Boxed<Type<::boxing::Point>>>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<Boxed<Array<U8, 2>>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            case 2: {
+                return compare_value<Option<Boxed<Type<::boxing::Point>>>>(std::get<2>(a.value).value, std::get<2>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::boxing::BoxedVariant>::measure(const Builder& value, std::size_t& len) {

@@ -37,6 +37,6 @@ done
 # Runtime: format, compile with every lint as an error, check the docs & test
 "$DEP_DIR/gradlew" --quiet --project-dir "$DEP_DIR" format build javadoc
 
-# Tests: format the generated code & the tests, compile them with every warning as an error & run
-# the tests
-"$TEST_DIR/gradlew" --quiet --project-dir "$TEST_DIR" format build
+# Tests: format the generated code & the tests, compile them with every warning as an error, check
+# the docs of the generated code & run the tests
+"$TEST_DIR/gradlew" --quiet --project-dir "$TEST_DIR" format build dokkaGenerate

@@ -48,7 +48,7 @@ inline bool operator==(const IntegerCases& a, const IntegerCases& b) {
 }
 
 inline std::strong_ordering operator<=>(const IntegerCases& a, const IntegerCases& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::cases::IntegerCases>>(a, b);
+    return proto_packet::codec::Type<::variants::cases::IntegerCases>::compare(a, b);
 }
 
 inline proto_packet::Result<IntegerCasesRef> IntegerCasesRef::from_bytes(proto_packet::Bytes bytes) {
@@ -515,6 +515,46 @@ inline Error Type<::variants::cases::IntegerCases>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::variants::cases::IntegerCases>::compare(const Value& a, const Value& b) {
+    return compare_variants<10>({1, 2, 3, 4, 5, 6, 7, 8, 9, 10}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<U8>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<U16>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            case 2: {
+                return compare_value<U32>(std::get<2>(a.value).value, std::get<2>(b.value).value);
+            }
+            case 3: {
+                return compare_value<U64>(std::get<3>(a.value).value, std::get<3>(b.value).value);
+            }
+            case 4: {
+                return compare_value<U128>(std::get<4>(a.value).value, std::get<4>(b.value).value);
+            }
+            case 5: {
+                return compare_value<I8>(std::get<5>(a.value).value, std::get<5>(b.value).value);
+            }
+            case 6: {
+                return compare_value<I16>(std::get<6>(a.value).value, std::get<6>(b.value).value);
+            }
+            case 7: {
+                return compare_value<I32>(std::get<7>(a.value).value, std::get<7>(b.value).value);
+            }
+            case 8: {
+                return compare_value<I64>(std::get<8>(a.value).value, std::get<8>(b.value).value);
+            }
+            case 9: {
+                return compare_value<I128>(std::get<9>(a.value).value, std::get<9>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::variants::cases::IntegerCases>::measure(const Builder& value, std::size_t& len) {

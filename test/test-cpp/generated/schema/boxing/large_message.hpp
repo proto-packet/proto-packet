@@ -12,7 +12,7 @@ inline bool operator==(const LargeMessage& a, const LargeMessage& b) {
 }
 
 inline std::strong_ordering operator<=>(const LargeMessage& a, const LargeMessage& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::LargeMessage>>(a, b);
+    return proto_packet::codec::Type<::boxing::LargeMessage>::compare(a, b);
 }
 
 inline proto_packet::Result<LargeMessageRef> LargeMessageRef::from_bytes(proto_packet::Bytes bytes) {
@@ -135,6 +135,27 @@ inline Error Type<::boxing::LargeMessage>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::boxing::LargeMessage>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Boxed<Array<U8, 4194304>>>(value.large);
+    };
+    const std::optional<FieldLens<1>> a_lens = lens(a);
+    const std::optional<FieldLens<1>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.large, a.unknown_fields), std::tie(b.large, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Boxed<Array<U8, 4194304>>>(a.large, b.large);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

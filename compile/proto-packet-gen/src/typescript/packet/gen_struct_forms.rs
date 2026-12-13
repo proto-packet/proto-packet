@@ -72,13 +72,17 @@ impl FileContext<'_> {
         code.open(format!("export interface {view} {{"));
         for (index, member) in members.iter().enumerate() {
             let form_type: String = self.form_type(member.type_tag, Form::View);
-            let line: String = if member.presence.is_optional() {
-                format!("readonly {}?: {form_type} | undefined;", member.name)
+            let (prefix, annotation): (String, String) = if member.presence.is_optional() {
+                (
+                    format!("readonly {}?: ", member.name),
+                    format!("{form_type} | undefined"),
+                )
             } else {
-                format!("readonly {}: {form_type};", member.name)
+                (format!("readonly {}: ", member.name), form_type)
             };
             let doc: Vec<String> = ScriptCode::doc_lines(&Docs::of_member(member.field));
-            Self::gen_member(&mut code, index, doc.as_slice(), line.as_str());
+            Self::gen_member_doc(&mut code, index, doc.as_slice());
+            code.annotated(prefix.as_str(), annotation.as_str(), ";");
         }
         code.close("}");
         code.into()

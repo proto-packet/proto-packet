@@ -56,6 +56,7 @@ A struct, a message & a variant have forms of their encoded bytes, besides the n
 - A `PointView` is the read-only interface that the native value & each of its forms have.
 
 A ref reads a nested value as a ref, a list as a `pp.ListView`, & a set or a map as a `pp.SetView` or a `pp.MapView`.
+A ref or a buf of a variant narrows by its `case` like a native value, & its `value` is typed as the ref of the case's value.
 A set or a map of a ref finds a key by its value, where a native `Set` or `Map` finds the same object.
 A ref of the program's bytes reads them as they are, so they must not change while it is used.
 

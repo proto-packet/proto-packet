@@ -12,7 +12,7 @@ inline bool operator==(const Label& a, const Label& b) {
 }
 
 inline std::strong_ordering operator<=>(const Label& a, const Label& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::nested::Label>>(a, b);
+    return proto_packet::codec::Type<::messages::nested::Label>::compare(a, b);
 }
 
 inline proto_packet::Result<LabelRef> LabelRef::from_bytes(proto_packet::Bytes bytes) {
@@ -135,6 +135,27 @@ inline Error Type<::messages::nested::Label>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::nested::Label>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<String>(value.text);
+    };
+    const std::optional<FieldLens<1>> a_lens = lens(a);
+    const std::optional<FieldLens<1>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.text, a.unknown_fields), std::tie(b.text, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<String>(a.text, b.text);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

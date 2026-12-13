@@ -41,6 +41,7 @@ public final class VersionOne implements Packet, Comparable<VersionOne>, Version
     public static final Codec<VersionOne> CODEC =
             Named.message(VersionOne::decode, VersionOneRef::validate, VersionOne::readJson);
 
+    private static final int[] TAG_NUMBERS = {2, 4};
     private int id;
     private boolean hasId;
     private String name;
@@ -364,7 +365,43 @@ public final class VersionOne implements Packet, Comparable<VersionOne>, Version
 
     @Override
     public int compareTo(VersionOne other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasId ? 4 : -1,
+                            this.name != null ? Scalars.STRING.encodedLength(this.name) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasId ? 4 : -1,
+                            other.name != null ? Scalars.STRING.encodedLength(other.name) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        order = Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 0, 2);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasId) {
+            order = Messages.compareLittleEndian(this.id, other.id, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        order = Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 4);
+        if (order != 0) {
+            return order;
+        }
+        if (this.name != null) {
+            order = Scalars.STRING.compareEncoded(this.name, other.name);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 4, 65536);
     }
 
     @Override

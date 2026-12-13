@@ -149,7 +149,7 @@ export type ShapeView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Shape}, with its case & the view of its value. */
+/** A ref of an encoded {@link Shape}, with its case & the ref of its value. */
 export type ShapeRef = pp.VariantRef<Shape> & ShapeView;
 
 /** A buf of an encoded {@link Shape}, which owns its bytes & is set to a value. */

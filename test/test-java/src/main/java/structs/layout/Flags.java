@@ -226,8 +226,23 @@ public final class Flags implements Packet, Comparable<Flags>, FlagsView {
      */
     public static Flags readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Flags value = new Flags();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "set");
+            value.set = reader.nextBoolean();
+            Json.element(reader, "count");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.count = (byte) Json.readInt(reader, 0, 0xFF);
+                value.hasCount = true;
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

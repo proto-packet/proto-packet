@@ -125,21 +125,28 @@ class Twig(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Twig {
             reader.enter()
-            reader.beginObject()
             var leaf: Leaf? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "leaf" -> {
-                        if (leaf != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "leaf")
+                leaf = Leaf.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "leaf" -> {
+                            if (leaf != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            leaf = Leaf.readJson(reader)
                         }
-                        leaf = Leaf.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (leaf == null) {
                 throw Json.missingField(reader, "leaf")
             }

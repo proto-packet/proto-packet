@@ -341,8 +341,30 @@ public final class StructFields implements Packet, Comparable<StructFields>, Str
      */
     public static StructFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         StructFields value = new StructFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Point.readJson(reader);
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Point.readJson(reader);
+            }
+            Json.element(reader, "three");
+            value.three = SpecialTypes.readJson(reader);
+            Json.element(reader, "four");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.four = SpecialTypes.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

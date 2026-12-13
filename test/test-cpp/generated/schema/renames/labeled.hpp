@@ -15,7 +15,7 @@ inline bool operator==(const Labeled& a, const Labeled& b) {
 }
 
 inline std::strong_ordering operator<=>(const Labeled& a, const Labeled& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::renames::Labeled>>(a, b);
+    return proto_packet::codec::Type<::renames::Labeled>::compare(a, b);
 }
 
 inline proto_packet::Result<LabeledRef> LabeledRef::from_bytes(proto_packet::Bytes bytes) {
@@ -181,6 +181,30 @@ inline Error Type<::renames::Labeled>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::renames::Labeled>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<String, Type<::renames::NodeLink>>(value.name, value.link);
+    };
+    const std::optional<FieldLens<2>> a_lens = lens(a);
+    const std::optional<FieldLens<2>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.name, a.link, a.unknown_fields), std::tie(b.name, b.link, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<String>(a.name, b.name);
+            }
+            case 1: {
+                return compare_field<Type<::renames::NodeLink>>(a.link, b.link);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

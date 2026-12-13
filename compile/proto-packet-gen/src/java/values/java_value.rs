@@ -278,6 +278,55 @@ impl JavaGenerator {
         }
     }
 
+    /// Gets the expression of the length of the encoding of the stored `value`.
+    pub(crate) fn encoded_length(
+        &self,
+        file: &JavaFile,
+        kind: &ValueKind,
+        type_tag: &TypeTag,
+        value: &str,
+    ) -> String {
+        match kind {
+            ValueKind::Primitive(primitive) => primitive.size().to_string(),
+            ValueKind::Uuid | ValueKind::Int128 => "16".to_string(),
+            ValueKind::Enum(_) => "2".to_string(),
+            _ => format!(
+                "{}.encodedLength({value})",
+                self.kind_codec(file, kind, type_tag)
+            ),
+        }
+    }
+
+    /// Gets the expression that compares the encodings of the stored values `a` & `b`.
+    ///
+    /// # Note
+    /// - The encodings are compared by their unsigned bytes, as a message orders its fields.
+    pub(crate) fn compare_encoded(
+        &self,
+        file: &JavaFile,
+        kind: &ValueKind,
+        type_tag: &TypeTag,
+        a: &str,
+        b: &str,
+    ) -> String {
+        let messages: String = file.rt("codec.Messages");
+        match kind {
+            ValueKind::Primitive(primitive) => format!(
+                "{messages}.compareLittleEndian({}, {}, {})",
+                primitive.bits(a),
+                primitive.bits(b),
+                primitive.size()
+            ),
+            ValueKind::Enum(_) => {
+                format!("{messages}.compareTags({a}.tagNumber(), {b}.tagNumber())")
+            }
+            _ => format!(
+                "{}.compareEncoded({a}, {b})",
+                self.kind_codec(file, kind, type_tag)
+            ),
+        }
+    }
+
     /// Gets the expression that checks if the stored values `a` & `b` are equal.
     pub(crate) fn equal_values(&self, kind: &ValueKind, a: &str, b: &str) -> String {
         match kind {

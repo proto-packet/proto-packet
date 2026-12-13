@@ -95,31 +95,41 @@ func (v *Point) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Point) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Point{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "x":
-				if r.Once(&seen[0]) {
-					v.X = uint32(r.Uint(32))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.X = uint32(r.Uint(32))
+		}
+		if r.Field(1, 2) {
+			v.Y = uint32(r.Uint(32))
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "x":
+					if r.Once(&seen[0]) {
+						v.X = uint32(r.Uint(32))
+					}
+				case "y":
+					if r.Once(&seen[1]) {
+						v.Y = uint32(r.Uint(32))
+					}
+				default:
+					r.Skip()
 				}
-			case "y":
-				if r.Once(&seen[1]) {
-					v.Y = uint32(r.Uint(32))
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "x")
+		r.Require(seen[1], "y")
 	}
-	r.Require(seen[0], "x")
-	r.Require(seen[1], "y")
 	r.Exit()
 }
 
@@ -440,41 +450,63 @@ func (v *StructFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *StructFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = StructFields{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One.DecodeJSON(r)
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value.DecodeJSON(r)
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					v.Three.DecodeJSON(r)
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value.DecodeJSON(r)
-					v.Four.Valid = true
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 4) {
+			v.One.DecodeJSON(r)
+		}
+		if r.Field(1, 4) {
+			if !r.Null() {
+				v.Two.Value.DecodeJSON(r)
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 4) {
+			v.Three.DecodeJSON(r)
+		}
+		if r.Field(3, 4) {
+			if !r.Null() {
+				v.Four.Value.DecodeJSON(r)
+				v.Four.Valid = true
+			}
+		}
+		r.FieldsEnd(4)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One.DecodeJSON(r)
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value.DecodeJSON(r)
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						v.Three.DecodeJSON(r)
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						v.Four.Value.DecodeJSON(r)
+						v.Four.Valid = true
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
 	r.Exit()
 }
 

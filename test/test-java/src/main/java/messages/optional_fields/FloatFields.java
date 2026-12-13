@@ -44,6 +44,7 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
 
     private static final Codec<Optional<Float>> ONE_CODEC = Containers.option(Scalars.F32);
     private static final Codec<Optional<Double>> TWO_CODEC = Containers.option(Scalars.F64);
+    private static final int[] TAG_NUMBERS = {1, 2};
     private Optional<Float> one;
     private Optional<Double> two;
     private List<UnknownField> unknownFields = List.of();
@@ -341,7 +342,35 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
 
     @Override
     public int compareTo(FloatFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? ONE_CODEC.encodedLength(this.one) : -1,
+                            this.two != null ? TWO_CODEC.encodedLength(this.two) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? ONE_CODEC.encodedLength(other.one) : -1,
+                            other.two != null ? TWO_CODEC.encodedLength(other.two) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = ONE_CODEC.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = TWO_CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 65536);
     }
 
     @Override

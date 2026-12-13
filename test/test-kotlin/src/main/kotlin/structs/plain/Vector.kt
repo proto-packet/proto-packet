@@ -172,35 +172,46 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Vector {
             reader.enter()
-            reader.beginObject()
             var x: Float? = null
             var y: Float? = null
             var z: Float? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "x" -> {
-                        if (x != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "x")
+                x = Floats.normalize(Json.readF32(reader))
+                Json.element(reader, "y")
+                y = Floats.normalize(Json.readF32(reader))
+                Json.element(reader, "z")
+                z = Floats.normalize(Json.readF32(reader))
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "x" -> {
+                            if (x != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            x = Floats.normalize(Json.readF32(reader))
                         }
-                        x = Floats.normalize(Json.readF32(reader))
-                    }
-                    "y" -> {
-                        if (y != null) {
-                            throw Json.repeatedField(reader, name)
+                        "y" -> {
+                            if (y != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            y = Floats.normalize(Json.readF32(reader))
                         }
-                        y = Floats.normalize(Json.readF32(reader))
-                    }
-                    "z" -> {
-                        if (z != null) {
-                            throw Json.repeatedField(reader, name)
+                        "z" -> {
+                            if (z != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            z = Floats.normalize(Json.readF32(reader))
                         }
-                        z = Floats.normalize(Json.readF32(reader))
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (x == null) {
                 throw Json.missingField(reader, "x")
             }

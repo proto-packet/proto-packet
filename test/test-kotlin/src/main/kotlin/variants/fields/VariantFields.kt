@@ -189,39 +189,54 @@ class VariantFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): VariantFields {
             reader.enter()
-            reader.beginObject()
             var one: Shape? = null
             var two: Shape? = null
             var three: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = Shape.readJson(reader)
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = Shape.readJson(reader)
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Shape.readJson(reader)
+                }
+                Json.element(reader, "three")
+                three = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            two = Shape.readJson(reader)
+                            one = Shape.readJson(reader)
                         }
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Shape.readJson(reader)
+                            }
                         }
-                        three = Json.readInt(reader, 0, 0xFF).toByte()
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = Json.readInt(reader, 0, 0xFF).toByte()
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

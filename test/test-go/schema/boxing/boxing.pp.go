@@ -159,31 +159,41 @@ func (v *Point) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Point) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Point{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "x":
-				if r.Once(&seen[0]) {
-					v.X = int32(r.Int(32))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.X = int32(r.Int(32))
+		}
+		if r.Field(1, 2) {
+			v.Y = int32(r.Int(32))
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "x":
+					if r.Once(&seen[0]) {
+						v.X = int32(r.Int(32))
+					}
+				case "y":
+					if r.Once(&seen[1]) {
+						v.Y = int32(r.Int(32))
+					}
+				default:
+					r.Skip()
 				}
-			case "y":
-				if r.Once(&seen[1]) {
-					v.Y = int32(r.Int(32))
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "x")
+		r.Require(seen[1], "y")
 	}
-	r.Require(seen[0], "x")
-	r.Require(seen[1], "y")
 	r.Exit()
 }
 
@@ -546,62 +556,103 @@ func (v *BoxedFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *BoxedFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = BoxedFields{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = new(Point)
-					v.One.DecodeJSON(r)
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two != nil) {
-					v.Two = new(Point)
-					v.Two.DecodeJSON(r)
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					v.Three = new([3]uint16)
-					i0 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i0, 3) {
-							(*v.Three)[i0] = uint16(r.Uint(16))
-							i0++
-						}
-					}
-					r.Len(i0, 3)
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four != nil) {
-					v.Four = new([2]string)
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 2) {
-							(*v.Four)[i1] = r.String()
-							i1++
-						}
-					}
-					r.Len(i1, 2)
-				}
-			case "five":
-				if r.Once(&seen[2]) {
-					v.Five.DecodeJSON(r)
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 5) {
+			v.One = new(Point)
+			v.One.DecodeJSON(r)
+		}
+		if r.Field(1, 5) {
+			if !r.Null() {
+				v.Two = new(Point)
+				v.Two.DecodeJSON(r)
 			}
 		}
+		if r.Field(2, 5) {
+			v.Three = new([3]uint16)
+			i0 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i0, 3) {
+					(*v.Three)[i0] = uint16(r.Uint(16))
+					i0++
+				}
+			}
+			r.Len(i0, 3)
+		}
+		if r.Field(3, 5) {
+			if !r.Null() {
+				v.Four = new([2]string)
+				i1 := 0
+				if r.ArrayStart() {
+					for r.Next() && r.Below(i1, 2) {
+						(*v.Four)[i1] = r.String()
+						i1++
+					}
+				}
+				r.Len(i1, 2)
+			}
+		}
+		if r.Field(4, 5) {
+			v.Five.DecodeJSON(r)
+		}
+		r.FieldsEnd(5)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = new(Point)
+						v.One.DecodeJSON(r)
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two != nil) {
+						v.Two = new(Point)
+						v.Two.DecodeJSON(r)
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						v.Three = new([3]uint16)
+						i2 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i2, 3) {
+								(*v.Three)[i2] = uint16(r.Uint(16))
+								i2++
+							}
+						}
+						r.Len(i2, 3)
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four != nil) {
+						v.Four = new([2]string)
+						i3 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i3, 2) {
+								(*v.Four)[i3] = r.String()
+								i3++
+							}
+						}
+						r.Len(i3, 2)
+					}
+				case "five":
+					if r.Once(&seen[2]) {
+						v.Five.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
+		r.Require(seen[2], "five")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
-	r.Require(seen[2], "five")
 	r.Exit()
 }
 
@@ -986,27 +1037,35 @@ func (v *BoxedPoint) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *BoxedPoint) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = BoxedPoint{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "point":
-				if r.Once(&seen[0]) {
-					v.Point = new(Point)
-					v.Point.DecodeJSON(r)
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Point = new(Point)
+			v.Point.DecodeJSON(r)
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "point":
+					if r.Once(&seen[0]) {
+						v.Point = new(Point)
+						v.Point.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "point")
 	}
-	r.Require(seen[0], "point")
 	r.Exit()
 }
 
@@ -1243,31 +1302,43 @@ func (v *BoxedPoints) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *BoxedPoints) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = BoxedPoints{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "points":
-				if r.Once(&seen[0]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Points)
-							x0.DecodeJSON(r)
-						}
-					}
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Points)
+					x0.DecodeJSON(r)
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "points":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x1 := protopacket.Grow(&v.Points)
+								x1.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "points")
 	}
-	r.Require(seen[0], "points")
 	r.Exit()
 }
 
@@ -1556,31 +1627,44 @@ func (v *Node) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Node) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Node{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "value":
-				if r.Once(&seen[0]) {
-					v.Value = uint32(r.Uint(32))
-				}
-			case "next":
-				if !r.Null() && r.NotRepeated(v.Next != nil) {
-					v.Next = new(Node)
-					v.Next.DecodeJSON(r)
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Value = uint32(r.Uint(32))
+		}
+		if r.Field(1, 2) {
+			if !r.Null() {
+				v.Next = new(Node)
+				v.Next.DecodeJSON(r)
 			}
 		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "value":
+					if r.Once(&seen[0]) {
+						v.Value = uint32(r.Uint(32))
+					}
+				case "next":
+					if !r.Null() && r.NotRepeated(v.Next != nil) {
+						v.Next = new(Node)
+						v.Next.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "value")
 	}
-	r.Require(seen[0], "value")
 	r.Exit()
 }
 
@@ -1881,38 +1965,58 @@ func (v *Fork) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Fork) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Fork{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "value":
-				if r.Once(&seen[0]) {
-					v.Value = uint32(r.Uint(32))
-				}
-			case "branches":
-				if !r.Null() && r.NotRepeated(v.Branches != nil) {
-					v.Branches = new([2]Fork)
-					i0 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i0, 2) {
-							(*v.Branches)[i0].DecodeJSON(r)
-							i0++
-						}
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Value = uint32(r.Uint(32))
+		}
+		if r.Field(1, 2) {
+			if !r.Null() {
+				v.Branches = new([2]Fork)
+				i0 := 0
+				if r.ArrayStart() {
+					for r.Next() && r.Below(i0, 2) {
+						(*v.Branches)[i0].DecodeJSON(r)
+						i0++
 					}
-					r.Len(i0, 2)
 				}
-			default:
-				r.Skip()
+				r.Len(i0, 2)
 			}
 		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "value":
+					if r.Once(&seen[0]) {
+						v.Value = uint32(r.Uint(32))
+					}
+				case "branches":
+					if !r.Null() && r.NotRepeated(v.Branches != nil) {
+						v.Branches = new([2]Fork)
+						i1 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i1, 2) {
+								(*v.Branches)[i1].DecodeJSON(r)
+								i1++
+							}
+						}
+						r.Len(i1, 2)
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "value")
 	}
-	r.Require(seen[0], "value")
 	r.Exit()
 }
 
@@ -4162,27 +4266,35 @@ func (v *LargeStruct) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *LargeStruct) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = LargeStruct{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "large":
-				if r.Once(&seen[0]) {
-					v.Large = new([4194304]byte)
-					r.ByteArray((*v.Large)[:])
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Large = new([4194304]byte)
+			r.ByteArray((*v.Large)[:])
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "large":
+					if r.Once(&seen[0]) {
+						v.Large = new([4194304]byte)
+						r.ByteArray((*v.Large)[:])
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "large")
 	}
-	r.Require(seen[0], "large")
 	r.Exit()
 }
 
@@ -5297,31 +5409,41 @@ func (v *Link) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Link) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Link{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "value":
-				if r.Once(&seen[0]) {
-					v.Value = uint32(r.Uint(32))
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Value = uint32(r.Uint(32))
+		}
+		if r.Field(1, 2) {
+			DecodeChainJSON(r, &v.Rest)
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "value":
+					if r.Once(&seen[0]) {
+						v.Value = uint32(r.Uint(32))
+					}
+				case "rest":
+					if r.Once(&seen[1]) {
+						DecodeChainJSON(r, &v.Rest)
+					}
+				default:
+					r.Skip()
 				}
-			case "rest":
-				if r.Once(&seen[1]) {
-					DecodeChainJSON(r, &v.Rest)
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "value")
+		r.Require(seen[1], "rest")
 	}
-	r.Require(seen[0], "value")
-	r.Require(seen[1], "rest")
 	r.Exit()
 }
 

@@ -17,7 +17,7 @@ inline bool operator==(const EnumMessage& a, const EnumMessage& b) {
 }
 
 inline std::strong_ordering operator<=>(const EnumMessage& a, const EnumMessage& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::enums::fields::EnumMessage>>(a, b);
+    return proto_packet::codec::Type<::enums::fields::EnumMessage>::compare(a, b);
 }
 
 inline proto_packet::Result<EnumMessageRef> EnumMessageRef::from_bytes(proto_packet::Bytes bytes) {
@@ -226,6 +226,33 @@ inline Error Type<::enums::fields::EnumMessage>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::enums::fields::EnumMessage>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Enum<::enums::colors::Color>, List<Enum<::enums::colors::Color>>, MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(value.one, value.two, value.three);
+    };
+    const std::optional<FieldLens<3>> a_lens = lens(a);
+    const std::optional<FieldLens<3>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.unknown_fields), std::tie(b.one, b.two, b.three, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Enum<::enums::colors::Color>>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<List<Enum<::enums::colors::Color>>>(a.two, b.two);
+            }
+            case 2: {
+                return compare_field<MapCodec<Enum<::enums::colors::Color>, Enum<::enums::colors::Level>>>(a.three, b.three);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

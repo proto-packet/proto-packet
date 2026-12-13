@@ -142,8 +142,16 @@ public final class BoxedPoint implements Packet, Comparable<BoxedPoint>, BoxedPo
      */
     public static BoxedPoint readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         BoxedPoint value = new BoxedPoint();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "point");
+            value.point = Point.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

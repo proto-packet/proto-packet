@@ -264,8 +264,24 @@ public final class VariantFields implements Packet, Comparable<VariantFields>, V
      */
     public static VariantFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         VariantFields value = new VariantFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Shape.readJson(reader);
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Shape.readJson(reader);
+            }
+            Json.element(reader, "three");
+            value.three = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

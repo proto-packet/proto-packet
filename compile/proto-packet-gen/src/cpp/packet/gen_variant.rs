@@ -1,8 +1,10 @@
 use crate::cpp::{
-    Check, CodecLevels, CppGenerator, FormsCode, FunctionDef, Indented, ProjectContext,
+    Check, CodecLevels, CppGenerator, FormsCode, FunctionDef, Indented, LambdaCall, ProjectContext,
     Specialization, TypeCode, VariantIncludes, VariantStruct,
 };
-use code_gen::cpp::{Access, Class, Field, SwitchCase, SwitchStatement, WithAccess, WithComments};
+use code_gen::cpp::{
+    Access, Class, Constructor, Field, SwitchCase, SwitchStatement, WithAccess, WithComments,
+};
 use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{QualifiedNameRef, TypeDec, TypeTag, Variant, VariantCase, WithCaseName};
 
@@ -107,6 +109,7 @@ impl CppGenerator {
                 levels,
                 self.variant_validate(&members, levels),
             ),
+            self.compare_function(&cpp_type, self.variant_compare(&members)),
         ];
         if has_builder {
             functions.push(self.builder_function(
@@ -178,12 +181,14 @@ impl CppGenerator {
         members: &[VariantMember<'_>],
     ) -> VariantStruct {
         let default_case: Option<usize> = cx.default_case(name);
+        let is_constructed: bool = self.has_case_constructor(cx, name);
         let cases: Vec<Class> = variant
             .cases()
             .iter()
             .enumerate()
             .map(|(index, case): (usize, &VariantCase)| {
-                self.case_class(cx, case, Some(index) == default_case)
+                let is_default: bool = Some(index) == default_case;
+                self.case_class(cx, case, is_default, is_default && is_constructed)
             })
             .collect();
         let mut alternatives: Vec<&str> = members
@@ -200,8 +205,8 @@ impl CppGenerator {
         if let Some(value) = self.variant_initializer(cx, name, variant) {
             member.set_default_value(value);
         }
-        VariantStruct::new(Self::LANGUAGE.type_name(type_dec), cases, member)
-            .with_comments(self.type_docs(type_dec))
+        let name: String = self.deprecated_name(Self::LANGUAGE.type_name(type_dec), type_dec);
+        VariantStruct::new(name, cases, member).with_comments(self.type_docs(type_dec))
     }
 
     /// Gets the initializer of the value of the `variant` with the linked `name`, if it has one.
@@ -210,6 +215,7 @@ impl CppGenerator {
     /// - A default value has the default case, which is the first alternative.
     /// - It is given when its struct has a default value, which Clang with libstdc++ needs.
     /// - It isn't when a case leads back to the variant, since the types can't all be complete.
+    /// - Then the struct of the default case has a constructor. (see `has_case_constructor`)
     /// - A variant without a default case is a case it doesn't know.
     /// - The initializer needs the types the cases hold to be complete. (see `variant_includes`)
     pub(crate) fn variant_initializer(
@@ -219,12 +225,10 @@ impl CppGenerator {
         variant: &Variant,
     ) -> Option<String> {
         let cases: &[VariantCase] = variant.cases();
-        let is_complete: bool = cx
-            .variant_includes(name)
-            .is_none_or(VariantIncludes::is_complete);
         match cx.default_case(name) {
             Some(index)
-                if is_complete && self.case_default_value(cx, &cases[index], true).is_some() =>
+                if !self.has_case_constructor(cx, name)
+                    && self.case_default_value(cx, &cases[index], true).is_some() =>
             {
                 Some(format!("{}{{}}", self.case_ident(&cases[index])))
             }
@@ -234,11 +238,25 @@ impl CppGenerator {
         }
     }
 
+    /// Checks if the struct of the default case of the variant with the linked `name` has a constructor.
+    ///
+    /// # Note
+    /// - The constructor sets the default value of the case, when it isn't zeros.
+    /// - It is when a case leads back to the variant, so the variant can't have an initializer.
+    /// - Clang with libstdc++ checks if the first alternative has a default constructor too soon.
+    /// - It is too soon for a default value of a member, but not for a declared constructor.
+    /// - So the variant creates the default case without an initializer.
+    fn has_case_constructor(&self, cx: &ProjectContext, name: QualifiedNameRef<'_>) -> bool {
+        !cx.variant_includes(name)
+            .is_none_or(VariantIncludes::is_complete)
+    }
+
     /// Gets the default value of the value in the struct of the `case`, if it has one. (ex: `{}`)
     ///
     /// # Note
-    /// - The default case has none when it is zeros, since the variant value-initializes it.
+    /// - The default case has none when it is zeros, so the variant value-initializes it.
     /// - Clang with libstdc++ can't create a variant whose first alternative has a default value.
+    /// - So that variant has an initializer, or the struct has a constructor.
     fn case_default_value(
         &self,
         cx: &ProjectContext,
@@ -250,18 +268,41 @@ impl CppGenerator {
             .filter(|value: &String| !is_default || value != "{}")
     }
 
-    /// Gets the C++ struct of the `case`, which holds its value, & is the default case if
-    /// `is_default`.
-    fn case_class(&self, cx: &ProjectContext, case: &VariantCase, is_default: bool) -> Class {
-        let mut class: Class = Class::from(self.case_ident(case)).with_struct(true);
+    /// Gets the C++ struct of the `case`, which holds its value.
+    ///
+    /// # Note
+    /// - The case is the default case if `is_default`.
+    /// - A constructor sets the default value if `is_constructed`. (see `has_case_constructor`)
+    fn case_class(
+        &self,
+        cx: &ProjectContext,
+        case: &VariantCase,
+        is_default: bool,
+        is_constructed: bool,
+    ) -> Class {
+        let ident: String = self.case_ident(case);
+        let mut class: Class = Class::from(self.deprecated_name(&ident, case)).with_struct(true);
         for comment in self.member_docs(case) {
             class.add_comment(comment);
         }
         if let Some(type_tag) = case.type_tag() {
             let member_type: String = self.member_type(cx, type_tag, case.is_boxed());
             let mut member: Field = Field::from(("value", member_type)).with_access(Access::Public);
-            if let Some(value) = self.case_default_value(cx, case, is_default) {
-                member.set_default_value(value);
+            match self.case_default_value(cx, case, is_default) {
+                Some(value) if is_constructed => {
+                    class.add_constructor(
+                        Constructor::from(ident)
+                            .with_access(Access::Public)
+                            .with_comment(" Creates the case with the default value.")
+                            .with_initializer("value", value),
+                    );
+                    member.add_comment(
+                        " NOLINTNEXTLINE(modernize-use-default-member-init): \
+                         Clang with libstdc++ needs the constructor.",
+                    );
+                }
+                Some(value) => member.set_default_value(value),
+                None => {}
             }
             class.add_field(member);
         }
@@ -362,6 +403,46 @@ impl CppGenerator {
         } else {
             SwitchCase::default()
         }
+    }
+
+    /// Gets the body of the `compare` function of a variant.
+    ///
+    /// # Note
+    /// - The variants are compared by their tag numbers & then by their values, as in Rust.
+    /// - A case without a value has no bytes to compare.
+    fn variant_compare(&self, members: &[VariantMember<'_>]) -> Block {
+        let cases: Vec<(String, String)> = members
+            .iter()
+            .enumerate()
+            .filter_map(|(index, member): (usize, &VariantMember<'_>)| {
+                member.codec.as_ref().map(|codec: &String| {
+                    (
+                        index.to_string(),
+                        format!(
+                            "return compare_value<{codec}>(std::get<{index}>(a.value).value, \
+                             std::get<{index}>(b.value).value)"
+                        ),
+                    )
+                })
+            })
+            .collect();
+        let tags: Vec<String> = members
+            .iter()
+            .map(|member: &VariantMember<'_>| member.tag.to_string())
+            .collect();
+        let compare: Block =
+            self.merged_switch("index", cases, "return std::strong_ordering::equal");
+        Block::default().with_statement(
+            LambdaCall::new(
+                format!(
+                    "return compare_variants<{}>({{{}}}, a.value, b.value, ",
+                    tags.len(),
+                    tags.join(", ")
+                ),
+                compare,
+            )
+            .with_param("std::size_t", "index"),
+        )
     }
 
     /// Gets the body of the `write` function of a variant.

@@ -307,69 +307,104 @@ class TimeFields(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): TimeFields {
             reader.enter()
-            reader.beginObject()
             var one: Nanotime? = null
             var two: Microtime? = null
             var three: Millitime? = null
             var four: Date? = null
             var five: Duration? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            one = Nanotime(Json.readI64(reader))
-                        }
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            two = Microtime(Json.readI64(reader))
-                        }
-                    }
-                    "three" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            three = Millitime(Json.readI64(reader))
-                        }
-                    }
-                    "four" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (four != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            four = Date(Json.readDate(reader))
-                        }
-                    }
-                    "five" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (five != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            five = Duration(Json.readI64(reader))
-                        }
-                    }
-                    else -> reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    one = Nanotime(Json.readI64(reader))
                 }
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Microtime(Json.readI64(reader))
+                }
+                Json.element(reader, "three")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    three = Millitime(Json.readI64(reader))
+                }
+                Json.element(reader, "four")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    four = Date(Json.readDate(reader))
+                }
+                Json.element(reader, "five")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    five = Duration(Json.readI64(reader))
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (one != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                one = Nanotime(Json.readI64(reader))
+                            }
+                        }
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Microtime(Json.readI64(reader))
+                            }
+                        }
+                        "three" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (three != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                three = Millitime(Json.readI64(reader))
+                            }
+                        }
+                        "four" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (four != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                four = Date(Json.readDate(reader))
+                            }
+                        }
+                        "five" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (five != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                five = Duration(Json.readI64(reader))
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            reader.endObject()
             reader.exit()
             return TimeFields(one, two, three, four, five)
         }

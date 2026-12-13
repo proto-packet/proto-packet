@@ -187,42 +187,55 @@ class Vec3(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Vec3 {
             reader.enter()
-            reader.beginObject()
             var first: kotlin.Int? = null
             var when_: kotlin.Int? = null
             var copy_: kotlin.Int? = null
             var count: Int? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "x" -> {
-                        if (first != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "x")
+                first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "when")
+                when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "copy")
+                copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "count")
+                count = Int.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "x" -> {
+                            if (first != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "when" -> {
-                        if (when_ != null) {
-                            throw Json.repeatedField(reader, name)
+                        "when" -> {
+                            if (when_ != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "copy" -> {
-                        if (copy_ != null) {
-                            throw Json.repeatedField(reader, name)
+                        "copy" -> {
+                            if (copy_ != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "count" -> {
-                        if (count != null) {
-                            throw Json.repeatedField(reader, name)
+                        "count" -> {
+                            if (count != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            count = Int.readJson(reader)
                         }
-                        count = Int.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (first == null) {
                 throw Json.missingField(reader, "x")
             }

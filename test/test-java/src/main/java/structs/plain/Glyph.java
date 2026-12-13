@@ -223,8 +223,20 @@ public final class Glyph implements Packet, Comparable<Glyph>, GlyphView {
      */
     public static Glyph readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Glyph value = new Glyph();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "character");
+            value.character = Json.readChar(reader);
+            Json.element(reader, "width");
+            value.width = Floats.normalize(Json.readF64(reader));
+            Json.element(reader, "id");
+            value.id = Scalars.UUID_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -667,163 +667,298 @@ func (v *MapFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *MapFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = MapFields{}
-	var seen [6]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = make(map[uint32]uint64)
-					if r.ObjectStart() {
-						for r.More() {
-							var x0 protopacket.Entry[uint32, uint64]
-							x0.Key = uint32(r.KeyUint(32))
-							x0.Value = r.Uint64()
-							if _, ok0 := v.One[x0.Key]; ok0 {
-								r.Fail("a repeated key")
-							}
-							v.One[x0.Key] = x0.Value
-						}
-					}
-				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = make(map[string]string)
-					if r.ObjectStart() {
-						for r.More() {
-							var x1 protopacket.Entry[string, string]
-							x1.Key = r.KeyString()
-							x1.Value = r.String()
-							if _, ok1 := v.Two[x1.Key]; ok1 {
-								r.Fail("a repeated key")
-							}
-							v.Two[x1.Key] = x1.Value
-						}
-					}
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = make(map[nested.Point]types.SpecialTypes)
-					if r.ArrayStart() {
-						for r.Next() {
-							var x2 protopacket.Entry[nested.Point, types.SpecialTypes]
-							if r.PairKey() {
-								x2.Key.DecodeJSON(r)
-								r.PairValue()
-								x2.Value.DecodeJSON(r)
-								r.PairEnd()
-							}
-							if _, ok2 := v.Three[x2.Key]; ok2 {
-								r.Fail("a repeated key")
-							}
-							v.Three[x2.Key] = x2.Value
-						}
-					}
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							var x3 protopacket.Entry[[]byte, []string]
-							if r.PairKey() {
-								x3.Key = r.Bytes()
-								r.PairValue()
-								if r.ArrayStart() {
-									for r.Next() {
-										x4 := protopacket.Grow(&x3.Value)
-										(*x4) = r.String()
-									}
-								}
-								r.PairEnd()
-							}
-							v.Four = append(v.Four, x3)
-						}
-					}
-					if !protopacket.SortUniqueKeys(v.Four, protopacket.CompareBytes) {
+	if r.FieldsStart() {
+		if r.Field(0, 7) {
+			v.One = make(map[uint32]uint64)
+			if r.ObjectStart() {
+				for r.More() {
+					var x0 protopacket.Entry[uint32, uint64]
+					x0.Key = uint32(r.KeyUint(32))
+					x0.Value = r.Uint64()
+					if _, ok0 := v.One[x0.Key]; ok0 {
 						r.Fail("a repeated key")
 					}
+					v.One[x0.Key] = x0.Value
 				}
-			case "five":
-				if r.Once(&seen[4]) {
-					v.Five = make(map[uint8]map[uint8]bool)
-					if r.ObjectStart() {
-						for r.More() {
-							var x5 protopacket.Entry[uint8, map[uint8]bool]
-							x5.Key = uint8(r.KeyUint(8))
-							x5.Value = make(map[uint8]bool)
-							if r.ObjectStart() {
-								for r.More() {
-									var x6 protopacket.Entry[uint8, bool]
-									x6.Key = uint8(r.KeyUint(8))
-									x6.Value = r.Bool()
-									if _, ok6 := x5.Value[x6.Key]; ok6 {
-										r.Fail("a repeated key")
-									}
-									x5.Value[x6.Key] = x6.Value
-								}
-							}
-							if _, ok5 := v.Five[x5.Key]; ok5 {
-								r.Fail("a repeated key")
-							}
-							v.Five[x5.Key] = x5.Value
-						}
-					}
-				}
-			case "six":
-				if !r.Null() && r.NotRepeated(v.Six.Valid) {
-					v.Six.Value = make(map[protopacket.UUID][2]float32)
-					if r.ObjectStart() {
-						for r.More() {
-							var x7 protopacket.Entry[protopacket.UUID, [2]float32]
-							x7.Key = r.KeyUUID()
-							i8 := 0
-							if r.ArrayStart() {
-								for r.Next() && r.Below(i8, 2) {
-									x7.Value[i8] = r.Float32()
-									i8++
-								}
-							}
-							r.Len(i8, 2)
-							if _, ok7 := v.Six.Value[x7.Key]; ok7 {
-								r.Fail("a repeated key")
-							}
-							v.Six.Value[x7.Key] = x7.Value
-						}
-					}
-					v.Six.Valid = true
-				}
-			case "seven":
-				if r.Once(&seen[5]) {
-					v.Seven = make(map[uint32]empty.Empty)
-					if r.ObjectStart() {
-						for r.More() {
-							var x9 protopacket.Entry[uint32, empty.Empty]
-							x9.Key = uint32(r.KeyUint(32))
-							x9.Value.DecodeJSON(r)
-							if _, ok9 := v.Seven[x9.Key]; ok9 {
-								r.Fail("a repeated key")
-							}
-							v.Seven[x9.Key] = x9.Value
-						}
-					}
-				}
-			default:
-				r.Skip()
 			}
 		}
+		if r.Field(1, 7) {
+			v.Two = make(map[string]string)
+			if r.ObjectStart() {
+				for r.More() {
+					var x1 protopacket.Entry[string, string]
+					x1.Key = r.KeyString()
+					x1.Value = r.String()
+					if _, ok1 := v.Two[x1.Key]; ok1 {
+						r.Fail("a repeated key")
+					}
+					v.Two[x1.Key] = x1.Value
+				}
+			}
+		}
+		if r.Field(2, 7) {
+			v.Three = make(map[nested.Point]types.SpecialTypes)
+			if r.ArrayStart() {
+				for r.Next() {
+					var x2 protopacket.Entry[nested.Point, types.SpecialTypes]
+					if r.PairKey() {
+						x2.Key.DecodeJSON(r)
+						r.PairValue()
+						x2.Value.DecodeJSON(r)
+						r.PairEnd()
+					}
+					if _, ok2 := v.Three[x2.Key]; ok2 {
+						r.Fail("a repeated key")
+					}
+					v.Three[x2.Key] = x2.Value
+				}
+			}
+		}
+		if r.Field(3, 7) {
+			if r.ArrayStart() {
+				for r.Next() {
+					var x3 protopacket.Entry[[]byte, []string]
+					if r.PairKey() {
+						x3.Key = r.Bytes()
+						r.PairValue()
+						if r.ArrayStart() {
+							for r.Next() {
+								x4 := protopacket.Grow(&x3.Value)
+								(*x4) = r.String()
+							}
+						}
+						r.PairEnd()
+					}
+					v.Four = append(v.Four, x3)
+				}
+			}
+			if !protopacket.SortUniqueKeys(v.Four, protopacket.CompareBytes) {
+				r.Fail("a repeated key")
+			}
+		}
+		if r.Field(4, 7) {
+			v.Five = make(map[uint8]map[uint8]bool)
+			if r.ObjectStart() {
+				for r.More() {
+					var x5 protopacket.Entry[uint8, map[uint8]bool]
+					x5.Key = uint8(r.KeyUint(8))
+					x5.Value = make(map[uint8]bool)
+					if r.ObjectStart() {
+						for r.More() {
+							var x6 protopacket.Entry[uint8, bool]
+							x6.Key = uint8(r.KeyUint(8))
+							x6.Value = r.Bool()
+							if _, ok6 := x5.Value[x6.Key]; ok6 {
+								r.Fail("a repeated key")
+							}
+							x5.Value[x6.Key] = x6.Value
+						}
+					}
+					if _, ok5 := v.Five[x5.Key]; ok5 {
+						r.Fail("a repeated key")
+					}
+					v.Five[x5.Key] = x5.Value
+				}
+			}
+		}
+		if r.Field(5, 7) {
+			if !r.Null() {
+				v.Six.Value = make(map[protopacket.UUID][2]float32)
+				if r.ObjectStart() {
+					for r.More() {
+						var x7 protopacket.Entry[protopacket.UUID, [2]float32]
+						x7.Key = r.KeyUUID()
+						i8 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i8, 2) {
+								x7.Value[i8] = r.Float32()
+								i8++
+							}
+						}
+						r.Len(i8, 2)
+						if _, ok7 := v.Six.Value[x7.Key]; ok7 {
+							r.Fail("a repeated key")
+						}
+						v.Six.Value[x7.Key] = x7.Value
+					}
+				}
+				v.Six.Valid = true
+			}
+		}
+		if r.Field(6, 7) {
+			v.Seven = make(map[uint32]empty.Empty)
+			if r.ObjectStart() {
+				for r.More() {
+					var x9 protopacket.Entry[uint32, empty.Empty]
+					x9.Key = uint32(r.KeyUint(32))
+					x9.Value.DecodeJSON(r)
+					if _, ok9 := v.Seven[x9.Key]; ok9 {
+						r.Fail("a repeated key")
+					}
+					v.Seven[x9.Key] = x9.Value
+				}
+			}
+		}
+		r.FieldsEnd(7)
+	} else {
+		var seen [6]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = make(map[uint32]uint64)
+						if r.ObjectStart() {
+							for r.More() {
+								var x10 protopacket.Entry[uint32, uint64]
+								x10.Key = uint32(r.KeyUint(32))
+								x10.Value = r.Uint64()
+								if _, ok10 := v.One[x10.Key]; ok10 {
+									r.Fail("a repeated key")
+								}
+								v.One[x10.Key] = x10.Value
+							}
+						}
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = make(map[string]string)
+						if r.ObjectStart() {
+							for r.More() {
+								var x11 protopacket.Entry[string, string]
+								x11.Key = r.KeyString()
+								x11.Value = r.String()
+								if _, ok11 := v.Two[x11.Key]; ok11 {
+									r.Fail("a repeated key")
+								}
+								v.Two[x11.Key] = x11.Value
+							}
+						}
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = make(map[nested.Point]types.SpecialTypes)
+						if r.ArrayStart() {
+							for r.Next() {
+								var x12 protopacket.Entry[nested.Point, types.SpecialTypes]
+								if r.PairKey() {
+									x12.Key.DecodeJSON(r)
+									r.PairValue()
+									x12.Value.DecodeJSON(r)
+									r.PairEnd()
+								}
+								if _, ok12 := v.Three[x12.Key]; ok12 {
+									r.Fail("a repeated key")
+								}
+								v.Three[x12.Key] = x12.Value
+							}
+						}
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								var x13 protopacket.Entry[[]byte, []string]
+								if r.PairKey() {
+									x13.Key = r.Bytes()
+									r.PairValue()
+									if r.ArrayStart() {
+										for r.Next() {
+											x14 := protopacket.Grow(&x13.Value)
+											(*x14) = r.String()
+										}
+									}
+									r.PairEnd()
+								}
+								v.Four = append(v.Four, x13)
+							}
+						}
+						if !protopacket.SortUniqueKeys(v.Four, protopacket.CompareBytes) {
+							r.Fail("a repeated key")
+						}
+					}
+				case "five":
+					if r.Once(&seen[4]) {
+						v.Five = make(map[uint8]map[uint8]bool)
+						if r.ObjectStart() {
+							for r.More() {
+								var x15 protopacket.Entry[uint8, map[uint8]bool]
+								x15.Key = uint8(r.KeyUint(8))
+								x15.Value = make(map[uint8]bool)
+								if r.ObjectStart() {
+									for r.More() {
+										var x16 protopacket.Entry[uint8, bool]
+										x16.Key = uint8(r.KeyUint(8))
+										x16.Value = r.Bool()
+										if _, ok16 := x15.Value[x16.Key]; ok16 {
+											r.Fail("a repeated key")
+										}
+										x15.Value[x16.Key] = x16.Value
+									}
+								}
+								if _, ok15 := v.Five[x15.Key]; ok15 {
+									r.Fail("a repeated key")
+								}
+								v.Five[x15.Key] = x15.Value
+							}
+						}
+					}
+				case "six":
+					if !r.Null() && r.NotRepeated(v.Six.Valid) {
+						v.Six.Value = make(map[protopacket.UUID][2]float32)
+						if r.ObjectStart() {
+							for r.More() {
+								var x17 protopacket.Entry[protopacket.UUID, [2]float32]
+								x17.Key = r.KeyUUID()
+								i18 := 0
+								if r.ArrayStart() {
+									for r.Next() && r.Below(i18, 2) {
+										x17.Value[i18] = r.Float32()
+										i18++
+									}
+								}
+								r.Len(i18, 2)
+								if _, ok17 := v.Six.Value[x17.Key]; ok17 {
+									r.Fail("a repeated key")
+								}
+								v.Six.Value[x17.Key] = x17.Value
+							}
+						}
+						v.Six.Valid = true
+					}
+				case "seven":
+					if r.Once(&seen[5]) {
+						v.Seven = make(map[uint32]empty.Empty)
+						if r.ObjectStart() {
+							for r.More() {
+								var x19 protopacket.Entry[uint32, empty.Empty]
+								x19.Key = uint32(r.KeyUint(32))
+								x19.Value.DecodeJSON(r)
+								if _, ok19 := v.Seven[x19.Key]; ok19 {
+									r.Fail("a repeated key")
+								}
+								v.Seven[x19.Key] = x19.Value
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "seven")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "five")
-	r.Require(seen[5], "seven")
 	r.Exit()
 }
 

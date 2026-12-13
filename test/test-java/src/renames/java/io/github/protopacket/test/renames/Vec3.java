@@ -182,8 +182,18 @@ public final class Vec3 implements Packet, Comparable<Vec3>, Vec3View {
      */
     public static Vec3 readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Vec3 value = new Vec3();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "x");
+            value.first = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "default");
+            value.default_ = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

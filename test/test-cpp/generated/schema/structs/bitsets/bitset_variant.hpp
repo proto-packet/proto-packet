@@ -21,7 +21,7 @@ inline bool operator==(const BitsetVariant& a, const BitsetVariant& b) {
 }
 
 inline std::strong_ordering operator<=>(const BitsetVariant& a, const BitsetVariant& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::structs::bitsets::BitsetVariant>>(a, b);
+    return proto_packet::codec::Type<::structs::bitsets::BitsetVariant>::compare(a, b);
 }
 
 inline proto_packet::Result<BitsetVariantRef> BitsetVariantRef::from_bytes(proto_packet::Bytes bytes) {
@@ -174,6 +174,19 @@ inline Error Type<::structs::bitsets::BitsetVariant>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::structs::bitsets::BitsetVariant>::compare(const Value& a, const Value& b) {
+    return compare_variants<1>({1}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<BitsetCodec>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::structs::bitsets::BitsetVariant>::measure(const Builder& value, std::size_t& len) {

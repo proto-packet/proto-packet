@@ -4,6 +4,8 @@
 
 #include <proto_packet/service.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 /// A deprecated service. Use a greeter instead.
@@ -17,7 +19,7 @@ namespace deprecated {
 /// }
 /// ```
 template <typename Context = std::monostate>
-class OldGreeter {
+class [[deprecated]] OldGreeter {
 public:
     virtual ~OldGreeter() = default;
 
@@ -27,7 +29,7 @@ public:
 
 /// An implementation of `OldGreeter` as a runtime service.
 template <typename Context = std::monostate>
-class OldGreeterService : public proto_packet::Service<Context> {
+class [[deprecated]] OldGreeterService : public proto_packet::Service<Context> {
 public:
     /// Creates a new `OldGreeterService` of the `service`, which outlives it.
     explicit OldGreeterService(::deprecated::OldGreeter<Context>& service) noexcept
@@ -61,7 +63,7 @@ private:
 /// A client of `OldGreeter`, which makes its calls through a transport.
 ///
 /// @deprecated
-class OldGreeterClient {
+class [[deprecated]] OldGreeterClient {
 public:
     /// Creates a new `OldGreeterClient` of the `transport`, which outlives it.
     explicit OldGreeterClient(const proto_packet::Transport& transport) noexcept
@@ -77,3 +79,5 @@ private:
 };
 
 } // namespace deprecated
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

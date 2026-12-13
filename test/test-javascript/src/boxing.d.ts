@@ -598,11 +598,17 @@ export type BoxedVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link BoxedVariant}, with its case & the view of its value. */
-export type BoxedVariantRef = pp.VariantRef<BoxedVariant> & BoxedVariantView;
+/** A ref of an encoded {@link BoxedVariant}, with its case & the ref of its value. */
+export type BoxedVariantRef = pp.VariantRef<BoxedVariant> &
+  (
+    | { readonly case: 'One'; readonly value: PointRef }
+    | { readonly case: 'Two'; readonly value: Uint8Array }
+    | { readonly case: 'Three'; readonly value: PointRef | null }
+    | pp.UnknownCase
+  );
 
 /** A buf of an encoded {@link BoxedVariant}, which owns its bytes & is set to a value. */
-export type BoxedVariantBuf = pp.VariantBuf<BoxedVariant> & BoxedVariantView;
+export type BoxedVariantBuf = pp.VariantBuf<BoxedVariant> & BoxedVariantRef;
 
 /** The class of the refs of {@link BoxedVariant}. */
 export declare const BoxedVariantRef: pp.PacketClass<BoxedVariant, BoxedVariantRef>;
@@ -679,11 +685,18 @@ export type ExpressionView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Expression}, with its case & the view of its value. */
-export type ExpressionRef = pp.VariantRef<Expression> & ExpressionView;
+/** A ref of an encoded {@link Expression}, with its case & the ref of its value. */
+export type ExpressionRef = pp.VariantRef<Expression> &
+  (
+    | { readonly case: 'Number'; readonly value: bigint }
+    | { readonly case: 'Negate'; readonly value: ExpressionRef }
+    | { readonly case: 'Pair'; readonly value: pp.ListView<ExpressionRef> }
+    | { readonly case: 'All'; readonly value: pp.ListView<ExpressionRef> }
+    | pp.UnknownCase
+  );
 
 /** A buf of an encoded {@link Expression}, which owns its bytes & is set to a value. */
-export type ExpressionBuf = pp.VariantBuf<Expression> & ExpressionView;
+export type ExpressionBuf = pp.VariantBuf<Expression> & ExpressionRef;
 
 /** The class of the refs of {@link Expression}. */
 export declare const ExpressionRef: pp.PacketClass<Expression, ExpressionRef>;
@@ -812,7 +825,7 @@ export type LargeVariantView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link LargeVariant}, with its case & the view of its value. */
+/** A ref of an encoded {@link LargeVariant}, with its case & the ref of its value. */
 export type LargeVariantRef = pp.VariantRef<LargeVariant> & LargeVariantView;
 
 /** A buf of an encoded {@link LargeVariant}, which owns its bytes & is set to a value. */
@@ -865,11 +878,12 @@ export type ChainView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link Chain}, with its case & the view of its value. */
-export type ChainRef = pp.VariantRef<Chain> & ChainView;
+/** A ref of an encoded {@link Chain}, with its case & the ref of its value. */
+export type ChainRef = pp.VariantRef<Chain> &
+  ({ readonly case: 'End' } | { readonly case: 'Next'; readonly value: LinkRef } | pp.UnknownCase);
 
 /** A buf of an encoded {@link Chain}, which owns its bytes & is set to a value. */
-export type ChainBuf = pp.VariantBuf<Chain> & ChainView;
+export type ChainBuf = pp.VariantBuf<Chain> & ChainRef;
 
 /** The class of the refs of {@link Chain}. */
 export declare const ChainRef: pp.PacketClass<Chain, ChainRef>;

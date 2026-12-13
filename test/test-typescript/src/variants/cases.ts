@@ -173,7 +173,7 @@ export type GeneralCasesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link GeneralCases}, with its case & the view of its value. */
+/** A ref of an encoded {@link GeneralCases}, with its case & the ref of its value. */
 export type GeneralCasesRef = pp.VariantRef<GeneralCases> & GeneralCasesView;
 
 /** A buf of an encoded {@link GeneralCases}, which owns its bytes & is set to a value. */
@@ -520,7 +520,7 @@ export type IntegerCasesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link IntegerCases}, with its case & the view of its value. */
+/** A ref of an encoded {@link IntegerCases}, with its case & the ref of its value. */
 export type IntegerCasesRef = pp.VariantRef<IntegerCases> & IntegerCasesView;
 
 /** A buf of an encoded {@link IntegerCases}, which owns its bytes & is set to a value. */
@@ -643,7 +643,7 @@ export type FloatCasesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FloatCases}, with its case & the view of its value. */
+/** A ref of an encoded {@link FloatCases}, with its case & the ref of its value. */
 export type FloatCasesRef = pp.VariantRef<FloatCases> & FloatCasesView;
 
 /** A buf of an encoded {@link FloatCases}, which owns its bytes & is set to a value. */
@@ -850,7 +850,7 @@ export type TimeCasesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link TimeCases}, with its case & the view of its value. */
+/** A ref of an encoded {@link TimeCases}, with its case & the ref of its value. */
 export type TimeCasesRef = pp.VariantRef<TimeCases> & TimeCasesView;
 
 /** A buf of an encoded {@link TimeCases}, which owns its bytes & is set to a value. */
@@ -1026,7 +1026,7 @@ export type ListCasesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link ListCases}, with its case & the view of its value. */
+/** A ref of an encoded {@link ListCases}, with its case & the ref of its value. */
 export type ListCasesRef = pp.VariantRef<ListCases> & ListCasesView;
 
 /** A buf of an encoded {@link ListCases}, which owns its bytes & is set to a value. */
@@ -1121,11 +1121,12 @@ export type NamedCasesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link NamedCases}, with its case & the view of its value. */
-export type NamedCasesRef = pp.VariantRef<NamedCases> & NamedCasesView;
+/** A ref of an encoded {@link NamedCases}, with its case & the ref of its value. */
+export type NamedCasesRef = pp.VariantRef<NamedCases> &
+  ({ readonly case: 'One'; readonly value: GeneralCasesRef } | pp.UnknownCase);
 
 /** A buf of an encoded {@link NamedCases}, which owns its bytes & is set to a value. */
-export type NamedCasesBuf = pp.VariantBuf<NamedCases> & NamedCasesView;
+export type NamedCasesBuf = pp.VariantBuf<NamedCases> & NamedCasesRef;
 
 /** The class of the refs of {@link NamedCases}. */
 export const NamedCasesRef: pp.PacketClass<NamedCases, NamedCasesRef> = NamedCases.Ref;

@@ -196,36 +196,53 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): FloatFields {
             reader.enter()
-            reader.beginObject()
             var one: Float? = null
             var two: Double? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            one = Floats.normalize(Json.readF32(reader))
-                        }
-                    }
-                    "two" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
-                            two = Floats.normalize(Json.readF64(reader))
-                        }
-                    }
-                    else -> reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    one = Floats.normalize(Json.readF32(reader))
                 }
+                Json.element(reader, "two")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    two = Floats.normalize(Json.readF64(reader))
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (one != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                one = Floats.normalize(Json.readF32(reader))
+                            }
+                        }
+                        "two" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (two != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                two = Floats.normalize(Json.readF64(reader))
+                            }
+                        }
+                        else -> reader.skipValue()
+                    }
+                }
+                reader.endObject()
             }
-            reader.endObject()
             reader.exit()
             return FloatFields(one, two, Unit)
         }

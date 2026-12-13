@@ -183,8 +183,18 @@ public final class Quads implements Packet, Comparable<Quads>, QuadsView {
      */
     public static Quads readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Quads value = new Quads();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "a");
+            value.a = Scalars.F128.readJson(reader);
+            Json.element(reader, "b");
+            value.b = Scalars.F128.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

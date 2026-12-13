@@ -48,7 +48,10 @@ impl CppGenerator {
             block.add_literal("/// @deprecated");
         }
         block
-            .with_literal(format!("class {client} {{"))
+            .with_literal(format!(
+                "class {}{client} {{",
+                self.deprecated(service.is_deprecated())
+            ))
             .with_literal("public:")
             .with_statement(Indented(self.spaced(public)))
             .with_empty_line()
@@ -84,7 +87,8 @@ impl CppGenerator {
             call.call_name()
         ));
         let head: String = format!(
-            "proto_packet::ClientResult<{}> {}",
+            "{}proto_packet::ClientResult<{}> {}",
+            self.deprecated(call.is_deprecated()),
             self.native_type(cx, call.response()),
             self.call_ident(call)
         );

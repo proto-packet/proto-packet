@@ -4,6 +4,8 @@
 
 #include <proto_packet/proto_packet.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 class LabelBuf;
@@ -26,7 +28,7 @@ struct Label {
     /// The old text. Use the text instead.
     ///
     /// @deprecated
-    std::optional<std::string> old_text;
+    [[deprecated]] std::optional<std::string> old_text;
 
     /// The fields the type doesn't know, by their tag numbers.
     proto_packet::UnknownFields unknown_fields;
@@ -65,7 +67,7 @@ public:
     /// The old text. Use the text instead.
     ///
     /// @deprecated
-    std::optional<std::string_view> old_text() const noexcept;
+    [[deprecated]] std::optional<std::string_view> old_text() const noexcept;
 
     /// Gets the fields the type doesn't know, by their tag numbers.
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
@@ -119,10 +121,10 @@ public:
     void clear_text();
 
     /// Sets the `old_text` field.
-    proto_packet::Error set_old_text(std::string_view value);
+    [[deprecated]] proto_packet::Error set_old_text(std::string_view value);
 
     /// Clears the `old_text` field, so it is absent.
-    void clear_old_text();
+    [[deprecated]] void clear_old_text();
 
 private:
     friend class proto_packet::Result<LabelBuf>;
@@ -141,7 +143,7 @@ struct LabelBuilder {
     /// The old text. Use the text instead.
     ///
     /// @deprecated
-    std::optional<std::string_view> old_text;
+    [[deprecated]] std::optional<std::string_view> old_text;
 };
 
 } // namespace deprecated
@@ -165,9 +167,12 @@ struct Type<::deprecated::Label> : MessageTraits {
     static Error read(Bytes bytes, Value& value);
     static Error write_json(JsonWriter& out, const Value& value);
     static Error read_json(JsonReader& in, Value& value);
+    static std::strong_ordering compare(const Value& a, const Value& b);
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

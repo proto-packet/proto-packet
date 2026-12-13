@@ -346,8 +346,24 @@ public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFie
      */
     public static TimeFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         TimeFields value = new TimeFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Json.readI64(reader);
+            Json.element(reader, "two");
+            value.two = Json.readI64(reader);
+            Json.element(reader, "three");
+            value.three = Json.readI64(reader);
+            Json.element(reader, "four");
+            value.four = Json.readDate(reader);
+            Json.element(reader, "five");
+            value.five = Json.readI64(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

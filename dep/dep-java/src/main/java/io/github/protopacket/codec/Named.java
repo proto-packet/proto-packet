@@ -100,7 +100,7 @@ public final class Named {
     public static <T extends Packet & Comparable<T>> Codec<T> struct(
             int size, Decoder<T> decoder, Validator validator, JsonDecoder<T> jsonDecoder) {
         return new PacketCodec<>(
-                size, Codec.Absence.PRESENCE_BYTE, decoder, validator, jsonDecoder);
+                size, Codec.Absence.PRESENCE_BYTE, false, decoder, validator, jsonDecoder);
     }
 
     /**
@@ -115,7 +115,7 @@ public final class Named {
     public static <T extends Packet & Comparable<T>> Codec<T> message(
             Decoder<T> decoder, Validator validator, JsonDecoder<T> jsonDecoder) {
         return new PacketCodec<>(
-                Codec.VARIABLE, Codec.Absence.PRESENCE_BYTE, decoder, validator, jsonDecoder);
+                Codec.VARIABLE, Codec.Absence.PRESENCE_BYTE, true, decoder, validator, jsonDecoder);
     }
 
     /**
@@ -130,11 +130,13 @@ public final class Named {
     public static <T extends Packet & Comparable<T>> Codec<T> variant(
             Decoder<T> decoder, Validator validator, JsonDecoder<T> jsonDecoder) {
         return new PacketCodec<>(
-                Codec.VARIABLE, Codec.Absence.EMPTY, decoder, validator, jsonDecoder);
+                Codec.VARIABLE, Codec.Absence.EMPTY, true, decoder, validator, jsonDecoder);
     }
 
     /**
      * The codec of a struct, a message or a variant, by its own functions.
+     *
+     * <p>A message and a variant is ordered by its bytes, so its order compares its encodings.
      *
      * @param <T> the type
      */
@@ -142,6 +144,7 @@ public final class Named {
 
         private final int size;
         private final Absence absence;
+        private final boolean isByteOrder;
         private final Decoder<T> decoder;
         private final Validator validator;
         private final JsonDecoder<T> jsonDecoder;
@@ -149,11 +152,13 @@ public final class Named {
         PacketCodec(
                 int size,
                 Absence absence,
+                boolean isByteOrder,
                 Decoder<T> decoder,
                 Validator validator,
                 JsonDecoder<T> jsonDecoder) {
             this.size = size;
             this.absence = absence;
+            this.isByteOrder = isByteOrder;
             this.decoder = decoder;
             this.validator = validator;
             this.jsonDecoder = jsonDecoder;
@@ -187,6 +192,11 @@ public final class Named {
         @Override
         public int compare(T a, T b) {
             return a.compareTo(b);
+        }
+
+        @Override
+        public int compareEncoded(T a, T b) {
+            return this.isByteOrder ? a.compareTo(b) : Codec.super.compareEncoded(a, b);
         }
 
         @Override

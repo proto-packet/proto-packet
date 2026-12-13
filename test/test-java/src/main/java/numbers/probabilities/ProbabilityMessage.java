@@ -47,6 +47,7 @@ public final class ProbabilityMessage
                     ProbabilityMessageRef::validate,
                     ProbabilityMessage::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2};
     private Probability8 one;
     private Probability32 two;
     private List<UnknownField> unknownFields = List.of();
@@ -353,7 +354,35 @@ public final class ProbabilityMessage
 
     @Override
     public int compareTo(ProbabilityMessage other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? Scalars.P8.encodedLength(this.one) : -1,
+                            this.two != null ? Scalars.P32.encodedLength(this.two) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? Scalars.P8.encodedLength(other.one) : -1,
+                            other.two != null ? Scalars.P32.encodedLength(other.two) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Scalars.P8.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = Scalars.P32.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 65536);
     }
 
     @Override

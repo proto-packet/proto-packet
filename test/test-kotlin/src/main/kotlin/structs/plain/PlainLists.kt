@@ -319,7 +319,6 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): PlainLists {
             reader.enter()
-            reader.beginObject()
             var one: List<Point>? = null
             var two: List<Vector>? = null
             var three: List<Triangle>? = null
@@ -328,61 +327,83 @@ private constructor(
             var six: List<Padded>? = null
             var seven: DoubleList? = null
             var eight: IntList? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = ONE_CODEC.readJson(reader)
+                Json.element(reader, "two")
+                two = TWO_CODEC.readJson(reader)
+                Json.element(reader, "three")
+                three = THREE_CODEC.readJson(reader)
+                Json.element(reader, "four")
+                four = FOUR_CODEC.readJson(reader)
+                Json.element(reader, "five")
+                five = FIVE_CODEC.readJson(reader)
+                Json.element(reader, "six")
+                six = SIX_CODEC.readJson(reader)
+                Json.element(reader, "seven")
+                seven = Lists.F64_LIST.readJson(reader)
+                Json.element(reader, "eight")
+                eight = Lists.CHAR_LIST.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            one = ONE_CODEC.readJson(reader)
                         }
-                        one = ONE_CODEC.readJson(reader)
-                    }
-                    "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (two != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            two = TWO_CODEC.readJson(reader)
                         }
-                        two = TWO_CODEC.readJson(reader)
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = THREE_CODEC.readJson(reader)
                         }
-                        three = THREE_CODEC.readJson(reader)
-                    }
-                    "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
+                        "four" -> {
+                            if (four != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            four = FOUR_CODEC.readJson(reader)
                         }
-                        four = FOUR_CODEC.readJson(reader)
-                    }
-                    "five" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
+                        "five" -> {
+                            if (five != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            five = FIVE_CODEC.readJson(reader)
                         }
-                        five = FIVE_CODEC.readJson(reader)
-                    }
-                    "six" -> {
-                        if (six != null) {
-                            throw Json.repeatedField(reader, name)
+                        "six" -> {
+                            if (six != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            six = SIX_CODEC.readJson(reader)
                         }
-                        six = SIX_CODEC.readJson(reader)
-                    }
-                    "seven" -> {
-                        if (seven != null) {
-                            throw Json.repeatedField(reader, name)
+                        "seven" -> {
+                            if (seven != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            seven = Lists.F64_LIST.readJson(reader)
                         }
-                        seven = Lists.F64_LIST.readJson(reader)
-                    }
-                    "eight" -> {
-                        if (eight != null) {
-                            throw Json.repeatedField(reader, name)
+                        "eight" -> {
+                            if (eight != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            eight = Lists.CHAR_LIST.readJson(reader)
                         }
-                        eight = Lists.CHAR_LIST.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

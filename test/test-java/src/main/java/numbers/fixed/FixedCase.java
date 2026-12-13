@@ -60,7 +60,16 @@ public sealed interface FixedCase extends Packet, Comparable<FixedCase>, FixedCa
 
     @Override
     default int compareTo(FixedCase other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Small a -> Scalars.fixed(10, 2).compareEncoded(a.value(), ((Small) other).value());
+            case Large a ->
+                    Scalars.fixed(38, 10).compareEncoded(a.value(), ((Large) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

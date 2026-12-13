@@ -11,7 +11,7 @@ inline bool operator==(const Empty& a, const Empty& b) {
 }
 
 inline std::strong_ordering operator<=>(const Empty& a, const Empty& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::shapes::Empty>>(a, b);
+    return proto_packet::codec::Type<::variants::shapes::Empty>::compare(a, b);
 }
 
 inline proto_packet::Result<EmptyRef> EmptyRef::from_bytes(proto_packet::Bytes bytes) {
@@ -120,6 +120,12 @@ inline Error Type<::variants::shapes::Empty>::validate(Bytes bytes) {
         return error;
     }
     return check_unknown_case(tag);
+}
+
+inline std::strong_ordering Type<::variants::shapes::Empty>::compare(const Value& a, const Value& b) {
+    return compare_variants<0>({}, a.value, b.value, [&](std::size_t) {
+        return std::strong_ordering::equal;
+    });
 }
 
 } // namespace proto_packet::codec

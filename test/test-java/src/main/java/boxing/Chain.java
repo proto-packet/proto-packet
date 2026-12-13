@@ -56,7 +56,15 @@ public sealed interface Chain extends Packet, Comparable<Chain>, ChainView {
 
     @Override
     default int compareTo(Chain other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case End a -> 0;
+            case Next a -> Link.CODEC.compareEncoded(a.value(), ((Next) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

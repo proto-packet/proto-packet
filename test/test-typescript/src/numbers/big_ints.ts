@@ -567,7 +567,7 @@ export type BigIntCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link BigIntCase}, with its case & the view of its value. */
+/** A ref of an encoded {@link BigIntCase}, with its case & the ref of its value. */
 export type BigIntCaseRef = pp.VariantRef<BigIntCase> & BigIntCaseView;
 
 /** A buf of an encoded {@link BigIntCase}, which owns its bytes & is set to a value. */

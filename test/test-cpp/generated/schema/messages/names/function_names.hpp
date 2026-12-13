@@ -19,7 +19,7 @@ inline bool operator==(const FunctionNames& a, const FunctionNames& b) {
 }
 
 inline std::strong_ordering operator<=>(const FunctionNames& a, const FunctionNames& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::names::FunctionNames>>(a, b);
+    return proto_packet::codec::Type<::messages::names::FunctionNames>::compare(a, b);
 }
 
 inline proto_packet::Result<FunctionNamesRef> FunctionNamesRef::from_bytes(proto_packet::Bytes bytes) {
@@ -422,6 +422,48 @@ inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::names::FunctionNames>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U8, U8, U8, U8, U8, U8, U8, U8>(value.default_, value.new_, value.validate, value.as_bytes, value.unknown_fields_, value.encode_to_vec, value.min, value.into);
+    };
+    const std::optional<FieldLens<8>> a_lens = lens(a);
+    const std::optional<FieldLens<8>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.default_, a.new_, a.validate, a.as_bytes, a.unknown_fields_, a.encode_to_vec, a.min, a.into, a.unknown_fields), std::tie(b.default_, b.new_, b.validate, b.as_bytes, b.unknown_fields_, b.encode_to_vec, b.min, b.into, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U8>(a.default_, b.default_);
+            }
+            case 1: {
+                return compare_field<U8>(a.new_, b.new_);
+            }
+            case 2: {
+                return compare_field<U8>(a.validate, b.validate);
+            }
+            case 3: {
+                return compare_field<U8>(a.as_bytes, b.as_bytes);
+            }
+            case 4: {
+                return compare_field<U8>(a.unknown_fields_, b.unknown_fields_);
+            }
+            case 5: {
+                return compare_field<U8>(a.encode_to_vec, b.encode_to_vec);
+            }
+            case 6: {
+                return compare_field<U8>(a.min, b.min);
+            }
+            case 7: {
+                return compare_field<U8>(a.into, b.into);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

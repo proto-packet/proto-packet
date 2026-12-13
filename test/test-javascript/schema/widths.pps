@@ -1,0 +1,33 @@
+// A struct with a long name.
+struct NotificationPreferencesOfTheAccount {
+
+    // A field.
+    value: u8;
+}
+
+// A struct of types wider than a line, which are broken like Prettier breaks them.
+struct WideTypes {
+
+    // A map of long names.
+    preferences_by_preferences: map<NotificationPreferencesOfTheAccount, NotificationPreferencesOfTheAccount>;
+
+    // A list of maps of long names.
+    lists_of_maps_of_preferences_by_name: []map<string, NotificationPreferencesOfTheAccount>;
+
+    // An optional map of long names.
+    optional_preferences_by_account_name: option<map<string, NotificationPreferencesOfTheAccount>>;
+}
+
+// A message of types wider than a line.
+message WideMessage {
+
+    // A map of long names.
+    preferences_by_preferences: map<NotificationPreferencesOfTheAccount, NotificationPreferencesOfTheAccount> = 1;
+}
+
+// A variant of types wider than a line.
+variant WideVariant {
+
+    // A map of long names.
+    PreferencesByPreferences: map<NotificationPreferencesOfTheAccount, NotificationPreferencesOfTheAccount> = 1;
+}

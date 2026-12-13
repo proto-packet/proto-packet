@@ -312,7 +312,6 @@ class ManyBits(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): ManyBits {
             reader.enter()
-            reader.beginObject()
             var one: Boolean? = null
             var two: Boolean? = null
             var three: Boolean? = null
@@ -323,77 +322,107 @@ class ManyBits(
             var eight: Boolean? = null
             var nine: Boolean? = null
             var ten: Boolean? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        one = reader.nextBoolean()
-                    }
-                    "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        two = reader.nextBoolean()
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        three = reader.nextBoolean()
-                    }
-                    "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        four = reader.nextBoolean()
-                    }
-                    "five" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        five = reader.nextBoolean()
-                    }
-                    "six" -> {
-                        if (six != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        six = reader.nextBoolean()
-                    }
-                    "seven" -> {
-                        if (seven != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        seven = reader.nextBoolean()
-                    }
-                    "eight" -> {
-                        if (eight != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        eight = reader.nextBoolean()
-                    }
-                    "nine" -> {
-                        if (nine != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        nine = reader.nextBoolean()
-                    }
-                    "ten" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (ten != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = reader.nextBoolean()
+                Json.element(reader, "two")
+                two = reader.nextBoolean()
+                Json.element(reader, "three")
+                three = reader.nextBoolean()
+                Json.element(reader, "four")
+                four = reader.nextBoolean()
+                Json.element(reader, "five")
+                five = reader.nextBoolean()
+                Json.element(reader, "six")
+                six = reader.nextBoolean()
+                Json.element(reader, "seven")
+                seven = reader.nextBoolean()
+                Json.element(reader, "eight")
+                eight = reader.nextBoolean()
+                Json.element(reader, "nine")
+                nine = reader.nextBoolean()
+                Json.element(reader, "ten")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    ten = reader.nextBoolean()
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            ten = reader.nextBoolean()
+                            one = reader.nextBoolean()
                         }
+                        "two" -> {
+                            if (two != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            two = reader.nextBoolean()
+                        }
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = reader.nextBoolean()
+                        }
+                        "four" -> {
+                            if (four != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            four = reader.nextBoolean()
+                        }
+                        "five" -> {
+                            if (five != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            five = reader.nextBoolean()
+                        }
+                        "six" -> {
+                            if (six != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            six = reader.nextBoolean()
+                        }
+                        "seven" -> {
+                            if (seven != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            seven = reader.nextBoolean()
+                        }
+                        "eight" -> {
+                            if (eight != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            eight = reader.nextBoolean()
+                        }
+                        "nine" -> {
+                            if (nine != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            nine = reader.nextBoolean()
+                        }
+                        "ten" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (ten != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                ten = reader.nextBoolean()
+                            }
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

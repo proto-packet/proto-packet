@@ -62,6 +62,13 @@ impl JavaGenerator {
         for field in self.gen_codec_constants(&constants) {
             class.add_field(field);
         }
+        class.add_field(
+            self.gen_tag_numbers(
+                fields
+                    .iter()
+                    .map(|(field, _): &(StoredField<'_>, ValueKind)| field),
+            ),
+        );
         for (field, _) in &fields {
             for java_field in self.gen_stored_fields(file, field) {
                 class.add_field(java_field);
@@ -105,7 +112,7 @@ impl JavaGenerator {
         );
         class.add_function(self.gen_from_json(file, &locals));
         class.add_function(self.gen_message_read_json(file, &locals, &fields));
-        class.add_function(self.gen_compare_encoded(file, &locals));
+        class.add_function(self.gen_message_compare(file, &locals, &fields));
         let unknown: String = format!("this.{}", Self::UNKNOWN_FIELDS);
         class.add_function(self.gen_equals(
             file,
@@ -159,20 +166,91 @@ impl JavaGenerator {
             ))
     }
 
-    /// Generates the `compareTo` function of a message or a variant, which compares the bytes.
-    pub(crate) fn gen_compare_encoded(&self, file: &JavaFile, locals: &Locals) -> Function {
-        let other: &str = locals.other.as_str();
+    /// Gets the signature of the `compareTo` function of a message or a variant.
+    pub(crate) fn gen_compare_signature(&self, file: &JavaFile, locals: &Locals) -> Function {
         Function::from(
             Signature::from("compareTo")
                 .with_result("int")
-                .with_param(Var::from((other, file.type_name()))),
+                .with_param(Var::from((locals.other.as_str(), file.type_name()))),
         )
         .with_access(Access::Public)
         .with_annotation("Override")
-        .with_semi(format!(
-            "return {}.compareBytes(this.encode(), {other}.encode())",
-            file.rt("codec.Messages")
-        ))
+    }
+
+    /// Generates the `compareTo` function of a message, which compares it field by field.
+    ///
+    /// # Note
+    /// - A message is ordered by its bytes, as Rust orders it, but the messages aren't written.
+    /// - The headers are compared first, from the presence & the lengths of the fields.
+    /// - With the same header, the values are compared in the order of their tag numbers.
+    fn gen_message_compare(
+        &self,
+        file: &JavaFile,
+        locals: &Locals,
+        fields: &[(StoredField, ValueKind)],
+    ) -> Function {
+        let other: &str = locals.other.as_str();
+        let order: &str = locals.order.as_str();
+        let messages: String = file.rt("codec.Messages");
+        let unknown = |owner: &str| -> String { format!("{owner}.{}", Self::UNKNOWN_FIELDS) };
+        let mut sorted: Vec<&(StoredField, ValueKind)> = fields.iter().collect();
+        sorted.sort_by_key(|(field, _): &&(StoredField, ValueKind)| field.field.tag_number);
+        let lengths = |owner: &str| -> String {
+            let lengths: Vec<String> = sorted
+                .iter()
+                .map(|(field, kind): &&(StoredField, ValueKind)| {
+                    let stored: String = field.stored(owner);
+                    let length: String =
+                        self.encoded_length(file, kind, field.field.type_tag, stored.as_str());
+                    format!("{} ? {length} : -1", field.is_present(owner))
+                })
+                .collect();
+            format!("new int[] {{{}}}", lengths.join(", "))
+        };
+        let return_order = || -> IfStatement {
+            IfStatement::from(format!("{order} != 0"))
+                .with_success_statements(Block::default().with_semi(format!("return {order}")))
+        };
+        let unknown_values = |from: u32, to: u32| -> String {
+            format!(
+                "{messages}.compareUnknownValues({}, {}, {from}, {to})",
+                unknown("this"),
+                unknown(other)
+            )
+        };
+        let mut function: Function = self
+            .gen_compare_signature(file, locals)
+            .with_semi(format!(
+                "int {order} = {messages}.compareHeaders(TAG_NUMBERS, {}, {}, {}, {})",
+                lengths("this"),
+                unknown("this"),
+                lengths(other),
+                unknown(other)
+            ))
+            .with_statement(return_order());
+        let mut previous: u32 = 0;
+        for (field, kind) in sorted {
+            let tag_number: u32 = u32::from(field.field.tag_number.expect("a message field"));
+            if tag_number > previous + 1 {
+                function.add_semi(format!(
+                    "{order} = {}",
+                    unknown_values(previous, tag_number)
+                ));
+                function.add_statement(return_order());
+            }
+            let (a, b): (String, String) = (field.stored("this"), field.stored(other));
+            let compare: String =
+                self.compare_encoded(file, kind, field.field.type_tag, a.as_str(), b.as_str());
+            function.add_statement(
+                IfStatement::from(field.is_present("this")).with_success_statements(
+                    Block::default()
+                        .with_semi(format!("{order} = {compare}"))
+                        .with_statement(return_order()),
+                ),
+            );
+            previous = tag_number;
+        }
+        function.with_semi(format!("return {}", unknown_values(previous, 65536)))
     }
 }
 

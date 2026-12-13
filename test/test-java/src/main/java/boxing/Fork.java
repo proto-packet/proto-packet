@@ -220,8 +220,22 @@ public final class Fork implements Packet, Comparable<Fork>, ForkView {
      */
     public static Fork readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Fork value = new Fork();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "value");
+            value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "branches");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.branches = BRANCHES_CODEC.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

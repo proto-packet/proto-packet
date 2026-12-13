@@ -177,35 +177,46 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Glyph {
             reader.enter()
-            reader.beginObject()
             var character: Int? = null
             var width: Double? = null
             var id: UUID? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "character" -> {
-                        if (character != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "character")
+                character = Json.readChar(reader)
+                Json.element(reader, "width")
+                width = Floats.normalize(Json.readF64(reader))
+                Json.element(reader, "id")
+                id = Scalars.UUID_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "character" -> {
+                            if (character != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            character = Json.readChar(reader)
                         }
-                        character = Json.readChar(reader)
-                    }
-                    "width" -> {
-                        if (width != null) {
-                            throw Json.repeatedField(reader, name)
+                        "width" -> {
+                            if (width != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            width = Floats.normalize(Json.readF64(reader))
                         }
-                        width = Floats.normalize(Json.readF64(reader))
-                    }
-                    "id" -> {
-                        if (id != null) {
-                            throw Json.repeatedField(reader, name)
+                        "id" -> {
+                            if (id != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            id = Scalars.UUID_CODEC.readJson(reader)
                         }
-                        id = Scalars.UUID_CODEC.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (character == null) {
                 throw Json.missingField(reader, "character")
             }

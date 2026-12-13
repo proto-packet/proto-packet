@@ -141,8 +141,16 @@ public final class Keyword implements Packet, Comparable<Keyword>, KeywordView {
      */
     public static Keyword readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Keyword value = new Keyword();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "deprecated");
+            value.deprecated_ = reader.nextBoolean();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

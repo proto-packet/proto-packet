@@ -23,7 +23,7 @@ struct Checks {
     /// The check of each vector.
     VectorCheck vector = nullptr;
 
-    /// The check of each two vectors. (see [check_setters])
+    /// The check of each two vectors. (see [check_pair])
     PairCheck pair = nullptr;
 };
 
@@ -38,21 +38,36 @@ std::span<const NamedChecks> variant_checks();
 /// Gets the checks of the vectors of the type with the qualified schema `name`, or none.
 const Checks* vector_checks(std::string_view name);
 
+/// Checks that the values `a` & `b` of a `T` are in the order of their encoded bytes, if it is.
+///
+/// # Note
+/// - A message & a variant are compared without writing them, in the order of their bytes.
+template <typename T>
+void check_order(const T& a, const T& b, const std::vector<std::uint8_t>& a_bytes,
+                 const std::vector<std::uint8_t>& b_bytes) {
+    if constexpr (proto_packet::codec::Type<T>::is_ordered_by_bytes) {
+        CHECK((a <=> b) == (a_bytes <=> b_bytes));
+    }
+}
+
 /// Checks that each change of the encoded `bytes` of a `T` fails to decode, or is one encoding.
 ///
 /// # Note
 /// - The changes are each flipped bit, each shorter prefix & an appended 0 byte.
 /// - Changed bytes that decode encode back to exactly themselves.
+/// - Changed bytes that decode are in the order of their bytes. (see [check_order])
 /// - The forms of a `T` are made of the changed bytes iff they decode.
 template <typename T>
 void check_one_encoding(const std::vector<std::uint8_t>& bytes) {
-    const auto check = [](const std::vector<std::uint8_t>& changed) {
+    const T original = *proto_packet::decode<T>(bytes);
+    const auto check = [&](const std::vector<std::uint8_t>& changed) {
         const proto_packet::Result<T> value = proto_packet::decode<T>(changed);
         if (value) {
             const proto_packet::Result<std::vector<std::uint8_t>> encoded =
                 proto_packet::encode(*value);
             CHECK_OK(encoded);
             CHECK_EQ(*encoded, changed);
+            check_order(*value, original, changed, bytes);
         }
         check_forms_accept<T>(changed, value.has_value());
     };
@@ -93,8 +108,15 @@ void check_vector(const std::vector<std::uint8_t>& bytes, std::string_view json)
     check_forms<T>(bytes);
 }
 
+/// Checks two vectors of a `T`: the setters of a buf of the `first` & the order of both.
+template <typename T>
+void check_pair(const std::vector<std::uint8_t>& first, const std::vector<std::uint8_t>& second) {
+    check_setters<T>(first, second);
+    check_order(*proto_packet::decode<T>(first), *proto_packet::decode<T>(second), first, second);
+}
+
 /// The checks of the vectors of a `T`.
 template <typename T>
-inline constexpr Checks checks = {.vector = &check_vector<T>, .pair = &check_setters<T>};
+inline constexpr Checks checks = {.vector = &check_vector<T>, .pair = &check_pair<T>};
 
 } // namespace test

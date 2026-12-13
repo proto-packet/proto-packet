@@ -5,7 +5,7 @@ use code_gen::csharp::{
     SwitchStatement, WithAccess, WithFunctions, WithProperties,
 };
 use code_gen::{Block, Statement, WithStatements};
-use proto_packet_tree::{Enum, EnumCase, QualifiedNameRef, TypeDec, WithCaseName};
+use proto_packet_tree::{Enum, EnumCase, QualifiedNameRef, TypeDec, WithCaseName, WithDeprecated};
 
 impl CSharpGenerator {
     //! Constants
@@ -34,11 +34,14 @@ impl CSharpGenerator {
             .with_access(Access::Public)
             .with_underlying_type("ushort");
         self.add_docs(&mut dec, &Docs::of_type(type_dec), None);
+        self.add_obsolete(&mut dec, type_dec.is_deprecated());
         let cases: Vec<(&str, String)> = self.enum_cases(enumeration, type_path.as_str());
         for case in enumeration.cases() {
             let name: &str = case.case_name().value();
-            let mut case_dec: EnumCaseDec = EnumCaseDec::from(self.enum_case_ident(case))
-                .with_value(case.tag_number().to_string());
+            let ident: &str = self.enum_case_ident(case);
+            let mut case_dec: EnumCaseDec =
+                EnumCaseDec::from(self.obsolete_line(ident, case.is_deprecated()))
+                    .with_value(case.tag_number().to_string());
             let fallback: String = format!("The <c>{name}</c> case.");
             self.add_docs(
                 &mut case_dec,
@@ -48,6 +51,7 @@ impl CSharpGenerator {
             dec.add_case(case_dec);
         }
         let codec: Struct = self.gen_enum_codec(&cases, type_path.as_str(), type_ident);
+        let codec: Struct = self.with_obsolete(codec, type_dec.is_deprecated());
         vec![dec.to_code(), codec.to_code()]
     }
 

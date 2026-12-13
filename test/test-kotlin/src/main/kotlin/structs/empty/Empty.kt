@@ -102,12 +102,17 @@ class Empty : Packet, Comparable<Empty>, EmptyView {
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Empty {
             reader.enter()
-            reader.beginObject()
-            while (reader.hasNext()) {
-                reader.nextName()
-                reader.skipValue()
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    reader.nextName()
+                    reader.skipValue()
+                }
+                reader.endObject()
             }
-            reader.endObject()
             reader.exit()
             return Empty()
         }

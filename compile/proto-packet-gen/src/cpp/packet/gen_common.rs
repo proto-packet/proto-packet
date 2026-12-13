@@ -35,6 +35,26 @@ impl CppGenerator {
 }
 
 impl CppGenerator {
+    //! Deprecated
+
+    /// Gets the attribute before a declaration, if it `is_deprecated`. (ex: `[[deprecated]] `)
+    pub(crate) const fn deprecated(&self, is_deprecated: bool) -> &'static str {
+        if is_deprecated { "[[deprecated]] " } else { "" }
+    }
+
+    /// Gets the `name` of the declaration of the `element`, after the attribute if it is deprecated.
+    ///
+    /// # Note
+    /// - The attribute of a class is after its `struct` or `class`. (ex: `struct [[deprecated]] A`)
+    pub(crate) fn deprecated_name<E>(&self, name: &str, element: &E) -> String
+    where
+        E: WithDeprecated,
+    {
+        format!("{}{name}", self.deprecated(element.is_deprecated()))
+    }
+}
+
+impl CppGenerator {
     //! Codec Functions
 
     /// Gets the levels of the codec of the type with the linked `name`.
@@ -50,6 +70,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A message or a variant has the `tags` of its fields or cases, from smallest.
+    /// - A message or a variant compares two values too, by their encoded bytes.
     /// - A fixed-size type reads & checks a value at a pointer too.
     /// - A type that isn't a plain struct has a builder, which the codec encodes too.
     pub(crate) fn codec_body(
@@ -83,6 +104,9 @@ impl CppGenerator {
             block.add_empty_line();
         }
         block.add_statement(self.codec_function_decs(is_fixed, levels));
+        if tags.is_some() {
+            block.add_semi("static std::strong_ordering compare(const Value& a, const Value& b)");
+        }
         let param: &str = levels.param();
         if is_fixed {
             block.add_semi(format!(
@@ -379,9 +403,21 @@ impl CppGenerator {
 
     /// Gets the body of the `<=>` operator of a message or a variant with the `cpp_type`.
     pub(crate) fn compare_by_bytes(&self, cpp_type: &str) -> Block {
-        let codec: String = format!("proto_packet::codec::Type<{cpp_type}>");
         Block::default().with_semi(format!(
-            "return proto_packet::codec::compare_encoded<{codec}>(a, b)"
+            "return proto_packet::codec::Type<{cpp_type}>::compare(a, b)"
         ))
+    }
+
+    /// Gets the definition of the `compare` function of the codec of the C++ type `cpp_type`.
+    ///
+    /// # Note
+    /// - A message or a variant is compared by its encoded bytes, without writing it.
+    pub(crate) fn compare_function(&self, cpp_type: &str, body: Block) -> FunctionDef {
+        FunctionDef::new(format!(
+            "inline std::strong_ordering Type<{cpp_type}>::compare"
+        ))
+        .with_param("const Value&", "a")
+        .with_param("const Value&", "b")
+        .with_body(body)
     }
 }

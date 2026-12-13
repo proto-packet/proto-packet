@@ -1,10 +1,11 @@
-use crate::cpp::{CppGenerator, ProjectContext, VariantIncludes};
+use crate::cpp::{CppGenerator, Deprecated, ProjectContext, VariantIncludes};
 use crate::{
-    ProjectLayout, ProjectLevels, fixed_point_names, member_types, named_type_by_value, named_types,
+    ProjectLayout, ProjectLevels, fixed_point_names, has_deprecated_member, member_types,
+    named_type_by_value, named_types, used_types,
 };
 use proto_packet_tree::{
     GeneralType, LinkedProject, QualifiedName, StructField, TypeDec, TypeTag, Variant, VariantCase,
-    WithTypeName, WithTypeTag,
+    WithDeprecated, WithTypeName, WithTypeTag,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -26,6 +27,7 @@ impl CppGenerator {
             self.first_cases(project),
             self_built,
         )
+        .with_deprecated(self.deprecated_types(project))
     }
 
     /// Gets the C++ name of each type of the `project` with a `cpp.name` config.
@@ -38,6 +40,44 @@ impl CppGenerator {
             }
         }
         type_names
+    }
+}
+
+impl CppGenerator {
+    //! Deprecated
+
+    /// Gets the deprecated types of the `project`, & the types whose code uses one.
+    ///
+    /// # Note
+    /// - The code of a type uses the type, its members & the types it names.
+    /// - It uses the cases of an enum it names too, since a default value is a case.
+    fn deprecated_types(&self, project: &LinkedProject) -> Deprecated {
+        let types: BTreeSet<QualifiedName> = project
+            .type_decs()
+            .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| type_dec.is_deprecated())
+            .map(|(name, _): (QualifiedName, &TypeDec)| name)
+            .collect();
+        let is_used = |name: &QualifiedName| -> bool {
+            types.contains(name)
+                || project
+                    .type_dec_with_name(name.to_ref())
+                    .is_some_and(|type_dec: &TypeDec| {
+                        matches!(type_dec, TypeDec::Enum(_)) && has_deprecated_member(type_dec)
+                    })
+        };
+        let users: BTreeSet<QualifiedName> = project
+            .type_decs()
+            .filter(|(_, type_dec): &(QualifiedName, &TypeDec)| {
+                type_dec.is_deprecated()
+                    || has_deprecated_member(type_dec)
+                    || used_types(type_dec)
+                        .into_iter()
+                        .flat_map(named_types)
+                        .any(is_used)
+            })
+            .map(|(name, _): (QualifiedName, &TypeDec)| name)
+            .collect();
+        Deprecated { types, users }
     }
 }
 

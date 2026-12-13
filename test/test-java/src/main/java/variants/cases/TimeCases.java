@@ -87,7 +87,28 @@ public sealed interface TimeCases extends Packet, Comparable<TimeCases>, TimeCas
 
     @Override
     default int compareTo(TimeCases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a ->
+                    Messages.compareLittleEndian(
+                            a.value().nanos(), ((One) other).value().nanos(), 8);
+            case Two a ->
+                    Messages.compareLittleEndian(
+                            a.value().micros(), ((Two) other).value().micros(), 8);
+            case Three a ->
+                    Messages.compareLittleEndian(
+                            a.value().millis(), ((Three) other).value().millis(), 8);
+            case Four a ->
+                    Messages.compareLittleEndian(
+                            a.value().days(), ((Four) other).value().days(), 4);
+            case Five a ->
+                    Messages.compareLittleEndian(
+                            a.value().nanos(), ((Five) other).value().nanos(), 8);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

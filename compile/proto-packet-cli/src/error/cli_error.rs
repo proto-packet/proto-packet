@@ -91,6 +91,23 @@ pub enum CliError {
         /// The name of the option, without its dashes.
         option: &'static str,
     },
+
+    /// An option of a command has a value the generator of its language can't use.
+    ///
+    /// (ex: a `--package` of C++ that isn't a namespace)
+    InvalidOption {
+        /// The language.
+        language: Language,
+
+        /// The name of the option, without its dashes.
+        option: &'static str,
+
+        /// The value.
+        value: String,
+
+        /// The rule the value breaks.
+        message: &'static str,
+    },
 }
 
 impl CliError {
@@ -109,6 +126,7 @@ impl CliError {
             Self::Git { .. } => "CLI_GIT",
             Self::UnusedOption { .. } => "CLI_UNUSED_OPTION",
             Self::MissingOption { .. } => "CLI_MISSING_OPTION",
+            Self::InvalidOption { .. } => "CLI_INVALID_OPTION",
         }
     }
 }
@@ -145,6 +163,16 @@ impl CliError {
                 properties.add_property("language", language.to_string());
                 properties.add_property("option", format!("--{option}"));
             }
+            Self::InvalidOption {
+                language,
+                option,
+                value,
+                ..
+            } => {
+                properties.add_property("language", language.to_string());
+                properties.add_property("option", format!("--{option}"));
+                properties.add_property("value", value.as_str());
+            }
         }
         Report::from(Code::error(self.code(), self.to_string())).with_entry(properties)
     }
@@ -162,7 +190,8 @@ impl std::error::Error for CliError {
             | Self::FileNotInProject { .. }
             | Self::Git { .. }
             | Self::UnusedOption { .. }
-            | Self::MissingOption { .. } => None,
+            | Self::MissingOption { .. }
+            | Self::InvalidOption { .. } => None,
         }
     }
 }
@@ -186,6 +215,15 @@ impl Display for CliError {
             Self::MissingOption { language, option } => {
                 write!(f, "the {language} generator needs `--{option}`")
             }
+            Self::InvalidOption {
+                language,
+                option,
+                message,
+                ..
+            } => write!(
+                f,
+                "invalid `--{option}` of the {language} generator: {message}"
+            ),
         }
     }
 }

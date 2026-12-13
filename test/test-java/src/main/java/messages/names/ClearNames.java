@@ -40,6 +40,7 @@ public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNa
     public static final Codec<ClearNames> CODEC =
             Named.message(ClearNames::decode, ClearNamesRef::validate, ClearNames::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2};
     private byte name;
     private boolean hasName;
     private byte clearName_;
@@ -377,7 +378,29 @@ public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNa
 
     @Override
     public int compareTo(ClearNames other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.hasName ? 1 : -1, this.hasClearName ? 1 : -1},
+                        this.unknownFields,
+                        new int[] {other.hasName ? 1 : -1, other.hasClearName ? 1 : -1},
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasName) {
+            order = Messages.compareLittleEndian(this.name, other.name, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasClearName) {
+            order = Messages.compareLittleEndian(this.clearName_, other.clearName_, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 2, 65536);
     }
 
     @Override

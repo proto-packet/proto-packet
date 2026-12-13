@@ -8,6 +8,7 @@
 
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/service/client_error.hpp>
 #include <proto_packet/service/client_result.hpp>
@@ -15,6 +16,8 @@
 #include <proto_packet/service/service_error.hpp>
 #include <proto_packet/service/service_result.hpp>
 #include <proto_packet/service/transport.hpp>
+
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
 namespace proto_packet::detail {
 
@@ -131,3 +134,5 @@ ClientResult<typename R::Value> make_call(const Transport& transport, std::strin
 }
 
 } // namespace proto_packet
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

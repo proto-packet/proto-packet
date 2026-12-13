@@ -57,7 +57,15 @@ public sealed interface E extends Packet, Comparable<E>, EView {
 
     @Override
     default int compareTo(E other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case None a -> 0;
+            case One a -> Messages.compareLittleEndian(a.value(), ((One) other).value(), 1);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

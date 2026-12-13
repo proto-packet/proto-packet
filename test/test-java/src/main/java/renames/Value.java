@@ -61,7 +61,16 @@ public sealed interface Value extends Packet, Comparable<Value>, ValueView {
 
     @Override
     default int compareTo(Value other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Number a -> Messages.compareLittleEndian(a.value(), ((Number) other).value(), 4);
+            case Unrecognized_ a ->
+                    Messages.compareLittleEndian(a.value(), ((Unrecognized_) other).value(), 1);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

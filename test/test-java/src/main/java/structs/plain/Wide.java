@@ -180,8 +180,18 @@ public final class Wide implements Packet, Comparable<Wide>, WideView {
      */
     public static Wide readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Wide value = new Wide();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "x");
+            value.x = Floats.normalize(Json.readF64(reader));
+            Json.element(reader, "y");
+            value.y = Floats.normalize(Json.readF64(reader));
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

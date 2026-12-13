@@ -13,7 +13,7 @@ inline bool operator==(const EdgeTags& a, const EdgeTags& b) {
 }
 
 inline std::strong_ordering operator<=>(const EdgeTags& a, const EdgeTags& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::tags::EdgeTags>>(a, b);
+    return proto_packet::codec::Type<::messages::tags::EdgeTags>::compare(a, b);
 }
 
 inline proto_packet::Result<EdgeTagsRef> EdgeTagsRef::from_bytes(proto_packet::Bytes bytes) {
@@ -176,6 +176,30 @@ inline Error Type<::messages::tags::EdgeTags>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::messages::tags::EdgeTags>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U32, U32>(value.min, value.max);
+    };
+    const std::optional<FieldLens<2>> a_lens = lens(a);
+    const std::optional<FieldLens<2>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.min, a.max, a.unknown_fields), std::tie(b.min, b.max, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U32>(a.min, b.min);
+            }
+            case 1: {
+                return compare_field<U32>(a.max, b.max);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

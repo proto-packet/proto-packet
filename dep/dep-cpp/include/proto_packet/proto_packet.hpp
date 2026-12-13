@@ -22,9 +22,11 @@
 #include <proto_packet/codec/scalars.hpp>
 #include <proto_packet/codec/support.hpp>
 #include <proto_packet/codec/traits.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/error.hpp>
 #include <proto_packet/fixed.hpp>
 #include <proto_packet/floats.hpp>
+#include <proto_packet/int128.hpp>
 #include <proto_packet/json.hpp>
 #include <proto_packet/order.hpp>
 #include <proto_packet/probability.hpp>

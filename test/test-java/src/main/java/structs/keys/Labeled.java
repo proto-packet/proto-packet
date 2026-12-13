@@ -185,8 +185,18 @@ public final class Labeled implements Packet, Comparable<Labeled>, LabeledView {
      */
     public static Labeled readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Labeled value = new Labeled();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "label");
+            value.label = Label.readJson(reader);
+            Json.element(reader, "number");
+            value.number = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

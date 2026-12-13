@@ -40,12 +40,14 @@ impl FileContext<'_> {
         code.open(format!("export interface {name} {{"));
         for (index, field) in message.fields().iter().enumerate() {
             let native: String = self.native_type(field.type_tag());
-            let line: String = format!(
-                "{}?: {native} | undefined;",
-                self.generator().field_name(field)
-            );
+            let prefix: String = format!("{}?: ", self.generator().field_name(field));
             let doc: Vec<String> = ScriptCode::doc_lines(&Docs::of_member(field));
-            Self::gen_member(code, index, doc.as_slice(), line.as_str());
+            Self::gen_member_doc(code, index, doc.as_slice());
+            code.annotated(
+                prefix.as_str(),
+                format!("{native} | undefined").as_str(),
+                ";",
+            );
         }
         let doc: [String; 1] = [
             "The fields with tag numbers no field of the type has, in the order of their tags."

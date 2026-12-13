@@ -91,6 +91,7 @@ impl CSharpGenerator {
             .with_comment(format!(" Makes the <c>{}</c> call.", call.call_name()));
         if call.is_deprecated() {
             function.add_comment(Self::DEPRECATED);
+            self.add_obsolete(&mut function, true);
         }
         function.with_access(Access::Public).with_semi(format!(
             "return {}.ClientCalls.CallAsync<{}>(Transport, \"{name}\", \"{}\", request, \

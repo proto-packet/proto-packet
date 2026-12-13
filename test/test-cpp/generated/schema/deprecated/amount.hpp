@@ -4,6 +4,8 @@
 
 #include "amount.decl.hpp"
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 inline bool operator==(const Amount& a, const Amount& b) {
@@ -27,7 +29,7 @@ inline bool operator==(const Amount& a, const Amount& b) {
 }
 
 inline std::strong_ordering operator<=>(const Amount& a, const Amount& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::deprecated::Amount>>(a, b);
+    return proto_packet::codec::Type<::deprecated::Amount>::compare(a, b);
 }
 
 inline proto_packet::Result<AmountRef> AmountRef::from_bytes(proto_packet::Bytes bytes) {
@@ -251,6 +253,22 @@ inline Error Type<::deprecated::Amount>::validate(Bytes bytes) {
     }
 }
 
+inline std::strong_ordering Type<::deprecated::Amount>::compare(const Value& a, const Value& b) {
+    return compare_variants<3>({1, 2, 3}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<U32>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<U16>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
+}
+
 inline Error Type<::deprecated::Amount>::measure(const Builder& value, std::size_t& len) {
     std::size_t size = 2;
     switch (value.value.index()) {
@@ -292,3 +310,5 @@ inline std::uint8_t* Type<::deprecated::Amount>::write(const Builder& value, std
 }
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

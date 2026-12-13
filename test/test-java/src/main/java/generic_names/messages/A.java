@@ -36,6 +36,7 @@ public final class A implements Packet, Comparable<A>, AView {
      */
     public static final Codec<A> CODEC = Named.message(A::decode, ARef::validate, A::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private byte one;
     private boolean hasOne;
     private List<UnknownField> unknownFields = List.of();
@@ -270,7 +271,23 @@ public final class A implements Packet, Comparable<A>, AView {
 
     @Override
     public int compareTo(A other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.hasOne ? 1 : -1},
+                        this.unknownFields,
+                        new int[] {other.hasOne ? 1 : -1},
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasOne) {
+            order = Messages.compareLittleEndian(this.one, other.one, 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

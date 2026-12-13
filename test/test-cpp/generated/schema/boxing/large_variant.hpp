@@ -21,7 +21,7 @@ inline bool operator==(const LargeVariant& a, const LargeVariant& b) {
 }
 
 inline std::strong_ordering operator<=>(const LargeVariant& a, const LargeVariant& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::LargeVariant>>(a, b);
+    return proto_packet::codec::Type<::boxing::LargeVariant>::compare(a, b);
 }
 
 inline proto_packet::Result<LargeVariantRef> LargeVariantRef::from_bytes(proto_packet::Bytes bytes) {
@@ -173,6 +173,19 @@ inline Error Type<::boxing::LargeVariant>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::boxing::LargeVariant>::compare(const Value& a, const Value& b) {
+    return compare_variants<1>({1}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<Boxed<Array<U8, 4194304>>>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::boxing::LargeVariant>::measure(const Builder& value, std::size_t& len) {

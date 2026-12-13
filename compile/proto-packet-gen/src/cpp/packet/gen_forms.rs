@@ -40,6 +40,9 @@ pub(super) struct FormType {
 
     /// The codec, in the namespace of the type. (ex: `proto_packet::codec::Type<::shapes::Point>`)
     pub(super) codec: String,
+
+    /// Checks if the type is deprecated, so its forms are too.
+    pub(super) is_deprecated: bool,
 }
 
 impl FormType {
@@ -48,6 +51,16 @@ impl FormType {
     /// Gets the name of the form with the `suffix`. (ex: `PointRef`)
     pub(super) fn form(&self, suffix: &str) -> String {
         format!("{}{suffix}", self.name)
+    }
+
+    /// Gets the name of the form with the `suffix` in its class, after the attribute if deprecated.
+    pub(super) fn class_name(&self, suffix: &str) -> String {
+        let deprecated: &str = if self.is_deprecated {
+            "[[deprecated]] "
+        } else {
+            ""
+        };
+        format!("{deprecated}{}", self.form(suffix))
     }
 }
 
@@ -63,6 +76,7 @@ impl CppGenerator {
                 Self::CODEC_SCOPE,
                 self.qualified_name(cx, name)
             ),
+            is_deprecated: cx.is_deprecated(name),
         }
     }
 }
@@ -73,10 +87,12 @@ impl CppGenerator {
     /// Gets the class of the ref of the type `ty`, without its getters.
     pub(super) fn ref_class(&self, ty: &FormType) -> FormClass {
         let form: String = ty.form("Ref");
-        let mut class: FormClass = FormClass::new(form.as_str()).with_comment(format!(
-            " A view of an encoded `{}`, whose bytes were checked like decoding.",
-            ty.name
-        ));
+        let mut class: FormClass = FormClass::new(form.as_str())
+            .with_deprecated(ty.is_deprecated)
+            .with_comment(format!(
+                " A view of an encoded `{}`, whose bytes were checked like decoding.",
+                ty.name
+            ));
         class.add_function(
             FormFunction::new(format!("proto_packet::Result<{form}>"), "from_bytes")
                 .with_comments([
@@ -123,10 +139,12 @@ impl CppGenerator {
     /// - The buf of a struct gives its mut too.
     pub(super) fn buf_class(&self, ty: &FormType, has_mut: bool) -> FormClass {
         let form: String = ty.form("Buf");
-        let mut class: FormClass = FormClass::new(form.as_str()).with_comment(format!(
-            " An encoded `{}` that owns its bytes, which were checked like decoding.",
-            ty.name
-        ));
+        let mut class: FormClass = FormClass::new(form.as_str())
+            .with_deprecated(ty.is_deprecated)
+            .with_comment(format!(
+                " An encoded `{}` that owns its bytes, which were checked like decoding.",
+                ty.name
+            ));
         class.add_function(
             FormFunction::new(format!("proto_packet::Result<{form}>"), "from_bytes")
                 .with_comments([
@@ -198,6 +216,7 @@ impl CppGenerator {
     pub(super) fn mut_class(&self, ty: &FormType) -> FormClass {
         let form: String = ty.form("Mut");
         let mut class: FormClass = FormClass::new(form.as_str())
+            .with_deprecated(ty.is_deprecated)
             .with_comment(format!(
                 " A view of an encoded `{}` that sets its fixed-size fields in place.",
                 ty.name
@@ -320,22 +339,24 @@ impl CppGenerator {
     /// Gets the member of a builder with the `ident` of a value of the `type_tag`.
     ///
     /// # Note
-    /// - The schema can say the value `is_boxed`.
+    /// - The schema can say the value `is_boxed`, & if it `is_deprecated`.
     /// - The member of a message is optional, since each field of a message is.
     pub(super) fn builder_member(
         &self,
         cx: &ProjectContext,
         ident: String,
         type_tag: &TypeTag,
-        is_boxed: bool,
+        (is_boxed, is_deprecated): (bool, bool),
         is_message: bool,
     ) -> Field {
         let member_type: String = self.member_builder_type(cx, type_tag, is_boxed);
+        let deprecated: &str = self.deprecated(is_deprecated);
         if is_message {
-            return Field::from((ident, format!("std::optional<{member_type}>")))
+            return Field::from((ident, format!("{deprecated}std::optional<{member_type}>")))
                 .with_access(Access::Public);
         }
-        let mut member: Field = Field::from((ident, member_type)).with_access(Access::Public);
+        let mut member: Field =
+            Field::from((ident, format!("{deprecated}{member_type}"))).with_access(Access::Public);
         if let Some(value) = self.builder_default(cx, type_tag, is_boxed) {
             member.set_default_value(value);
         }
@@ -357,7 +378,9 @@ impl CppGenerator {
         let classes: Vec<Class> = cases
             .iter()
             .map(|&case: &&VariantCase| {
-                let mut class: Class = Class::from(self.case_ident(case)).with_struct(true);
+                let mut class: Class =
+                    Class::from(self.deprecated_name(&self.case_ident(case), case))
+                        .with_struct(true);
                 for comment in self.member_docs(case) {
                     class.add_comment(comment);
                 }
@@ -366,7 +389,7 @@ impl CppGenerator {
                         cx,
                         "value".to_string(),
                         type_tag,
-                        case.is_boxed(),
+                        (case.is_boxed(), false),
                         false,
                     ));
                 }
@@ -390,7 +413,7 @@ impl CppGenerator {
         if first_has_default {
             member.set_default_value(format!("{}{{}}", idents[0]));
         }
-        VariantStruct::new(ty.form("Builder"), classes, member).with_comments(vec![format!(
+        VariantStruct::new(ty.class_name("Builder"), classes, member).with_comments(vec![format!(
             " A case of a `{}` to encode, whose values can be borrowed.",
             ty.name
         )])

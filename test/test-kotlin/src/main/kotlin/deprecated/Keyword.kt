@@ -128,21 +128,28 @@ class Keyword(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Keyword {
             reader.enter()
-            reader.beginObject()
             var deprecated_: Boolean? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "deprecated" -> {
-                        if (deprecated_ != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "deprecated")
+                deprecated_ = reader.nextBoolean()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "deprecated" -> {
+                            if (deprecated_ != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            deprecated_ = reader.nextBoolean()
                         }
-                        deprecated_ = reader.nextBoolean()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (deprecated_ == null) {
                 throw Json.missingField(reader, "deprecated")
             }

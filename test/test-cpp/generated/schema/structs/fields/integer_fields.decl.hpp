@@ -57,7 +57,7 @@ struct IntegerFields {
     std::uint64_t four = {};
 
     /// A `u128` field.
-    proto_packet::u128 five = {};
+    proto_packet::u128 five;
 
     /// An `i8` field.
     std::int8_t six = {};
@@ -72,7 +72,7 @@ struct IntegerFields {
     std::int64_t nine = {};
 
     /// An `i128` field.
-    proto_packet::i128 ten = {};
+    proto_packet::i128 ten;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.

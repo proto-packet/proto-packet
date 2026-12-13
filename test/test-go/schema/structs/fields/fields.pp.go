@@ -129,41 +129,57 @@ func (v *GeneralFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *GeneralFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = GeneralFields{}
-	var seen [4]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.Bool()
+	if r.FieldsStart() {
+		if r.Field(0, 4) {
+			v.One = r.Bool()
+		}
+		if r.Field(1, 4) {
+			v.Two = r.UUID()
+		}
+		if r.Field(2, 4) {
+			v.Three = r.Char()
+		}
+		if r.Field(3, 4) {
+			v.Four = r.String()
+		}
+		r.FieldsEnd(4)
+	} else {
+		var seen [4]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.Bool()
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = r.UUID()
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = r.Char()
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						v.Four = r.String()
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = r.UUID()
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = r.Char()
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					v.Four = r.String()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
 	r.Exit()
 }
 
@@ -569,71 +585,105 @@ func (v *IntegerFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *IntegerFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = IntegerFields{}
-	var seen [10]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 10) {
+			v.One = uint8(r.Uint(8))
+		}
+		if r.Field(1, 10) {
+			v.Two = uint16(r.Uint(16))
+		}
+		if r.Field(2, 10) {
+			v.Three = uint32(r.Uint(32))
+		}
+		if r.Field(3, 10) {
+			v.Four = r.Uint64()
+		}
+		if r.Field(4, 10) {
+			v.Five = r.Uint128()
+		}
+		if r.Field(5, 10) {
+			v.Six = int8(r.Int(8))
+		}
+		if r.Field(6, 10) {
+			v.Seven = int16(r.Int(16))
+		}
+		if r.Field(7, 10) {
+			v.Eight = int32(r.Int(32))
+		}
+		if r.Field(8, 10) {
+			v.Nine = r.Int64()
+		}
+		if r.Field(9, 10) {
+			v.Ten = r.Int128()
+		}
+		r.FieldsEnd(10)
+	} else {
+		var seen [10]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = uint8(r.Uint(8))
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = uint16(r.Uint(16))
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = uint32(r.Uint(32))
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						v.Four = r.Uint64()
+					}
+				case "five":
+					if r.Once(&seen[4]) {
+						v.Five = r.Uint128()
+					}
+				case "six":
+					if r.Once(&seen[5]) {
+						v.Six = int8(r.Int(8))
+					}
+				case "seven":
+					if r.Once(&seen[6]) {
+						v.Seven = int16(r.Int(16))
+					}
+				case "eight":
+					if r.Once(&seen[7]) {
+						v.Eight = int32(r.Int(32))
+					}
+				case "nine":
+					if r.Once(&seen[8]) {
+						v.Nine = r.Int64()
+					}
+				case "ten":
+					if r.Once(&seen[9]) {
+						v.Ten = r.Int128()
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = uint16(r.Uint(16))
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = uint32(r.Uint(32))
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					v.Four = r.Uint64()
-				}
-			case "five":
-				if r.Once(&seen[4]) {
-					v.Five = r.Uint128()
-				}
-			case "six":
-				if r.Once(&seen[5]) {
-					v.Six = int8(r.Int(8))
-				}
-			case "seven":
-				if r.Once(&seen[6]) {
-					v.Seven = int16(r.Int(16))
-				}
-			case "eight":
-				if r.Once(&seen[7]) {
-					v.Eight = int32(r.Int(32))
-				}
-			case "nine":
-				if r.Once(&seen[8]) {
-					v.Nine = r.Int64()
-				}
-			case "ten":
-				if r.Once(&seen[9]) {
-					v.Ten = r.Int128()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
+		r.Require(seen[7], "eight")
+		r.Require(seen[8], "nine")
+		r.Require(seen[9], "ten")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "five")
-	r.Require(seen[5], "six")
-	r.Require(seen[6], "seven")
-	r.Require(seen[7], "eight")
-	r.Require(seen[8], "nine")
-	r.Require(seen[9], "ten")
 	r.Exit()
 }
 
@@ -1124,31 +1174,41 @@ func (v *FloatFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = FloatFields{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = r.Float32()
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.One = r.Float32()
+		}
+		if r.Field(1, 2) {
+			v.Two = r.Float64()
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = r.Float32()
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = r.Float64()
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = r.Float64()
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
 	r.Exit()
 }
 
@@ -1448,46 +1508,65 @@ func (v *TimeFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *TimeFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = TimeFields{}
-	var seen [5]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One = protopacket.Nanotime(r.Int64())
+	if r.FieldsStart() {
+		if r.Field(0, 5) {
+			v.One = protopacket.Nanotime(r.Int64())
+		}
+		if r.Field(1, 5) {
+			v.Two = protopacket.Microtime(r.Int64())
+		}
+		if r.Field(2, 5) {
+			v.Three = protopacket.Millitime(r.Int64())
+		}
+		if r.Field(3, 5) {
+			v.Four = r.Date()
+		}
+		if r.Field(4, 5) {
+			v.Five = protopacket.Duration(r.Int64())
+		}
+		r.FieldsEnd(5)
+	} else {
+		var seen [5]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One = protopacket.Nanotime(r.Int64())
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = protopacket.Microtime(r.Int64())
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = protopacket.Millitime(r.Int64())
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						v.Four = r.Date()
+					}
+				case "five":
+					if r.Once(&seen[4]) {
+						v.Five = protopacket.Duration(r.Int64())
+					}
+				default:
+					r.Skip()
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = protopacket.Microtime(r.Int64())
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = protopacket.Millitime(r.Int64())
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					v.Four = r.Date()
-				}
-			case "five":
-				if r.Once(&seen[4]) {
-					v.Five = protopacket.Duration(r.Int64())
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "five")
 	r.Exit()
 }
 
@@ -1904,47 +1983,71 @@ func (v *ListFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *ListFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = ListFields{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					r.ByteArray(v.One[:])
-				}
-			case "two":
-				if r.Once(&seen[1]) {
-					v.Two = r.Bytes()
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = make(map[string]uint8)
-					if r.ObjectStart() {
-						for r.More() {
-							var x0 protopacket.Entry[string, uint8]
-							x0.Key = r.KeyString()
-							x0.Value = uint8(r.Uint(8))
-							if _, ok0 := v.Three[x0.Key]; ok0 {
-								r.Fail("a repeated key")
-							}
-							v.Three[x0.Key] = x0.Value
-						}
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			r.ByteArray(v.One[:])
+		}
+		if r.Field(1, 3) {
+			v.Two = r.Bytes()
+		}
+		if r.Field(2, 3) {
+			v.Three = make(map[string]uint8)
+			if r.ObjectStart() {
+				for r.More() {
+					var x0 protopacket.Entry[string, uint8]
+					x0.Key = r.KeyString()
+					x0.Value = uint8(r.Uint(8))
+					if _, ok0 := v.Three[x0.Key]; ok0 {
+						r.Fail("a repeated key")
 					}
+					v.Three[x0.Key] = x0.Value
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						r.ByteArray(v.One[:])
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						v.Two = r.Bytes()
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = make(map[string]uint8)
+						if r.ObjectStart() {
+							for r.More() {
+								var x1 protopacket.Entry[string, uint8]
+								x1.Key = r.KeyString()
+								x1.Value = uint8(r.Uint(8))
+								if _, ok1 := v.Three[x1.Key]; ok1 {
+									r.Fail("a repeated key")
+								}
+								v.Three[x1.Key] = x1.Value
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
 	r.Exit()
 }
 
@@ -2329,26 +2432,33 @@ func (v *NamedFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = NamedFields{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One.DecodeJSON(r)
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.One.DecodeJSON(r)
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "one")
 	}
-	r.Require(seen[0], "one")
 	r.Exit()
 }
 

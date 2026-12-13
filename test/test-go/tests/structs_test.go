@@ -7,6 +7,7 @@ import (
 
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 	"github.com/proto-packet/proto-packet/test/test-go/schema/boxing"
+	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/lists"
 	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/nested"
 	optionalFields "github.com/proto-packet/proto-packet/test/test-go/schema/structs/optional_fields"
 	"github.com/proto-packet/proto-packet/test/test-go/schema/structs/sets"
@@ -57,6 +58,40 @@ func TestStructOptionalFields(t *testing.T) {
 	}
 	if err := read.UnmarshalJSON([]byte(`{"one":1,"one":2}`)); err == nil {
 		t.Fatal("read a repeated field")
+	}
+}
+
+// TestStructJSONArray checks that a struct reads from a JSON array of all of its fields in order.
+func TestStructJSONArray(t *testing.T) {
+	var point nested.Point
+	if err := point.UnmarshalJSON([]byte(` [ 1 , 2 ] `)); err != nil {
+		t.Fatal(err)
+	}
+	if point != (nested.Point{X: 1, Y: 2}) {
+		t.Fatalf("read %+v", point)
+	}
+	for _, text := range []string{`[]`, `[1]`, `[1,2,3]`, `[1,null]`, `[1,2`} {
+		if err := point.UnmarshalJSON([]byte(text)); err == nil {
+			t.Errorf("read %s", text)
+		}
+	}
+	var tree lists.Tree
+	if err := tree.UnmarshalJSON([]byte(`[1,[[2,[]],{"value":3,"children":[]}]]`)); err != nil {
+		t.Fatal(err)
+	}
+	if len(tree.Children) != 2 || tree.Children[0].Value != 2 || tree.Children[1].Value != 3 {
+		t.Fatalf("read %+v", tree)
+	}
+	var read optionalFields.IntegerFields
+	text := `[7,null,null,null,null,null,null,null,null,"-1"]`
+	if err := read.UnmarshalJSON([]byte(text)); err != nil {
+		t.Fatal(err)
+	}
+	if read.One.Value != 7 || read.Two.Valid || read.Ten.Value != protopacket.Int128From(-1) {
+		t.Fatalf("read %+v", read)
+	}
+	if err := read.UnmarshalJSON([]byte(`[7]`)); err == nil {
+		t.Fatal("read an array without its absent fields")
 	}
 }
 

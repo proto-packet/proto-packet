@@ -143,8 +143,16 @@ public final class OldPoint implements Packet, Comparable<OldPoint>, OldPointVie
      */
     public static OldPoint readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         OldPoint value = new OldPoint();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "x");
+            value.x = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

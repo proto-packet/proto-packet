@@ -21,6 +21,7 @@ The code of a version of the compiler needs the same version of this library.
 ## Generated Code
 
 Each type is a struct of public fields, in the namespace of its mod path, under the `--package`.
+The `--package` is a namespace of identifiers C++ doesn't reserve. (ex: `app::model`, not `app::std`)
 
 | Schema        | C++                                                                       |
 |---------------|---------------------------------------------------------------------------|
@@ -39,6 +40,15 @@ A type `T` in `x/y.pps` is in the header `x/y/t.hpp`, which is the header to inc
 The `std::variant` of a variant has its default case first, then its other cases in the order of
 the schema, & then the case it doesn't know. The default case is the first case whose value can be
 created without leading back to the variant.
+
+A default case of a variant that leads back to itself has a constructor that sets its value, so it isn't an aggregate.
+It is how both standard libraries of Clang know the variant is default-constructible.
+
+A type is ordered like its encoded bytes, as in Rust, & a message & a variant are compared without encoding them.
+
+A deprecated type, field, case or call has `[[deprecated]]`, so the code that uses it is warned.
+The generated code uses them without a warning, by `PROTO_PACKET_ALLOW_DEPRECATED_BEGIN` & `_END` around itself.
+The runtime does the same, since it uses them only through the types its templates are given.
 
 ```cpp
 #include <shapes/point.hpp>
@@ -59,11 +69,13 @@ A number C++ doesn't have is a type of this library.
 
 | Schema              | C++                                                                       |
 |---------------------|---------------------------------------------------------------------------|
+| `u128`, `i128`      | `proto_packet::u128`, `proto_packet::i128`, a `UInt128` & an `Int128`.    |
 | `f16`, `f128`       | `proto_packet::Float16`, `proto_packet::Float128`, which keep their bits. |
 | `fixed<P, S>`       | `proto_packet::Fixed<P, S>`, an `i64` of `10^S` times the decimal.        |
 | `p8`, `p16`, `p32`  | `proto_packet::Probability8`, `Probability16` & `Probability32`.          |
 | `bigint`            | `proto_packet::BigInt`, & its view `proto_packet::BigIntRef`.             |
 
+- A `UInt128` & an `Int128` act like built-in integers, but wrap around, & cast to & from the integers.
 - A float has one NaN & no `-0.0`, & is ordered by number, with the NaN last.
 - `Float16` & `Float128` convert to & from an `f64`, with ties to even, & `Float128` to & from its text.
 - A decimal of more than 18 digits is an `i128`, & its text has exactly `S` digits after the point.
@@ -253,6 +265,12 @@ server.listen("0.0.0.0", 8080);
 ## Compilers
 
 The code builds with GCC & Clang, with `-Wall -Wextra -Wpedantic -Wconversion -Werror`.
-The `u128` & `i128` types are `__int128`, which MSVC doesn't have.
+
+A `UInt128` & an `Int128` are two 64-bit halves, so they build without `__int128`. (ex: MSVC)
+
+- Where the compiler has `unsigned __int128`, it multiplies & divides by a large divisor, which is 2 to 5 times faster.
+- A divisor of up to 32 bits divides without it, which is faster. (ex: the text of a number)
+- `PROTO_PACKET_PORTABLE_INT128` turns `__int128` off, & the CMake option of the same name defines it.
+- MSVC isn't tested, & its build of the runtime & the generated code is unverified.
 
 The generated code is as `.clang-format` formats it, & passes the checks of `.clang-tidy`.

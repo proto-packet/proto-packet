@@ -526,8 +526,49 @@ public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFie
      */
     public static TimeFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         TimeFields value = new TimeFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.one = Json.readI64(reader);
+                value.hasOne = true;
+            }
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Json.readI64(reader);
+                value.hasTwo = true;
+            }
+            Json.element(reader, "three");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.three = Json.readI64(reader);
+                value.hasThree = true;
+            }
+            Json.element(reader, "four");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.four = Json.readDate(reader);
+                value.hasFour = true;
+            }
+            Json.element(reader, "five");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.five = Json.readI64(reader);
+                value.hasFive = true;
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {

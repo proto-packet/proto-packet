@@ -40,6 +40,7 @@ public final class LargeMessage implements Packet, Comparable<LargeMessage>, Lar
             Named.message(LargeMessage::decode, LargeMessageRef::validate, LargeMessage::readJson);
 
     private static final Codec<ByteList> LARGE_CODEC = Lists.u8List(4194304);
+    private static final int[] TAG_NUMBERS = {1};
     private ByteList large;
     private List<UnknownField> unknownFields = List.of();
 
@@ -260,7 +261,25 @@ public final class LargeMessage implements Packet, Comparable<LargeMessage>, Lar
 
     @Override
     public int compareTo(LargeMessage other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.large != null ? LARGE_CODEC.encodedLength(this.large) : -1},
+                        this.unknownFields,
+                        new int[] {
+                            other.large != null ? LARGE_CODEC.encodedLength(other.large) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.large != null) {
+            order = LARGE_CODEC.compareEncoded(this.large, other.large);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

@@ -28,7 +28,7 @@ inline bool operator==(const UnknownDefault& a, const UnknownDefault& b) {
 }
 
 inline std::strong_ordering operator<=>(const UnknownDefault& a, const UnknownDefault& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::defaults::UnknownDefault>>(a, b);
+    return proto_packet::codec::Type<::app::model::defaults::UnknownDefault>::compare(a, b);
 }
 
 inline proto_packet::Result<UnknownDefaultRef> UnknownDefaultRef::from_bytes(proto_packet::Bytes bytes) {
@@ -217,6 +217,22 @@ inline Error Type<::app::model::defaults::UnknownDefault>::validate(Bytes bytes)
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::app::model::defaults::UnknownDefault>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<Type<::app::model::defaults::Never>>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<Type<::app::model::defaults::Blocked>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::app::model::defaults::UnknownDefault>::measure(const Builder& value, std::size_t& len) {

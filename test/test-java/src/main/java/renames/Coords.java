@@ -224,8 +224,20 @@ public final class Coords implements Packet, Comparable<Coords>, CoordsView {
      */
     public static Coords readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Coords value = new Coords();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "x");
+            value.x = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "y");
+            value.y = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "set_y");
+            value.setY_ = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

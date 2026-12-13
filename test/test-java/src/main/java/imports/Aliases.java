@@ -49,6 +49,7 @@ public final class Aliases implements Packet, Comparable<Aliases>, AliasesView {
     public static final Codec<Aliases> CODEC =
             Named.message(Aliases::decode, AliasesRef::validate, Aliases::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4};
     private Empty emptyStruct;
     private messages.empty.Empty emptyMessage;
     private Point point;
@@ -530,7 +531,65 @@ public final class Aliases implements Packet, Comparable<Aliases>, AliasesView {
 
     @Override
     public int compareTo(Aliases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.emptyStruct != null
+                                    ? Empty.CODEC.encodedLength(this.emptyStruct)
+                                    : -1,
+                            this.emptyMessage != null
+                                    ? messages.empty.Empty.CODEC.encodedLength(this.emptyMessage)
+                                    : -1,
+                            this.point != null ? Point.CODEC.encodedLength(this.point) : -1,
+                            this.boxingPoint != null
+                                    ? boxing.Point.CODEC.encodedLength(this.boxingPoint)
+                                    : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.emptyStruct != null
+                                    ? Empty.CODEC.encodedLength(other.emptyStruct)
+                                    : -1,
+                            other.emptyMessage != null
+                                    ? messages.empty.Empty.CODEC.encodedLength(other.emptyMessage)
+                                    : -1,
+                            other.point != null ? Point.CODEC.encodedLength(other.point) : -1,
+                            other.boxingPoint != null
+                                    ? boxing.Point.CODEC.encodedLength(other.boxingPoint)
+                                    : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.emptyStruct != null) {
+            order = Empty.CODEC.compareEncoded(this.emptyStruct, other.emptyStruct);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.emptyMessage != null) {
+            order =
+                    messages.empty.Empty.CODEC.compareEncoded(
+                            this.emptyMessage, other.emptyMessage);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.point != null) {
+            order = Point.CODEC.compareEncoded(this.point, other.point);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.boxingPoint != null) {
+            order = boxing.Point.CODEC.compareEncoded(this.boxingPoint, other.boxingPoint);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 4, 65536);
     }
 
     @Override

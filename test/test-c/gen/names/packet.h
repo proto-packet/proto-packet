@@ -205,6 +205,8 @@ enum {
     names_Choice_Tag = 1,
     names_Choice_Unknown = 2,
     names_Choice_Int = 3,
+
+    /** A case without a value, named like a C keyword. */
     names_Choice_Static = 4,
 };
 

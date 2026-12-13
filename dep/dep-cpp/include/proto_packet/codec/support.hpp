@@ -11,12 +11,18 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <type_traits>
+#include <variant>
 #include <vector>
 
 #include <proto_packet/codec/collections.hpp>
 #include <proto_packet/codec/scalars.hpp>
 #include <proto_packet/codec/traits.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/types.hpp>
+
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
 namespace proto_packet::codec {
 
@@ -411,20 +417,357 @@ Error read_json_from(std::string_view text, typename C::Value& value) {
     return reader.finish();
 }
 
-/// Compares the values `a` & `b` of the codec `C`, by their encoded bytes.
+/// Compares the values `a` & `b` of the codec `C`, by writing their encoded bytes.
+///
+/// Returns no order when neither can be encoded.
 ///
 /// # Note
 /// - A value that can't be encoded comes after one that can.
 template <typename C>
-std::strong_ordering compare_encoded(const typename C::Value& a, const typename C::Value& b) {
+std::optional<std::strong_ordering> compare_encoded(const typename C::Value& a,
+                                                    const typename C::Value& b) {
     std::vector<std::uint8_t> x;
     std::vector<std::uint8_t> y;
     const bool has_x = encode_to<C>(a, x) == Error::None;
     const bool has_y = encode_to<C>(b, y) == Error::None;
+    if (!has_x && !has_y) {
+        return std::nullopt;
+    }
     if (has_x != has_y) {
         return has_x ? std::strong_ordering::less : std::strong_ordering::greater;
     }
     return std::lexicographical_compare_three_way(x.begin(), x.end(), y.begin(), y.end());
+}
+
+/// The most bytes of a fixed-size value that is written to the stack to compare it.
+inline constexpr std::size_t stack_compare_size = 64;
+
+/// The order of the encoded bytes of the values of the codec `C`, which are written if they must be.
+///
+/// # Note
+/// - A message or a variant is compared without writing it, & a string as it is.
+/// - A fixed-size value of at most 64 bytes is written to the stack, & any other to the heap.
+/// - A value that can't be encoded comes after one that can.
+/// - Two values that can't be encoded are in the order of their type.
+template <typename C>
+struct ByteOrder {
+    static std::strong_ordering compare(const C::Value& a, const C::Value& b) {
+        if constexpr (C::is_ordered_by_bytes) {
+            return a <=> b;
+        } else {
+            if constexpr (std::is_same_v<C, String>) {
+                if (detail::is_utf8(a) && detail::is_utf8(b)) {
+                    return a <=> b;
+                }
+            } else if constexpr (C::is_fixed && C::size <= stack_compare_size) {
+                std::size_t len = 0;
+                if (measure_value<C>(a, len) == Error::None &&
+                    measure_value<C>(b, len) == Error::None) {
+                    std::array<std::uint8_t, C::size> x{};
+                    std::array<std::uint8_t, C::size> y{};
+                    C::write(a, x.data());
+                    C::write(b, y.data());
+                    return x <=> y;
+                }
+            }
+            if (const std::optional<std::strong_ordering> order = compare_encoded<C>(a, b)) {
+                return *order;
+            }
+            return Order<typename C::Value>::compare(a, b);
+        }
+    }
+};
+
+/// The order of the encoded bytes of the options of `E`: an absent value first.
+template <typename E>
+struct ByteOrder<Option<E>> {
+    static std::strong_ordering compare(const Option<E>::Value& a, const Option<E>::Value& b) {
+        if (a && b) {
+            return ByteOrder<E>::compare(*a, *b);
+        }
+        return a.has_value() <=> b.has_value();
+    }
+};
+
+/// The order of the encoded bytes of the boxes of `E`: the order of their values.
+template <typename E>
+struct ByteOrder<Boxed<E>> {
+    static std::strong_ordering compare(const Boxed<E>::Value& a, const Boxed<E>::Value& b) {
+        return ByteOrder<E>::compare(*a, *b);
+    }
+};
+
+/// Compares the values `a` & `b` of the codec `C` by their encoded bytes.
+template <typename C>
+std::strong_ordering compare_value(const typename C::Value& a, const typename C::Value& b) {
+    return ByteOrder<C>::compare(a, b);
+}
+
+/// Compares the numbers `a` & `b` by their first `size` bytes, little-endian.
+///
+/// # Note
+/// - Numbers in an encoding are ordered by these bytes. (ex: a count, a tag number or an end)
+constexpr std::strong_ordering compare_le(std::uint64_t a, std::uint64_t b,
+                                          std::size_t size) noexcept {
+    for (std::size_t i = 0; i < size; ++i) {
+        const auto x = static_cast<std::uint8_t>(a >> (8 * i));
+        const auto y = static_cast<std::uint8_t>(b >> (8 * i));
+        if (x != y) {
+            return x <=> y;
+        }
+    }
+    return std::strong_ordering::equal;
+}
+
+/// The encoded lengths of the fields of a message type, by the index of their tags.
+///
+/// # Note
+/// - A field a message doesn't have has no length.
+template <std::size_t N>
+using FieldLens = std::array<std::optional<std::size_t>, N>;
+
+/// Gets the encoded lengths of the `values` of the fields of a message, of the codecs `C`.
+///
+/// Returns no lengths when a value can't be encoded.
+template <typename... C>
+std::optional<FieldLens<sizeof...(C)>>
+field_lens(const std::optional<typename C::Value>&... values) {
+    FieldLens<sizeof...(C)> lens;
+    std::size_t index = 0;
+    const auto measure = [&]<typename E>(const std::optional<typename E::Value>& value) {
+        std::optional<std::size_t>& len = lens[index++];
+        if (!value) {
+            return true;
+        }
+        return measure_value<E>(*value, len.emplace()) == Error::None;
+    };
+    if (!(measure.template operator()<C>(values) && ...)) {
+        return std::nullopt;
+    }
+    return lens;
+}
+
+/// Compares the values `a` & `b` of a field of the codec `C` of two messages by their bytes.
+///
+/// # Note
+/// - The values are compared when both messages have the field.
+/// - Messages that don't both have the field are equal.
+template <typename C>
+std::strong_ordering compare_field(const std::optional<typename C::Value>& a,
+                                   const std::optional<typename C::Value>& b) {
+    if (a && b) {
+        return ByteOrder<C>::compare(*a, *b);
+    }
+    return std::strong_ordering::equal;
+}
+
+/// A field of a native message, with its encoded length.
+struct NativeField {
+    /// The tag number.
+    std::uint16_t tag = 0;
+
+    /// The encoded length of the value.
+    std::size_t len = 0;
+
+    /// The index of the tag of a field of the message type.
+    std::size_t index = 0;
+
+    /// The value of a field the message type doesn't know, or null for one it does.
+    const std::vector<std::uint8_t>* unknown = nullptr;
+};
+
+/// The fields of a native message, in the order of their tag numbers.
+template <std::size_t N>
+class NativeFields {
+public:
+    /// Creates the fields of a message from the `lens` of the `tags` & the `unknown` fields.
+    NativeFields(const std::array<std::uint16_t, N>& tags, const FieldLens<N>& lens,
+                 const UnknownFields& unknown) noexcept
+        : tags_(tags), lens_(lens), next_(unknown.begin()), end_(unknown.end()) {}
+
+    /// Gets the next field into the `field`. Returns `false` after the last field.
+    ///
+    /// # Note
+    /// - A field the message type doesn't know is before one it knows with the same tag.
+    bool next(NativeField& field) noexcept {
+        while (index_ < N && !lens_[index_]) {
+            ++index_;
+        }
+        const bool has_known = index_ < N;
+        const bool has_unknown = next_ != end_;
+        if (has_known && (!has_unknown || tags_[index_] < next_->tag)) {
+            field = NativeField{
+                .tag = tags_[index_],
+                .len = lens_[index_].value_or(0),
+                .index = index_,
+                .unknown = nullptr,
+            };
+            ++index_;
+            return true;
+        }
+        if (has_unknown) {
+            field = NativeField{
+                .tag = next_->tag,
+                .len = next_->value.size(),
+                .index = 0,
+                .unknown = &next_->value,
+            };
+            ++next_;
+            return true;
+        }
+        return false;
+    }
+
+    /// Gets the next field with a high tag into the `field`. Returns `false` after the last one.
+    bool next_high(NativeField& field) noexcept {
+        while (next(field)) {
+            if (!is_bit_tag(field.tag)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+private:
+    const std::array<std::uint16_t, N>& tags_;
+    const FieldLens<N>& lens_;
+    UnknownFields::const_iterator next_;
+    UnknownFields::const_iterator end_;
+    std::size_t index_ = 0;
+};
+
+/// The counts of a native message & its tag bits, which start its header.
+struct NativeHeader {
+    /// The number of fields.
+    std::size_t count = 0;
+
+    /// The number of fields with a high tag.
+    std::size_t high = 0;
+
+    /// The tag bits.
+    std::uint64_t bits = 0;
+
+    /// Gets the header of the `fields`.
+    template <std::size_t N>
+    static NativeHeader of(NativeFields<N> fields) noexcept {
+        NativeHeader header;
+        NativeField field;
+        while (fields.next(field)) {
+            ++header.count;
+            if (is_bit_tag(field.tag)) {
+                header.bits |= std::uint64_t{1} << (field.tag - 1);
+            } else {
+                ++header.high;
+            }
+        }
+        return header;
+    }
+};
+
+/// Compares two native messages by their encoded bytes, without writing them.
+///
+/// # Note
+/// - The `tags` are the tag numbers of the fields of the message type, from smallest.
+/// - Each message is given as the lengths of the fields it has, & its unknown fields.
+/// - `compare_known(i)` compares the values of the field with the tag at `i`, which both have.
+/// - The bytes are compared in their order: the header & then the values.
+/// - The header is the count of high tags, the bits, the high tags & the ends.
+/// - So the values are only compared when both messages have the same fields & ends.
+template <std::size_t N, typename F>
+std::strong_ordering compare_messages(const std::array<std::uint16_t, N>& tags,
+                                      const FieldLens<N>& a_lens, const UnknownFields& a_unknown,
+                                      const FieldLens<N>& b_lens, const UnknownFields& b_unknown,
+                                      F&& compare_known) {
+    using Fields = NativeFields<N>;
+    const Fields a_fields(tags, a_lens, a_unknown);
+    const Fields b_fields(tags, b_lens, b_unknown);
+    const NativeHeader a = NativeHeader::of(a_fields);
+    const NativeHeader b = NativeHeader::of(b_fields);
+    if (a.count == 0 || b.count == 0) {
+        return std::min<std::size_t>(a.count, 1) <=> std::min<std::size_t>(b.count, 1);
+    }
+    if (const std::strong_ordering order = compare_le(a.high, b.high, 2); order != 0) {
+        return order;
+    }
+    if (const std::strong_ordering order = compare_le(a.bits, b.bits, 8); order != 0) {
+        return order;
+    }
+    NativeField x;
+    NativeField y;
+    Fields a_high = a_fields;
+    Fields b_high = b_fields;
+    while (a_high.next_high(x) && b_high.next_high(y)) {
+        if (const std::strong_ordering order = compare_le(x.tag, y.tag, 2); order != 0) {
+            return order;
+        }
+    }
+    Fields a_ends = a_fields;
+    Fields b_ends = b_fields;
+    std::uint64_t a_end = end_size * (a.count - 1);
+    std::uint64_t b_end = a_end;
+    for (std::size_t i = 0; i + 1 < a.count && a_ends.next(x) && b_ends.next(y); ++i) {
+        a_end += x.len;
+        b_end += y.len;
+        if (const std::strong_ordering order = compare_le(a_end, b_end, end_size); order != 0) {
+            return order;
+        }
+    }
+    Fields a_values = a_fields;
+    Fields b_values = b_fields;
+    while (a_values.next(x) && b_values.next(y)) {
+        std::strong_ordering order = std::strong_ordering::equal;
+        if (x.unknown == nullptr && y.unknown == nullptr) {
+            order = compare_known(x.index);
+        } else if (x.unknown != nullptr && y.unknown != nullptr) {
+            order = *x.unknown <=> *y.unknown;
+        }
+        if (order != 0) {
+            return order;
+        }
+    }
+    return std::strong_ordering::equal;
+}
+
+/// Compares two messages `a` & `b` of the codec `C` that can't both be measured, by their bytes.
+///
+/// # Note
+/// - A message that can't be encoded comes after one that can.
+/// - Two messages that can't be encoded are compared by the `a_fields` & the `b_fields`.
+template <typename C, typename... T>
+std::strong_ordering compare_unmeasured(const typename C::Value& a, const typename C::Value& b,
+                                        const std::tuple<const T&...>& a_fields,
+                                        const std::tuple<const T&...>& b_fields) {
+    if (const std::optional<std::strong_ordering> order = compare_encoded<C>(a, b)) {
+        return *order;
+    }
+    return compare_each(a_fields, b_fields);
+}
+
+/// Compares the values `a` & `b` of two variants of the known cases with the `tags`, by their bytes.
+///
+/// # Note
+/// - The `tags` are the tag numbers of the alternatives, & the unknown case is after them.
+/// - `compare_case(i)` compares the values of the alternative at `i`, which both are.
+/// - The bytes of a variant are its tag number & then its value.
+/// - Two values of a case are compared by their bytes, & two cases by their tag numbers.
+template <std::size_t N, typename V, typename F>
+std::strong_ordering compare_variants(const std::array<std::uint16_t, N>& tags, const V& a,
+                                      const V& b, F&& compare_case) {
+    const auto tag = [&](const V& value) -> std::uint16_t {
+        return value.index() < N ? tags.at(value.index()) : std::get<N>(value).tag;
+    };
+    if (a.index() != b.index()) {
+        return compare_le(tag(a), tag(b), 2);
+    }
+    if (a.index() < N) {
+        return compare_case(a.index());
+    }
+    const UnknownCase& x = std::get<N>(a);
+    const UnknownCase& y = std::get<N>(b);
+    if (const std::strong_ordering order = compare_le(x.tag, y.tag, 2); order != 0) {
+        return order;
+    }
+    return x.value <=> y.value;
 }
 
 /// Reads the members of a JSON object, with `member(key)` for each.
@@ -640,3 +983,5 @@ private:
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

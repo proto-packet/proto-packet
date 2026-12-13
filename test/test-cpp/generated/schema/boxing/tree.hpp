@@ -14,7 +14,7 @@ inline bool operator==(const Tree& a, const Tree& b) {
 }
 
 inline std::strong_ordering operator<=>(const Tree& a, const Tree& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::Tree>>(a, b);
+    return proto_packet::codec::Type<::boxing::Tree>::compare(a, b);
 }
 
 inline proto_packet::Result<TreeRef> TreeRef::from_bytes(proto_packet::Bytes bytes) {
@@ -233,6 +233,33 @@ inline Error Type<::boxing::Tree>::validate(Bytes bytes, int levels) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::boxing::Tree>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<U32, Boxed<Type<::boxing::Tree>>, Boxed<Type<::boxing::Tree>>>(value.value, value.left, value.right);
+    };
+    const std::optional<FieldLens<3>> a_lens = lens(a);
+    const std::optional<FieldLens<3>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.value, a.left, a.right, a.unknown_fields), std::tie(b.value, b.left, b.right, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<U32>(a.value, b.value);
+            }
+            case 1: {
+                return compare_field<Boxed<Type<::boxing::Tree>>>(a.left, b.left);
+            }
+            case 2: {
+                return compare_field<Boxed<Type<::boxing::Tree>>>(a.right, b.right);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

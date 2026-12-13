@@ -26,7 +26,7 @@ inline bool operator==(const Chain& a, const Chain& b) {
 }
 
 inline std::strong_ordering operator<=>(const Chain& a, const Chain& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::boxing::Chain>>(a, b);
+    return proto_packet::codec::Type<::boxing::Chain>::compare(a, b);
 }
 
 inline proto_packet::Result<ChainRef> ChainRef::from_bytes(proto_packet::Bytes bytes) {
@@ -226,6 +226,19 @@ inline Error Type<::boxing::Chain>::validate(Bytes bytes, int levels) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::boxing::Chain>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 1: {
+                return compare_value<Boxed<Type<::boxing::Link>>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::boxing::Chain>::measure(const Builder& value, std::size_t& len, int levels) {

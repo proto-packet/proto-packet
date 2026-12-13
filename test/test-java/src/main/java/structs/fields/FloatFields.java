@@ -180,8 +180,18 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
      */
     public static FloatFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         FloatFields value = new FloatFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Floats.normalize(Json.readF32(reader));
+            Json.element(reader, "two");
+            value.two = Floats.normalize(Json.readF64(reader));
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

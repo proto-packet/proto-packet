@@ -153,8 +153,16 @@ public final class NodeLink implements Packet, Comparable<NodeLink>, NodeLinkVie
      */
     public static NodeLink readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         NodeLink value = new NodeLink();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "node");
+            value.node = Node.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -24,7 +24,7 @@ inline bool operator==(const FloatCase& a, const FloatCase& b) {
 }
 
 inline std::strong_ordering operator<=>(const FloatCase& a, const FloatCase& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::numbers::floats::FloatCase>>(a, b);
+    return proto_packet::codec::Type<::numbers::floats::FloatCase>::compare(a, b);
 }
 
 inline proto_packet::Result<FloatCaseRef> FloatCaseRef::from_bytes(proto_packet::Bytes bytes) {
@@ -211,6 +211,22 @@ inline Error Type<::numbers::floats::FloatCase>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::numbers::floats::FloatCase>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<F16>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<F128>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::numbers::floats::FloatCase>::measure(const Builder& value, std::size_t& len) {

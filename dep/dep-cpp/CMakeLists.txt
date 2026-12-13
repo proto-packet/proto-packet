@@ -11,6 +11,12 @@ target_include_directories(proto_packet INTERFACE
 )
 target_compile_features(proto_packet INTERFACE cxx_std_20)
 
+# The math of `u128` & `i128` without `__int128`, as on a compiler without it (ex: MSVC)
+option(PROTO_PACKET_PORTABLE_INT128 "Does the math of u128 & i128 without __int128" OFF)
+if(PROTO_PACKET_PORTABLE_INT128)
+    target_compile_definitions(proto_packet INTERFACE PROTO_PACKET_PORTABLE_INT128)
+endif()
+
 # Install: the headers & a package that `find_package(proto_packet)` finds
 include(GNUInstallDirs)
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

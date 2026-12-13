@@ -227,8 +227,23 @@ public final class Pair implements Packet, Comparable<Pair>, PairView {
      */
     public static Pair readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Pair value = new Pair();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "first");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.first = (byte) Json.readInt(reader, 0, 0xFF);
+                value.hasFirst = true;
+            }
+            Json.element(reader, "second");
+            value.second = (short) Json.readInt(reader, 0, 0xFFFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

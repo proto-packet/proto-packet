@@ -44,6 +44,7 @@ public final class Tree implements Packet, Comparable<Tree>, TreeView {
     public static final Codec<Tree> CODEC =
             Named.message(Tree::decode, TreeRef::validate, Tree::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3};
     private int value;
     private boolean hasValue;
     private Tree left;
@@ -451,7 +452,43 @@ public final class Tree implements Packet, Comparable<Tree>, TreeView {
 
     @Override
     public int compareTo(Tree other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasValue ? 4 : -1,
+                            this.left != null ? Tree.CODEC.encodedLength(this.left) : -1,
+                            this.right != null ? Tree.CODEC.encodedLength(this.right) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasValue ? 4 : -1,
+                            other.left != null ? Tree.CODEC.encodedLength(other.left) : -1,
+                            other.right != null ? Tree.CODEC.encodedLength(other.right) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasValue) {
+            order = Messages.compareLittleEndian(this.value, other.value, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.left != null) {
+            order = Tree.CODEC.compareEncoded(this.left, other.left);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.right != null) {
+            order = Tree.CODEC.compareEncoded(this.right, other.right);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 3, 65536);
     }
 
     @Override

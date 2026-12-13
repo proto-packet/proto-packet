@@ -84,26 +84,33 @@ func (v *OldPoint) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *OldPoint) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = OldPoint{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "x":
-				if r.Once(&seen[0]) {
-					v.X = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.X = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "x":
+					if r.Once(&seen[0]) {
+						v.X = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "x")
 	}
-	r.Require(seen[0], "x")
 	r.Exit()
 }
 
@@ -318,26 +325,33 @@ func (v *Holder) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Holder) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Holder{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "point":
-				if r.Once(&seen[0]) {
-					v.Point.DecodeJSON(r)
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Point.DecodeJSON(r)
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "point":
+					if r.Once(&seen[0]) {
+						v.Point.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "point")
 	}
-	r.Require(seen[0], "point")
 	r.Exit()
 }
 
@@ -611,41 +625,59 @@ func (v *Sizes) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Sizes) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Sizes{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "width":
-				if r.Once(&seen[0]) {
-					v.Width = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			v.Width = uint8(r.Uint(8))
+		}
+		if r.Field(1, 3) {
+			v.OldWidth = uint8(r.Uint(8))
+		}
+		if r.Field(2, 3) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.OldNames)
+					(*x0) = r.String()
 				}
-			case "old_width":
-				if r.Once(&seen[1]) {
-					v.OldWidth = uint8(r.Uint(8))
-				}
-			case "old_names":
-				if r.Once(&seen[2]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.OldNames)
-							(*x0) = r.String()
-						}
-					}
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "width":
+					if r.Once(&seen[0]) {
+						v.Width = uint8(r.Uint(8))
+					}
+				case "old_width":
+					if r.Once(&seen[1]) {
+						v.OldWidth = uint8(r.Uint(8))
+					}
+				case "old_names":
+					if r.Once(&seen[2]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x1 := protopacket.Grow(&v.OldNames)
+								(*x1) = r.String()
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "width")
+		r.Require(seen[1], "old_width")
+		r.Require(seen[2], "old_names")
 	}
-	r.Require(seen[0], "width")
-	r.Require(seen[1], "old_width")
-	r.Require(seen[2], "old_names")
 	r.Exit()
 }
 
@@ -2376,26 +2408,33 @@ func (v *Keyword) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Keyword) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Keyword{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "deprecated":
-				if r.Once(&seen[0]) {
-					v.Deprecated = r.Bool()
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Deprecated = r.Bool()
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "deprecated":
+					if r.Once(&seen[0]) {
+						v.Deprecated = r.Bool()
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "deprecated")
 	}
-	r.Require(seen[0], "deprecated")
 	r.Exit()
 }
 

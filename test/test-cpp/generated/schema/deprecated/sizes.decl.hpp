@@ -4,6 +4,8 @@
 
 #include <proto_packet/proto_packet.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 class SizesBuf;
@@ -29,12 +31,12 @@ struct Sizes {
     /// The old width. Use the width instead.
     ///
     /// @deprecated
-    std::uint8_t old_width = {};
+    [[deprecated]] std::uint8_t old_width = {};
 
     /// The old names, with element setters.
     ///
     /// @deprecated
-    std::vector<std::string> old_names;
+    [[deprecated]] std::vector<std::string> old_names;
 };
 
 /// Checks if `a` & `b` are equal, as the format sees them.
@@ -70,12 +72,12 @@ public:
     /// The old width. Use the width instead.
     ///
     /// @deprecated
-    std::uint8_t old_width() const noexcept;
+    [[deprecated]] std::uint8_t old_width() const noexcept;
 
     /// The old names, with element setters.
     ///
     /// @deprecated
-    proto_packet::ListRef<proto_packet::codec::String> old_names() const noexcept;
+    [[deprecated]] proto_packet::ListRef<proto_packet::codec::String> old_names() const noexcept;
 
 private:
     friend class proto_packet::Result<SizesRef>;
@@ -114,7 +116,7 @@ public:
     proto_packet::Error set_width(std::uint8_t value);
 
     /// Sets the `old_width` field.
-    proto_packet::Error set_old_width(std::uint8_t value);
+    [[deprecated]] proto_packet::Error set_old_width(std::uint8_t value);
 
 private:
     friend class proto_packet::Result<SizesMut>;
@@ -167,11 +169,11 @@ public:
     proto_packet::Error set_width(std::uint8_t value);
 
     /// Sets the `old_width` field.
-    proto_packet::Error set_old_width(std::uint8_t value);
+    [[deprecated]] proto_packet::Error set_old_width(std::uint8_t value);
 
     /// Sets the `old_names` field.
     template <typename S>
-    proto_packet::Error set_old_names(const S& value);
+    [[deprecated]] proto_packet::Error set_old_names(const S& value);
 
 private:
     friend class proto_packet::Result<SizesBuf>;
@@ -190,12 +192,12 @@ struct SizesBuilder {
     /// The old width. Use the width instead.
     ///
     /// @deprecated
-    std::uint8_t old_width = {};
+    [[deprecated]] std::uint8_t old_width = {};
 
     /// The old names, with element setters.
     ///
     /// @deprecated
-    proto_packet::build::List<std::string_view> old_names;
+    [[deprecated]] proto_packet::build::List<std::string_view> old_names;
 };
 
 } // namespace deprecated
@@ -223,3 +225,5 @@ struct Type<::deprecated::Sizes> : Traits {
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

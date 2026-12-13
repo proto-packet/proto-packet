@@ -98,31 +98,41 @@ func (v *Prices) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Prices) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Prices{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "low":
-				if r.Once(&seen[0]) {
-					protopacket.DecodeFixed64JSON(r, &v.Low)
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			protopacket.DecodeFixed64JSON(r, &v.Low)
+		}
+		if r.Field(1, 2) {
+			protopacket.DecodeFixed64JSON(r, &v.High)
+		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "low":
+					if r.Once(&seen[0]) {
+						protopacket.DecodeFixed64JSON(r, &v.Low)
+					}
+				case "high":
+					if r.Once(&seen[1]) {
+						protopacket.DecodeFixed64JSON(r, &v.High)
+					}
+				default:
+					r.Skip()
 				}
-			case "high":
-				if r.Once(&seen[1]) {
-					protopacket.DecodeFixed64JSON(r, &v.High)
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "low")
+		r.Require(seen[1], "high")
 	}
-	r.Require(seen[0], "low")
-	r.Require(seen[1], "high")
 	r.Exit()
 }
 
@@ -647,107 +657,180 @@ func (v *FixedFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = FixedFields{}
-	var seen [9]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					protopacket.DecodeFixed64JSON(r, &v.One)
-				}
-			case "two":
-				if r.Once(&seen[1]) {
-					protopacket.DecodeFixed128JSON(r, &v.Two)
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					protopacket.DecodeFixed128JSON(r, &v.Three)
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					protopacket.DecodeFixed64JSON(r, &v.Four)
-				}
-			case "five":
-				if !r.Null() && r.NotRepeated(v.Five.Valid) {
-					protopacket.DecodeFixed64JSON(r, &v.Five.Value)
-					v.Five.Valid = true
-				}
-			case "six":
-				if r.Once(&seen[4]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Six)
-							protopacket.DecodeFixed64JSON(r, &(*x0))
-						}
-					}
-				}
-			case "seven":
-				if r.Once(&seen[5]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 2) {
-							protopacket.DecodeFixed128JSON(r, &v.Seven[i1])
-							i1++
-						}
-					}
-					r.Len(i1, 2)
-				}
-			case "eight":
-				if r.Once(&seen[6]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Eight)
-							protopacket.DecodeFixed64JSON(r, &(*x2))
-						}
-					}
-					if !protopacket.SortUnique(v.Eight, protopacket.Fixed64[protopacket.D5, protopacket.D0].Compare) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "nine":
-				if r.Once(&seen[7]) {
-					v.Nine = make(map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]protopacket.Fixed128[protopacket.D20, protopacket.D5])
-					if r.ObjectStart() {
-						for r.More() {
-							var x3 protopacket.Entry[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]]
-							x3.Key = protopacket.KeyFixed64[protopacket.D10, protopacket.D2](r)
-							protopacket.DecodeFixed128JSON(r, &x3.Value)
-							if _, ok3 := v.Nine[x3.Key]; ok3 {
-								r.Fail("a repeated key")
-							}
-							v.Nine[x3.Key] = x3.Value
-						}
-					}
-				}
-			case "ten":
-				if r.Once(&seen[8]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x4 := protopacket.Grow(&v.Ten)
-							x4.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 10) {
+			protopacket.DecodeFixed64JSON(r, &v.One)
+		}
+		if r.Field(1, 10) {
+			protopacket.DecodeFixed128JSON(r, &v.Two)
+		}
+		if r.Field(2, 10) {
+			protopacket.DecodeFixed128JSON(r, &v.Three)
+		}
+		if r.Field(3, 10) {
+			protopacket.DecodeFixed64JSON(r, &v.Four)
+		}
+		if r.Field(4, 10) {
+			if !r.Null() {
+				protopacket.DecodeFixed64JSON(r, &v.Five.Value)
+				v.Five.Valid = true
 			}
 		}
+		if r.Field(5, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Six)
+					protopacket.DecodeFixed64JSON(r, &(*x0))
+				}
+			}
+		}
+		if r.Field(6, 10) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 2) {
+					protopacket.DecodeFixed128JSON(r, &v.Seven[i1])
+					i1++
+				}
+			}
+			r.Len(i1, 2)
+		}
+		if r.Field(7, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Eight)
+					protopacket.DecodeFixed64JSON(r, &(*x2))
+				}
+			}
+			if !protopacket.SortUnique(v.Eight, protopacket.Fixed64[protopacket.D5, protopacket.D0].Compare) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(8, 10) {
+			v.Nine = make(map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]protopacket.Fixed128[protopacket.D20, protopacket.D5])
+			if r.ObjectStart() {
+				for r.More() {
+					var x3 protopacket.Entry[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]]
+					x3.Key = protopacket.KeyFixed64[protopacket.D10, protopacket.D2](r)
+					protopacket.DecodeFixed128JSON(r, &x3.Value)
+					if _, ok3 := v.Nine[x3.Key]; ok3 {
+						r.Fail("a repeated key")
+					}
+					v.Nine[x3.Key] = x3.Value
+				}
+			}
+		}
+		if r.Field(9, 10) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x4 := protopacket.Grow(&v.Ten)
+					x4.DecodeJSON(r)
+				}
+			}
+		}
+		r.FieldsEnd(10)
+	} else {
+		var seen [9]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						protopacket.DecodeFixed64JSON(r, &v.One)
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						protopacket.DecodeFixed128JSON(r, &v.Two)
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						protopacket.DecodeFixed128JSON(r, &v.Three)
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						protopacket.DecodeFixed64JSON(r, &v.Four)
+					}
+				case "five":
+					if !r.Null() && r.NotRepeated(v.Five.Valid) {
+						protopacket.DecodeFixed64JSON(r, &v.Five.Value)
+						v.Five.Valid = true
+					}
+				case "six":
+					if r.Once(&seen[4]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x5 := protopacket.Grow(&v.Six)
+								protopacket.DecodeFixed64JSON(r, &(*x5))
+							}
+						}
+					}
+				case "seven":
+					if r.Once(&seen[5]) {
+						i6 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i6, 2) {
+								protopacket.DecodeFixed128JSON(r, &v.Seven[i6])
+								i6++
+							}
+						}
+						r.Len(i6, 2)
+					}
+				case "eight":
+					if r.Once(&seen[6]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x7 := protopacket.Grow(&v.Eight)
+								protopacket.DecodeFixed64JSON(r, &(*x7))
+							}
+						}
+						if !protopacket.SortUnique(v.Eight, protopacket.Fixed64[protopacket.D5, protopacket.D0].Compare) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "nine":
+					if r.Once(&seen[7]) {
+						v.Nine = make(map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]protopacket.Fixed128[protopacket.D20, protopacket.D5])
+						if r.ObjectStart() {
+							for r.More() {
+								var x8 protopacket.Entry[protopacket.Fixed64[protopacket.D10, protopacket.D2], protopacket.Fixed128[protopacket.D20, protopacket.D5]]
+								x8.Key = protopacket.KeyFixed64[protopacket.D10, protopacket.D2](r)
+								protopacket.DecodeFixed128JSON(r, &x8.Value)
+								if _, ok8 := v.Nine[x8.Key]; ok8 {
+									r.Fail("a repeated key")
+								}
+								v.Nine[x8.Key] = x8.Value
+							}
+						}
+					}
+				case "ten":
+					if r.Once(&seen[8]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x9 := protopacket.Grow(&v.Ten)
+								x9.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "six")
+		r.Require(seen[5], "seven")
+		r.Require(seen[6], "eight")
+		r.Require(seen[7], "nine")
+		r.Require(seen[8], "ten")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "six")
-	r.Require(seen[5], "seven")
-	r.Require(seen[6], "eight")
-	r.Require(seen[7], "nine")
-	r.Require(seen[8], "ten")
 	r.Exit()
 }
 

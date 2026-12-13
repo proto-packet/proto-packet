@@ -99,6 +99,14 @@ byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
 - `SetCodec<T, TCodec>.Create()` & `MapCodec<...>.Create()` create one with that order.
 - A set of a type that isn't `IComparable<T>`, like `byte[]`, needs that order.
 
+## Deprecated Elements
+
+A deprecated type, field, case or call is `[Obsolete]` in every form, so the code that uses it gets
+a `CS0618` warning. The generated code uses them without one.
+
+- A required property can't be obsolete, so a struct's field that isn't optional is obsolete in its
+  ref, its buffer, its mutable ref & its view, but not in its class & its builder.
+
 ## Services
 
 Each generated service `X` has an interface `IX<TContext>`, with an async method for each call, &

@@ -157,28 +157,37 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Triangle {
             reader.enter()
-            reader.beginObject()
             var corners: List<Vector>? = null
             var normal: Vector? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "corners" -> {
-                        if (corners != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "corners")
+                corners = CORNERS_CODEC.readJson(reader)
+                Json.element(reader, "normal")
+                normal = Vector.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "corners" -> {
+                            if (corners != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            corners = CORNERS_CODEC.readJson(reader)
                         }
-                        corners = CORNERS_CODEC.readJson(reader)
-                    }
-                    "normal" -> {
-                        if (normal != null) {
-                            throw Json.repeatedField(reader, name)
+                        "normal" -> {
+                            if (normal != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            normal = Vector.readJson(reader)
                         }
-                        normal = Vector.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (corners == null) {
                 throw Json.missingField(reader, "corners")
             }

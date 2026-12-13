@@ -10,7 +10,6 @@
 - Write C floats with a shortest round-trip algorithm instead of `printf` & `strtod`.
 - Fuzz the C decoder & JSON reader.
 - Add install rules & a pkg-config file to the C runtime.
-- Add the docs of a C variant case without a value, which only the type's schema block has now.
 - Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.
 
 ## C++
@@ -20,12 +19,7 @@
 - Add a C++ `ViewMut` of a struct, like the Rust one.
 - Add a C++ `View` that the native type, the ref & the buf share, like the Rust one.
 - Let the lists, sets & maps of a C++ builder hold native values, besides builders.
-- Mark the deprecated types & members with `[[deprecated]]`, without warnings in the generated code.
-- Validate the `--package` of C++ as a namespace.
-- Compare messages & variants without encoding them.
-- Fill a boxed array of enums with the first case by default.
-- Support the compilers without `__int128`. (ex: MSVC)
-- Support Clang with libstdc++ for a variant whose default case is an enum & another loops back.
+- Build & test the C++ runtime & the generated code with MSVC.
 
 ## C#
 
@@ -33,7 +27,6 @@
 - Add a mutable view, which a native value, a buffer & a mutable ref share.
 - Add lookups by key to the views of maps.
 - Add a `ref struct` ref over a span, for encoded bytes on the stack.
-- Mark the deprecated types, fields & cases with `[Obsolete]`.
 - Add benchmarks & fuzzing of the C# runtime.
 - Publish the C# runtime to NuGet.
 
@@ -42,7 +35,6 @@
 - Add setters of an element of a list & an entry of a map to the bufs, like the Rust `set_<f>_at`.
 - Add a `ViewMut` of a struct, which sets a field of the native value, the buf or the mut alike.
 - Add a view interface that the native types, the refs & the bufs share, if the names can't clash.
-- Read a struct from a JSON array of its fields, like the Rust runtime does.
 - Add YAML & other text formats.
 - Add generic access to the fields of any message or struct.
 
@@ -53,10 +45,7 @@
 - Add setters of the elements of a list & the entries of a map to the bufs, like Rust's `set_x_at`.
 - Add a mutable view of any form, like Rust's `ViewMut`.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
-- Read the JSON array form of a struct.
-- Generate code that google-java-format leaves as it is, so no build step formats it.
 - Add an encoded-length pass, so an encoding is written into one array of its size.
-- Compare messages field by field instead of by their encoded bytes.
 - Add setters of the unknown fields of a message.
 - Publish the runtime to Maven Central.
 - Check the decimals of a collection when it is set, as a decimal field is.
@@ -71,9 +60,9 @@
 - Add setters of the elements of a list & the entries of a map to the bufs, like Rust's `set_x_at`.
 - Add a mutable view of any form, like Rust's `ViewMut`.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
-- Read the JSON array form of a struct.
-- Check the KDoc of the generated code, like the javadoc check of the Java code.
 - Check the decimals of a collection when it is set, as a decimal field is.
+- Compare messages & variants field by field instead of by their encoded bytes, like Java.
+- Report undocumented members in the KDoc check, once the overrides of the runtime are left out.
 
 ## Python
 
@@ -87,9 +76,7 @@
 
 - Add setters of the elements of a buf's lists & the entries of its maps, like Rust's `set_<f>_at`.
 - Add a `ViewMut` of a struct, whose fixed-size fields a native value & a mut both set.
-- Type the value of a variant's ref as the ref of its case, not only its view.
 - Add generic access to the fields of any packet by tag or by name.
 - Add YAML & the other text forms that Rust has through serde.
 - Add benchmarks & fuzz targets for the runtime.
-- Break type annotations wider than 120 characters like Prettier. (ex: a `Map` of long names)
 - Publish the runtime to npm with each release.

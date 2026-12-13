@@ -182,35 +182,46 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Sizes {
             reader.enter()
-            reader.beginObject()
             var width: Byte? = null
             var oldWidth: Byte? = null
             var oldNames: List<String>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "width" -> {
-                        if (width != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "width")
+                width = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "old_width")
+                oldWidth = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "old_names")
+                oldNames = OLD_NAMES_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "width" -> {
+                            if (width != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            width = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        width = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "old_width" -> {
-                        if (oldWidth != null) {
-                            throw Json.repeatedField(reader, name)
+                        "old_width" -> {
+                            if (oldWidth != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            oldWidth = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        oldWidth = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "old_names" -> {
-                        if (oldNames != null) {
-                            throw Json.repeatedField(reader, name)
+                        "old_names" -> {
+                            if (oldNames != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            oldNames = OLD_NAMES_CODEC.readJson(reader)
                         }
-                        oldNames = OLD_NAMES_CODEC.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (width == null) {
                 throw Json.missingField(reader, "width")
             }

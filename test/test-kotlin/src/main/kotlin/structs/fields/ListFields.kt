@@ -199,35 +199,46 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): ListFields {
             reader.enter()
-            reader.beginObject()
             var one: ByteList? = null
             var two: ByteList? = null
             var three: SortedMap<String, Byte>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "one")
+                one = ONE_CODEC.readJson(reader)
+                Json.element(reader, "two")
+                two = Lists.U8_LIST.readJson(reader)
+                Json.element(reader, "three")
+                three = THREE_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "one" -> {
+                            if (one != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            one = ONE_CODEC.readJson(reader)
                         }
-                        one = ONE_CODEC.readJson(reader)
-                    }
-                    "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
+                        "two" -> {
+                            if (two != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            two = Lists.U8_LIST.readJson(reader)
                         }
-                        two = Lists.U8_LIST.readJson(reader)
-                    }
-                    "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
+                        "three" -> {
+                            if (three != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            three = THREE_CODEC.readJson(reader)
                         }
-                        three = THREE_CODEC.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (one == null) {
                 throw Json.missingField(reader, "one")
             }

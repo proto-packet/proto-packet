@@ -924,8 +924,82 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
      */
     public static IntegerFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         IntegerFields value = new IntegerFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.one = (byte) Json.readInt(reader, 0, 0xFF);
+                value.hasOne = true;
+            }
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = (short) Json.readInt(reader, 0, 0xFFFF);
+                value.hasTwo = true;
+            }
+            Json.element(reader, "three");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.three = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+                value.hasThree = true;
+            }
+            Json.element(reader, "four");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.four = Json.readU64(reader);
+                value.hasFour = true;
+            }
+            Json.element(reader, "five");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.five = Scalars.U128.readJson(reader);
+            }
+            Json.element(reader, "six");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.six = (byte) Json.readInt(reader, Byte.MIN_VALUE, Byte.MAX_VALUE);
+                value.hasSix = true;
+            }
+            Json.element(reader, "seven");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.seven = (short) Json.readInt(reader, Short.MIN_VALUE, Short.MAX_VALUE);
+                value.hasSeven = true;
+            }
+            Json.element(reader, "eight");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.eight = (int) Json.readInt(reader, Integer.MIN_VALUE, Integer.MAX_VALUE);
+                value.hasEight = true;
+            }
+            Json.element(reader, "nine");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.nine = Json.readI64(reader);
+                value.hasNine = true;
+            }
+            Json.element(reader, "ten");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.ten = Scalars.I128.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {

@@ -76,7 +76,17 @@ public sealed interface GeneralCases extends Packet, Comparable<GeneralCases>, G
 
     @Override
     default int compareTo(GeneralCases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a -> One.VALUE_CODEC.compareEncoded(a.value(), ((One) other).value());
+            case Two a -> Two.VALUE_CODEC.compareEncoded(a.value(), ((Two) other).value());
+            case Three a -> Three.VALUE_CODEC.compareEncoded(a.value(), ((Three) other).value());
+            case Four a -> Four.VALUE_CODEC.compareEncoded(a.value(), ((Four) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

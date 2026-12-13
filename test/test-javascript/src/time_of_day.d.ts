@@ -242,7 +242,7 @@ export type TimeOfDayCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link TimeOfDayCase}, with its case & the view of its value. */
+/** A ref of an encoded {@link TimeOfDayCase}, with its case & the ref of its value. */
 export type TimeOfDayCaseRef = pp.VariantRef<TimeOfDayCase> & TimeOfDayCaseView;
 
 /** A buf of an encoded {@link TimeOfDayCase}, which owns its bytes & is set to a value. */

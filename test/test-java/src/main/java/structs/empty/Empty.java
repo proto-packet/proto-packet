@@ -95,8 +95,14 @@ public final class Empty implements Packet, Comparable<Empty>, EmptyView {
      */
     public static Empty readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Empty value = new Empty();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         while (reader.hasNext()) {
             reader.nextName();
             reader.skipValue();

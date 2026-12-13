@@ -147,28 +147,37 @@ class Labeled(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Labeled {
             reader.enter()
-            reader.beginObject()
             var label: Label? = null
             var number: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "label" -> {
-                        if (label != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "label")
+                label = Label.readJson(reader)
+                Json.element(reader, "number")
+                number = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "label" -> {
+                            if (label != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            label = Label.readJson(reader)
                         }
-                        label = Label.readJson(reader)
-                    }
-                    "number" -> {
-                        if (number != null) {
-                            throw Json.repeatedField(reader, name)
+                        "number" -> {
+                            if (number != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            number = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        number = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (label == null) {
                 throw Json.missingField(reader, "label")
             }

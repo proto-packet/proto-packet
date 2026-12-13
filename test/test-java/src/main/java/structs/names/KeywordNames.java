@@ -141,8 +141,16 @@ public final class KeywordNames implements Packet, Comparable<KeywordNames>, Key
      */
     public static KeywordNames readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         KeywordNames value = new KeywordNames();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "option");
+            value.option = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

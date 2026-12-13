@@ -39,6 +39,7 @@ public final class GreetResponse implements Packet, Comparable<GreetResponse>, G
             Named.message(
                     GreetResponse::decode, GreetResponseRef::validate, GreetResponse::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private String greeting;
     private List<UnknownField> unknownFields = List.of();
 
@@ -258,7 +259,29 @@ public final class GreetResponse implements Packet, Comparable<GreetResponse>, G
 
     @Override
     public int compareTo(GreetResponse other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.greeting != null ? Scalars.STRING.encodedLength(this.greeting) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.greeting != null
+                                    ? Scalars.STRING.encodedLength(other.greeting)
+                                    : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.greeting != null) {
+            order = Scalars.STRING.compareEncoded(this.greeting, other.greeting);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

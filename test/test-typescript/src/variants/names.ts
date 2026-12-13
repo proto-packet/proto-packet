@@ -176,7 +176,7 @@ export type FunctionNamesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FunctionNames}, with its case & the view of its value. */
+/** A ref of an encoded {@link FunctionNames}, with its case & the ref of its value. */
 export type FunctionNamesRef = pp.VariantRef<FunctionNames> & FunctionNamesView;
 
 /** A buf of an encoded {@link FunctionNames}, which owns its bytes & is set to a value. */
@@ -297,7 +297,7 @@ export type EmptyFormNamesView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link EmptyFormNames}, with its case & the view of its value. */
+/** A ref of an encoded {@link EmptyFormNames}, with its case & the ref of its value. */
 export type EmptyFormNamesRef = pp.VariantRef<EmptyFormNames> & EmptyFormNamesView;
 
 /** A buf of an encoded {@link EmptyFormNames}, which owns its bytes & is set to a value. */

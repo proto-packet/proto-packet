@@ -26,7 +26,7 @@ inline bool operator==(const NumberDefault& a, const NumberDefault& b) {
 }
 
 inline std::strong_ordering operator<=>(const NumberDefault& a, const NumberDefault& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::app::model::defaults::NumberDefault>>(a, b);
+    return proto_packet::codec::Type<::app::model::defaults::NumberDefault>::compare(a, b);
 }
 
 inline proto_packet::Result<NumberDefaultRef> NumberDefaultRef::from_bytes(proto_packet::Bytes bytes) {
@@ -214,6 +214,22 @@ inline Error Type<::app::model::defaults::NumberDefault>::validate(Bytes bytes) 
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::app::model::defaults::NumberDefault>::compare(const Value& a, const Value& b) {
+    return compare_variants<2>({1, 2}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<U32>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<MapCodec<U8, Type<::app::model::defaults::Leaf>>>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::app::model::defaults::NumberDefault>::measure(const Builder& value, std::size_t& len) {

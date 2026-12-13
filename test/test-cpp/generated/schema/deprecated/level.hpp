@@ -4,6 +4,8 @@
 
 #include <proto_packet/proto_packet.hpp>
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 /// An enum with a deprecated case.
@@ -24,7 +26,7 @@ enum class Level : std::uint16_t {
     /// Medium. Use low instead.
     ///
     /// @deprecated
-    Medium = 2,
+    Medium [[deprecated]] = 2,
 };
 
 } // namespace deprecated
@@ -62,3 +64,5 @@ struct EnumCases<::deprecated::Level> {
 };
 
 } // namespace proto_packet
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

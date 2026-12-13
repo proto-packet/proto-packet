@@ -174,8 +174,20 @@ public final class Bud implements Packet, Comparable<Bud>, BudView {
      */
     public static Bud readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Bud value = new Bud();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "leaf");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.leaf = Leaf.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {

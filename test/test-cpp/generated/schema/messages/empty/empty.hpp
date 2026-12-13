@@ -11,7 +11,7 @@ inline bool operator==(const Empty& a, const Empty& b) {
 }
 
 inline std::strong_ordering operator<=>(const Empty& a, const Empty& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::messages::empty::Empty>>(a, b);
+    return proto_packet::codec::Type<::messages::empty::Empty>::compare(a, b);
 }
 
 inline proto_packet::Result<EmptyRef> EmptyRef::from_bytes(proto_packet::Bytes bytes) {
@@ -86,6 +86,12 @@ inline Error Type<::messages::empty::Empty>::read_json(JsonReader& in, Value& va
 inline Error Type<::messages::empty::Empty>::validate(Bytes bytes) {
     return read_message(bytes, [&](std::uint16_t, Bytes) {
         return Error::None;
+    });
+}
+
+inline std::strong_ordering Type<::messages::empty::Empty>::compare(const Value& a, const Value& b) {
+    return compare_messages(tags, FieldLens<0>{}, a.unknown_fields, FieldLens<0>{}, b.unknown_fields, [&](std::size_t) {
+        return std::strong_ordering::equal;
     });
 }
 

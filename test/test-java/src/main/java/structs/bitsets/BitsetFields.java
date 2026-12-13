@@ -320,8 +320,26 @@ public final class BitsetFields implements Packet, Comparable<BitsetFields>, Bit
      */
     public static BitsetFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         BitsetFields value = new BitsetFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Scalars.BITSET.readJson(reader);
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Scalars.BITSET.readJson(reader);
+            }
+            Json.element(reader, "three");
+            value.three = THREE_CODEC.readJson(reader);
+            Json.element(reader, "four");
+            value.four = FOUR_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

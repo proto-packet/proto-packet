@@ -15,6 +15,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public interface IOldGreeter<TContext>
 {
     /// <summary>
@@ -26,6 +27,7 @@ public interface IOldGreeter<TContext>
 /// <summary>
 /// An implementation of <see cref="IOldGreeter{TContext}"/> as a runtime service.
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public sealed class OldGreeterService<TContext> : global::ProtoPacket.Services.IService<TContext>
 {
     /// <summary>
@@ -76,6 +78,7 @@ public sealed class OldGreeterService<TContext> : global::ProtoPacket.Services.I
 /// A client of <see cref="IOldGreeter{TContext}"/>, which makes its calls through a transport.
 /// <para>Deprecated.</para>
 /// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
 public sealed class OldGreeterClient
 {
     /// <summary>

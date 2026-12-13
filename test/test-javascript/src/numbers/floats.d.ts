@@ -419,7 +419,7 @@ export type FloatCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link FloatCase}, with its case & the view of its value. */
+/** A ref of an encoded {@link FloatCase}, with its case & the ref of its value. */
 export type FloatCaseRef = pp.VariantRef<FloatCase> & FloatCaseView;
 
 /** A buf of an encoded {@link FloatCase}, which owns its bytes & is set to a value. */

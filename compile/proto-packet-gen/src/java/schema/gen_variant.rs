@@ -85,7 +85,7 @@ impl JavaGenerator {
             interface.add_function(function);
         }
         interface.add_function(
-            self.gen_compare_encoded(file, &locals)
+            self.gen_variant_compare(file, &locals, &cases)
                 .with_access(Access::Package)
                 .with_modifier(Modifier::Default),
         );
@@ -376,6 +376,63 @@ impl JavaGenerator {
                     .with_semi(format!("this.{value}.writeBase64({writer})"))
                     .with_semi(format!("{writer}.endObject()")),
             )
+    }
+}
+
+impl JavaGenerator {
+    //! Variant: Order
+
+    /// Generates the `compareTo` function of a variant, which compares the cases & their values.
+    ///
+    /// # Note
+    /// - A variant is ordered by its bytes, as Rust orders it, but the variants aren't written.
+    /// - So the tag numbers are compared by their bytes, & then the values of the same case.
+    fn gen_variant_compare(
+        &self,
+        file: &JavaFile,
+        locals: &Locals,
+        cases: &[JavaCase],
+    ) -> Function {
+        let other: &str = locals.other.as_str();
+        let order: &str = locals.order.as_str();
+        let value: &str = locals.value.as_str();
+        let case_value: String = file.local("a");
+        let mut switch: SwitchStatement = SwitchStatement::from("this").with_return(true);
+        for case in cases {
+            let label: String = format!("{} {case_value}", case.name);
+            let compare: String = match &case.kind {
+                Some(kind) => {
+                    let type_tag: &TypeTag = case.case.type_tag().expect("a case with a value");
+                    let a: String =
+                        self.case_stored(kind, format!("{case_value}.{value}()").as_str());
+                    let b: String = self.case_stored(
+                        kind,
+                        format!("(({}) {other}).{value}()", case.name).as_str(),
+                    );
+                    self.compare_encoded(file, kind, type_tag, a.as_str(), b.as_str())
+                }
+                None => "0".to_string(),
+            };
+            switch.add_switch_case(SwitchCase::from(label).with_expression(compare));
+        }
+        switch.add_switch_case(
+            SwitchCase::from(format!("{} {case_value}", Self::UNRECOGNIZED)).with_expression(
+                format!(
+                    "{case_value}.{value}().compareUnsigned((({}) {other}).{value}())",
+                    Self::UNRECOGNIZED
+                ),
+            ),
+        );
+        self.gen_compare_signature(file, locals)
+            .with_semi(format!(
+                "int {order} = {}.compareTags(this.tagNumber(), {other}.tagNumber())",
+                file.rt("codec.Messages")
+            ))
+            .with_statement(
+                IfStatement::from(format!("{order} != 0"))
+                    .with_success_statements(Block::default().with_semi(format!("return {order}"))),
+            )
+            .with_statement(switch)
     }
 }
 

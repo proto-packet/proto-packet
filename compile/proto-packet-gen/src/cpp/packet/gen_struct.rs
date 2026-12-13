@@ -147,12 +147,16 @@ impl CppGenerator {
 
     /// Gets the C++ struct of the `structure`.
     fn struct_class(&self, cx: &ProjectContext, type_dec: &TypeDec, structure: &Struct) -> Class {
-        let mut class: Class = Class::from(Self::LANGUAGE.type_name(type_dec)).with_struct(true);
+        let name: String = self.deprecated_name(Self::LANGUAGE.type_name(type_dec), type_dec);
+        let mut class: Class = Class::from(name).with_struct(true);
         for comment in self.type_docs(type_dec) {
             class.add_comment(comment);
         }
         for field in structure.fields() {
-            let member_type: String = self.member_type(cx, field.type_tag(), field.is_boxed());
+            let member_type: String = self.deprecated_name(
+                &self.member_type(cx, field.type_tag(), field.is_boxed()),
+                field,
+            );
             let mut member: Field =
                 Field::from((self.field_ident(field), member_type)).with_access(Access::Public);
             if let Some(value) = self.default_value(cx, field.type_tag(), field.is_boxed()) {

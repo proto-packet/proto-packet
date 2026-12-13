@@ -127,21 +127,28 @@ class Holder(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Holder {
             reader.enter()
-            reader.beginObject()
             var point: OldPoint? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "point" -> {
-                        if (point != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "point")
+                point = OldPoint.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "point" -> {
+                            if (point != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            point = OldPoint.readJson(reader)
                         }
-                        point = OldPoint.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (point == null) {
                 throw Json.missingField(reader, "point")
             }

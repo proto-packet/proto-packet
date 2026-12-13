@@ -30,7 +30,7 @@ inline bool operator==(const GeneralCases& a, const GeneralCases& b) {
 }
 
 inline std::strong_ordering operator<=>(const GeneralCases& a, const GeneralCases& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::cases::GeneralCases>>(a, b);
+    return proto_packet::codec::Type<::variants::cases::GeneralCases>::compare(a, b);
 }
 
 inline proto_packet::Result<GeneralCasesRef> GeneralCasesRef::from_bytes(proto_packet::Bytes bytes) {
@@ -287,6 +287,28 @@ inline Error Type<::variants::cases::GeneralCases>::validate(Bytes bytes) {
             return check_unknown_case(tag);
         }
     }
+}
+
+inline std::strong_ordering Type<::variants::cases::GeneralCases>::compare(const Value& a, const Value& b) {
+    return compare_variants<4>({1, 2, 3, 4}, a.value, b.value, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_value<Bool>(std::get<0>(a.value).value, std::get<0>(b.value).value);
+            }
+            case 1: {
+                return compare_value<UuidCodec>(std::get<1>(a.value).value, std::get<1>(b.value).value);
+            }
+            case 2: {
+                return compare_value<Char>(std::get<2>(a.value).value, std::get<2>(b.value).value);
+            }
+            case 3: {
+                return compare_value<String>(std::get<3>(a.value).value, std::get<3>(b.value).value);
+            }
+            default: {
+                return std::strong_ordering::equal;
+            }
+        }
+    });
 }
 
 inline Error Type<::variants::cases::GeneralCases>::measure(const Builder& value, std::size_t& len) {

@@ -26,6 +26,7 @@ impl CSharpGenerator {
         );
         for case in cases {
             let tag: u16 = case.tag_number();
+            let is_deprecated: bool = case.docs().is_deprecated();
             match case.value_tag() {
                 Some(value_tag) => {
                     let signature: Signature = self
@@ -34,32 +35,36 @@ impl CSharpGenerator {
                     let other: Block = Block::default()
                         .with_semi("value = default!")
                         .with_semi("return false");
-                    result.add_function(
-                        Function::from(signature)
+                    let function: Function = Function::from(signature)
+                        .with_comment(format!(
+                            " Gets the ref of the value of the <c>{}</c> case. Returns \
+                             <c>false</c> if it is another case.",
+                            case.name()
+                        ))
+                        .with_access(Access::Public)
+                        .with_statement(
+                            IfStatement::from(format!("TagNumber != {tag}"))
+                                .with_success_statements(other),
+                        )
+                        .with_semi(format!(
+                            "value = {}.ReadRef(_bytes[{}.TagSize..])",
+                            context.ref_codec_of(value_tag),
+                            Self::VARIANTS
+                        ))
+                        .with_semi("return true");
+                    result.add_function(self.with_obsolete(function, is_deprecated));
+                }
+                None => {
+                    let property: Property =
+                        Property::from((format!("Is{}", case.ident()), "bool"))
                             .with_comment(format!(
-                                " Gets the ref of the value of the <c>{}</c> case. Returns \
-                                 <c>false</c> if it is another case.",
+                                " Checks if it is the <c>{}</c> case.",
                                 case.name()
                             ))
                             .with_access(Access::Public)
-                            .with_statement(
-                                IfStatement::from(format!("TagNumber != {tag}"))
-                                    .with_success_statements(other),
-                            )
-                            .with_semi(format!(
-                                "value = {}.ReadRef(_bytes[{}.TagSize..])",
-                                context.ref_codec_of(value_tag),
-                                Self::VARIANTS
-                            ))
-                            .with_semi("return true"),
-                    );
+                            .with_expression(format!("TagNumber == {tag}"));
+                    result.add_property(self.with_obsolete(property, is_deprecated));
                 }
-                None => result.add_property(
-                    Property::from((format!("Is{}", case.ident()), "bool"))
-                        .with_comment(format!(" Checks if it is the <c>{}</c> case.", case.name()))
-                        .with_access(Access::Public)
-                        .with_expression(format!("TagNumber == {tag}")),
-                ),
             }
         }
         let (properties, functions) = self.ref_variant_view(context, names, cases, "");
@@ -109,7 +114,8 @@ impl CSharpGenerator {
                         Self::VARIANTS
                     )),
             };
-            result.add_function(function.with_access(Access::Public));
+            let function: Function = function.with_access(Access::Public);
+            result.add_function(self.with_obsolete(function, case.docs().is_deprecated()));
         }
         let (properties, functions) = self.ref_variant_view(context, names, cases, "AsRef().");
         for property in properties {
@@ -263,6 +269,7 @@ impl CSharpGenerator {
             .with_base_type(names.builder_path());
         let fallback: String = format!("The <c>{}</c> case.", case.name());
         self.add_docs(&mut class, case.docs(), Some(fallback.as_str()));
+        self.add_obsolete(&mut class, case.docs().is_deprecated());
         if let Some(value_tag) = case.value_tag() {
             let value_type: String = context.builder_type_of(value_tag, false);
             class.add_constructor(

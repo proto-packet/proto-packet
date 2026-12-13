@@ -134,41 +134,60 @@ func (v *EnumFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *EnumFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = EnumFields{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					v.One.DecodeJSON(r)
-				}
-			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value.DecodeJSON(r)
-					v.Two.Valid = true
-				}
-			case "three":
-				if r.Once(&seen[1]) {
-					v.Three = uint8(r.Uint(8))
-				}
-			case "four":
-				if r.Once(&seen[2]) {
-					v.Four.DecodeJSON(r)
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 4) {
+			v.One.DecodeJSON(r)
+		}
+		if r.Field(1, 4) {
+			if !r.Null() {
+				v.Two.Value.DecodeJSON(r)
+				v.Two.Valid = true
 			}
 		}
+		if r.Field(2, 4) {
+			v.Three = uint8(r.Uint(8))
+		}
+		if r.Field(3, 4) {
+			v.Four.DecodeJSON(r)
+		}
+		r.FieldsEnd(4)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						v.One.DecodeJSON(r)
+					}
+				case "two":
+					if !r.Null() && r.NotRepeated(v.Two.Valid) {
+						v.Two.Value.DecodeJSON(r)
+						v.Two.Valid = true
+					}
+				case "three":
+					if r.Once(&seen[1]) {
+						v.Three = uint8(r.Uint(8))
+					}
+				case "four":
+					if r.Once(&seen[2]) {
+						v.Four.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "three")
+		r.Require(seen[2], "four")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "three")
-	r.Require(seen[2], "four")
 	r.Exit()
 }
 
@@ -630,71 +649,120 @@ func (v *EnumCollections) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *EnumCollections) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = EnumCollections{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.One)
-							x0.DecodeJSON(r)
-						}
-					}
+	if r.FieldsStart() {
+		if r.Field(0, 4) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.One)
+					x0.DecodeJSON(r)
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 3) {
-							v.Two[i1].DecodeJSON(r)
-							i1++
-						}
-					}
-					r.Len(i1, 3)
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					v.Three = make(map[colors.Level]colors.Color)
-					if r.ObjectStart() {
-						for r.More() {
-							var x2 protopacket.Entry[colors.Level, colors.Color]
-							x2.Key = protopacket.KeyEnum(r, colors.ParseLevel)
-							x2.Value.DecodeJSON(r)
-							if _, ok2 := v.Three[x2.Key]; ok2 {
-								r.Fail("a repeated key")
-							}
-							v.Three[x2.Key] = x2.Value
-						}
-					}
-				}
-			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					i3 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i3, 2) {
-							v.Four.Value[i3].DecodeJSON(r)
-							i3++
-						}
-					}
-					r.Len(i3, 2)
-					v.Four.Valid = true
-				}
-			default:
-				r.Skip()
 			}
 		}
+		if r.Field(1, 4) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 3) {
+					v.Two[i1].DecodeJSON(r)
+					i1++
+				}
+			}
+			r.Len(i1, 3)
+		}
+		if r.Field(2, 4) {
+			v.Three = make(map[colors.Level]colors.Color)
+			if r.ObjectStart() {
+				for r.More() {
+					var x2 protopacket.Entry[colors.Level, colors.Color]
+					x2.Key = protopacket.KeyEnum(r, colors.ParseLevel)
+					x2.Value.DecodeJSON(r)
+					if _, ok2 := v.Three[x2.Key]; ok2 {
+						r.Fail("a repeated key")
+					}
+					v.Three[x2.Key] = x2.Value
+				}
+			}
+		}
+		if r.Field(3, 4) {
+			if !r.Null() {
+				i3 := 0
+				if r.ArrayStart() {
+					for r.Next() && r.Below(i3, 2) {
+						v.Four.Value[i3].DecodeJSON(r)
+						i3++
+					}
+				}
+				r.Len(i3, 2)
+				v.Four.Valid = true
+			}
+		}
+		r.FieldsEnd(4)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x4 := protopacket.Grow(&v.One)
+								x4.DecodeJSON(r)
+							}
+						}
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						i5 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i5, 3) {
+								v.Two[i5].DecodeJSON(r)
+								i5++
+							}
+						}
+						r.Len(i5, 3)
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						v.Three = make(map[colors.Level]colors.Color)
+						if r.ObjectStart() {
+							for r.More() {
+								var x6 protopacket.Entry[colors.Level, colors.Color]
+								x6.Key = protopacket.KeyEnum(r, colors.ParseLevel)
+								x6.Value.DecodeJSON(r)
+								if _, ok6 := v.Three[x6.Key]; ok6 {
+									r.Fail("a repeated key")
+								}
+								v.Three[x6.Key] = x6.Value
+							}
+						}
+					}
+				case "four":
+					if !r.Null() && r.NotRepeated(v.Four.Valid) {
+						i7 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i7, 2) {
+								v.Four.Value[i7].DecodeJSON(r)
+								i7++
+							}
+						}
+						r.Len(i7, 2)
+						v.Four.Valid = true
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
 	r.Exit()
 }
 

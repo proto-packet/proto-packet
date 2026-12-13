@@ -156,28 +156,37 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Tree {
             reader.enter()
-            reader.beginObject()
             var value: Int? = null
             var children: List<Tree>? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "value" -> {
-                        if (value != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "value")
+                value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "children")
+                children = CHILDREN_CODEC.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "value" -> {
+                            if (value != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "children" -> {
-                        if (children != null) {
-                            throw Json.repeatedField(reader, name)
+                        "children" -> {
+                            if (children != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            children = CHILDREN_CODEC.readJson(reader)
                         }
-                        children = CHILDREN_CODEC.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (value == null) {
                 throw Json.missingField(reader, "value")
             }

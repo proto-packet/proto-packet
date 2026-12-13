@@ -165,35 +165,46 @@ class Coords(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Coords {
             reader.enter()
-            reader.beginObject()
             var x: Int? = null
             var y: Int? = null
             var setY: Int? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "x" -> {
-                        if (x != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "x")
+                x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "y")
+                y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                Json.element(reader, "set_y")
+                setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "x" -> {
+                            if (x != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "y" -> {
-                        if (y != null) {
-                            throw Json.repeatedField(reader, name)
+                        "y" -> {
+                            if (y != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
-                    }
-                    "set_y" -> {
-                        if (setY != null) {
-                            throw Json.repeatedField(reader, name)
+                        "set_y" -> {
+                            if (setY != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (x == null) {
                 throw Json.missingField(reader, "x")
             }

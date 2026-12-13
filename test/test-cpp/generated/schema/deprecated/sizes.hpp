@@ -4,6 +4,8 @@
 
 #include "sizes.decl.hpp"
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 inline bool operator==(const Sizes& a, const Sizes& b) {
@@ -221,3 +223,5 @@ inline std::uint8_t* Type<::deprecated::Sizes>::write(const Builder& value, std:
 }
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

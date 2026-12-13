@@ -297,8 +297,24 @@ public final class FunctionNames implements Packet, Comparable<FunctionNames>, F
      */
     public static FunctionNames readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         FunctionNames value = new FunctionNames();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "new");
+            value.new_ = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "decode");
+            value.decode_ = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "as_bytes");
+            value.asBytes = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "min");
+            value.min = (byte) Json.readInt(reader, 0, 0xFF);
+            Json.element(reader, "into");
+            value.into = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

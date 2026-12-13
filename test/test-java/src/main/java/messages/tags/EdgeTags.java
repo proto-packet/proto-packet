@@ -40,6 +40,7 @@ public final class EdgeTags implements Packet, Comparable<EdgeTags>, EdgeTagsVie
     public static final Codec<EdgeTags> CODEC =
             Named.message(EdgeTags::decode, EdgeTagsRef::validate, EdgeTags::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 65535};
     private int min;
     private boolean hasMin;
     private int max;
@@ -382,7 +383,33 @@ public final class EdgeTags implements Packet, Comparable<EdgeTags>, EdgeTagsVie
 
     @Override
     public int compareTo(EdgeTags other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {this.hasMin ? 4 : -1, this.hasMax ? 4 : -1},
+                        this.unknownFields,
+                        new int[] {other.hasMin ? 4 : -1, other.hasMax ? 4 : -1},
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasMin) {
+            order = Messages.compareLittleEndian(this.min, other.min, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        order = Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65535);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasMax) {
+            order = Messages.compareLittleEndian(this.max, other.max, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 65535, 65536);
     }
 
     @Override

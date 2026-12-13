@@ -161,32 +161,45 @@ class Flags(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Flags {
             reader.enter()
-            reader.beginObject()
             var set: Boolean? = null
             var count: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "set" -> {
-                        if (set != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
-                        set = reader.nextBoolean()
-                    }
-                    "count" -> {
-                        if (reader.peek() == JsonReader.Token.NULL) {
-                            reader.nextNull()
-                        } else {
-                            if (count != null) {
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "set")
+                set = reader.nextBoolean()
+                Json.element(reader, "count")
+                if (reader.peek() == JsonReader.Token.NULL) {
+                    reader.nextNull()
+                } else {
+                    count = Json.readInt(reader, 0, 0xFF).toByte()
+                }
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "set" -> {
+                            if (set != null) {
                                 throw Json.repeatedField(reader, name)
                             }
-                            count = Json.readInt(reader, 0, 0xFF).toByte()
+                            set = reader.nextBoolean()
                         }
+                        "count" -> {
+                            if (reader.peek() == JsonReader.Token.NULL) {
+                                reader.nextNull()
+                            } else {
+                                if (count != null) {
+                                    throw Json.repeatedField(reader, name)
+                                }
+                                count = Json.readInt(reader, 0, 0xFF).toByte()
+                            }
+                        }
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (set == null) {
                 throw Json.missingField(reader, "set")
             }

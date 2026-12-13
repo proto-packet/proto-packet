@@ -32,6 +32,23 @@ impl CppGenerator {
         self.package = package;
         self
     }
+
+    /// Checks if the `package` is a namespace the generated code can be in. (ex: `app::model`)
+    ///
+    /// # Note
+    /// - Each name is an identifier that starts with a letter & has no `__`, which C++ reserves.
+    /// - A name the generated code escapes is reserved too. (ex: `std` or `class`)
+    #[must_use]
+    pub fn is_namespace(package: &str) -> bool {
+        package.split("::").all(|name: &str| {
+            name.starts_with(|c: char| c.is_ascii_alphabetic())
+                && name
+                    .chars()
+                    .all(|c: char| c.is_ascii_alphanumeric() || c == '_')
+                && !name.contains("__")
+                && !Self::is_reserved(name)
+        })
+    }
 }
 
 impl Generator for CppGenerator {

@@ -137,21 +137,28 @@ class NodeLink(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): NodeLink {
             reader.enter()
-            reader.beginObject()
             var node: Node? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "node" -> {
-                        if (node != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "node")
+                node = Node.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "node" -> {
+                            if (node != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            node = Node.readJson(reader)
                         }
-                        node = Node.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (node == null) {
                 throw Json.missingField(reader, "node")
             }

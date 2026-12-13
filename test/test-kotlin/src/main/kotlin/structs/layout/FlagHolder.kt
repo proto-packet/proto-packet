@@ -169,35 +169,46 @@ class FlagHolder(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): FlagHolder {
             reader.enter()
-            reader.beginObject()
             var first: Byte? = null
             var flags: Flags? = null
             var last: Boolean? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "first" -> {
-                        if (first != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "first")
+                first = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "flags")
+                flags = Flags.readJson(reader)
+                Json.element(reader, "last")
+                last = reader.nextBoolean()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "first" -> {
+                            if (first != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            first = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        first = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "flags" -> {
-                        if (flags != null) {
-                            throw Json.repeatedField(reader, name)
+                        "flags" -> {
+                            if (flags != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            flags = Flags.readJson(reader)
                         }
-                        flags = Flags.readJson(reader)
-                    }
-                    "last" -> {
-                        if (last != null) {
-                            throw Json.repeatedField(reader, name)
+                        "last" -> {
+                            if (last != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            last = reader.nextBoolean()
                         }
-                        last = reader.nextBoolean()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (first == null) {
                 throw Json.missingField(reader, "first")
             }

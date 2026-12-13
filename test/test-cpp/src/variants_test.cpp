@@ -64,6 +64,11 @@ TEST(variant_json) {
 TEST(variant_order) {
     CHECK(IntegerCases{IntegerCases::One{255}} < IntegerCases{IntegerCases::Two{0}});
     CHECK(IntegerCases{IntegerCases::One{1}} < IntegerCases{IntegerCases::One{2}});
+
+    // a tag number is compared by its bytes, so 256 is before 1 in little-endian
+    const IntegerCases unknown{proto_packet::UnknownCase{.tag = 256, .value = {2}}};
+    CHECK(unknown < IntegerCases{IntegerCases::One{1}});
+    CHECK(unknown < IntegerCases{proto_packet::UnknownCase{.tag = 256, .value = {3}}});
 }
 
 /// A boxed case holds its value, & copies it with the variant.

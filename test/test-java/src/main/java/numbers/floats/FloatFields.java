@@ -608,8 +608,42 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
      */
     public static FloatFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         FloatFields value = new FloatFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Scalars.F16.readJson(reader);
+            Json.element(reader, "two");
+            value.two = Scalars.F128.readJson(reader);
+            Json.element(reader, "three");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.three = Scalars.F16.readJson(reader);
+            }
+            Json.element(reader, "four");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.four = Scalars.F128.readJson(reader);
+            }
+            Json.element(reader, "five");
+            value.five = FIVE_CODEC.readJson(reader);
+            Json.element(reader, "six");
+            value.six = SIX_CODEC.readJson(reader);
+            Json.element(reader, "seven");
+            value.seven = SEVEN_CODEC.readJson(reader);
+            Json.element(reader, "eight");
+            value.eight = EIGHT_CODEC.readJson(reader);
+            Json.element(reader, "nine");
+            value.nine = NINE_CODEC.readJson(reader);
+            Json.element(reader, "ten");
+            value.ten = TEN_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

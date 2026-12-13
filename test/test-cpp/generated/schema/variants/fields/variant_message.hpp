@@ -16,7 +16,7 @@ inline bool operator==(const VariantMessage& a, const VariantMessage& b) {
 }
 
 inline std::strong_ordering operator<=>(const VariantMessage& a, const VariantMessage& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::variants::fields::VariantMessage>>(a, b);
+    return proto_packet::codec::Type<::variants::fields::VariantMessage>::compare(a, b);
 }
 
 inline proto_packet::Result<VariantMessageRef> VariantMessageRef::from_bytes(proto_packet::Bytes bytes) {
@@ -226,6 +226,33 @@ inline Error Type<::variants::fields::VariantMessage>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::variants::fields::VariantMessage>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<Type<::variants::shapes::Shape>, List<Type<::variants::shapes::Shape>>, MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(value.one, value.two, value.three);
+    };
+    const std::optional<FieldLens<3>> a_lens = lens(a);
+    const std::optional<FieldLens<3>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.unknown_fields), std::tie(b.one, b.two, b.three, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<Type<::variants::shapes::Shape>>(a.one, b.one);
+            }
+            case 1: {
+                return compare_field<List<Type<::variants::shapes::Shape>>>(a.two, b.two);
+            }
+            case 2: {
+                return compare_field<MapCodec<Type<::variants::shapes::Shape>, Type<::variants::shapes::Shape>>>(a.three, b.three);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

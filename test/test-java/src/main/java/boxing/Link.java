@@ -183,8 +183,18 @@ public final class Link implements Packet, Comparable<Link>, LinkView {
      */
     public static Link readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Link value = new Link();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "value");
+            value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
+            Json.element(reader, "rest");
+            value.rest = Chain.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

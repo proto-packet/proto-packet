@@ -64,7 +64,15 @@ public sealed interface ProbabilityCase
 
     @Override
     default int compareTo(ProbabilityCase other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Eight a -> Scalars.P8.compareEncoded(a.value(), ((Eight) other).value());
+            case ThirtyTwo a -> Scalars.P32.compareEncoded(a.value(), ((ThirtyTwo) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

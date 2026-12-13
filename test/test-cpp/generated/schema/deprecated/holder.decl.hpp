@@ -6,6 +6,8 @@
 
 #include "old_point.decl.hpp"
 
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace deprecated {
 
 class HolderBuf;
@@ -174,3 +176,5 @@ struct Type<::deprecated::Holder> : FixedTraits<1> {
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

@@ -198,8 +198,18 @@ public final class Hours implements Packet, Comparable<Hours>, HoursView {
      */
     public static Hours readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Hours value = new Hours();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "opens");
+            value.opens = Json.readTimeOfDay(reader);
+            Json.element(reader, "closes");
+            value.closes = Json.readTimeOfDay(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

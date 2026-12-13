@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.dokka") version "2.2.0"
 }
 
 repositories {
@@ -37,6 +38,14 @@ kotlin {
         jvmTarget = JvmTarget.JVM_21
         allWarningsAsErrors = true
         javaParameters = true
+    }
+}
+
+// The docs of the generated code are checked, with every warning as an error.
+// - Undocumented members aren't reported, since an override can't inherit the runtime's docs.
+dokka {
+    dokkaPublications.html {
+        failOnWarning = true
     }
 }
 

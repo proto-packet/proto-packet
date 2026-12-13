@@ -146,28 +146,37 @@ class ClearNames(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): ClearNames {
             reader.enter()
-            reader.beginObject()
             var name_: Byte? = null
             var clearName: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "name" -> {
-                        if (name_ != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "name")
+                name_ = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "clear_name")
+                clearName = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "name" -> {
+                            if (name_ != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            name_ = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        name_ = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "clear_name" -> {
-                        if (clearName != null) {
-                            throw Json.repeatedField(reader, name)
+                        "clear_name" -> {
+                            if (clearName != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            clearName = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        clearName = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (name_ == null) {
                 throw Json.missingField(reader, "name")
             }

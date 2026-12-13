@@ -55,7 +55,15 @@ public sealed interface Signal extends Packet, Comparable<Signal>, SignalView {
 
     @Override
     default int compareTo(Signal other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Start a -> 0;
+            case Stop a -> 0;
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

@@ -313,115 +313,203 @@ func (v *ArrayFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *ArrayFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = ArrayFields{}
-	var seen [6]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					i0 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i0, 3) {
-							v.One[i0] = r.Float32()
-							i0++
-						}
-					}
-					r.Len(i0, 3)
+	if r.FieldsStart() {
+		if r.Field(0, 8) {
+			i0 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i0, 3) {
+					v.One[i0] = r.Float32()
+					i0++
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					r.BoolArray(v.Two[:])
+			}
+			r.Len(i0, 3)
+		}
+		if r.Field(1, 8) {
+			r.BoolArray(v.Two[:])
+		}
+		if r.Field(2, 8) {
+			i1 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i1, 2) {
+					v.Three[i1].DecodeJSON(r)
+					i1++
 				}
-			case "three":
-				if r.Once(&seen[2]) {
-					i1 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i1, 2) {
-							v.Three[i1].DecodeJSON(r)
-							i1++
-						}
-					}
-					r.Len(i1, 2)
+			}
+			r.Len(i1, 2)
+		}
+		if r.Field(3, 8) {
+			i2 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i2, 2) {
+					r.ByteArray(v.Four[i2][:])
+					i2++
 				}
-			case "four":
-				if r.Once(&seen[3]) {
-					i2 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i2, 2) {
-							r.ByteArray(v.Four[i2][:])
-							i2++
-						}
-					}
-					r.Len(i2, 2)
-				}
-			case "five":
-				if !r.Null() && r.NotRepeated(v.Five.Valid) {
-					i3 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i3, 4) {
-							v.Five.Value[i3] = uint16(r.Uint(16))
-							i3++
-						}
-					}
-					r.Len(i3, 4)
-					v.Five.Valid = true
-				}
-			case "six":
-				if r.Once(&seen[4]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x4 := protopacket.Grow(&v.Six)
-							i5 := 0
-							if r.ArrayStart() {
-								for r.Next() && r.Below(i5, 2) {
-									(*x4)[i5] = uint32(r.Uint(32))
-									i5++
-								}
-							}
-							r.Len(i5, 2)
-						}
+			}
+			r.Len(i2, 2)
+		}
+		if r.Field(4, 8) {
+			if !r.Null() {
+				i3 := 0
+				if r.ArrayStart() {
+					for r.Next() && r.Below(i3, 4) {
+						v.Five.Value[i3] = uint16(r.Uint(16))
+						i3++
 					}
 				}
-			case "seven":
-				if r.Once(&seen[5]) {
-					i6 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i6, 2) {
-							v.Seven[i6] = r.String()
-							i6++
-						}
-					}
-					r.Len(i6, 2)
-				}
-			case "eight":
-				if !r.Null() && r.NotRepeated(v.Eight.Valid) {
-					i7 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i7, 2) {
-							v.Eight.Value[i7] = r.Bytes()
-							i7++
-						}
-					}
-					r.Len(i7, 2)
-					v.Eight.Valid = true
-				}
-			default:
-				r.Skip()
+				r.Len(i3, 4)
+				v.Five.Valid = true
 			}
 		}
+		if r.Field(5, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x4 := protopacket.Grow(&v.Six)
+					i5 := 0
+					if r.ArrayStart() {
+						for r.Next() && r.Below(i5, 2) {
+							(*x4)[i5] = uint32(r.Uint(32))
+							i5++
+						}
+					}
+					r.Len(i5, 2)
+				}
+			}
+		}
+		if r.Field(6, 8) {
+			i6 := 0
+			if r.ArrayStart() {
+				for r.Next() && r.Below(i6, 2) {
+					v.Seven[i6] = r.String()
+					i6++
+				}
+			}
+			r.Len(i6, 2)
+		}
+		if r.Field(7, 8) {
+			if !r.Null() {
+				i7 := 0
+				if r.ArrayStart() {
+					for r.Next() && r.Below(i7, 2) {
+						v.Eight.Value[i7] = r.Bytes()
+						i7++
+					}
+				}
+				r.Len(i7, 2)
+				v.Eight.Valid = true
+			}
+		}
+		r.FieldsEnd(8)
+	} else {
+		var seen [6]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						i8 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i8, 3) {
+								v.One[i8] = r.Float32()
+								i8++
+							}
+						}
+						r.Len(i8, 3)
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						r.BoolArray(v.Two[:])
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						i9 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i9, 2) {
+								v.Three[i9].DecodeJSON(r)
+								i9++
+							}
+						}
+						r.Len(i9, 2)
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						i10 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i10, 2) {
+								r.ByteArray(v.Four[i10][:])
+								i10++
+							}
+						}
+						r.Len(i10, 2)
+					}
+				case "five":
+					if !r.Null() && r.NotRepeated(v.Five.Valid) {
+						i11 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i11, 4) {
+								v.Five.Value[i11] = uint16(r.Uint(16))
+								i11++
+							}
+						}
+						r.Len(i11, 4)
+						v.Five.Valid = true
+					}
+				case "six":
+					if r.Once(&seen[4]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x12 := protopacket.Grow(&v.Six)
+								i13 := 0
+								if r.ArrayStart() {
+									for r.Next() && r.Below(i13, 2) {
+										(*x12)[i13] = uint32(r.Uint(32))
+										i13++
+									}
+								}
+								r.Len(i13, 2)
+							}
+						}
+					}
+				case "seven":
+					if r.Once(&seen[5]) {
+						i14 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i14, 2) {
+								v.Seven[i14] = r.String()
+								i14++
+							}
+						}
+						r.Len(i14, 2)
+					}
+				case "eight":
+					if !r.Null() && r.NotRepeated(v.Eight.Valid) {
+						i15 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i15, 2) {
+								v.Eight.Value[i15] = r.Bytes()
+								i15++
+							}
+						}
+						r.Len(i15, 2)
+						v.Eight.Valid = true
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "six")
+		r.Require(seen[5], "seven")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "six")
-	r.Require(seen[5], "seven")
 	r.Exit()
 }
 

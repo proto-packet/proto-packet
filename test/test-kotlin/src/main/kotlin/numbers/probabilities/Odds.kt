@@ -146,28 +146,37 @@ class Odds(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Odds {
             reader.enter()
-            reader.beginObject()
             var win: Probability16? = null
             var loss: Probability16? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "win" -> {
-                        if (win != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "win")
+                win = Scalars.P16.readJson(reader)
+                Json.element(reader, "loss")
+                loss = Scalars.P16.readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "win" -> {
+                            if (win != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            win = Scalars.P16.readJson(reader)
                         }
-                        win = Scalars.P16.readJson(reader)
-                    }
-                    "loss" -> {
-                        if (loss != null) {
-                            throw Json.repeatedField(reader, name)
+                        "loss" -> {
+                            if (loss != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            loss = Scalars.P16.readJson(reader)
                         }
-                        loss = Scalars.P16.readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (win == null) {
                 throw Json.missingField(reader, "win")
             }

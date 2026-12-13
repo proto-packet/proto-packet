@@ -27,9 +27,15 @@ read -r -a compilers <<<"$COMPILERS"
 "$PACKET" compile --lang cpp --package app::model "$CPP_DIR/schema" "$CPP_DIR/generated/cpp"
 
 # Schema Errors: each schema file fails with the error code on its first line
+# - A `// package: ` line after it is the `--package` of the file.
 for file in "$CPP_DIR/errors/"*.pps; do
     code="$(head -n 1 "$file" | sed -n 's|^// error: ||p')"
-    if output="$("$PACKET" gen --lang cpp "$file" 2>&1)" ||
+    package="$(sed -n '2s|^// package: ||p' "$file")"
+    options=(--lang cpp)
+    if [[ -n "$package" ]]; then
+        options+=(--package "$package")
+    fi
+    if output="$("$PACKET" gen "${options[@]}" "$file" 2>&1)" ||
         [[ -z "$code" || "$output" != *"error[$code]"* ]]; then
         echo "expected $code: $file" >&2
         echo "$output" >&2
@@ -61,6 +67,39 @@ alone="$(grep -rL --include='*.decl.hpp' '#include "' "$CPP_DIR/generated" | LC_
     head -n 1)"
 echo "#include \"$alone\"" | "${check_header[@]}" -fsyntax-only -x c++ -
 
+# Deprecated: code that uses a deprecated type or member is warned, unlike the generated code
+# - Each use is an expression after the headers, which fails to compile with `-Werror`.
+# - The uses are in `sizeof`, so they aren't evaluated.
+deprecated_uses=(
+    "::deprecated::OldPoint{}"
+    "::deprecated::Sizes{}.old_width"
+    "::deprecated::Label{}.old_text"
+    "::deprecated::Level::Medium"
+    "::deprecated::Amount::Nothing{}"
+    "std::declval<::deprecated::SizesRef>().old_width()"
+    "std::declval<::deprecated::LabelBuf>().set_old_text(\"\")"
+    "std::declval<::deprecated::AmountRef>().is_nothing()"
+    "std::declval<::deprecated::PingerClient>().old_ping(0)"
+)
+deprecated_headers="$(printf '#include "deprecated/%s.hpp"\n' amount holder label level pinger \
+    old_point sizes)"
+for use in "${deprecated_uses[@]}"; do
+    source="$deprecated_headers"$'\n'"void use() { static_cast<void>(sizeof($use)); }"
+    if output="$(echo "$source" | "${check_header[@]}" -I"$CPP_DIR/generated/schema" \
+        -fsyntax-only -x c++ - 2>&1)" || [[ "$output" != *"deprecated-declarations"* ]]; then
+        echo "expected a warning of a deprecated use: $use" >&2
+        echo "$output" >&2
+        exit 1
+    fi
+done
+# - The uses of what isn't deprecated have no warning, even when the runtime is given a deprecated type.
+echo "$deprecated_headers"$'\n'"void use() {
+    static_cast<void>(::deprecated::Sizes{}.width);
+    static_cast<void>(proto_packet::encode(::deprecated::Holder{}));
+    static_cast<void>(proto_packet::to_json(::deprecated::Amount{}));
+    static_cast<void>(proto_packet::decode<::deprecated::Label>({}));
+}" | "${check_header[@]}" -I"$CPP_DIR/generated/schema" -fsyntax-only -x c++ -
+
 # Build & Test: with each compiler, under AddressSanitizer & UndefinedBehaviorSanitizer
 for compiler in "${compilers[@]}"; do
     build="$BUILD_DIR/${compiler//\//_}"
@@ -70,11 +109,19 @@ for compiler in "${compilers[@]}"; do
     "$build/tests"
 done
 
+# Portable: the tests again with the math of `u128` & `i128` that doesn't use `__int128`
+portable="$BUILD_DIR/portable"
+"$CMAKE" -S "$CPP_DIR" -B "$portable" -DCMAKE_CXX_COMPILER="${compilers[0]}" \
+    -DCMAKE_BUILD_TYPE=Debug -DPROTO_PACKET_PORTABLE_INT128=ON >/dev/null
+"$CMAKE" --build "$portable" --parallel
+"$portable/tests"
+
 # Lint: the runtime & the generated code in one file of their headers, & the tests
 # - It uses the commands of the Clang build, & a build without Clang isn't linted.
 # - The tests include the runtime & the generated code as system headers, so they aren't linted again.
 # - On macOS, a clang-tidy that isn't Apple's finds the standard headers in the SDK.
 # - The headers find cpp-httplib in the folder CMake found it in, unless it is the system folder.
+# - The math of `u128` & `i128` that doesn't use `__int128` is linted on its own.
 clang_build=""
 for compiler in "${compilers[@]}"; do
     if "$compiler" --version | grep -q clang; then
@@ -98,10 +145,15 @@ if [[ -n "$clang_build" ]]; then
     done <"$clang_build/httplib-includes.txt"
     "${tidy[@]}" "$headers" -- -std=c++20 "${includes[@]}" &
     lint_headers=$!
+    portable_header="$BUILD_DIR/headers/int128.cpp"
+    echo "#include \"$DEP_DIR/include/proto_packet/int128.hpp\"" >"$portable_header"
+    "${tidy[@]}" "$portable_header" -- -std=c++20 -DPROTO_PACKET_PORTABLE_INT128 &
+    lint_portable=$!
     find "$CPP_DIR/src" -name '*.cpp' -print0 |
         xargs -0 -P 8 -n 1 "${tidy[@]}" -p "$clang_build" \
             "--extra-arg-before=-isystem$DEP_DIR/include" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/schema" \
             "--extra-arg-before=-isystem$CPP_DIR/generated/cpp"
     wait "$lint_headers"
+    wait "$lint_portable"
 fi

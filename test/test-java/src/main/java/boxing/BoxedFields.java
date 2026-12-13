@@ -380,8 +380,32 @@ public final class BoxedFields implements Packet, Comparable<BoxedFields>, Boxed
      */
     public static BoxedFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         BoxedFields value = new BoxedFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Point.readJson(reader);
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Point.readJson(reader);
+            }
+            Json.element(reader, "three");
+            value.three = THREE_CODEC.readJson(reader);
+            Json.element(reader, "four");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.four = FOUR_CODEC.readJson(reader);
+            }
+            Json.element(reader, "five");
+            value.five = Color.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -143,28 +143,37 @@ class Padded(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Padded {
             reader.enter()
-            reader.beginObject()
             var small: Byte? = null
             var large: Int? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "small" -> {
-                        if (small != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "small")
+                small = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "large")
+                large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "small" -> {
+                            if (small != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            small = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        small = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "large" -> {
-                        if (large != null) {
-                            throw Json.repeatedField(reader, name)
+                        "large" -> {
+                            if (large != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
-                        large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (small == null) {
                 throw Json.missingField(reader, "small")
             }

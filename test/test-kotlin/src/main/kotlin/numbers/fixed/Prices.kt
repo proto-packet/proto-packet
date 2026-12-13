@@ -157,28 +157,37 @@ private constructor(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): Prices {
             reader.enter()
-            reader.beginObject()
             var low: BigDecimal? = null
             var high: BigDecimal? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "low" -> {
-                        if (low != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "low")
+                low = Scalars.fixed(10, 2).readJson(reader)
+                Json.element(reader, "high")
+                high = Scalars.fixed(10, 2).readJson(reader)
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "low" -> {
+                            if (low != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            low = Scalars.fixed(10, 2).readJson(reader)
                         }
-                        low = Scalars.fixed(10, 2).readJson(reader)
-                    }
-                    "high" -> {
-                        if (high != null) {
-                            throw Json.repeatedField(reader, name)
+                        "high" -> {
+                            if (high != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            high = Scalars.fixed(10, 2).readJson(reader)
                         }
-                        high = Scalars.fixed(10, 2).readJson(reader)
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (low == null) {
                 throw Json.missingField(reader, "low")
             }

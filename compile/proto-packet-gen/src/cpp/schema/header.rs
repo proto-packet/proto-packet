@@ -8,10 +8,22 @@ use code_gen::{Block, CodeBuffer, EmptyLine, Statement, WithStatements};
 pub(crate) struct Header {
     blocks: Vec<Block>,
     namespaces: Vec<Namespace>,
+    uses_deprecated: bool,
 }
 
 impl Header {
     //! Builder
+
+    /// Sets if the code `uses_deprecated` elements. Returns the header itself.
+    ///
+    /// # Note
+    /// - The code after the includes is then without the warnings of their uses.
+    /// - The code that uses the header is still warned.
+    /// - The macros of the runtime turn the warnings off & on, for each compiler.
+    pub(crate) fn with_deprecated_uses(mut self, uses_deprecated: bool) -> Self {
+        self.uses_deprecated = uses_deprecated;
+        self
+    }
 
     /// Adds a block of `includes`, which are sorted. Returns the header itself.
     ///
@@ -57,9 +69,17 @@ impl Header {
             b.end_line();
             block.write(&mut b, 0);
         }
+        if self.uses_deprecated {
+            b.end_line();
+            b.line(0, "PROTO_PACKET_ALLOW_DEPRECATED_BEGIN");
+        }
         for namespace in &self.namespaces {
             EmptyLine::default().write(&mut b, 0);
             namespace.write(&mut b, 0);
+        }
+        if self.uses_deprecated {
+            b.end_line();
+            b.line(0, "PROTO_PACKET_ALLOW_DEPRECATED_END");
         }
         GeneratedFile::new(path, b.into())
     }

@@ -82,26 +82,33 @@ func (v *Node) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Node) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Node{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "value":
-				if r.Once(&seen[0]) {
-					v.Value = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Value = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "value":
+					if r.Once(&seen[0]) {
+						v.Value = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "value")
 	}
-	r.Require(seen[0], "value")
 	r.Exit()
 }
 
@@ -327,26 +334,33 @@ func (v *NodeLink) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *NodeLink) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = NodeLink{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "node":
-				if r.Once(&seen[0]) {
-					v.Node.DecodeJSON(r)
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Node.DecodeJSON(r)
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "node":
+					if r.Once(&seen[0]) {
+						v.Node.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "node")
 	}
-	r.Require(seen[0], "node")
 	r.Exit()
 }
 
@@ -594,36 +608,49 @@ func (v *Coords) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Coords) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Coords{}
-	var seen [3]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "x":
-				if r.Once(&seen[0]) {
-					v.X = uint32(r.Uint(32))
+	if r.FieldsStart() {
+		if r.Field(0, 3) {
+			v.X = uint32(r.Uint(32))
+		}
+		if r.Field(1, 3) {
+			v.Y = uint32(r.Uint(32))
+		}
+		if r.Field(2, 3) {
+			v.SetY = uint32(r.Uint(32))
+		}
+		r.FieldsEnd(3)
+	} else {
+		var seen [3]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "x":
+					if r.Once(&seen[0]) {
+						v.X = uint32(r.Uint(32))
+					}
+				case "y":
+					if r.Once(&seen[1]) {
+						v.Y = uint32(r.Uint(32))
+					}
+				case "set_y":
+					if r.Once(&seen[2]) {
+						v.SetY = uint32(r.Uint(32))
+					}
+				default:
+					r.Skip()
 				}
-			case "y":
-				if r.Once(&seen[1]) {
-					v.Y = uint32(r.Uint(32))
-				}
-			case "set_y":
-				if r.Once(&seen[2]) {
-					v.SetY = uint32(r.Uint(32))
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "x")
+		r.Require(seen[1], "y")
+		r.Require(seen[2], "set_y")
 	}
-	r.Require(seen[0], "x")
-	r.Require(seen[1], "y")
-	r.Require(seen[2], "set_y")
 	r.Exit()
 }
 
@@ -1777,26 +1804,33 @@ func (v *Camel) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Camel) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Camel{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "fooBar":
-				if r.Once(&seen[0]) {
-					v.FooBar = uint8(r.Uint(8))
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.FooBar = uint8(r.Uint(8))
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "fooBar":
+					if r.Once(&seen[0]) {
+						v.FooBar = uint8(r.Uint(8))
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "fooBar")
 	}
-	r.Require(seen[0], "fooBar")
 	r.Exit()
 }
 

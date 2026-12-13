@@ -950,3 +950,85 @@ TEST(big_int_json) {
         CHECK_ERROR(from_json<codec::BigIntCodec>(text), Error::InvalidJson);
     }
 }
+
+namespace {
+
+/// Gets the text of the `u128` `value`.
+std::string u128_text(u128 value) {
+    std::string text;
+    proto_packet::detail::write_u128(text, value);
+    return text;
+}
+
+/// Gets the text of the `i128` `value`.
+std::string i128_text(i128 value) {
+    std::string text;
+    proto_packet::detail::write_i128(text, value);
+    return text;
+}
+
+} // namespace
+
+/// A `u128` & an `i128` act like built-in integers, with the math of the compiler or without it.
+TEST(int128_math) {
+    const u128 max = ~u128();
+    const std::uint64_t ones = UINT64_MAX;
+    static_assert(wide(1, 0) * wide(0, 3) == wide(3, 0));
+    static_assert(~u128() / wide(1, 1) == wide(0, UINT64_MAX));
+
+    // the carries & the borrows between the halves
+    CHECK(wide(0, ones) + 1 == wide(1, 0));
+    CHECK(wide(1, 0) - 1 == wide(0, ones));
+    CHECK(max + 1 == u128());
+    CHECK(u128() - 1 == max);
+    CHECK(wide(0, ones) * wide(0, ones) == wide(ones - 1, 1));
+    CHECK(max * max == 1);
+
+    // a divisor of one half, of 32 bits & of more
+    CHECK(max / wide(1, 0) == wide(0, ones));
+    CHECK(max % wide(1, 0) == wide(0, ones));
+    CHECK(max / wide(1, 1) == wide(0, ones));
+    CHECK(max % wide(1, 1) == 0);
+    CHECK(max / 0xFFFFFFFF == wide(0x100000001, 0x100000001));
+    CHECK(max / 10 == wide(0x1999999999999999, 0x9999999999999999));
+    CHECK(max % 10 == 5);
+    CHECK(wide(5, 7) / wide(5, 7) == 1);
+    CHECK(wide(5, 7) / wide(5, 8) == 0);
+    CHECK(wide(5, 7) % wide(5, 8) == wide(5, 7));
+    const u128 divisor = 0x1234567890;
+    const u128 quotient = wide(0x10, 0x23456789ABCDEF01);
+    CHECK((quotient * divisor + 0x1234) / divisor == quotient);
+    CHECK((quotient * divisor + 0x1234) % divisor == 0x1234);
+
+    // the shifts across the halves
+    CHECK((u128(1) << 0) == 1);
+    CHECK((u128(1) << 64) == wide(1, 0));
+    CHECK(((u128(1) << 127) >> 127) == 1);
+    CHECK((wide(1, 0) >> 1) == wide(0, 0x8000000000000000));
+    CHECK((i128(-256) >> 4) == -16);
+    CHECK((i128(-1) >> 100) == -1);
+    CHECK((i128(-1) << 64) == static_cast<i128>(wide(ones, 0)));
+    CHECK((static_cast<i128>(u128(1) << 127) >> 127) == -1);
+
+    // the order, the signs & the conversions
+    CHECK(i128(-1) < 0);
+    CHECK(i128(0) < 1);
+    CHECK(i128_min < i128(-1));
+    CHECK(wide(1, 0) > wide(0, ones));
+    CHECK(i128(-7) / 2 == -3);
+    CHECK(i128(-7) % 2 == -1);
+    CHECK(i128(7) / -2 == -3);
+    CHECK(i128(7) % -2 == 1);
+    CHECK(-i128(5) == -5);
+    CHECK(static_cast<std::int64_t>(i128(-5)) == -5);
+    CHECK(static_cast<u128>(i128(-1)) == max);
+    CHECK(u128(-1) == max);
+    CHECK(static_cast<bool>(wide(1, 0)));
+    CHECK(!static_cast<bool>(u128()));
+
+    // the text, which divides by 10
+    CHECK_EQ(u128_text(max), std::string("340282366920938463463374607431768211455"));
+    CHECK_EQ(u128_text(0), std::string("0"));
+    CHECK_EQ(i128_text(i128_min), std::string("-170141183460469231731687303715884105728"));
+    CHECK_EQ(i128_text(-1), std::string("-1"));
+}

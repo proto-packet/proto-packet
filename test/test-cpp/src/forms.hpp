@@ -23,6 +23,9 @@
 
 #include "test.hpp"
 
+// The checks are given deprecated types too, which are tested without their warnings.
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
+
 namespace test {
 
 /// The codec of the generated type `T`.
@@ -780,3 +783,5 @@ void check_setters(const std::vector<std::uint8_t>& first,
 }
 
 } // namespace test
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

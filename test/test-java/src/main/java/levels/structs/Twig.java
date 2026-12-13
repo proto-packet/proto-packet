@@ -142,8 +142,16 @@ public final class Twig implements Packet, Comparable<Twig>, TwigView {
      */
     public static Twig readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Twig value = new Twig();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "leaf");
+            value.leaf = Leaf.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

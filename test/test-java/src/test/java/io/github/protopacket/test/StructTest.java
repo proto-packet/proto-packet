@@ -127,6 +127,18 @@ class StructTest {
         assertNotEquals(new IntegerFields(), IntegerFields.fromJson("{\"one\":0}"));
     }
 
+    @Test
+    void jsonArrayOfFields() throws Exception {
+        assertEquals(new Vector(1, 2, 3), Vector.fromJson("[1, 2, 3]"));
+        assertThrows(JsonException.class, () -> Vector.fromJson("[1, 2]"));
+        assertThrows(JsonException.class, () -> Vector.fromJson("[1, 2, 3, 4]"));
+        assertThrows(JsonException.class, () -> Vector.fromJson("[1, 2, null]"));
+        assertEquals(
+                new IntegerFields().withOne((byte) 1),
+                IntegerFields.fromJson(
+                        "[1, null, null, null, null, null, null, null, null, null]"));
+    }
+
     /**
      * Gets the JSON of a {@link SetFields} with every set empty.
      *

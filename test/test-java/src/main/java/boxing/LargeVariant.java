@@ -51,7 +51,14 @@ public sealed interface LargeVariant extends Packet, Comparable<LargeVariant>, L
 
     @Override
     default int compareTo(LargeVariant other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case Large a -> Large.VALUE_CODEC.compareEncoded(a.value(), ((Large) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

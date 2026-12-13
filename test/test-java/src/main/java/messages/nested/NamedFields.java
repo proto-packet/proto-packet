@@ -53,6 +53,7 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
     public static final Codec<NamedFields> CODEC =
             Named.message(NamedFields::decode, NamedFieldsRef::validate, NamedFields::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4, 5};
     private Point one;
     private SpecialTypes two;
     private Label three;
@@ -618,7 +619,59 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
 
     @Override
     public int compareTo(NamedFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.one != null ? Point.CODEC.encodedLength(this.one) : -1,
+                            this.two != null ? SpecialTypes.CODEC.encodedLength(this.two) : -1,
+                            this.three != null ? Label.CODEC.encodedLength(this.three) : -1,
+                            this.four != null ? Empty.CODEC.encodedLength(this.four) : -1,
+                            this.five != null ? NamedFields.CODEC.encodedLength(this.five) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.one != null ? Point.CODEC.encodedLength(other.one) : -1,
+                            other.two != null ? SpecialTypes.CODEC.encodedLength(other.two) : -1,
+                            other.three != null ? Label.CODEC.encodedLength(other.three) : -1,
+                            other.four != null ? Empty.CODEC.encodedLength(other.four) : -1,
+                            other.five != null ? NamedFields.CODEC.encodedLength(other.five) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.one != null) {
+            order = Point.CODEC.compareEncoded(this.one, other.one);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = SpecialTypes.CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.three != null) {
+            order = Label.CODEC.compareEncoded(this.three, other.three);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.four != null) {
+            order = Empty.CODEC.compareEncoded(this.four, other.four);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.five != null) {
+            order = NamedFields.CODEC.compareEncoded(this.five, other.five);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 5, 65536);
     }
 
     @Override

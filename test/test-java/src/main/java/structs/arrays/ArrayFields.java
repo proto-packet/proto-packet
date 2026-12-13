@@ -522,8 +522,38 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
      */
     public static ArrayFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         ArrayFields value = new ArrayFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = ONE_CODEC.readJson(reader);
+            Json.element(reader, "two");
+            value.two = TWO_CODEC.readJson(reader);
+            Json.element(reader, "three");
+            value.three = THREE_CODEC.readJson(reader);
+            Json.element(reader, "four");
+            value.four = FOUR_CODEC.readJson(reader);
+            Json.element(reader, "five");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.five = FIVE_CODEC.readJson(reader);
+            }
+            Json.element(reader, "six");
+            value.six = SIX_CODEC.readJson(reader);
+            Json.element(reader, "seven");
+            value.seven = SEVEN_CODEC.readJson(reader);
+            Json.element(reader, "eight");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.eight = EIGHT_CODEC.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

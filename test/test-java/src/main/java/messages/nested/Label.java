@@ -38,6 +38,7 @@ public final class Label implements Packet, Comparable<Label>, LabelView {
     public static final Codec<Label> CODEC =
             Named.message(Label::decode, LabelRef::validate, Label::readJson);
 
+    private static final int[] TAG_NUMBERS = {1};
     private String text;
     private List<UnknownField> unknownFields = List.of();
 
@@ -257,7 +258,27 @@ public final class Label implements Packet, Comparable<Label>, LabelView {
 
     @Override
     public int compareTo(Label other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.text != null ? Scalars.STRING.encodedLength(this.text) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.text != null ? Scalars.STRING.encodedLength(other.text) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.text != null) {
+            order = Scalars.STRING.compareEncoded(this.text, other.text);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 1, 65536);
     }
 
     @Override

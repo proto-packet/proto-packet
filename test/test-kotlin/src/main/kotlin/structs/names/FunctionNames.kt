@@ -204,49 +204,64 @@ class FunctionNames(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): FunctionNames {
             reader.enter()
-            reader.beginObject()
             var new: Byte? = null
             var decode: Byte? = null
             var asBytes: Byte? = null
             var min: Byte? = null
             var into: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "new" -> {
-                        if (new != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "new")
+                new = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "decode")
+                decode = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "as_bytes")
+                asBytes = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "min")
+                min = Json.readInt(reader, 0, 0xFF).toByte()
+                Json.element(reader, "into")
+                into = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "new" -> {
+                            if (new != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            new = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        new = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "decode" -> {
-                        if (decode != null) {
-                            throw Json.repeatedField(reader, name)
+                        "decode" -> {
+                            if (decode != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            decode = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        decode = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "as_bytes" -> {
-                        if (asBytes != null) {
-                            throw Json.repeatedField(reader, name)
+                        "as_bytes" -> {
+                            if (asBytes != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            asBytes = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        asBytes = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "min" -> {
-                        if (min != null) {
-                            throw Json.repeatedField(reader, name)
+                        "min" -> {
+                            if (min != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            min = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        min = Json.readInt(reader, 0, 0xFF).toByte()
-                    }
-                    "into" -> {
-                        if (into != null) {
-                            throw Json.repeatedField(reader, name)
+                        "into" -> {
+                            if (into != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            into = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        into = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (new == null) {
                 throw Json.missingField(reader, "new")
             }

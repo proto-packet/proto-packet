@@ -572,8 +572,38 @@ public final class FixedFields implements Packet, Comparable<FixedFields>, Fixed
      */
     public static FixedFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         FixedFields value = new FixedFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Scalars.fixed(18, 2).readJson(reader);
+            Json.element(reader, "two");
+            value.two = Scalars.fixed(19, 2).readJson(reader);
+            Json.element(reader, "three");
+            value.three = Scalars.fixed(38, 38).readJson(reader);
+            Json.element(reader, "four");
+            value.four = Scalars.fixed(1, 0).readJson(reader);
+            Json.element(reader, "five");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.five = Scalars.fixed(10, 2).readJson(reader);
+            }
+            Json.element(reader, "six");
+            value.six = SIX_CODEC.readJson(reader);
+            Json.element(reader, "seven");
+            value.seven = SEVEN_CODEC.readJson(reader);
+            Json.element(reader, "eight");
+            value.eight = EIGHT_CODEC.readJson(reader);
+            Json.element(reader, "nine");
+            value.nine = NINE_CODEC.readJson(reader);
+            Json.element(reader, "ten");
+            value.ten = TEN_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

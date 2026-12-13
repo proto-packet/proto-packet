@@ -563,8 +563,34 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
      */
     public static KeyOrder readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         KeyOrder value = new KeyOrder();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "signed");
+            value.signed = SIGNED_CODEC.readJson(reader);
+            Json.element(reader, "chars");
+            value.chars = CHARS_CODEC.readJson(reader);
+            Json.element(reader, "floats");
+            value.floats = FLOATS_CODEC.readJson(reader);
+            Json.element(reader, "dates");
+            value.dates = DATES_CODEC.readJson(reader);
+            Json.element(reader, "ids");
+            value.ids = IDS_CODEC.readJson(reader);
+            Json.element(reader, "lists");
+            value.lists = LISTS_CODEC.readJson(reader);
+            Json.element(reader, "arrays");
+            value.arrays = ARRAYS_CODEC.readJson(reader);
+            Json.element(reader, "maps");
+            value.maps = MAPS_CODEC.readJson(reader);
+            Json.element(reader, "pairs");
+            value.pairs = PAIRS_CODEC.readJson(reader);
+            Json.element(reader, "labeled");
+            value.labeled = LABELED_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

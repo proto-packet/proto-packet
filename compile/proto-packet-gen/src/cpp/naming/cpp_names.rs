@@ -30,10 +30,12 @@ impl CppGenerator {
     /// # Note
     /// - A reserved name gets a trailing underscore. (ex: `new_`)
     pub(crate) fn ident(&self, name: &str) -> String {
-        escape(
-            name,
-            is_c_family_reserved(name) || is_listed(Self::RESERVED, name),
-        )
+        escape(name, Self::is_reserved(name))
+    }
+
+    /// Checks if the `name` is reserved in C++ code, so its identifier is escaped.
+    pub(crate) fn is_reserved(name: &str) -> bool {
+        is_c_family_reserved(name) || is_listed(Self::RESERVED, name)
     }
 
     /// Gets the C++ identifier of the field of a struct.

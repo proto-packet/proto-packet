@@ -518,139 +518,248 @@ func (v *SetFields) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *SetFields) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = SetFields{}
-	var seen [7]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "one":
-				if r.Once(&seen[0]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.One)
-							(*x0) = uint32(r.Uint(32))
-						}
-					}
-					if !protopacket.SortUnique(v.One, protopacket.Compare[uint32]) {
-						r.Fail("a repeated element")
-					}
+	if r.FieldsStart() {
+		if r.Field(0, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.One)
+					(*x0) = uint32(r.Uint(32))
 				}
-			case "two":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x1 := protopacket.Grow(&v.Two)
-							(*x1) = r.String()
-						}
-					}
-					if !protopacket.SortUnique(v.Two, protopacket.Compare[string]) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "three":
-				if r.Once(&seen[2]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x2 := protopacket.Grow(&v.Three)
-							x2.DecodeJSON(r)
-						}
-					}
-					if !protopacket.SortUnique(v.Three, func(a0, b0 nested.Point) int {
-						return a0.Compare(&b0)
-					}) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "four":
-				if r.Once(&seen[3]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x3 := protopacket.Grow(&v.Four)
-							(*x3) = r.Bytes()
-						}
-					}
-					if !protopacket.SortUnique(v.Four, protopacket.CompareBytes) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "five":
-				if r.Once(&seen[4]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x4 := protopacket.Grow(&v.Five)
-							if r.ArrayStart() {
-								for r.Next() {
-									x5 := protopacket.Grow(&(*x4))
-									(*x5) = uint8(r.Uint(8))
-								}
-							}
-							if !protopacket.SortUnique((*x4), protopacket.Compare[uint8]) {
-								r.Fail("a repeated element")
-							}
-						}
-					}
-					if !protopacket.SortUnique(v.Five, func(a0, b0 []byte) int {
-						return protopacket.CompareBytes(a0, b0)
-					}) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "six":
-				if !r.Null() && r.NotRepeated(v.Six.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x6 := protopacket.Grow(&v.Six.Value)
-							(*x6) = r.UUID()
-						}
-					}
-					if !protopacket.SortUnique(v.Six.Value, protopacket.CompareUUID) {
-						r.Fail("a repeated element")
-					}
-					v.Six.Valid = true
-				}
-			case "seven":
-				if r.Once(&seen[5]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x7 := protopacket.Grow(&v.Seven)
-							x7.DecodeJSON(r)
-						}
-					}
-					if !protopacket.SortUnique(v.Seven, func(a0, b0 empty.Empty) int {
-						return a0.Compare(&b0)
-					}) {
-						r.Fail("a repeated element")
-					}
-				}
-			case "eight":
-				if r.Once(&seen[6]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x8 := protopacket.Grow(&v.Eight)
-							(*x8) = r.Bool()
-						}
-					}
-					if !protopacket.SortUnique(v.Eight, protopacket.CompareBool) {
-						r.Fail("a repeated element")
-					}
-				}
-			default:
-				r.Skip()
+			}
+			if !protopacket.SortUnique(v.One, protopacket.Compare[uint32]) {
+				r.Fail("a repeated element")
 			}
 		}
+		if r.Field(1, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x1 := protopacket.Grow(&v.Two)
+					(*x1) = r.String()
+				}
+			}
+			if !protopacket.SortUnique(v.Two, protopacket.Compare[string]) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(2, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x2 := protopacket.Grow(&v.Three)
+					x2.DecodeJSON(r)
+				}
+			}
+			if !protopacket.SortUnique(v.Three, func(a0, b0 nested.Point) int {
+				return a0.Compare(&b0)
+			}) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(3, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x3 := protopacket.Grow(&v.Four)
+					(*x3) = r.Bytes()
+				}
+			}
+			if !protopacket.SortUnique(v.Four, protopacket.CompareBytes) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(4, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x4 := protopacket.Grow(&v.Five)
+					if r.ArrayStart() {
+						for r.Next() {
+							x5 := protopacket.Grow(&(*x4))
+							(*x5) = uint8(r.Uint(8))
+						}
+					}
+					if !protopacket.SortUnique((*x4), protopacket.Compare[uint8]) {
+						r.Fail("a repeated element")
+					}
+				}
+			}
+			if !protopacket.SortUnique(v.Five, func(a0, b0 []byte) int {
+				return protopacket.CompareBytes(a0, b0)
+			}) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(5, 8) {
+			if !r.Null() {
+				if r.ArrayStart() {
+					for r.Next() {
+						x6 := protopacket.Grow(&v.Six.Value)
+						(*x6) = r.UUID()
+					}
+				}
+				if !protopacket.SortUnique(v.Six.Value, protopacket.CompareUUID) {
+					r.Fail("a repeated element")
+				}
+				v.Six.Valid = true
+			}
+		}
+		if r.Field(6, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x7 := protopacket.Grow(&v.Seven)
+					x7.DecodeJSON(r)
+				}
+			}
+			if !protopacket.SortUnique(v.Seven, func(a0, b0 empty.Empty) int {
+				return a0.Compare(&b0)
+			}) {
+				r.Fail("a repeated element")
+			}
+		}
+		if r.Field(7, 8) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x8 := protopacket.Grow(&v.Eight)
+					(*x8) = r.Bool()
+				}
+			}
+			if !protopacket.SortUnique(v.Eight, protopacket.CompareBool) {
+				r.Fail("a repeated element")
+			}
+		}
+		r.FieldsEnd(8)
+	} else {
+		var seen [7]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "one":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x9 := protopacket.Grow(&v.One)
+								(*x9) = uint32(r.Uint(32))
+							}
+						}
+						if !protopacket.SortUnique(v.One, protopacket.Compare[uint32]) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "two":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x10 := protopacket.Grow(&v.Two)
+								(*x10) = r.String()
+							}
+						}
+						if !protopacket.SortUnique(v.Two, protopacket.Compare[string]) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "three":
+					if r.Once(&seen[2]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x11 := protopacket.Grow(&v.Three)
+								x11.DecodeJSON(r)
+							}
+						}
+						if !protopacket.SortUnique(v.Three, func(a0, b0 nested.Point) int {
+							return a0.Compare(&b0)
+						}) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "four":
+					if r.Once(&seen[3]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x12 := protopacket.Grow(&v.Four)
+								(*x12) = r.Bytes()
+							}
+						}
+						if !protopacket.SortUnique(v.Four, protopacket.CompareBytes) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "five":
+					if r.Once(&seen[4]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x13 := protopacket.Grow(&v.Five)
+								if r.ArrayStart() {
+									for r.Next() {
+										x14 := protopacket.Grow(&(*x13))
+										(*x14) = uint8(r.Uint(8))
+									}
+								}
+								if !protopacket.SortUnique((*x13), protopacket.Compare[uint8]) {
+									r.Fail("a repeated element")
+								}
+							}
+						}
+						if !protopacket.SortUnique(v.Five, func(a0, b0 []byte) int {
+							return protopacket.CompareBytes(a0, b0)
+						}) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "six":
+					if !r.Null() && r.NotRepeated(v.Six.Valid) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x15 := protopacket.Grow(&v.Six.Value)
+								(*x15) = r.UUID()
+							}
+						}
+						if !protopacket.SortUnique(v.Six.Value, protopacket.CompareUUID) {
+							r.Fail("a repeated element")
+						}
+						v.Six.Valid = true
+					}
+				case "seven":
+					if r.Once(&seen[5]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x16 := protopacket.Grow(&v.Seven)
+								x16.DecodeJSON(r)
+							}
+						}
+						if !protopacket.SortUnique(v.Seven, func(a0, b0 empty.Empty) int {
+							return a0.Compare(&b0)
+						}) {
+							r.Fail("a repeated element")
+						}
+					}
+				case "eight":
+					if r.Once(&seen[6]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x17 := protopacket.Grow(&v.Eight)
+								(*x17) = r.Bool()
+							}
+						}
+						if !protopacket.SortUnique(v.Eight, protopacket.CompareBool) {
+							r.Fail("a repeated element")
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "one")
+		r.Require(seen[1], "two")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "seven")
+		r.Require(seen[6], "eight")
 	}
-	r.Require(seen[0], "one")
-	r.Require(seen[1], "two")
-	r.Require(seen[2], "three")
-	r.Require(seen[3], "four")
-	r.Require(seen[4], "five")
-	r.Require(seen[5], "seven")
-	r.Require(seen[6], "eight")
 	r.Exit()
 }
 

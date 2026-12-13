@@ -124,7 +124,23 @@ public sealed interface IntegerCases extends Packet, Comparable<IntegerCases>, I
 
     @Override
     default int compareTo(IntegerCases other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a -> One.VALUE_CODEC.compareEncoded(a.value(), ((One) other).value());
+            case Two a -> Two.VALUE_CODEC.compareEncoded(a.value(), ((Two) other).value());
+            case Three a -> Three.VALUE_CODEC.compareEncoded(a.value(), ((Three) other).value());
+            case Four a -> Four.VALUE_CODEC.compareEncoded(a.value(), ((Four) other).value());
+            case Five a -> Five.VALUE_CODEC.compareEncoded(a.value(), ((Five) other).value());
+            case Six a -> Six.VALUE_CODEC.compareEncoded(a.value(), ((Six) other).value());
+            case Seven a -> Seven.VALUE_CODEC.compareEncoded(a.value(), ((Seven) other).value());
+            case Eight a -> Eight.VALUE_CODEC.compareEncoded(a.value(), ((Eight) other).value());
+            case Nine a -> Nine.VALUE_CODEC.compareEncoded(a.value(), ((Nine) other).value());
+            case Ten a -> Ten.VALUE_CODEC.compareEncoded(a.value(), ((Ten) other).value());
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**

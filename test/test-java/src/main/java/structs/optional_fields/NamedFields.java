@@ -179,8 +179,20 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
      */
     public static NamedFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         NamedFields value = new NamedFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.one = GeneralFields.readJson(reader);
+            }
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {

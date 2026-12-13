@@ -14,7 +14,10 @@
 
 #include <proto_packet/codec/scalars.hpp>
 #include <proto_packet/codec/traits.hpp>
+#include <proto_packet/detail/deprecated.hpp>
 #include <proto_packet/order.hpp>
+
+PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
 namespace proto_packet::codec {
 
@@ -742,3 +745,5 @@ struct Boxed : E {
 };
 
 } // namespace proto_packet::codec
+
+PROTO_PACKET_ALLOW_DEPRECATED_END

@@ -677,7 +677,7 @@ export type ProbabilityCaseView =
     }
   | pp.UnknownCase;
 
-/** A ref of an encoded {@link ProbabilityCase}, with its case & the view of its value. */
+/** A ref of an encoded {@link ProbabilityCase}, with its case & the ref of its value. */
 export type ProbabilityCaseRef = pp.VariantRef<ProbabilityCase> & ProbabilityCaseView;
 
 /** A buf of an encoded {@link ProbabilityCase}, which owns its bytes & is set to a value. */

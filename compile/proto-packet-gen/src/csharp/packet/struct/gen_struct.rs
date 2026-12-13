@@ -2,12 +2,13 @@ use crate::csharp::packet::forms::FormNames;
 use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ViewSource};
 use crate::{Docs, StructLayout};
 use code_gen::csharp::{
-    Class, Function, IfStatement, Modifier, Struct, WithBaseTypes, WithFunctions, WithModifiers,
-    WithProperties,
+    Class, Function, IfStatement, Interface, Modifier, Struct, WithBaseTypes, WithFunctions,
+    WithModifiers, WithProperties,
 };
 use code_gen::{Block, Statement, WithStatements};
 use proto_packet_tree::{
-    QualifiedNameRef, Struct as StructDec, StructField, TypeDec, WithFieldName, WithTypeTag,
+    QualifiedNameRef, Struct as StructDec, StructField, TypeDec, WithDeprecated, WithFieldName,
+    WithTypeTag,
 };
 
 impl CSharpGenerator {
@@ -29,7 +30,9 @@ impl CSharpGenerator {
             .packet_class(type_path, type_ident)
             .with_modifier(Modifier::Sealed)
             .with_base_type(names.view_path());
+        let is_deprecated: bool = type_dec.is_deprecated();
         self.add_docs(&mut class, &Docs::of_type(type_dec), None);
+        self.add_obsolete(&mut class, is_deprecated);
         for field in &fields {
             class.add_property(self.field_property(context, field));
         }
@@ -40,18 +43,19 @@ impl CSharpGenerator {
         self.add_class_members(&mut class, type_path, names.codec_path());
         let layout: StructLayout = StructLayout::new(context.layout(), structure);
         let codec: Struct = self.gen_struct_codec(context, &fields, &layout, &names);
+        let ref_struct: Struct = self.gen_struct_ref(context, &names, &fields, &layout);
+        let buf: Class = self.gen_struct_buf(context, &names, &fields, &layout);
+        let mut_struct: Struct = self.gen_struct_mut(context, &names, &fields, &layout);
+        let builder: Struct = self.gen_struct_builder(context, &names, &fields, &layout);
+        let view: Interface = self.gen_fields_view(context, &names, &fields);
         vec![
             class.to_code(),
-            codec.to_code(),
-            self.gen_struct_ref(context, &names, &fields, &layout)
-                .to_code(),
-            self.gen_struct_buf(context, &names, &fields, &layout)
-                .to_code(),
-            self.gen_struct_mut(context, &names, &fields, &layout)
-                .to_code(),
-            self.gen_struct_builder(context, &names, &fields, &layout)
-                .to_code(),
-            self.gen_fields_view(context, &names, &fields).to_code(),
+            self.with_obsolete(codec, is_deprecated).to_code(),
+            self.with_obsolete(ref_struct, is_deprecated).to_code(),
+            self.with_obsolete(buf, is_deprecated).to_code(),
+            self.with_obsolete(mut_struct, is_deprecated).to_code(),
+            self.with_obsolete(builder, is_deprecated).to_code(),
+            self.with_obsolete(view, is_deprecated).to_code(),
         ]
     }
 

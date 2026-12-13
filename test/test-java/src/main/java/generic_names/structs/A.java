@@ -138,8 +138,16 @@ public final class A implements Packet, Comparable<A>, AView {
      */
     public static A readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         A value = new A();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = (byte) Json.readInt(reader, 0, 0xFF);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

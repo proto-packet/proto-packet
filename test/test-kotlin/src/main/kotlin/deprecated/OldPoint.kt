@@ -128,21 +128,28 @@ class OldPoint(
         @Throws(JsonException::class)
         fun readJson(reader: JsonReader): OldPoint {
             reader.enter()
-            reader.beginObject()
             var x: Byte? = null
-            while (reader.hasNext()) {
-                val name: String = reader.nextName()
-                when (name) {
-                    "x" -> {
-                        if (x != null) {
-                            throw Json.repeatedField(reader, name)
+            if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+                reader.beginArray()
+                Json.element(reader, "x")
+                x = Json.readInt(reader, 0, 0xFF).toByte()
+                reader.endArray()
+            } else {
+                reader.beginObject()
+                while (reader.hasNext()) {
+                    val name: String = reader.nextName()
+                    when (name) {
+                        "x" -> {
+                            if (x != null) {
+                                throw Json.repeatedField(reader, name)
+                            }
+                            x = Json.readInt(reader, 0, 0xFF).toByte()
                         }
-                        x = Json.readInt(reader, 0, 0xFF).toByte()
+                        else -> reader.skipValue()
                     }
-                    else -> reader.skipValue()
                 }
+                reader.endObject()
             }
-            reader.endObject()
             if (x == null) {
                 throw Json.missingField(reader, "x")
             }

@@ -81,26 +81,33 @@ func (v *Leaf) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Leaf) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Leaf{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "value":
-				if r.Once(&seen[0]) {
-					v.Value = uint32(r.Uint(32))
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Value = uint32(r.Uint(32))
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "value":
+					if r.Once(&seen[0]) {
+						v.Value = uint32(r.Uint(32))
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "value")
 	}
-	r.Require(seen[0], "value")
 	r.Exit()
 }
 
@@ -315,26 +322,33 @@ func (v *Twig) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Twig) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Twig{}
-	var seen [1]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "leaf":
-				if r.Once(&seen[0]) {
-					v.Leaf.DecodeJSON(r)
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			v.Leaf.DecodeJSON(r)
+		}
+		r.FieldsEnd(1)
+	} else {
+		var seen [1]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "leaf":
+					if r.Once(&seen[0]) {
+						v.Leaf.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
+		r.Require(seen[0], "leaf")
 	}
-	r.Require(seen[0], "leaf")
 	r.Exit()
 }
 
@@ -569,22 +583,32 @@ func (v *Bud) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Bud) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Bud{}
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "leaf":
-				if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
-					v.Leaf.Value.DecodeJSON(r)
-					v.Leaf.Valid = true
+	if r.FieldsStart() {
+		if r.Field(0, 1) {
+			if !r.Null() {
+				v.Leaf.Value.DecodeJSON(r)
+				v.Leaf.Valid = true
+			}
+		}
+		r.FieldsEnd(1)
+	} else {
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "leaf":
+					if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
+						v.Leaf.Value.DecodeJSON(r)
+						v.Leaf.Valid = true
+					}
+				default:
+					r.Skip()
 				}
-			default:
-				r.Skip()
 			}
 		}
 	}
@@ -859,36 +883,51 @@ func (v *Pot) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Pot) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Pot{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "bud":
-				if r.Once(&seen[0]) {
-					v.Bud.DecodeJSON(r)
+	if r.FieldsStart() {
+		if r.Field(0, 2) {
+			v.Bud.DecodeJSON(r)
+		}
+		if r.Field(1, 2) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x0 := protopacket.Grow(&v.Buds)
+					x0.DecodeJSON(r)
 				}
-			case "buds":
-				if r.Once(&seen[1]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Buds)
-							x0.DecodeJSON(r)
-						}
-					}
-				}
-			default:
-				r.Skip()
 			}
 		}
+		r.FieldsEnd(2)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "bud":
+					if r.Once(&seen[0]) {
+						v.Bud.DecodeJSON(r)
+					}
+				case "buds":
+					if r.Once(&seen[1]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x1 := protopacket.Grow(&v.Buds)
+								x1.DecodeJSON(r)
+							}
+						}
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "bud")
+		r.Require(seen[1], "buds")
 	}
-	r.Require(seen[0], "bud")
-	r.Require(seen[1], "buds")
 	r.Exit()
 }
 
@@ -1422,79 +1461,142 @@ func (v *Branch) EncodeJSON(w *protopacket.JSONWriter) {
 	w.Exit()
 }
 
-// DecodeJSON reads the struct from JSON.
+// DecodeJSON reads the struct from JSON, as an object of its fields or an array of them.
 func (v *Branch) DecodeJSON(r *protopacket.JSONReader) {
 	if !r.Enter() {
 		return
 	}
 	*v = Branch{}
-	var seen [2]bool
-	if r.ObjectStart() {
-		for r.More() {
-			switch string(r.Key()) {
-			case "leaf":
-				if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
-					v.Leaf.Value.DecodeJSON(r)
-					v.Leaf.Valid = true
-				}
-			case "twig":
-				if !r.Null() && r.NotRepeated(v.Twig.Valid) {
-					v.Twig.Value.DecodeJSON(r)
-					v.Twig.Valid = true
-				}
-			case "bud":
-				if !r.Null() && r.NotRepeated(v.Bud.Valid) {
-					v.Bud.Value.DecodeJSON(r)
-					v.Bud.Valid = true
-				}
-			case "pair":
-				if !r.Null() && r.NotRepeated(v.Pair.Valid) {
-					i0 := 0
-					if r.ArrayStart() {
-						for r.Next() && r.Below(i0, 2) {
-							v.Pair.Value[i0].DecodeJSON(r)
-							i0++
-						}
-					}
-					r.Len(i0, 2)
-					v.Pair.Valid = true
-				}
-			case "buds":
-				if r.Once(&seen[0]) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x1 := protopacket.Grow(&v.Buds)
-							x1.DecodeJSON(r)
-						}
-					}
-				}
-			case "labels":
-				if r.Once(&seen[1]) {
-					v.Labels = make(map[uint8]Bud)
-					if r.ObjectStart() {
-						for r.More() {
-							var x2 protopacket.Entry[uint8, Bud]
-							x2.Key = uint8(r.KeyUint(8))
-							x2.Value.DecodeJSON(r)
-							if _, ok2 := v.Labels[x2.Key]; ok2 {
-								r.Fail("a repeated key")
-							}
-							v.Labels[x2.Key] = x2.Value
-						}
-					}
-				}
-			case "next":
-				if !r.Null() && r.NotRepeated(v.Next != nil) {
-					v.Next = new(Branch)
-					v.Next.DecodeJSON(r)
-				}
-			default:
-				r.Skip()
+	if r.FieldsStart() {
+		if r.Field(0, 7) {
+			if !r.Null() {
+				v.Leaf.Value.DecodeJSON(r)
+				v.Leaf.Valid = true
 			}
 		}
+		if r.Field(1, 7) {
+			if !r.Null() {
+				v.Twig.Value.DecodeJSON(r)
+				v.Twig.Valid = true
+			}
+		}
+		if r.Field(2, 7) {
+			if !r.Null() {
+				v.Bud.Value.DecodeJSON(r)
+				v.Bud.Valid = true
+			}
+		}
+		if r.Field(3, 7) {
+			if !r.Null() {
+				i0 := 0
+				if r.ArrayStart() {
+					for r.Next() && r.Below(i0, 2) {
+						v.Pair.Value[i0].DecodeJSON(r)
+						i0++
+					}
+				}
+				r.Len(i0, 2)
+				v.Pair.Valid = true
+			}
+		}
+		if r.Field(4, 7) {
+			if r.ArrayStart() {
+				for r.Next() {
+					x1 := protopacket.Grow(&v.Buds)
+					x1.DecodeJSON(r)
+				}
+			}
+		}
+		if r.Field(5, 7) {
+			v.Labels = make(map[uint8]Bud)
+			if r.ObjectStart() {
+				for r.More() {
+					var x2 protopacket.Entry[uint8, Bud]
+					x2.Key = uint8(r.KeyUint(8))
+					x2.Value.DecodeJSON(r)
+					if _, ok2 := v.Labels[x2.Key]; ok2 {
+						r.Fail("a repeated key")
+					}
+					v.Labels[x2.Key] = x2.Value
+				}
+			}
+		}
+		if r.Field(6, 7) {
+			if !r.Null() {
+				v.Next = new(Branch)
+				v.Next.DecodeJSON(r)
+			}
+		}
+		r.FieldsEnd(7)
+	} else {
+		var seen [2]bool
+		if r.ObjectStart() {
+			for r.More() {
+				switch string(r.Key()) {
+				case "leaf":
+					if !r.Null() && r.NotRepeated(v.Leaf.Valid) {
+						v.Leaf.Value.DecodeJSON(r)
+						v.Leaf.Valid = true
+					}
+				case "twig":
+					if !r.Null() && r.NotRepeated(v.Twig.Valid) {
+						v.Twig.Value.DecodeJSON(r)
+						v.Twig.Valid = true
+					}
+				case "bud":
+					if !r.Null() && r.NotRepeated(v.Bud.Valid) {
+						v.Bud.Value.DecodeJSON(r)
+						v.Bud.Valid = true
+					}
+				case "pair":
+					if !r.Null() && r.NotRepeated(v.Pair.Valid) {
+						i3 := 0
+						if r.ArrayStart() {
+							for r.Next() && r.Below(i3, 2) {
+								v.Pair.Value[i3].DecodeJSON(r)
+								i3++
+							}
+						}
+						r.Len(i3, 2)
+						v.Pair.Valid = true
+					}
+				case "buds":
+					if r.Once(&seen[0]) {
+						if r.ArrayStart() {
+							for r.Next() {
+								x4 := protopacket.Grow(&v.Buds)
+								x4.DecodeJSON(r)
+							}
+						}
+					}
+				case "labels":
+					if r.Once(&seen[1]) {
+						v.Labels = make(map[uint8]Bud)
+						if r.ObjectStart() {
+							for r.More() {
+								var x5 protopacket.Entry[uint8, Bud]
+								x5.Key = uint8(r.KeyUint(8))
+								x5.Value.DecodeJSON(r)
+								if _, ok5 := v.Labels[x5.Key]; ok5 {
+									r.Fail("a repeated key")
+								}
+								v.Labels[x5.Key] = x5.Value
+							}
+						}
+					}
+				case "next":
+					if !r.Null() && r.NotRepeated(v.Next != nil) {
+						v.Next = new(Branch)
+						v.Next.DecodeJSON(r)
+					}
+				default:
+					r.Skip()
+				}
+			}
+		}
+		r.Require(seen[0], "buds")
+		r.Require(seen[1], "labels")
 	}
-	r.Require(seen[0], "buds")
-	r.Require(seen[1], "labels")
 	r.Exit()
 }
 

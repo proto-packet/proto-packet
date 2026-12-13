@@ -183,8 +183,18 @@ public final class Prices implements Packet, Comparable<Prices>, PricesView {
      */
     public static Prices readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Prices value = new Prices();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "low");
+            value.low = Scalars.fixed(10, 2).readJson(reader);
+            Json.element(reader, "high");
+            value.high = Scalars.fixed(10, 2).readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

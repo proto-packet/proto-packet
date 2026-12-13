@@ -12,7 +12,7 @@ inline bool operator==(const GreetRequest& a, const GreetRequest& b) {
 }
 
 inline std::strong_ordering operator<=>(const GreetRequest& a, const GreetRequest& b) {
-    return proto_packet::codec::compare_encoded<proto_packet::codec::Type<::services::GreetRequest>>(a, b);
+    return proto_packet::codec::Type<::services::GreetRequest>::compare(a, b);
 }
 
 inline proto_packet::Result<GreetRequestRef> GreetRequestRef::from_bytes(proto_packet::Bytes bytes) {
@@ -135,6 +135,27 @@ inline Error Type<::services::GreetRequest>::validate(Bytes bytes) {
             }
             default: {
                 return Error::None;
+            }
+        }
+    });
+}
+
+inline std::strong_ordering Type<::services::GreetRequest>::compare(const Value& a, const Value& b) {
+    const auto lens = [](const Value& value) {
+        return field_lens<String>(value.name);
+    };
+    const std::optional<FieldLens<1>> a_lens = lens(a);
+    const std::optional<FieldLens<1>> b_lens = lens(b);
+    if (!a_lens || !b_lens) {
+        return compare_unmeasured<Type>(a, b, std::tie(a.name, a.unknown_fields), std::tie(b.name, b.unknown_fields));
+    }
+    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+        switch (index) {
+            case 0: {
+                return compare_field<String>(a.name, b.name);
+            }
+            default: {
+                return std::strong_ordering::equal;
             }
         }
     });

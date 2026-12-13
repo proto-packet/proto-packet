@@ -49,6 +49,7 @@ public final class GeneralFields implements Packet, Comparable<GeneralFields>, G
             Named.message(
                     GeneralFields::decode, GeneralFieldsRef::validate, GeneralFields::readJson);
 
+    private static final int[] TAG_NUMBERS = {1, 2, 3, 4};
     private boolean one;
     private boolean hasOne;
     private UUID two;
@@ -559,7 +560,51 @@ public final class GeneralFields implements Packet, Comparable<GeneralFields>, G
 
     @Override
     public int compareTo(GeneralFields other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order =
+                Messages.compareHeaders(
+                        TAG_NUMBERS,
+                        new int[] {
+                            this.hasOne ? 1 : -1,
+                            this.two != null ? 16 : -1,
+                            this.hasThree ? 4 : -1,
+                            this.four != null ? Scalars.STRING.encodedLength(this.four) : -1
+                        },
+                        this.unknownFields,
+                        new int[] {
+                            other.hasOne ? 1 : -1,
+                            other.two != null ? 16 : -1,
+                            other.hasThree ? 4 : -1,
+                            other.four != null ? Scalars.STRING.encodedLength(other.four) : -1
+                        },
+                        other.unknownFields);
+        if (order != 0) {
+            return order;
+        }
+        if (this.hasOne) {
+            order = Messages.compareLittleEndian((this.one ? 1 : 0), (other.one ? 1 : 0), 1);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.two != null) {
+            order = Scalars.UUID_CODEC.compareEncoded(this.two, other.two);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.hasThree) {
+            order = Messages.compareLittleEndian(this.three, other.three, 4);
+            if (order != 0) {
+                return order;
+            }
+        }
+        if (this.four != null) {
+            order = Scalars.STRING.compareEncoded(this.four, other.four);
+            if (order != 0) {
+                return order;
+            }
+        }
+        return Messages.compareUnknownValues(this.unknownFields, other.unknownFields, 4, 65536);
     }
 
     @Override

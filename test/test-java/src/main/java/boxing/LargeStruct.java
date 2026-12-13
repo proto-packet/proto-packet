@@ -145,8 +145,16 @@ public final class LargeStruct implements Packet, Comparable<LargeStruct>, Large
      */
     public static LargeStruct readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         LargeStruct value = new LargeStruct();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "large");
+            value.large = LARGE_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -374,8 +374,29 @@ public final class TimeOfDayFields
      */
     public static TimeOfDayFields readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         TimeOfDayFields value = new TimeOfDayFields();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "one");
+            value.one = Json.readTimeOfDay(reader);
+            Json.element(reader, "two");
+            if (reader.peek() == JsonReader.Token.NULL) {
+                reader.nextNull();
+            } else {
+                value.two = Json.readTimeOfDay(reader);
+                value.hasTwo = true;
+            }
+            Json.element(reader, "three");
+            value.three = THREE_CODEC.readJson(reader);
+            Json.element(reader, "four");
+            value.four = FOUR_CODEC.readJson(reader);
+            Json.element(reader, "five");
+            value.five = FIVE_CODEC.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

@@ -143,8 +143,16 @@ public final class Holder implements Packet, Comparable<Holder>, HolderView {
      */
     public static Holder readJson(JsonReader reader) throws JsonException {
         reader.enter();
-        reader.beginObject();
         Holder value = new Holder();
+        if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
+            reader.beginArray();
+            Json.element(reader, "point");
+            value.point = OldPoint.readJson(reader);
+            reader.endArray();
+            reader.exit();
+            return value;
+        }
+        reader.beginObject();
         long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();

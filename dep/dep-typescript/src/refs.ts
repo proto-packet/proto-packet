@@ -377,7 +377,7 @@ export abstract class MessageRef<T> extends PacketRef<T> {
   }
 }
 
-/** The view of a case of a variant, which its ref has: its name & its value, or the unknown case. */
+/** The view of a case of a variant, which its ref has: its name & the ref of its value, or the unknown case. */
 export type CaseView = { readonly case: string; readonly value?: unknown } | UnknownCase;
 
 /** Gets the view of the unknown case of a variant from the `start` to the `end`, with its bytes. */
@@ -386,7 +386,7 @@ export function unknownCaseView(r: Reader, start: number, end: number): UnknownC
 }
 
 /**
- * A ref of an encoded variant, which has the case & the view of the value.
+ * A ref of an encoded variant, which has the case & the ref of the value.
  *
  * - Its case & value are read when it is made, so a ref is narrowed by its case like a native value.
  */
@@ -394,7 +394,7 @@ export abstract class VariantRef<T> extends PacketRef<T> {
   /** The name of the case in the code, or `null` when the case is unknown. */
   declare readonly case: string | null;
 
-  /** The view of the value, when the case has one. */
+  /** The ref of the value, when the case has one. */
   declare readonly value?: unknown;
 
   /** The tag number of an unknown case. */

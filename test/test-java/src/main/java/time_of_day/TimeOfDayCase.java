@@ -52,7 +52,16 @@ public sealed interface TimeOfDayCase extends Packet, Comparable<TimeOfDayCase>,
 
     @Override
     default int compareTo(TimeOfDayCase other) {
-        return Messages.compareBytes(this.encode(), other.encode());
+        int order = Messages.compareTags(this.tagNumber(), other.tagNumber());
+        if (order != 0) {
+            return order;
+        }
+        return switch (this) {
+            case One a ->
+                    Messages.compareLittleEndian(
+                            a.value().nanos(), ((One) other).value().nanos(), 8);
+            case Unrecognized a -> a.value().compareUnsigned(((Unrecognized) other).value());
+        };
     }
 
     /**
