@@ -3,6 +3,10 @@ use proto_packet_gen::{GeneratedFile, GeneratedFileQueue};
 use std::fs::{DirEntry, Metadata, ReadDir};
 use std::io::{Error, ErrorKind};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// A counter for unique staging folder names within the process.
+static NEXT_STAGING_ID: AtomicU64 = AtomicU64::new(0);
 
 /// A writer of generated files to a target folder.
 #[must_use]
@@ -18,8 +22,8 @@ impl TargetWriter {
     /// # Note
     /// - The files replace the files of an earlier compile.
     /// - The `target` folder must not exist, or must hold only generated files.
-    /// - A file or a folder in the `target` folder with a name that starts with a `.` is kept.
-    /// - The files are written to a staging folder next to the `target` folder first.
+    /// - A top-level file or folder in the `target` folder starting with `.` is kept.
+    /// - The files are written to a unique staging folder next to the `target` folder first.
     /// - The staging folder then takes the place of the `target` folder.
     /// - So a failed write leaves the `target` folder as it was.
     /// - A file that didn't change keeps its modified time, so Cargo doesn't build it again.
@@ -28,23 +32,67 @@ impl TargetWriter {
             std::fs::canonicalize(target).unwrap_or_else(|_: Error| target.to_path_buf());
         let exists: bool = self.check_target(target.as_path())?;
         let files: Vec<GeneratedFile> = std::iter::from_fn(|| queue.pop()).collect();
-        let staging: PathBuf = self.sibling(target.as_path(), "new")?;
+        let staging: PathBuf = self.create_staging(target.as_path())?;
         if let Err(error) = self.stage_files(target.as_path(), staging.as_path(), &files) {
             // the error of the write is the one to report
             let _: Result<(), Error> = std::fs::remove_dir_all(staging.as_path());
             return Err(error);
         }
-        if exists {
+        let result: Result<(), CompileError> = if exists {
             self.swap(target.as_path(), staging.as_path())
         } else {
             self.move_path(staging.as_path(), target.as_path())
+        };
+        if result.is_err() {
+            let _: Result<(), Error> = std::fs::remove_dir_all(staging.as_path());
         }
+        result
+    }
+
+    /// Creates a new unique staging folder next to the `target` folder.
+    fn create_staging(&self, target: &Path) -> Result<PathBuf, CompileError> {
+        let Some(name) = target.file_name() else {
+            return Err(CompileError::WriteFile {
+                path: target.to_path_buf(),
+                error: Error::new(ErrorKind::InvalidInput, "the target folder has no name"),
+            });
+        };
+        if let Some(parent) = target.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            std::fs::create_dir_all(parent).map_err(|error: Error| CompileError::WriteFile {
+                path: parent.to_path_buf(),
+                error,
+            })?;
+        }
+        let pid: u32 = std::process::id();
+        let name: String = name.to_string_lossy().into_owned();
+        const MAX_ATTEMPTS: usize = 1024;
+        for attempt in 0..MAX_ATTEMPTS {
+            let id: u64 = NEXT_STAGING_ID.fetch_add(1, Ordering::Relaxed);
+            let staging: PathBuf = target.with_file_name(format!(".{name}.packet-new-{pid}-{id}"));
+            match std::fs::create_dir(staging.as_path()) {
+                Ok(()) => return Ok(staging),
+                Err(error)
+                    if error.kind() == ErrorKind::AlreadyExists && attempt + 1 < MAX_ATTEMPTS =>
+                {
+                    continue;
+                }
+                Err(error) => {
+                    return Err(CompileError::WriteFile {
+                        path: staging,
+                        error,
+                    });
+                }
+            }
+        }
+        unreachable!()
     }
 
     /// Gets the path of the folder next to the `target` folder for the `purpose`.
     ///
     /// # Note
-    /// - The folder of the target `src` for the purpose `new` is `.src.packet-new`.
+    /// - The folder of the target `src` for the purpose `old` is `.src.packet-old`.
     fn sibling(&self, target: &Path, purpose: &str) -> Result<PathBuf, CompileError> {
         match target.file_name() {
             Some(name) => {

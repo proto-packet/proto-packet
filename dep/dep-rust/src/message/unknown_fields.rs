@@ -106,9 +106,11 @@ impl UnknownFields {
     /// Adds the `field`.
     ///
     /// # Safety
+    /// - The tag number of the `field` must not be 0.
     /// - The tag number of the `field` must be more than that of every field added before it.
     /// - The type of the message must not have a field with the tag number.
     pub unsafe fn add_unchecked(&mut self, field: FieldRef<'_>) {
+        debug_assert!(field.tag() != 0);
         debug_assert!(
             self.fields
                 .last()

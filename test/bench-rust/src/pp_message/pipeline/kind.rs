@@ -74,7 +74,7 @@ impl Kind {
     }
 }
 
-impl proto_packet::types::Enum for Kind {
+unsafe impl proto_packet::types::Enum for Kind {
     fn from_tag_number(tag_number: std::num::NonZeroU16) -> Self {
         Self::from_tag_number(tag_number)
     }

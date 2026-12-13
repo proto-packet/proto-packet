@@ -39,11 +39,24 @@ mod unrecognized {
 
 impl Ord for Empty {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        match (self, other) {
-            (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
-                    .then_with(|| Ord::cmp(&a.value, &b.value))
-            }
+        match (
+            proto_packet::io::Source::source_len(self).is_ok(),
+            proto_packet::io::Source::source_len(other).is_ok(),
+        ) {
+            (true, true) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+            },
+            (true, false) => std::cmp::Ordering::Less,
+            (false, true) => std::cmp::Ordering::Greater,
+            (false, false) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    Ord::cmp(&a.tag_number, &b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+            },
         }
     }
 }

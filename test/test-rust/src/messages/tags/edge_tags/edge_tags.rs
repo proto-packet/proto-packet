@@ -26,29 +26,21 @@ impl Ord for EdgeTags {
                 proto_packet::support::field_len(message.max.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 65535],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.min.as_ref(),
-                        other.min.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.max.as_ref(),
-                        other.max.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.min, &other.min)
-                    .then_with(|| Ord::cmp(&self.max, &other.max))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 65535],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.min.as_ref(), other.min.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(self.max.as_ref(), other.max.as_ref()),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.min, &other.min)
+                .then_with(|| Ord::cmp(&self.max, &other.max))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

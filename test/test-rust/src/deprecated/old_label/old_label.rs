@@ -20,24 +20,21 @@ impl Ord for OldLabel {
         let lens = |message: &Self| -> Result<[Option<usize>; 1], proto_packet::Error> {
             Ok([proto_packet::support::field_len(message.text.as_ref())?])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.text.as_ref(),
-                        other.text.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.text, &other.text)
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => {
+                    proto_packet::support::cmp_field_bytes(self.text.as_ref(), other.text.as_ref())
+                }
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.text, &other.text)
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

@@ -32,44 +32,39 @@ impl Ord for LineItem {
                 proto_packet::support::field_len(message.discount.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.sku.as_ref(),
-                        other.sku.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.description.as_ref(),
-                        other.description.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.quantity.as_ref(),
-                        other.quantity.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.unit_price.as_ref(),
-                        other.unit_price.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.discount.as_ref(),
-                        other.discount.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.sku, &other.sku)
-                    .then_with(|| Ord::cmp(&self.description, &other.description))
-                    .then_with(|| Ord::cmp(&self.quantity, &other.quantity))
-                    .then_with(|| Ord::cmp(&self.unit_price, &other.unit_price))
-                    .then_with(|| Ord::cmp(&self.discount, &other.discount))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.sku.as_ref(), other.sku.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(
+                    self.description.as_ref(),
+                    other.description.as_ref(),
+                ),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.quantity.as_ref(),
+                    other.quantity.as_ref(),
+                ),
+                3 => proto_packet::support::cmp_field_bytes(
+                    self.unit_price.as_ref(),
+                    other.unit_price.as_ref(),
+                ),
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.discount.as_ref(),
+                    other.discount.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.sku, &other.sku)
+                .then_with(|| Ord::cmp(&self.description, &other.description))
+                .then_with(|| Ord::cmp(&self.quantity, &other.quantity))
+                .then_with(|| Ord::cmp(&self.unit_price, &other.unit_price))
+                .then_with(|| Ord::cmp(&self.discount, &other.discount))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

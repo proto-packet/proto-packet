@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug)]
 pub struct ProjectLayout {
-    sizes: BTreeMap<QualifiedName, Option<usize>>,
+    sizes: BTreeMap<QualifiedName, Option<u64>>,
     enums: BTreeSet<QualifiedName>,
     variants: BTreeSet<QualifiedName>,
 }
@@ -53,7 +53,8 @@ impl ProjectLayout {
                 self.variants.insert(name);
             }
             TypeDec::Enum(_) => {
-                self.sizes.insert(name.clone(), Some(TypeLayout::ENUM_SIZE));
+                self.sizes
+                    .insert(name.clone(), Some(TypeLayout::ENUM_SIZE as u64));
                 self.enums.insert(name);
             }
             TypeDec::Service(_) => {}
@@ -66,7 +67,8 @@ impl ProjectLayout {
         for (name, structure) in order.structs() {
             let struct_layout: StructLayout = StructLayout::new(self, structure);
             if struct_layout.is_fixed_size() {
-                self.sizes.insert(name.clone(), Some(struct_layout.size()));
+                self.sizes
+                    .insert(name.clone(), Some(struct_layout.size_u64()));
             }
         }
     }
@@ -78,7 +80,14 @@ impl ProjectLayout {
     /// Gets the fixed size of the type with the `name`.
     #[must_use]
     pub fn fixed_size(&self, name: QualifiedNameRef<'_>) -> Option<usize> {
-        let size: Option<&Option<usize>> = self.sizes.get(name.value());
+        self.fixed_size_u64(name)
+            .map(|size: u64| usize::try_from(size).unwrap_or(usize::MAX))
+    }
+
+    /// Gets the fixed size of the type with the `name` in `u64` bytes.
+    #[must_use]
+    pub fn fixed_size_u64(&self, name: QualifiedNameRef<'_>) -> Option<u64> {
+        let size: Option<&Option<u64>> = self.sizes.get(name.value());
         debug_assert!(size.is_some(), "the project must be linked");
 
         size.copied().flatten()

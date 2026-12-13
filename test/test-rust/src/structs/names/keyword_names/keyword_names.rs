@@ -166,6 +166,7 @@ unsafe impl proto_packet::io::Element for KeywordNames {
         super::KeywordNamesRef::validate(bytes)
     }
 
+    #[inline]
     fn validate_elements(_bytes: &[u8]) -> Result<(), proto_packet::Error> {
         Ok(())
     }

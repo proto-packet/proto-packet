@@ -63,7 +63,7 @@ impl OneCase {
     }
 }
 
-impl proto_packet::types::Enum for OneCase {
+unsafe impl proto_packet::types::Enum for OneCase {
     fn from_tag_number(tag_number: std::num::NonZeroU16) -> Self {
         Self::from_tag_number(tag_number)
     }

@@ -190,7 +190,11 @@ unsafe impl proto_packet::io::Element for Halves {
         super::HalvesRef::validate(bytes)
     }
 
+    #[inline]
     fn validate_elements(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        if !bytes.len().is_multiple_of(4) {
+            return Err(proto_packet::Error::InvalidList);
+        }
         <proto_packet::types::Float16 as proto_packet::io::Element>::validate_elements(bytes)
     }
 

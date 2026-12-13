@@ -105,8 +105,12 @@ impl Bitset {
     /// Adds the `bit` to the end.
     ///
     /// # Note
-    /// - The 1 bit after the bits moves up one place, & the `bit` takes its place.
+    /// - The 1 bit after the bits moves up one place, and the `bit` takes its place.
+    ///
+    /// # Panics
+    /// Panics if the bitset already holds the maximum number of bits.
     pub fn add_bit(&mut self, bit: bool) {
+        assert!(self.len < BitsetRef::MAX_BITS, "bitset length overflow");
         let index: usize = self.len;
         if index == 0 {
             self.bytes.push(0);

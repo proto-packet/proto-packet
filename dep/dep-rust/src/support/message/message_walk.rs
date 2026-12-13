@@ -88,7 +88,9 @@ impl MessageWalk<'_> {
         let len: usize = self.bytes.len();
         let offset: usize =
             (self.ends + MessageRef::END_SIZE * self.index).min(len - MessageRef::END_SIZE);
-        let end: usize = self.ends + unsafe { decode_u32_unchecked(self.bytes, offset) } as usize;
+        let end: usize = self
+            .ends
+            .wrapping_add(unsafe { decode_u32_unchecked(self.bytes, offset) } as usize);
         select_unpredictable(self.index == self.last, len, end)
     }
 

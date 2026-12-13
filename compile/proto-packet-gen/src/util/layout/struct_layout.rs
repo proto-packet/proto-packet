@@ -7,8 +7,9 @@ use proto_packet_tree::{Struct, StructField, TypeTag};
 pub struct StructLayout {
     fields: Vec<FieldLayout>,
     presences: Vec<FieldPresence>,
-    size: usize,
+    size: u64,
     bit_count: usize,
+    bits_offset: usize,
     tail_count: usize,
     ends_offset: usize,
 }
@@ -41,12 +42,16 @@ impl StructLayout {
     pub fn new(project_layout: &ProjectLayout, structure: &Struct) -> Self {
         let types: Vec<TypeLayout> = Self::type_layouts(project_layout, structure);
         let mut fields: Vec<(usize, FieldLayout)> = Vec::with_capacity(types.len());
-        let offset: usize = Self::add_byte_fields(&types, &mut fields);
+        let byte_offset: u64 =
+            Self::add_byte_fields(project_layout, structure, &types, &mut fields);
+        let bits_offset: usize = usize::try_from(byte_offset).unwrap_or(usize::MAX);
         let (presences, bit_count): (Vec<FieldPresence>, usize) =
-            Self::add_bit_fields(project_layout, structure, &types, offset, &mut fields);
-        let ends_offset: usize = offset.saturating_add(bit_count.div_ceil(8));
+            Self::add_bit_fields(project_layout, structure, &types, bits_offset, &mut fields);
+        let ends_offset_u64: u64 = byte_offset.saturating_add(bit_count.div_ceil(8) as u64);
+        let ends_offset: usize = usize::try_from(ends_offset_u64).unwrap_or(usize::MAX);
         let tail_count: usize = Self::add_tail_fields(&types, ends_offset, &mut fields);
-        let ends_size: usize = Self::END_SIZE.saturating_mul(tail_count.saturating_sub(1));
+        let ends_size_u64: u64 =
+            (Self::END_SIZE as u64).saturating_mul(tail_count.saturating_sub(1) as u64);
         fields.sort_by_key(|(index, _): &(usize, FieldLayout)| *index);
         Self {
             fields: fields
@@ -54,8 +59,9 @@ impl StructLayout {
                 .map(|(_, field): (usize, FieldLayout)| field)
                 .collect(),
             presences,
-            size: ends_offset.saturating_add(ends_size),
+            size: ends_offset_u64.saturating_add(ends_size_u64),
             bit_count,
+            bits_offset,
             tail_count,
             ends_offset,
         }
@@ -73,13 +79,27 @@ impl StructLayout {
     /// Adds the fields stored in whole bytes to the `fields`, where the `types` are their types.
     ///
     /// # Note
-    /// - Returns the offset after the last of them.
-    fn add_byte_fields(types: &[TypeLayout], fields: &mut Vec<(usize, FieldLayout)>) -> usize {
-        let mut offset: usize = 0;
-        for (index, layout) in types.iter().enumerate() {
+    /// - Returns the offset after the last of them in `u64` bytes.
+    fn add_byte_fields(
+        project_layout: &ProjectLayout,
+        structure: &Struct,
+        types: &[TypeLayout],
+        fields: &mut Vec<(usize, FieldLayout)>,
+    ) -> u64 {
+        let mut offset: u64 = 0;
+        for (index, (layout, field)) in types.iter().zip(structure.fields()).enumerate() {
             if let TypeLayout::Bytes { size } = *layout {
-                fields.push((index, FieldLayout::Bytes { offset, size }));
-                offset = offset.saturating_add(size);
+                let exact_size: u64 =
+                    TypeLayout::value_size_u64(project_layout, field.base_type_tag())
+                        .unwrap_or(size as u64);
+                fields.push((
+                    index,
+                    FieldLayout::Bytes {
+                        offset: usize::try_from(offset).unwrap_or(usize::MAX),
+                        size: usize::try_from(exact_size).unwrap_or(usize::MAX),
+                    },
+                ));
+                offset = offset.saturating_add(exact_size);
             }
         }
         offset
@@ -196,7 +216,19 @@ impl StructLayout {
     /// - A struct without a tail is exactly this size.
     #[must_use]
     pub fn size(&self) -> usize {
+        usize::try_from(self.size).unwrap_or(usize::MAX)
+    }
+
+    /// Gets the size of the header in `u64` bytes, saturating at `u64::MAX`.
+    #[must_use]
+    pub const fn size_u64(&self) -> u64 {
         self.size
+    }
+
+    /// Checks if the header is larger than `u32::MAX` bytes.
+    #[must_use]
+    pub const fn is_too_large(&self) -> bool {
+        self.size > u32::MAX as u64
     }
 
     /// Gets the number of bits the struct uses.
@@ -208,7 +240,7 @@ impl StructLayout {
     /// Gets the offset of the first byte of the bits, right before the end list.
     #[must_use]
     pub fn bits_offset(&self) -> usize {
-        self.ends_offset - self.bits_size()
+        self.bits_offset
     }
 
     /// Gets the number of bytes of the bits.
@@ -245,26 +277,28 @@ impl StructLayout {
     /// - The bits of a byte are in order, from bit 0.
     /// - The bits are back to back, so every byte has a bit.
     pub fn bits(&self) -> Vec<Vec<StructBit>> {
-        let first: usize = self.bits_offset();
         let mut bytes: Vec<Vec<StructBit>> = vec![Vec::default(); self.bits_size()];
+        let mut bit_index: usize = 0;
         for (index, (layout, presence)) in self.fields.iter().zip(&self.presences).enumerate() {
-            if let FieldPresence::Bit { offset, bit } = *presence {
-                bytes[offset - first].push(StructBit::new(index, bit, true));
+            if let FieldPresence::Bit { bit, .. } = *presence {
+                bytes[bit_index / 8].push(StructBit::new(index, bit, true));
+                bit_index += 1;
             }
-            if let FieldLayout::Bit { offset, bit } = *layout {
-                bytes[offset - first].push(StructBit::new(index, bit, false));
+            if let FieldLayout::Bit { bit, .. } = *layout {
+                bytes[bit_index / 8].push(StructBit::new(index, bit, false));
+                bit_index += 1;
             }
         }
         bytes
     }
 
-    /// Gets the offset of the last byte of the bits & the number of its bits used, if some aren't.
+    /// Gets the offset of the last byte of the bits and the number of its bits used, if some aren't.
     ///
     /// # Note
-    /// - The unused bits are the high bits of the byte, & they are zeros.
+    /// - The unused bits are the high bits of the byte, and they are zeros.
     #[must_use]
     pub fn partial_bits_byte(&self) -> Option<(usize, usize)> {
         let used: usize = self.bit_count % 8;
-        (used != 0).then(|| (self.ends_offset - 1, used))
+        (used != 0).then(|| (self.bits_offset.saturating_add(self.bits_size() - 1), used))
     }
 }

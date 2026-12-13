@@ -40,6 +40,16 @@ impl CGenerator {
         self
     }
 
+    /// Checks if the `package` is a valid C identifier prefix and file stem.
+    #[must_use]
+    pub fn is_package(package: &str) -> bool {
+        package.starts_with(|c: char| c.is_ascii_alphabetic())
+            && package
+                .chars()
+                .all(|c: char| c.is_ascii_alphanumeric() || c == '_')
+            && !package.contains("__")
+    }
+
     /// Gets the prefix of every global name: the package & a `_`, or nothing.
     fn prefix(&self) -> String {
         self.package

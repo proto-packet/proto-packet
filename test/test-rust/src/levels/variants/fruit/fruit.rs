@@ -69,19 +69,44 @@ mod unrecognized {
 
 impl Ord for Fruit {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        match (self, other) {
-            (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
-                    .then_with(|| Ord::cmp(&a.value, &b.value))
-            }
-            (Self::Seed(a), Self::Seed(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Leaf(a), Self::Leaf(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Bud(a), Self::Bud(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Buds(a), Self::Buds(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Inner(a), Self::Inner(b)) => {
-                proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
-            }
-            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+        match (
+            proto_packet::io::Source::source_len(self).is_ok(),
+            proto_packet::io::Source::source_len(other).is_ok(),
+        ) {
+            (true, true) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+                (Self::Seed(a), Self::Seed(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Leaf(a), Self::Leaf(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Bud(a), Self::Bud(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+                (Self::Buds(a), Self::Buds(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Inner(a), Self::Inner(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(&**a, &**b)
+                }
+                _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+            },
+            (true, false) => std::cmp::Ordering::Less,
+            (false, true) => std::cmp::Ordering::Greater,
+            (false, false) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    Ord::cmp(&a.tag_number, &b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+                (Self::Seed(a), Self::Seed(b)) => Ord::cmp(a, b),
+                (Self::Leaf(a), Self::Leaf(b)) => Ord::cmp(a, b),
+                (Self::Bud(a), Self::Bud(b)) => Ord::cmp(a, b),
+                (Self::Buds(a), Self::Buds(b)) => Ord::cmp(a, b),
+                (Self::Inner(a), Self::Inner(b)) => Ord::cmp(a, b),
+                _ => Ord::cmp(&self.tag_number(), &other.tag_number()),
+            },
         }
     }
 }

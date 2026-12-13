@@ -1,17 +1,19 @@
 use crate::Error;
 use crate::io::Source;
 use crate::support::{
-    FIELD_LEVELS, encode_u16_unchecked, encode_variant_unchecked, variant_len_nested,
+    FIELD_LEVELS, STACK_LEN, encode_u16_unchecked, encode_variant_bytes_unchecked,
+    encode_variant_unchecked, variant_len_nested,
 };
 use crate::variant::VariantRef;
 use std::collections::TryReserveError;
 use std::num::NonZeroU16;
 
-/// Replaces the `bytes` of a variant with the case with the `tag` & the `value`.
+/// Replaces the `bytes` of a variant with the case with the `tag` and the `value`.
 ///
 /// # Note
 /// - The variant is one that nothing holds, so the `value` is a level below the first.
-/// - The allocation of the `bytes` is kept.
+/// - The allocation of the `bytes` is kept when the encoded variant fits on the stack or borrows.
+/// - The `value` is encoded before the `bytes` change, so a panic leaves the `bytes` valid.
 ///
 /// # Errors
 /// - The `value` can't be encoded or needs too many levels.
@@ -22,12 +24,34 @@ where
     S: Source + ?Sized,
 {
     let len: usize = variant_len_nested(value, FIELD_LEVELS)?;
-    bytes
-        .try_reserve(len.saturating_sub(bytes.len()))
+    if let Some(encoded) = value.source_bytes() {
+        debug_assert_eq!(len, VariantRef::TAG_SIZE + encoded.len());
+
+        bytes
+            .try_reserve(len.saturating_sub(bytes.len()))
+            .map_err(|_: TryReserveError| Error::TooLarge)?;
+        bytes.clear();
+        bytes.resize(len, 0);
+        unsafe { encode_variant_bytes_unchecked(tag, encoded, bytes.as_mut_slice()) };
+        return Ok(());
+    }
+    if len <= STACK_LEN {
+        let mut encoded: [u8; STACK_LEN] = [0; STACK_LEN];
+        unsafe { encode_variant_unchecked(tag, value, &mut encoded[..len]) };
+        bytes
+            .try_reserve(len.saturating_sub(bytes.len()))
+            .map_err(|_: TryReserveError| Error::TooLarge)?;
+        bytes.clear();
+        bytes.extend_from_slice(&encoded[..len]);
+        return Ok(());
+    }
+    let mut encoded: Vec<u8> = Vec::new();
+    encoded
+        .try_reserve_exact(len)
         .map_err(|_: TryReserveError| Error::TooLarge)?;
-    bytes.clear();
-    bytes.resize(len, 0);
-    unsafe { encode_variant_unchecked(tag, value, bytes.as_mut_slice()) };
+    encoded.resize(len, 0);
+    unsafe { encode_variant_unchecked(tag, value, encoded.as_mut_slice()) };
+    *bytes = encoded;
     Ok(())
 }
 

@@ -31,34 +31,32 @@ impl Ord for BoxedMessage {
                 proto_packet::support::field_len(message.three.as_deref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.one.as_deref(),
-                        other.one.as_deref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.two.as_deref(),
-                        other.two.as_deref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.three.as_deref(),
-                        other.three.as_deref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.one, &other.one)
-                    .then_with(|| Ord::cmp(&self.two, &other.two))
-                    .then_with(|| Ord::cmp(&self.three, &other.three))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(
+                    self.one.as_deref(),
+                    other.one.as_deref(),
+                ),
+                1 => proto_packet::support::cmp_field_bytes(
+                    self.two.as_deref(),
+                    other.two.as_deref(),
+                ),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.three.as_deref(),
+                    other.three.as_deref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.one, &other.one)
+                .then_with(|| Ord::cmp(&self.two, &other.two))
+                .then_with(|| Ord::cmp(&self.three, &other.three))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

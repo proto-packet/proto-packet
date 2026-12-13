@@ -23,7 +23,9 @@ where
             Some(value) => value.source_len()?,
             None => S::Native::SIZE.unwrap_or(0),
         };
-        Ok(value + presence_size::<S::Native>())
+        value
+            .checked_add(presence_size::<S::Native>())
+            .ok_or(Error::TooLarge)
     }
 
     #[inline]
@@ -32,7 +34,9 @@ where
             Some(value) => value.source_len_nested(levels)?,
             None => S::Native::SIZE.unwrap_or(0),
         };
-        Ok(value + presence_size::<S::Native>())
+        value
+            .checked_add(presence_size::<S::Native>())
+            .ok_or(Error::TooLarge)
     }
 
     #[inline]
@@ -64,7 +68,10 @@ where
 
     const SIZE: Option<usize> = match T::SIZE {
         Some(size) if T::IS_NEVER_ZERO => Some(size),
-        Some(size) => Some(size.saturating_add(1)),
+        Some(size) => match size.checked_add(1) {
+            Some(size) => Some(size),
+            None => panic!("optional element size overflows usize"),
+        },
         None => None,
     };
 

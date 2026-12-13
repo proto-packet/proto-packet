@@ -29,6 +29,18 @@ impl CSharpGenerator {
         self.package = package;
         self
     }
+
+    /// Checks if the `package` is a dotted namespace of C# identifiers.
+    #[must_use]
+    pub fn is_namespace(package: &str) -> bool {
+        !package.is_empty()
+            && package.split('.').all(|name: &str| {
+                name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+                    && name
+                        .chars()
+                        .all(|c: char| c.is_ascii_alphanumeric() || c == '_')
+            })
+    }
 }
 
 impl Generator for CSharpGenerator {

@@ -14,10 +14,12 @@ use crate::support::check_nested_levels;
 /// # Safety
 /// - A write of the value writes the length that [Source::source_len] gives.
 /// - A length that [Source::source_len_nested] gives is that length too.
+/// - When `Self::Native::SIZE` is `Some(size)`, [Source::source_len] must return `Ok(size)`.
 /// - [Source::encode_sources_unchecked] writes each source as a write of it does.
 /// - Each write of the value writes the same bytes.
 /// - The bytes are a valid encoding of a value of the [Source::Native] type.
 /// - The bytes that [Source::source_bytes] gives are the bytes a write of the value writes.
+/// - When the source is ordered for a set or a map, its `Ord` must match [Source::Native].
 pub unsafe trait Source {
     /// The type whose encoding the source writes.
     type Native: Element;

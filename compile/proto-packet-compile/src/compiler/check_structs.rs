@@ -43,7 +43,7 @@ impl Compiler {
         structure: &Struct,
     ) -> Result<(), CompileError> {
         let struct_layout: StructLayout = StructLayout::new(layout, structure);
-        if struct_layout.size() > StructLayout::MAX_SIZE {
+        if struct_layout.is_too_large() {
             return Err(CompileError::StructTooLarge {
                 path: path.to_path_buf(),
                 source: self.read_source(path),

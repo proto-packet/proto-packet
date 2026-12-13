@@ -69,23 +69,46 @@ mod unrecognized {
 
 impl Ord for ShapeTwo {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        match (self, other) {
-            (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
-                    .then_with(|| Ord::cmp(&a.value, &b.value))
-            }
-            (Self::Circle(a), Self::Circle(b)) => {
-                proto_packet::io::Element::cmp_element_bytes(a, b)
-            }
-            (Self::Square(a), Self::Square(b)) => {
-                proto_packet::io::Element::cmp_element_bytes(a, b)
-            }
-            (Self::Text(a), Self::Text(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Flag(a), Self::Flag(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Polygon(a), Self::Polygon(b)) => {
-                proto_packet::io::Element::cmp_element_bytes(a, b)
-            }
-            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+        match (
+            proto_packet::io::Source::source_len(self).is_ok(),
+            proto_packet::io::Source::source_len(other).is_ok(),
+        ) {
+            (true, true) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+                (Self::Circle(a), Self::Circle(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Square(a), Self::Square(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Text(a), Self::Text(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Flag(a), Self::Flag(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Polygon(a), Self::Polygon(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+            },
+            (true, false) => std::cmp::Ordering::Less,
+            (false, true) => std::cmp::Ordering::Greater,
+            (false, false) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    Ord::cmp(&a.tag_number, &b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+                (Self::Circle(a), Self::Circle(b)) => Ord::cmp(a, b),
+                (Self::Square(a), Self::Square(b)) => Ord::cmp(a, b),
+                (Self::Text(a), Self::Text(b)) => Ord::cmp(a, b),
+                (Self::Flag(a), Self::Flag(b)) => Ord::cmp(a, b),
+                (Self::Polygon(a), Self::Polygon(b)) => Ord::cmp(a, b),
+                _ => Ord::cmp(&self.tag_number(), &other.tag_number()),
+            },
         }
     }
 }

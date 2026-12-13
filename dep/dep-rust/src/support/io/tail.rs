@@ -115,19 +115,27 @@ pub unsafe fn set_tail_unchecked(
             EncodedEndList::new_unchecked(tail, count + 1).range_unchecked(index, tail.len());
         ends + range.start..ends + range.end
     };
-    let new_end: usize = start + value.len();
-    if new_end == end {
+    let old_len: usize = end - start;
+    if value.len() == old_len {
         unsafe { bytes.get_unchecked_mut(start..end) }.copy_from_slice(value);
         return Ok(());
     }
-    let new_len: usize = check_struct_len(bytes.len() - (end - start) + value.len())?;
+    let new_len: usize = (bytes.len() - old_len)
+        .checked_add(value.len())
+        .ok_or(Error::TooLarge)
+        .and_then(check_struct_len)?;
     bytes
         .try_reserve(new_len.saturating_sub(bytes.len()))
         .map_err(|_: TryReserveError| Error::TooLarge)?;
     for later in index..count {
         let offset: usize = ends + EncodedEndList::END_SIZE * later;
         let later_end: usize = unsafe { decode_u32_unchecked(bytes, offset) } as usize;
-        unsafe { encode_end_unchecked(later_end + new_end - end, bytes, offset) };
+        let updated_end: usize = if value.len() >= old_len {
+            later_end + (value.len() - old_len)
+        } else {
+            later_end - (old_len - value.len())
+        };
+        unsafe { encode_end_unchecked(updated_end, bytes, offset) };
     }
     bytes.splice(start..end, value.iter().copied());
     Ok(())
@@ -184,7 +192,11 @@ where
         unsafe { value.encode_source_unchecked(&mut encoded[..len]) };
         set(&encoded[..len])
     } else {
-        let mut encoded: Vec<u8> = vec![0; len];
+        let mut encoded: Vec<u8> = Vec::new();
+        encoded
+            .try_reserve_exact(len)
+            .map_err(|_: TryReserveError| Error::TooLarge)?;
+        encoded.resize(len, 0);
         unsafe { value.encode_source_unchecked(encoded.as_mut_slice()) };
         set(encoded.as_slice())
     }

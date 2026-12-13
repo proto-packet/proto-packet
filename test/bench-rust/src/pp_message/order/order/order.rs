@@ -41,58 +41,54 @@ impl Ord for Order {
                 proto_packet::support::field_len(message.notes.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6, 7, 8],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => {
-                        proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref())
-                    }
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.customer.as_ref(),
-                        other.customer.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.items.as_ref(),
-                        other.items.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.attributes.as_ref(),
-                        other.attributes.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.status.as_ref(),
-                        other.status.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.payment.as_ref(),
-                        other.payment.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.created.as_ref(),
-                        other.created.as_ref(),
-                    ),
-                    7 => proto_packet::support::cmp_field_bytes(
-                        self.notes.as_ref(),
-                        other.notes.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.id, &other.id)
-                    .then_with(|| Ord::cmp(&self.customer, &other.customer))
-                    .then_with(|| Ord::cmp(&self.items, &other.items))
-                    .then_with(|| Ord::cmp(&self.attributes, &other.attributes))
-                    .then_with(|| Ord::cmp(&self.status, &other.status))
-                    .then_with(|| Ord::cmp(&self.payment, &other.payment))
-                    .then_with(|| Ord::cmp(&self.created, &other.created))
-                    .then_with(|| Ord::cmp(&self.notes, &other.notes))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5, 6, 7, 8],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(
+                    self.customer.as_ref(),
+                    other.customer.as_ref(),
+                ),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.items.as_ref(),
+                    other.items.as_ref(),
+                ),
+                3 => proto_packet::support::cmp_field_bytes(
+                    self.attributes.as_ref(),
+                    other.attributes.as_ref(),
+                ),
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.status.as_ref(),
+                    other.status.as_ref(),
+                ),
+                5 => proto_packet::support::cmp_field_bytes(
+                    self.payment.as_ref(),
+                    other.payment.as_ref(),
+                ),
+                6 => proto_packet::support::cmp_field_bytes(
+                    self.created.as_ref(),
+                    other.created.as_ref(),
+                ),
+                7 => proto_packet::support::cmp_field_bytes(
+                    self.notes.as_ref(),
+                    other.notes.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.id, &other.id)
+                .then_with(|| Ord::cmp(&self.customer, &other.customer))
+                .then_with(|| Ord::cmp(&self.items, &other.items))
+                .then_with(|| Ord::cmp(&self.attributes, &other.attributes))
+                .then_with(|| Ord::cmp(&self.status, &other.status))
+                .then_with(|| Ord::cmp(&self.payment, &other.payment))
+                .then_with(|| Ord::cmp(&self.created, &other.created))
+                .then_with(|| Ord::cmp(&self.notes, &other.notes))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

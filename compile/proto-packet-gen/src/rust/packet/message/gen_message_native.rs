@@ -2,9 +2,9 @@ use crate::rust::{
     FieldKind, Form, MessageContext, MessageFieldContext, RustGenerator, TypeDecContext, TypedField,
 };
 use code_gen::rust::{
-    Access, Function, ImplBlock, MatchCase, MatchStatement, Receiver, Signature,
-    Struct as RustStruct, StructField as RustField, Var, WithAccess, WithAttributes, WithComments,
-    WithFunctions, WithReceiver, WithResult, WithStructFields, WithUnsafeFlag, WithVarParams,
+    Access, Function, ImplBlock, Receiver, Signature, Struct as RustStruct,
+    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithFunctions,
+    WithReceiver, WithResult, WithStructFields, WithUnsafeFlag, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
 use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
@@ -117,7 +117,7 @@ impl RustGenerator {
             .with_result(Self::ORDERING);
         let cmp: Function = if fields.is_empty() {
             Function::from(signature).with_literal(format!(
-                "{}::cmp_messages(&[], (&[], &self.{1}), (&[], &other.{1}), |_: usize| {2}::Equal)",
+                "{}::cmp_messages(&[], (Some(&[]), &self.{1}), (Some(&[]), &other.{1}), |_: usize| {2}::Equal).unwrap_or_else(|| Ord::cmp(&self.{1}, &other.{1}))",
                 Self::SUPPORT,
                 Self::UNKNOWN_FIELDS,
                 Self::ORDERING
@@ -125,7 +125,7 @@ impl RustGenerator {
         } else {
             Function::from(signature)
                 .with_semi(self.message_lens(&fields))
-                .with_statement(self.message_cmp_by_bytes(context, &fields))
+                .with_literal(self.message_cmp_by_bytes(context, &fields))
         };
         ImplBlock::from(self.form_ident(context, Form::Native))
             .with_for_trait("Ord")
@@ -152,12 +152,12 @@ impl RustGenerator {
         )
     }
 
-    /// Generates the match that compares two messages by the bytes of their `fields`.
+    /// Gets the expression that compares two messages by the bytes of their `fields`.
     fn message_cmp_by_bytes(
         &self,
         context: &MessageContext,
         fields: &[&MessageFieldContext],
-    ) -> MatchStatement {
+    ) -> String {
         let tags: String = self.tag_numbers(context).join(", ");
         let values: String = fields
             .iter()
@@ -176,17 +176,12 @@ impl RustGenerator {
             "match index {{ {values}\n_ => {}::Equal, }}",
             Self::ORDERING
         );
-        let unknown: String = format!("(&a, &self.{0}), (&b, &other.{0})", Self::UNKNOWN_FIELDS);
-        MatchStatement::from("(lens(self), lens(other))")
-            .with_match_case(MatchCase::from("(Ok(a), Ok(b))").with_literal(format!(
-                "{}::cmp_messages(&[{tags}], {unknown}, |index: usize| {values})",
-                Self::SUPPORT
-            )))
-            .with_match_case(MatchCase::from("_").with_literal(format!(
-                "{}::cmp_encoded(self, other).unwrap_or_else(|| {})",
-                Self::SUPPORT,
-                self.message_cmp_by_fields(context)
-            )))
+        format!(
+            "{0}::cmp_messages(&[{tags}], (lens(self).ok().as_ref(), &self.{1}), (lens(other).ok().as_ref(), &other.{1}), |index: usize| {values}).unwrap_or_else(|| {2})",
+            Self::SUPPORT,
+            Self::UNKNOWN_FIELDS,
+            self.message_cmp_by_fields(context)
+        )
     }
 
     /// Gets the expression that compares two messages by their fields & their unknown fields.

@@ -14,10 +14,11 @@ impl Ord for Empty {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
         proto_packet::support::cmp_messages(
             &[],
-            (&[], &self.unknown_fields_),
-            (&[], &other.unknown_fields_),
+            (Some(&[]), &self.unknown_fields_),
+            (Some(&[]), &other.unknown_fields_),
             |_: usize| std::cmp::Ordering::Equal,
         )
+        .unwrap_or_else(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
     }
 }
 

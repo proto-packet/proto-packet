@@ -3,7 +3,9 @@ use crate::rust::{
 };
 use crate::{FieldLayout, ProjectLayout, StructLayout, StructOrder, TypeLayout};
 use code_gen::WithStatements;
-use code_gen::rust::{Function, Signature, Var, WithResult, WithUnsafeFlag, WithVarParams};
+use code_gen::rust::{
+    Function, Signature, Var, WithAttributes, WithResult, WithUnsafeFlag, WithVarParams,
+};
 use proto_packet_tree::{GeneralType, QualifiedName, Struct, StructField, TypeTag, WithTypeTag};
 use std::collections::BTreeMap;
 
@@ -189,15 +191,24 @@ impl RustGenerator {
         if context.levels().is_counted() {
             return None;
         }
+        let size: usize = context.layout().size();
         let (bytes, check): (&str, String) = match plain.check() {
-            PlainCheck::None => ("_bytes", "Ok(())".to_string()),
+            PlainCheck::None if size <= 1 => ("_bytes", "Ok(())".to_string()),
+            PlainCheck::None => ("bytes", "Ok(())".to_string()),
             PlainCheck::Value(check) => ("bytes", self.plain_value_check(check)),
             PlainCheck::Mixed => return None,
         };
         let signature: Signature = Signature::from("validate_elements")
             .with_param(Var::from((bytes, "&[u8]")))
             .with_result(format!("Result<(), {}>", Self::ERROR));
-        Some(Function::from(signature).with_literal(check))
+        let mut function: Function = Function::from(signature).with_attribute("inline");
+        if size > 1 {
+            function.add_literal(format!(
+                "if !bytes.len().is_multiple_of({size}) {{ return Err({}::InvalidList); }}",
+                Self::ERROR
+            ));
+        }
+        Some(function.with_literal(check))
     }
 
     /// Gets the expression that checks the `bytes` as back-to-back values with the `check`.

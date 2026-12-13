@@ -41,58 +41,51 @@ impl Ord for Event {
                 proto_packet::support::field_len(message.flags.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6, 7, 8],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => {
-                        proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref())
-                    }
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.user.as_ref(),
-                        other.user.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.kind.as_ref(),
-                        other.kind.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.count.as_ref(),
-                        other.count.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.page.as_ref(),
-                        other.page.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.price.as_ref(),
-                        other.price.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.region.as_ref(),
-                        other.region.as_ref(),
-                    ),
-                    7 => proto_packet::support::cmp_field_bytes(
-                        self.flags.as_ref(),
-                        other.flags.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.id, &other.id)
-                    .then_with(|| Ord::cmp(&self.user, &other.user))
-                    .then_with(|| Ord::cmp(&self.kind, &other.kind))
-                    .then_with(|| Ord::cmp(&self.count, &other.count))
-                    .then_with(|| Ord::cmp(&self.page, &other.page))
-                    .then_with(|| Ord::cmp(&self.price, &other.price))
-                    .then_with(|| Ord::cmp(&self.region, &other.region))
-                    .then_with(|| Ord::cmp(&self.flags, &other.flags))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5, 6, 7, 8],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref()),
+                1 => {
+                    proto_packet::support::cmp_field_bytes(self.user.as_ref(), other.user.as_ref())
+                }
+                2 => {
+                    proto_packet::support::cmp_field_bytes(self.kind.as_ref(), other.kind.as_ref())
+                }
+                3 => proto_packet::support::cmp_field_bytes(
+                    self.count.as_ref(),
+                    other.count.as_ref(),
+                ),
+                4 => {
+                    proto_packet::support::cmp_field_bytes(self.page.as_ref(), other.page.as_ref())
+                }
+                5 => proto_packet::support::cmp_field_bytes(
+                    self.price.as_ref(),
+                    other.price.as_ref(),
+                ),
+                6 => proto_packet::support::cmp_field_bytes(
+                    self.region.as_ref(),
+                    other.region.as_ref(),
+                ),
+                7 => proto_packet::support::cmp_field_bytes(
+                    self.flags.as_ref(),
+                    other.flags.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.id, &other.id)
+                .then_with(|| Ord::cmp(&self.user, &other.user))
+                .then_with(|| Ord::cmp(&self.kind, &other.kind))
+                .then_with(|| Ord::cmp(&self.count, &other.count))
+                .then_with(|| Ord::cmp(&self.page, &other.page))
+                .then_with(|| Ord::cmp(&self.price, &other.price))
+                .then_with(|| Ord::cmp(&self.region, &other.region))
+                .then_with(|| Ord::cmp(&self.flags, &other.flags))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

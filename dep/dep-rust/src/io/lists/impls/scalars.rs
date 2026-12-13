@@ -188,6 +188,9 @@ macro_rules! impl_value_element {
 
             #[inline]
             fn validate_elements(bytes: &[u8]) -> Result<(), Error> {
+                if $size > 1 && !bytes.len().is_multiple_of($size) {
+                    return Err(Error::InvalidList);
+                }
                 $check_all(bytes)
             }
 

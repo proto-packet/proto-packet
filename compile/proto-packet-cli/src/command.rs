@@ -247,10 +247,7 @@ impl Command {
         })
     }
 
-    /// Checks that the `language` uses the `package` & the `serde` flag, & has a package it needs.
-    ///
-    /// # Note
-    /// - A package of C++ is a namespace. (see [CppGenerator::is_namespace])
+    /// Checks that the `language` uses the `package` and the `serde` flag, and has a package it needs.
     fn check_generator_options(
         &self,
         language: Language,
@@ -259,32 +256,60 @@ impl Command {
     ) -> Result<(), CliError> {
         let has_package: bool = Self::PACKAGE_LANGUAGES.contains(&language);
         if package.is_some() && !has_package {
-            Err(CliError::UnusedOption {
+            return Err(CliError::UnusedOption {
                 language,
                 option: "package",
-            })
-        } else if package.is_none() && language == Language::Go {
-            Err(CliError::MissingOption {
+            });
+        }
+        if package.is_none() && language == Language::Go {
+            return Err(CliError::MissingOption {
                 language,
                 option: "package",
-            })
-        } else if let Some(package) = package
-            && language == Language::Cpp
-            && !CppGenerator::is_namespace(package)
-        {
-            Err(CliError::InvalidOption {
+            });
+        }
+        if let Some(package) = package {
+            self.check_package(language, package)?;
+        }
+        if serde && language != Language::Rust {
+            return Err(CliError::UnusedOption {
+                language,
+                option: "serde",
+            });
+        }
+        Ok(())
+    }
+
+    /// Checks that the `package` is valid for the `language`.
+    fn check_package(&self, language: Language, package: &str) -> Result<(), CliError> {
+        let invalid: Option<&'static str> = match language {
+            Language::C if !CGenerator::is_package(package) => {
+                Some("it isn't a valid C identifier prefix")
+            }
+            Language::Cpp if !CppGenerator::is_namespace(package) => {
+                Some("it isn't a namespace of identifiers C++ doesn't reserve")
+            }
+            Language::CSharp if !CSharpGenerator::is_namespace(package) => {
+                Some("it isn't a valid C# namespace")
+            }
+            Language::Go if !GoGenerator::is_import_path(package) => {
+                Some("it isn't a valid Go import path")
+            }
+            Language::Java if !JavaGenerator::is_package(package) => {
+                Some("it isn't a valid Java package")
+            }
+            Language::Kotlin if !KotlinGenerator::is_package(package) => {
+                Some("it isn't a valid Kotlin package")
+            }
+            _ => None,
+        };
+        match invalid {
+            Some(message) => Err(CliError::InvalidOption {
                 language,
                 option: "package",
                 value: package.to_string(),
-                message: "it isn't a namespace of identifiers C++ doesn't reserve",
-            })
-        } else if serde && language != Language::Rust {
-            Err(CliError::UnusedOption {
-                language,
-                option: "serde",
-            })
-        } else {
-            Ok(())
+                message,
+            }),
+            None => Ok(()),
         }
     }
 }

@@ -99,22 +99,58 @@ mod unrecognized {
 
 impl Ord for IntegerCases {
     fn cmp(&self, other: &Self) -> std::cmp::Ordering {
-        match (self, other) {
-            (Self::Unrecognized(a), Self::Unrecognized(b)) => {
-                proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
-                    .then_with(|| Ord::cmp(&a.value, &b.value))
-            }
-            (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Three(a), Self::Three(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Four(a), Self::Four(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Five(a), Self::Five(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Six(a), Self::Six(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Seven(a), Self::Seven(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Eight(a), Self::Eight(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Nine(a), Self::Nine(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            (Self::Ten(a), Self::Ten(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
-            _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+        match (
+            proto_packet::io::Source::source_len(self).is_ok(),
+            proto_packet::io::Source::source_len(other).is_ok(),
+        ) {
+            (true, true) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    proto_packet::support::cmp_tags(a.tag_number, b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+                (Self::One(a), Self::One(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+                (Self::Two(a), Self::Two(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+                (Self::Three(a), Self::Three(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Four(a), Self::Four(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Five(a), Self::Five(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Six(a), Self::Six(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+                (Self::Seven(a), Self::Seven(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Eight(a), Self::Eight(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Nine(a), Self::Nine(b)) => {
+                    proto_packet::io::Element::cmp_element_bytes(a, b)
+                }
+                (Self::Ten(a), Self::Ten(b)) => proto_packet::io::Element::cmp_element_bytes(a, b),
+                _ => proto_packet::support::cmp_tags(self.tag_number(), other.tag_number()),
+            },
+            (true, false) => std::cmp::Ordering::Less,
+            (false, true) => std::cmp::Ordering::Greater,
+            (false, false) => match (self, other) {
+                (Self::Unrecognized(a), Self::Unrecognized(b)) => {
+                    Ord::cmp(&a.tag_number, &b.tag_number)
+                        .then_with(|| Ord::cmp(&a.value, &b.value))
+                }
+                (Self::One(a), Self::One(b)) => Ord::cmp(a, b),
+                (Self::Two(a), Self::Two(b)) => Ord::cmp(a, b),
+                (Self::Three(a), Self::Three(b)) => Ord::cmp(a, b),
+                (Self::Four(a), Self::Four(b)) => Ord::cmp(a, b),
+                (Self::Five(a), Self::Five(b)) => Ord::cmp(a, b),
+                (Self::Six(a), Self::Six(b)) => Ord::cmp(a, b),
+                (Self::Seven(a), Self::Seven(b)) => Ord::cmp(a, b),
+                (Self::Eight(a), Self::Eight(b)) => Ord::cmp(a, b),
+                (Self::Nine(a), Self::Nine(b)) => Ord::cmp(a, b),
+                (Self::Ten(a), Self::Ten(b)) => Ord::cmp(a, b),
+                _ => Ord::cmp(&self.tag_number(), &other.tag_number()),
+            },
         }
     }
 }

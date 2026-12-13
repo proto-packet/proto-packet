@@ -1,22 +1,27 @@
 use crate::Error;
 use crate::io::Element;
 use crate::message::{MessageRef, UnknownFields};
-use crate::support::cmp_le_bytes;
+use crate::support::{FIELD_LEVELS, cmp_le_bytes};
 use std::cmp::Ordering;
 
 /// Gets the encoded length of the `value` of a field, when a message has the field.
 ///
+/// # Note
+/// - A field is a level below its message, so it gets one fewer level than a standalone value.
+///
 /// # Errors
-/// Returns an error if the `value` can't be encoded.
+/// Returns an error if the `value` can't be encoded or needs too many levels.
 #[inline]
 pub fn field_len<T>(value: Option<&T>) -> Result<Option<usize>, Error>
 where
     T: Element,
 {
-    value.map(T::source_len).transpose()
+    value
+        .map(|value: &T| value.source_len_nested(FIELD_LEVELS))
+        .transpose()
 }
 
-/// Compares the values `a` & `b` of a field of two messages by their encoded bytes.
+/// Compares the values `a` and `b` of a field of two messages by their encoded bytes.
 ///
 /// # Note
 /// - The values are compared when both messages have the field.
@@ -32,48 +37,79 @@ where
     }
 }
 
-/// Compares two native messages `a` & `b` by their encoded bytes, without writing them.
+/// Compares two native messages `a` and `b` by their encoded bytes, without writing them.
+///
+/// Returns `None` when neither message can be encoded.
 ///
 /// # Note
 /// - The `tags` are the tag numbers of the fields of the message type, in order.
-/// - Each message is given as the lengths of the fields it has, & its unknown fields.
+/// - Each message gives the lengths of its known fields if all can be encoded, and unknown fields.
 /// - The `cmp_known` function compares the values of the field at an index of the `tags`.
 /// - Both messages have the field that `cmp_known` compares.
-/// - The bytes are compared in their order: the header & then the values.
-/// - The header is the count of high tags, the bits, the high tags & the ends.
-/// - So the values are only compared when both messages have the same fields & ends.
+/// - A message that can't be encoded comes after one that can.
+/// - The bytes are compared in their order.
+/// - The header comes first and then the values.
+/// - The header is the count of high tags, the bits, the high tags, and the ends.
+/// - So the values are only compared when both messages have the same fields and ends.
 /// - With the same ends, every value but the last has the same length in both messages.
 pub fn cmp_messages<const N: usize, F>(
     tags: &[u16; N],
-    a: (&[Option<usize>; N], &UnknownFields),
-    b: (&[Option<usize>; N], &UnknownFields),
+    a: (Option<&[Option<usize>; N]>, &UnknownFields),
+    b: (Option<&[Option<usize>; N]>, &UnknownFields),
     cmp_known: F,
-) -> Ordering
+) -> Option<Ordering>
 where
     F: Fn(usize) -> Ordering,
 {
-    let a_fields: Fields<'_> = Fields::new(tags, a.0, a.1);
-    let b_fields: Fields<'_> = Fields::new(tags, b.0, b.1);
-    let (a_count, b_count): (usize, usize) = (a_fields.clone().count(), b_fields.clone().count());
+    let a_ready: Option<(Fields<'_>, usize, usize)> = a.0.and_then(|lens: &[Option<usize>; N]| {
+        let fields: Fields<'_> = Fields::new(tags, lens, a.1);
+        let (count, high): (usize, usize) = message_counts(fields.clone())?;
+        Some((fields, count, high))
+    });
+    let b_ready: Option<(Fields<'_>, usize, usize)> = b.0.and_then(|lens: &[Option<usize>; N]| {
+        let fields: Fields<'_> = Fields::new(tags, lens, b.1);
+        let (count, high): (usize, usize) = message_counts(fields.clone())?;
+        Some((fields, count, high))
+    });
+    let ((a_fields, a_count, a_high), (b_fields, b_count, b_high)) = match (a_ready, b_ready) {
+        (Some(a), Some(b)) => (a, b),
+        (Some(_), None) => return Some(Ordering::Less),
+        (None, Some(_)) => return Some(Ordering::Greater),
+        (None, None) => return None,
+    };
     if a_count == 0 || b_count == 0 {
-        return a_count.min(1).cmp(&b_count.min(1));
+        return Some(a_count.min(1).cmp(&b_count.min(1)));
     }
-    let (a_high, b_high): (usize, usize) = (high_len(a_fields.clone()), high_len(b_fields.clone()));
-    cmp_le_bytes(a_high as u64, b_high as u64, MessageRef::TAG_SIZE)
-        .then_with(|| {
-            let (a_bits, b_bits): (u64, u64) = (bits(a_fields.clone()), bits(b_fields.clone()));
-            cmp_le_bytes(a_bits, b_bits, MessageRef::BITS_SIZE)
-        })
-        .then_with(|| cmp_high_tags(a_fields.clone(), b_fields.clone()))
-        .then_with(|| cmp_ends(a_fields.clone(), b_fields.clone(), a_count - 1))
-        .then_with(|| cmp_values(a_fields, b_fields, cmp_known))
+    Some(
+        cmp_le_bytes(a_high as u64, b_high as u64, MessageRef::TAG_SIZE)
+            .then_with(|| {
+                let (a_bits, b_bits): (u64, u64) = (bits(a_fields.clone()), bits(b_fields.clone()));
+                cmp_le_bytes(a_bits, b_bits, MessageRef::BITS_SIZE)
+            })
+            .then_with(|| cmp_high_tags(a_fields.clone(), b_fields.clone()))
+            .then_with(|| cmp_ends(a_fields.clone(), b_fields.clone(), a_count - 1))
+            .then_with(|| cmp_values(a_fields, b_fields, cmp_known)),
+    )
 }
 
-/// Gets the number of the `fields` with a high tag.
-fn high_len(fields: Fields<'_>) -> usize {
-    fields
-        .filter(|field: &Field<'_>| !MessageRef::is_bit_tag(field.tag))
-        .count()
+/// Gets the field count and the high-tag count of the `fields`, if the message can be encoded.
+fn message_counts(fields: Fields<'_>) -> Option<(usize, usize)> {
+    let mut count: usize = 0;
+    let mut high: usize = 0;
+    let mut values: u64 = 0;
+    for field in fields {
+        count += 1;
+        high += usize::from(!MessageRef::is_bit_tag(field.tag));
+        values = values.saturating_add(field.len as u64);
+    }
+    if count == 0 {
+        return Some((0, 0));
+    }
+    if count > u16::MAX as usize {
+        return None;
+    }
+    let len: u64 = (MessageRef::header_size(count, high) as u64).saturating_add(values);
+    (len <= u64::from(u32::MAX)).then_some((count, high))
 }
 
 /// Gets the bits of the `fields`.

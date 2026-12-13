@@ -109,6 +109,9 @@ pub enum ParseErrorReason {
 
     /// A character isn't part of any token.
     UnrecognizedCharacter,
+
+    /// A type tag is nested deeper than the parser allows.
+    TypeTagTooDeep,
 }
 
 impl ParseErrorReason {
@@ -153,6 +156,7 @@ impl ParseErrorReason {
             Self::MisplacedReserved => "P_MISPLACED_RESERVED",
             Self::ImportAfterTypeDeclaration => "P_IMPORT_AFTER_TYPE_DECLARATION",
             Self::UnrecognizedCharacter => "P_UNRECOGNIZED_CHARACTER",
+            Self::TypeTagTooDeep => "P_TYPE_TAG_TOO_DEEP",
         }
     }
 
@@ -197,6 +201,7 @@ impl ParseErrorReason {
             Self::MisplacedReserved => "the reserved statements of a type go before its members",
             Self::ImportAfterTypeDeclaration => "imports must come before the type declarations",
             Self::UnrecognizedCharacter => "unrecognized character",
+            Self::TypeTagTooDeep => "the type is nested too deep",
         }
     }
 

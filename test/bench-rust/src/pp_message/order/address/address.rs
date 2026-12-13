@@ -29,39 +29,33 @@ impl Ord for Address {
                 proto_packet::support::field_len(message.country.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.street.as_ref(),
-                        other.street.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.city.as_ref(),
-                        other.city.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.zip.as_ref(),
-                        other.zip.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.country.as_ref(),
-                        other.country.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.street, &other.street)
-                    .then_with(|| Ord::cmp(&self.city, &other.city))
-                    .then_with(|| Ord::cmp(&self.zip, &other.zip))
-                    .then_with(|| Ord::cmp(&self.country, &other.country))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(
+                    self.street.as_ref(),
+                    other.street.as_ref(),
+                ),
+                1 => {
+                    proto_packet::support::cmp_field_bytes(self.city.as_ref(), other.city.as_ref())
+                }
+                2 => proto_packet::support::cmp_field_bytes(self.zip.as_ref(), other.zip.as_ref()),
+                3 => proto_packet::support::cmp_field_bytes(
+                    self.country.as_ref(),
+                    other.country.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.street, &other.street)
+                .then_with(|| Ord::cmp(&self.city, &other.city))
+                .then_with(|| Ord::cmp(&self.zip, &other.zip))
+                .then_with(|| Ord::cmp(&self.country, &other.country))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

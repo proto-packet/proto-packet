@@ -113,182 +113,84 @@ impl Ord for HighTags {
                 proto_packet::support::field_len(message.f32.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[
-                    101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116,
-                    117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132,
-                ],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.f01.as_ref(),
-                        other.f01.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.f02.as_ref(),
-                        other.f02.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.f03.as_ref(),
-                        other.f03.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.f04.as_ref(),
-                        other.f04.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.f05.as_ref(),
-                        other.f05.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.f06.as_ref(),
-                        other.f06.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.f07.as_ref(),
-                        other.f07.as_ref(),
-                    ),
-                    7 => proto_packet::support::cmp_field_bytes(
-                        self.f08.as_ref(),
-                        other.f08.as_ref(),
-                    ),
-                    8 => proto_packet::support::cmp_field_bytes(
-                        self.f09.as_ref(),
-                        other.f09.as_ref(),
-                    ),
-                    9 => proto_packet::support::cmp_field_bytes(
-                        self.f10.as_ref(),
-                        other.f10.as_ref(),
-                    ),
-                    10 => proto_packet::support::cmp_field_bytes(
-                        self.f11.as_ref(),
-                        other.f11.as_ref(),
-                    ),
-                    11 => proto_packet::support::cmp_field_bytes(
-                        self.f12.as_ref(),
-                        other.f12.as_ref(),
-                    ),
-                    12 => proto_packet::support::cmp_field_bytes(
-                        self.f13.as_ref(),
-                        other.f13.as_ref(),
-                    ),
-                    13 => proto_packet::support::cmp_field_bytes(
-                        self.f14.as_ref(),
-                        other.f14.as_ref(),
-                    ),
-                    14 => proto_packet::support::cmp_field_bytes(
-                        self.f15.as_ref(),
-                        other.f15.as_ref(),
-                    ),
-                    15 => proto_packet::support::cmp_field_bytes(
-                        self.f16.as_ref(),
-                        other.f16.as_ref(),
-                    ),
-                    16 => proto_packet::support::cmp_field_bytes(
-                        self.f17.as_ref(),
-                        other.f17.as_ref(),
-                    ),
-                    17 => proto_packet::support::cmp_field_bytes(
-                        self.f18.as_ref(),
-                        other.f18.as_ref(),
-                    ),
-                    18 => proto_packet::support::cmp_field_bytes(
-                        self.f19.as_ref(),
-                        other.f19.as_ref(),
-                    ),
-                    19 => proto_packet::support::cmp_field_bytes(
-                        self.f20.as_ref(),
-                        other.f20.as_ref(),
-                    ),
-                    20 => proto_packet::support::cmp_field_bytes(
-                        self.f21.as_ref(),
-                        other.f21.as_ref(),
-                    ),
-                    21 => proto_packet::support::cmp_field_bytes(
-                        self.f22.as_ref(),
-                        other.f22.as_ref(),
-                    ),
-                    22 => proto_packet::support::cmp_field_bytes(
-                        self.f23.as_ref(),
-                        other.f23.as_ref(),
-                    ),
-                    23 => proto_packet::support::cmp_field_bytes(
-                        self.f24.as_ref(),
-                        other.f24.as_ref(),
-                    ),
-                    24 => proto_packet::support::cmp_field_bytes(
-                        self.f25.as_ref(),
-                        other.f25.as_ref(),
-                    ),
-                    25 => proto_packet::support::cmp_field_bytes(
-                        self.f26.as_ref(),
-                        other.f26.as_ref(),
-                    ),
-                    26 => proto_packet::support::cmp_field_bytes(
-                        self.f27.as_ref(),
-                        other.f27.as_ref(),
-                    ),
-                    27 => proto_packet::support::cmp_field_bytes(
-                        self.f28.as_ref(),
-                        other.f28.as_ref(),
-                    ),
-                    28 => proto_packet::support::cmp_field_bytes(
-                        self.f29.as_ref(),
-                        other.f29.as_ref(),
-                    ),
-                    29 => proto_packet::support::cmp_field_bytes(
-                        self.f30.as_ref(),
-                        other.f30.as_ref(),
-                    ),
-                    30 => proto_packet::support::cmp_field_bytes(
-                        self.f31.as_ref(),
-                        other.f31.as_ref(),
-                    ),
-                    31 => proto_packet::support::cmp_field_bytes(
-                        self.f32.as_ref(),
-                        other.f32.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.f01, &other.f01)
-                    .then_with(|| Ord::cmp(&self.f02, &other.f02))
-                    .then_with(|| Ord::cmp(&self.f03, &other.f03))
-                    .then_with(|| Ord::cmp(&self.f04, &other.f04))
-                    .then_with(|| Ord::cmp(&self.f05, &other.f05))
-                    .then_with(|| Ord::cmp(&self.f06, &other.f06))
-                    .then_with(|| Ord::cmp(&self.f07, &other.f07))
-                    .then_with(|| Ord::cmp(&self.f08, &other.f08))
-                    .then_with(|| Ord::cmp(&self.f09, &other.f09))
-                    .then_with(|| Ord::cmp(&self.f10, &other.f10))
-                    .then_with(|| Ord::cmp(&self.f11, &other.f11))
-                    .then_with(|| Ord::cmp(&self.f12, &other.f12))
-                    .then_with(|| Ord::cmp(&self.f13, &other.f13))
-                    .then_with(|| Ord::cmp(&self.f14, &other.f14))
-                    .then_with(|| Ord::cmp(&self.f15, &other.f15))
-                    .then_with(|| Ord::cmp(&self.f16, &other.f16))
-                    .then_with(|| Ord::cmp(&self.f17, &other.f17))
-                    .then_with(|| Ord::cmp(&self.f18, &other.f18))
-                    .then_with(|| Ord::cmp(&self.f19, &other.f19))
-                    .then_with(|| Ord::cmp(&self.f20, &other.f20))
-                    .then_with(|| Ord::cmp(&self.f21, &other.f21))
-                    .then_with(|| Ord::cmp(&self.f22, &other.f22))
-                    .then_with(|| Ord::cmp(&self.f23, &other.f23))
-                    .then_with(|| Ord::cmp(&self.f24, &other.f24))
-                    .then_with(|| Ord::cmp(&self.f25, &other.f25))
-                    .then_with(|| Ord::cmp(&self.f26, &other.f26))
-                    .then_with(|| Ord::cmp(&self.f27, &other.f27))
-                    .then_with(|| Ord::cmp(&self.f28, &other.f28))
-                    .then_with(|| Ord::cmp(&self.f29, &other.f29))
-                    .then_with(|| Ord::cmp(&self.f30, &other.f30))
-                    .then_with(|| Ord::cmp(&self.f31, &other.f31))
-                    .then_with(|| Ord::cmp(&self.f32, &other.f32))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[
+                101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116,
+                117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132,
+            ],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.f01.as_ref(), other.f01.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(self.f02.as_ref(), other.f02.as_ref()),
+                2 => proto_packet::support::cmp_field_bytes(self.f03.as_ref(), other.f03.as_ref()),
+                3 => proto_packet::support::cmp_field_bytes(self.f04.as_ref(), other.f04.as_ref()),
+                4 => proto_packet::support::cmp_field_bytes(self.f05.as_ref(), other.f05.as_ref()),
+                5 => proto_packet::support::cmp_field_bytes(self.f06.as_ref(), other.f06.as_ref()),
+                6 => proto_packet::support::cmp_field_bytes(self.f07.as_ref(), other.f07.as_ref()),
+                7 => proto_packet::support::cmp_field_bytes(self.f08.as_ref(), other.f08.as_ref()),
+                8 => proto_packet::support::cmp_field_bytes(self.f09.as_ref(), other.f09.as_ref()),
+                9 => proto_packet::support::cmp_field_bytes(self.f10.as_ref(), other.f10.as_ref()),
+                10 => proto_packet::support::cmp_field_bytes(self.f11.as_ref(), other.f11.as_ref()),
+                11 => proto_packet::support::cmp_field_bytes(self.f12.as_ref(), other.f12.as_ref()),
+                12 => proto_packet::support::cmp_field_bytes(self.f13.as_ref(), other.f13.as_ref()),
+                13 => proto_packet::support::cmp_field_bytes(self.f14.as_ref(), other.f14.as_ref()),
+                14 => proto_packet::support::cmp_field_bytes(self.f15.as_ref(), other.f15.as_ref()),
+                15 => proto_packet::support::cmp_field_bytes(self.f16.as_ref(), other.f16.as_ref()),
+                16 => proto_packet::support::cmp_field_bytes(self.f17.as_ref(), other.f17.as_ref()),
+                17 => proto_packet::support::cmp_field_bytes(self.f18.as_ref(), other.f18.as_ref()),
+                18 => proto_packet::support::cmp_field_bytes(self.f19.as_ref(), other.f19.as_ref()),
+                19 => proto_packet::support::cmp_field_bytes(self.f20.as_ref(), other.f20.as_ref()),
+                20 => proto_packet::support::cmp_field_bytes(self.f21.as_ref(), other.f21.as_ref()),
+                21 => proto_packet::support::cmp_field_bytes(self.f22.as_ref(), other.f22.as_ref()),
+                22 => proto_packet::support::cmp_field_bytes(self.f23.as_ref(), other.f23.as_ref()),
+                23 => proto_packet::support::cmp_field_bytes(self.f24.as_ref(), other.f24.as_ref()),
+                24 => proto_packet::support::cmp_field_bytes(self.f25.as_ref(), other.f25.as_ref()),
+                25 => proto_packet::support::cmp_field_bytes(self.f26.as_ref(), other.f26.as_ref()),
+                26 => proto_packet::support::cmp_field_bytes(self.f27.as_ref(), other.f27.as_ref()),
+                27 => proto_packet::support::cmp_field_bytes(self.f28.as_ref(), other.f28.as_ref()),
+                28 => proto_packet::support::cmp_field_bytes(self.f29.as_ref(), other.f29.as_ref()),
+                29 => proto_packet::support::cmp_field_bytes(self.f30.as_ref(), other.f30.as_ref()),
+                30 => proto_packet::support::cmp_field_bytes(self.f31.as_ref(), other.f31.as_ref()),
+                31 => proto_packet::support::cmp_field_bytes(self.f32.as_ref(), other.f32.as_ref()),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.f01, &other.f01)
+                .then_with(|| Ord::cmp(&self.f02, &other.f02))
+                .then_with(|| Ord::cmp(&self.f03, &other.f03))
+                .then_with(|| Ord::cmp(&self.f04, &other.f04))
+                .then_with(|| Ord::cmp(&self.f05, &other.f05))
+                .then_with(|| Ord::cmp(&self.f06, &other.f06))
+                .then_with(|| Ord::cmp(&self.f07, &other.f07))
+                .then_with(|| Ord::cmp(&self.f08, &other.f08))
+                .then_with(|| Ord::cmp(&self.f09, &other.f09))
+                .then_with(|| Ord::cmp(&self.f10, &other.f10))
+                .then_with(|| Ord::cmp(&self.f11, &other.f11))
+                .then_with(|| Ord::cmp(&self.f12, &other.f12))
+                .then_with(|| Ord::cmp(&self.f13, &other.f13))
+                .then_with(|| Ord::cmp(&self.f14, &other.f14))
+                .then_with(|| Ord::cmp(&self.f15, &other.f15))
+                .then_with(|| Ord::cmp(&self.f16, &other.f16))
+                .then_with(|| Ord::cmp(&self.f17, &other.f17))
+                .then_with(|| Ord::cmp(&self.f18, &other.f18))
+                .then_with(|| Ord::cmp(&self.f19, &other.f19))
+                .then_with(|| Ord::cmp(&self.f20, &other.f20))
+                .then_with(|| Ord::cmp(&self.f21, &other.f21))
+                .then_with(|| Ord::cmp(&self.f22, &other.f22))
+                .then_with(|| Ord::cmp(&self.f23, &other.f23))
+                .then_with(|| Ord::cmp(&self.f24, &other.f24))
+                .then_with(|| Ord::cmp(&self.f25, &other.f25))
+                .then_with(|| Ord::cmp(&self.f26, &other.f26))
+                .then_with(|| Ord::cmp(&self.f27, &other.f27))
+                .then_with(|| Ord::cmp(&self.f28, &other.f28))
+                .then_with(|| Ord::cmp(&self.f29, &other.f29))
+                .then_with(|| Ord::cmp(&self.f30, &other.f30))
+                .then_with(|| Ord::cmp(&self.f31, &other.f31))
+                .then_with(|| Ord::cmp(&self.f32, &other.f32))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

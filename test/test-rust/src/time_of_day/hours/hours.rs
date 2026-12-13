@@ -199,7 +199,11 @@ unsafe impl proto_packet::io::Element for Hours {
         super::HoursRef::validate(bytes)
     }
 
+    #[inline]
     fn validate_elements(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        if !bytes.len().is_multiple_of(16) {
+            return Err(proto_packet::Error::InvalidList);
+        }
         <proto_packet::types::TimeOfDay as proto_packet::io::Element>::validate_elements(bytes)
     }
 

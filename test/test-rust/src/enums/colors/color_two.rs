@@ -87,7 +87,7 @@ impl ColorTwo {
     }
 }
 
-impl proto_packet::types::Enum for ColorTwo {
+unsafe impl proto_packet::types::Enum for ColorTwo {
     fn from_tag_number(tag_number: std::num::NonZeroU16) -> Self {
         Self::from_tag_number(tag_number)
     }

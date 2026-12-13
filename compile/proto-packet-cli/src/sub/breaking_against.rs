@@ -3,7 +3,7 @@ use crate::{CliError, Command};
 use clerr::Report;
 use proto_packet_compile::{CompileError, FileChanges, ProjectReader};
 use std::io::Error;
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use std::process::Output;
 
 impl Command {
@@ -71,7 +71,10 @@ impl Command {
     /// - The files are at the same paths from the `target` folder as from the `source` folder.
     /// - A symbolic link isn't a schema file, & is left out.
     fn write_at_ref(&self, source: &Path, git_ref: &str, target: &Path) -> Result<usize, CliError> {
-        let listing: Vec<u8> = self.git(source, &["ls-tree", "-r", "-z", git_ref])?;
+        let listing: Vec<u8> = self.git(
+            source,
+            &["ls-tree", "-r", "-z", "--end-of-options", git_ref],
+        )?;
         let blobs: Vec<(String, String)> = self.schema_blobs(listing.as_slice());
         for (object, file) in &blobs {
             let bytes: Vec<u8> = self.git(source, &["cat-file", "blob", object.as_str()])?;
@@ -80,22 +83,44 @@ impl Command {
         Ok(blobs.len())
     }
 
-    /// Gets the object & the path of each schema file of the `listing` of `git ls-tree -r -z`.
+    /// Gets the object and the path of each schema file of the `listing` of `git ls-tree -r -z`.
     fn schema_blobs(&self, listing: &[u8]) -> Vec<(String, String)> {
         let extension: String = format!(".{}", ProjectReader::SCHEMA_EXTENSION);
         listing
             .split(|byte: &u8| *byte == 0)
             .filter_map(|entry: &[u8]| {
-                let entry: String = String::from_utf8_lossy(entry).into_owned();
+                let entry: &str = std::str::from_utf8(entry).ok()?;
                 let (info, file): (&str, &str) = entry.split_once('\t')?;
                 let parts: Vec<&str> = info.split(' ').collect();
                 let [mode, "blob", object] = parts.as_slice() else {
                     return None;
                 };
-                let is_schema: bool = *mode != "120000" && file.ends_with(extension.as_str());
+                let is_object: bool =
+                    !object.is_empty() && object.bytes().all(|byte: u8| byte.is_ascii_hexdigit());
+                let is_schema: bool = *mode != "120000"
+                    && is_object
+                    && file.ends_with(extension.as_str())
+                    && Self::is_safe_schema_path(Path::new(file));
                 is_schema.then(|| (object.to_string(), file.to_string()))
             })
             .collect()
+    }
+
+    /// Checks that the `path` stays inside the temporary folder and has no dot entries.
+    fn is_safe_schema_path(path: &Path) -> bool {
+        let mut has_component: bool = false;
+        for component in path.components() {
+            match component {
+                Component::Normal(name) => {
+                    if name.to_str().is_none_or(|text: &str| text.starts_with('.')) {
+                        return false;
+                    }
+                    has_component = true;
+                }
+                _ => return false,
+            }
+        }
+        has_component
     }
 
     /// Writes the `bytes` of the schema file at the `path`, with the folders it is in.
