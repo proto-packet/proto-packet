@@ -95,7 +95,7 @@ const fn check_long_utf8(bytes: &[u8]) -> Result<(), Error> {
     if bytes.len() <= 32 {
         return check_short_utf8(bytes);
     }
-    let is_utf8: bool = bytes.is_ascii() || std::str::from_utf8(bytes).is_ok();
+    let is_utf8: bool = bytes.is_ascii() || core::str::from_utf8(bytes).is_ok();
     if is_utf8 {
         Ok(())
     } else {
@@ -153,13 +153,13 @@ const fn copy_short(bytes: &[u8]) -> [u8; 32] {
         if len >= 8 {
             let middle: usize = if len < 16 { len - 8 } else { 8 };
             let late: usize = len.saturating_sub(16);
-            std::ptr::copy_nonoverlapping(source, target, 8);
-            std::ptr::copy_nonoverlapping(source.add(middle), target.add(middle), 8);
-            std::ptr::copy_nonoverlapping(source.add(late), target.add(late), 8);
-            std::ptr::copy_nonoverlapping(source.add(len - 8), target.add(len - 8), 8);
+            core::ptr::copy_nonoverlapping(source, target, 8);
+            core::ptr::copy_nonoverlapping(source.add(middle), target.add(middle), 8);
+            core::ptr::copy_nonoverlapping(source.add(late), target.add(late), 8);
+            core::ptr::copy_nonoverlapping(source.add(len - 8), target.add(len - 8), 8);
         } else if len >= 4 {
-            std::ptr::copy_nonoverlapping(source, target, 4);
-            std::ptr::copy_nonoverlapping(source.add(len - 4), target.add(len - 4), 4);
+            core::ptr::copy_nonoverlapping(source, target, 4);
+            core::ptr::copy_nonoverlapping(source.add(len - 4), target.add(len - 4), 4);
         } else if len > 0 {
             *target = *source;
             *target.add(len / 2) = *source.add(len / 2);

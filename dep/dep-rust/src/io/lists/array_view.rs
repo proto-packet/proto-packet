@@ -1,6 +1,6 @@
 use crate::io::Element;
 use crate::io::{ArrayRef, ArrayViewIter};
-use std::fmt::{Debug, Formatter};
+use core::fmt::{Debug, Formatter};
 
 /// The elements of any form of an array of `N` elements.
 #[must_use]
@@ -102,7 +102,7 @@ impl<T, const N: usize> Debug for ArrayView<'_, T, N>
 where
     T: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::Native(native) => f.debug_tuple("Native").field(native).finish(),
             Self::Encoded(encoded) => f.debug_tuple("Encoded").field(encoded).finish(),

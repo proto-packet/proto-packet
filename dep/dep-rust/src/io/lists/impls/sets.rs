@@ -1,8 +1,11 @@
 use crate::Error;
-use crate::io::{Element, MAX_NESTED_LEVELS, SetRef, SetView, Source};
-use crate::support::{cmp_sequences, elements_len_nested, encode_sources_unchecked};
-use std::cmp::Ordering;
-use std::collections::BTreeSet;
+use crate::io::{Element, ListRef, MAX_NESTED_LEVELS, SetRef, SetView, Source};
+use crate::support::{
+    cmp_sequences, elements_len_nested, encode_sources_unchecked, is_within_levels,
+};
+use alloc::collections::BTreeSet;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
 
 /// A set is written from a set of the sources of its elements.
 ///
@@ -27,6 +30,79 @@ where
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { encode_sources_unchecked::<S, _>(self.iter(), target, 0) }
+    }
+}
+
+/// A set is written from an encoded set ref without decoding its elements.
+unsafe impl<T> Source for SetRef<'_, T>
+where
+    T: Element,
+{
+    type Native = BTreeSet<T>;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        Ok(self.as_bytes().len())
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        if !is_within_levels(levels, T::LEVELS) {
+            ListRef::<T>::validate_nested(self.as_bytes(), levels)?;
+        }
+        Ok(self.as_bytes().len())
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(self.as_bytes())
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        let bytes: &[u8] = self.as_bytes();
+        unsafe { target.get_unchecked_mut(..bytes.len()) }.copy_from_slice(bytes);
+        bytes.len()
+    }
+}
+
+/// A set is written from a set view.
+unsafe impl<T> Source for SetView<'_, T>
+where
+    T: Element,
+{
+    type Native = BTreeSet<T>;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        match self {
+            Self::Native(elements) => elements.source_len(),
+            Self::Encoded(elements) => elements.source_len(),
+        }
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        match self {
+            Self::Native(elements) => elements.source_len_nested(levels),
+            Self::Encoded(elements) => elements.source_len_nested(levels),
+        }
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(elements) => elements.source_bytes(),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        match self {
+            Self::Native(elements) => unsafe { elements.encode_source_unchecked(target) },
+            Self::Encoded(elements) => unsafe { elements.encode_source_unchecked(target) },
+        }
     }
 }
 

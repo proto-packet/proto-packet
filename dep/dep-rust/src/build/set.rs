@@ -1,10 +1,11 @@
 use crate::Error;
 use crate::io::{MAX_NESTED_LEVELS, Source};
-use crate::support::{elements_len_nested, encode_sources_unchecked};
-use std::collections::BTreeSet;
-use std::fmt::{Debug, Formatter};
-use std::marker::PhantomData;
-use std::ptr::NonNull;
+use crate::support::{elements_len_nested, encode_sources_unchecked, ordered_elements_len_nested};
+use alloc::collections::BTreeSet;
+use alloc::vec::Vec;
+use core::fmt::{Debug, Formatter};
+use core::marker::PhantomData;
+use core::ptr::NonNull;
 
 /// A set of a builder, which is written from the sources of its elements.
 ///
@@ -65,17 +66,17 @@ impl<'a, S> Set<'a, S> {
     {
         const {
             assert!(
-                size_of::<F>() == 0 && !std::mem::needs_drop::<F>(),
+                size_of::<F>() == 0 && !core::mem::needs_drop::<F>(),
                 "the function of a mapped set can't capture anything"
             )
         };
 
         // - The function has no size, so a borrow of it is made from nothing to write the set.
         // - Forgetting it keeps that value alive. (like a leaked `Box` of no size)
-        std::mem::forget(map_element);
+        core::mem::forget(map_element);
         Self {
             elements: Elements::Mapped(Mapped {
-                set: std::ptr::from_ref(set).cast::<()>(),
+                set: core::ptr::from_ref(set).cast::<()>(),
                 len: set.len(),
                 elements_len: Mapped::<'a, S>::elements_len::<P, F>,
                 encode_elements: Mapped::<'a, S>::encode_elements::<P, F>,
@@ -211,10 +212,7 @@ where
     pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, Error> {
         match self.elements {
             Elements::Slice(elements) => {
-                if !elements.is_sorted_by(|a: &S, b: &S| a < b) {
-                    return Err(Error::InvalidSet);
-                }
-                elements_len_nested::<S, _>(elements.iter(), levels)
+                ordered_elements_len_nested::<S, _>(elements.iter(), levels)
             }
             Elements::Tree(set) => elements_len_nested::<S, _>(set.iter(), levels),
             Elements::Mapped(mapped) => unsafe { (mapped.elements_len)(mapped.set, levels) },
@@ -282,14 +280,7 @@ where
         F: Fn(&'a P) -> S + 'a,
     {
         let (set, map_element): (&'a BTreeSet<P>, &'a F) = unsafe { Self::parts(set) };
-        if !set
-            .iter()
-            .map(map_element)
-            .is_sorted_by(|a: &S, b: &S| a < b)
-        {
-            return Err(Error::InvalidSet);
-        }
-        elements_len_nested::<S, _>(set.iter().map(map_element), levels)
+        ordered_elements_len_nested::<S, _>(set.iter().map(map_element), levels)
     }
 
     /// Writes the mapped `set` at the `offset`. Returns the offset after it.
@@ -334,7 +325,7 @@ impl<S> Debug for Set<'_, S>
 where
     S: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self.elements {
             Elements::Slice(elements) => f.debug_set().entries(elements).finish(),
             Elements::Tree(set) => Debug::fmt(set, f),

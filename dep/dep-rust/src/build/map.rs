@@ -1,10 +1,11 @@
 use crate::Error;
 use crate::io::{MAX_NESTED_LEVELS, Source};
-use crate::support::{encode_entries_unchecked, entries_len_nested};
-use std::collections::BTreeMap;
-use std::fmt::{Debug, Formatter};
-use std::marker::PhantomData;
-use std::ptr::NonNull;
+use crate::support::{encode_entries_unchecked, entries_len_nested, ordered_entries_len_nested};
+use alloc::collections::BTreeMap;
+use alloc::vec::Vec;
+use core::fmt::{Debug, Formatter};
+use core::marker::PhantomData;
+use core::ptr::NonNull;
 
 /// A map of a builder, which is written from the sources of its keys & its values.
 ///
@@ -68,17 +69,17 @@ impl<'a, K, V> Map<'a, K, V> {
     {
         const {
             assert!(
-                size_of::<F>() == 0 && !std::mem::needs_drop::<F>(),
+                size_of::<F>() == 0 && !core::mem::needs_drop::<F>(),
                 "the function of a mapped map can't capture anything"
             )
         };
 
         // - The function has no size, so a borrow of it is made from nothing to write the map.
         // - Forgetting it keeps that value alive. (like a leaked `Box` of no size)
-        std::mem::forget(map_entry);
+        core::mem::forget(map_entry);
         Self {
             entries: Entries::Mapped(Mapped {
-                map: std::ptr::from_ref(map).cast::<()>(),
+                map: core::ptr::from_ref(map).cast::<()>(),
                 len: map.len(),
                 entries_len: Mapped::<'a, K, V>::entries_len::<KP, VP, F>,
                 encode_entries: Mapped::<'a, K, V>::encode_entries::<KP, VP, F>,
@@ -226,17 +227,10 @@ where
     /// - Variable-size values would be more than `u32::MAX` bytes.
     pub(crate) fn encoded_len_nested(&self, levels: usize) -> Result<usize, Error> {
         match self.entries {
-            Entries::Slice(entries) => {
-                let is_ordered: bool = entries.is_sorted_by(|a: &(K, V), b: &(K, V)| a.0 < b.0);
-                if !is_ordered {
-                    return Err(Error::InvalidMap);
-                }
-                entries_len_nested::<K, V, _, _>(
-                    entries.iter().map(|(key, _): &(K, V)| key),
-                    entries.iter().map(|(_, value): &(K, V)| value),
-                    levels,
-                )
-            }
+            Entries::Slice(entries) => ordered_entries_len_nested::<K, V, _, _, _>(
+                entries.iter().map(|(key, value): &(K, V)| (key, value)),
+                levels,
+            ),
             Entries::Tree(map) => {
                 entries_len_nested::<K, V, _, _>(map.keys(), map.values(), levels)
             }
@@ -313,18 +307,9 @@ where
         F: Fn(&'a KP, &'a VP) -> (K, V) + 'a,
     {
         let (map, map_entry): (&'a BTreeMap<KP, VP>, &'a F) = unsafe { Self::parts(map) };
-        let is_ordered: bool = map
-            .iter()
-            .map(|(key, value): (&KP, &VP)| map_entry(key, value).0)
-            .is_sorted_by(|a: &K, b: &K| a < b);
-        if !is_ordered {
-            return Err(Error::InvalidMap);
-        }
-        entries_len_nested::<K, V, _, _>(
+        ordered_entries_len_nested::<K, V, _, _, _>(
             map.iter()
-                .map(|(key, value): (&KP, &VP)| map_entry(key, value).0),
-            map.iter()
-                .map(|(key, value): (&KP, &VP)| map_entry(key, value).1),
+                .map(|(key, value): (&KP, &VP)| map_entry(key, value)),
             levels,
         )
     }
@@ -383,7 +368,7 @@ where
     K: Debug,
     V: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self.entries {
             Entries::Slice(entries) => f
                 .debug_map()

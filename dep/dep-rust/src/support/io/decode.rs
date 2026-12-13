@@ -3,7 +3,8 @@ use crate::types::{
     Date, Duration, Enum, Float16, Float32, Float64, Float128, Microtime, Millitime, Nanotime,
     Probability8, Probability16, Probability32, TimeOfDay, Uuid,
 };
-use std::num::NonZeroU16;
+use alloc::vec::Vec;
+use core::num::NonZeroU16;
 
 /// Defines the little-endian read of an integer type.
 macro_rules! impl_decode {
@@ -224,7 +225,7 @@ pub unsafe fn decode_plain_elements_unchecked<T>(bytes: &[u8]) -> Vec<T>
 where
     T: Element + Copy,
 {
-    let size: usize = std::mem::size_of::<T>();
+    let size: usize = core::mem::size_of::<T>();
     debug_assert!(T::SIZE == Some(size) && size > 0);
     debug_assert!(bytes.len().is_multiple_of(size));
 
@@ -232,7 +233,7 @@ where
         let count: usize = bytes.len() / size;
         let mut elements: Vec<T> = Vec::with_capacity(count);
         unsafe {
-            std::ptr::copy_nonoverlapping(
+            core::ptr::copy_nonoverlapping(
                 bytes.as_ptr(),
                 elements.as_mut_ptr().cast::<u8>(),
                 count * size,

@@ -1,9 +1,11 @@
 use crate::Error;
 use crate::io::Element;
 use crate::io::{ArrayElements, ArrayIter};
-use std::fmt::{Debug, Formatter};
-use std::hash::{Hash, Hasher};
-use std::marker::PhantomData;
+use alloc::boxed::Box;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Formatter};
+use core::hash::{Hash, Hasher};
+use core::marker::PhantomData;
 
 /// An encoded array of `N` elements.
 ///
@@ -17,7 +19,7 @@ use std::marker::PhantomData;
 #[must_use]
 pub struct ArrayRef<'a, T, const N: usize> {
     bytes: &'a [u8],
-    base: PhantomData<T>,
+    base: PhantomData<fn() -> T>,
 }
 
 impl<T, const N: usize> ArrayRef<'_, T, N>
@@ -103,6 +105,31 @@ impl<T, const N: usize> PartialEq for ArrayRef<'_, T, N> {
     }
 }
 
+impl<T, const N: usize> AsRef<[u8]> for ArrayRef<'_, T, N> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
+        self.bytes
+    }
+}
+
+impl<T, const N: usize> Ord for ArrayRef<'_, T, N>
+where
+    T: Element,
+{
+    fn cmp(&self, other: &Self) -> Ordering {
+        <[T; N] as Element>::cmp_refs(*self, *other)
+    }
+}
+
+impl<T, const N: usize> PartialOrd for ArrayRef<'_, T, N>
+where
+    T: Element,
+{
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 impl<T, const N: usize> Hash for ArrayRef<'_, T, N> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
@@ -167,7 +194,7 @@ where
     /// Decodes the array.
     #[must_use]
     pub fn decode(&self) -> [T; N] {
-        std::array::from_fn(|index: usize| T::decode_element(unsafe { self.get_unchecked(index) }))
+        core::array::from_fn(|index: usize| T::decode_element(unsafe { self.get_unchecked(index) }))
     }
 
     /// Decodes the array into a `Box`.
@@ -177,10 +204,10 @@ where
     #[must_use]
     pub fn decode_boxed(&self) -> Box<[T; N]> {
         let elements: Box<[T]> = self.iter().map(T::decode_element).collect();
-        debug_assert_eq!(elements.len(), N);
-
-        // the slice has the `N` elements of the array, so it has the layout of the array
-        unsafe { Box::from_raw(Box::into_raw(elements).cast::<[T; N]>()) }
+        match Box::<[T; N]>::try_from(elements) {
+            Ok(array) => array,
+            Err(_) => unreachable!("an array ref always has N elements"),
+        }
     }
 }
 
@@ -197,7 +224,7 @@ where
 }
 
 impl<T, const N: usize> Debug for ArrayRef<'_, T, N> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("ArrayRef")
             .field("bytes", &self.bytes)
             .finish()

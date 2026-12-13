@@ -37,6 +37,31 @@ impl Serialize for Bytes {
     }
 }
 
+/// Borrowed bytes, which are base-64 text in a text format and bytes in a binary one.
+#[must_use]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
+pub(crate) struct BytesRef<'a> {
+    bytes: &'a [u8],
+}
+
+impl<'a> BytesRef<'a> {
+    //! Construction
+
+    /// Creates the [BytesRef].
+    pub(crate) const fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes }
+    }
+}
+
+impl Serialize for BytesRef<'_> {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        serialize_bytes(self.bytes, serializer)
+    }
+}
+
 impl Bytes {
     //! Deserialization
 

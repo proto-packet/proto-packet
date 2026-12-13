@@ -1,6 +1,7 @@
 use crate::io::BitsetRef;
-use std::cmp::Ordering;
-use std::fmt::{Debug, Formatter};
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Formatter};
 
 /// A list of bits, stored 8 to a byte from the least significant bit of each byte.
 ///
@@ -143,7 +144,7 @@ impl Bitset {
 }
 
 impl Debug for Bitset {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_list().entries(self.iter()).finish()
     }
 }

@@ -1,7 +1,7 @@
 use crate::Error;
 use crate::io::{Element, Source};
 use crate::support::encode_u8_unchecked;
-use std::cmp::Ordering;
+use core::cmp::Ordering;
 
 /// An optional element is its presence byte & then its value.
 ///

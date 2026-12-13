@@ -5,7 +5,8 @@ use crate::support::{
     encode_i64_unchecked, encode_i128_unchecked, encode_plain_elements_unchecked,
 };
 use crate::types::{Fixed64, Fixed128};
-use std::cmp::Ordering;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
 
 /// Implements the source & the element of a fixed-point decimal type.
 ///

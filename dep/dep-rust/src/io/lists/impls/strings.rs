@@ -1,7 +1,8 @@
 use crate::Error;
 use crate::io::{Element, EncodedEndList, Source};
 use crate::support::{check_exact_len, check_utf8, encode_string_unchecked};
-use std::cmp::Ordering;
+use alloc::string::{String, ToString};
+use core::cmp::Ordering;
 
 /// A `string` is written from its text.
 unsafe impl Source for String {
@@ -64,7 +65,7 @@ unsafe impl Element for String {
 
     #[inline]
     unsafe fn read_element_unchecked(bytes: &[u8]) -> Self::Ref<'_> {
-        unsafe { std::str::from_utf8_unchecked(bytes) }
+        unsafe { core::str::from_utf8_unchecked(bytes) }
     }
 
     #[inline]

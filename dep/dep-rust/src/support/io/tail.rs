@@ -4,8 +4,9 @@ use crate::support::{
     STACK_LEN, check_len_at, check_struct_len, decode_u32_unchecked, encode_bool_bit_unchecked,
     encode_end_unchecked,
 };
-use std::collections::TryReserveError;
-use std::ops::Range;
+use alloc::collections::TryReserveError;
+use alloc::vec::Vec;
+use core::ops::Range;
 
 /// Checks the tail of a variable-size struct, where the `count` of ends are at the `ends` offset.
 ///
@@ -137,7 +138,17 @@ pub unsafe fn set_tail_unchecked(
         };
         unsafe { encode_end_unchecked(updated_end, bytes, offset) };
     }
-    bytes.splice(start..end, value.iter().copied());
+    let old_total: usize = bytes.len();
+    let new_end: usize = start + value.len();
+    if new_len > old_total {
+        bytes.resize(new_len, 0);
+        bytes.copy_within(end..old_total, new_end);
+        bytes[start..new_end].copy_from_slice(value);
+    } else {
+        bytes.copy_within(end..old_total, new_end);
+        bytes[start..new_end].copy_from_slice(value);
+        bytes.truncate(new_len);
+    }
     Ok(())
 }
 

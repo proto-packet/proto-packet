@@ -1,6 +1,7 @@
 use crate::service::ServiceError;
-use std::error::Error;
-use std::fmt::{Display, Formatter};
+use alloc::boxed::Box;
+use core::error::Error;
+use core::fmt::{Display, Formatter};
 
 /// An error of a call of a client.
 #[must_use]
@@ -40,7 +41,7 @@ impl ClientError {
 }
 
 impl Display for ClientError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::InvalidRequest(error) => write!(f, "invalid request: {error}"),
             Self::Transport(error) => write!(f, "transport error: {error}"),

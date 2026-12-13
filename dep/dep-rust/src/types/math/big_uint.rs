@@ -1,4 +1,9 @@
-use std::cmp::Ordering;
+use alloc::format;
+use alloc::string::String;
+use alloc::string::ToString;
+use alloc::vec;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
 
 /// An unsigned integer of any size, for the exact math of the decimal text of large types.
 ///
@@ -484,7 +489,7 @@ impl BigUint {
                 self.limbs.push(carry);
             }
         }
-        self.limbs.splice(0..0, std::iter::repeat_n(0, limbs));
+        self.limbs.splice(0..0, core::iter::repeat_n(0, limbs));
     }
 
     /// Subtracts the `other` integer.
@@ -608,7 +613,7 @@ impl BigUint {
             return self.to_digits_small();
         }
         let approx_digits: usize =
-            ((self.bit_len() as f64) * std::f64::consts::LOG10_2) as usize + 2;
+            ((self.bit_len() as f64) * core::f64::consts::LOG10_2) as usize + 2;
         let mut powers: Vec<(usize, Self)> = Vec::new();
         let mut step: usize = 128;
         let mut pow: Self = Self::pow10(step as u32);

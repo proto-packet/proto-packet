@@ -5,8 +5,9 @@ use crate::support::{
     encode_variant_unchecked, variant_len_nested,
 };
 use crate::variant::VariantRef;
-use std::collections::TryReserveError;
-use std::num::NonZeroU16;
+use alloc::collections::TryReserveError;
+use alloc::vec::Vec;
+use core::num::NonZeroU16;
 
 /// Replaces the `bytes` of a variant with the case with the `tag` and the `value`.
 ///

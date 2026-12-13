@@ -4,8 +4,8 @@ use crate::io::EncodedEndList;
 use crate::support::{
     check_exact_len, check_unused_bits, decode_bool_bit_unchecked, is_within_levels,
 };
-use std::fmt::{Debug, Formatter};
-use std::marker::PhantomData;
+use core::fmt::{Debug, Formatter};
+use core::marker::PhantomData;
 
 /// The elements of a list, an array or the values of a map, & their count.
 ///
@@ -25,7 +25,7 @@ pub(crate) struct ArrayElements<'a, T> {
     bytes: &'a [u8],
     count: usize,
     is_counted: bool,
-    base: PhantomData<T>,
+    base: PhantomData<fn() -> T>,
 }
 
 impl<'a, T> ArrayElements<'a, T>
@@ -256,7 +256,7 @@ where
 }
 
 impl<T> Debug for ArrayElements<'_, T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("ArrayElements")
             .field("bytes", &self.bytes)
             .field("count", &self.count)

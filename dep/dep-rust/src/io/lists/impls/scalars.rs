@@ -23,7 +23,8 @@ use crate::types::{
     Date, Duration, Float16, Float32, Float64, Float128, Microtime, Millitime, Nanotime,
     Probability8, Probability16, Probability32, TimeOfDay, Uuid,
 };
-use std::cmp::Ordering;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
 
 /// Checks nothing, for a type whose every value of the right size is valid.
 const fn check_none(_bytes: &[u8], _offset: usize) -> Result<(), Error> {

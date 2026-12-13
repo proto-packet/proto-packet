@@ -4,6 +4,7 @@ use crate::support::{
     FIELD_LEVELS, read_optional_tail_unchecked, read_tail_unchecked, set_encoded,
     set_tail_unchecked,
 };
+use alloc::vec::Vec;
 
 /// Reads the value of the fixed-size type `T` at the `offset`.
 ///

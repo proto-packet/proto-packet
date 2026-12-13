@@ -1,5 +1,6 @@
 use crate::io::{Element, ListRef, ListViewIter};
-use std::fmt::{Debug, Formatter};
+use alloc::vec::Vec;
+use core::fmt::{Debug, Formatter};
 
 /// The elements of any form of a list.
 #[must_use]
@@ -115,7 +116,7 @@ impl<T> Debug for ListView<'_, T>
 where
     T: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::Native(native) => f.debug_tuple("Native").field(native).finish(),
             Self::Encoded(encoded) => f.debug_tuple("Encoded").field(encoded).finish(),

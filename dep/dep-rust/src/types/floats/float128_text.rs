@@ -1,8 +1,11 @@
 use crate::Error;
 use crate::types::Float128;
 use crate::types::{BigUint, Decimal};
-use std::cmp::Ordering;
-use std::str::FromStr;
+use alloc::string::String;
+use alloc::string::ToString;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::str::FromStr;
 
 impl Float128 {
     //! Text
@@ -51,7 +54,13 @@ impl Float128 {
 
         let hi_num: u128 = val_num + d_hi_num;
         let top_hi: f64 = f64::from(127 - hi_num.leading_zeros() as i32 + common_exp);
-        let mut k: i64 = (top_hi * std::f64::consts::LOG10_2).floor() as i64;
+        let scaled: f64 = top_hi * core::f64::consts::LOG10_2;
+        let trunc: i64 = scaled as i64;
+        let mut k: i64 = if (trunc as f64) > scaled {
+            trunc - 1
+        } else {
+            trunc
+        };
 
         let mut r_val: BigUint = BigUint::from_u128(val_num);
         let mut d_lo: BigUint = BigUint::from_u128(d_lo_num);

@@ -1,5 +1,12 @@
 #![doc = include_str!("../README.md")]
+#![cfg_attr(not(feature = "std"), no_std)]
 
+extern crate alloc;
+
+#[cfg(feature = "axum")]
+pub use axum;
+#[cfg(feature = "reqwest")]
+pub use reqwest;
 #[cfg(feature = "serde")]
 pub use serde;
 

@@ -2,7 +2,8 @@ use crate::Error;
 use crate::io::Element;
 use crate::message::MessageRef;
 use crate::support::{check_len, decode_u16_unchecked};
-use std::num::NonZeroU16;
+use alloc::boxed::Box;
+use core::num::NonZeroU16;
 
 /// An encoded variant, as the tag number of its case & the bytes of its value.
 ///
@@ -12,7 +13,7 @@ use std::num::NonZeroU16;
 /// - A value is stored like an element of a list, so a `bool` is a byte.
 /// - A variant has one encoding, so two variants are equal when their bytes are.
 #[must_use]
-#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
+#[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash, Debug)]
 pub struct VariantRef<'a> {
     bytes: &'a [u8],
 }
@@ -73,6 +74,13 @@ impl<'a> VariantRef<'a> {
     /// Gets the encoded bytes.
     #[must_use]
     pub const fn as_bytes(&self) -> &'a [u8] {
+        self.bytes
+    }
+}
+
+impl AsRef<[u8]> for VariantRef<'_> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
         self.bytes
     }
 }

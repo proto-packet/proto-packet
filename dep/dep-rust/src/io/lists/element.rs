@@ -1,7 +1,9 @@
 use crate::Error;
 use crate::io::{Source, validate_each_ended};
 use crate::support::{check_nested_levels, cmp_written_bytes};
-use std::cmp::Ordering;
+use alloc::boxed::Box;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
 
 /// A native type that can be read from its encoding, & so can be an element of a list.
 ///
