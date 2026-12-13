@@ -20,7 +20,7 @@ from proto_packet._codec import (
 )
 from proto_packet._errors import Reason
 from proto_packet._json import JsonObject, describe, expect_list, fail, json_string
-from proto_packet._text import base64_from_text, base64_text
+from proto_packet._text import base64_decoded_len, base64_from_text, base64_text
 from proto_packet._values import FrozenMap, Some
 from proto_packet._views import BitsRef, ListRef, MapRef, SetRef, array_view, bits_count
 
@@ -100,6 +100,9 @@ def decode_elements[T](
         bits: tuple[Any, ...] = bits_of(b, s, e)[:count]
         return bits
     if elem.size is None:
+        if count == 0:
+            check_size(s, e, 0)
+            return ()
         check_header(s, e, 4 * (count - 1))
         bounds: list[int] = entry_bounds(b, s, e, count)
         return tuple(
@@ -221,10 +224,21 @@ class FixedBytesCodec(Codec[bytes]):
         out.append(f'"{base64_text(self.raw(v))}"')
 
     def read_json(self, j: Any, levels: int) -> bytes:
-        data: bytes = read_json_bytes(j)
-        if len(data) != self._len:
-            fail(f"expected {self._len} bytes, got {len(data)}")
-        return data
+        if type(j) is str:
+            decoded_len: int | None = base64_decoded_len(j)
+            if decoded_len is None:
+                fail(f"expected base-64 text, got {json_string(j)}")
+            if decoded_len != self._len:
+                fail(f"expected {self._len} bytes, got {decoded_len}")
+            data: bytes | None = base64_from_text(j)
+            if data is None:
+                fail(f"expected base-64 text, got {json_string(j)}")
+            return data
+        if type(j) is list:
+            if len(j) != self._len:
+                fail(f"expected {self._len} bytes, got {len(j)}")
+            return bytes(U8.read_json(byte, 0) for byte in j)
+        fail(f"expected base-64 text, got {describe(j)}")
 
 
 class BitsetCodec(Codec[tuple[bool, ...]]):

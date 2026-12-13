@@ -67,6 +67,8 @@ def asgi_app[C](
     - A request of more than `body_limit` bytes is `413 Content Too Large`.
     - The lifespan events are completed, & any other scope is ignored.
     """
+    if body_limit < 0:
+        raise ValueError("body_limit must not be negative")
     calls: dict[str, str] = {f"/{service.NAME}/{call}": call for call in service.CALLS}
     # without `authorize`, the overloads make the context `None`
     authorizer: Authorize[C] = (
@@ -125,11 +127,12 @@ async def _serve[C](
     if format is None:
         await _send_error(send, ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE))
         return
-    request: bytes | None = await _read_body(receive, body_limit)
-    if request is None:
-        return
-    if len(request) > body_limit:
+    try:
+        request: bytes | None = await _read_body(receive, body_limit)
+    except _PayloadTooLarge:
         await _send(send, 413, _TEXT, b"Content Too Large")
+        return
+    if request is None:
         return
     try:
         response: bytes = await service.handle(context, call, format, request)
@@ -169,18 +172,25 @@ def _media_type_format(content_type: bytes) -> Format | None:
     return Format.from_media_type(media_type.decode("ascii"))
 
 
+class _PayloadTooLarge(Exception):
+    """Raised internally when a streamed request body exceeds the configured byte limit."""
+
+
 async def _read_body(receive: Receive, limit: int) -> bytes | None:
     """Reads the body of a request, or gets `None` if the client disconnects first.
 
-    - The reading stops once the body has more than `limit` bytes.
+    - Raises `_PayloadTooLarge` before copying if a chunk would exceed `limit` bytes.
     """
     body: bytearray = bytearray()
     while True:
         message: AsgiMessage = await receive()
         if message["type"] != "http.request":
             return None
-        body += message.get("body", b"")
-        if not message.get("more_body", False) or len(body) > limit:
+        chunk: bytes = message.get("body", b"")
+        if len(body) + len(chunk) > limit:
+            raise _PayloadTooLarge
+        body += chunk
+        if not message.get("more_body", False):
             return bytes(body)
 
 

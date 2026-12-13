@@ -129,16 +129,29 @@ async def make_call[Q, R](
     """
     format: Format = transport.format
     try:
-        if format is Format.JSON:
-            encoded: bytes = json_value(request_codec, request).encode()
-        else:
-            encoded = encode_value(request_codec, request)
+        match format:
+            case Format.BINARY:
+                encoded: bytes = encode_value(request_codec, request)
+            case Format.JSON:
+                encoded = json_value(request_codec, request).encode()
+            case _:
+                raise ClientError(
+                    ClientErrorKind.INVALID_REQUEST,
+                    f"unsupported format: {format!r}",
+                )
     except EncodeError as error:
         raise ClientError(ClientErrorKind.INVALID_REQUEST, str(error)) from error
     response: bytes = await transport.call(service, call, encoded)
     try:
-        if format is Format.JSON:
-            return read_json_value(response_codec, response)
-        return decode_value(response_codec, response)
+        match format:
+            case Format.BINARY:
+                return decode_value(response_codec, response)
+            case Format.JSON:
+                return read_json_value(response_codec, response)
+            case _:
+                raise ClientError(
+                    ClientErrorKind.INVALID_RESPONSE,
+                    f"unsupported format: {format!r}",
+                )
     except (DecodeError, JsonError) as error:
         raise ClientError(ClientErrorKind.INVALID_RESPONSE, str(error)) from error

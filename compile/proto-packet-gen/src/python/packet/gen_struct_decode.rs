@@ -58,12 +58,18 @@ impl PythonGenerator {
                 field.layout,
             ) {
                 let local: String = field.local();
-                code.block(
-                    format!("if {local} == 0.0 or {local} != {local}:").as_str(),
-                    |code| {
-                        code.line(format!("{check}(b, {})", plan.at(offset)));
-                    },
-                );
+                let header: String = match field.presence {
+                    FieldPresence::Bit { offset: p, bit } => {
+                        format!(
+                            "if bits & {} and ({local} == 0.0 or {local} != {local}):",
+                            plan.mask(p, bit)
+                        )
+                    }
+                    _ => format!("if {local} == 0.0 or {local} != {local}:"),
+                };
+                code.block(header.as_str(), |code| {
+                    code.line(format!("{local} = {check}(b, {})", plan.at(offset)));
+                });
             }
         }
         let args: Vec<PyExpr> = plan

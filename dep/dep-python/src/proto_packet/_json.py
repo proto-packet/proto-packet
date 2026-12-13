@@ -11,6 +11,9 @@ from proto_packet._errors import JsonError
 MAX_NESTED_LEVELS: int = 64
 """The most levels a value nests: a struct, a message & a variant is each a level."""
 
+MAX_JSON_DEPTH: int = 128
+"""The most nested JSON objects or arrays accepted while parsing."""
+
 
 class JsonObject(list[tuple[str, Any]]):
     """A JSON object as its entries, in order, so a repeated key isn't lost."""
@@ -22,18 +25,82 @@ def _reject_constant(name: str) -> NoReturn:
     raise JsonError(f"not a JSON value: {name}")
 
 
+def _parse_json_int(text: str) -> int | float:
+    """Parses a JSON integer token, treating `-0` as `-0.0` like Rust's `serde_json`."""
+    if text == "-0":
+        return -0.0
+    return int(text)
+
+
+def _check_json_depth(text: str) -> None:
+    """Checks that JSON container nesting depth does not exceed `MAX_JSON_DEPTH`."""
+    depth: int = 0
+    in_string: bool = False
+    escaped: bool = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "{[":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise JsonError("too many nested JSON values")
+        elif ch in "}]" and depth > 0:
+            depth -= 1
+
+
+def _check_surrogates(value: Any) -> None:
+    """Rejects any string containing lone UTF-16 surrogates in the parsed JSON tree."""
+    stack: list[Any] = [value]
+    while stack:
+        item: Any = stack.pop()
+        if type(item) is str:
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                raise JsonError("invalid JSON: lone surrogate in string") from None
+        elif isinstance(item, JsonObject):
+            for k, v in item:
+                try:
+                    k.encode("utf-8")
+                except UnicodeEncodeError:
+                    raise JsonError("invalid JSON: lone surrogate in string") from None
+                stack.append(v)
+        elif type(item) is list:
+            stack.extend(item)
+
+
 def parse_json(text: str | bytes | bytearray) -> Any:
     """Parses the JSON `text`, with each object as a `JsonObject`."""
     try:
-        return json.loads(
-            text, object_pairs_hook=JsonObject, parse_constant=_reject_constant
+        if isinstance(text, (bytes, bytearray)):
+            text_str: str = text.decode("utf-8")
+        else:
+            text.encode("utf-8")
+            text_str = text
+    except UnicodeError as error:
+        raise JsonError(f"invalid UTF-8: {error}") from None
+    _check_json_depth(text_str)
+    try:
+        parsed: Any = json.loads(
+            text_str,
+            object_pairs_hook=JsonObject,
+            parse_constant=_reject_constant,
+            parse_int=_parse_json_int,
         )
     except RecursionError:
         raise JsonError("too many nested JSON values") from None
-    except json.JSONDecodeError as error:
+    except (json.JSONDecodeError, ValueError) as error:
         raise JsonError(f"invalid JSON: {error}") from None
-    except UnicodeDecodeError as error:
-        raise JsonError(f"invalid UTF-8: {error}") from None
+    if "\\u" in text_str:
+        _check_surrogates(parsed)
+    return parsed
 
 
 def json_string(text: str) -> str:

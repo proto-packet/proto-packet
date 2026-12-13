@@ -1082,10 +1082,10 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
         one_, two_, bits = _FloatFields__S0.unpack_from(b, s)
         if bits >> 2:
             pps.invalid_bits()
-        if one_ == 0.0 or one_ != one_:
-            pps.check_f32(b, s)
-        if two_ == 0.0 or two_ != two_:
-            pps.check_f64(b, s + 4)
+        if bits & 1 and (one_ == 0.0 or one_ != one_):
+            one_ = pps.check_f32(b, s)
+        if bits & 2 and (two_ == 0.0 or two_ != two_):
+            two_ = pps.check_f64(b, s + 4)
         one_ = one_ if bits & 1 else pps.zeros(b, s, s + 4)
         two_ = two_ if bits & 2 else pps.zeros(b, s + 4, s + 12)
         return FloatFields(one_, two_)

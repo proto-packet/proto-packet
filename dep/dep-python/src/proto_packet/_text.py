@@ -10,10 +10,11 @@ import struct
 from typing import Final
 
 _F16: struct.Struct = struct.Struct("<e")
+_F16_U16: struct.Struct = struct.Struct("<H")
 _F32: struct.Struct = struct.Struct("<f")
 
-_UNSIGNED: re.Pattern[str] = re.compile(r"\+?[0-9]+")
-_SIGNED: re.Pattern[str] = re.compile(r"[+-]?[0-9]+")
+_UNSIGNED: re.Pattern[str] = re.compile(r"[0-9]+")
+_SIGNED: re.Pattern[str] = re.compile(r"-?[0-9]+")
 _TAG: re.Pattern[str] = re.compile(r"[1-9][0-9]{0,4}")
 _DIGITS: re.Pattern[str] = re.compile(r"[0-9]+")
 
@@ -119,18 +120,75 @@ def to_f16(value: float) -> float:
 def f16_text(value: float) -> str:
     """Gets the shortest text of the finite `f16` `value` that reads back to it as an `f16`.
 
-    - It is the text of the shortest `f64` that does, so it is laid out like an `f64`.
+    - It uses the exact IEEE 754 rounding interval so asymmetric powers of 2 stay minimal.
     """
     if value == 0.0:
         return "0.0"
-    for precision in range(5):
-        shortest: float = float(f"{value:.{precision}e}")
-        try:
-            if to_f16(shortest) == value:
-                return f64_text(shortest)
-        except OverflowError:
-            pass
-    return f64_text(value)
+    bits: int = _F16_U16.unpack(_F16.pack(value))[0]
+    mag_bits: int = bits & 0x7FFF
+    is_even: bool = (mag_bits & 1) == 0
+    exp_field: int = mag_bits >> 10
+    frac: int = mag_bits & 0x03FF
+    if exp_field == 0:
+        sig, bit_exp = frac, 1 - 15 - 10
+    else:
+        sig, bit_exp = frac | (1 << 10), exp_field - 15 - 10
+    asymmetric: bool = exp_field > 1 and frac == 0
+    if asymmetric:
+        r_val, d_lo, d_hi, common_exp = sig << 2, 1, 2, bit_exp - 2
+    else:
+        r_val, d_lo, d_hi, common_exp = sig << 1, 1, 1, bit_exp - 1
+
+    s: int = 1
+    if common_exp >= 0:
+        r_val <<= common_exp
+        d_lo <<= common_exp
+        d_hi <<= common_exp
+    else:
+        s <<= -common_exp
+
+    k: int = 0
+    hi: int = r_val + d_hi
+    while hi > 10 * s or (is_even and hi == 10 * s):
+        s *= 10
+        k += 1
+    while hi < s or (not is_even and hi == s):
+        r_val *= 10
+        d_lo *= 10
+        d_hi *= 10
+        hi = r_val + d_hi
+        k -= 1
+
+    digits: int = 0
+    while True:
+        digit, r_val = divmod(r_val, s)
+        low_ok: bool = r_val <= d_lo if is_even else r_val < d_lo
+        high_ok: bool = r_val + d_hi >= s if is_even else r_val + d_hi > s
+        if not low_ok and not high_ok:
+            digits = digits * 10 + digit
+            r_val *= 10
+            d_lo *= 10
+            d_hi *= 10
+            k -= 1
+        elif low_ok and not high_ok:
+            digits = digits * 10 + digit
+            break
+        elif not low_ok and high_ok:
+            digits = digits * 10 + digit + 1
+            break
+        else:
+            two_r: int = r_val * 2
+            if two_r < s:
+                chosen: int = digit
+            elif two_r > s:
+                chosen = digit + 1
+            else:
+                chosen = digit + (digit & 1)
+            digits = digits * 10 + chosen
+            break
+
+    mag: float = digits * (10.0**k) if k >= 0 else digits / (10.0**-k)
+    return f64_text(-mag if bits & 0x8000 else mag)
 
 
 F128_SIGN: Final = 1 << 127
@@ -152,11 +210,14 @@ _F128_MAX_SCI_EXP: Final = 4932
 _F128_MIN_SCI_EXP: Final = -4967
 """The exponent of the first digit below which an `f128` is 0."""
 
-_MAX_DIGITS: Final = 1000
-"""The most significant digits of a parsed `f128`, since its math is slow for more."""
+_MAX_DIGITS: Final = 11_600
+"""The maximum number of exact significant digits retained before sticky truncation."""
 
 _MAX_EXP: Final = 1_000_000
 """The largest exponent of a parsed `f128`, which any larger one is clamped to."""
+
+_MAX_RAW_EXP: Final = 1_000_000_000_000
+"""The bound on the raw parsed exponent before adding the decimal-point shift."""
 
 _DECIMAL: re.Pattern[str] = re.compile(
     r"(-?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?)([0-9]+))?"
@@ -176,59 +237,104 @@ def f128_text(bits: int) -> str:
     """Gets the shortest decimal of the finite `f128` `bits` that reads back to them.
 
     - It is laid out like the text of an `f64` in JSON. (ex: `0.1` or `1.5e+300`)
-    - The math is exact, with integers of any size, so it is slow but never wrong.
+    - It uses exact interval arithmetic on big integers to extract the shortest digits in one pass.
     """
     magnitude: int = bits & ~F128_SIGN
     if magnitude == 0:
         return "0.0"
     significand, bit_exp = f128_parts(magnitude)
-    num: int = significand << bit_exp if bit_exp >= 0 else significand
-    den: int = 1 if bit_exp >= 0 else 1 << -bit_exp
-    sci: int = math.floor((significand.bit_length() - 1 + bit_exp) * math.log10(2))
-    digits: int = 0
-    exponent: int = 0
-    for length in range(1, 37):
-        digits, exponent, sci = _round_to_digits(num, den, length, sci)
-        if _f128_nearest(digits, exponent) == magnitude:
-            break
-    text: str = str(digits)
-    stripped: str = text.rstrip("0")
-    return _layout(bits >= F128_SIGN, stripped, exponent + len(text) - 1, -5, 15)
+    is_even: bool = (significand & 1) == 0
+    asymmetric: bool = (
+        significand == (1 << _F128_FRACTION_BITS) and bit_exp > _F128_MIN_BIT_EXP
+    )
+    if asymmetric:
+        r_val, d_lo, d_hi, common_exp = significand << 2, 1, 2, bit_exp - 2
+    else:
+        r_val, d_lo, d_hi, common_exp = significand << 1, 1, 1, bit_exp - 1
 
+    hi_num: int = r_val + d_hi
+    k: int = math.floor((hi_num.bit_length() - 1 + common_exp) * math.log10(2))
 
-def _round_to_digits(num: int, den: int, length: int, sci: int) -> tuple[int, int, int]:
-    """Rounds `num / den` to the `length` digits, with ties to even.
+    s: int = 1
+    if common_exp >= 0:
+        r_val <<= common_exp
+        d_lo <<= common_exp
+        d_hi <<= common_exp
+    else:
+        s <<= -common_exp
+    if k >= 0:
+        s *= 10**k
+    else:
+        p: int = 10**-k
+        r_val *= p
+        d_lo *= p
+        d_hi *= p
 
-    - The `sci` is a guess of the exponent of the first digit, which is fixed in place.
-    - The result is the digits, the exponent of `10` they are multiplied by & the `sci`.
-    """
-    low: int = 10 ** (length - 1)
-    high: int = 10**length
     while True:
-        exp: int = sci - length + 1
-        n: int = num * 10**-exp if exp < 0 else num
-        d: int = den * 10**exp if exp > 0 else den
-        digits, rest = divmod(n, d)
-        if digits >= high:
-            sci += 1
-        elif digits < low:
-            sci -= 1
+        hi: int = r_val + d_hi
+        ten_s: int = 10 * s
+        if hi > ten_s or (is_even and hi == ten_s):
+            s = ten_s
+            k += 1
+        elif hi < s or (not is_even and hi == s):
+            r_val *= 10
+            d_lo *= 10
+            d_hi *= 10
+            k -= 1
         else:
-            if 2 * rest > d or (2 * rest == d and digits & 1):
-                digits += 1
-            if digits == high:
-                return low, exp + 1, sci + 1
-            return digits, exp, sci
+            break
+
+    out_digits: list[str] = []
+    while True:
+        digit, r_val = divmod(r_val, s)
+        low_ok: bool = r_val <= d_lo if is_even else r_val < d_lo
+        high_ok: bool = r_val + d_hi >= s if is_even else r_val + d_hi > s
+        if not low_ok and not high_ok:
+            out_digits.append(chr(48 + digit))
+            r_val *= 10
+            d_lo *= 10
+            d_hi *= 10
+            k -= 1
+        elif low_ok and not high_ok:
+            out_digits.append(chr(48 + digit))
+            break
+        elif not low_ok and high_ok:
+            out_digits.append(chr(48 + digit + 1))
+            break
+        else:
+            two_r: int = r_val << 1
+            if two_r < s:
+                chosen: int = digit
+            elif two_r > s:
+                chosen = digit + 1
+            else:
+                chosen = digit + (digit & 1)
+            out_digits.append(chr(48 + chosen))
+            break
+
+    text: str = "".join(out_digits)
+    stripped: str = text.rstrip("0")
+    return _layout(bits >= F128_SIGN, stripped, k + len(text) - 1, -5, 15)
 
 
-def _f128_nearest(digits: int, exponent: int) -> int:
+def _digits_to_int(digits: str) -> int:
+    """Converts a long ASCII decimal string to an `int` without hitting `int_max_str_digits`."""
+    value: int = 0
+    chunk_size: int = 1000
+    for start in range(0, len(digits), chunk_size):
+        chunk: str = digits[start : start + chunk_size]
+        value = value * (10 ** len(chunk)) + int(chunk)
+    return value
+
+
+def _f128_nearest(digits: int, digit_count: int, exponent: int) -> int:
     """Gets the bits of the `f128` magnitude nearest to `digits * 10^exponent`, with ties to even.
 
     - A number past the largest `f128` is infinite.
     """
     if digits == 0:
         return 0
-    sci: int = exponent + len(str(digits)) - 1
+    sci: int = exponent + digit_count - 1
     if sci < _F128_MIN_SCI_EXP:
         return 0
     if sci > _F128_MAX_SCI_EXP:
@@ -258,7 +364,7 @@ def f128_from_text(text: str) -> int | None:
     """Gets the bits of the `f128` nearest to the decimal `text`, with ties to even.
 
     - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
-    - A number past the largest `f128` is infinite, & one with more than 1000 digits is rejected.
+    - A number past the largest `f128` is infinite, and trailing digits past full precision fold into a sticky digit.
     - The text can also be `NaN`, `Infinity` or `-Infinity`.
     """
     if text == "NaN":
@@ -272,17 +378,49 @@ def f128_from_text(text: str) -> int | None:
         return None
     sign, whole, fraction, exp_sign, exp_digits = match.groups()
     fraction = fraction or ""
-    joined: str = (whole + fraction).lstrip("0")
-    stripped: str = joined.rstrip("0")
-    if len(stripped) > _MAX_DIGITS:
-        return None
-    exp: int = 0
+    raw_exp: int = 0
     if exp_digits is not None:
-        exp_digits = exp_digits.lstrip("0")
-        exp = _MAX_EXP if len(exp_digits) > 7 else min(int(exp_digits or "0"), _MAX_EXP)
-        exp = -exp if exp_sign == "-" else exp
-    exp += len(joined) - len(stripped) - len(fraction)
-    magnitude: int = _f128_nearest(int(stripped or "0"), exp)
+        exp_stripped: str = exp_digits.lstrip("0")
+        raw_exp = (
+            _MAX_RAW_EXP
+            if len(exp_stripped) > 13
+            else min(int(exp_stripped or "0"), _MAX_RAW_EXP)
+        )
+        if exp_sign == "-":
+            raw_exp = -raw_exp
+
+    whole_ltrimmed: str = whole.lstrip("0")
+    frac_rtrimmed: str = fraction.rstrip("0")
+    if whole_ltrimmed:
+        if frac_rtrimmed:
+            head: str = whole_ltrimmed
+            tail: str = frac_rtrimmed
+            shift: int = -len(frac_rtrimmed)
+        else:
+            whole_trimmed: str = whole_ltrimmed.rstrip("0")
+            head = whole_trimmed
+            tail = ""
+            shift = len(whole_ltrimmed) - len(whole_trimmed)
+    elif frac_rtrimmed:
+        head = frac_rtrimmed.lstrip("0")
+        tail = ""
+        shift = -len(frac_rtrimmed)
+    else:
+        return 0
+
+    total_len: int = len(head) + len(tail)
+    if total_len <= _MAX_DIGITS:
+        digits_str: str = head + tail
+        extra_exp: int = 0
+    else:
+        take_head: int = min(len(head), _MAX_DIGITS)
+        take_tail: int = _MAX_DIGITS - take_head
+        digits_str = head[:take_head] + tail[:take_tail] + "1"
+        extra_exp = total_len - (_MAX_DIGITS + 1)
+
+    net_exp: int = raw_exp + shift + extra_exp
+    exp: int = max(-_MAX_EXP, min(_MAX_EXP, net_exp))
+    magnitude: int = _f128_nearest(_digits_to_int(digits_str), len(digits_str), exp)
     return F128_SIGN | magnitude if sign and magnitude else magnitude
 
 
@@ -308,6 +446,8 @@ def fixed_from_text(text: str, precision: int, scale: int) -> int | None:
     - The text is an optional `-`, digits, & then an optional `.` & from 1 to `scale` digits.
     - Nothing is rounded, so text with more digits after the point is rejected.
     """
+    if scale < 0 or precision < 1:
+        return None
     match: re.Match[str] | None = _FIXED.fullmatch(text)
     if match is None:
         return None
@@ -315,10 +455,16 @@ def fixed_from_text(text: str, precision: int, scale: int) -> int | None:
     fraction = fraction or ""
     if len(fraction) > scale:
         return None
-    digits: str = (whole + fraction.ljust(scale, "0")).lstrip("0")
+    pad: int = scale - len(fraction)
+    whole_trimmed: str = whole.lstrip("0")
+    if whole_trimmed:
+        digits: str = whole_trimmed + fraction + ("0" * pad)
+    else:
+        frac_trimmed: str = fraction.lstrip("0")
+        digits = frac_trimmed + ("0" * pad) if frac_trimmed else ""
     if len(digits) > precision:
         return None
-    scaled: int = int(digits or "0")
+    scaled: int = int(digits) if digits else 0
     return -scaled if sign else scaled
 
 
@@ -329,15 +475,31 @@ def big_int_from_text(text: str) -> int | None:
     """Gets the integer of the decimal `text`: an optional `-` & digits."""
     if _BIG_INT.fullmatch(text) is None:
         return None
+    negative: bool = text.startswith("-")
+    digits: str = text[1:] if negative else text
+    significant: str = digits.lstrip("0")
+    if not significant:
+        return 0
     try:
-        return int(text)
+        value: int = int(significant)
     except ValueError:
         return None
+    return -value if negative else value
 
 
 def base64_text(data: bytes) -> str:
     """Gets the base-64 text of the `data`, with its `=` padding."""
     return base64.b64encode(data).decode("ascii")
+
+
+def base64_decoded_len(text: str) -> int | None:
+    """Gets the decoded byte length of padded base-64 text, or `None` if its length is invalid."""
+    if len(text) % 4 != 0:
+        return None
+    if not text:
+        return 0
+    padding: int = 2 if text.endswith("==") else (1 if text.endswith("=") else 0)
+    return len(text) // 4 * 3 - padding
 
 
 def base64_from_text(text: str) -> bytes | None:
@@ -444,7 +606,16 @@ def int_from_text(text: str, signed: bool) -> int | None:
     """Gets the integer of the decimal `text`, which has no spaces & no `_`."""
     if (_SIGNED if signed else _UNSIGNED).fullmatch(text) is None:
         return None
-    return int(text)
+    negative: bool = text.startswith("-")
+    digits: str = text[1:] if negative else text
+    significant: str = digits.lstrip("0")
+    if not significant:
+        return 0
+    try:
+        value: int = int(significant)
+    except ValueError:
+        return None
+    return -value if negative else value
 
 
 def tag_from_text(text: str) -> int | None:

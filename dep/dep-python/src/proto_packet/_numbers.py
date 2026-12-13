@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from typing import Any, Final
 
 from proto_packet._codec import (
+    NAN,
     Codec,
     FloatCodec,
     check_size,
@@ -38,11 +39,14 @@ from proto_packet._values import (
 _F16_NAN_BITS: Final = 0x7E00
 
 
-def check_f16(b: bytes, s: int) -> None:
+def check_f16(b: bytes, s: int) -> float:
     """Checks the `f16` at `s`, which is `0.0` or a NaN, is `0.0` or the one NaN."""
     bits: int = int.from_bytes(b[s : s + 2], "little")
-    if bits != 0 and bits != _F16_NAN_BITS:
-        decode_error(Reason.INVALID_FLOAT)
+    if bits == 0:
+        return 0.0
+    if bits == _F16_NAN_BITS:
+        return NAN
+    decode_error(Reason.INVALID_FLOAT)
 
 
 class Float16Codec(FloatCodec):
@@ -141,6 +145,8 @@ class FixedCodec(Codec[decimal.Decimal]):
     __slots__ = ("_max", "_precision", "_scale", "_struct")
 
     def __init__(self, precision: int, scale: int) -> None:
+        if not (1 <= precision <= 38 and 0 <= scale <= precision):
+            raise ValueError(f"invalid fixed<{precision}, {scale}> precision or scale")
         is_i64: bool = precision <= 18
         super().__init__(8 if is_i64 else 16, is_text_key=True, natural=True)
         self._precision: int = precision
@@ -154,20 +160,30 @@ class FixedCodec(Codec[decimal.Decimal]):
 
     def scaled(self, v: decimal.Decimal) -> int:
         """Gets the scaled integer of the decimal `v`, which also can be an `int`."""
-        ratio: tuple[int, int] | None = None
         if isinstance(v, int) and not isinstance(v, bool):
-            ratio = v, 1
-        elif (
-            isinstance(v, decimal.Decimal)
-            and v.is_finite()
-            and v.adjusted() < self._precision
-        ):
-            ratio = v.as_integer_ratio()
-        if ratio is not None:
-            scale: int = 10**self._scale
-            scaled, rest = divmod(ratio[0] * scale, ratio[1])
-            if not rest and -self._max <= scaled <= self._max:
+            scaled: int = v * (10**self._scale)
+            if -self._max <= scaled <= self._max:
                 return scaled
+        elif isinstance(v, decimal.Decimal) and v.is_finite():
+            if v.is_zero():
+                return 0
+            if v.adjusted() < self._precision - self._scale:
+                sign, digits, exp = v.as_tuple()
+                assert isinstance(exp, int)
+                end: int = len(digits)
+                while end > 0 and digits[end - 1] == 0:
+                    end -= 1
+                eff_exp: int = exp + (len(digits) - end)
+                shift: int = eff_exp + self._scale
+                if shift >= 0:
+                    mag: int = 0
+                    for d in digits[:end]:
+                        mag = mag * 10 + d
+                    scaled = mag * (10**shift)
+                    if sign:
+                        scaled = -scaled
+                    if -self._max <= scaled <= self._max:
+                        return scaled
         encode_error(
             Reason.OUT_OF_RANGE,
             f"{v!r} isn't a `fixed<{self._precision}, {self._scale}>`",
@@ -304,7 +320,7 @@ class BigIntCodec(Codec[int]):
         return int.from_bytes(b[s:e], "little", signed=True)
 
     def encode(self, v: int, out: bytearray, levels: int) -> None:
-        if not isinstance(v, int):
+        if not isinstance(v, int) or isinstance(v, bool):
             encode_error(Reason.OUT_OF_RANGE, f"{v!r} isn't an `int`")
         if v:
             size: int = ((v if v >= 0 else ~v).bit_length() + 8) // 8
@@ -314,7 +330,7 @@ class BigIntCodec(Codec[int]):
         return int.from_bytes(m[s:e], "little", signed=True)
 
     def write_json(self, v: int, out: list[str]) -> None:
-        if not isinstance(v, int):
+        if not isinstance(v, int) or isinstance(v, bool):
             encode_error(Reason.OUT_OF_RANGE, f"{v!r} isn't an `int`")
         out.append(f'"{int.__repr__(v)}"')
 
@@ -325,6 +341,8 @@ class BigIntCodec(Codec[int]):
         return self.read_key_text(expect_str(j, "a `bigint`"))
 
     def key_text(self, v: int) -> str:
+        if not isinstance(v, int) or isinstance(v, bool):
+            encode_error(Reason.OUT_OF_RANGE, f"{v!r} isn't an `int`")
         return int.__repr__(v)
 
     def read_key_text(self, text: str) -> int:

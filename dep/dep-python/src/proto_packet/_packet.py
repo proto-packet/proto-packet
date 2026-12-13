@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import enum
+import itertools
 import operator
 import struct
 from collections.abc import Buffer, Callable, Sequence
@@ -624,15 +625,17 @@ class StructCodec[T](PacketCodec[T]):
                 )
             )
         values: list[Any] = [None if field.is_optional else UNSET for field in fields]
+        seen: list[bool] = [False] * len(fields)
         for key, x in expect_object(j, name):
             index: int | None = self._by_name.get(key)
             if index is None:
                 continue
+            if seen[index]:
+                fail(f"a repeated field `{key}`")
+            seen[index] = True
             field: Field = fields[index]
             if x is None and field.is_optional and not field.is_some:
                 continue
-            if values[index] is not None and values[index] is not UNSET:
-                fail(f"a repeated field `{key}`")
             value: Any = field.codec.read_json(x, levels)
             values[index] = Some(value) if field.is_some else value
         for field, value in zip(fields, values, strict=True):
@@ -717,11 +720,15 @@ class MessageCodec[M: Message](PacketCodec[M]):
             levels -= 1
         fields: tuple[Field, ...] = self._fields
         values: list[Any] = [None] * len(fields)
+        seen: list[bool] = [False] * len(fields)
         unknown: list[UnknownField] = []
         for key, x in expect_object(j, name):
             value: Any
             index: int | None = self._by_name.get(key)
             if index is not None:
+                if seen[index]:
+                    fail(f"a repeated field `{fields[index].name}`")
+                seen[index] = True
                 if x is None and not fields[index].is_some:
                     continue
                 value = fields[index].codec.read_json(x, levels)
@@ -730,9 +737,10 @@ class MessageCodec[M: Message](PacketCodec[M]):
                 if index is None:
                     add_unknown_json(unknown, key, x)
                     continue
+                if seen[index]:
+                    fail(f"a repeated field `{fields[index].name}`")
+                seen[index] = True
                 value = json_encoded(fields[index].codec, x, levels)
-            if values[index] is not None:
-                fail(f"a repeated field `{fields[index].name}`")
             values[index] = Some(value) if fields[index].is_some else value
         attrs: dict[str, Any] = {
             field.attr: value for field, value in zip(fields, values, strict=True)
@@ -939,6 +947,8 @@ def message_fields(b: Buffer, s: int, e: int) -> list[tuple[int, int, int]]:
     if e - s < 10:
         decode_error(Reason.TOO_SHORT, f"expected at least 10 bytes, got {e - s}")
     high, bits = _MESSAGE_HEAD.unpack_from(b, s)
+    if high > 65_535 - 64:
+        decode_error(Reason.INVALID_MESSAGE)
     tags: list[int] = []
     while bits:
         low: int = bits & -bits
@@ -1095,11 +1105,15 @@ def add_unknown_json(unknown: list[UnknownField], key: str, j: Any) -> None:
     tag: int | None = tag_from_text(key)
     if tag is None:
         return
-    if any(field.tag == tag for field in unknown):
-        fail(f"a repeated field `{tag}`")
     unknown.append(UnknownField(tag, encoded_bytes(j)))
 
 
 def unknown_fields(unknown: list[UnknownField]) -> tuple[UnknownField, ...]:
-    """Gets the unknown fields read from JSON, in the order of their tags."""
-    return tuple(sorted(unknown, key=_tag))
+    """Gets the unknown fields read from JSON, sorted by tag, rejecting duplicate tags."""
+    if len(unknown) < 2:
+        return tuple(unknown)
+    ordered: list[UnknownField] = sorted(unknown, key=_tag)
+    for left, right in itertools.pairwise(ordered):
+        if left.tag == right.tag:
+            fail(f"a repeated field `{left.tag}`")
+    return tuple(ordered)

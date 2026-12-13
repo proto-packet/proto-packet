@@ -178,11 +178,16 @@ def decode_request[T](codec: Codec[T], format: Format, request: bytes) -> T:
     """Decodes the `request` of a call in the `format` with the `codec`.
 
     - Raises a `BAD_REQUEST` `ServiceError` if the `request` isn't a value of the type.
+    - Raises an `UNSUPPORTED_MEDIA_TYPE` `ServiceError` if the `format` isn't supported.
     """
     try:
-        if format is Format.JSON:
-            return read_json_value(codec, request)
-        return decode_value(codec, request)
+        match format:
+            case Format.BINARY:
+                return decode_value(codec, request)
+            case Format.JSON:
+                return read_json_value(codec, request)
+            case _:
+                raise ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE)
     except (DecodeError, JsonError) as error:
         raise ServiceError(ServiceErrorReason.BAD_REQUEST, str(error)) from None
 
@@ -191,15 +196,18 @@ def encode_response[T](codec: Codec[T], format: Format, response: T) -> bytes:
     """Encodes the `response` of a call in the `format` with the `codec`.
 
     - Raises an `INTERNAL_SERVER_ERROR` `ServiceError` if the `response` can't be encoded.
+    - Raises an `UNSUPPORTED_MEDIA_TYPE` `ServiceError` if the `format` isn't supported.
     """
     try:
-        if format is Format.JSON:
-            return json_value(codec, response).encode()
-        return encode_value(codec, response)
-    except EncodeError as error:
-        raise ServiceError(
-            ServiceErrorReason.INTERNAL_SERVER_ERROR, str(error)
-        ) from None
+        match format:
+            case Format.BINARY:
+                return encode_value(codec, response)
+            case Format.JSON:
+                return json_value(codec, response).encode()
+            case _:
+                raise ServiceError(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE)
+    except EncodeError:
+        raise ServiceError(ServiceErrorReason.INTERNAL_SERVER_ERROR) from None
 
 
 async def handle_call[C, Q, R](

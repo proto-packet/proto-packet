@@ -432,11 +432,11 @@ class TestServices(unittest.TestCase):
         error = self.check_error(service, "greet", GreetRequest().encode(), bad_request)
         self.assertIsNone(error.message)
 
-        # a response that can't be encoded
+        # a response that can't be encoded does not leak internal codec details
         names = NamesService(FailingNames(None))
         internal = pp.ServiceErrorReason.INTERNAL_SERVER_ERROR
         error = self.check_error(names, "type", le32(1), internal)
-        self.assertTrue((error.message or "").startswith("out of range: "))
+        self.assertIsNone(error.message)
 
         # any other exception of the call is raised as it is
         with self.assertRaises(KeyError):

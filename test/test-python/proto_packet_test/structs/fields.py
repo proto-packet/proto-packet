@@ -1027,9 +1027,9 @@ class _FloatFields__Codec(pps.StructCodec[FloatFields]):
         pps.check_size(s, e, 12)
         one_, two_ = _FloatFields__S0.unpack_from(b, s)
         if one_ == 0.0 or one_ != one_:
-            pps.check_f32(b, s)
+            one_ = pps.check_f32(b, s)
         if two_ == 0.0 or two_ != two_:
-            pps.check_f64(b, s + 4)
+            two_ = pps.check_f64(b, s + 4)
         return FloatFields(one_, two_)
 
     def encode(self, v: FloatFields, out: bytearray, levels: int) -> None:
