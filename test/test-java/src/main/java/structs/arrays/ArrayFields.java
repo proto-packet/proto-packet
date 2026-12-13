@@ -665,30 +665,26 @@ public final class ArrayFields
                     value.four = FOUR_CODEC.readJson(reader);
                 }
                 case "five" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.five != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.five = FIVE_CODEC.readJson(reader);
                     }
                 }
                 case "six" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 case "seven" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.seven = SEVEN_CODEC.readJson(reader);
                 }
                 case "eight" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.eight != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.eight = EIGHT_CODEC.readJson(reader);
                     }
                 }
@@ -710,10 +706,10 @@ public final class ArrayFields
         if ((seen0 & 1L << 3) == 0) {
             throw Json.missingField(reader, "four");
         }
-        if ((seen0 & 1L << 4) == 0) {
+        if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "six");
         }
-        if ((seen0 & 1L << 5) == 0) {
+        if ((seen0 & 1L << 6) == 0) {
             throw Json.missingField(reader, "seven");
         }
         reader.exit();

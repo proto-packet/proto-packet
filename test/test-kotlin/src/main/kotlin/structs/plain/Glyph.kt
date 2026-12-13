@@ -191,25 +191,20 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "character" -> {
-                            if (character != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             character = Json.readChar(reader)
                         }
                         "width" -> {
-                            if (width != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             width = Floats.normalize(Json.readF64(reader))
                         }
                         "id" -> {
-                            if (id != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             id = Scalars.UUID_CODEC.readJson(reader)
                         }
                         else -> reader.skipValue()

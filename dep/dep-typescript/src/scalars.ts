@@ -14,6 +14,7 @@ import { f32Text, f64Text } from './floats.ts';
 import { type Json, JsonNumber, jsonType, stringJson } from './json.ts';
 import type { Reader } from './reader.ts';
 import {
+  base64DecodedLength,
   compareStrings,
   dateText,
   decodeBase64,
@@ -76,7 +77,7 @@ export function compareBytes(a: Uint8Array, b: Uint8Array): number {
  */
 export function jsonInteger(number: JsonNumber): bigint | undefined {
   const text: string = number.text;
-  if (!number.isInteger() || text === '-0') {
+  if (!number.isInteger() || text === '-0' || text.length > 20) {
     return undefined;
   }
   const value: bigint = BigInt(text);
@@ -84,20 +85,34 @@ export function jsonInteger(number: JsonNumber): bigint | undefined {
 }
 
 /**
- * Parses the `text` of an integer as Rust's `str::parse` does: a sign, then digits.
+ * Parses the `text` of a decimal integer: an optional `-` when `signed`, then digits.
  *
- * - The sign is `+`, or `-` when the type is `signed`, & leading zeros are fine.
- * - Returns `undefined` when the `text` isn't an integer.
+ * - Leading zeros are allowed and trimmed before converting to `bigint`.
+ * - Returns `undefined` when the `text` isn't an integer or has more than `maxDigits` significant digits.
  */
-function parseInteger(text: string, signed: boolean): bigint | undefined {
-  let digits: string = text;
-  if (text.startsWith('+') || (signed && text.startsWith('-'))) {
-    digits = text.slice(1);
-  }
-  if (!/^[0-9]+$/.test(digits)) {
+function parseInteger(text: string, signed: boolean, maxDigits: number): bigint | undefined {
+  const negative: boolean = signed && text.charCodeAt(0) === 0x2d;
+  const start: number = negative ? 1 : 0;
+  if (start === text.length) {
     return undefined;
   }
-  return BigInt(text.startsWith('+') ? digits : text);
+  for (let index: number = start; index < text.length; index++) {
+    const code: number = text.charCodeAt(index);
+    if (code < 0x30 || code > 0x39) {
+      return undefined;
+    }
+  }
+  let firstNonZero: number = start;
+  while (firstNonZero < text.length && text.charCodeAt(firstNonZero) === 0x30) {
+    firstNonZero++;
+  }
+  if (firstNonZero === text.length) {
+    return 0n;
+  }
+  if (text.length - firstNonZero > maxDigits) {
+    return undefined;
+  }
+  return BigInt((negative ? '-' : '') + text.slice(firstNonZero));
 }
 
 /**
@@ -164,8 +179,9 @@ function bigInteger(
 ): Codec<bigint, bigint> {
   const min: bigint = signed ? -(2n ** BigInt(bits - 1)) : 0n;
   const max: bigint = signed ? 2n ** BigInt(bits - 1) - 1n : 2n ** BigInt(bits) - 1n;
+  const maxDigits: number = bits <= 64 ? 20 : 39;
   const fromText = (text: string): bigint => {
-    const value: bigint | undefined = parseInteger(text, signed);
+    const value: bigint | undefined = parseInteger(text, signed, maxDigits);
     if (value === undefined || value < min || value > max) {
       throw invalidJson(`expected ${name} as text, got ${stringJson(text)}`);
     }
@@ -412,10 +428,10 @@ export const f64: Codec<number, number> = {
   readJson: (json: Json): number => readFloat(json, 'an f64', (value: number): number => value, Number),
 };
 
-/** Reads a `char` from the `text`, which is one code point. */
+/** Reads a `char` from the `text`, which is one code point that is not a lone surrogate. */
 function parseChar(text: string): string {
   const code: number | undefined = text.codePointAt(0);
-  if (code === undefined || (code > 0xffff ? 2 : 1) !== text.length) {
+  if (code === undefined || (code > 0xffff ? 2 : 1) !== text.length || (code >= 0xd800 && code <= 0xdfff)) {
     throw invalidJson(`expected a char, got ${stringJson(text)}`);
   }
   return text;
@@ -593,12 +609,12 @@ export function writeBits(w: Writer, count: number, values: Iterable<boolean>, m
   let index: number = 0;
   for (const value of values) {
     if (bit(value) === 1) {
-      bytes[offset + (index >> 3)]! |= 1 << (index & 7);
+      bytes[offset + (index >>> 3)]! |= 1 << (index & 7);
     }
     index++;
   }
   if (marker) {
-    bytes[offset + (count >> 3)]! |= 1 << (count & 7);
+    bytes[offset + (count >>> 3)]! |= 1 << (count & 7);
   }
 }
 
@@ -607,7 +623,7 @@ export function readBits(r: Reader, start: number, count: number): boolean[] {
   const bytes: Uint8Array = r.bytes;
   const values: boolean[] = new Array<boolean>(count);
   for (let index: number = 0; index < count; index++) {
-    values[index] = ((bytes[start + (index >> 3)]! >> (index & 7)) & 1) === 1;
+    values[index] = ((bytes[start + (index >>> 3)]! >> (index & 7)) & 1) === 1;
   }
   return values;
 }
@@ -645,11 +661,15 @@ export function bitsetLength(r: Reader, start: number, end: number): number {
   if (start === end) {
     return 0;
   }
+  const byteLen: number = end - start;
   const last: number = r.bytes[end - 1]!;
-  if (last === 0 || (end - start === 1 && last === 1)) {
+  if (last === 0 || (byteLen === 1 && last === 1)) {
     throw invalid('InvalidBitPadding');
   }
-  return (end - start - 1) * 8 + 31 - Math.clz32(last);
+  if (byteLen > 0x1fff_ffff) {
+    throw invalid('TooLarge');
+  }
+  return (byteLen - 1) * 8 + 31 - Math.clz32(last);
 }
 
 /**
@@ -723,9 +743,17 @@ export function byteArray(len: number): Codec<Uint8Array, Uint8Array> {
     compare: compareBytes,
     toJson: (value: Uint8Array): string => '"' + encodeBase64(checkLen(value)) + '"',
     readJson: (json: Json): Uint8Array => {
-      const value: Uint8Array = readBase64(json);
-      if (value.length !== len) {
-        throw invalidJson(`expected ${len} bytes, got ${value.length}`);
+      const text: string = readString(json, 'bytes as base-64 text');
+      const decodedLen: number | undefined = base64DecodedLength(text);
+      if (decodedLen === undefined) {
+        throw invalidJson(`expected bytes as base-64 text, got ${stringJson(text)}`);
+      }
+      if (decodedLen !== len) {
+        throw invalidJson(`expected ${len} bytes, got ${decodedLen}`);
+      }
+      const value: Uint8Array | undefined = decodeBase64(text);
+      if (value === undefined) {
+        throw invalidJson(`expected bytes as base-64 text, got ${stringJson(text)}`);
       }
       return value;
     },

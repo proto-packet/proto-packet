@@ -386,57 +386,46 @@ public final class Tree implements Packet, Comparable<Tree>, TreeView {
         reader.beginObject();
         Tree value = new Tree();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "value" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasValue) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasValue = true;
                     }
                 }
                 case "left" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.left != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.left = Tree.readJson(reader);
                     }
                 }
                 case "right" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.right != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.right = Tree.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.hasValue) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.value = Json.decodeBytes(reader, Scalars.U32);
                     value.hasValue = true;
                 }
                 case "2" -> {
-                    if (value.left != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.left = Json.decodeBytes(reader, Tree.CODEC);
                 }
                 case "3" -> {
-                    if (value.right != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.right = Json.decodeBytes(reader, Tree.CODEC);
                 }
                 default -> {
@@ -445,7 +434,7 @@ public final class Tree implements Packet, Comparable<Tree>, TreeView {
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

@@ -228,6 +228,9 @@ public final class Containers {
             List<T> values = new ArrayList<>();
             reader.beginArray();
             while (reader.hasNext()) {
+                if (this.length >= 0 && values.size() == this.length) {
+                    throw reader.error("an array with more than " + this.length + " elements");
+                }
                 values.add(this.element.readJson(reader));
             }
             reader.endArray();

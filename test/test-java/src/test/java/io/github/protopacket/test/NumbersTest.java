@@ -9,11 +9,15 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.EncodeException;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
+import io.github.protopacket.codec.Containers;
 import io.github.protopacket.codec.Fixeds;
+import io.github.protopacket.codec.Json;
+import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
 import io.github.protopacket.json.JsonWriter;
+import io.github.protopacket.types.Bitset;
 import io.github.protopacket.types.Float128;
 import io.github.protopacket.types.Float16;
 import io.github.protopacket.types.Probability16;
@@ -177,6 +181,8 @@ class NumbersTest {
         assertEquals(65500.0, half(0x7BFF).toShortestDouble());
         assertEquals(1.001, half(0x3C01).toShortestDouble());
         assertEquals(6e-8, half(0x0001).toShortestDouble());
+        // asymmetric power of 2 uses exact IEEE 754 interval
+        assertEquals(0.01563, half(0x2400).toShortestDouble());
     }
 
     @Test
@@ -338,6 +344,62 @@ class NumbersTest {
                 List.of("", "-", "1.", ".5", "1e", "1e+", "+1", " 1", "1 ", "0x1", "inf", "1,5")) {
             assertThrows(NumberFormatException.class, () -> Float128.parse(text), text);
         }
+
+        // >1000 significant digits, large zero-runs canceling exponents, and asymmetric powers of 2
+        assertEquals(Float128.of(1.0), Float128.parse("0." + "0".repeat(1_000_000) + "1e+1000001"));
+        assertEquals(Float128.of(1.0), Float128.parse("1" + "0".repeat(1_000_001) + "e-1000001"));
+        assertEquals(Float128.of(1.0), Float128.parse("1." + "0".repeat(1_500) + "5"));
+        assertTrue(Float128.parse("1".repeat(1001)).isFinite());
+        Float128 powerOfTwo = Float128.ofBits((long) (16383 - 113) << 48, 0);
+        assertEquals(powerOfTwo, Float128.parse(powerOfTwo.toString()));
+    }
+
+    @Test
+    void hardeningEdges() throws Exception {
+        // Fixeds rejects huge BigDecimal exponents without OOM and trims leading zeros
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Fixeds.check(new BigDecimal("1e100000000"), 10, 2));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Fixeds.check(new BigDecimal("1e-100000000"), 10, 2));
+        assertEquals(new BigDecimal("12.50"), Fixeds.parse("0".repeat(10_000) + "12.50", 10, 2));
+        assertEquals(null, Fixeds.parse("1" + "0".repeat(10_000), 10, 2));
+
+        // quoted 64-bit and 128-bit JSON integers reject leading '+' and handle long leading zeros
+        assertThrows(JsonException.class, () -> fromJson(Scalars.U64, "\"+1\""));
+        assertThrows(JsonException.class, () -> fromJson(Scalars.I64, "\"+1\""));
+        assertThrows(JsonException.class, () -> fromJson(Scalars.U128, "\"+1\""));
+        assertThrows(JsonException.class, () -> fromJson(Scalars.I128, "\"+1\""));
+        assertEquals(42L, fromJson(Scalars.U64, "\"" + "0".repeat(10_000) + "42\""));
+        assertEquals(
+                BigInteger.valueOf(7),
+                fromJson(Scalars.BIG_INT, "\"" + "0".repeat(10_000) + "7\""));
+
+        // JsonReader and Json.keyChar reject raw lone surrogates
+        assertThrows(JsonException.class, () -> new JsonReader("\"\uD800\"").nextString());
+        assertThrows(JsonException.class, () -> new JsonReader("\"a\\n\uD800\"").nextString());
+        assertThrows(JsonException.class, () -> Json.keyChar(new JsonReader(""), "\uD800"));
+
+        // Bitset.ofBytes enforces MAX_BITS
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> Bitset.ofBytes(new byte[0], Bitset.MAX_BITS + 1));
+
+        // oversized fixed-length JSON arrays and [u8; N] reject before decoding all elements
+        Codec<List<String>> twoStrings = Containers.array(Scalars.STRING, 2);
+        assertThrows(JsonException.class, () -> fromJson(twoStrings, "[\"a\",\"b\",123]"));
+        assertThrows(
+                JsonException.class,
+                () -> fromJson(Lists.u8List(2), "\"" + "A".repeat(1000) + "\""));
+
+        // zero-length variable-size array rejects trailing bytes
+        Codec<List<String>> emptyStrings = Containers.array(Scalars.STRING, 0);
+        assertEquals("", encode(emptyStrings, List.of()));
+        assertEquals(List.of(), decode(emptyStrings, ""));
+        DecodeException trailing =
+                assertThrows(DecodeException.class, () -> decode(emptyStrings, "01"));
+        assertEquals(DecodeException.Reason.TOO_LONG, trailing.reason());
     }
 
     @Test

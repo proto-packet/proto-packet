@@ -161,19 +161,16 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "x" -> {
-                            if (x != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             x = Floats.normalize(Json.readF64(reader))
                         }
                         "y" -> {
-                            if (y != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             y = Floats.normalize(Json.readF64(reader))
                         }
                         else -> reader.skipValue()

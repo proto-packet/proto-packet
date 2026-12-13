@@ -249,18 +249,16 @@ public final class Pair implements Packet, Comparable<Pair>, PairView, PairViewM
             String name = reader.nextName();
             switch (name) {
                 case "first" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasFirst) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.first = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasFirst = true;
                     }
                 }
                 case "second" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.second = (short) Json.readInt(reader, 0, 0xFFFF);
                 }
                 default -> {
@@ -269,7 +267,7 @@ public final class Pair implements Packet, Comparable<Pair>, PairView, PairViewM
             }
         }
         reader.endObject();
-        if ((seen0 & 1L << 0) == 0) {
+        if ((seen0 & 1L << 1) == 0) {
             throw Json.missingField(reader, "second");
         }
         reader.exit();

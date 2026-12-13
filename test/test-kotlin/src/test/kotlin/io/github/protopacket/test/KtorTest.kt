@@ -150,26 +150,46 @@ class KtorTest {
         assertEquals("not enough bytes", error.message)
 
         // a call the service doesn't have, & a service the server doesn't have
-        for (path in listOf("services.Greeter/missing", "services.Greeter/step/a")) {
-            val service: String = path.substringBefore('/')
-            val call: String = path.substringAfter('/')
-            assertEquals(
-                ServiceErrorReason.NOT_FOUND,
-                reason { transport.call(service, call, ByteArray(0)) },
-                path,
+        assertEquals(
+            ServiceErrorReason.NOT_FOUND,
+            reason { transport.call("services.Greeter", "missing", ByteArray(0)) },
+        )
+        val extraSegment: HttpResponse<ByteArray> =
+            this.client.send(
+                HttpRequest.newBuilder(URI.create("${this.url}/services.Greeter/step/a"))
+                    .POST(HttpRequest.BodyPublishers.noBody())
+                    .build(),
+                HttpResponse.BodyHandlers.ofByteArray(),
             )
-        }
+        assertEquals(404, extraSegment.statusCode())
+        // client rejects slashes in call names as a transport error
+        val badSegment: ClientException =
+            assertThrows(ClientException::class.java) {
+                transport.call("services.Greeter", "step/a", ByteArray(0))
+            }
+        assertEquals(ClientException.Kind.TRANSPORT, badSegment.kind())
         assertEquals(
             ServiceErrorReason.NOT_FOUND,
             reason { transport.call("services.Silent", "missing", ByteArray(0)) },
         )
 
-        // another method on the path of a call
+        // percent-encoded call paths do not match raw routes
+        val encoded: HttpResponse<ByteArray> =
+            this.client.send(
+                HttpRequest.newBuilder(URI.create("${this.url}/services.Greeter/st%65p"))
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(Point(1, 2).encode()))
+                    .build(),
+                HttpResponse.BodyHandlers.ofByteArray(),
+            )
+        assertEquals(404, encoded.statusCode())
+
+        // another method on the path of a call includes Allow: POST
         val request: HttpRequest =
             HttpRequest.newBuilder(URI.create("${this.url}/services.Greeter/step")).GET().build()
         val response: HttpResponse<ByteArray> =
             this.client.send(request, HttpResponse.BodyHandlers.ofByteArray())
         assertEquals(405, response.statusCode())
+        assertEquals("POST", response.headers().firstValue("Allow").orElse(null))
         assertArrayEquals("Method Not Allowed".toByteArray(), response.body())
 
         // an exception that isn't a service exception, without its message
@@ -190,5 +210,53 @@ class KtorTest {
         assertEquals("Hello, Ada!", failing.greet(request).greeting)
         val other = GreeterClient(HttpTransport(this.client, "${this.url}/other"))
         assertEquals(ServiceErrorReason.NOT_FOUND, reason { other.greet(request) })
+    }
+
+    @Test
+    fun hardening() {
+        val limited =
+            embeddedServer(CIO, port = 0, host = "127.0.0.1") {
+                    routing {
+                        protoPacket(GreeterService(TestGreeter()), maxRequestBytes = 8)
+                        route("/checked") {
+                            protoPacket(
+                                NamesService(AddingNames()),
+                                Authorizer { _, _, _ -> throw java.io.IOException("secret") },
+                            )
+                        }
+                    }
+                }
+                .start(wait = false)
+        try {
+            val port: Int = runBlocking { limited.engine.resolvedConnectors().first().port }
+            val base = "http://127.0.0.1:$port"
+
+            // request body past maxRequestBytes returns 413 Payload Too Large
+            val tooLarge: HttpResponse<ByteArray> =
+                this.client.send(
+                    HttpRequest.newBuilder(URI.create("$base/services.Greeter/greet"))
+                        .POST(
+                            HttpRequest.BodyPublishers.ofString("{\"name\":\"${"a".repeat(32)}\"}")
+                        )
+                        .header("Content-Type", "application/json")
+                        .build(),
+                    HttpResponse.BodyHandlers.ofByteArray(),
+                )
+            assertEquals(413, tooLarge.statusCode())
+            assertArrayEquals("Payload Too Large".toByteArray(), tooLarge.body())
+
+            // checked exception thrown by Kotlin Authorizer maps to scrubbed 500
+            val checked: HttpResponse<ByteArray> =
+                this.client.send(
+                    HttpRequest.newBuilder(URI.create("$base/checked/services.Names/type"))
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(ByteArray(4)))
+                        .build(),
+                    HttpResponse.BodyHandlers.ofByteArray(),
+                )
+            assertEquals(500, checked.statusCode())
+            assertArrayEquals("Internal Server Error".toByteArray(), checked.body())
+        } finally {
+            limited.stop(0, 0)
+        }
     }
 }

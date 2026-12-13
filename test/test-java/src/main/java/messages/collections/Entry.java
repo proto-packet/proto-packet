@@ -313,40 +313,33 @@ public final class Entry implements Packet, Comparable<Entry>, EntryView {
         reader.beginObject();
         Entry value = new Entry();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "key" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.key != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.key = reader.nextString();
                     }
                 }
                 case "value" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasValue) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasValue = true;
                     }
                 }
                 case "1" -> {
-                    if (value.key != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.key = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 case "2" -> {
-                    if (value.hasValue) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.value = Json.decodeBytes(reader, Scalars.U32);
                     value.hasValue = true;
                 }
@@ -356,7 +349,7 @@ public final class Entry implements Packet, Comparable<Entry>, EntryView {
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

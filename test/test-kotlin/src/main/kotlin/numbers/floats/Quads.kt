@@ -155,19 +155,16 @@ class Quads(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "a" -> {
-                            if (a != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             a = Scalars.F128.readJson(reader)
                         }
                         "b" -> {
-                            if (b != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             b = Scalars.F128.readJson(reader)
                         }
                         else -> reader.skipValue()

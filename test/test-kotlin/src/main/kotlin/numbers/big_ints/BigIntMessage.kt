@@ -274,6 +274,7 @@ private constructor(
         fun readJson(reader: JsonReader): BigIntMessage {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: BigInteger? = null
             var two: List<BigInteger>? = null
             var three: SortedMap<BigInteger, String>? = null
@@ -282,51 +283,39 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             one = Scalars.BIG_INT.readJson(reader)
                         }
                     }
                     "two" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             two = TWO_CODEC.readJson(reader)
                         }
                     }
                     "three" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             three = THREE_CODEC.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, Scalars.BIG_INT)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = Json.decodeBytes(reader, TWO_CODEC)
                     }
                     "3" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         three = Json.decodeBytes(reader, THREE_CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -334,7 +323,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return BigIntMessage(one, two, three, Messages.freezeJson(unknownFields), Unit)
+            return BigIntMessage(one, two, three, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

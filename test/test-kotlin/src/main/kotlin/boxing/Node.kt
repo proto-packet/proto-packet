@@ -178,22 +178,19 @@ class Node(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "value" -> {
-                            if (value != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "next" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (next != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 next = Node.readJson(reader)
                             }
                         }

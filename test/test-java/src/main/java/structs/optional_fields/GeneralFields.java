@@ -459,48 +459,41 @@ public final class GeneralFields
             return value;
         }
         reader.beginObject();
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasOne) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = reader.nextBoolean();
                         value.hasOne = true;
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Scalars.UUID_CODEC.readJson(reader);
                     }
                 }
                 case "three" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasThree) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.three = Json.readChar(reader);
                         value.hasThree = true;
                     }
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.four != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = reader.nextString();
                     }
                 }

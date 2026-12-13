@@ -29,6 +29,24 @@ public final class Base64 {
     }
 
     /**
+     * Gets the decoded byte length of padded base-64 text without decoding it.
+     *
+     * @param text the text
+     * @return the decoded byte length, or -1 if the length or padding is not valid
+     */
+    public static int decodedLength(String text) {
+        int length = text.length();
+        if (length % 4 != 0) {
+            return -1;
+        }
+        int padding = 0;
+        if (length > 0 && text.charAt(length - 1) == '=') {
+            padding = text.charAt(length - 2) == '=' ? 2 : 1;
+        }
+        return length / 4 * 3 - padding;
+    }
+
+    /**
      * Decodes padded base-64 text, with no line breaks and with each unused bit 0.
      *
      * @param text the text

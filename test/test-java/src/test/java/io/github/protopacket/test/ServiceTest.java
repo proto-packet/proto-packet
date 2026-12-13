@@ -866,4 +866,124 @@ class ServiceTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void httpHardening() throws Exception {
+        // null path on HttpRouter returns 404 without NPE, and 405 sets Allow: POST
+        HttpRouter<Void> router = new HttpRouter<>(new GreeterService<>(new TestGreeter()));
+        assertEquals(404, router.route("POST", null, null, null, new byte[0]).status());
+        HttpRouter.Response methodNotAllowed =
+                router.route("GET", "/services.Greeter/step", null, null, new byte[0]);
+        assertEquals(405, methodNotAllowed.status());
+        assertEquals("POST", methodNotAllowed.allow());
+
+        // Payloads.encodeResponse scrubs internal encoding error messages on 500
+        ServiceException encodeFailure =
+                assertThrows(
+                        ServiceException.class,
+                        () ->
+                                io.github.protopacket.codec.Payloads.encodeResponse(
+                                        io.github.protopacket.codec.Scalars.CHAR,
+                                        Format.BINARY,
+                                        0xD800));
+        assertEquals(ServiceErrorReason.INTERNAL_SERVER_ERROR, encodeFailure.reason());
+        assertNull(encodeFailure.getMessage());
+
+        // server enforces maxRequestBytes (413) and sends Allow: POST on 405;
+        // client enforces maxResponseBytes, validates segments, preserves query, and keeps proxy
+        // errors
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext(
+                "/services.Greeter/",
+                new ServiceHttpHandler(
+                        new GreeterService<>(new TestGreeter()),
+                        (String service, String call, HttpExchange exchange) -> null,
+                        8));
+        server.createContext(
+                "/api/services.Greeter/big",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        byte[] big = new byte[64];
+                        exchange.sendResponseHeaders(200, big.length);
+                        exchange.getResponseBody().write(big);
+                    }
+                });
+        server.createContext(
+                "/api/services.Greeter/proxy",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        byte[] msg = "upstream gateway failed".getBytes(UTF_8);
+                        exchange.sendResponseHeaders(502, msg.length);
+                        exchange.getResponseBody().write(msg);
+                    }
+                });
+        server.createContext(
+                "/api/services.Greeter/query",
+                (HttpExchange exchange) -> {
+                    try (exchange) {
+                        String query = exchange.getRequestURI().getRawQuery();
+                        byte[] ok = "token=1".equals(query) ? new byte[] {42} : new byte[] {0};
+                        exchange.sendResponseHeaders(200, ok.length);
+                        exchange.getResponseBody().write(ok);
+                    }
+                });
+        server.start();
+        try (HttpClient httpClient = HttpClient.newHttpClient()) {
+            String base = "http://127.0.0.1:" + server.getAddress().getPort();
+
+            // 405 includes Allow: POST
+            HttpResponse<byte[]> getRes =
+                    httpClient.send(
+                            HttpRequest.newBuilder(URI.create(base + "/services.Greeter/step"))
+                                    .GET()
+                                    .build(),
+                            HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(405, getRes.statusCode());
+            assertEquals(Optional.of("POST"), getRes.headers().firstValue("Allow"));
+
+            // 413 when body exceeds maxRequestBytes
+            HttpResponse<byte[]> tooLarge =
+                    httpClient.send(
+                            HttpRequest.newBuilder(URI.create(base + "/services.Greeter/greet"))
+                                    .POST(
+                                            HttpRequest.BodyPublishers.ofString(
+                                                    "{\"name\":\"" + "a".repeat(32) + "\"}"))
+                                    .header("Content-Type", "application/json")
+                                    .build(),
+                            HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(413, tooLarge.statusCode());
+            assertArrayEquals("Payload Too Large".getBytes(UTF_8), tooLarge.body());
+
+            // client path-segment validation, base query preservation, response cap, and proxy body
+            HttpTransport transport =
+                    new HttpTransport(httpClient, base + "/api?token=1").withMaxResponseBytes(32);
+            assertArrayEquals(
+                    new byte[] {42}, transport.call("services.Greeter", "query", new byte[0]));
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () -> transport.call("services.Greeter", "../evil", new byte[0]));
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () -> transport.call("a/b", "step", new byte[0]));
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () -> transport.call("services.Greeter", "big", new byte[0]));
+            clientError(
+                    ClientException.Kind.TRANSPORT,
+                    () ->
+                            transport
+                                    .withHeader("bad\r\nheader", "x")
+                                    .call("services.Greeter", "query", new byte[0]));
+            ServiceException proxyErr =
+                    clientError(
+                                    ClientException.Kind.SERVICE,
+                                    () -> transport.call("services.Greeter", "proxy", new byte[0]))
+                            .serviceException()
+                            .orElseThrow();
+            assertEquals(ServiceErrorReason.BAD_GATEWAY, proxyErr.reason());
+            assertEquals("upstream gateway failed", proxyErr.getMessage());
+        } finally {
+            server.stop(0);
+        }
+    }
 }

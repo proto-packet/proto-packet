@@ -65,6 +65,9 @@ public final class MessageReader {
         }
         Read.checkMinSize(start, end, BITS_END);
         int highCount = Short.toUnsignedInt(Read.u16(bytes, start));
+        if (highCount > 0xFFFF - 64) {
+            throw new DecodeException(Reason.INVALID_MESSAGE);
+        }
         this.bits = Read.u64(bytes, start + 2);
         this.high = start + BITS_END;
         this.ends = this.high + 2 * highCount;

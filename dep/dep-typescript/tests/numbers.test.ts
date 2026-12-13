@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { array } from '../src/collections.ts';
 import { PacketError } from '../src/error.ts';
-import { f16Bits, f16FromBits, f16Shortest, isF16Bits } from '../src/float16.ts';
+import { f16Bits, f16FromBits, f16Shortest, f16Text, isF16Bits } from '../src/float16.ts';
 import { Float128 } from '../src/float128.ts';
 import { parseJson } from '../src/json.ts';
 import { bigint, bigintBytes, f128, f16, type Fixed, fixed, p16, p32, p8 } from '../src/numbers.ts';
 import { Reader } from '../src/reader.ts';
+import { byteArray, char, i64, string, u64 } from '../src/scalars.ts';
+import { Writer } from '../src/writer.ts';
 
 /** The bits of the largest `f128`. */
 const QUAD_MAX: bigint = 0x7ffe_ffff_ffff_ffff_ffff_ffff_ffff_ffffn;
@@ -126,6 +129,19 @@ test('an f16 is the JSON of its shortest number, & a number is read as the neare
   for (const json of ['65520', '1e300', '"0.1"', 'null']) {
     throwsReason(() => f16.readJson(parseJson(json), 1), 'InvalidJson');
   }
+  // asymmetric power of 2 uses exact IEEE 754 interval
+  assert.equal(f16Text(f16FromBits(0x2400)), '0.01563');
+  assert.equal(f16Text(f16FromBits(0x3c00)), '1.0');
+  // exhaustive check that every finite f16 round-trips through its shortest decimal
+  for (let bits: number = 0; bits <= 0xffff; bits++) {
+    if (!isF16Bits(bits)) {
+      continue;
+    }
+    const value: number = f16FromBits(bits);
+    if (Number.isFinite(value)) {
+      assert.equal(f16Bits(Number(f16Text(value))), bits, bits.toString(16));
+    }
+  }
 });
 
 test('an f64 is exact as an f128, & an f128 is the nearest f64', (): void => {
@@ -207,23 +223,18 @@ test('the text of an f128 is its shortest decimal, & is read back as it', (): vo
     assert.equal(quadText(float.toString()).bits, float.bits, String(value));
   }
 
+  // asymmetric power of 2, >1000 digits, & large zero-runs canceling large exponents
+  assert.equal(quadText('0.' + '0'.repeat(1_000_000) + '1e+1000001').toString(), '1.0');
+  assert.equal(quadText('1' + '0'.repeat(1_000_001) + 'e-1000001').toString(), '1.0');
+  assert.equal(quadText('1.' + '0'.repeat(1_500) + '5').bits, Float128.fromNumber(1).bits);
+  assert.equal(quadText('1'.repeat(1001)).isFinite(), true);
+  // 2^-113 has an asymmetric lower boundary; verify exact shortest round-trip
+  const powerOfTwo: Float128 = quad(BigInt(16383 - 113) << 112n);
+  const powerText: string = powerOfTwo.toString();
+  assert.equal(quadText(powerText).bits, powerOfTwo.bits);
+
   // text that isn't a number isn't read
-  for (const text of [
-    '',
-    '-',
-    '1.',
-    '.5',
-    '1e',
-    '1e+',
-    '+1',
-    ' 1',
-    '1 ',
-    '0x1',
-    'inf',
-    'nan',
-    '1,5',
-    '1'.repeat(1001),
-  ]) {
+  for (const text of ['', '-', '1.', '.5', '1e', '1e+', '+1', ' 1', '1 ', '0x1', 'inf', 'nan', '1,5']) {
     assert.equal(Float128.parse(text), undefined, text);
   }
 });
@@ -426,4 +437,44 @@ test("a bigint is its fewest two's complement bytes, & 0 has none", (): void => 
   }
   assert.equal(bigint.key?.parse('-1'), -1n);
   throwsReason(() => bigint.toJson(1 as unknown as bigint), 'InvalidValue');
+});
+
+test('runtime hardening covers f32 underflow, leading zeros, lone surrogates, and zero-length arrays', (): void => {
+  // Writer.f32 canonicalizes negative values that underflow to -0.0f32
+  for (const tiny of [-1e-50, -Number.MIN_VALUE, -0]) {
+    const w: Writer = new Writer();
+    w.f32(tiny);
+    const encoded: Uint8Array = w.finish();
+    assert.deepEqual([...encoded], [0, 0, 0, 0]);
+    assert.ok(Object.is(new Reader(encoded).f32(0), 0));
+  }
+
+  // leading zeros and huge digit strings in fixed, bigint, and quoted integers
+  const money: Fixed = fixed(10, 2);
+  assert.equal(money.parse('0'.repeat(10_000) + '12.50'), 1250n);
+  assert.equal(money.parse('1' + '0'.repeat(10_000)), undefined);
+  assert.equal(bigint.readJson(parseJson('"' + '0'.repeat(10_000) + '7"'), 1), 7n);
+  assert.equal(u64.readJson(parseJson('"' + '0'.repeat(10_000) + '42"'), 1), 42n);
+  throwsReason(() => u64.readJson(parseJson('"+42"'), 1), 'InvalidJson');
+  throwsReason(() => i64.readJson(parseJson('"+42"'), 1), 'InvalidJson');
+  throwsReason(() => u64.readJson(parseJson('"' + '9'.repeat(10_000) + '"'), 1), 'InvalidJson');
+
+  // char rejects lone surrogates even when parseChar is reached directly via key.parse
+  throwsReason(() => char.key?.parse('\ud800'), 'InvalidJson');
+  throwsReason(() => char.key?.parse('\udfff'), 'InvalidJson');
+
+  // oversized fixed-length arrays and base64 byte arrays reject before decoding elements
+  const fixedStrs = array(string, 2);
+  throwsReason(() => fixedStrs.readJson([1, 2, 3] as unknown as string[], 1), 'InvalidJson');
+  const fixedBytes = byteArray(2);
+  throwsReason(() => fixedBytes.readJson('AAAA' + 'A'.repeat(1000), 1), 'InvalidJson');
+
+  // zero-length variable-size array rejects trailing bytes
+  const emptyVarArray = array(string, 0);
+  const w: Writer = new Writer();
+  emptyVarArray.write(w, [], 1);
+  assert.equal(w.finish().length, 0);
+  assert.deepEqual(emptyVarArray.read(new Reader(new Uint8Array()), 0, 0, 1), []);
+  throwsReason(() => emptyVarArray.read(new Reader(Uint8Array.of(1)), 0, 1, 1), 'TooLong');
+  throwsReason(() => emptyVarArray.check(new Reader(Uint8Array.of(1)), 0, 1, 1), 'TooLong');
 });

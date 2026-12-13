@@ -377,55 +377,44 @@ public final class UnorderedTags implements Packet, Comparable<UnorderedTags>, U
         reader.beginObject();
         UnorderedTags value = new UnorderedTags();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "three" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.three != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.three = reader.nextString();
                     }
                 }
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.one != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = reader.nextString();
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = reader.nextString();
                     }
                 }
                 case "3" -> {
-                    if (value.three != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.three = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 case "1" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.one = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 case "2" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.two = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 default -> {
@@ -434,7 +423,7 @@ public final class UnorderedTags implements Packet, Comparable<UnorderedTags>, U
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

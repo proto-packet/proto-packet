@@ -238,6 +238,7 @@ private constructor(
         fun readJson(reader: JsonReader): FloatFields {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: Optional<Float>? = null
             var two: Optional<Double>? = null
             var unknownFields: List<UnknownField>? = null
@@ -245,27 +246,19 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = ONE_CODEC.readJson(reader)
                     }
                     "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = TWO_CODEC.readJson(reader)
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, ONE_CODEC)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = Json.decodeBytes(reader, TWO_CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -273,7 +266,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return FloatFields(one, two, Messages.freezeJson(unknownFields), Unit)
+            return FloatFields(one, two, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

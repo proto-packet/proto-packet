@@ -299,6 +299,7 @@ private constructor(
         fun readJson(reader: JsonReader): GeneralFields {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: Boolean? = null
             var two: UUID? = null
             var three: Int? = null
@@ -308,67 +309,51 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             one = reader.nextBoolean()
                         }
                     }
                     "two" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             two = Scalars.UUID_CODEC.readJson(reader)
                         }
                     }
                     "three" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             three = Json.readChar(reader)
                         }
                     }
                     "four" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (four != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             four = reader.nextString()
                         }
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, Scalars.BOOL)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = Json.decodeBytes(reader, Scalars.UUID_CODEC)
                     }
                     "3" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         three = Json.decodeBytes(reader, Scalars.CHAR)
                     }
                     "4" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         four = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -376,7 +361,14 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return GeneralFields(one, two, three, four, Messages.freezeJson(unknownFields), Unit)
+            return GeneralFields(
+                one,
+                two,
+                three,
+                four,
+                Messages.freezeJson(unknownFields, reader),
+                Unit,
+            )
         }
     }
 }

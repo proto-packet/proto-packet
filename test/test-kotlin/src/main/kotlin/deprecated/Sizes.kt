@@ -196,25 +196,20 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "width" -> {
-                            if (width != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             width = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "old_width" -> {
-                            if (oldWidth != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             oldWidth = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "old_names" -> {
-                            if (oldNames != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             oldNames = OLD_NAMES_CODEC.readJson(reader)
                         }
                         else -> reader.skipValue()

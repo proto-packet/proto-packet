@@ -328,6 +328,7 @@ private constructor(
         fun readJson(reader: JsonReader): NamedFields {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: Point? = null
             var two: SpecialTypes? = null
             var three: Label? = null
@@ -338,83 +339,63 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             one = Point.readJson(reader)
                         }
                     }
                     "two" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             two = SpecialTypes.readJson(reader)
                         }
                     }
                     "three" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             three = Label.readJson(reader)
                         }
                     }
                     "four" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (four != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             four = Empty.readJson(reader)
                         }
                     }
                     "five" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (five != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             five = NamedFields.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, Point.CODEC)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = Json.decodeBytes(reader, SpecialTypes.CODEC)
                     }
                     "3" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         three = Json.decodeBytes(reader, Label.CODEC)
                     }
                     "4" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         four = Json.decodeBytes(reader, Empty.CODEC)
                     }
                     "5" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         five = Json.decodeBytes(reader, NamedFields.CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -428,7 +409,7 @@ private constructor(
                 three,
                 four,
                 five,
-                Messages.freezeJson(unknownFields),
+                Messages.freezeJson(unknownFields, reader),
                 Unit,
             )
         }

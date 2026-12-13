@@ -752,47 +752,43 @@ public final class FloatFields
                     value.two = Scalars.F128.readJson(reader);
                 }
                 case "three" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.three != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.three = Scalars.F16.readJson(reader);
                     }
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.four != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = Scalars.F128.readJson(reader);
                     }
                 }
                 case "five" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = FIVE_CODEC.readJson(reader);
                 }
                 case "six" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 case "seven" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.seven = SEVEN_CODEC.readJson(reader);
                 }
                 case "eight" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.eight = EIGHT_CODEC.readJson(reader);
                 }
                 case "nine" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 8);
                     value.nine = NINE_CODEC.readJson(reader);
                 }
                 case "ten" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 9);
                     value.ten = TEN_CODEC.readJson(reader);
                 }
                 default -> {
@@ -807,22 +803,22 @@ public final class FloatFields
         if ((seen0 & 1L << 1) == 0) {
             throw Json.missingField(reader, "two");
         }
-        if ((seen0 & 1L << 2) == 0) {
+        if ((seen0 & 1L << 4) == 0) {
             throw Json.missingField(reader, "five");
         }
-        if ((seen0 & 1L << 3) == 0) {
+        if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "six");
         }
-        if ((seen0 & 1L << 4) == 0) {
+        if ((seen0 & 1L << 6) == 0) {
             throw Json.missingField(reader, "seven");
         }
-        if ((seen0 & 1L << 5) == 0) {
+        if ((seen0 & 1L << 7) == 0) {
             throw Json.missingField(reader, "eight");
         }
-        if ((seen0 & 1L << 6) == 0) {
+        if ((seen0 & 1L << 8) == 0) {
             throw Json.missingField(reader, "nine");
         }
-        if ((seen0 & 1L << 7) == 0) {
+        if ((seen0 & 1L << 9) == 0) {
             throw Json.missingField(reader, "ten");
         }
         reader.exit();

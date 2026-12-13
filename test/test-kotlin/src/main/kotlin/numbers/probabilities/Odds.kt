@@ -157,19 +157,16 @@ class Odds(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "win" -> {
-                            if (win != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             win = Scalars.P16.readJson(reader)
                         }
                         "loss" -> {
-                            if (loss != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             loss = Scalars.P16.readJson(reader)
                         }
                         else -> reader.skipValue()

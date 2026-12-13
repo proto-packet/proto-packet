@@ -1,9 +1,6 @@
 package io.github.protopacket.types;
 
-import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.math.MathContext;
-import java.math.RoundingMode;
 
 /**
  * A 128-bit float, the value of an {@code f128}, kept as its IEEE 754 bits.
@@ -44,20 +41,26 @@ public final class Float128 implements Comparable<Float128> {
     /** The exponent of the lowest bit of a subnormal float. ({@code 2^-16494}) */
     private static final int MIN_BIT_EXP = 1 - BIAS - FRACTION_BITS;
 
-    /** The most significant digits any float needs to be read back as itself. */
-    private static final int MAX_DIGITS = 36;
-
     /** The largest exponent of the first digit of a finite float. */
     private static final long MAX_SCI_EXP = 4932;
 
     /** The exponent of the first digit below which a float is 0. */
     private static final long MIN_SCI_EXP = -4967;
 
-    /** The most significant digits of parsed text. */
-    private static final int MAX_PARSED_DIGITS = 1000;
+    /** The maximum significant digits retained before folding remaining digits into a sticky 1. */
+    private static final int MAX_PARSED_DIGITS = 11_600;
 
-    /** The largest exponent of parsed text, which any larger one is clamped to. */
-    private static final long MAX_PARSED_EXP = 1_000_000;
+    /** The largest net exponent of parsed text, which any larger one is clamped to. */
+    private static final long MAX_PARSED_EXP = 1_000_000L;
+
+    /** The bound on the raw parsed exponent before adding the decimal-point shift. */
+    private static final long MAX_RAW_EXP = 1_000_000_000_000L;
+
+    /** The base-10 logarithm of 2. */
+    private static final double LOG10_2 = Math.log10(2.0);
+
+    /** The leading significand bit of a normal float. */
+    private static final BigInteger NORMAL_BIT = BigInteger.ONE.shiftLeft(FRACTION_BITS);
 
     /** The magnitude of infinity. */
     private static final BigInteger INFINITE_MAGNITUDE = BigInteger.valueOf(0x7FFF).shiftLeft(112);
@@ -365,7 +368,8 @@ public final class Float128 implements Comparable<Float128> {
      *
      * <p>The float is the nearest to the number, with ties to even, and a number past the largest
      * float is infinite. The number is an optional {@code -}, digits, an optional {@code .} and
-     * digits, and an optional exponent. Text with more than 1000 significant digits is rejected.
+     * digits, and an optional exponent. Trailing digits past full precision fold into a sticky
+     * digit.
      *
      * @param text the text
      * @return the float
@@ -386,18 +390,18 @@ public final class Float128 implements Comparable<Float128> {
         if (index == integerStart) {
             throw notAFloat(text);
         }
-        String digits = text.substring(integerStart, index);
-        int fractionLength = 0;
+        int integerEnd = index;
+        int fractionStart = index;
+        int fractionEnd = index;
         if (index < text.length() && text.charAt(index) == '.') {
-            int fractionStart = index + 1;
+            fractionStart = index + 1;
             index = skipDigits(text, fractionStart);
             if (index == fractionStart) {
                 throw notAFloat(text);
             }
-            fractionLength = index - fractionStart;
-            digits += text.substring(fractionStart, index);
+            fractionEnd = index;
         }
-        long exp = 0;
+        long rawExp = 0;
         if (index < text.length()) {
             char e = text.charAt(index);
             if (e != 'e' && e != 'E') {
@@ -415,29 +419,87 @@ public final class Float128 implements Comparable<Float128> {
                 throw notAFloat(text);
             }
             for (int at = expStart; at < index; at++) {
-                exp = Math.min(exp * 10 + (text.charAt(at) - '0'), MAX_PARSED_EXP);
+                rawExp = Math.min(rawExp * 10 + (text.charAt(at) - '0'), MAX_RAW_EXP);
             }
             if (isExpNegative) {
-                exp = -exp;
+                rawExp = -rawExp;
             }
         }
-        int start = 0;
-        int end = digits.length();
-        while (start < end && digits.charAt(start) == '0') {
-            start++;
+
+        int intStart = integerStart;
+        while (intStart < integerEnd && text.charAt(intStart) == '0') {
+            intStart++;
         }
-        while (end > start && digits.charAt(end - 1) == '0') {
-            end--;
+        int fracEnd = fractionEnd;
+        while (fracEnd > fractionStart && text.charAt(fracEnd - 1) == '0') {
+            fracEnd--;
         }
-        if (end - start > MAX_PARSED_DIGITS) {
-            throw notAFloat(text);
-        }
-        if (start == end) {
+
+        int headStart;
+        int headEnd;
+        int tailStart;
+        int tailEnd;
+        long shift;
+        if (intStart < integerEnd) {
+            if (fracEnd > fractionStart) {
+                headStart = intStart;
+                headEnd = integerEnd;
+                tailStart = fractionStart;
+                tailEnd = fracEnd;
+                shift = -(long) (fracEnd - fractionStart);
+            } else {
+                int intEnd = integerEnd;
+                while (intEnd > intStart && text.charAt(intEnd - 1) == '0') {
+                    intEnd--;
+                }
+                headStart = intStart;
+                headEnd = intEnd;
+                tailStart = 0;
+                tailEnd = 0;
+                shift = integerEnd - intEnd;
+            }
+        } else if (fracEnd > fractionStart) {
+            int fracStart = fractionStart;
+            while (fracStart < fracEnd && text.charAt(fracStart) == '0') {
+                fracStart++;
+            }
+            headStart = fracStart;
+            headEnd = fracEnd;
+            tailStart = 0;
+            tailEnd = 0;
+            shift = -(long) (fracEnd - fractionStart);
+        } else {
             return ZERO;
         }
-        long trailing = digits.length() - end;
-        BigInteger significant = new BigInteger(digits.substring(start, end));
-        return ofDecimal(negative, significant, exp - fractionLength + trailing);
+
+        int headLen = headEnd - headStart;
+        int tailLen = tailEnd - tailStart;
+        int totalLen = headLen + tailLen;
+        String significantText;
+        long extraExp;
+        if (totalLen <= MAX_PARSED_DIGITS) {
+            if (tailLen == 0) {
+                significantText = text.substring(headStart, headEnd);
+            } else {
+                StringBuilder builder = new StringBuilder(totalLen);
+                builder.append(text, headStart, headEnd);
+                builder.append(text, tailStart, tailEnd);
+                significantText = builder.toString();
+            }
+            extraExp = 0;
+        } else {
+            StringBuilder builder = new StringBuilder(MAX_PARSED_DIGITS + 1);
+            int takeHead = Math.min(headLen, MAX_PARSED_DIGITS);
+            builder.append(text, headStart, headStart + takeHead);
+            int takeTail = MAX_PARSED_DIGITS - takeHead;
+            builder.append(text, tailStart, tailStart + takeTail);
+            builder.append('1');
+            significantText = builder.toString();
+            extraExp = totalLen - (MAX_PARSED_DIGITS + 1);
+        }
+        long netExp = rawExp + shift + extraExp;
+        long exp = Math.max(-MAX_PARSED_EXP, Math.min(MAX_PARSED_EXP, netExp));
+        return ofDecimal(negative, new BigInteger(significantText), significantText.length(), exp);
     }
 
     /**
@@ -469,11 +531,13 @@ public final class Float128 implements Comparable<Float128> {
      *
      * @param negative whether the number is negative
      * @param digits the digits, which aren't 0
+     * @param digitCount the number of decimal digits in {@code digits}
      * @param exp the exponent of 10
      * @return the float
      */
-    private static Float128 ofDecimal(boolean negative, BigInteger digits, long exp) {
-        long sciExp = exp + digits.toString().length() - 1;
+    private static Float128 ofDecimal(
+            boolean negative, BigInteger digits, int digitCount, long exp) {
+        long sciExp = exp + digitCount - 1;
         if (sciExp < MIN_SCI_EXP) {
             return ZERO;
         }
@@ -542,38 +606,127 @@ public final class Float128 implements Comparable<Float128> {
             return isNegative() ? "-Infinity" : "Infinity";
         }
         BigInteger significand = significand();
-        String sign = isNegative() ? "-" : "";
         if (significand.signum() == 0) {
-            return sign + "0.0";
+            return "0.0";
         }
+        String sign = isNegative() ? "-" : "";
         int bitExp = bitExp();
-        BigDecimal exact =
-                bitExp >= 0
-                        ? new BigDecimal(significand.shiftLeft(bitExp))
-                        : new BigDecimal(
-                                significand.multiply(BigInteger.valueOf(5).pow(-bitExp)), -bitExp);
-        BigDecimal shortest = exact;
-        for (int digits = 1; digits <= MAX_DIGITS; digits++) {
-            shortest = exact.round(new MathContext(digits, RoundingMode.HALF_EVEN));
-            BigDecimal stripped = shortest.stripTrailingZeros();
-            Float128 back =
-                    ofDecimal(isNegative(), stripped.unscaledValue(), -(long) stripped.scale());
-            if (back.equals(this)) {
+        boolean isEven = !significand.testBit(0);
+        boolean asymmetric = significand.equals(NORMAL_BIT) && bitExp > MIN_BIT_EXP;
+        BigInteger valNum;
+        BigInteger dLoNum;
+        BigInteger dHiNum;
+        int commonExp;
+        if (asymmetric) {
+            valNum = significand.shiftLeft(2);
+            dLoNum = BigInteger.ONE;
+            dHiNum = BigInteger.TWO;
+            commonExp = bitExp - 2;
+        } else {
+            valNum = significand.shiftLeft(1);
+            dLoNum = BigInteger.ONE;
+            dHiNum = BigInteger.ONE;
+            commonExp = bitExp - 1;
+        }
+
+        BigInteger hiNum = valNum.add(dHiNum);
+        int k = (int) Math.floor((hiNum.bitLength() - 1 + commonExp) * LOG10_2);
+
+        BigInteger rVal = valNum;
+        BigInteger dLo = dLoNum;
+        BigInteger dHi = dHiNum;
+        BigInteger s = BigInteger.ONE;
+        if (commonExp >= 0) {
+            rVal = rVal.shiftLeft(commonExp);
+            dLo = dLo.shiftLeft(commonExp);
+            dHi = dHi.shiftLeft(commonExp);
+        } else {
+            s = s.shiftLeft(-commonExp);
+        }
+        if (k >= 0) {
+            s = s.multiply(BigInteger.TEN.pow(k));
+        } else {
+            BigInteger pow = BigInteger.TEN.pow(-k);
+            rVal = rVal.multiply(pow);
+            dLo = dLo.multiply(pow);
+            dHi = dHi.multiply(pow);
+        }
+
+        while (true) {
+            BigInteger hi = rVal.add(dHi);
+            BigInteger tenS = s.multiply(BigInteger.TEN);
+            int cmpTen = hi.compareTo(tenS);
+            if (cmpTen > 0 || (isEven && cmpTen == 0)) {
+                s = tenS;
+                k++;
+                continue;
+            }
+            int cmpS = hi.compareTo(s);
+            if (cmpS < 0 || (!isEven && cmpS == 0)) {
+                rVal = rVal.multiply(BigInteger.TEN);
+                dLo = dLo.multiply(BigInteger.TEN);
+                dHi = dHi.multiply(BigInteger.TEN);
+                k--;
+                continue;
+            }
+            break;
+        }
+
+        StringBuilder digits = new StringBuilder(36);
+        while (true) {
+            BigInteger[] divRem = rVal.divideAndRemainder(s);
+            int digit = divRem[0].intValue();
+            rVal = divRem[1];
+            int lowCmp = rVal.compareTo(dLo);
+            boolean lowOk = isEven ? lowCmp <= 0 : lowCmp < 0;
+            int highCmp = rVal.add(dHi).compareTo(s);
+            boolean highOk = isEven ? highCmp >= 0 : highCmp > 0;
+            if (!lowOk && !highOk) {
+                digits.append((char) ('0' + digit));
+                rVal = rVal.multiply(BigInteger.TEN);
+                dLo = dLo.multiply(BigInteger.TEN);
+                dHi = dHi.multiply(BigInteger.TEN);
+                k--;
+            } else if (lowOk && !highOk) {
+                digits.append((char) ('0' + digit));
+                break;
+            } else if (!lowOk) {
+                digits.append((char) ('0' + digit + 1));
+                break;
+            } else {
+                int cmpMid = rVal.shiftLeft(1).compareTo(s);
+                int chosen;
+                if (cmpMid < 0) {
+                    chosen = digit;
+                } else if (cmpMid > 0) {
+                    chosen = digit + 1;
+                } else {
+                    chosen = digit + (digit & 1);
+                }
+                digits.append((char) ('0' + chosen));
                 break;
             }
         }
-        return sign + text(shortest.stripTrailingZeros());
+        int start = 0;
+        int end = digits.length();
+        while (start < end && digits.charAt(start) == '0') {
+            start++;
+        }
+        while (end > start && digits.charAt(end - 1) == '0') {
+            end--;
+        }
+        long exp = (long) k + (digits.length() - end);
+        return sign + text(digits.substring(start, end), exp);
     }
 
     /**
      * Gets the text of a positive decimal, laid out like a {@code double} in JSON.
      *
-     * @param decimal the decimal, without trailing zeros
+     * @param digits the significant digits without leading or trailing zeros
+     * @param exp the exponent of 10
      * @return the text
      */
-    private static String text(BigDecimal decimal) {
-        String digits = decimal.unscaledValue().toString();
-        long exp = -(long) decimal.scale();
+    private static String text(String digits, long exp) {
         long sciExp = exp + digits.length() - 1;
         if (sciExp >= -5 && sciExp <= 15) {
             if (exp >= 0) {

@@ -154,19 +154,16 @@ class Letters(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "first" -> {
-                            if (first != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             first = Json.readChar(reader)
                         }
                         "second" -> {
-                            if (second != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             second = Json.readChar(reader)
                         }
                         else -> reader.skipValue()

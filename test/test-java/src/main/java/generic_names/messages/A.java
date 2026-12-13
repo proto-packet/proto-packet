@@ -237,24 +237,21 @@ public final class A implements Packet, Comparable<A>, AView {
         reader.beginObject();
         A value = new A();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasOne) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasOne = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasOne) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, Scalars.U8);
                     value.hasOne = true;
                 }
@@ -264,7 +261,7 @@ public final class A implements Packet, Comparable<A>, AView {
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

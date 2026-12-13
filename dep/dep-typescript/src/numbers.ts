@@ -101,18 +101,56 @@ function fixedText(scaled: bigint, scale: number): string {
   return scale === 0 ? sign + digits : sign + digits.slice(0, point) + '.' + digits.slice(point);
 }
 
-/** Parses the `text` of a decimal with at most `scale` digits after the point, to its scaled integer. */
-function parseFixed(text: string, scale: number): bigint | undefined {
-  const match: RegExpExecArray | null = /^(-?)([0-9]+)(?:\.([0-9]+))?$/.exec(text);
-  if (match === null) {
+/** Parses the `text` of a decimal with at most `precision` digits and `scale` fractional digits. */
+function parseFixed(text: string, precision: number, scale: number): bigint | undefined {
+  let index: number = 0;
+  const negative: boolean = text.charCodeAt(0) === 0x2d;
+  if (negative) {
+    index = 1;
+  }
+  const intStart: number = index;
+  while (index < text.length) {
+    const code: number = text.charCodeAt(index);
+    if (code < 0x30 || code > 0x39) {
+      break;
+    }
+    index++;
+  }
+  const intEnd: number = index;
+  if (intEnd === intStart) {
     return undefined;
   }
-  const [, sign, integer, fraction = ''] = match;
-  if (fraction.length > scale) {
+  let fracStart: number = index;
+  let fracEnd: number = index;
+  if (index < text.length) {
+    if (text.charCodeAt(index) !== 0x2e) {
+      return undefined;
+    }
+    fracStart = index + 1;
+    index = fracStart;
+    while (index < text.length) {
+      const code: number = text.charCodeAt(index);
+      if (code < 0x30 || code > 0x39) {
+        return undefined;
+      }
+      index++;
+    }
+    fracEnd = index;
+    if (fracEnd === fracStart || fracEnd - fracStart > scale) {
+      return undefined;
+    }
+  }
+  let firstNonZero: number = intStart;
+  while (firstNonZero < intEnd && text.charCodeAt(firstNonZero) === 0x30) {
+    firstNonZero++;
+  }
+  if (intEnd - firstNonZero > precision - scale) {
     return undefined;
   }
-  const scaled: bigint = BigInt(integer! + fraction) * 10n ** BigInt(scale - fraction.length);
-  return sign === '-' ? -scaled : scaled;
+  const intDigits: string = firstNonZero === intEnd ? '0' : text.slice(firstNonZero, intEnd);
+  const fracDigits: string = fracEnd === fracStart ? '' : text.slice(fracStart, fracEnd);
+  const scaled: bigint = BigInt(intDigits + fracDigits) * 10n ** BigInt(scale - fracDigits.length);
+  return negative ? -scaled : scaled;
 }
 
 /**
@@ -142,7 +180,7 @@ export function fixed(precision: number, scale: number): Fixed {
   };
   const text = (value: bigint): string => fixedText(checkScaled(value), scale);
   const parse = (text: string): bigint | undefined => {
-    const value: bigint | undefined = parseFixed(text, scale);
+    const value: bigint | undefined = parseFixed(text, precision, scale);
     return value !== undefined && value <= max && value >= -max ? value : undefined;
   };
   const fromText = (text: string): bigint => {
@@ -284,10 +322,26 @@ function checkBigint(value: bigint): bigint {
 
 /** Parses the decimal `text` of an integer, which is an optional `-` & digits. (ex: `-123`) */
 function parseBigint(text: string): bigint {
-  if (!/^-?[0-9]+$/.test(text)) {
+  const negative: boolean = text.charCodeAt(0) === 0x2d;
+  const start: number = negative ? 1 : 0;
+  if (start === text.length) {
     throw invalidJson(`expected a bigint as text, got ${stringJson(text)}`);
   }
-  return BigInt(text);
+  for (let index: number = start; index < text.length; index++) {
+    const code: number = text.charCodeAt(index);
+    if (code < 0x30 || code > 0x39) {
+      throw invalidJson(`expected a bigint as text, got ${stringJson(text)}`);
+    }
+  }
+  let firstNonZero: number = start;
+  while (firstNonZero < text.length && text.charCodeAt(firstNonZero) === 0x30) {
+    firstNonZero++;
+  }
+  if (firstNonZero === text.length) {
+    return 0n;
+  }
+  const digits: string = firstNonZero === start ? text : (negative ? '-' : '') + text.slice(firstNonZero);
+  return BigInt(digits);
 }
 
 /**
@@ -310,6 +364,19 @@ export function bigintBytes(value: bigint): Uint8Array {
   return bytes;
 }
 
+/** Checks the bytes of a `bigint` from `start` to `end` use the minimal two's complement form. */
+function checkBigintBytes(bytes: Uint8Array, start: number, end: number): void {
+  const len: number = end - start;
+  if (len === 0) {
+    return;
+  }
+  const last: number = bytes[end - 1]!;
+  const before: number = len === 1 ? 0 : bytes[end - 2]! & 0x80;
+  if ((last === 0 && (len === 1 || before === 0)) || (last === 0xff && len > 1 && before !== 0)) {
+    throw invalid('InvalidBigInt');
+  }
+}
+
 /**
  * Reads the `bigint` of the bytes from the `start` to the `end`.
  *
@@ -320,11 +387,7 @@ function readBigint(bytes: Uint8Array, start: number, end: number): bigint {
   if (len === 0) {
     return 0n;
   }
-  const last: number = bytes[end - 1]!;
-  const before: number = len === 1 ? 0 : bytes[end - 2]! & 0x80;
-  if ((last === 0 && (len === 1 || before === 0)) || (last === 0xff && len > 1 && before !== 0)) {
-    throw invalid('InvalidBigInt');
-  }
+  checkBigintBytes(bytes, start, end);
   let hex: string = '';
   for (let index: number = end - 1; index >= start; index--) {
     hex += bytes[index]!.toString(16).padStart(2, '0');
@@ -344,7 +407,7 @@ export const bigint: Codec<bigint, bigint> = {
   key: { text: (value: bigint): string => String(checkBigint(value)), parse: parseBigint },
   write: (w: Writer, value: bigint): void => w.raw(bigintBytes(checkBigint(value))),
   read: (r: Reader, start: number, end: number): bigint => readBigint(r.bytes, start, end),
-  check: (r: Reader, start: number, end: number): void => void readBigint(r.bytes, start, end),
+  check: (r: Reader, start: number, end: number): void => checkBigintBytes(r.bytes, start, end),
   view: (r: Reader, start: number, end: number): bigint => readBigint(r.bytes, start, end),
   compare: compareBigints,
   toJson: (value: bigint): string => '"' + checkBigint(value) + '"',

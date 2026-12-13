@@ -306,39 +306,32 @@ public final class ProbabilityMessage
         reader.beginObject();
         ProbabilityMessage value = new ProbabilityMessage();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.one != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = Scalars.P8.readJson(reader);
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Scalars.P32.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, Scalars.P8);
                 }
                 case "2" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = Json.decodeBytes(reader, Scalars.P32);
                 }
                 default -> {
@@ -347,7 +340,7 @@ public final class ProbabilityMessage
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

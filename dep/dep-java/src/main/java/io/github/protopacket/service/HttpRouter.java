@@ -1,6 +1,8 @@
 package io.github.protopacket.service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.System.Logger.Level;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
@@ -27,6 +29,15 @@ import java.util.Optional;
  * @param <C> the type of the context of a call
  */
 public final class HttpRouter<C> {
+
+    /** The default maximum request body size in bytes. */
+    public static final int DEFAULT_MAX_REQUEST_BYTES = 2 * 1024 * 1024;
+
+    /** The HTTP status code for a request body that exceeds the configured limit. */
+    private static final int PAYLOAD_TOO_LARGE = 413;
+
+    /** The chunk size for streaming request bodies. */
+    private static final int BUFFER_SIZE = 8 * 1024;
 
     /** The query parameter with the name of the format of a call. */
     private static final String FORMAT_PARAM = "fmt=";
@@ -60,7 +71,72 @@ public final class HttpRouter<C> {
      * @param contentType the {@code Content-Type}
      * @param body the body
      */
-    public record Response(int status, String contentType, byte[] body) {}
+    public record Response(int status, String contentType, byte[] body) {
+
+        /**
+         * Gets the value of the {@code Allow} header for this response, or {@code null} if none.
+         *
+         * @return {@code "POST"} for {@code 405 Method Not Allowed}, or {@code null}
+         */
+        public String allow() {
+            return this.status == ServiceErrorReason.METHOD_NOT_ALLOWED.statusCode()
+                    ? "POST"
+                    : null;
+        }
+    }
+
+    /** An exception thrown when a request body exceeds the configured byte limit. */
+    public static final class PayloadTooLargeException extends IOException {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * Creates a new exception for a request body exceeding {@code maxBytes}.
+         *
+         * @param maxBytes the byte limit
+         */
+        public PayloadTooLargeException(int maxBytes) {
+            super("request exceeds limit of " + maxBytes + " bytes");
+        }
+    }
+
+    /**
+     * Reads a request body stream up to {@code maxBytes}.
+     *
+     * @param stream the request body stream
+     * @param contentLength the {@code Content-Length} header value, or {@code null}
+     * @param maxBytes the maximum allowed body size in bytes
+     * @return the body bytes
+     * @throws PayloadTooLargeException if the body exceeds {@code maxBytes}
+     * @throws IOException if reading fails
+     */
+    public static byte[] readBody(InputStream stream, String contentLength, int maxBytes)
+            throws IOException {
+        if (maxBytes < 0) {
+            throw new IllegalArgumentException("max request bytes must not be negative");
+        }
+        if (contentLength != null) {
+            try {
+                if (Long.parseLong(contentLength.trim()) > maxBytes) {
+                    throw new PayloadTooLargeException(maxBytes);
+                }
+            } catch (NumberFormatException ignored) {
+                // Fall back to counting bytes as they are read.
+            }
+        }
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[BUFFER_SIZE];
+        int total = 0;
+        int read;
+        while ((read = stream.read(buffer)) != -1) {
+            if (read > maxBytes - total) {
+                throw new PayloadTooLargeException(maxBytes);
+            }
+            out.write(buffer, 0, read);
+            total += read;
+        }
+        return out.toByteArray();
+    }
 
     /**
      * The authorization of a request, which gets the context of its call.
@@ -106,8 +182,9 @@ public final class HttpRouter<C> {
          *
          * @return the body
          * @throws E if the body can't be read
+         * @throws PayloadTooLargeException if the body exceeds the configured limit
          */
-        byte[] read() throws E;
+        byte[] read() throws E, PayloadTooLargeException;
     }
 
     /**
@@ -184,7 +261,10 @@ public final class HttpRouter<C> {
             Authorization<C> authorization,
             Body<E> body)
             throws E {
-        String call = path.startsWith(this.prefix) ? path.substring(this.prefix.length()) : null;
+        String call =
+                path != null && path.startsWith(this.prefix)
+                        ? path.substring(this.prefix.length())
+                        : null;
         if (call == null || !this.service.calls().contains(call)) {
             return error(ServiceErrorReason.NOT_FOUND, null);
         }
@@ -196,14 +276,22 @@ public final class HttpRouter<C> {
             context = authorization.authorize(call);
         } catch (ServiceException error) {
             return error(error.reason(), error.getMessage());
-        } catch (RuntimeException error) {
+        } catch (Exception error) {
             return failed(path, error);
         }
         Optional<Format> format = format(query, contentType);
         if (format.isEmpty()) {
             return error(ServiceErrorReason.UNSUPPORTED_MEDIA_TYPE, null);
         }
-        byte[] request = body.read();
+        byte[] request;
+        try {
+            request = body.read();
+        } catch (PayloadTooLargeException error) {
+            return new Response(
+                    PAYLOAD_TOO_LARGE,
+                    ERROR_MEDIA_TYPE,
+                    "Payload Too Large".getBytes(StandardCharsets.UTF_8));
+        }
         try {
             byte[] response = this.service.handle(context, call, format.get(), request);
             return new Response(200, format.get().mediaType(), response);

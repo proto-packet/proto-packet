@@ -189,6 +189,10 @@ final class Elements {
             }
             return values;
         }
+        if (count == 0) {
+            Read.checkSize(start, end, 0);
+            return new ArrayList<>(0);
+        }
         if (count - 1 > (end - start) / 4) {
             throw new DecodeException(Reason.TOO_SHORT);
         }
@@ -223,6 +227,10 @@ final class Elements {
             }
             return;
         }
+        if (count == 0) {
+            Read.checkSize(start, end, 0);
+            return;
+        }
         if (count - 1 > (end - start) / 4) {
             throw new DecodeException(Reason.TOO_SHORT);
         }
@@ -239,6 +247,9 @@ final class Elements {
      */
     private static <T> void encodeWithEnds(
             Collection<? extends T> values, Encoder<T> element, Writer writer) {
+        if (values.isEmpty()) {
+            return;
+        }
         int ends = writer.reserve(4 * (values.size() - 1));
         int index = 0;
         for (T value : values) {

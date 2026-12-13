@@ -170,7 +170,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return Empty(Messages.freezeJson(unknownFields), Unit)
+            return Empty(Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

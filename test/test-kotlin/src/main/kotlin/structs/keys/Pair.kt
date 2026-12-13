@@ -177,23 +177,20 @@ class Pair(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "first" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (first != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 first = Json.readInt(reader, 0, 0xFF).toByte()
                             }
                         }
                         "second" -> {
-                            if (second != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             second = Json.readInt(reader, 0, 0xFFFF).toShort()
                         }
                         else -> reader.skipValue()

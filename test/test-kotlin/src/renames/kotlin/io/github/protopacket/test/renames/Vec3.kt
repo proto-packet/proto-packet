@@ -204,31 +204,24 @@ class Vec3(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "x" -> {
-                            if (first != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             first = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "when" -> {
-                            if (when_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             when_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "copy" -> {
-                            if (copy_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             copy_ = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "count" -> {
-                            if (count != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             count = Int.readJson(reader)
                         }
                         else -> reader.skipValue()

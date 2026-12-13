@@ -9,6 +9,9 @@ import java.util.Arrays;
  */
 public final class Bitset implements Comparable<Bitset> {
 
+    /** The maximum number of bits in a bitset that can be encoded and decoded. */
+    public static final int MAX_BITS = (Integer.MAX_VALUE / 8) * 8 - 1;
+
     /** The empty bitset. */
     private static final Bitset EMPTY = new Bitset(new byte[0], 0);
 
@@ -58,7 +61,7 @@ public final class Bitset implements Comparable<Bitset> {
      *     is not 0
      */
     public static Bitset ofBytes(byte[] bytes, int length) {
-        if (length < 0 || bytes.length != (length + 7) >>> 3) {
+        if (length < 0 || length > MAX_BITS || bytes.length != (length + 7) >>> 3) {
             throw new IllegalArgumentException("the bytes don't hold exactly the bits");
         }
         if ((length & 7) != 0 && (bytes[bytes.length - 1] & (0xFF << (length & 7))) != 0) {

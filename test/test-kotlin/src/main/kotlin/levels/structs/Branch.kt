@@ -427,68 +427,55 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "leaf" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (leaf != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 leaf = Leaf.readJson(reader)
                             }
                         }
                         "twig" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (twig != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 twig = Twig.readJson(reader)
                             }
                         }
                         "bud" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (bud != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 bud = Bud.readJson(reader)
                             }
                         }
                         "pair" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (pair != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 pair = PAIR_CODEC.readJson(reader)
                             }
                         }
                         "buds" -> {
-                            if (buds != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             buds = BUDS_CODEC.readJson(reader)
                         }
                         "labels" -> {
-                            if (labels != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                             labels = LABELS_CODEC.readJson(reader)
                         }
                         "next" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (next != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 next = Branch.readJson(reader)
                             }
                         }

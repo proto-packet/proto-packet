@@ -232,6 +232,7 @@ private constructor(
         fun readJson(reader: JsonReader): Labeled {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var name_: String? = null
             var link: NodeLink? = null
             var unknownFields: List<UnknownField>? = null
@@ -239,35 +240,27 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "name" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (name_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             name_ = reader.nextString()
                         }
                     }
                     "link" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (link != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             link = NodeLink.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (name_ != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         name_ = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     "2" -> {
-                        if (link != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         link = Json.decodeBytes(reader, NodeLink.CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -275,7 +268,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return Labeled(name_, link, Messages.freezeJson(unknownFields), Unit)
+            return Labeled(name_, link, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

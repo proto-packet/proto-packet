@@ -136,13 +136,12 @@ class Keyword(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "deprecated" -> {
-                            if (deprecated_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             deprecated_ = reader.nextBoolean()
                         }
                         else -> reader.skipValue()

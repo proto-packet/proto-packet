@@ -241,23 +241,20 @@ public final class LargeMessage implements Packet, Comparable<LargeMessage>, Lar
         reader.beginObject();
         LargeMessage value = new LargeMessage();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "large" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.large != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.large = LARGE_CODEC.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.large != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.large = Json.decodeBytes(reader, LARGE_CODEC);
                 }
                 default -> {
@@ -266,7 +263,7 @@ public final class LargeMessage implements Packet, Comparable<LargeMessage>, Lar
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

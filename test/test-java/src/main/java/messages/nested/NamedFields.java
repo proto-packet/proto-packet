@@ -523,87 +523,68 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
         reader.beginObject();
         NamedFields value = new NamedFields();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.one != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = Point.readJson(reader);
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = SpecialTypes.readJson(reader);
                     }
                 }
                 case "three" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.three != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.three = Label.readJson(reader);
                     }
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.four != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = Empty.readJson(reader);
                     }
                 }
                 case "five" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.five != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.five = NamedFields.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, Point.CODEC);
                 }
                 case "2" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = Json.decodeBytes(reader, SpecialTypes.CODEC);
                 }
                 case "3" -> {
-                    if (value.three != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = Json.decodeBytes(reader, Label.CODEC);
                 }
                 case "4" -> {
-                    if (value.four != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = Json.decodeBytes(reader, Empty.CODEC);
                 }
                 case "5" -> {
-                    if (value.five != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = Json.decodeBytes(reader, NamedFields.CODEC);
                 }
                 default -> {
@@ -612,7 +593,7 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

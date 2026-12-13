@@ -321,21 +321,19 @@ public final class EnumFields
                     value.one = Color.readJson(reader);
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Color.readJson(reader);
                     }
                 }
                 case "three" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = (byte) Json.readInt(reader, 0, 0xFF);
                 }
                 case "four" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = Level.readJson(reader);
                 }
                 default -> {
@@ -347,10 +345,10 @@ public final class EnumFields
         if ((seen0 & 1L << 0) == 0) {
             throw Json.missingField(reader, "one");
         }
-        if ((seen0 & 1L << 1) == 0) {
+        if ((seen0 & 1L << 2) == 0) {
             throw Json.missingField(reader, "three");
         }
-        if ((seen0 & 1L << 2) == 0) {
+        if ((seen0 & 1L << 3) == 0) {
             throw Json.missingField(reader, "four");
         }
         reader.exit();

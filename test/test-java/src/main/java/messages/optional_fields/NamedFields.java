@@ -228,19 +228,16 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
         reader.beginObject();
         NamedFields value = new NamedFields();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = ONE_CODEC.readJson(reader);
                 }
                 case "1" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, ONE_CODEC);
                 }
                 default -> {
@@ -249,7 +246,7 @@ public final class NamedFields implements Packet, Comparable<NamedFields>, Named
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

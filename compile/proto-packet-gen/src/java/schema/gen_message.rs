@@ -489,11 +489,21 @@ impl JavaGenerator {
         let unknown: String = file.local(Self::UNKNOWN_FIELDS);
         let messages: String = file.rt("codec.Messages");
 
+        let seen = |index: usize| -> String { file.local(format!("seen{}", index / 64).as_str()) };
         let mut switch: SwitchStatement = SwitchStatement::from(name);
-        for (field, kind) in fields {
-            switch.add_switch_case(self.gen_optional_json_case(file, locals, field, kind));
+        for (index, (field, kind)) in fields.iter().enumerate() {
+            let mask: String = seen(index);
+            switch.add_switch_case(self.gen_optional_json_case(
+                file,
+                locals,
+                field,
+                kind,
+                mask.as_str(),
+                index % 64,
+            ));
         }
-        for (field, kind) in fields {
+        for (index, (field, kind)) in fields.iter().enumerate() {
+            let mask: String = seen(index);
             let codec: String = self.kind_codec(file, kind, field.field.type_tag);
             let decoded: String = format!("{json}.decodeBytes({reader}, {codec})");
             let decoded: String = match field.primitive() {
@@ -504,12 +514,10 @@ impl JavaGenerator {
                 "\"{}\"",
                 field.field.tag_number.expect("a message field")
             ))
-            .with_statement(
-                IfStatement::from(field.is_present(value)).with_success_statements(
-                    Block::default()
-                        .with_semi(format!("throw {json}.repeatedField({reader}, {name})")),
-                ),
-            )
+            .with_semi(format!(
+                "{mask} = {json}.seen({reader}, {name}, {mask}, 1L << {})",
+                index % 64
+            ))
             .with_semi(format!("{} = {decoded}", field.stored(value)));
             if field.has_flag() {
                 case.add_semi(format!("{value}.{} = true", field.field.has()));
@@ -522,18 +530,23 @@ impl JavaGenerator {
         let mut loop_: WhileLoop = WhileLoop::from(format!("{reader}.hasNext()"));
         loop_.add_semi(format!("String {name} = {reader}.nextName()"));
         loop_.add_statement(switch);
-        self.gen_read_json_signature(file, locals)
+        let mut function: Function = self
+            .gen_read_json_signature(file, locals)
             .with_semi(format!("{reader}.enter()"))
             .with_semi(format!("{reader}.beginObject()"))
             .with_semi(format!("{0} {value} = new {0}()", file.type_name()))
             .with_semi(format!(
                 "{} {unknown} = null",
                 self.unknown_fields_type(file)
-            ))
+            ));
+        for mask in 0..fields.len().div_ceil(64) {
+            function.add_semi(format!("long {} = 0", seen(mask * 64)));
+        }
+        function
             .with_statement(loop_)
             .with_semi(format!("{reader}.endObject()"))
             .with_semi(format!(
-                "{value}.{} = {messages}.freezeJson({unknown})",
+                "{value}.{} = {messages}.freezeJson({unknown}, {reader})",
                 Self::UNKNOWN_FIELDS
             ))
             .with_semi(format!("{reader}.exit()"))

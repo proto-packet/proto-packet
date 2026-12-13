@@ -664,60 +664,50 @@ public final class Branch implements Packet, Comparable<Branch>, BranchView, Bra
             String name = reader.nextName();
             switch (name) {
                 case "leaf" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.leaf != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.leaf = Leaf.readJson(reader);
                     }
                 }
                 case "twig" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.twig != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.twig = Twig.readJson(reader);
                     }
                 }
                 case "bud" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.bud != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.bud = Bud.readJson(reader);
                     }
                 }
                 case "pair" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.pair != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.pair = PAIR_CODEC.readJson(reader);
                     }
                 }
                 case "buds" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.buds = BUDS_CODEC.readJson(reader);
                 }
                 case "labels" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.labels = LABELS_CODEC.readJson(reader);
                 }
                 case "next" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.next != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.next = Branch.readJson(reader);
                     }
                 }
@@ -727,10 +717,10 @@ public final class Branch implements Packet, Comparable<Branch>, BranchView, Bra
             }
         }
         reader.endObject();
-        if ((seen0 & 1L << 0) == 0) {
+        if ((seen0 & 1L << 4) == 0) {
             throw Json.missingField(reader, "buds");
         }
-        if ((seen0 & 1L << 1) == 0) {
+        if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "labels");
         }
         reader.exit();

@@ -194,16 +194,15 @@ public final class NamedFields
             return value;
         }
         reader.beginObject();
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.one != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = GeneralFields.readJson(reader);
                     }
                 }

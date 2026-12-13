@@ -286,36 +286,31 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (one != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 one = ONE_CODEC.readJson(reader)
                             }
                         }
                         "two" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (two != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 two = Lists.U8_LIST.readJson(reader)
                             }
                         }
                         "three" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (three != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 three = THREE_CODEC.readJson(reader)
                             }
                         }

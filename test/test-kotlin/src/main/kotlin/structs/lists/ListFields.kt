@@ -377,59 +377,44 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             one = Lists.U32_LIST.readJson(reader)
                         }
                         "two" -> {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             two = Lists.BOOL_LIST.readJson(reader)
                         }
                         "three" -> {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             three = THREE_CODEC.readJson(reader)
                         }
                         "four" -> {
-                            if (four != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             four = FOUR_CODEC.readJson(reader)
                         }
                         "five" -> {
-                            if (five != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             five = FIVE_CODEC.readJson(reader)
                         }
                         "six" -> {
-                            if (six != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                             six = SIX_CODEC.readJson(reader)
                         }
                         "seven" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (seven != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 seven = Lists.U16_LIST.readJson(reader)
                             }
                         }
                         "eight" -> {
-                            if (eight != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 7)
                             eight = EIGHT_CODEC.readJson(reader)
                         }
                         else -> reader.skipValue()

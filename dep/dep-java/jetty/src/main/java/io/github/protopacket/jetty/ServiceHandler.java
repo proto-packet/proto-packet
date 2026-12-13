@@ -39,7 +39,10 @@ public final class ServiceHandler extends Handler.Abstract {
      * @param service the service
      */
     public ServiceHandler(Service<Void> service) {
-        this(service, (String name, String call, Request request) -> null);
+        this(
+                service,
+                (String name, String call, Request request) -> null,
+                HttpRouter.DEFAULT_MAX_REQUEST_BYTES);
     }
 
     /**
@@ -50,6 +53,23 @@ public final class ServiceHandler extends Handler.Abstract {
      * @param authorizer the authorizer
      */
     public <C> ServiceHandler(Service<C> service, Authorizer<C> authorizer) {
+        this(service, authorizer, HttpRouter.DEFAULT_MAX_REQUEST_BYTES);
+    }
+
+    /**
+     * Creates a new handler of a service, with the authorizer of its calls and a request body
+     * limit.
+     *
+     * @param <C> the type of the context of a call
+     * @param service the service
+     * @param authorizer the authorizer
+     * @param maxRequestBytes the maximum request body size in bytes
+     * @throws IllegalArgumentException if {@code maxRequestBytes} is negative
+     */
+    public <C> ServiceHandler(Service<C> service, Authorizer<C> authorizer, int maxRequestBytes) {
+        if (maxRequestBytes < 0) {
+            throw new IllegalArgumentException("max request bytes must not be negative");
+        }
         HttpRouter<C> router = new HttpRouter<>(service);
         String name = service.name();
         Objects.requireNonNull(authorizer);
@@ -62,7 +82,11 @@ public final class ServiceHandler extends Handler.Abstract {
                                 request.getHttpURI().getQuery(),
                                 request.getHeaders().get(HttpHeader.CONTENT_TYPE),
                                 (String call) -> authorizer.authorize(name, call, request),
-                                () -> Content.Source.asInputStream(request).readAllBytes());
+                                () ->
+                                        HttpRouter.readBody(
+                                                Content.Source.asInputStream(request),
+                                                request.getHeaders().get(HttpHeader.CONTENT_LENGTH),
+                                                maxRequestBytes));
     }
 
     /** The routes of a service, with the authorization of a request. */
@@ -83,14 +107,41 @@ public final class ServiceHandler extends Handler.Abstract {
     @Override
     public boolean handle(Request request, Response response, Callback callback)
             throws IOException {
-        String path = Request.getPathInContext(request);
+        String path = rawPathInContext(request);
         if (!path.startsWith(this.prefix)) {
             return false;
         }
         HttpRouter.Response routed = this.route.route(path, request);
         response.setStatus(routed.status());
         response.getHeaders().put(HttpHeader.CONTENT_TYPE, routed.contentType());
+        String allow = routed.allow();
+        if (allow != null) {
+            response.getHeaders().put(HttpHeader.ALLOW, allow);
+        }
         response.write(true, ByteBuffer.wrap(routed.body()), callback);
         return true;
+    }
+
+    /**
+     * Gets the raw undecoded request path relative to the current context.
+     *
+     * @param request the request
+     * @return the raw path in context, or empty if it does not match the context
+     */
+    private static String rawPathInContext(Request request) {
+        String rawPath = request.getHttpURI().getPath();
+        if (rawPath == null) {
+            return "";
+        }
+        String contextPath = request.getContext().getContextPath();
+        if (contextPath == null || contextPath.isEmpty() || contextPath.equals("/")) {
+            return rawPath;
+        }
+        if (rawPath.startsWith(contextPath)
+                && (rawPath.length() == contextPath.length()
+                        || rawPath.charAt(contextPath.length()) == '/')) {
+            return rawPath.substring(contextPath.length());
+        }
+        return "";
     }
 }

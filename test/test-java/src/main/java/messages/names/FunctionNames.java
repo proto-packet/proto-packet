@@ -849,150 +849,119 @@ public final class FunctionNames implements Packet, Comparable<FunctionNames>, F
         reader.beginObject();
         FunctionNames value = new FunctionNames();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "default" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasDefault) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.default_ = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasDefault = true;
                     }
                 }
                 case "new" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasNew) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.new_ = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasNew = true;
                     }
                 }
                 case "validate" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasValidate) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.validate = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasValidate = true;
                     }
                 }
                 case "as_bytes" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasAsBytes) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.asBytes = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasAsBytes = true;
                     }
                 }
                 case "unknown_fields" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasUnknownFields) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.unknownFields_ = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasUnknownFields = true;
                     }
                 }
                 case "encode_to_vec" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasEncodeToVec) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.encodeToVec = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasEncodeToVec = true;
                     }
                 }
                 case "min" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasMin) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.min = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasMin = true;
                     }
                 }
                 case "into" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasInto) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.into = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasInto = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasDefault) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.default_ = Json.decodeBytes(reader, Scalars.U8);
                     value.hasDefault = true;
                 }
                 case "2" -> {
-                    if (value.hasNew) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.new_ = Json.decodeBytes(reader, Scalars.U8);
                     value.hasNew = true;
                 }
                 case "3" -> {
-                    if (value.hasValidate) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.validate = Json.decodeBytes(reader, Scalars.U8);
                     value.hasValidate = true;
                 }
                 case "4" -> {
-                    if (value.hasAsBytes) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.asBytes = Json.decodeBytes(reader, Scalars.U8);
                     value.hasAsBytes = true;
                 }
                 case "5" -> {
-                    if (value.hasUnknownFields) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.unknownFields_ = Json.decodeBytes(reader, Scalars.U8);
                     value.hasUnknownFields = true;
                 }
                 case "6" -> {
-                    if (value.hasEncodeToVec) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.encodeToVec = Json.decodeBytes(reader, Scalars.U8);
                     value.hasEncodeToVec = true;
                 }
                 case "7" -> {
-                    if (value.hasMin) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.min = Json.decodeBytes(reader, Scalars.U8);
                     value.hasMin = true;
                 }
                 case "8" -> {
-                    if (value.hasInto) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.into = Json.decodeBytes(reader, Scalars.U8);
                     value.hasInto = true;
                 }
@@ -1002,7 +971,7 @@ public final class FunctionNames implements Packet, Comparable<FunctionNames>, F
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

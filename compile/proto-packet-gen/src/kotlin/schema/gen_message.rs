@@ -378,27 +378,45 @@ impl KotlinGenerator {
         let unknown: &str = locals.unknown.as_str();
         let messages: String = file.rt("codec.Messages");
 
+        let seen_names: Vec<String> = (0..fields.len().div_ceil(64))
+            .map(|mask: usize| file.local(format!("seen{mask}").as_str()))
+            .collect();
+        let mut taken: Vec<&String> = locals.read_json_locals().to_vec();
+        taken.extend(seen_names.iter());
+
         let mut function: Function = self
             .gen_read_json_signature(file, locals)
             .with_literal(format!("{reader}.enter()"))
             .with_literal(format!("{reader}.beginObject()"));
+        for seen_name in &seen_names {
+            function.add_statement(
+                VarInit::from((Var::from((seen_name.as_str(), file.kt("Long"))), "0L"))
+                    .with_mutable(),
+            );
+        }
         let mut when: WhenStatement = WhenStatement::from(name);
         let mut values: Vec<String> = Vec::default();
-        for field in fields {
-            let local: String = locals.field_local(self, field.name(), &locals.read_json_locals());
+        for (index, field) in fields.iter().enumerate() {
+            let local: String = locals.field_local(self, field.name(), &taken);
             function.add_statement(self.nullable_local(file, field, local.as_str()));
-            when.add_when_case(self.gen_field_json_case(file, locals, field, local.as_str()));
+            when.add_when_case(self.gen_field_json_case(
+                file,
+                locals,
+                field,
+                local.as_str(),
+                seen_names[index / 64].as_str(),
+                index % 64,
+            ));
             values.push(local);
         }
-        for (field, local) in fields.iter().zip(&values) {
+        for (index, (field, local)) in fields.iter().zip(&values).enumerate() {
+            let mask: &str = seen_names[index / 64].as_str();
             let codec: String = self.kind_codec(file, &field.kind, field.type_tag());
             let case: WhenCase = WhenCase::from(format!("\"{}\"", self.tag_number(field)))
-                .with_statement(
-                    IfStatement::from(format!("{local} != null")).with_success_statements(
-                        Block::default()
-                            .with_literal(format!("throw {json}.repeatedField({reader}, {name})")),
-                    ),
-                )
+                .with_literal(format!(
+                    "{mask} = {json}.seen({reader}, {name}, {mask}, 1L shl {})",
+                    index % 64
+                ))
                 .with_literal(format!("{local} = {json}.decodeBytes({reader}, {codec})"));
             when.add_when_case(case);
         }
@@ -418,7 +436,7 @@ impl KotlinGenerator {
             format!("{reader}.nextName()"),
         )));
         loop_.add_statement(when);
-        values.push(format!("{messages}.freezeJson({unknown})"));
+        values.push(format!("{messages}.freezeJson({unknown}, {reader})"));
         function
             .with_statement(loop_)
             .with_literal(format!("{reader}.endObject()"))

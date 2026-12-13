@@ -368,11 +368,12 @@ function structFields(json: Json, members: Member[], indexes: Map<string, number
   if (!(json instanceof JsonObject)) {
     throw invalidJson(`expected a struct, got ${jsonType(json)}`);
   }
+  const seen: Uint8Array = new Uint8Array(members.length);
   for (let index: number = 0; index < json.keys.length; index++) {
     const key: string = json.keys[index]!;
     const at: number | undefined = indexes.get(key);
     if (at !== undefined) {
-      setField(fields, at, members[at]!, json.values[index]!);
+      setField(fields, seen, at, members[at]!, json.values[index]!);
     }
   }
   for (let index: number = 0; index < members.length; index++) {
@@ -387,15 +388,15 @@ function structFields(json: Json, members: Member[], indexes: Map<string, number
  * Sets the field at the `index` to its JSON `value`.
  *
  * - A field read by its tag number is set to its bytes.
- *
- * - The `null` of an optional field is absent, so it is skipped, & any other value is set once.
+ * - A repeated field is rejected even when either value is `null`.
  */
-function setField(fields: Field[], index: number, m: Member, value: Field): void {
+function setField(fields: Field[], seen: Uint8Array, index: number, m: Member, value: Field): void {
+  if (seen[index] !== 0) {
+    throw invalidJson(`duplicate field \`${m.name}\``);
+  }
+  seen[index] = 1;
   if (value === null && m.optional === 1) {
     return;
-  }
-  if (fields[index] !== undefined) {
-    throw invalidJson(`duplicate field \`${m.name}\``);
   }
   fields[index] = value;
 }
@@ -424,13 +425,14 @@ export function message<T, R>(def: MessageDef<NoInfer<T>, R>): Message<T, R> {
           throw invalidJson(`expected a message, got ${jsonType(json)}`);
         }
         const fields: Field[] = new Array<Field>(members.length);
+        const seen: Uint8Array = new Uint8Array(members.length);
         const unknown: UnknownField[] = [];
         for (let index: number = 0; index < json.keys.length; index++) {
           const key: string = json.keys[index]!;
           const value: Json = json.values[index]!;
           const at: number | undefined = indexes.get(key);
           if (at !== undefined) {
-            setField(fields, at, members[at]!, value);
+            setField(fields, seen, at, members[at]!, value);
             continue;
           }
           const tag: number | undefined = parseTag(key);
@@ -440,11 +442,17 @@ export function message<T, R>(def: MessageDef<NoInfer<T>, R>): Message<T, R> {
           const bytes: Uint8Array = readBase64(value);
           const known: number | undefined = byTag.get(tag);
           if (known !== undefined) {
-            setField(fields, known, members[known]!, bytes);
-          } else if (unknown.some((field: UnknownField): boolean => field.tag === tag)) {
-            throw invalidJson(`a repeated field \`${tag}\``);
+            setField(fields, seen, known, members[known]!, bytes);
           } else {
             unknown.push({ tag, bytes });
+          }
+        }
+        if (unknown.length > 1) {
+          unknown.sort((a: UnknownField, b: UnknownField): number => a.tag - b.tag);
+          for (let index: number = 1; index < unknown.length; index++) {
+            if (unknown[index - 1]!.tag === unknown[index]!.tag) {
+              throw invalidJson(`a repeated field \`${unknown[index]!.tag}\``);
+            }
           }
         }
         return presentFields(def.readFields(fields, levels - 1), unknown);
@@ -710,6 +718,9 @@ export class MessageReader {
       throw tooShort(10, len);
     }
     const highCount: number = r.u16(start);
+    if (highCount > 0xffff - 64) {
+      throw invalid('InvalidMessage');
+    }
     this.low = r.u32(start + 2);
     this.high = r.u32(start + 6);
     this.lowCount = bitCount(this.low) + bitCount(this.high);

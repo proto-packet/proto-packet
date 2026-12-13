@@ -150,7 +150,7 @@ public final class Empty implements Packet, Comparable<Empty>, EmptyView {
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

@@ -224,37 +224,28 @@ class FunctionNames(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "new" -> {
-                            if (new != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             new = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "decode" -> {
-                            if (decode != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             decode = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "as_bytes" -> {
-                            if (asBytes != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             asBytes = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "min" -> {
-                            if (min != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             min = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "into" -> {
-                            if (into != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             into = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         else -> reader.skipValue()

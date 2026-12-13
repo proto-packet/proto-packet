@@ -191,6 +191,6 @@ export function encodeResponse<T>(codec: Codec<T>, format: Format, response: T):
         throw new ServiceError('UnsupportedMediaType');
     }
   } catch (error: unknown) {
-    throw error instanceof PacketError ? new ServiceError('InternalServerError', error.message) : error;
+    throw error instanceof PacketError ? new ServiceError('InternalServerError') : error;
   }
 }

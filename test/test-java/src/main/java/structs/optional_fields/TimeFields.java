@@ -570,60 +570,51 @@ public final class TimeFields
             return value;
         }
         reader.beginObject();
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasOne) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = Json.readI64(reader);
                         value.hasOne = true;
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasTwo) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Json.readI64(reader);
                         value.hasTwo = true;
                     }
                 }
                 case "three" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasThree) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.three = Json.readI64(reader);
                         value.hasThree = true;
                     }
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasFour) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = Json.readDate(reader);
                         value.hasFour = true;
                     }
                 }
                 case "five" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasFive) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.five = Json.readI64(reader);
                         value.hasFive = true;
                     }

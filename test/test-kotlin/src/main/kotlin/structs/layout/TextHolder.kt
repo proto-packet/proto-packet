@@ -187,25 +187,20 @@ class TextHolder(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "id" -> {
-                            if (id != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             id = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "texts" -> {
-                            if (texts != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             texts = Texts.readJson(reader)
                         }
                         "note" -> {
-                            if (note != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             note = reader.nextString()
                         }
                         else -> reader.skipValue()

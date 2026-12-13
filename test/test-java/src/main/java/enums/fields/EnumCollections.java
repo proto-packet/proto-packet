@@ -416,12 +416,10 @@ public final class EnumCollections
                     value.three = THREE_CODEC.readJson(reader);
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.four != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = FOUR_CODEC.readJson(reader);
                     }
                 }

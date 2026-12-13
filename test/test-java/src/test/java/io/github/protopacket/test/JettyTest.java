@@ -180,7 +180,7 @@ class JettyTest {
                 ServiceErrorReason.NOT_FOUND,
                 reason(() -> transport.call("services.Silent", "missing", new byte[0])));
 
-        // another method on the path of a call
+        // another method on the path of a call includes Allow: POST
         HttpRequest request =
                 HttpRequest.newBuilder(URI.create(this.url + "/services.Greeter/step"))
                         .GET()
@@ -188,7 +188,17 @@ class JettyTest {
         HttpResponse<byte[]> response =
                 this.client.send(request, HttpResponse.BodyHandlers.ofByteArray());
         assertEquals(405, response.statusCode());
+        assertEquals(Optional.of("POST"), response.headers().firstValue("Allow"));
         assertArrayEquals("Method Not Allowed".getBytes(UTF_8), response.body());
+
+        // percent-encoded call paths do not match raw routes
+        HttpRequest encoded =
+                HttpRequest.newBuilder(URI.create(this.url + "/services.Greeter/st%65p"))
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(new Point(1, 2).encode()))
+                        .build();
+        HttpResponse<byte[]> encodedResponse =
+                this.client.send(encoded, HttpResponse.BodyHandlers.ofByteArray());
+        assertEquals(404, encodedResponse.statusCode());
 
         // an exception that isn't a service exception, without its message
         GreeterClient failing =
@@ -209,5 +219,36 @@ class JettyTest {
         GreeterClient other =
                 new GreeterClient(new HttpTransport(this.client, this.url + "/other"));
         assertEquals(ServiceErrorReason.NOT_FOUND, reason(() -> other.greet(request)));
+    }
+
+    @Test
+    void payloadTooLarge() throws Exception {
+        Server limited = new Server();
+        ServerConnector connector = new ServerConnector(limited);
+        connector.setHost("127.0.0.1");
+        connector.setPort(0);
+        limited.addConnector(connector);
+        limited.setHandler(
+                new ServiceHandler(
+                        new GreeterService<>(new ServiceTest.TestGreeter()),
+                        (String name, String call, Request request) -> null,
+                        8));
+        limited.start();
+        try {
+            String base = "http://127.0.0.1:" + connector.getLocalPort();
+            HttpRequest request =
+                    HttpRequest.newBuilder(URI.create(base + "/services.Greeter/greet"))
+                            .POST(
+                                    HttpRequest.BodyPublishers.ofString(
+                                            "{\"name\":\"" + "a".repeat(32) + "\"}"))
+                            .header("Content-Type", "application/json")
+                            .build();
+            HttpResponse<byte[]> response =
+                    this.client.send(request, HttpResponse.BodyHandlers.ofByteArray());
+            assertEquals(413, response.statusCode());
+            assertArrayEquals("Payload Too Large".getBytes(UTF_8), response.body());
+        } finally {
+            limited.stop();
+        }
     }
 }

@@ -334,6 +334,7 @@ private constructor(
         fun readJson(reader: JsonReader): VersionTwo {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var isNew: Boolean? = null
             var id: Int? = null
             var score: Float? = null
@@ -344,83 +345,63 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "is_new" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (isNew != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             isNew = reader.nextBoolean()
                         }
                     }
                     "id" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (id != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             id = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                     }
                     "score" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (score != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             score = Floats.normalize(Json.readF32(reader))
                         }
                     }
                     "name" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (name_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             name_ = reader.nextString()
                         }
                     }
                     "notes" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (notes != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             notes = NOTES_CODEC.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (isNew != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         isNew = Json.decodeBytes(reader, Scalars.BOOL)
                     }
                     "2" -> {
-                        if (id != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         id = Json.decodeBytes(reader, Scalars.U32)
                     }
                     "3" -> {
-                        if (score != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         score = Json.decodeBytes(reader, Scalars.F32)
                     }
                     "4" -> {
-                        if (name_ != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         name_ = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     "5" -> {
-                        if (notes != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         notes = Json.decodeBytes(reader, NOTES_CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -434,7 +415,7 @@ private constructor(
                 score,
                 name_,
                 notes,
-                Messages.freezeJson(unknownFields),
+                Messages.freezeJson(unknownFields, reader),
                 Unit,
             )
         }

@@ -260,6 +260,7 @@ private constructor(
         fun readJson(reader: JsonReader): Tree {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var value: Int? = null
             var left: Tree? = null
             var right: Tree? = null
@@ -268,51 +269,39 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "value" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (value != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                     }
                     "left" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (left != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             left = Tree.readJson(reader)
                         }
                     }
                     "right" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (right != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             right = Tree.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (value != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         value = Json.decodeBytes(reader, Scalars.U32)
                     }
                     "2" -> {
-                        if (left != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         left = Json.decodeBytes(reader, Tree.CODEC)
                     }
                     "3" -> {
-                        if (right != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         right = Json.decodeBytes(reader, Tree.CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -320,7 +309,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return Tree(value, left, right, Messages.freezeJson(unknownFields), Unit)
+            return Tree(value, left, right, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

@@ -576,93 +576,74 @@ public final class VersionTwo implements Packet, Comparable<VersionTwo>, Version
         reader.beginObject();
         VersionTwo value = new VersionTwo();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "is_new" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasIsNew) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.isNew = reader.nextBoolean();
                         value.hasIsNew = true;
                     }
                 }
                 case "id" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasId) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.id = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasId = true;
                     }
                 }
                 case "score" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasScore) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.score = Floats.normalize(Json.readF32(reader));
                         value.hasScore = true;
                     }
                 }
                 case "name" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.name != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.name = reader.nextString();
                     }
                 }
                 case "notes" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.notes != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.notes = NOTES_CODEC.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.hasIsNew) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.isNew = Json.decodeBytes(reader, Scalars.BOOL);
                     value.hasIsNew = true;
                 }
                 case "2" -> {
-                    if (value.hasId) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.id = Json.decodeBytes(reader, Scalars.U32);
                     value.hasId = true;
                 }
                 case "3" -> {
-                    if (value.hasScore) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.score = Floats.normalize(Json.decodeBytes(reader, Scalars.F32));
                     value.hasScore = true;
                 }
                 case "4" -> {
-                    if (value.name != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.name = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 case "5" -> {
-                    if (value.notes != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.notes = Json.decodeBytes(reader, NOTES_CODEC);
                 }
                 default -> {
@@ -671,7 +652,7 @@ public final class VersionTwo implements Packet, Comparable<VersionTwo>, Version
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

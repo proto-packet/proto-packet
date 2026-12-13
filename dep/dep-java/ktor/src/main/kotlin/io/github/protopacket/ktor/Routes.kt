@@ -9,6 +9,7 @@ import io.ktor.server.application.ApplicationCall
 import io.ktor.server.request.httpMethod
 import io.ktor.server.request.queryString
 import io.ktor.server.request.receiveChannel
+import io.ktor.server.request.uri
 import io.ktor.server.response.respondBytes
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingCall
@@ -22,25 +23,49 @@ import kotlinx.coroutines.withContext
 private const val CALL_PARAM: String = "call"
 
 /** Serves a [service] without a context, which every call is authorized for. */
-public fun Route.protoPacket(service: Service<Void?>) {
-    this.protoPacket(service) { _: String, _: String, _: ApplicationCall -> null }
+public fun Route.protoPacket(
+    service: Service<Void?>,
+    maxRequestBytes: Int = HttpRouter.DEFAULT_MAX_REQUEST_BYTES,
+) {
+    this.protoPacket(
+        service,
+        { _: String, _: String, _: ApplicationCall -> null },
+        maxRequestBytes,
+    )
 }
 
 /**
  * Serves a [service] with the routes of an [HttpRouter], once the [authorizer] authorizes a call.
- * - Each path of the service in this route is routed. (ex: `/services.Greeter/greet`)
- * - Its call is the path after the service, decoded by Ktor.
+ * - Each path of the service in this route is routed using its raw undecoded path. (ex:
+ *   `/services.Greeter/greet`)
  * - The router runs on `Dispatchers.IO`, since a call blocks its thread.
- * - The body of a request is read whole, once its call is authorized.
+ * - The body of a request is read up to [HttpRouter.DEFAULT_MAX_REQUEST_BYTES] once its call is
+ *   authorized.
  */
 public fun <C> Route.protoPacket(service: Service<C>, authorizer: Authorizer<C>) {
+    this.protoPacket(service, authorizer, HttpRouter.DEFAULT_MAX_REQUEST_BYTES)
+}
+
+/**
+ * Serves a [service] with the routes of an [HttpRouter], once the [authorizer] authorizes a call.
+ * - Each path of the service in this route is routed using its raw undecoded path. (ex:
+ *   `/services.Greeter/greet`)
+ * - The router runs on `Dispatchers.IO`, since a call blocks its thread.
+ * - The body of a request is read up to [maxRequestBytes] once its call is authorized.
+ */
+public fun <C> Route.protoPacket(
+    service: Service<C>,
+    authorizer: Authorizer<C>,
+    maxRequestBytes: Int,
+) {
+    require(maxRequestBytes >= 0) { "max request bytes must not be negative" }
     val router: HttpRouter<C> = HttpRouter(service)
     val name: String = service.name()
     this.route("/$name/{$CALL_PARAM...}") {
         handle {
             val call: RoutingCall = this.call
-            val path: String =
-                "/$name/" + call.parameters.getAll(CALL_PARAM).orEmpty().joinToString("/")
+            val callSegments: Int = call.parameters.getAll(CALL_PARAM).orEmpty().size
+            val path: String = rawServicePath(call.request.uri, callSegments)
             val body: ByteReadChannel = call.receiveChannel()
             val response: HttpRouter.Response =
                 withContext(Dispatchers.IO) {
@@ -50,9 +75,19 @@ public fun <C> Route.protoPacket(service: Service<C>, authorizer: Authorizer<C>)
                         call.request.queryString().ifEmpty { null },
                         call.request.headers[HttpHeaders.ContentType],
                         { callName: String -> authorizer.authorize(name, callName, call) },
-                        { body.toInputStream().readAllBytes() },
+                        {
+                            HttpRouter.readBody(
+                                body.toInputStream(),
+                                call.request.headers[HttpHeaders.ContentLength],
+                                maxRequestBytes,
+                            )
+                        },
                     )
                 }
+            val allow: String? = response.allow()
+            if (allow != null) {
+                call.response.headers.append(HttpHeaders.Allow, allow)
+            }
             call.respondBytes(
                 response.body(),
                 ContentType.parse(response.contentType()),
@@ -60,4 +95,16 @@ public fun <C> Route.protoPacket(service: Service<C>, authorizer: Authorizer<C>)
             )
         }
     }
+}
+
+/** Extracts the raw undecoded service and call path segments from [rawUri]. */
+private fun rawServicePath(rawUri: String, callSegmentCount: Int): String {
+    val queryIndex: Int = rawUri.indexOf('?')
+    val rawPath: String = if (queryIndex < 0) rawUri else rawUri.substring(0, queryIndex)
+    val segments: List<String> = rawPath.split('/')
+    val take: Int = callSegmentCount + 1
+    if (segments.size <= take) {
+        return rawPath
+    }
+    return "/" + segments.subList(segments.size - take, segments.size).joinToString("/")
 }
