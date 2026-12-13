@@ -1,5 +1,6 @@
 use crate::Error;
 use crate::io::Element;
+use alloc::boxed::Box;
 
 /// A field of an encoded message, as its tag number & the bytes of its value.
 ///

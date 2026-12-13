@@ -8,6 +8,7 @@ pub use line_item_ref::*;
 pub use line_item_view::*;
 pub use line_item_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod line_item;
 mod line_item_buf;
 mod line_item_builder;

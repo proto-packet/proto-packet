@@ -33,6 +33,7 @@ impl HalvesViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::HalvesView<'_> {
         match self {
             Self::Native(native) => super::HalvesView::Native(native),

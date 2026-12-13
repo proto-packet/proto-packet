@@ -258,11 +258,14 @@ impl RustGenerator {
         for field in context.fields() {
             signature.add_param(Var::from((field.ident(), self.native_stored_type(field))));
         }
-        let constructor: Function = Function::from(signature)
+        let mut constructor: Function = Function::from(signature)
             .with_comment(format!(" Creates a new [{type_ident}]."))
             .with_access(Access::Public)
             .with_const(true)
             .with_literal(self.native_construction_literal(context));
+        if context.fields().len() > 7 {
+            constructor.add_attribute("allow(clippy::too_many_arguments)");
+        }
         ImplBlock::from(type_ident)
             .with_comment(" Construction")
             .with_function(constructor)

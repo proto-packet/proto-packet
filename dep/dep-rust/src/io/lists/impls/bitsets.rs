@@ -1,7 +1,7 @@
 use crate::Error;
 use crate::io::{BitsetRef, Element, Source};
 use crate::types::Bitset;
-use std::cmp::Ordering;
+use core::cmp::Ordering;
 
 unsafe impl Source for Bitset {
     type Native = Self;
@@ -12,8 +12,32 @@ unsafe impl Source for Bitset {
     }
 
     #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(self.as_bytes())
+    }
+
+    #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { self.as_encoded().encode_unchecked(target) }
+    }
+}
+
+unsafe impl Source for BitsetRef<'_> {
+    type Native = Bitset;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        Ok(self.encoded_len())
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(self.as_bytes())
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { self.encode_unchecked(target) }
     }
 }
 

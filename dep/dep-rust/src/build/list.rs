@@ -3,9 +3,10 @@ use crate::io::{Element, ListRef, MAX_NESTED_LEVELS, Source};
 use crate::support::{
     elements_len_nested, encode_slice_unchecked, encode_sources_unchecked, is_within_levels,
 };
-use std::fmt::{Debug, Formatter};
-use std::marker::PhantomData;
-use std::ptr::NonNull;
+use alloc::vec::Vec;
+use core::fmt::{Debug, Formatter};
+use core::marker::PhantomData;
+use core::ptr::NonNull;
 
 /// A list of a builder, which is written from the sources of its elements.
 ///
@@ -62,14 +63,14 @@ impl<'a, S> List<'a, S> {
     {
         const {
             assert!(
-                size_of::<F>() == 0 && !std::mem::needs_drop::<F>(),
+                size_of::<F>() == 0 && !core::mem::needs_drop::<F>(),
                 "the `map` function of a list can't capture anything"
             )
         };
 
         // - The function has no size, so a borrow of it is made from nothing to write the list.
         // - Forgetting it keeps that value alive. (like a leaked `Box` of no size)
-        std::mem::forget(map);
+        core::mem::forget(map);
         Self {
             sources: Sources::Mapped(Mapped {
                 elements: elements.as_ptr().cast::<()>(),
@@ -244,7 +245,7 @@ where
     {
         debug_assert!(size_of::<F>() == 0);
 
-        let elements: &'a [T] = unsafe { std::slice::from_raw_parts(elements.cast::<T>(), len) };
+        let elements: &'a [T] = unsafe { core::slice::from_raw_parts(elements.cast::<T>(), len) };
         let map: &'a F = unsafe { NonNull::<F>::dangling().as_ref() };
         (elements, map)
     }
@@ -313,7 +314,7 @@ impl<S> Debug for List<'_, S>
 where
     S: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self.sources {
             Sources::Slice(sources) => f.debug_list().entries(sources).finish(),
             Sources::Mapped(mapped) => f

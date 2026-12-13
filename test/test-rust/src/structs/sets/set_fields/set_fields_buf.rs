@@ -23,6 +23,7 @@ impl SetFieldsBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,23 +55,27 @@ impl SetFieldsBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::SetFieldsRef<'_> {
         unsafe { super::SetFieldsRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the mut of the bytes.
+    #[inline]
     pub fn as_mut(&mut self) -> super::SetFieldsMut<'_> {
         unsafe { super::SetFieldsMut::new_unchecked(&mut self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -249,7 +254,10 @@ impl SetFieldsBuf {
     /// # Errors
     /// Returns an error if the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn add_two_element(&mut self, value: &str) -> Result<bool, proto_packet::Error> {
+    pub fn add_two_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_with_element_unchecked::<String, _>(
                 self.as_ref().two().as_bytes(),
@@ -268,7 +276,10 @@ impl SetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_two_element(&mut self, value: &str) -> Result<bool, proto_packet::Error> {
+    pub fn remove_two_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<String, _>(
                 self.as_ref().two().as_bytes(),
@@ -288,10 +299,10 @@ impl SetFieldsBuf {
     /// # Errors
     /// Returns an error if the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn add_three_element(
-        &mut self,
-        value: &crate::structs::nested::Point,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn add_three_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::nested::Point> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_with_element_unchecked::<
                 crate::structs::nested::Point,
@@ -311,10 +322,10 @@ impl SetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_three_element(
-        &mut self,
-        value: &crate::structs::nested::Point,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_three_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::nested::Point> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 crate::structs::nested::Point,
@@ -335,7 +346,10 @@ impl SetFieldsBuf {
     /// # Errors
     /// Returns an error if the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn add_four_element(&mut self, value: &Vec<u8>) -> Result<bool, proto_packet::Error> {
+    pub fn add_four_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_with_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().four().as_bytes(),
@@ -354,7 +368,10 @@ impl SetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_four_element(&mut self, value: &Vec<u8>) -> Result<bool, proto_packet::Error> {
+    pub fn remove_four_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<Vec<u8>, _>(
                 self.as_ref().four().as_bytes(),
@@ -374,10 +391,10 @@ impl SetFieldsBuf {
     /// # Errors
     /// Returns an error if the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn add_five_element(
-        &mut self,
-        value: &std::collections::BTreeSet<u8>,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn add_five_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeSet<u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_with_element_unchecked::<
                 std::collections::BTreeSet<u8>,
@@ -397,10 +414,10 @@ impl SetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_five_element(
-        &mut self,
-        value: &std::collections::BTreeSet<u8>,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_five_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeSet<u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 std::collections::BTreeSet<u8>,
@@ -491,10 +508,10 @@ impl SetFieldsBuf {
     /// # Errors
     /// Returns an error if the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn add_seven_element(
-        &mut self,
-        value: &crate::structs::empty::Empty,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn add_seven_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::empty::Empty> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_with_element_unchecked::<
                 crate::structs::empty::Empty,
@@ -514,10 +531,10 @@ impl SetFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_seven_element(
-        &mut self,
-        value: &crate::structs::empty::Empty,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_seven_element<S>(&mut self, value: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::empty::Empty> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::set_without_element_unchecked::<
                 crate::structs::empty::Empty,
@@ -632,5 +649,24 @@ impl SetFieldsBuf {
     /// Decodes the [SetFields](super::SetFields).
     pub fn decode(&self) -> super::SetFields {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for SetFieldsBuf {
+    type Native = super::SetFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

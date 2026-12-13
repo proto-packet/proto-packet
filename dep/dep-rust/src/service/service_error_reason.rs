@@ -1,4 +1,4 @@
-use std::fmt::{Display, Formatter};
+use core::fmt::{Display, Formatter};
 
 /// The reason for a service error, which is an HTTP status.
 #[must_use]
@@ -121,7 +121,7 @@ impl ServiceErrorReason {
 }
 
 impl Display for ServiceErrorReason {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         write!(f, "{} {}", self.status_code(), self.reason_phrase())
     }
 }

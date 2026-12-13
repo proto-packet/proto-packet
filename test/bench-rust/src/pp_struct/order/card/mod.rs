@@ -8,6 +8,7 @@ pub use card_ref::*;
 pub use card_view::*;
 pub use card_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod card;
 mod card_buf;
 mod card_builder;

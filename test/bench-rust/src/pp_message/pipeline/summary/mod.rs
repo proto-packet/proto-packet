@@ -6,6 +6,7 @@ pub use summary_builder::*;
 pub use summary_ref::*;
 pub use summary_view::*;
 
+#[allow(clippy::module_inception)]
 mod summary;
 mod summary_buf;
 mod summary_builder;

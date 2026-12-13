@@ -6,6 +6,7 @@ pub use probability_message_builder::*;
 pub use probability_message_ref::*;
 pub use probability_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod probability_message;
 mod probability_message_buf;
 mod probability_message_builder;

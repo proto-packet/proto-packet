@@ -33,6 +33,7 @@ impl TextsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::TextsView<'_> {
         match self {
             Self::Native(native) => super::TextsView::Native(native),

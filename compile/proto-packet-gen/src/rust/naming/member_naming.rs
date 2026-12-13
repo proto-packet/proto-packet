@@ -179,10 +179,12 @@ impl RustGenerator {
     /// Gets the Rust identifier of the function of the `call`.
     ///
     /// # Note
-    /// - A call named `new`, `into`, or `try_into` gets a trailing `_`.
+    /// - A call named like a client method or blanket trait method gets a trailing `_`.
     pub(crate) fn call_ident(&self, call: &ServiceCall) -> String {
         let name: &str = Self::LANGUAGE.call_name(call);
-        if name == Self::CONSTRUCTOR || matches!(name, "into" | "try_into") {
+        if name == Self::CONSTRUCTOR
+            || matches!(name, "into" | "try_into" | "transport" | "into_transport")
+        {
             escape(name, true)
         } else {
             self.ident(name)

@@ -8,6 +8,7 @@ pub use optional_values_ref::*;
 pub use optional_values_view::*;
 pub use optional_values_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod optional_values;
 mod optional_values_buf;
 mod optional_values_builder;

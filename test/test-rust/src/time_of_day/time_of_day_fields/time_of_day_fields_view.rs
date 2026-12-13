@@ -12,24 +12,28 @@ pub enum TimeOfDayFieldsView<'a> {
 }
 
 impl<'a> From<&'a super::TimeOfDayFields> for TimeOfDayFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeOfDayFields) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::TimeOfDayFieldsRef<'a>> for TimeOfDayFieldsView<'a> {
+    #[inline]
     fn from(value: super::TimeOfDayFieldsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::TimeOfDayFieldsMut<'_>> for TimeOfDayFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeOfDayFieldsMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::TimeOfDayFieldsBuf> for TimeOfDayFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::TimeOfDayFieldsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -146,5 +150,27 @@ impl TimeOfDayFieldsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for TimeOfDayFieldsView<'_> {
+    type Native = super::TimeOfDayFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

@@ -8,6 +8,7 @@ pub use vector_ref::*;
 pub use vector_view::*;
 pub use vector_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod vector;
 mod vector_buf;
 mod vector_builder;

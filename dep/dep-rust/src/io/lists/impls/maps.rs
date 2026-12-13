@@ -1,9 +1,11 @@
 use crate::Error;
 use crate::io::MAX_NESTED_LEVELS;
-use crate::io::{Element, MapRef, MapView, Source};
-use crate::support::{cmp_sequences, encode_entries_unchecked, entries_len_nested, most_levels};
-use std::cmp::Ordering;
-use std::collections::BTreeMap;
+use crate::io::{Element, ListRef, MapRef, MapView, Source};
+use crate::support::{
+    cmp_sequences, encode_entries_unchecked, entries_len_nested, is_within_levels, most_levels,
+};
+use alloc::collections::BTreeMap;
+use core::cmp::Ordering;
 
 /// A map is written from a map of the sources of its keys & its values.
 ///
@@ -29,6 +31,86 @@ where
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { encode_entries_unchecked::<K, V, _, _>(self.keys(), self.values(), target, 0) }
+    }
+}
+
+/// A map is written from an encoded map ref without decoding its entries.
+unsafe impl<K, V> Source for MapRef<'_, K, V>
+where
+    K: Element,
+    V: Element,
+{
+    type Native = BTreeMap<K, V>;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        Ok(self.as_bytes().len())
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        if !self.is_empty() {
+            if !is_within_levels(levels, K::LEVELS) {
+                ListRef::<K>::validate_nested(self.keys().as_bytes(), levels)?;
+            }
+            if !is_within_levels(levels, V::LEVELS) {
+                self.value_elements().validate_nested(levels)?;
+            }
+        }
+        Ok(self.as_bytes().len())
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(self.as_bytes())
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        let bytes: &[u8] = self.as_bytes();
+        unsafe { target.get_unchecked_mut(..bytes.len()) }.copy_from_slice(bytes);
+        bytes.len()
+    }
+}
+
+/// A map is written from a map view.
+unsafe impl<K, V> Source for MapView<'_, K, V>
+where
+    K: Element,
+    V: Element,
+{
+    type Native = BTreeMap<K, V>;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        match self {
+            Self::Native(entries) => entries.source_len(),
+            Self::Encoded(entries) => entries.source_len(),
+        }
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        match self {
+            Self::Native(entries) => entries.source_len_nested(levels),
+            Self::Encoded(entries) => entries.source_len_nested(levels),
+        }
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(entries) => entries.source_bytes(),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        match self {
+            Self::Native(entries) => unsafe { entries.encode_source_unchecked(target) },
+            Self::Encoded(entries) => unsafe { entries.encode_source_unchecked(target) },
+        }
     }
 }
 

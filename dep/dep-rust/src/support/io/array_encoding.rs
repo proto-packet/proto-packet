@@ -1,7 +1,7 @@
 use crate::Error;
 use crate::io::{Element, EncodedEndList, Source};
 use crate::support::{check_struct_len, encode_end_unchecked, is_within_levels, sources_len};
-use std::borrow::Borrow;
+use core::borrow::Borrow;
 
 /// Gets the encoded length of the `elements` of an array, with the `levels` left for each.
 ///
@@ -81,7 +81,7 @@ where
 /// # Safety
 /// The encoding of the `elements` must be within the `bytes`.
 pub(crate) unsafe fn encode_bits_unchecked<T, I>(
-    elements: I,
+    mut elements: I,
     bytes: &mut [u8],
     offset: usize,
 ) -> usize
@@ -92,17 +92,21 @@ where
 {
     let end: usize = offset + elements.len().div_ceil(8);
     let target: &mut [u8] = unsafe { bytes.get_unchecked_mut(offset..end) };
-    target.fill(0);
-    for (index, element) in elements.enumerate() {
-        let mut byte: [u8; 1] = [0];
-        unsafe {
-            element
-                .borrow()
-                .encode_source_unchecked(byte.as_mut_slice())
-        };
-        if byte[0] != 0 {
-            target[index / 8] |= 1 << (index % 8);
+    for slot in target {
+        let mut packed: u8 = 0;
+        for bit in 0..8 {
+            let Some(element) = elements.next() else {
+                break;
+            };
+            let mut byte: [u8; 1] = [0];
+            unsafe {
+                element
+                    .borrow()
+                    .encode_source_unchecked(byte.as_mut_slice())
+            };
+            packed |= u8::from(byte[0] != 0) << bit;
         }
+        *slot = packed;
     }
     end
 }

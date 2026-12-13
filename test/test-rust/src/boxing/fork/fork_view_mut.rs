@@ -33,6 +33,7 @@ impl ForkViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::ForkView<'_> {
         match self {
             Self::Native(native) => super::ForkView::Native(native),

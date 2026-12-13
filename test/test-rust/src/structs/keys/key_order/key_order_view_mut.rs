@@ -33,6 +33,7 @@ impl KeyOrderViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::KeyOrderView<'_> {
         match self {
             Self::Native(native) => super::KeyOrderView::Native(native),

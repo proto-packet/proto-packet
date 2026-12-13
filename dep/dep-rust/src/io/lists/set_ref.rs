@@ -1,9 +1,10 @@
 use crate::Error;
 use crate::io::{Element, ListIter, ListRef, Lookup};
-use std::collections::BTreeSet;
-use std::fmt::{Debug, Formatter};
-use std::hash::{Hash, Hasher};
-use std::marker::PhantomData;
+use alloc::collections::BTreeSet;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Formatter};
+use core::hash::{Hash, Hasher};
+use core::marker::PhantomData;
 
 /// An encoded set.
 ///
@@ -14,7 +15,7 @@ use std::marker::PhantomData;
 #[must_use]
 pub struct SetRef<'a, T> {
     bytes: &'a [u8],
-    element: PhantomData<T>,
+    element: PhantomData<fn() -> T>,
 }
 
 impl<T> SetRef<'_, T>
@@ -94,6 +95,41 @@ impl<T> Eq for SetRef<'_, T> {}
 impl<T> PartialEq for SetRef<'_, T> {
     fn eq(&self, other: &Self) -> bool {
         self.bytes == other.bytes
+    }
+}
+
+impl<T> Default for SetRef<'_, T> {
+    #[inline]
+    fn default() -> Self {
+        Self {
+            bytes: &[],
+            element: PhantomData,
+        }
+    }
+}
+
+impl<T> AsRef<[u8]> for SetRef<'_, T> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
+        self.bytes
+    }
+}
+
+impl<T> Ord for SetRef<'_, T>
+where
+    T: Element,
+{
+    fn cmp(&self, other: &Self) -> Ordering {
+        <BTreeSet<T> as Element>::cmp_refs(*self, *other)
+    }
+}
+
+impl<T> PartialOrd for SetRef<'_, T>
+where
+    T: Element,
+{
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
     }
 }
 
@@ -184,7 +220,7 @@ where
 }
 
 impl<T> Debug for SetRef<'_, T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("SetRef")
             .field("bytes", &self.bytes)
             .finish()

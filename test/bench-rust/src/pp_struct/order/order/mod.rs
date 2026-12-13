@@ -8,6 +8,7 @@ pub use order_ref::*;
 pub use order_view::*;
 pub use order_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod order;
 mod order_buf;
 mod order_builder;

@@ -8,6 +8,7 @@ pub use empty_ref::*;
 pub use empty_view::*;
 pub use empty_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod empty;
 mod empty_buf;
 mod empty_builder;

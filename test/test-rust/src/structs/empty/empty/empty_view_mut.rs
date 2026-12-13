@@ -33,6 +33,7 @@ impl EmptyViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::EmptyView<'_> {
         match self {
             Self::Native(native) => super::EmptyView::Native(native),

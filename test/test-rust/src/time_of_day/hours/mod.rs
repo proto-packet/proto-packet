@@ -8,6 +8,7 @@ pub use hours_ref::*;
 pub use hours_view::*;
 pub use hours_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod hours;
 mod hours_buf;
 mod hours_builder;

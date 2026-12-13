@@ -235,7 +235,7 @@ pub unsafe fn encode_end_unchecked(end: usize, target: &mut [u8], offset: usize)
 unsafe fn copy_bytes(source: *const u8, target: *mut u8, len: usize) {
     unsafe {
         if len > 32 {
-            std::ptr::copy_nonoverlapping(source, target, len);
+            core::ptr::copy_nonoverlapping(source, target, len);
         } else if len >= 8 {
             let middle: usize = if len < 16 { len - 8 } else { 8 };
             let late: usize = if len < 17 { 0 } else { len - 16 };

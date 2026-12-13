@@ -12,24 +12,28 @@ pub enum FlagHolderView<'a> {
 }
 
 impl<'a> From<&'a super::FlagHolder> for FlagHolderView<'a> {
+    #[inline]
     fn from(value: &'a super::FlagHolder) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::FlagHolderRef<'a>> for FlagHolderView<'a> {
+    #[inline]
     fn from(value: super::FlagHolderRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::FlagHolderMut<'_>> for FlagHolderView<'a> {
+    #[inline]
     fn from(value: &'a super::FlagHolderMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::FlagHolderBuf> for FlagHolderView<'a> {
+    #[inline]
     fn from(value: &'a super::FlagHolderBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -124,5 +128,27 @@ impl FlagHolderView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for FlagHolderView<'_> {
+    type Native = super::FlagHolder;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

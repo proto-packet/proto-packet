@@ -1,5 +1,6 @@
 use crate::service::ServiceErrorReason;
-use std::fmt::{Display, Formatter};
+use alloc::string::String;
+use core::fmt::{Display, Formatter};
 
 /// An error of a call of a service.
 #[must_use]
@@ -52,7 +53,7 @@ impl ServiceError {
 }
 
 impl Display for ServiceError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match &self.message {
             Some(message) => write!(f, "{}: {message}", self.reason),
             None => Display::fmt(&self.reason, f),
@@ -60,7 +61,7 @@ impl Display for ServiceError {
     }
 }
 
-impl std::error::Error for ServiceError {}
+impl core::error::Error for ServiceError {}
 
 #[cfg(feature = "axum")]
 impl axum::response::IntoResponse for ServiceError {

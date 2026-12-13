@@ -6,6 +6,7 @@ pub use customer_builder::*;
 pub use customer_ref::*;
 pub use customer_view::*;
 
+#[allow(clippy::module_inception)]
 mod customer;
 mod customer_buf;
 mod customer_builder;

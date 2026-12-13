@@ -8,6 +8,7 @@ pub use large_struct_ref::*;
 pub use large_struct_view::*;
 pub use large_struct_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod large_struct;
 mod large_struct_buf;
 mod large_struct_builder;

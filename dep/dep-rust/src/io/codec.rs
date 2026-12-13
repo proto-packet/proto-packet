@@ -1,5 +1,7 @@
 use crate::Error;
 use crate::io::{Element, Source};
+use alloc::vec;
+use alloc::vec::Vec;
 
 /// Encodes the `value` to a new vec.
 ///

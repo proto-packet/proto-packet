@@ -9,10 +9,6 @@ edition = "2024"
 license = "MIT"
 publish = false
 
-[lints.clippy]
-module_inception = "allow"
-too_many_arguments = "allow"
-
 [dependencies]
 proto-packet = { path = "../../dep/dep-rust", features = ["axum", "json", "reqwest", "serde"] }
 

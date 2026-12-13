@@ -33,6 +33,7 @@ impl NamedFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::NamedFieldsView<'_> {
         match self {
             Self::Native(native) => super::NamedFieldsView::Native(native),

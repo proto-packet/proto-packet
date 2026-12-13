@@ -539,3 +539,37 @@ fn symlinked_folder_and_workspace_root() {
         "expected project types despite symlinked folder: {type_labels:?}"
     );
 }
+
+#[test]
+fn post_surrogate_utf16_positions_and_crlf() {
+    let mut client: LspClient = LspClient::start();
+    // Each emoji is 4 UTF-8 bytes and 2 UTF-16 code units.
+    let text: &str = "import points.Point;\r\n\r\nstruct Emoji {\r\n    config note = \"😀😀\"; p: Point;\r\n    q: \r\n}\r\n";
+    client.open_with("extra/emoji.pps", text);
+
+    // Hover on `Point` after two surrogate-pair emojis on the same CRLF line.
+    let hover = client.request::<HoverRequest>(HoverParams {
+        text_document_position_params: client.at("extra/emoji.pps", "p: Point", 4),
+        work_done_progress_params: Default::default(),
+    });
+    assert!(hover.is_some(), "expected hover on Point after emoji");
+
+    // Semantic tokens decode cleanly without overlapping or splitting UTF-16 surrogates.
+    let tokens: Vec<(String, String)> = decoded_tokens(&mut client, "extra/emoji.pps");
+    assert!(
+        tokens.contains(&("Point".to_string(), "struct".to_string())),
+        "expected Point struct token: {tokens:?}"
+    );
+
+    // Completion on the line following the emoji + CRLF line inserts cleanly before `\r\n`.
+    let items: Vec<CompletionItem> = complete(&mut client, "extra/emoji.pps", "q: ", 3);
+    let item: &CompletionItem = items
+        .iter()
+        .find(|item| item.label == "Point")
+        .expect("Point completion");
+    let Some(CompletionTextEdit::Edit(edit)) = &item.text_edit else {
+        panic!("expected edit");
+    };
+    let applied: String = apply_edits(text, std::slice::from_ref(edit));
+    assert_eq!(applied, text.replace("    q: \r\n", "    q: Point\r\n"));
+}

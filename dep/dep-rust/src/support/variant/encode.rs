@@ -2,7 +2,7 @@ use crate::Error;
 use crate::io::Source;
 use crate::support::encode_u16_unchecked;
 use crate::variant::VariantRef;
-use std::num::NonZeroU16;
+use core::num::NonZeroU16;
 
 /// Gets the encoded length of a variant that holds a case with the `value`.
 ///
@@ -73,7 +73,7 @@ pub unsafe fn encode_variant_bytes_unchecked(
 ) -> usize {
     unsafe { encode_u16_unchecked(tag.get(), target, 0) };
     unsafe {
-        std::ptr::copy_nonoverlapping(
+        core::ptr::copy_nonoverlapping(
             value.as_ptr(),
             target.as_mut_ptr().add(VariantRef::TAG_SIZE),
             value.len(),

@@ -33,6 +33,7 @@ impl GeneralFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::GeneralFieldsView<'_> {
         match self {
             Self::Native(native) => super::GeneralFieldsView::Native(native),

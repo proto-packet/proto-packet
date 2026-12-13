@@ -12,6 +12,7 @@ mod address;
 mod card;
 mod customer;
 mod line_item;
+#[allow(clippy::module_inception)]
 mod order;
 mod payment;
 mod status;

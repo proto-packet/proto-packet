@@ -1,8 +1,9 @@
 use crate::Error;
 use crate::types::BigInt;
 use crate::types::BigUint;
-use std::cmp::Ordering;
-use std::fmt::{Debug, Display, Formatter};
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Display, Formatter};
 
 /// An encoded `bigint`.
 ///
@@ -206,14 +207,21 @@ impl BigIntRef<'_> {
     }
 }
 
+impl AsRef<[u8]> for BigIntRef<'_> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
+        self.bytes
+    }
+}
+
 impl Debug for BigIntRef<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(self, f)
     }
 }
 
 impl Display for BigIntRef<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         if self.is_negative() {
             f.write_str("-")?;
         }

@@ -12,24 +12,28 @@ pub enum AddressView<'a> {
 }
 
 impl<'a> From<&'a super::Address> for AddressView<'a> {
+    #[inline]
     fn from(value: &'a super::Address) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::AddressRef<'a>> for AddressView<'a> {
+    #[inline]
     fn from(value: super::AddressRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::AddressMut<'_>> for AddressView<'a> {
+    #[inline]
     fn from(value: &'a super::AddressMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::AddressBuf> for AddressView<'a> {
+    #[inline]
     fn from(value: &'a super::AddressBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -135,5 +139,27 @@ impl AddressView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for AddressView<'_> {
+    type Native = super::Address;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

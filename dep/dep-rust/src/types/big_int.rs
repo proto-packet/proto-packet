@@ -1,9 +1,10 @@
 use crate::Error;
 use crate::io::BigIntRef;
 use crate::types::BigUint;
-use std::cmp::Ordering;
-use std::fmt::{Debug, Display, Formatter};
-use std::str::FromStr;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Display, Formatter};
+use core::str::FromStr;
 
 /// A signed integer of any size.
 ///
@@ -203,13 +204,13 @@ impl FromStr for BigInt {
 }
 
 impl Debug for BigInt {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.as_encoded(), f)
     }
 }
 
 impl Display for BigInt {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         Display::fmt(&self.as_encoded(), f)
     }
 }

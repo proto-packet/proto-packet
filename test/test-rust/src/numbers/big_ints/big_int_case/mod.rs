@@ -6,6 +6,7 @@ pub use big_int_case_builder::*;
 pub use big_int_case_ref::*;
 pub use big_int_case_view::*;
 
+#[allow(clippy::module_inception)]
 mod big_int_case;
 mod big_int_case_buf;
 mod big_int_case_builder;

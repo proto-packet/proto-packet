@@ -2,9 +2,10 @@ use crate::Error;
 use crate::io::{ArrayRef, ArrayView, Element, MAX_NESTED_LEVELS, Source};
 use crate::support::{
     array_elements_len_nested, cmp_packed_bytes, cmp_sequences, cmp_variable_bytes,
-    cmp_written_bytes, encode_array_elements_unchecked,
+    cmp_written_bytes, encode_array_elements_unchecked, is_within_levels,
 };
-use std::cmp::Ordering;
+use alloc::boxed::Box;
+use core::cmp::Ordering;
 
 /// An array is written from an array of the sources of its elements.
 unsafe impl<S, const N: usize> Source for [S; N]
@@ -26,6 +27,79 @@ where
     #[inline]
     unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
         unsafe { encode_array_elements_unchecked::<S, _>(self.iter(), target, 0) }
+    }
+}
+
+/// An array is written from an encoded array ref without decoding its elements.
+unsafe impl<T, const N: usize> Source for ArrayRef<'_, T, N>
+where
+    T: Element,
+{
+    type Native = [T; N];
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        Ok(self.as_bytes().len())
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        if !is_within_levels(levels, T::LEVELS) {
+            Self::validate_nested(self.as_bytes(), levels)?;
+        }
+        Ok(self.as_bytes().len())
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(self.as_bytes())
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        let bytes: &[u8] = self.as_bytes();
+        unsafe { target.get_unchecked_mut(..bytes.len()) }.copy_from_slice(bytes);
+        bytes.len()
+    }
+}
+
+/// An array is written from an array view.
+unsafe impl<T, const N: usize> Source for ArrayView<'_, T, N>
+where
+    T: Element,
+{
+    type Native = [T; N];
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, Error> {
+        match self {
+            Self::Native(elements) => elements.source_len(),
+            Self::Encoded(elements) => elements.source_len(),
+        }
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, Error> {
+        match self {
+            Self::Native(elements) => elements.source_len_nested(levels),
+            Self::Encoded(elements) => elements.source_len_nested(levels),
+        }
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(elements) => elements.source_bytes(),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        match self {
+            Self::Native(elements) => unsafe { elements.encode_source_unchecked(target) },
+            Self::Encoded(elements) => unsafe { elements.encode_source_unchecked(target) },
+        }
     }
 }
 

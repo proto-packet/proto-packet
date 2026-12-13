@@ -33,9 +33,14 @@ macro_rules! impl_probability {
                 } else {
                     value.clamp(0.0, 1.0)
                 };
-                Self {
-                    bits: (value * <$bits>::MAX as f64).round() as $bits,
-                }
+                let scaled: f64 = value * <$bits>::MAX as f64;
+                let floor: $bits = scaled as $bits;
+                let bits: $bits = if scaled - (floor as f64) >= 0.5 {
+                    floor + 1
+                } else {
+                    floor
+                };
+                Self { bits }
             }
         }
 
@@ -58,15 +63,15 @@ macro_rules! impl_probability {
             }
         }
 
-        impl std::fmt::Debug for $name {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                std::fmt::Debug::fmt(&self.to_f64(), f)
+        impl core::fmt::Debug for $name {
+            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                core::fmt::Debug::fmt(&self.to_f64(), f)
             }
         }
 
-        impl std::fmt::Display for $name {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                std::fmt::Display::fmt(&self.to_f64(), f)
+        impl core::fmt::Display for $name {
+            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                core::fmt::Display::fmt(&self.to_f64(), f)
             }
         }
     };

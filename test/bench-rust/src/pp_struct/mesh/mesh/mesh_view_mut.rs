@@ -33,6 +33,7 @@ impl MeshViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::MeshView<'_> {
         match self {
             Self::Native(native) => super::MeshView::Native(native),

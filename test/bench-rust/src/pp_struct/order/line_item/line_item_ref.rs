@@ -50,6 +50,7 @@ impl<'a> LineItemRef<'a> {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
         Self { bytes }
     }
@@ -72,6 +73,7 @@ impl<'a> LineItemRef<'a> {
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub const fn as_bytes(&self) -> &'a [u8] {
         self.bytes
     }
@@ -175,5 +177,24 @@ impl<'a> LineItemRef<'a> {
     /// Decodes the [LineItem](super::LineItem).
     pub fn decode(&self) -> super::LineItem {
         unsafe { super::LineItem::decode_unchecked(self.bytes) }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LineItemRef<'_> {
+    type Native = super::LineItem;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

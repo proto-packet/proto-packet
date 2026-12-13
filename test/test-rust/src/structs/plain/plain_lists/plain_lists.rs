@@ -45,6 +45,7 @@ impl PlainLists {
     //! Construction
 
     /// Creates a new [PlainLists].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: Vec<crate::structs::nested::Point>,
         two: Vec<crate::structs::plain::Vector>,

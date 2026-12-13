@@ -2,4 +2,5 @@
 
 pub use wide::*;
 
+#[allow(clippy::module_inception)]
 mod wide;

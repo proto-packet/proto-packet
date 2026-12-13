@@ -12,18 +12,21 @@ pub enum BigIntCaseView<'a> {
 }
 
 impl<'a> From<&'a super::BigIntCase> for BigIntCaseView<'a> {
+    #[inline]
     fn from(value: &'a super::BigIntCase) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::BigIntCaseRef<'a>> for BigIntCaseView<'a> {
+    #[inline]
     fn from(value: super::BigIntCaseRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::BigIntCaseBuf> for BigIntCaseView<'a> {
+    #[inline]
     fn from(value: &'a super::BigIntCaseBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -118,6 +121,28 @@ impl BigIntCaseView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for BigIntCaseView<'_> {
+    type Native = super::BigIntCase;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

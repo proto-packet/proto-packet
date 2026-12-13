@@ -23,6 +23,7 @@ impl MapFieldsBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,23 +55,27 @@ impl MapFieldsBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::MapFieldsRef<'_> {
         unsafe { super::MapFieldsRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the mut of the bytes.
+    #[inline]
     pub fn as_mut(&mut self) -> super::MapFieldsMut<'_> {
         unsafe { super::MapFieldsMut::new_unchecked(&mut self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -240,14 +245,18 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_two_entry(&mut self, key: &str, value: &str) -> Result<(), proto_packet::Error> {
+    pub fn set_two_entry<K, V>(&mut self, key: &K, value: &V) -> Result<(), proto_packet::Error>
+    where
+        K: proto_packet::io::Source<Native = String> + ?Sized,
+        V: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 String,
                 String,
                 _,
                 _,
-            >(self.as_ref().two().as_bytes(), key, &value)?;
+            >(self.as_ref().two().as_bytes(), key, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 1, 6, 1, &encoded)
         }
     }
@@ -256,7 +265,10 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_two_entry(&mut self, key: &str) -> Result<bool, proto_packet::Error> {
+    pub fn remove_two_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<String, String, _>(
                 self.as_ref().two().as_bytes(),
@@ -276,11 +288,11 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_three_entry(
-        &mut self,
-        key: &crate::structs::nested::Point,
-        value: &crate::structs::types::SpecialTypes,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_three_entry<K, V>(&mut self, key: &K, value: &V) -> Result<(), proto_packet::Error>
+    where
+        K: proto_packet::io::Source<Native = crate::structs::nested::Point> + ?Sized,
+        V: proto_packet::io::Source<Native = crate::structs::types::SpecialTypes> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 crate::structs::nested::Point,
@@ -296,10 +308,10 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_three_entry(
-        &mut self,
-        key: &crate::structs::nested::Point,
-    ) -> Result<bool, proto_packet::Error> {
+    pub fn remove_three_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::nested::Point> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<
                 crate::structs::nested::Point,
@@ -321,11 +333,11 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_four_entry(
-        &mut self,
-        key: &Vec<u8>,
-        value: &Vec<String>,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_four_entry<K, V>(&mut self, key: &K, value: &V) -> Result<(), proto_packet::Error>
+    where
+        K: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+        V: proto_packet::io::Source<Native = Vec<String>> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 Vec<u8>,
@@ -341,7 +353,10 @@ impl MapFieldsBuf {
     ///
     /// # Errors
     /// Returns an error if the struct can't be encoded again.
-    pub fn remove_four_entry(&mut self, key: &Vec<u8>) -> Result<bool, proto_packet::Error> {
+    pub fn remove_four_entry<S>(&mut self, key: &S) -> Result<bool, proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
         unsafe {
             match proto_packet::support::map_without_entry_unchecked::<Vec<u8>, Vec<String>, _>(
                 self.as_ref().four().as_bytes(),
@@ -361,11 +376,10 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_five_entry(
-        &mut self,
-        key: &u8,
-        value: &std::collections::BTreeMap<u8, bool>,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_five_entry<S>(&mut self, key: &u8, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = std::collections::BTreeMap<u8, bool>> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 u8,
@@ -476,11 +490,10 @@ impl MapFieldsBuf {
     /// # Errors
     /// Returns an error if the key or the value can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_seven_entry(
-        &mut self,
-        key: &u32,
-        value: &crate::structs::empty::Empty,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_seven_entry<S>(&mut self, key: &u32, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = crate::structs::empty::Empty> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::map_with_entry_unchecked::<
                 u32,
@@ -573,5 +586,24 @@ impl MapFieldsBuf {
     /// Decodes the [MapFields](super::MapFields).
     pub fn decode(&self) -> super::MapFields {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for MapFieldsBuf {
+    type Native = super::MapFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

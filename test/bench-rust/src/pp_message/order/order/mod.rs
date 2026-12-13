@@ -6,6 +6,7 @@ pub use order_builder::*;
 pub use order_ref::*;
 pub use order_view::*;
 
+#[allow(clippy::module_inception)]
 mod order;
 mod order_buf;
 mod order_builder;

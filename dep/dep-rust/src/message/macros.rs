@@ -26,6 +26,12 @@ macro_rules! message {
     (@fields [$($builder:tt)+] [$($done:tt)*] $field:ident ?: $value:expr) => {
         $crate::message!(@fields [$($builder)+] [$($done)* $field: $value,])
     };
+    (@fields [$($builder:tt)+] [$($done:tt)*] $field:ident ?, $($rest:tt)*) => {
+        $crate::message!(@fields [$($builder)+] [$($done)* $field: $field,] $($rest)*)
+    };
+    (@fields [$($builder:tt)+] [$($done:tt)*] $field:ident ?) => {
+        $crate::message!(@fields [$($builder)+] [$($done)* $field: $field,])
+    };
     (@fields [$($builder:tt)+] [$($done:tt)*] $field:ident : $value:expr, $($rest:tt)*) => {
         $crate::message!(
             @fields [$($builder)+]
@@ -39,6 +45,19 @@ macro_rules! message {
             [$($done)* $field: ::core::option::Option::Some($value),]
         )
     };
+    (@fields [$($builder:tt)+] [$($done:tt)*] $field:ident, $($rest:tt)*) => {
+        $crate::message!(
+            @fields [$($builder)+]
+            [$($done)* $field: ::core::option::Option::Some($field),]
+            $($rest)*
+        )
+    };
+    (@fields [$($builder:tt)+] [$($done:tt)*] $field:ident) => {
+        $crate::message!(
+            @fields [$($builder)+]
+            [$($done)* $field: ::core::option::Option::Some($field),]
+        )
+    };
     (@fields [$($builder:tt)+] [$($done:tt)*]) => {{
         #[allow(clippy::needless_update)]
         let builder = $($builder)+ {
@@ -47,6 +66,9 @@ macro_rules! message {
         };
         builder
     }};
+    (:: $($builder:ident)::+ { $($fields:tt)* }) => {
+        $crate::message!(@fields [:: $($builder)::+] [] $($fields)*)
+    };
     ($($builder:ident)::+ { $($fields:tt)* }) => {
         $crate::message!(@fields [$($builder)::+] [] $($fields)*)
     };

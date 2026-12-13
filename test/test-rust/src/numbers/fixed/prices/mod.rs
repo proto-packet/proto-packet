@@ -8,6 +8,7 @@ pub use prices_ref::*;
 pub use prices_view::*;
 pub use prices_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod prices;
 mod prices_buf;
 mod prices_builder;

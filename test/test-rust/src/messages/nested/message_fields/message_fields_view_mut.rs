@@ -33,6 +33,7 @@ impl MessageFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::MessageFieldsView<'_> {
         match self {
             Self::Native(native) => super::MessageFieldsView::Native(native),

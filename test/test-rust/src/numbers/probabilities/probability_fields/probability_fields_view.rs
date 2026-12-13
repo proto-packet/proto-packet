@@ -12,24 +12,28 @@ pub enum ProbabilityFieldsView<'a> {
 }
 
 impl<'a> From<&'a super::ProbabilityFields> for ProbabilityFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::ProbabilityFields) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::ProbabilityFieldsRef<'a>> for ProbabilityFieldsView<'a> {
+    #[inline]
     fn from(value: super::ProbabilityFieldsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::ProbabilityFieldsMut<'_>> for ProbabilityFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::ProbabilityFieldsMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::ProbabilityFieldsBuf> for ProbabilityFieldsView<'a> {
+    #[inline]
     fn from(value: &'a super::ProbabilityFieldsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -178,5 +182,27 @@ impl ProbabilityFieldsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for ProbabilityFieldsView<'_> {
+    type Native = super::ProbabilityFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

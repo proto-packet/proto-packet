@@ -1,4 +1,4 @@
-use crate::serial::{Bytes, Level, Ser, Serial};
+use crate::serial::{Bytes, BytesRef, Level, Ser, Serial};
 use crate::support::{Key, next_key, parse_tag};
 use serde::de::{Error, IgnoredAny, MapAccess, Visitor};
 use serde::ser::SerializeMap;
@@ -38,7 +38,7 @@ where
     S: Serializer,
 {
     let mut map: S::SerializeMap = serializer.serialize_map(Some(1))?;
-    map.serialize_entry(tag_number.to_string().as_str(), &Bytes::new(value.to_vec()))?;
+    map.serialize_entry(tag_number.to_string().as_str(), &BytesRef::new(value))?;
     map.end()
 }
 

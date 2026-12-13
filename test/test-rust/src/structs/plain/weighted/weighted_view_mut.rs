@@ -33,6 +33,7 @@ impl WeightedViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::WeightedView<'_> {
         match self {
             Self::Native(native) => super::WeightedView::Native(native),

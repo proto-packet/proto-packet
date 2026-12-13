@@ -6,6 +6,7 @@ pub use expression_builder::*;
 pub use expression_ref::*;
 pub use expression_view::*;
 
+#[allow(clippy::module_inception)]
 mod expression;
 mod expression_buf;
 mod expression_builder;

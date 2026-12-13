@@ -33,6 +33,7 @@ impl NodeViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::NodeView<'_> {
         match self {
             Self::Native(native) => super::NodeView::Native(native),

@@ -6,6 +6,7 @@ pub use float_case_builder::*;
 pub use float_case_ref::*;
 pub use float_case_view::*;
 
+#[allow(clippy::module_inception)]
 mod float_case;
 mod float_case_buf;
 mod float_case_builder;

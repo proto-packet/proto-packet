@@ -8,6 +8,7 @@ pub use bud_ref::*;
 pub use bud_view::*;
 pub use bud_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod bud;
 mod bud_buf;
 mod bud_builder;

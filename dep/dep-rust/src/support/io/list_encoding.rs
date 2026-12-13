@@ -4,7 +4,7 @@ use crate::support::{
     check_struct_len, encode_bits_unchecked, encode_end_unchecked, encode_u32_unchecked,
     is_within_levels,
 };
-use std::borrow::Borrow;
+use core::borrow::Borrow;
 
 /// Gets the encoded length of the list of the `elements`, with the `levels` left for each.
 ///
@@ -45,6 +45,75 @@ where
                 .ok_or(Error::TooLarge)?;
             let len: usize = sources_len::<T, I>(elements, levels, is_counted)?;
             check_struct_len(ends.checked_add(len).ok_or(Error::TooLarge)?)
+        }
+    }
+}
+
+/// Gets the encoded length of strictly increasing `elements`, with the `levels` left for each.
+///
+/// # Note
+/// - Checks strict ascending order and sums lengths in a single pass.
+///
+/// # Errors
+/// - Two consecutive elements are not strictly increasing.
+/// - An element can't be encoded or needs more than the `levels`.
+/// - A list of variable-size elements would be more than `u32::MAX` bytes.
+pub(crate) fn ordered_elements_len_nested<T, I>(
+    mut elements: I,
+    levels: usize,
+) -> Result<usize, Error>
+where
+    T: Source + Ord,
+    I: ExactSizeIterator,
+    I::Item: Borrow<T>,
+{
+    let count: usize = elements.len();
+    let Some(mut previous) = elements.next() else {
+        return Ok(0);
+    };
+    let is_counted: bool = !is_within_levels(levels, T::Native::LEVELS);
+    let packed: Option<usize> = ListRef::<T::Native>::PACKED_SIZE;
+    let measure_each: bool = !T::Native::IS_BIT && (packed.is_none() || is_counted);
+    let measure = |element: &T| -> Result<usize, Error> {
+        if is_counted {
+            element.source_len_nested(levels)
+        } else {
+            element.source_len()
+        }
+    };
+    let mut total: usize = if measure_each {
+        measure(previous.borrow())?
+    } else {
+        0
+    };
+    for element in elements {
+        if !(previous.borrow() < element.borrow()) {
+            return Err(Error::InvalidSet);
+        }
+        if measure_each {
+            total = total
+                .checked_add(measure(element.borrow())?)
+                .ok_or(Error::TooLarge)?;
+        }
+        previous = element;
+    }
+    if T::Native::IS_BIT {
+        let len: usize = BitsetRef::encoded_len_of(count);
+        return if len <= BitsetRef::MAX_BYTES {
+            Ok(len)
+        } else {
+            Err(Error::TooLarge)
+        };
+    }
+    match packed {
+        Some(size) if !is_counted => count.checked_mul(size).ok_or(Error::TooLarge),
+        Some(_) => Ok(total),
+        None => {
+            let ends: usize = EncodedEndList::END_SIZE
+                .checked_mul(count - 1)
+                .and_then(|ends: usize| ends.checked_add(ListRef::<T::Native>::COUNT_SIZE))
+                .ok_or(Error::TooLarge)?;
+            check_struct_len(ends.checked_add(total).ok_or(Error::TooLarge)?)
         }
     }
 }
@@ -115,13 +184,17 @@ pub unsafe fn encode_plain_elements_unchecked<T>(elements: &[T], target: &mut [u
 where
     T: Element + Copy,
 {
-    let len: usize = std::mem::size_of_val(elements);
-    debug_assert!(T::SIZE == Some(std::mem::size_of::<T>()));
+    let len: usize = core::mem::size_of_val(elements);
+    debug_assert!(T::SIZE == Some(core::mem::size_of::<T>()));
     debug_assert!(len <= target.len());
 
     if cfg!(target_endian = "little") {
         unsafe {
-            std::ptr::copy_nonoverlapping(elements.as_ptr().cast::<u8>(), target.as_mut_ptr(), len);
+            core::ptr::copy_nonoverlapping(
+                elements.as_ptr().cast::<u8>(),
+                target.as_mut_ptr(),
+                len,
+            );
         }
     } else {
         let mut end: usize = 0;

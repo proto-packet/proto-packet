@@ -33,6 +33,7 @@ impl PaddedViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::PaddedView<'_> {
         match self {
             Self::Native(native) => super::PaddedView::Native(native),

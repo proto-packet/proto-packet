@@ -23,6 +23,7 @@ impl ArrayFieldsBuf {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
@@ -54,23 +55,27 @@ impl ArrayFieldsBuf {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::ArrayFieldsRef<'_> {
         unsafe { super::ArrayFieldsRef::new_unchecked(&self.bytes) }
     }
 
     /// Gets the mut of the bytes.
+    #[inline]
     pub fn as_mut(&mut self) -> super::ArrayFieldsMut<'_> {
         unsafe { super::ArrayFieldsMut::new_unchecked(&mut self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         &self.bytes
     }
 
     /// Converts the buf into its encoded bytes.
     #[must_use]
+    #[inline]
     pub fn into_bytes(self) -> Vec<u8> {
         self.bytes
     }
@@ -218,13 +223,16 @@ impl ArrayFieldsBuf {
     /// Returns an error if the `index` is past the last element.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_seven_at(&mut self, index: usize, value: &str) -> Result<(), proto_packet::Error> {
+    pub fn set_seven_at<S>(&mut self, index: usize, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = String> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> = proto_packet::support::array_with_element_unchecked::<
                 String,
                 2,
                 _,
-            >(self.as_ref().seven().as_bytes(), index, &value)?;
+            >(self.as_ref().seven().as_bytes(), index, value)?;
             proto_packet::support::set_tail_unchecked(&mut self.bytes, 44, 2, 1, &encoded)
         }
     }
@@ -236,11 +244,10 @@ impl ArrayFieldsBuf {
     /// Returns an error if the field is absent.
     /// Returns an error if the element can't be encoded or has too many levels.
     /// Returns an error if the struct would be too large.
-    pub fn set_eight_at(
-        &mut self,
-        index: usize,
-        value: &Vec<u8>,
-    ) -> Result<(), proto_packet::Error> {
+    pub fn set_eight_at<S>(&mut self, index: usize, value: &S) -> Result<(), proto_packet::Error>
+    where
+        S: proto_packet::io::Source<Native = Vec<u8>> + ?Sized,
+    {
         unsafe {
             let encoded: Vec<u8> =
                 proto_packet::support::array_with_element_unchecked::<Vec<u8>, 2, _>(
@@ -323,5 +330,24 @@ impl ArrayFieldsBuf {
     /// Decodes the [ArrayFields](super::ArrayFields).
     pub fn decode(&self) -> super::ArrayFields {
         self.as_ref().decode()
+    }
+}
+
+unsafe impl proto_packet::io::Source for ArrayFieldsBuf {
+    type Native = super::ArrayFields;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

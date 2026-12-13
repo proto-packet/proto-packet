@@ -12,24 +12,28 @@ pub enum PointView<'a> {
 }
 
 impl<'a> From<&'a super::Point> for PointView<'a> {
+    #[inline]
     fn from(value: &'a super::Point) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::PointRef<'a>> for PointView<'a> {
+    #[inline]
     fn from(value: super::PointRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::PointMut<'_>> for PointView<'a> {
+    #[inline]
     fn from(value: &'a super::PointMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::PointBuf> for PointView<'a> {
+    #[inline]
     fn from(value: &'a super::PointBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -114,5 +118,27 @@ impl PointView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for PointView<'_> {
+    type Native = super::Point;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

@@ -12,24 +12,28 @@ pub enum HoursView<'a> {
 }
 
 impl<'a> From<&'a super::Hours> for HoursView<'a> {
+    #[inline]
     fn from(value: &'a super::Hours) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::HoursRef<'a>> for HoursView<'a> {
+    #[inline]
     fn from(value: super::HoursRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::HoursMut<'_>> for HoursView<'a> {
+    #[inline]
     fn from(value: &'a super::HoursMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::HoursBuf> for HoursView<'a> {
+    #[inline]
     fn from(value: &'a super::HoursBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -112,5 +116,27 @@ impl HoursView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for HoursView<'_> {
+    type Native = super::Hours;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

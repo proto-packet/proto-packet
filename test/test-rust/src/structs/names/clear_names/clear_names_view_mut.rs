@@ -33,6 +33,7 @@ impl ClearNamesViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::ClearNamesView<'_> {
         match self {
             Self::Native(native) => super::ClearNamesView::Native(native),

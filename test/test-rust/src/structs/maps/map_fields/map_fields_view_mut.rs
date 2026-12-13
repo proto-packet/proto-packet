@@ -33,6 +33,7 @@ impl MapFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::MapFieldsView<'_> {
         match self {
             Self::Native(native) => super::MapFieldsView::Native(native),

@@ -8,6 +8,7 @@ pub use odd_arrays_ref::*;
 pub use odd_arrays_view::*;
 pub use odd_arrays_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod odd_arrays;
 mod odd_arrays_buf;
 mod odd_arrays_builder;

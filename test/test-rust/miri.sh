@@ -20,10 +20,11 @@ JOBS="$(getconf _NPROCESSORS_ONLN)"
 
 # Build: every test file first, so the runs don't wait on the build of one another
 cd "$RUST_DIR"
+export MIRIFLAGS="${MIRIFLAGS:+$MIRIFLAGS }-Zmiri-strict-provenance"
 cargo +nightly miri test --target "$target" "${files[@]/#/--test=}" --no-run
 
-# Run: each test file by itself in its own process group, which is stopped at the limit
-# The large arrays of `boxing` are skipped, since they take hours
+# Run each test file in its own process group, stopped at the limit.
+# Exhaustive pure-math and large-array tests are skipped because they take far longer under Miri.
 run_file() {
     local file="$1"
     local log="$LOGS/$file.log"
@@ -40,7 +41,11 @@ run_file() {
         waitpid($pid, 0);
         exit($? == 0 ? 0 : 1);
     ' "$LIMIT" cargo +nightly miri test --target "$target" --test "$file" -- \
-        --skip large_array >"$log" 2>&1; then
+        --skip large_array \
+        --skip half_conversions \
+        --skip half_shortest_is_minimal \
+        --skip quad_text_round_trips \
+        --skip large_decimal_round_trips >"$log" 2>&1; then
         echo "ok      $file (${SECONDS}s)"
     else
         echo "FAILED  $file (${SECONDS}s)"

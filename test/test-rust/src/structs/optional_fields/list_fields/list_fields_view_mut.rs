@@ -33,6 +33,7 @@ impl ListFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::ListFieldsView<'_> {
         match self {
             Self::Native(native) => super::ListFieldsView::Native(native),

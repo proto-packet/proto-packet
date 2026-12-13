@@ -12,24 +12,28 @@ pub enum LinkView<'a> {
 }
 
 impl<'a> From<&'a super::Link> for LinkView<'a> {
+    #[inline]
     fn from(value: &'a super::Link) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::LinkRef<'a>> for LinkView<'a> {
+    #[inline]
     fn from(value: super::LinkRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::LinkMut<'_>> for LinkView<'a> {
+    #[inline]
     fn from(value: &'a super::LinkMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::LinkBuf> for LinkView<'a> {
+    #[inline]
     fn from(value: &'a super::LinkBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -116,5 +120,39 @@ impl LinkView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LinkView<'_> {
+    type Native = super::Link;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_len_nested(&self, levels: usize) -> Result<usize, proto_packet::Error> {
+        match self {
+            Self::Native(native) => {
+                <super::Link as proto_packet::io::Source>::source_len_nested(native, levels)
+            }
+            Self::Encoded(encoded) => {
+                <super::LinkRef<'_> as proto_packet::io::Source>::source_len_nested(encoded, levels)
+            }
+        }
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

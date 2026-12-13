@@ -33,6 +33,7 @@ impl WideViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::WideView<'_> {
         match self {
             Self::Native(native) => super::WideView::Native(native),

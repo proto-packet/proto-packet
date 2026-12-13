@@ -6,8 +6,9 @@ use crate::support::{
     MessageValidator, decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked,
     read_tail_unchecked,
 };
-use std::cmp::Ordering;
-use std::hint::select_unpredictable;
+use alloc::boxed::Box;
+use core::cmp::Ordering;
+use core::hint::select_unpredictable;
 
 /// An encoded message, as the tag number & the bytes of each of its fields.
 ///
@@ -22,7 +23,7 @@ use std::hint::select_unpredictable;
 /// - The types of the fields aren't known here, so a value is only its bytes.
 /// - A message has one encoding, so two messages are equal when their bytes are.
 #[must_use]
-#[derive(Copy, Clone, Eq, PartialEq, Hash, Debug)]
+#[derive(Copy, Clone, Eq, PartialEq, Ord, PartialOrd, Hash, Debug, Default)]
 pub struct MessageRef<'a> {
     bytes: &'a [u8],
 }
@@ -126,6 +127,13 @@ impl<'a> MessageRef<'a> {
     /// Gets the encoded bytes.
     #[must_use]
     pub const fn as_bytes(&self) -> &'a [u8] {
+        self.bytes
+    }
+}
+
+impl AsRef<[u8]> for MessageRef<'_> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
         self.bytes
     }
 }
@@ -265,6 +273,17 @@ impl<'a> MessageRef<'a> {
     }
 
     /// Gets the field at the `index`, in the order of the tag numbers.
+    #[inline]
+    #[must_use]
+    pub fn get(&self, index: usize) -> Option<FieldRef<'a>> {
+        if index < self.len() {
+            Some(unsafe { self.get_unchecked(index) })
+        } else {
+            None
+        }
+    }
+
+    /// Gets the field at the `index`, in the order of the tag numbers.
     ///
     /// # Safety
     /// The `index` must be less than the number of fields.
@@ -311,7 +330,9 @@ impl<'a> MessageRef<'a> {
     #[must_use]
     pub fn field(&self, tag: u16) -> Option<FieldRef<'a>> {
         let index: usize = self.search(tag).ok()?;
-        Some(unsafe { self.get_unchecked(index) })
+        let high: usize = unsafe { self.high_len_unchecked() };
+        let value: &'a [u8] = unsafe { self.value_unchecked(index, self.len(), high) };
+        Some(FieldRef::new(tag, value))
     }
 
     /// Gets the field with the `tag`, by a binary search that starts at the `index`.

@@ -12,24 +12,28 @@ pub enum OddsView<'a> {
 }
 
 impl<'a> From<&'a super::Odds> for OddsView<'a> {
+    #[inline]
     fn from(value: &'a super::Odds) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::OddsRef<'a>> for OddsView<'a> {
+    #[inline]
     fn from(value: super::OddsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::OddsMut<'_>> for OddsView<'a> {
+    #[inline]
     fn from(value: &'a super::OddsMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::OddsBuf> for OddsView<'a> {
+    #[inline]
     fn from(value: &'a super::OddsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -112,5 +116,27 @@ impl OddsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for OddsView<'_> {
+    type Native = super::Odds;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

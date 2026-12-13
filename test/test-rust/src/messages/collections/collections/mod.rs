@@ -6,6 +6,7 @@ pub use collections_builder::*;
 pub use collections_ref::*;
 pub use collections_view::*;
 
+#[allow(clippy::module_inception)]
 mod collections;
 mod collections_buf;
 mod collections_builder;

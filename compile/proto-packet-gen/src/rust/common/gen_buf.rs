@@ -118,6 +118,7 @@ impl RustGenerator {
             .with_result(format!("super::{ref_ident}<'_>"));
         Function::from(signature)
             .with_comment(" Gets the ref of the bytes.")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_literal(format!(
                 "unsafe {{ super::{ref_ident}::new_unchecked(&self.bytes) }}"
@@ -135,6 +136,7 @@ impl RustGenerator {
             .with_result(format!("super::{mut_ident}<'_>"));
         Function::from(signature)
             .with_comment(" Gets the mut of the bytes.")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_literal(format!(
                 "unsafe {{ super::{mut_ident}::new_unchecked(&mut self.bytes) }}"
@@ -149,6 +151,7 @@ impl RustGenerator {
         Function::from(signature)
             .with_comment(" Gets the encoded bytes.")
             .with_attribute("must_use")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_literal("&self.bytes")
     }
@@ -161,6 +164,7 @@ impl RustGenerator {
         Function::from(signature)
             .with_comment(" Converts the buf into its encoded bytes.")
             .with_attribute("must_use")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_literal("self.bytes")
     }

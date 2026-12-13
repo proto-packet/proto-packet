@@ -8,6 +8,7 @@ pub use halves_ref::*;
 pub use halves_view::*;
 pub use halves_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod halves;
 mod halves_buf;
 mod halves_builder;

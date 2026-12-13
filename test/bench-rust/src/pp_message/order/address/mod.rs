@@ -6,6 +6,7 @@ pub use address_builder::*;
 pub use address_ref::*;
 pub use address_view::*;
 
+#[allow(clippy::module_inception)]
 mod address;
 mod address_buf;
 mod address_builder;

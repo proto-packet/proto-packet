@@ -1,4 +1,7 @@
-use crate::io::{Element, ListRef, encode_to_vec};
+use crate::io::{BigIntRef, BitsetRef, Element, ListRef, encode_to_vec};
+use crate::types::{BigInt, Bitset};
+use alloc::string::String;
+use alloc::vec::Vec;
 
 /// A value that finds an element of the type `T` in ordered encoded elements.
 ///
@@ -46,5 +49,31 @@ unsafe impl Lookup<String> for str {
     #[inline]
     fn index_in(&self, elements: ListRef<'_, String>) -> Option<usize> {
         elements.search(|probe: &str| probe.cmp(self)).ok()
+    }
+}
+
+/// A `[u8]` finds a `Vec<u8>`, since a read `Vec<u8>` compares lexicographically by bytes.
+unsafe impl Lookup<Vec<u8>> for [u8] {
+    #[inline]
+    fn index_in(&self, elements: ListRef<'_, Vec<u8>>) -> Option<usize> {
+        elements
+            .search(|probe: ListRef<'_, u8>| probe.as_bytes().cmp(self))
+            .ok()
+    }
+}
+
+/// A [BigIntRef] finds a [BigInt] in the same numeric order.
+unsafe impl Lookup<BigInt> for BigIntRef<'_> {
+    #[inline]
+    fn index_in(&self, elements: ListRef<'_, BigInt>) -> Option<usize> {
+        elements.search(|probe: BigIntRef<'_>| probe.cmp(self)).ok()
+    }
+}
+
+/// A [BitsetRef] finds a [Bitset] in the same bit order.
+unsafe impl Lookup<Bitset> for BitsetRef<'_> {
+    #[inline]
+    fn index_in(&self, elements: ListRef<'_, Bitset>) -> Option<usize> {
+        elements.search(|probe: BitsetRef<'_>| probe.cmp(self)).ok()
     }
 }

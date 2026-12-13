@@ -1,10 +1,11 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, EncodedEndList, ListRef, Lookup, MapIter};
+use crate::io::{ArrayElements, Element, EncodedEndList, ListRef, Lookup, MapIter, MapValuesIter};
 use crate::support::{check_len, decode_u32_unchecked};
-use std::collections::BTreeMap;
-use std::fmt::{Debug, Formatter};
-use std::hash::{Hash, Hasher};
-use std::marker::PhantomData;
+use alloc::collections::BTreeMap;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Formatter};
+use core::hash::{Hash, Hasher};
+use core::marker::PhantomData;
 
 /// An encoded map.
 ///
@@ -16,7 +17,7 @@ use std::marker::PhantomData;
 #[must_use]
 pub struct MapRef<'a, K, V> {
     bytes: &'a [u8],
-    entry: PhantomData<(K, V)>,
+    entry: PhantomData<fn() -> (K, V)>,
 }
 
 impl<K, V> MapRef<'_, K, V>
@@ -144,6 +145,43 @@ impl<K, V> PartialEq for MapRef<'_, K, V> {
     }
 }
 
+impl<K, V> Default for MapRef<'_, K, V> {
+    #[inline]
+    fn default() -> Self {
+        Self {
+            bytes: &[],
+            entry: PhantomData,
+        }
+    }
+}
+
+impl<K, V> AsRef<[u8]> for MapRef<'_, K, V> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
+        self.bytes
+    }
+}
+
+impl<K, V> Ord for MapRef<'_, K, V>
+where
+    K: Element,
+    V: Element,
+{
+    fn cmp(&self, other: &Self) -> Ordering {
+        <BTreeMap<K, V> as Element>::cmp_refs(*self, *other)
+    }
+}
+
+impl<K, V> PartialOrd for MapRef<'_, K, V>
+where
+    K: Element,
+    V: Element,
+{
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 impl<K, V> Hash for MapRef<'_, K, V> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
@@ -186,11 +224,16 @@ where
         }
     }
 
-    /// Gets the values, in the order of their keys.
+    /// Gets the values as an iterator in the order of their keys.
+    pub fn values(&self) -> MapValuesIter<'a, V> {
+        MapValuesIter::new(*self)
+    }
+
+    /// Gets the value elements in the order of their keys.
     ///
     /// # Note
     /// - The values are stored like an array of the number of keys.
-    pub(crate) fn values(&self) -> ArrayElements<'a, V> {
+    pub(crate) fn value_elements(&self) -> ArrayElements<'a, V> {
         if self.bytes.is_empty() {
             return ArrayElements::new(self.bytes, 0);
         }
@@ -208,6 +251,23 @@ where
 {
     //! Entries
 
+    /// Checks if the map has an entry for the `key`.
+    #[must_use]
+    pub fn contains_key<Q>(&self, key: &Q) -> bool
+    where
+        Q: Lookup<K> + ?Sized,
+    {
+        key.index_in(self.keys()).is_some()
+    }
+
+    /// Checks if the map has an entry for the read `key`.
+    #[must_use]
+    pub fn contains_key_ref(&self, key: K::Ref<'_>) -> bool {
+        self.keys()
+            .search(|probe: K::Ref<'a>| K::cmp_refs(probe, key))
+            .is_ok()
+    }
+
     /// Gets the value of the `key`.
     ///
     /// # Note
@@ -219,7 +279,7 @@ where
     {
         let index: usize = key.index_in(self.keys())?;
         debug_assert!(index < self.len());
-        Some(unsafe { self.values().read_unchecked(index) })
+        Some(unsafe { self.value_elements().read_unchecked(index) })
     }
 
     /// Gets the value of the read `key`.
@@ -229,7 +289,7 @@ where
             .keys()
             .search(|probe: K::Ref<'a>| K::cmp_refs(probe, key))
             .ok()?;
-        Some(unsafe { self.values().read_unchecked(index) })
+        Some(unsafe { self.value_elements().read_unchecked(index) })
     }
 
     /// Gets the iterator of the entries, in the order of their keys.
@@ -262,7 +322,7 @@ where
 }
 
 impl<K, V> Debug for MapRef<'_, K, V> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("MapRef")
             .field("bytes", &self.bytes)
             .finish()

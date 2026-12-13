@@ -675,20 +675,20 @@ fn clients() {
     let client: GreeterClient<_> = GreeterClient::new(transport);
 
     let request: GreetRequest = GreetRequest::default().with_name(Some("Ada".to_string()));
-    let response: GreetResponse = run(client.greet(request)).unwrap();
+    let response: GreetResponse = run(client.greet(&request)).unwrap();
     assert_eq!(response.greeting(), Some("Hello, Ada!"));
     assert_eq!(
-        run(client.step(Point::new(1, 2))).unwrap(),
+        run(client.step(&Point::new(1, 2))).unwrap(),
         Point::new(2, 3)
     );
     assert_eq!(run(client.color(2)).unwrap(), Some(Color::Green));
     assert_eq!(run(client.color(0)).unwrap(), None);
-    assert_eq!(run(client.sum(vec![1, 2, 3])).unwrap(), 6);
+    assert_eq!(run(client.sum(&[1, 2, 3])).unwrap(), 6);
 
     // an error of the call
     let bad_request: ServiceErrorReason = ServiceErrorReason::BadRequest;
     assert_eq!(
-        client_reason(run(client.greet(GreetRequest::default()))),
+        client_reason(run(client.greet(&GreetRequest::default()))),
         Err(bad_request)
     );
 
@@ -710,24 +710,24 @@ fn json_clients() {
 
     // a call is in the format of the transport
     let request: GreetRequest = GreetRequest::default().with_name(Some("Ada".to_string()));
-    let response: GreetResponse = run(client.greet(request)).unwrap();
+    let response: GreetResponse = run(client.greet(&request)).unwrap();
     assert_eq!(response.greeting(), Some("Hello, Ada!"));
     assert_eq!(
-        run(client.step(Point::new(1, 2))).unwrap(),
+        run(client.step(&Point::new(1, 2))).unwrap(),
         Point::new(2, 3)
     );
     assert_eq!(run(client.color(2)).unwrap(), Some(Color::Green));
-    assert_eq!(run(client.sum(vec![1, 2, 3])).unwrap(), 6);
+    assert_eq!(run(client.sum(&[1, 2, 3])).unwrap(), 6);
     let bad_request: ServiceErrorReason = ServiceErrorReason::BadRequest;
     assert_eq!(
-        client_reason(run(client.greet(GreetRequest::default()))),
+        client_reason(run(client.greet(&GreetRequest::default()))),
         Err(bad_request)
     );
 
     // a response that isn't JSON of the type
     let client: GreeterClient<_> =
         GreeterClient::new(FixedTransport(Format::Json, b"{\"x\":1}".to_vec()));
-    let found: Result<Point, ClientError> = run(client.step(Point::new(1, 2)));
+    let found: Result<Point, ClientError> = run(client.step(&Point::new(1, 2)));
     assert!(
         matches!(found, Err(ClientError::InvalidResponse(_))),
         "{found:?}"
@@ -754,7 +754,7 @@ fn client_errors() {
     // a response that isn't a value of the type
     let client: GreeterClient<_> =
         GreeterClient::new(FixedTransport(Format::Binary, vec![1, 2, 3]));
-    let found: Result<Point, ClientError> = run(client.step(Point::new(1, 2)));
+    let found: Result<Point, ClientError> = run(client.step(&Point::new(1, 2)));
     assert!(
         matches!(found, Err(ClientError::InvalidResponse(_))),
         "{found:?}"
@@ -762,6 +762,7 @@ fn client_errors() {
 }
 
 #[tokio::test]
+#[cfg_attr(miri, ignore)]
 async fn http_clients() {
     let names: Router = authorized_router(
         Arc::new(NamesService::new(AddingNames)),
@@ -778,10 +779,10 @@ async fn http_clients() {
     let transport: HttpTransport = HttpTransport::new(url.as_str());
     let client: GreeterClient<_> = GreeterClient::new(transport.clone());
     assert_eq!(
-        client.step(Point::new(1, 2)).await.unwrap(),
+        client.step(&Point::new(1, 2)).await.unwrap(),
         Point::new(2, 3)
     );
-    assert_eq!(client.sum(vec![1, 2, 3]).await.unwrap(), 6);
+    assert_eq!(client.sum(&[1, 2, 3]).await.unwrap(), 6);
     let keyed: HttpTransport = transport
         .clone()
         .with_header(AUTHORIZATION, "10".parse().unwrap());
@@ -808,11 +809,11 @@ async fn http_clients() {
     let json: HttpTransport = transport.clone().with_format(Format::Json);
     let client: GreeterClient<_> = GreeterClient::new(json.clone());
     assert_eq!(
-        client.step(Point::new(1, 2)).await.unwrap(),
+        client.step(&Point::new(1, 2)).await.unwrap(),
         Point::new(2, 3)
     );
-    assert_eq!(client.sum(vec![1, 2, 3]).await.unwrap(), 6);
-    let found: Result<GreetResponse, ClientError> = client.greet(GreetRequest::default()).await;
+    assert_eq!(client.sum(&[1, 2, 3]).await.unwrap(), 6);
+    let found: Result<GreetResponse, ClientError> = client.greet(&GreetRequest::default()).await;
     assert_eq!(client_reason(found), Err(ServiceErrorReason::BadRequest));
     let found: Result<Vec<u8>, ClientError> =
         json.call("services.Greeter", "step", b"[1]".to_vec()).await;
@@ -894,6 +895,7 @@ async fn router_early_415_and_sanitized_500() {
 }
 
 #[tokio::test]
+#[cfg_attr(miri, ignore)]
 async fn http_transport_hardening() {
     use axum::extract::DefaultBodyLimit;
     use axum::http::{HeaderMap, HeaderValue, Uri};

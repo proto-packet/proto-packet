@@ -8,6 +8,7 @@ pub use fixed_fields_ref::*;
 pub use fixed_fields_view::*;
 pub use fixed_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod fixed_fields;
 mod fixed_fields_buf;
 mod fixed_fields_builder;

@@ -12,24 +12,28 @@ pub enum LeafView<'a> {
 }
 
 impl<'a> From<&'a super::Leaf> for LeafView<'a> {
+    #[inline]
     fn from(value: &'a super::Leaf) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::LeafRef<'a>> for LeafView<'a> {
+    #[inline]
     fn from(value: super::LeafRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::LeafMut<'_>> for LeafView<'a> {
+    #[inline]
     fn from(value: &'a super::LeafMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::LeafBuf> for LeafView<'a> {
+    #[inline]
     fn from(value: &'a super::LeafBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -105,5 +109,27 @@ impl LeafView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LeafView<'_> {
+    type Native = super::Leaf;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

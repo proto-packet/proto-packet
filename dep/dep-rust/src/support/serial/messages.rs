@@ -1,6 +1,6 @@
 use crate::io::{Element, encode_to_vec};
 use crate::message::UnknownFields;
-use crate::serial::{Bytes, Level, Ser, Serial, serialize_bytes};
+use crate::serial::{Bytes, BytesRef, Level, Ser, Serial, serialize_bytes};
 use crate::support::{decode_encoded, parse_tag, skip_value};
 use serde::de::{Error, MapAccess, Visitor};
 use serde::ser::{Error as _, SerializeMap};
@@ -35,7 +35,7 @@ where
     for field in unknown_fields.iter() {
         map.serialize_entry(
             field.tag().to_string().as_str(),
-            &Bytes::new(field.value().to_vec()),
+            &BytesRef::new(field.value()),
         )?;
     }
     Ok(())

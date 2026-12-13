@@ -8,6 +8,7 @@ pub use sizes_ref::*;
 pub use sizes_view::*;
 pub use sizes_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod sizes;
 mod sizes_buf;
 mod sizes_builder;

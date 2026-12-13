@@ -374,9 +374,9 @@ macro_rules! fb_codec {
                 self.builder.finished_data()
             }
 
-            fn decode(&self) -> Option<u64> {
+            fn decode_bytes(&self, bytes: &[u8]) -> Option<u64> {
                 let table: fb::$table<'_> =
-                    flatbuffers::root::<fb::$table<'_>>(black_box(self.bytes.as_slice())).unwrap();
+                    flatbuffers::root::<fb::$table<'_>>(black_box(bytes)).unwrap();
                 black_box(&table.unpack());
                 Some(1)
             }

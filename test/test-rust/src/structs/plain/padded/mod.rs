@@ -8,6 +8,7 @@ pub use padded_ref::*;
 pub use padded_view::*;
 pub use padded_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod padded;
 mod padded_buf;
 mod padded_builder;

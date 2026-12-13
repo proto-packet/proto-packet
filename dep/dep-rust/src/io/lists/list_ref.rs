@@ -1,10 +1,11 @@
 use crate::Error;
 use crate::io::{ArrayElements, BitsetRef, Element, ListIter};
 use crate::support::{check_len, check_struct_len, decode_u32_unchecked, is_within_levels};
-use std::cmp::Ordering;
-use std::fmt::{Debug, Formatter};
-use std::hash::{Hash, Hasher};
-use std::marker::PhantomData;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::fmt::{Debug, Formatter};
+use core::hash::{Hash, Hasher};
+use core::marker::PhantomData;
 
 /// An encoded list.
 ///
@@ -18,7 +19,7 @@ use std::marker::PhantomData;
 #[must_use]
 pub struct ListRef<'a, T> {
     bytes: &'a [u8],
-    element: PhantomData<T>,
+    element: PhantomData<fn() -> T>,
 }
 
 impl<T> ListRef<'_, T>
@@ -176,6 +177,41 @@ impl<T> PartialEq for ListRef<'_, T> {
     }
 }
 
+impl<T> Default for ListRef<'_, T> {
+    #[inline]
+    fn default() -> Self {
+        Self {
+            bytes: &[],
+            element: PhantomData,
+        }
+    }
+}
+
+impl<T> AsRef<[u8]> for ListRef<'_, T> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
+        self.bytes
+    }
+}
+
+impl<T> Ord for ListRef<'_, T>
+where
+    T: Element,
+{
+    fn cmp(&self, other: &Self) -> Ordering {
+        <Vec<T> as Element>::cmp_refs(*self, *other)
+    }
+}
+
+impl<T> PartialOrd for ListRef<'_, T>
+where
+    T: Element,
+{
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
 impl<T> Hash for ListRef<'_, T> {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.bytes.hash(state);
@@ -270,11 +306,19 @@ where
 
     /// Checks if each element is before the next, in the order of their encodings.
     pub(crate) fn is_strictly_increasing(&self) -> bool {
-        (1..self.len()).all(|index: usize| {
-            let (previous, element): (T::Ref<'a>, T::Ref<'a>) =
-                unsafe { (self.get_unchecked(index - 1), self.get_unchecked(index)) };
-            T::cmp_refs(previous, element) == Ordering::Less
-        })
+        let len: usize = self.len();
+        if len < 2 {
+            return true;
+        }
+        let mut previous: T::Ref<'a> = unsafe { self.get_unchecked(0) };
+        for index in 1..len {
+            let element: T::Ref<'a> = unsafe { self.get_unchecked(index) };
+            if T::cmp_refs(previous, element) != Ordering::Less {
+                return false;
+            }
+            previous = element;
+        }
+        true
     }
 
     /// Searches the elements, which are in order, with the `compare` function.
@@ -326,7 +370,7 @@ where
 }
 
 impl<T> Debug for ListRef<'_, T> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_struct("ListRef")
             .field("bytes", &self.bytes)
             .finish()

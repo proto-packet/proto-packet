@@ -1,5 +1,9 @@
 use crate::service::{ClientError, Format};
-use std::future::Future;
+use alloc::boxed::Box;
+#[cfg(target_has_atomic = "ptr")]
+use alloc::sync::Arc;
+use alloc::vec::Vec;
+use core::future::Future;
 
 /// A transport of the calls of a client, which sends a call to its service & gets its response.
 ///
@@ -24,4 +28,65 @@ pub trait Transport: Send + Sync {
         call: &str,
         request: Vec<u8>,
     ) -> impl Future<Output = Result<Vec<u8>, ClientError>> + Send;
+}
+
+impl<T> Transport for &T
+where
+    T: Transport + ?Sized,
+{
+    #[inline]
+    fn format(&self) -> Format {
+        (**self).format()
+    }
+
+    #[inline]
+    fn call(
+        &self,
+        service: &str,
+        call: &str,
+        request: Vec<u8>,
+    ) -> impl Future<Output = Result<Vec<u8>, ClientError>> + Send {
+        (**self).call(service, call, request)
+    }
+}
+
+impl<T> Transport for Box<T>
+where
+    T: Transport + ?Sized,
+{
+    #[inline]
+    fn format(&self) -> Format {
+        (**self).format()
+    }
+
+    #[inline]
+    fn call(
+        &self,
+        service: &str,
+        call: &str,
+        request: Vec<u8>,
+    ) -> impl Future<Output = Result<Vec<u8>, ClientError>> + Send {
+        (**self).call(service, call, request)
+    }
+}
+
+#[cfg(target_has_atomic = "ptr")]
+impl<T> Transport for Arc<T>
+where
+    T: Transport + ?Sized,
+{
+    #[inline]
+    fn format(&self) -> Format {
+        (**self).format()
+    }
+
+    #[inline]
+    fn call(
+        &self,
+        service: &str,
+        call: &str,
+        request: Vec<u8>,
+    ) -> impl Future<Output = Result<Vec<u8>, ClientError>> + Send {
+        (**self).call(service, call, request)
+    }
 }

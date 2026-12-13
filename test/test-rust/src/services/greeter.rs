@@ -78,8 +78,16 @@ impl<S> GreeterService<S> {
 
     /// Gets the implementation of the service.
     #[must_use]
+    #[inline]
     pub const fn service(&self) -> &S {
         &self.service
+    }
+
+    /// Converts the wrapper into its service implementation.
+    #[must_use]
+    #[inline]
+    pub fn into_service(self) -> S {
+        self.service
     }
 }
 
@@ -150,17 +158,35 @@ impl<T> GreeterClient<T> {
     }
 }
 
+impl<T> GreeterClient<T> {
+    //! Properties
+
+    /// Gets the transport.
+    #[must_use]
+    #[inline]
+    pub const fn transport(&self) -> &T {
+        &self.transport
+    }
+
+    /// Converts the client into its transport.
+    #[must_use]
+    #[inline]
+    pub fn into_transport(self) -> T {
+        self.transport
+    }
+}
+
 impl<T: proto_packet::service::Transport> GreeterClient<T> {
     //! Calls
 
     /// Makes the `greet` call.
     pub async fn greet(
         &self,
-        request: crate::services::GreetRequest,
+        request: &crate::services::GreetRequest,
     ) -> Result<crate::services::GreetResponse, proto_packet::service::ClientError> {
         let format: proto_packet::service::Format = self.transport.format();
         let request: Vec<u8> =
-            proto_packet::support::encode_serial_client_request(format, &request)?;
+            proto_packet::support::encode_serial_client_request(format, request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "greet", request)
@@ -171,11 +197,11 @@ impl<T: proto_packet::service::Transport> GreeterClient<T> {
     /// Makes the `step` call.
     pub async fn step(
         &self,
-        request: crate::structs::nested::Point,
+        request: &crate::structs::nested::Point,
     ) -> Result<crate::structs::nested::Point, proto_packet::service::ClientError> {
         let format: proto_packet::service::Format = self.transport.format();
         let request: Vec<u8> =
-            proto_packet::support::encode_serial_client_request(format, &request)?;
+            proto_packet::support::encode_serial_client_request(format, request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "step", request)
@@ -199,10 +225,10 @@ impl<T: proto_packet::service::Transport> GreeterClient<T> {
     }
 
     /// Makes the `sum` call.
-    pub async fn sum(&self, request: Vec<u32>) -> Result<u64, proto_packet::service::ClientError> {
+    pub async fn sum(&self, request: &[u32]) -> Result<u64, proto_packet::service::ClientError> {
         let format: proto_packet::service::Format = self.transport.format();
         let request: Vec<u8> =
-            proto_packet::support::encode_serial_client_request(format, &request)?;
+            proto_packet::support::encode_serial_client_request(format, request)?;
         let response: Vec<u8> = self
             .transport
             .call("services.Greeter", "sum", request)

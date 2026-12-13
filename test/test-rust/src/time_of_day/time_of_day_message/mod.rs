@@ -6,6 +6,7 @@ pub use time_of_day_message_builder::*;
 pub use time_of_day_message_ref::*;
 pub use time_of_day_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod time_of_day_message;
 mod time_of_day_message_buf;
 mod time_of_day_message_builder;

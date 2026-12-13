@@ -8,6 +8,7 @@ pub use probability_fields_ref::*;
 pub use probability_fields_view::*;
 pub use probability_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod probability_fields;
 mod probability_fields_buf;
 mod probability_fields_builder;

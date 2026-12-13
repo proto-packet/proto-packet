@@ -33,6 +33,7 @@ impl CamelViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::CamelView<'_> {
         match self {
             Self::Native(native) => super::CamelView::Native(native),

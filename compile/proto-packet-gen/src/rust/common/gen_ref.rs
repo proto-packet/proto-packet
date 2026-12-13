@@ -187,6 +187,7 @@ impl RustGenerator {
         let as_bytes: Function = Function::from(signature)
             .with_comment(" Gets the encoded bytes.")
             .with_attribute("must_use")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_const(true)
             .with_literal("self.bytes");

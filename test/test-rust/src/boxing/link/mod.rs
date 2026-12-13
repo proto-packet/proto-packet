@@ -8,6 +8,7 @@ pub use link_ref::*;
 pub use link_view::*;
 pub use link_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod link;
 mod link_buf;
 mod link_builder;

@@ -25,10 +25,19 @@ impl RustGenerator {
         block.add_literal(self.gen_serial_impl(type_ident, is_text_key));
     }
 
+    /// Gets the `#[cfg(feature = "...")]` prefix for serde items, or an empty string.
+    fn serde_cfg_prefix(&self) -> String {
+        match self.serde_feature() {
+            Some(feature) => format!("#[cfg(feature = \"{feature}\")]\n"),
+            None => String::new(),
+        }
+    }
+
     /// Generates the `Serialize` impl of the type with the `type_ident`.
     fn gen_serialize_impl(&self, type_ident: &str, serialize: &str) -> String {
         format!(
-            "impl {0}::Serialize for {type_ident} {{ fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: {0}::Serializer, {{ {serialize} }} }}",
+            "{}impl {1}::Serialize for {type_ident} {{ fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: {1}::Serializer, {{ {serialize} }} }}",
+            self.serde_cfg_prefix(),
             Self::SERDE
         )
     }
@@ -36,7 +45,8 @@ impl RustGenerator {
     /// Generates the `Deserialize` impl of the type with the `type_ident`.
     fn gen_deserialize_impl(&self, type_ident: &str, deserialize: &str) -> String {
         format!(
-            "impl<'de> {0}::Deserialize<'de> for {type_ident} {{ fn deserialize<D>(deserializer: D) -> Result<Self, D::Error> where D: {0}::Deserializer<'de>, {{ {deserialize} }} }}",
+            "{}impl<'de> {1}::Deserialize<'de> for {type_ident} {{ fn deserialize<D>(deserializer: D) -> Result<Self, D::Error> where D: {1}::Deserializer<'de>, {{ {deserialize} }} }}",
+            self.serde_cfg_prefix(),
             Self::SERDE
         )
     }
@@ -53,7 +63,8 @@ impl RustGenerator {
             ""
         };
         format!(
-            "impl {1}::Serial for {type_ident} {{ {constant}fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: {0}::Serializer, {{ {0}::Serialize::serialize(self, serializer) }}\n\nfn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error> where D: {0}::Deserializer<'de>, {{ <Self as {0}::Deserialize<'de>>::deserialize(deserializer) }} }}",
+            "{}impl {2}::Serial for {type_ident} {{ {constant}fn serialize_serial<S>(&self, serializer: S) -> Result<S::Ok, S::Error> where S: {1}::Serializer, {{ {1}::Serialize::serialize(self, serializer) }}\n\nfn deserialize_serial<'de, D>(deserializer: D) -> Result<Self, D::Error> where D: {1}::Deserializer<'de>, {{ <Self as {1}::Deserialize<'de>>::deserialize(deserializer) }} }}",
+            self.serde_cfg_prefix(),
             Self::SERDE,
             Self::SERIAL
         )
@@ -70,8 +81,9 @@ impl RustGenerator {
         name: &str,
         functions: &[String],
     ) -> String {
+        let cfg: String = self.serde_cfg_prefix();
         format!(
-            "/// The serde visitor of a [{type_ident}].\n#[must_use]\n#[derive(Copy, Clone, Debug)]\nstruct {type_ident}Visitor;\n\nimpl<'de> {0}::de::Visitor<'de> for {type_ident}Visitor {{ type Value = {type_ident};\n\nfn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{ f.write_str(\"a `{name}`\") }}\n\n{1} }}",
+            "/// The serde visitor of a [{type_ident}].\n{cfg}#[must_use]\n#[derive(Copy, Clone, Debug)]\nstruct {type_ident}Visitor;\n\n{cfg}impl<'de> {0}::de::Visitor<'de> for {type_ident}Visitor {{ type Value = {type_ident};\n\nfn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {{ f.write_str(\"a `{name}`\") }}\n\n{1} }}",
             Self::SERDE,
             functions.join("\n\n")
         )

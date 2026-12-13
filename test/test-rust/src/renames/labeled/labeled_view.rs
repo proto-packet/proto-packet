@@ -12,18 +12,21 @@ pub enum LabeledView<'a> {
 }
 
 impl<'a> From<&'a super::Labeled> for LabeledView<'a> {
+    #[inline]
     fn from(value: &'a super::Labeled) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::LabeledRef<'a>> for LabeledView<'a> {
+    #[inline]
     fn from(value: super::LabeledRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::LabeledBuf> for LabeledView<'a> {
+    #[inline]
     fn from(value: &'a super::LabeledBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -113,5 +116,27 @@ impl LabeledView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LabeledView<'_> {
+    type Native = super::Labeled;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

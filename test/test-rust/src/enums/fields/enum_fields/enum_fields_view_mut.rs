@@ -33,6 +33,7 @@ impl EnumFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::EnumFieldsView<'_> {
         match self {
             Self::Native(native) => super::EnumFieldsView::Native(native),

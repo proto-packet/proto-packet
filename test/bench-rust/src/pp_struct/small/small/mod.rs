@@ -8,6 +8,7 @@ pub use small_ref::*;
 pub use small_view::*;
 pub use small_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod small;
 mod small_buf;
 mod small_builder;

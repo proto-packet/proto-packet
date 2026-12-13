@@ -33,6 +33,7 @@ impl ProbabilityFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::ProbabilityFieldsView<'_> {
         match self {
             Self::Native(native) => super::ProbabilityFieldsView::Native(native),

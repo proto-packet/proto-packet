@@ -6,6 +6,7 @@ pub use general_fields_builder::*;
 pub use general_fields_ref::*;
 pub use general_fields_view::*;
 
+#[allow(clippy::module_inception)]
 mod general_fields;
 mod general_fields_buf;
 mod general_fields_builder;

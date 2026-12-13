@@ -8,6 +8,7 @@ pub use tree_ref::*;
 pub use tree_view::*;
 pub use tree_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod tree;
 mod tree_buf;
 mod tree_builder;

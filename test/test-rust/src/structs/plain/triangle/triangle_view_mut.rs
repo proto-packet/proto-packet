@@ -33,6 +33,7 @@ impl TriangleViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::TriangleView<'_> {
         match self {
             Self::Native(native) => super::TriangleView::Native(native),

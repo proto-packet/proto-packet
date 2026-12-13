@@ -6,6 +6,7 @@ pub use fixed_message_builder::*;
 pub use fixed_message_ref::*;
 pub use fixed_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod fixed_message;
 mod fixed_message_buf;
 mod fixed_message_builder;

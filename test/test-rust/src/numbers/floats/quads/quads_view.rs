@@ -12,24 +12,28 @@ pub enum QuadsView<'a> {
 }
 
 impl<'a> From<&'a super::Quads> for QuadsView<'a> {
+    #[inline]
     fn from(value: &'a super::Quads) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::QuadsRef<'a>> for QuadsView<'a> {
+    #[inline]
     fn from(value: super::QuadsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::QuadsMut<'_>> for QuadsView<'a> {
+    #[inline]
     fn from(value: &'a super::QuadsMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::QuadsBuf> for QuadsView<'a> {
+    #[inline]
     fn from(value: &'a super::QuadsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -112,5 +116,27 @@ impl QuadsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for QuadsView<'_> {
+    type Native = super::Quads;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

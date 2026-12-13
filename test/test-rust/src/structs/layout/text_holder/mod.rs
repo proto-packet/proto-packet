@@ -8,6 +8,7 @@ pub use text_holder_ref::*;
 pub use text_holder_view::*;
 pub use text_holder_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod text_holder;
 mod text_holder_buf;
 mod text_holder_builder;

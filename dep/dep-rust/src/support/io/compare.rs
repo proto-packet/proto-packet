@@ -1,6 +1,6 @@
 use crate::io::{Element, EncodedEndList, ListRef, MAX_NESTED_LEVELS, encode_to_vec};
 use crate::support::{STACK_LEN, elements_len_nested};
-use std::cmp::Ordering;
+use core::cmp::Ordering;
 
 /// Compares the values `a` & `b` by their encoded bytes.
 ///

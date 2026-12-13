@@ -1,6 +1,9 @@
 use crate::Error;
-use crate::io::{Element, decode, encode_to_vec};
+use crate::io::{Element, Source, decode, encode_to_vec};
 use crate::service::{ClientError, Format, ServiceError, ServiceErrorReason};
+use alloc::boxed::Box;
+use alloc::string::ToString;
+use alloc::vec::Vec;
 
 /// Checks if the `format` is supported for a service without serde forms.
 #[must_use]
@@ -101,9 +104,9 @@ const JSON_NEEDS_SERDE: &str = "JSON needs the serde forms of the types";
 ///
 /// # Errors
 /// Returns an `InvalidRequest` error if the `request` can't be encoded, or the `format` is JSON.
-pub fn encode_client_request<T>(format: Format, request: &T) -> Result<Vec<u8>, ClientError>
+pub fn encode_client_request<S>(format: Format, request: &S) -> Result<Vec<u8>, ClientError>
 where
-    T: Element,
+    S: Source + ?Sized,
 {
     match format {
         Format::Binary => encode_to_vec(request)
@@ -128,20 +131,88 @@ where
     }
 }
 
+/// A borrowed client request that can be encoded in binary or serialized with serde.
+#[cfg(feature = "serde")]
+pub trait SerialRequest: Source {
+    /// Serializes the request in its [crate::serial::Serial] form.
+    ///
+    /// # Errors
+    /// Returns the error of the `serializer`.
+    fn serialize_request<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer;
+}
+
+#[cfg(feature = "serde")]
+impl<T> SerialRequest for T
+where
+    T: Element + crate::serial::Serial,
+{
+    fn serialize_request<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        self.serialize_serial(serializer)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl SerialRequest for str {
+    fn serialize_request<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        serializer.serialize_str(self)
+    }
+}
+
+#[cfg(feature = "serde")]
+impl<T> SerialRequest for [T]
+where
+    T: Element + crate::serial::Serial,
+{
+    fn serialize_request<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        T::serialize_values(self, false, serializer)
+    }
+}
+
+/// A borrowed [SerialRequest] that implements `serde::Serialize`.
+#[cfg(all(feature = "serde", feature = "json"))]
+#[must_use]
+struct SerRequest<'a, T: ?Sized> {
+    value: &'a T,
+}
+
+#[cfg(all(feature = "serde", feature = "json"))]
+impl<T> serde::Serialize for SerRequest<'_, T>
+where
+    T: SerialRequest + ?Sized,
+{
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        self.value.serialize_request(serializer)
+    }
+}
+
 /// Encodes the `request` of a call of a client in the `format`, for a type with serde forms.
 ///
 /// # Errors
 /// Returns an `InvalidRequest` error if the `request` can't be encoded, or the feature of the
 /// `format` isn't enabled.
 #[cfg(feature = "serde")]
-pub fn encode_serial_client_request<T>(format: Format, request: &T) -> Result<Vec<u8>, ClientError>
+pub fn encode_serial_client_request<S>(format: Format, request: &S) -> Result<Vec<u8>, ClientError>
 where
-    T: Element + crate::serial::Serial,
+    S: SerialRequest + ?Sized,
 {
     match format {
         Format::Binary => encode_client_request(format, request),
         #[cfg(feature = "json")]
-        Format::Json => serde_json::to_vec(&crate::serial::Ser::new(request))
+        Format::Json => serde_json::to_vec(&SerRequest { value: request })
             .map_err(|error: serde_json::Error| ClientError::InvalidRequest(Box::new(error))),
         #[cfg(not(feature = "json"))]
         Format::Json => Err(ClientError::InvalidRequest(JSON_NEEDS_FEATURE.into())),

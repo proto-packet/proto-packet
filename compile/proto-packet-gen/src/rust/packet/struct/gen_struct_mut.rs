@@ -30,6 +30,8 @@ impl RustGenerator {
         }
         block.add_empty_line();
         block.add_statement(self.gen_encoded_form_encoding(context, self.mut_type(context, "'_")));
+        block.add_empty_line();
+        block.add_statement(self.gen_encoded_form_source(context, self.mut_type(context, "'_")));
     }
 
     /// Gets the type of the mut with the `lifetime`.
@@ -73,6 +75,7 @@ impl RustGenerator {
             .with_result(format!("super::{ref_ident}<'_>"));
         let as_ref: Function = Function::from(signature)
             .with_comment(" Gets the ref of the bytes.")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_literal(format!(
                 "unsafe {{ super::{ref_ident}::new_unchecked(self.bytes) }}"
@@ -84,6 +87,7 @@ impl RustGenerator {
         let as_bytes: Function = Function::from(signature)
             .with_comment(" Gets the encoded bytes.")
             .with_attribute("must_use")
+            .with_attribute("inline")
             .with_access(Access::Public)
             .with_literal("self.bytes");
 

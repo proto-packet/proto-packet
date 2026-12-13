@@ -4,4 +4,5 @@ pub use high_tags::*;
 pub use wide::*;
 
 mod high_tags;
+#[allow(clippy::module_inception)]
 mod wide;

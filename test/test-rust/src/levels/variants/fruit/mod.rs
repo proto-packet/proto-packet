@@ -6,6 +6,7 @@ pub use fruit_builder::*;
 pub use fruit_ref::*;
 pub use fruit_view::*;
 
+#[allow(clippy::module_inception)]
 mod fruit;
 mod fruit_buf;
 mod fruit_builder;

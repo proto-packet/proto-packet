@@ -40,6 +40,7 @@ impl<'a> HoursRef<'a> {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
         Self { bytes }
     }
@@ -62,6 +63,7 @@ impl<'a> HoursRef<'a> {
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub const fn as_bytes(&self) -> &'a [u8] {
         self.bytes
     }
@@ -144,5 +146,24 @@ impl<'a> HoursRef<'a> {
     /// Decodes the [Hours](super::Hours).
     pub fn decode(&self) -> super::Hours {
         unsafe { super::Hours::decode_unchecked(self.bytes) }
+    }
+}
+
+unsafe impl proto_packet::io::Source for HoursRef<'_> {
+    type Native = super::Hours;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

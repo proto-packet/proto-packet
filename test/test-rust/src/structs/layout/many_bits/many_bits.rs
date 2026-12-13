@@ -60,6 +60,7 @@ impl ManyBits {
     //! Construction
 
     /// Creates a new [ManyBits].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: bool,
         two: bool,

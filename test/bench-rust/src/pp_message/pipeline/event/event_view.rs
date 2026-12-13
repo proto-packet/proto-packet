@@ -12,18 +12,21 @@ pub enum EventView<'a> {
 }
 
 impl<'a> From<&'a super::Event> for EventView<'a> {
+    #[inline]
     fn from(value: &'a super::Event) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::EventRef<'a>> for EventView<'a> {
+    #[inline]
     fn from(value: super::EventRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::EventBuf> for EventView<'a> {
+    #[inline]
     fn from(value: &'a super::EventBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -165,5 +168,27 @@ impl EventView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for EventView<'_> {
+    type Native = super::Event;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

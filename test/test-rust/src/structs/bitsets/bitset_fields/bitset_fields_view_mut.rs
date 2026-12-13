@@ -33,6 +33,7 @@ impl BitsetFieldsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::BitsetFieldsView<'_> {
         match self {
             Self::Native(native) => super::BitsetFieldsView::Native(native),

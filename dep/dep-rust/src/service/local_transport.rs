@@ -1,4 +1,5 @@
 use crate::service::{ClientError, Format, Service, ServiceError, ServiceErrorReason, Transport};
+use alloc::vec::Vec;
 
 /// A transport that calls a service in this process, with the same context for every call.
 ///

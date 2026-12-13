@@ -8,6 +8,7 @@ pub use pot_ref::*;
 pub use pot_view::*;
 pub use pot_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod pot;
 mod pot_buf;
 mod pot_builder;

@@ -2,8 +2,9 @@ use crate::io::Element;
 use crate::message::{FieldRef, MessageRef};
 use crate::support::{decode_u16_unchecked, decode_u32_unchecked};
 use crate::types::Enum;
-use std::hint::select_unpredictable;
-use std::num::NonZeroU16;
+use alloc::boxed::Box;
+use core::hint::select_unpredictable;
+use core::num::NonZeroU16;
 
 /// A walk over the fields with bits of an encoded message, in the order of their tag numbers.
 ///

@@ -53,6 +53,7 @@ impl FloatFields {
     //! Construction
 
     /// Creates a new [FloatFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: proto_packet::types::Float16,
         two: proto_packet::types::Float128,

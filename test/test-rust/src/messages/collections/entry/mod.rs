@@ -6,6 +6,7 @@ pub use entry_builder::*;
 pub use entry_ref::*;
 pub use entry_view::*;
 
+#[allow(clippy::module_inception)]
 mod entry;
 mod entry_buf;
 mod entry_builder;

@@ -8,6 +8,7 @@ pub use quads_ref::*;
 pub use quads_view::*;
 pub use quads_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod quads;
 mod quads_buf;
 mod quads_builder;

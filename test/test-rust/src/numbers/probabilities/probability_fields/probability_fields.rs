@@ -48,6 +48,7 @@ impl ProbabilityFields {
     //! Construction
 
     /// Creates a new [ProbabilityFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: proto_packet::types::Probability8,
         two: proto_packet::types::Probability16,

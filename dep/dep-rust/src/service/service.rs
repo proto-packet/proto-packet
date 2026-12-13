@@ -1,5 +1,9 @@
 use crate::service::{Format, ServiceError};
-use std::future::Future;
+use alloc::boxed::Box;
+#[cfg(target_has_atomic = "ptr")]
+use alloc::sync::Arc;
+use alloc::vec::Vec;
+use core::future::Future;
 
 /// A service that a transport can serve, which handles a call with its encoded request.
 ///
@@ -41,4 +45,86 @@ pub trait Service: Send + Sync {
         format: Format,
         request: &[u8],
     ) -> impl Future<Output = Result<Vec<u8>, ServiceError>> + Send;
+}
+
+impl<S> Service for &S
+where
+    S: Service + ?Sized,
+{
+    type Context = S::Context;
+
+    const NAME: &'static str = S::NAME;
+
+    const CALLS: &'static [&'static str] = S::CALLS;
+
+    #[inline]
+    fn supports_format(&self, format: Format) -> bool {
+        (**self).supports_format(format)
+    }
+
+    #[inline]
+    fn handle(
+        &self,
+        context: &Self::Context,
+        call: &str,
+        format: Format,
+        request: &[u8],
+    ) -> impl Future<Output = Result<Vec<u8>, ServiceError>> + Send {
+        (**self).handle(context, call, format, request)
+    }
+}
+
+impl<S> Service for Box<S>
+where
+    S: Service + ?Sized,
+{
+    type Context = S::Context;
+
+    const NAME: &'static str = S::NAME;
+
+    const CALLS: &'static [&'static str] = S::CALLS;
+
+    #[inline]
+    fn supports_format(&self, format: Format) -> bool {
+        (**self).supports_format(format)
+    }
+
+    #[inline]
+    fn handle(
+        &self,
+        context: &Self::Context,
+        call: &str,
+        format: Format,
+        request: &[u8],
+    ) -> impl Future<Output = Result<Vec<u8>, ServiceError>> + Send {
+        (**self).handle(context, call, format, request)
+    }
+}
+
+#[cfg(target_has_atomic = "ptr")]
+impl<S> Service for Arc<S>
+where
+    S: Service + ?Sized,
+{
+    type Context = S::Context;
+
+    const NAME: &'static str = S::NAME;
+
+    const CALLS: &'static [&'static str] = S::CALLS;
+
+    #[inline]
+    fn supports_format(&self, format: Format) -> bool {
+        (**self).supports_format(format)
+    }
+
+    #[inline]
+    fn handle(
+        &self,
+        context: &Self::Context,
+        call: &str,
+        format: Format,
+        request: &[u8],
+    ) -> impl Future<Output = Result<Vec<u8>, ServiceError>> + Send {
+        (**self).handle(context, call, format, request)
+    }
 }

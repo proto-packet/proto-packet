@@ -33,6 +33,7 @@ impl TwigViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::TwigView<'_> {
         match self {
             Self::Native(native) => super::TwigView::Native(native),

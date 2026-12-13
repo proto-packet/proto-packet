@@ -8,6 +8,7 @@ pub use a_ref::*;
 pub use a_view::*;
 pub use a_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod a;
 mod a_buf;
 mod a_builder;

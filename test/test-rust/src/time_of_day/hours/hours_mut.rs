@@ -23,6 +23,7 @@ impl<'a> HoursMut<'a> {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: &'a mut [u8]) -> Self {
         Self { bytes }
     }
@@ -32,12 +33,14 @@ impl HoursMut<'_> {
     //! Conversions
 
     /// Gets the ref of the bytes.
+    #[inline]
     pub fn as_ref(&self) -> super::HoursRef<'_> {
         unsafe { super::HoursRef::new_unchecked(self.bytes) }
     }
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub fn as_bytes(&self) -> &[u8] {
         self.bytes
     }
@@ -98,5 +101,24 @@ impl HoursMut<'_> {
     pub unsafe fn encode_to_slice_unchecked(&self, target: &mut [u8]) -> usize {
         target[..16].copy_from_slice(self.as_bytes());
         16
+    }
+}
+
+unsafe impl proto_packet::io::Source for HoursMut<'_> {
+    type Native = super::Hours;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

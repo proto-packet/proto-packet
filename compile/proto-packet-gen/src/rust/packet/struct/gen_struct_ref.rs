@@ -33,6 +33,8 @@ impl RustGenerator {
         block.add_statement(self.gen_encoded_form_encoding(context, self.ref_type(context, "'_")));
         block.add_empty_line();
         block.add_statement(self.gen_struct_ref_decoding(context));
+        block.add_empty_line();
+        block.add_statement(self.gen_encoded_form_source(context, self.ref_type(context, "'_")));
     }
 
     /// Generates the impl block with the validation, for the other encoded forms too.

@@ -60,6 +60,7 @@ impl IntegerFields {
     //! Construction
 
     /// Creates a new [IntegerFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: Option<u8>,
         two: Option<u16>,

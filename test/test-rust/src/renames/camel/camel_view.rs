@@ -12,24 +12,28 @@ pub enum CamelView<'a> {
 }
 
 impl<'a> From<&'a super::Camel> for CamelView<'a> {
+    #[inline]
     fn from(value: &'a super::Camel) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::CamelRef<'a>> for CamelView<'a> {
+    #[inline]
     fn from(value: super::CamelRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::CamelMut<'_>> for CamelView<'a> {
+    #[inline]
     fn from(value: &'a super::CamelMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::CamelBuf> for CamelView<'a> {
+    #[inline]
     fn from(value: &'a super::CamelBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -105,5 +109,27 @@ impl CamelView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for CamelView<'_> {
+    type Native = super::Camel;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

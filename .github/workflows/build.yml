@@ -124,3 +124,29 @@ jobs:
           node-version: 25
       - name: Build
         run: plugins/vscode/build.sh
+
+  # Runs Miri with strict provenance on 64-bit, big-endian, and 32-bit targets.
+  miri:
+    name: Miri (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - x86_64-unknown-linux-gnu
+          - s390x-unknown-linux-gnu
+          - i686-unknown-linux-gnu
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri, rust-src
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: miri-${{ matrix.target }}
+          workspaces: test/test-rust
+      - name: Run Miri
+        run: ./test/test-rust/miri.sh ${{ matrix.target }}

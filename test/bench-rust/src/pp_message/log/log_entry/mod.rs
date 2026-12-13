@@ -6,6 +6,7 @@ pub use log_entry_builder::*;
 pub use log_entry_ref::*;
 pub use log_entry_view::*;
 
+#[allow(clippy::module_inception)]
 mod log_entry;
 mod log_entry_buf;
 mod log_entry_builder;

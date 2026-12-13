@@ -83,7 +83,9 @@ macro_rules! impl_fixed {
             /// Gets the `f64` nearest to the decimal.
             #[must_use]
             pub fn to_f64(self) -> f64 {
-                self.to_string().parse::<f64>().unwrap_or_default()
+                ::alloc::string::ToString::to_string(&self)
+                    .parse::<f64>()
+                    .unwrap_or_default()
             }
         }
 
@@ -112,7 +114,7 @@ macro_rules! impl_fixed {
             }
         }
 
-        impl<const P: u32, const S: u32> std::str::FromStr for $name<P, S> {
+        impl<const P: u32, const S: u32> core::str::FromStr for $name<P, S> {
             type Err = $crate::Error;
 
             fn from_str(text: &str) -> Result<Self, Self::Err> {
@@ -120,16 +122,17 @@ macro_rules! impl_fixed {
             }
         }
 
-        impl<const P: u32, const S: u32> std::fmt::Debug for $name<P, S> {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                std::fmt::Display::fmt(self, f)
+        impl<const P: u32, const S: u32> core::fmt::Debug for $name<P, S> {
+            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+                core::fmt::Display::fmt(self, f)
             }
         }
 
-        impl<const P: u32, const S: u32> std::fmt::Display for $name<P, S> {
-            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        impl<const P: u32, const S: u32> core::fmt::Display for $name<P, S> {
+            fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
                 let magnitude: u128 = u128::from(self.scaled.unsigned_abs());
-                let text: String = $crate::types::fixed::fixed_text(self.scaled < 0, magnitude, S);
+                let text: ::alloc::string::String =
+                    $crate::types::fixed::fixed_text(self.scaled < 0, magnitude, S);
                 f.write_str(text.as_str())
             }
         }

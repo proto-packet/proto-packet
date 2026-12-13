@@ -8,6 +8,7 @@ pub use enum_collections_ref::*;
 pub use enum_collections_view::*;
 pub use enum_collections_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod enum_collections;
 mod enum_collections_buf;
 mod enum_collections_builder;

@@ -650,7 +650,7 @@ impl Collections {
     ///
     /// # Safety
     /// The `encoder` must be of the count of the fields that are encoded.
-    #[inline(always)]
+    #[inline]
     unsafe fn encode_fields_(
         &self,
         mut encoder: proto_packet::support::MessageEncoder<'_>,

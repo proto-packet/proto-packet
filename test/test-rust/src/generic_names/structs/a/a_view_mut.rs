@@ -33,6 +33,7 @@ impl AViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::AView<'_> {
         match self {
             Self::Native(native) => super::AView::Native(native),

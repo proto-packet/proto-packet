@@ -36,12 +36,14 @@ impl RustGenerator {
         block.add_empty_line();
         block.add_statement(self.gen_service_runtime_impl(project_context, name, service));
         if !service.calls().is_empty() {
-            let (client, construction, calls) =
+            let (client, construction, properties, calls) =
                 self.gen_service_client(project_context, name, service);
             block.add_empty_line();
             block.add_statement(client);
             block.add_empty_line();
             block.add_statement(construction);
+            block.add_empty_line();
+            block.add_statement(properties);
             block.add_empty_line();
             block.add_statement(calls);
         }
@@ -163,7 +165,7 @@ impl RustGenerator {
             .with_function(constructor)
     }
 
-    /// Generates the impl block with the getter of the implementation the wrapper holds.
+    /// Generates the impl block with the getters of the implementation the wrapper holds.
     fn gen_service_wrapper_properties(&self, service: &Service) -> ImplBlock {
         let getter: Function = Function::from(
             Signature::from("service")
@@ -172,13 +174,25 @@ impl RustGenerator {
         )
         .with_comment(" Gets the implementation of the service.")
         .with_attribute("must_use")
+        .with_attribute("inline")
         .with_access(Access::Public)
         .with_const(true)
         .with_literal("&self.service");
+        let into_service: Function = Function::from(
+            Signature::from("into_service")
+                .with_receiver(Receiver::Owned)
+                .with_result("S"),
+        )
+        .with_comment(" Converts the wrapper into its service implementation.")
+        .with_attribute("must_use")
+        .with_attribute("inline")
+        .with_access(Access::Public)
+        .with_literal("self.service");
         ImplBlock::from(format!("{}<S>", self.service_wrapper_ident(service)))
             .with_generic("S")
             .with_comment(" Properties")
             .with_function(getter)
+            .with_function(into_service)
     }
 }
 
@@ -222,19 +236,31 @@ impl RustGenerator {
 
     /// Generates the `supports_format` method of the runtime service wrapper.
     fn gen_service_supports_format(&self) -> Function {
-        let helper: &str = if self.is_serde() {
-            "supports_serial_format"
-        } else {
-            "supports_format"
-        };
         let format: String = format!("{}::Format", Self::SERVICE);
-        Function::from(
+        let function: Function = Function::from(
             Signature::from("supports_format")
                 .with_receiver(Receiver::Borrowed)
                 .with_param(Var::from(("format", format)))
                 .with_result("bool"),
-        )
-        .with_literal(format!("{}::{helper}(format)", Self::SUPPORT))
+        );
+        if let Some(feature) = self.serde_feature() {
+            function
+                .with_literal(format!(
+                    "#[cfg(feature = \"{feature}\")]\n{{ {}::supports_serial_format(format) }}",
+                    Self::SUPPORT
+                ))
+                .with_literal(format!(
+                    "#[cfg(not(feature = \"{feature}\"))]\n{{ {}::supports_format(format) }}",
+                    Self::SUPPORT
+                ))
+        } else {
+            let helper: &str = if self.is_serde() {
+                "supports_serial_format"
+            } else {
+                "supports_format"
+            };
+            function.with_literal(format!("{}::{helper}(format)", Self::SUPPORT))
+        }
     }
 
     /// Generates the function of the wrapper that handles a call of the `service`.
@@ -295,22 +321,44 @@ impl RustGenerator {
         call: &ServiceCall,
         trait_path: &str,
     ) -> MatchCase {
-        let (decode, encode): (&str, &str) = if self.is_serde() {
-            ("decode_serial_request", "encode_serial_response")
+        let req_type: RustType = self.rust_type(project_context, call.request());
+        let res_type: RustType = self.rust_type(project_context, call.response());
+        let call_stmt: String = format!(
+            "let response: {res_type} = <S as {trait_path}>::{}(&self.service, context, request).await?",
+            self.call_ident(call)
+        );
+        if let Some(feature) = self.serde_feature() {
+            MatchCase::from(format!("\"{}\"", call.call_name()))
+                .with_literal(format!(
+                    "#[cfg(feature = \"{feature}\")]\nlet request: {req_type} = {}::decode_serial_request(format, request)?;",
+                    Self::SUPPORT
+                ))
+                .with_literal(format!(
+                    "#[cfg(not(feature = \"{feature}\"))]\nlet request: {req_type} = {}::decode_request(format, request)?;",
+                    Self::SUPPORT
+                ))
+                .with_semi(call_stmt)
+                .with_literal(format!(
+                    "#[cfg(feature = \"{feature}\")]\n{{ {}::encode_serial_response(format, &response) }}",
+                    Self::SUPPORT
+                ))
+                .with_literal(format!(
+                    "#[cfg(not(feature = \"{feature}\"))]\n{{ {}::encode_response(format, &response) }}",
+                    Self::SUPPORT
+                ))
         } else {
-            ("decode_request", "encode_response")
-        };
-        MatchCase::from(format!("\"{}\"", call.call_name()))
-            .with_semi(format!(
-                "let request: {} = {}::{decode}(format, request)?",
-                self.rust_type(project_context, call.request()),
-                Self::SUPPORT
-            ))
-            .with_semi(format!(
-                "let response: {} = <S as {trait_path}>::{}(&self.service, context, request).await?",
-                self.rust_type(project_context, call.response()),
-                self.call_ident(call)
-            ))
-            .with_literal(format!("{}::{encode}(format, &response)", Self::SUPPORT))
+            let (decode, encode): (&str, &str) = if self.is_serde() {
+                ("decode_serial_request", "encode_serial_response")
+            } else {
+                ("decode_request", "encode_response")
+            };
+            MatchCase::from(format!("\"{}\"", call.call_name()))
+                .with_semi(format!(
+                    "let request: {req_type} = {}::{decode}(format, request)?",
+                    Self::SUPPORT
+                ))
+                .with_semi(call_stmt)
+                .with_literal(format!("{}::{encode}(format, &response)", Self::SUPPORT))
+        }
     }
 }

@@ -1,7 +1,8 @@
 use crate::io::Source;
 use crate::message::{FieldRef, MessageRef, UnknownFields};
 use crate::support::{encode_end_unchecked, encode_u16_unchecked, encode_u64_unchecked};
-use std::num::NonZeroU16;
+use alloc::vec::Vec;
+use core::num::NonZeroU16;
 
 /// A writer of an encoded message, which writes a field at a time in the order of the tag numbers.
 ///
@@ -208,7 +209,7 @@ impl MessageEncoder<'_> {
     ) -> Position {
         let value: &[u8] = field.value();
         unsafe {
-            std::ptr::copy_nonoverlapping(
+            core::ptr::copy_nonoverlapping(
                 value.as_ptr(),
                 target.as_mut_ptr().add(at.end),
                 value.len(),

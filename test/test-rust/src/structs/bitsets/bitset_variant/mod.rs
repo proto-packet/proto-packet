@@ -6,6 +6,7 @@ pub use bitset_variant_builder::*;
 pub use bitset_variant_ref::*;
 pub use bitset_variant_view::*;
 
+#[allow(clippy::module_inception)]
 mod bitset_variant;
 mod bitset_variant_buf;
 mod bitset_variant_builder;

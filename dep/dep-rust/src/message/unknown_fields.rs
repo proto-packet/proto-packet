@@ -1,4 +1,5 @@
 use crate::message::{FieldRef, MessageRef};
+use alloc::vec::Vec;
 
 /// The fields of a message that its type doesn't have.
 ///

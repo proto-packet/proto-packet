@@ -5,9 +5,10 @@ use crate::support::{
     FIELD_LEVELS, check_struct_len, decode_u32_unchecked, encode_u16_unchecked,
     encode_u32_unchecked, encode_u64_unchecked, set_encoded, set_tail_unchecked,
 };
-use std::cmp::Ordering;
-use std::collections::TryReserveError;
-use std::num::NonZeroU16;
+use alloc::collections::TryReserveError;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::num::NonZeroU16;
 
 /// Sets the field with the `tag` of the encoded message in the `bytes` to the `value`.
 ///

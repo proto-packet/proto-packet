@@ -33,6 +33,7 @@ impl LinkViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::LinkView<'_> {
         match self {
             Self::Native(native) => super::LinkView::Native(native),

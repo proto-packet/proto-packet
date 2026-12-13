@@ -1,7 +1,8 @@
 use crate::Error;
 use crate::types::Bitset;
-use std::cmp::Ordering;
-use std::fmt::{Debug, Formatter};
+use core::cmp::Ordering;
+use core::fmt::{Debug, Formatter};
+use core::iter::FusedIterator;
 
 /// An encoded bitset.
 ///
@@ -10,7 +11,7 @@ use std::fmt::{Debug, Formatter};
 /// - The bits after the 1 bit are 0, so the last byte is never 0 & gives the number of bits.
 /// - A bitset without bits has no bytes.
 #[must_use]
-#[derive(Copy, Clone, Eq, PartialEq, Hash)]
+#[derive(Copy, Clone, Eq, PartialEq, Hash, Default)]
 pub struct BitsetRef<'a> {
     bytes: &'a [u8],
     len: usize,
@@ -112,7 +113,9 @@ impl<'a> BitsetRef<'a> {
     }
 
     /// Gets the iterator of the bits.
-    pub fn iter(&self) -> impl Iterator<Item = bool> + use<'a> {
+    pub fn iter(
+        &self,
+    ) -> impl DoubleEndedIterator<Item = bool> + ExactSizeIterator + FusedIterator + use<'a> {
         let bytes: &'a [u8] = self.bytes;
         (0..self.len).map(move |index: usize| bytes[index / 8] & (1 << (index % 8)) != 0)
     }
@@ -175,8 +178,15 @@ impl<'a> BitsetRef<'a> {
     }
 }
 
+impl AsRef<[u8]> for BitsetRef<'_> {
+    #[inline]
+    fn as_ref(&self) -> &[u8] {
+        self.bytes
+    }
+}
+
 impl Debug for BitsetRef<'_> {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         f.debug_list().entries(self.iter()).finish()
     }
 }

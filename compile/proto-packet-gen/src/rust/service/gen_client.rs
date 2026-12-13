@@ -2,15 +2,17 @@ use crate::rust::{ProjectContext, RustGenerator};
 use code_gen::WithStatements;
 use code_gen::rust::{
     Access, Function, ImplBlock, Receiver, Signature, Struct as RustStruct,
-    StructField as RustField, Var, WithAccess, WithComments, WithFunctions, WithGenerics,
-    WithReceiver, WithResult, WithStructFields, WithVarParams,
+    StructField as RustField, Var, WithAccess, WithAttributes, WithComments, WithFunctions,
+    WithGenerics, WithReceiver, WithResult, WithStructFields, WithVarParams,
 };
-use proto_packet_tree::{QualifiedNameRef, Service, ServiceCall, WithCallName, WithDeprecated};
+use proto_packet_tree::{
+    GeneralType, QualifiedNameRef, Service, ServiceCall, TypeTag, WithCallName, WithDeprecated,
+};
 
 impl RustGenerator {
     //! Client
 
-    /// Generates the client of the `service` with the `name`, & its impl blocks.
+    /// Generates the client of the `service` with the `name`, and its impl blocks.
     ///
     /// # Note
     /// - The client makes each call through a transport of the runtime, in the format of the transport.
@@ -19,10 +21,11 @@ impl RustGenerator {
         project_context: &ProjectContext,
         name: QualifiedNameRef<'_>,
         service: &Service,
-    ) -> (RustStruct, ImplBlock, ImplBlock) {
+    ) -> (RustStruct, ImplBlock, ImplBlock, ImplBlock) {
         (
             self.gen_client_dec(service),
             self.gen_client_construction(service),
+            self.gen_client_properties(service),
             self.gen_client_calls(project_context, name, service),
         )
     }
@@ -68,6 +71,36 @@ impl RustGenerator {
             .with_function(constructor)
     }
 
+    /// Generates the impl block with the transport getters of the client.
+    fn gen_client_properties(&self, service: &Service) -> ImplBlock {
+        let transport: Function = Function::from(
+            Signature::from("transport")
+                .with_receiver(Receiver::Borrowed)
+                .with_result("&T"),
+        )
+        .with_comment(" Gets the transport.")
+        .with_attribute("must_use")
+        .with_attribute("inline")
+        .with_access(Access::Public)
+        .with_const(true)
+        .with_literal("&self.transport");
+        let into_transport: Function = Function::from(
+            Signature::from("into_transport")
+                .with_receiver(Receiver::Owned)
+                .with_result("T"),
+        )
+        .with_comment(" Converts the client into its transport.")
+        .with_attribute("must_use")
+        .with_attribute("inline")
+        .with_access(Access::Public)
+        .with_literal("self.transport");
+        ImplBlock::from(format!("{}<T>", self.service_client_ident(service)))
+            .with_generic("T")
+            .with_comment(" Properties")
+            .with_function(transport)
+            .with_function(into_transport)
+    }
+
     /// Generates the impl block with a function for each call of the `service` with the `name`.
     fn gen_client_calls(
         &self,
@@ -86,10 +119,42 @@ impl RustGenerator {
         block
     }
 
+    /// Gets the parameter type and request argument expression for a client call.
+    fn client_request_param(
+        &self,
+        project_context: &ProjectContext,
+        type_tag: &TypeTag,
+    ) -> (String, &'static str) {
+        match type_tag {
+            TypeTag::General(GeneralType::Boolean | GeneralType::Uuid)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => (
+                self.rust_type(project_context, type_tag).to_string(),
+                "&request",
+            ),
+            TypeTag::Named(_) if project_context.layout().is_enum(type_tag) => (
+                self.rust_type(project_context, type_tag).to_string(),
+                "&request",
+            ),
+            TypeTag::General(GeneralType::String) => ("&str".to_string(), "request"),
+            TypeTag::List { base } => (
+                format!("&[{}]", self.rust_type(project_context, base)),
+                "request",
+            ),
+            _ => (
+                format!("&{}", self.rust_type(project_context, type_tag)),
+                "request",
+            ),
+        }
+    }
+
     /// Generates the function of the client that makes the `call` of the service with the `name`.
     ///
     /// # Note
-    /// - The request & the response are in the format of the transport.
+    /// - The request and the response are in the format of the transport.
     /// - A request that can't be encoded is an `InvalidRequest` error.
     /// - A response that can't be decoded is an `InvalidResponse` error.
     fn gen_client_call(
@@ -98,42 +163,64 @@ impl RustGenerator {
         name: QualifiedNameRef<'_>,
         call: &ServiceCall,
     ) -> Function {
+        let (param_type, request_arg): (String, &str) =
+            self.client_request_param(project_context, call.request());
         let signature: Signature = Signature::from(self.call_ident(call))
             .with_receiver(Receiver::Borrowed)
-            .with_param(Var::from((
-                "request",
-                self.rust_type(project_context, call.request()),
-            )))
+            .with_param(Var::from(("request", param_type)))
             .with_result(format!(
                 "Result<{}, {}::ClientError>",
                 self.rust_type(project_context, call.response()),
                 Self::SERVICE
             ));
-        let (encode, decode): (&str, &str) = if self.is_serde() {
-            (
-                "encode_serial_client_request",
-                "decode_serial_client_response",
-            )
-        } else {
-            ("encode_client_request", "decode_client_response")
-        };
-        let function: Function = Function::from(signature)
+        let mut function: Function = Function::from(signature)
             .with_comment(format!(" Makes the `{}` call.", call.call_name()))
             .with_access(Access::Public)
             .with_async(true)
             .with_semi(format!(
                 "let format: {}::Format = self.transport.format()",
                 Self::SERVICE
-            ))
-            .with_semi(format!(
-                "let request: Vec<u8> = {}::{encode}(format, &request)?",
+            ));
+        if let Some(feature) = self.serde_feature() {
+            function.add_literal(format!(
+                "#[cfg(feature = \"{feature}\")]\nlet request: Vec<u8> = {}::encode_serial_client_request(format, {request_arg})?;",
                 Self::SUPPORT
-            ))
-            .with_semi(format!(
+            ));
+            function.add_literal(format!(
+                "#[cfg(not(feature = \"{feature}\"))]\nlet request: Vec<u8> = {}::encode_client_request(format, {request_arg})?;",
+                Self::SUPPORT
+            ));
+            function.add_semi(format!(
                 "let response: Vec<u8> = self.transport.call(\"{name}\", \"{}\", request).await?",
                 call.call_name()
-            ))
-            .with_literal(format!("{}::{decode}(format, &response)", Self::SUPPORT));
+            ));
+            function.add_literal(format!(
+                "#[cfg(feature = \"{feature}\")]\n{{ {}::decode_serial_client_response(format, &response) }}",
+                Self::SUPPORT
+            ));
+            function.add_literal(format!(
+                "#[cfg(not(feature = \"{feature}\"))]\n{{ {}::decode_client_response(format, &response) }}",
+                Self::SUPPORT
+            ));
+        } else {
+            let (encode, decode): (&str, &str) = if self.is_serde() {
+                (
+                    "encode_serial_client_request",
+                    "decode_serial_client_response",
+                )
+            } else {
+                ("encode_client_request", "decode_client_response")
+            };
+            function.add_semi(format!(
+                "let request: Vec<u8> = {}::{encode}(format, {request_arg})?",
+                Self::SUPPORT
+            ));
+            function.add_semi(format!(
+                "let response: Vec<u8> = self.transport.call(\"{name}\", \"{}\", request).await?",
+                call.call_name()
+            ));
+            function.add_literal(format!("{}::{decode}(format, &response)", Self::SUPPORT));
+        }
         self.with_deprecated(function, call.is_deprecated())
     }
 }

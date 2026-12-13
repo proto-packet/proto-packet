@@ -6,6 +6,7 @@ pub use clear_names_builder::*;
 pub use clear_names_ref::*;
 pub use clear_names_view::*;
 
+#[allow(clippy::module_inception)]
 mod clear_names;
 mod clear_names_buf;
 mod clear_names_builder;

@@ -56,6 +56,7 @@ impl FixedFields {
     //! Construction
 
     /// Creates a new [FixedFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: proto_packet::types::Fixed64<18, 2>,
         two: proto_packet::types::Fixed128<19, 2>,

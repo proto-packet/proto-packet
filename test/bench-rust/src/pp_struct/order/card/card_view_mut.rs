@@ -33,6 +33,7 @@ impl CardViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::CardView<'_> {
         match self {
             Self::Native(native) => super::CardView::Native(native),

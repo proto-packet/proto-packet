@@ -33,6 +33,7 @@ impl PlainListsViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::PlainListsView<'_> {
         match self {
             Self::Native(native) => super::PlainListsView::Native(native),

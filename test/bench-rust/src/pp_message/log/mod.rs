@@ -3,5 +3,6 @@
 pub use log::*;
 pub use log_entry::*;
 
+#[allow(clippy::module_inception)]
 mod log;
 mod log_entry;

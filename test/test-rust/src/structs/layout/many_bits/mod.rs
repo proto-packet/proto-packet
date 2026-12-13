@@ -8,6 +8,7 @@ pub use many_bits_ref::*;
 pub use many_bits_view::*;
 pub use many_bits_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod many_bits;
 mod many_bits_buf;
 mod many_bits_builder;

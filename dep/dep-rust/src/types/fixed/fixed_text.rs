@@ -1,3 +1,5 @@
+use alloc::format;
+use alloc::string::String;
 /// Gets the text of the decimal of the `magnitude` & the sign, with `scale` digits after the point.
 ///
 /// # Note

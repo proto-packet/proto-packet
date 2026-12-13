@@ -6,6 +6,7 @@ pub use float_message_builder::*;
 pub use float_message_ref::*;
 pub use float_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod float_message;
 mod float_message_buf;
 mod float_message_builder;

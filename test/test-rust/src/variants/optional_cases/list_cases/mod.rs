@@ -6,6 +6,7 @@ pub use list_cases_builder::*;
 pub use list_cases_ref::*;
 pub use list_cases_view::*;
 
+#[allow(clippy::module_inception)]
 mod list_cases;
 mod list_cases_buf;
 mod list_cases_builder;

@@ -8,6 +8,7 @@ pub use letters_ref::*;
 pub use letters_view::*;
 pub use letters_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod letters;
 mod letters_buf;
 mod letters_builder;

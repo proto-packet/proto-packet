@@ -6,6 +6,7 @@ pub use probability_case_builder::*;
 pub use probability_case_ref::*;
 pub use probability_case_view::*;
 
+#[allow(clippy::module_inception)]
 mod probability_case;
 mod probability_case_buf;
 mod probability_case_builder;

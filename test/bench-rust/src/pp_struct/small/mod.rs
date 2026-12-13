@@ -4,4 +4,5 @@ pub use role::*;
 pub use small::*;
 
 mod role;
+#[allow(clippy::module_inception)]
 mod small;

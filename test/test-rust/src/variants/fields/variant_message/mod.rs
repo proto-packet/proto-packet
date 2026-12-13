@@ -6,6 +6,7 @@ pub use variant_message_builder::*;
 pub use variant_message_ref::*;
 pub use variant_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod variant_message;
 mod variant_message_buf;
 mod variant_message_builder;

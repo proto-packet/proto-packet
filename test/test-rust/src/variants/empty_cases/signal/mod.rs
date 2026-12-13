@@ -6,6 +6,7 @@ pub use signal_builder::*;
 pub use signal_ref::*;
 pub use signal_view::*;
 
+#[allow(clippy::module_inception)]
 mod signal;
 mod signal_buf;
 mod signal_builder;

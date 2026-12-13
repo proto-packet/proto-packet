@@ -8,6 +8,7 @@ pub use labeled_ref::*;
 pub use labeled_view::*;
 pub use labeled_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod labeled;
 mod labeled_buf;
 mod labeled_builder;

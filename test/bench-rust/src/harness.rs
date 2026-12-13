@@ -37,6 +37,11 @@ where
 
     /// Decodes the bytes to owned values, with validation. Returns a number from the values.
     fn decode(&self) -> Option<u64> {
+        self.decode_bytes(self.bytes())
+    }
+
+    /// Decodes `bytes` to owned values, with validation. Returns a number from the values.
+    fn decode_bytes(&self, _bytes: &[u8]) -> Option<u64> {
         None
     }
 
@@ -210,10 +215,8 @@ impl Harness {
 
         // The same work with LZ4 around it.
         // - The bytes that an encode wrote are compressed.
-        // - The bytes are decompressed before a decode, which reads the codec's own copy of them.
-        //   A format can need its bytes aligned, which the decompressed ones aren't.
-        // - The buffers are reused, & the length of the bytes is known.
-        //   A real protocol would send the length with them.
+        // - The bytes are decompressed into an aligned buffer before decoding them.
+        // - The buffers are reused, and the length of the bytes is known.
         let bytes: Vec<u8> = codec.bytes().to_vec();
         let mut packed: Vec<u8> = vec![0; lz4_flex::block::get_maximum_output_size(bytes.len())];
         let packed_len: usize =
@@ -234,21 +237,27 @@ impl Harness {
         );
         assert_eq!(&scratch[..packed_len], packed, "{}: lz4", C::FORMAT);
         if codec.decode().is_some() {
-            let mut restored: Vec<u8> = vec![0; bytes.len()];
-            let mut unpack = || {
-                let packed: &[u8] = black_box(packed.as_slice());
-                let len: usize =
-                    lz4_flex::block::decompress_into(packed, restored.as_mut_slice()).unwrap();
-                black_box(restored.as_slice());
-                len as u64
-            };
-            assert_eq!(unpack(), bytes.len() as u64, "{}: lz4", C::FORMAT);
+            let mut restored: rkyv::util::AlignedVec<16> =
+                rkyv::util::AlignedVec::with_capacity(bytes.len());
+            restored.resize(bytes.len(), 0);
+            let len: usize =
+                lz4_flex::block::decompress_into(packed.as_slice(), restored.as_mut_slice())
+                    .unwrap();
+            assert_eq!(len, bytes.len(), "{}: lz4", C::FORMAT);
+            assert_eq!(restored.as_slice(), bytes.as_slice(), "{}: lz4", C::FORMAT);
+            assert!(codec.decode_bytes(restored.as_slice()).is_some());
             push(
                 "lz4 + decode",
-                self.measure(|| codec.decode().map(|value: u64| value + unpack())),
+                self.measure(|| {
+                    let packed: &[u8] = black_box(packed.as_slice());
+                    let len: usize =
+                        lz4_flex::block::decompress_into(packed, restored.as_mut_slice()).unwrap();
+                    let decoded: u64 = codec.decode_bytes(&restored.as_slice()[..len]).unwrap();
+                    decoded + len as u64
+                }),
                 "ns",
             );
-            assert_eq!(restored, bytes, "{}: lz4", C::FORMAT);
+            assert_eq!(restored.as_slice(), bytes.as_slice(), "{}: lz4", C::FORMAT);
         }
     }
 

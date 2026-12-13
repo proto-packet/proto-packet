@@ -12,18 +12,21 @@ pub enum UnorderedTagsView<'a> {
 }
 
 impl<'a> From<&'a super::UnorderedTags> for UnorderedTagsView<'a> {
+    #[inline]
     fn from(value: &'a super::UnorderedTags) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::UnorderedTagsRef<'a>> for UnorderedTagsView<'a> {
+    #[inline]
     fn from(value: super::UnorderedTagsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::UnorderedTagsBuf> for UnorderedTagsView<'a> {
+    #[inline]
     fn from(value: &'a super::UnorderedTagsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -120,5 +123,27 @@ impl UnorderedTagsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for UnorderedTagsView<'_> {
+    type Native = super::UnorderedTags;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

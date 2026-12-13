@@ -152,7 +152,7 @@ fn element_setters() {
     assert!(buf.remove_one_element(&7).unwrap());
     assert!(!buf.remove_one_element(&7).unwrap());
     expected.remove_one_element(&7);
-    assert!(buf.add_five_element(&BTreeSet::from([2])).unwrap());
+    assert!(buf.add_five_element(&BTreeSet::from([2u8])).unwrap());
     expected.add_five_element(BTreeSet::from([2]));
     assert!(buf.remove_seven_element(&Empty::new()).unwrap());
     expected.remove_seven_element(&Empty::new());

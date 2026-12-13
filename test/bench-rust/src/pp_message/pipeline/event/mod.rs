@@ -6,6 +6,7 @@ pub use event_builder::*;
 pub use event_ref::*;
 pub use event_view::*;
 
+#[allow(clippy::module_inception)]
 mod event;
 mod event_buf;
 mod event_builder;

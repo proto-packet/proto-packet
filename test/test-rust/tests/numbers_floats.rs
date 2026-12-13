@@ -610,18 +610,23 @@ fn validation() {
 
 #[test]
 fn serde() {
-    // an `f16` is the number of its shortest decimal, & an `f128` is the text of it
+    // an `f16` is the number of its shortest decimal, and an `f128` is the text of it
+    let (third_quad, expected_third): (Float128, &str) = if cfg!(miri) {
+        (quad_text("123.5"), "123.5")
+    } else {
+        (quad(QUAD_MAX), "1.189731495357231765085759326628007e+4932")
+    };
     let message: FloatMessage = FloatMessage::default()
         .with_one(Some(half(0x2E66)))
         .with_two(Some(quad_text("0.1")))
         .with_three(Some(vec![
             Float128::NAN,
             Float128::NEG_INFINITY,
-            quad(QUAD_MAX),
+            third_quad,
         ]));
     assert_eq!(
         check_serde(&message),
-        r#"{"one":0.1,"two":"0.1","three":["NaN","-Infinity","1.189731495357231765085759326628007e+4932"]}"#
+        format!(r#"{{"one":0.1,"two":"0.1","three":["NaN","-Infinity","{expected_third}"]}}"#)
     );
     let test_cases: &[(Float16, &str)] = &[
         (half(0x7BFF), "65500.0"),

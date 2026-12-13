@@ -8,6 +8,7 @@ pub use node_ref::*;
 pub use node_view::*;
 pub use node_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod node;
 mod node_buf;
 mod node_builder;

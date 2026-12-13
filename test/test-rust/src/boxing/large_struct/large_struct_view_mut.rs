@@ -33,6 +33,7 @@ impl LargeStructViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::LargeStructView<'_> {
         match self {
             Self::Native(native) => super::LargeStructView::Native(native),

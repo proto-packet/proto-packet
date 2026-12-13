@@ -10,6 +10,7 @@ use crate::model::{
     ArchivedStatus, ArchivedVec3, Model, SEED, mix, mix_option, mix_str, mix_vec3,
 };
 use rkyv::rancor::Error;
+use rkyv::ser::allocator::Arena;
 use rkyv::util::AlignedVec;
 use std::hint::black_box;
 
@@ -167,6 +168,7 @@ macro_rules! rkyv_codec {
             model: $model,
             bytes: AlignedVec,
             buffer: AlignedVec,
+            arena: Arena,
         }
 
         impl Codec<$model> for $name {
@@ -179,6 +181,7 @@ macro_rules! rkyv_codec {
                     model: model.clone(),
                     bytes,
                     buffer,
+                    arena: Arena::new(),
                 }
             }
 
@@ -189,9 +192,12 @@ macro_rules! rkyv_codec {
             fn encode(&mut self) -> usize {
                 let mut buffer: AlignedVec = std::mem::take(&mut self.buffer);
                 buffer.clear();
-                self.buffer =
-                    rkyv::api::high::to_bytes_in::<_, Error>(black_box(&self.model), buffer)
-                        .unwrap();
+                self.buffer = rkyv::api::high::to_bytes_in_with_alloc::<_, _, Error>(
+                    black_box(&self.model),
+                    buffer,
+                    self.arena.acquire(),
+                )
+                .unwrap();
                 black_box(self.buffer.as_slice());
                 self.buffer.len()
             }
@@ -200,9 +206,9 @@ macro_rules! rkyv_codec {
                 self.buffer.as_slice()
             }
 
-            fn decode(&self) -> Option<u64> {
+            fn decode_bytes(&self, bytes: &[u8]) -> Option<u64> {
                 let archived: &$archived =
-                    rkyv::access::<$archived, Error>(black_box(self.bytes.as_slice())).unwrap();
+                    rkyv::access::<$archived, Error>(black_box(bytes)).unwrap();
                 black_box(&rkyv::deserialize::<$model, Error>(archived).unwrap());
                 Some(1)
             }

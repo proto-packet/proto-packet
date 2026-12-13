@@ -5,13 +5,6 @@ use code_gen::rust::{
 };
 
 impl RustGenerator {
-    //! Constants
-
-    /// The attribute of a function that is always inlined.
-    const INLINE_ALWAYS: &str = "inline(always)";
-}
-
-impl RustGenerator {
     //! Builders
 
     /// Gets the type of the builder with the `lifetime`. (ex: `PointBuilder<'a>`)
@@ -45,9 +38,7 @@ impl RustGenerator {
     /// Generates the impl block with the encoding of the builder.
     ///
     /// # Note
-    /// - Every function of the block but `encode_to_vec` is always inlined.
-    /// - Inlined, a builder made where it is encoded is folded into its encoding.
-    /// - A field that an inlined message builder isn't given then costs nothing.
+    /// - Each function uses `#[inline]` so hot builders fold without bloating large ones.
     pub(crate) fn gen_builder_encoding<C>(
         &self,
         context: &C,
@@ -60,13 +51,10 @@ impl RustGenerator {
         let builder: String = self.builder_form_type(context, "'_");
         ImplBlock::from(builder.as_str())
             .with_comment(" Encoding")
-            .with_function(encoded_len.with_attribute(Self::INLINE_ALWAYS))
-            .with_function(
-                self.gen_encode_to_slice("builder")
-                    .with_attribute(Self::INLINE_ALWAYS),
-            )
+            .with_function(encoded_len.with_attribute("inline"))
+            .with_function(self.gen_encode_to_slice("builder").with_attribute("inline"))
             .with_function(self.gen_encode_to_vec("builder").with_attribute("inline"))
-            .with_function(encode_unchecked.with_attribute(Self::INLINE_ALWAYS))
+            .with_function(encode_unchecked.with_attribute("inline"))
     }
 
     /// Generates the `Source` impl of the builder.

@@ -6,6 +6,7 @@ pub use fixed_case_builder::*;
 pub use fixed_case_ref::*;
 pub use fixed_case_view::*;
 
+#[allow(clippy::module_inception)]
 mod fixed_case;
 mod fixed_case_buf;
 mod fixed_case_builder;

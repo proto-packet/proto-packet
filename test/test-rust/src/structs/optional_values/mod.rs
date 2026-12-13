@@ -5,5 +5,6 @@ pub use optional_values::*;
 pub use shape::*;
 
 mod color;
+#[allow(clippy::module_inception)]
 mod optional_values;
 mod shape;

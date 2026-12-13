@@ -45,6 +45,7 @@ impl SetFields {
     //! Construction
 
     /// Creates a new [SetFields].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         one: std::collections::BTreeSet<u32>,
         two: std::collections::BTreeSet<String>,

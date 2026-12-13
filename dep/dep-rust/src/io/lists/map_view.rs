@@ -1,8 +1,8 @@
 use crate::io::Element;
 use crate::io::{Lookup, MapRef, MapViewIter};
-use std::borrow::Borrow;
-use std::collections::BTreeMap;
-use std::fmt::{Debug, Formatter};
+use alloc::collections::BTreeMap;
+use core::borrow::Borrow;
+use core::fmt::{Debug, Formatter};
 
 /// The entries of any form of a map.
 #[must_use]
@@ -90,6 +90,19 @@ where
         }
     }
 
+    /// Checks if the map has an entry for the `key`.
+    #[must_use]
+    pub fn contains_key<Q>(&self, key: &Q) -> bool
+    where
+        Q: Lookup<K> + Ord + ?Sized,
+        K: Borrow<Q>,
+    {
+        match self {
+            Self::Native(native) => native.contains_key(key),
+            Self::Encoded(encoded) => encoded.contains_key(key),
+        }
+    }
+
     /// Gets the value of the `key`.
     ///
     /// # Note
@@ -133,7 +146,7 @@ where
     K: Debug,
     V: Debug,
 {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+    fn fmt(&self, f: &mut Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::Native(native) => f.debug_tuple("Native").field(native).finish(),
             Self::Encoded(encoded) => f.debug_tuple("Encoded").field(encoded).finish(),

@@ -6,6 +6,7 @@ pub use empty_builder::*;
 pub use empty_ref::*;
 pub use empty_view::*;
 
+#[allow(clippy::module_inception)]
 mod empty;
 mod empty_buf;
 mod empty_builder;

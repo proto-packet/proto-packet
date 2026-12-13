@@ -6,6 +6,7 @@ pub use empty_form_names_builder::*;
 pub use empty_form_names_ref::*;
 pub use empty_form_names_view::*;
 
+#[allow(clippy::module_inception)]
 mod empty_form_names;
 mod empty_form_names_buf;
 mod empty_form_names_builder;

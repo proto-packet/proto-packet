@@ -112,12 +112,14 @@ check_file_error C_REMOVE_FILE compile "$work/source" "$work/target"
 rm "$work/.target.packet-old"
 rmdir "$work/target"
 
-# CLI Security: invalid --package options are rejected
+# Invalid --package and --serde-feature options are rejected.
 check_file_error CLI_INVALID_OPTION gen --lang c --package ../evil "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang java --package foo/../../../evil "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang kotlin --package ../evil "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang csharp --package Bad..Name "$work/source/a.pps"
 check_file_error CLI_INVALID_OPTION gen --lang go --package ../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang rust --serde-feature 'bad"quote' "$work/source/a.pps"
+check_file_error CLI_UNUSED_OPTION gen --lang go --package example.com/p --serde-feature serde "$work/source/a.pps"
 
 # File Errors: the rest need a mode to stop them, which doesn't stop root
 if [[ "$(id -u)" != 0 ]]; then
@@ -278,6 +280,49 @@ vectors="$(mktemp)"
 PACKET_VECTORS="$vectors" cargo test --manifest-path "$RUST_DIR/Cargo.toml"
 LC_ALL=C sort -u "$vectors" > "$TEST_DIR/vectors/encodings.jsonl"
 rm "$vectors"
+
+# Rust Non-Serde and Feature-Gated Serde Codegen Checks
+check_rust_codegen_modes() {
+    local work="$1"
+    mkdir -p "$work/no-serde/src" "$work/cfg-serde/src"
+    "$PACKET" compile "$TEST_DIR/schema" "$work/no-serde/src"
+    cat >"$work/no-serde/Cargo.toml" <<EOF
+[package]
+name = "proto-packet-test-no-serde"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+proto-packet = { path = "$ROOT_DIR/dep/dep-rust" }
+EOF
+    cp "$RUST_DIR/Cargo.lock" "$work/no-serde/Cargo.lock"
+    CARGO_TARGET_DIR="$RUST_DIR/target" cargo clippy --offline \
+        --manifest-path "$work/no-serde/Cargo.toml" -- -D warnings
+
+    "$PACKET" compile --serde-feature serde "$TEST_DIR/schema" "$work/cfg-serde/src"
+    cat >"$work/cfg-serde/Cargo.toml" <<EOF
+[package]
+name = "proto-packet-test-cfg-serde"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[features]
+serde = ["proto-packet/serde"]
+
+[dependencies]
+proto-packet = { path = "$ROOT_DIR/dep/dep-rust" }
+EOF
+    cp "$RUST_DIR/Cargo.lock" "$work/cfg-serde/Cargo.lock"
+    CARGO_TARGET_DIR="$RUST_DIR/target" cargo clippy --offline \
+        --manifest-path "$work/cfg-serde/Cargo.toml" -- -D warnings
+    CARGO_TARGET_DIR="$RUST_DIR/target" cargo clippy --offline \
+        --manifest-path "$work/cfg-serde/Cargo.toml" --features serde -- -D warnings
+}
+codegen_work="$(mktemp -d)"
+check_rust_codegen_modes "$codegen_work"
+rm -r "$codegen_work"
 
 # Benchmarks: Generate, Format & Lint. The compiler writes a whole crate, so its two modules are
 # copied into `src/`.

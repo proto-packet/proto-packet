@@ -6,6 +6,7 @@ pub use time_fields_builder::*;
 pub use time_fields_ref::*;
 pub use time_fields_view::*;
 
+#[allow(clippy::module_inception)]
 mod time_fields;
 mod time_fields_buf;
 mod time_fields_builder;

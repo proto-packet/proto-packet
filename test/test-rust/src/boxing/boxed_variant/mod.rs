@@ -6,6 +6,7 @@ pub use boxed_variant_builder::*;
 pub use boxed_variant_ref::*;
 pub use boxed_variant_view::*;
 
+#[allow(clippy::module_inception)]
 mod boxed_variant;
 mod boxed_variant_buf;
 mod boxed_variant_builder;

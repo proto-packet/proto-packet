@@ -1,7 +1,7 @@
 use crate::support::cmp_le_bytes;
 use crate::variant::VariantRef;
-use std::cmp::Ordering;
-use std::num::NonZeroU16;
+use core::cmp::Ordering;
+use core::num::NonZeroU16;
 
 /// Compares the tag numbers `a` & `b` of two variants by their encoded bytes.
 #[inline]

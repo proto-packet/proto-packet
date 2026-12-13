@@ -6,6 +6,7 @@ pub use tiny_builder::*;
 pub use tiny_ref::*;
 pub use tiny_view::*;
 
+#[allow(clippy::module_inception)]
 mod tiny;
 mod tiny_buf;
 mod tiny_builder;

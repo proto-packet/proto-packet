@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::support::{check_len, check_struct_len};
-use std::ops::Range;
+use core::ops::Range;
 
 /// The list of ends of variable-size elements, which is stored before the elements.
 ///
@@ -110,7 +110,7 @@ impl<'a> EncodedEndList<'a> {
         debug_assert!(size <= bytes.len());
 
         Self {
-            ends: unsafe { std::slice::from_raw_parts(bytes.as_ptr(), size) },
+            ends: unsafe { core::slice::from_raw_parts(bytes.as_ptr(), size) },
         }
     }
 }

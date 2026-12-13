@@ -6,6 +6,7 @@ pub use greet_response_builder::*;
 pub use greet_response_ref::*;
 pub use greet_response_view::*;
 
+#[allow(clippy::module_inception)]
 mod greet_response;
 mod greet_response_buf;
 mod greet_response_builder;

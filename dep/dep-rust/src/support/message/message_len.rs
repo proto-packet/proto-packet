@@ -1,7 +1,7 @@
 use crate::Error;
 use crate::io::{Element, Source};
 use crate::message::{MessageRef, UnknownFields};
-use std::num::NonZeroU16;
+use core::num::NonZeroU16;
 
 /// The length of an encoded message, which is added up a field at a time.
 ///

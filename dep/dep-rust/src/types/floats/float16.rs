@@ -194,9 +194,9 @@ impl Float16 {
                 }
                 (true, true) => {
                     let chosen: u64 = match (r_val * 2).cmp(&s) {
-                        std::cmp::Ordering::Less => digit as u64,
-                        std::cmp::Ordering::Greater => digit as u64 + 1,
-                        std::cmp::Ordering::Equal => digit as u64 + (digit as u64 & 1),
+                        core::cmp::Ordering::Less => digit as u64,
+                        core::cmp::Ordering::Greater => digit as u64 + 1,
+                        core::cmp::Ordering::Equal => digit as u64 + (digit as u64 & 1),
                     };
                     digits = digits * 10 + chosen;
                     break;
@@ -204,12 +204,28 @@ impl Float16 {
             }
         }
         let mag: f64 = if k >= 0 {
-            (digits as f64) * 10f64.powi(k)
+            (digits as f64) * pow10_f64(k as u32)
         } else {
-            (digits as f64) / 10f64.powi(-k)
+            (digits as f64) / pow10_f64((-k) as u32)
         };
         if self.is_sign_negative() { -mag } else { mag }
     }
+}
+
+/// Computes `10.0^exp` without requiring `std`.
+fn pow10_f64(mut exp: u32) -> f64 {
+    let mut result: f64 = 1.0;
+    let mut base: f64 = 10.0;
+    while exp > 0 {
+        if exp & 1 != 0 {
+            result *= base;
+        }
+        exp >>= 1;
+        if exp > 0 {
+            base *= base;
+        }
+    }
+    result
 }
 
 impl From<Float16> for f32 {
@@ -224,14 +240,14 @@ impl From<Float16> for f64 {
     }
 }
 
-impl std::fmt::Debug for Float16 {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        std::fmt::Debug::fmt(&self.to_shortest_f64(), f)
+impl core::fmt::Debug for Float16 {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::Debug::fmt(&self.to_shortest_f64(), f)
     }
 }
 
-impl std::fmt::Display for Float16 {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        std::fmt::Display::fmt(&self.to_shortest_f64(), f)
+impl core::fmt::Display for Float16 {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        core::fmt::Display::fmt(&self.to_shortest_f64(), f)
     }
 }

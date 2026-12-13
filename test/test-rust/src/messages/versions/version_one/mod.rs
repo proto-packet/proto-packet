@@ -6,6 +6,7 @@ pub use version_one_builder::*;
 pub use version_one_ref::*;
 pub use version_one_view::*;
 
+#[allow(clippy::module_inception)]
 mod version_one;
 mod version_one_buf;
 mod version_one_builder;

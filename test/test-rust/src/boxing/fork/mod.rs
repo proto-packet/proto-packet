@@ -8,6 +8,7 @@ pub use fork_ref::*;
 pub use fork_view::*;
 pub use fork_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod fork;
 mod fork_buf;
 mod fork_builder;

@@ -33,6 +33,7 @@ impl KeywordNamesViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::KeywordNamesView<'_> {
         match self {
             Self::Native(native) => super::KeywordNamesView::Native(native),

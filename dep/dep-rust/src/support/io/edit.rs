@@ -1,26 +1,30 @@
 use crate::Error;
-use crate::io::{ArrayElements, Element, ListRef, MapRef, SetRef, Source, encode_to_vec};
+use crate::io::{ArrayElements, Element, ListRef, MapRef, SetRef, Source};
 use crate::support::{
     FIELD_LEVELS, array_elements_len_nested, elements_len_nested, encode_array_elements_unchecked,
     encode_bool_bit_unchecked, encode_entries_unchecked, encode_sources_unchecked,
     entries_len_nested,
 };
-use std::cmp::Ordering;
-use std::marker::PhantomData;
+use alloc::borrow::Cow;
+use alloc::collections::TryReserveError;
+use alloc::vec;
+use alloc::vec::Vec;
+use core::cmp::Ordering;
+use core::marker::PhantomData;
 
 /// An element of a list, an array, a map or a set that is written again.
 ///
 /// # Note
-/// - The element is its encoding or a new value of the type `T`.
-enum Edited<'a, T, S> {
+/// - The element is its encoding or a new value of the type `T` with its validated length.
+enum Edited<'a, T, S: ?Sized> {
     /// The encoded element, as it is on its own.
     Encoded(&'a [u8], PhantomData<T>),
 
-    /// A new value.
-    Value(&'a S),
+    /// A new value and its validated encoded length.
+    Value(&'a S, usize),
 }
 
-impl<'a, T, S> Edited<'a, T, S> {
+impl<'a, T, S: ?Sized> Edited<'a, T, S> {
     //! Construction
 
     /// Creates the element of the `bytes`.
@@ -32,7 +36,7 @@ impl<'a, T, S> Edited<'a, T, S> {
 unsafe impl<T, S> Source for Edited<'_, T, S>
 where
     T: Element,
-    S: Source<Native = T>,
+    S: Source<Native = T> + ?Sized,
 {
     type Native = T;
 
@@ -40,7 +44,7 @@ where
     fn source_len(&self) -> Result<usize, Error> {
         match self {
             Self::Encoded(bytes, _) => Ok(bytes.len()),
-            Self::Value(value) => value.source_len(),
+            Self::Value(_, len) => Ok(*len),
         }
     }
 
@@ -57,33 +61,46 @@ where
                 unsafe { target.get_unchecked_mut(..bytes.len()) }.copy_from_slice(bytes);
                 bytes.len()
             }
-            Self::Value(value) => unsafe { value.encode_source_unchecked(target) },
+            Self::Value(value, _) => unsafe { value.encode_source_unchecked(target) },
         }
     }
 }
 
 /// Checks that the `value` of a field of a value that nothing holds can be encoded.
 ///
+/// Returns its encoded length.
+///
 /// # Note
 /// - A value that nothing holds is a level, so its fields have one level less.
-fn check_value<S>(value: &S) -> Result<(), Error>
+fn check_value<S>(value: &S) -> Result<usize, Error>
 where
     S: Source + ?Sized,
 {
-    value.source_len_nested(FIELD_LEVELS).map(|_: usize| ())
+    value.source_len_nested(FIELD_LEVELS)
 }
 
-/// Encodes the `key` of a map or the element of a set, to find it & to write it.
+/// Encodes the `key` of a map or the element of a set, to find it and to write it.
 ///
 /// # Note
 /// - The `key` is any source of the type `T`, so a `str` finds a `String`.
-fn encode_key<T, Q>(key: &Q) -> Result<Vec<u8>, Error>
+/// - A key that already exposes its encoded bytes is borrowed without allocating.
+fn encode_key<T, Q>(key: &Q) -> Result<Cow<'_, [u8]>, Error>
 where
     T: Element,
     Q: Source<Native = T> + ?Sized,
 {
-    check_value(key)?;
-    encode_to_vec(key)
+    let len: usize = check_value(key)?;
+    if let Some(bytes) = key.source_bytes() {
+        return Ok(Cow::Borrowed(bytes));
+    }
+    let mut bytes: Vec<u8> = Vec::new();
+    bytes
+        .try_reserve_exact(len)
+        .map_err(|_: TryReserveError| Error::TooLarge)?;
+    bytes.resize(len, 0);
+    let end: usize = unsafe { key.encode_source_unchecked(bytes.as_mut_slice()) };
+    debug_assert_eq!(end, len);
+    Ok(Cow::Owned(bytes))
 }
 
 /// Finds the encoded `key` in the ordered `elements`. Gets its index, or where it would go.
@@ -102,7 +119,7 @@ where
 fn encode_list<'a, T, S, F>(count: usize, element: F) -> Result<Vec<u8>, Error>
 where
     T: Element,
-    S: Source<Native = T> + 'a,
+    S: Source<Native = T> + ?Sized + 'a,
     F: Fn(usize) -> Edited<'a, T, S>,
 {
     let len: usize =
@@ -119,15 +136,18 @@ where
 fn encode_array<'a, T, S, F>(count: usize, element: F) -> Result<Vec<u8>, Error>
 where
     T: Element,
-    S: Source<Native = T> + 'a,
+    S: Source<Native = T> + ?Sized + 'a,
     F: Fn(usize) -> Edited<'a, T, S>,
 {
-    let elements: Vec<Edited<'a, T, S>> = (0..count).map(element).collect();
     let len: usize =
-        array_elements_len_nested::<Edited<'a, T, S>, _>(elements.iter(), FIELD_LEVELS)?;
+        array_elements_len_nested::<Edited<'a, T, S>, _>((0..count).map(&element), FIELD_LEVELS)?;
     let mut bytes: Vec<u8> = vec![0; len];
     let end: usize = unsafe {
-        encode_array_elements_unchecked::<Edited<'a, T, S>, _>(elements.iter(), &mut bytes, 0)
+        encode_array_elements_unchecked::<Edited<'a, T, S>, _>(
+            (0..count).map(&element),
+            &mut bytes,
+            0,
+        )
     };
     debug_assert_eq!(end, len);
     Ok(bytes)
@@ -152,16 +172,16 @@ pub unsafe fn list_with_element_unchecked<T, S>(
 ) -> Result<Vec<u8>, Error>
 where
     T: Element,
-    S: Source<Native = T>,
+    S: Source<Native = T> + ?Sized,
 {
     let list: ListRef<'_, T> = unsafe { ListRef::new_unchecked(list) };
     if index >= list.len() {
         return Err(Error::IndexOutOfRange);
     }
-    check_value(value)?;
+    let value_len: usize = check_value(value)?;
     encode_list::<T, S, _>(list.len(), |element: usize| {
         if element == index {
-            Edited::Value(value)
+            Edited::Value(value, value_len)
         } else {
             Edited::encoded(unsafe { list.element_bytes_unchecked(element) })
         }
@@ -187,16 +207,16 @@ pub unsafe fn array_with_element_unchecked<T, const N: usize, S>(
 ) -> Result<Vec<u8>, Error>
 where
     T: Element,
-    S: Source<Native = T>,
+    S: Source<Native = T> + ?Sized,
 {
     if index >= N {
         return Err(Error::IndexOutOfRange);
     }
-    check_value(value)?;
+    let value_len: usize = check_value(value)?;
     let elements: ArrayElements<'_, T> = ArrayElements::new(array, N);
     encode_array::<T, S, _>(N, |element: usize| {
         if element == index {
-            Edited::Value(value)
+            Edited::Value(value, value_len)
         } else {
             Edited::encoded(unsafe { elements.element_bytes_unchecked(element) })
         }
@@ -257,13 +277,13 @@ where
 fn encode_map<K, V, S>(
     map: MapRef<'_, K, V>,
     index: usize,
-    entry: Option<(&[u8], &S)>,
+    entry: Option<(&[u8], &S, usize)>,
     is_new: bool,
 ) -> Result<Vec<u8>, Error>
 where
     K: Element,
     V: Element,
-    S: Source<Native = V>,
+    S: Source<Native = V> + ?Sized,
 {
     let entries: Vec<EditedEntry<'_, K, V, S>> = edited_entries(map, index, entry, is_new);
     let keys = || {
@@ -301,21 +321,21 @@ type EditedEntry<'a, K, V, S> = (Edited<'a, K, K>, Edited<'a, V, S>);
 fn edited_entries<'a, K, V, S>(
     map: MapRef<'a, K, V>,
     index: usize,
-    entry: Option<(&'a [u8], &'a S)>,
+    entry: Option<(&'a [u8], &'a S, usize)>,
     is_new: bool,
 ) -> Vec<EditedEntry<'a, K, V, S>>
 where
     K: Element,
     V: Element,
-    S: Source<Native = V>,
+    S: Source<Native = V> + ?Sized,
 {
     let keys: ListRef<'a, K> = map.keys();
-    let values: ArrayElements<'a, V> = map.values();
+    let values: ArrayElements<'a, V> = map.value_elements();
     let mut entries: Vec<EditedEntry<'a, K, V, S>> = Vec::with_capacity(keys.len() + 1);
     for old in 0..keys.len() {
         if old == index {
-            if let Some((key, value)) = entry {
-                entries.push((Edited::encoded(key), Edited::Value(value)));
+            if let Some((key, value, value_len)) = entry {
+                entries.push((Edited::encoded(key), Edited::Value(value, value_len)));
             }
             if !is_new {
                 continue;
@@ -328,8 +348,8 @@ where
             )
         });
     }
-    if let (true, Some((key, value))) = (index == keys.len(), entry) {
-        entries.push((Edited::encoded(key), Edited::Value(value)));
+    if let (true, Some((key, value, value_len))) = (index == keys.len(), entry) {
+        entries.push((Edited::encoded(key), Edited::Value(value, value_len)));
     }
     entries
 }
@@ -356,14 +376,14 @@ where
     K: Element,
     V: Element,
     Q: Source<Native = K> + ?Sized,
-    S: Source<Native = V>,
+    S: Source<Native = V> + ?Sized,
 {
-    let key: Vec<u8> = encode_key(key)?;
-    check_value(value)?;
+    let key: Cow<'_, [u8]> = encode_key(key)?;
+    let value_len: usize = check_value(value)?;
     let map: MapRef<'_, K, V> = unsafe { MapRef::new_unchecked(map) };
-    match unsafe { find_encoded(map.keys(), key.as_slice()) } {
-        Ok(index) => encode_map(map, index, Some((key.as_slice(), value)), false),
-        Err(index) => encode_map(map, index, Some((key.as_slice(), value)), true),
+    match unsafe { find_encoded(map.keys(), &key) } {
+        Ok(index) => encode_map(map, index, Some((&key, value, value_len)), false),
+        Err(index) => encode_map(map, index, Some((&key, value, value_len)), true),
     }
 }
 
@@ -394,7 +414,7 @@ where
         return Ok(None);
     };
     let map: MapRef<'_, K, V> = unsafe { MapRef::new_unchecked(map) };
-    match unsafe { find_encoded(map.keys(), key.as_slice()) } {
+    match unsafe { find_encoded(map.keys(), &key) } {
         Ok(index) => encode_map::<K, V, V>(map, index, None, false).map(Some),
         Err(_) => Ok(None),
     }
@@ -423,15 +443,15 @@ where
     T: Element,
     Q: Source<Native = T> + ?Sized,
 {
-    let element: Vec<u8> = encode_key(element)?;
+    let element: Cow<'_, [u8]> = encode_key(element)?;
     let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
     let elements: ListRef<'_, T> = set.elements();
-    let Err(index) = (unsafe { find_encoded(elements, element.as_slice()) }) else {
+    let Err(index) = (unsafe { find_encoded(elements, &element) }) else {
         return Ok(None);
     };
     encode_list::<T, T, _>(elements.len() + 1, |new: usize| match new.cmp(&index) {
         Ordering::Less => Edited::encoded(unsafe { elements.element_bytes_unchecked(new) }),
-        Ordering::Equal => Edited::encoded(element.as_slice()),
+        Ordering::Equal => Edited::encoded(&element),
         Ordering::Greater => Edited::encoded(unsafe { elements.element_bytes_unchecked(new - 1) }),
     })
     .map(Some)
@@ -464,7 +484,7 @@ where
     };
     let set: SetRef<'_, T> = unsafe { SetRef::new_unchecked(set) };
     let elements: ListRef<'_, T> = set.elements();
-    let Ok(index) = (unsafe { find_encoded(elements, element.as_slice()) }) else {
+    let Ok(index) = (unsafe { find_encoded(elements, &element) }) else {
         return Ok(None);
     };
     encode_list::<T, T, _>(elements.len() - 1, |new: usize| {

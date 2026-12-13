@@ -8,6 +8,7 @@ pub use map_fields_ref::*;
 pub use map_fields_view::*;
 pub use map_fields_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod map_fields;
 mod map_fields_buf;
 mod map_fields_builder;

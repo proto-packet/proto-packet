@@ -6,6 +6,7 @@ pub use big_int_message_builder::*;
 pub use big_int_message_ref::*;
 pub use big_int_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod big_int_message;
 mod big_int_message_buf;
 mod big_int_message_builder;

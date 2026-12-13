@@ -30,6 +30,7 @@ impl Small {
     //! Construction
 
     /// Creates a new [Small].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         id: u64,
         user_id: u32,

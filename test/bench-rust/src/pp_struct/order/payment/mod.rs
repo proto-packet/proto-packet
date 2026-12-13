@@ -6,6 +6,7 @@ pub use payment_builder::*;
 pub use payment_ref::*;
 pub use payment_view::*;
 
+#[allow(clippy::module_inception)]
 mod payment;
 mod payment_buf;
 mod payment_builder;

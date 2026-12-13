@@ -6,6 +6,7 @@ pub use enum_message_builder::*;
 pub use enum_message_ref::*;
 pub use enum_message_view::*;
 
+#[allow(clippy::module_inception)]
 mod enum_message;
 mod enum_message_buf;
 mod enum_message_builder;

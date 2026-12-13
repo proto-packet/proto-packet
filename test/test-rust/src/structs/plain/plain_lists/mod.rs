@@ -8,6 +8,7 @@ pub use plain_lists_ref::*;
 pub use plain_lists_view::*;
 pub use plain_lists_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod plain_lists;
 mod plain_lists_buf;
 mod plain_lists_builder;

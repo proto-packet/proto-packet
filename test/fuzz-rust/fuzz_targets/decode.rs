@@ -25,4 +25,9 @@ macro_rules! check_type {
 
 include!(concat!(env!("OUT_DIR"), "/types.rs"));
 
-fuzz_target!(|bytes: &[u8]| check_types(bytes));
+fuzz_target!(|bytes: &[u8]| {
+    if let [lo, hi, payload @ ..] = bytes {
+        let selector: usize = usize::from(u16::from_le_bytes([*lo, *hi]));
+        check_types(selector, payload);
+    }
+});

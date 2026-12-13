@@ -1,4 +1,7 @@
 use crate::types::BigUint;
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
 
 /// A decimal number, which is its `digits` times `10^exp`.
 ///
@@ -221,7 +224,7 @@ impl Decimal {
     //! Text
 
     /// The exponents in scientific notation of the numbers written without an exponent.
-    const FIXED_SCI_EXPS: std::ops::RangeInclusive<i64> = -5..=15;
+    const FIXED_SCI_EXPS: core::ops::RangeInclusive<i64> = -5..=15;
 
     /// Gets the text of the number, laid out like the text of an `f64` in JSON.
     ///
@@ -235,7 +238,7 @@ impl Decimal {
         if self.is_zero() {
             return format!("{sign}0.0");
         }
-        let digits: &str = std::str::from_utf8(self.digits.as_slice()).unwrap_or_default();
+        let digits: &str = core::str::from_utf8(self.digits.as_slice()).unwrap_or_default();
         let sci_exp: i64 = self.sci_exp();
         let len: i64 = digits.len() as i64;
         if Self::FIXED_SCI_EXPS.contains(&sci_exp) {

@@ -6,6 +6,7 @@ pub use large_variant_builder::*;
 pub use large_variant_ref::*;
 pub use large_variant_view::*;
 
+#[allow(clippy::module_inception)]
 mod large_variant;
 mod large_variant_buf;
 mod large_variant_builder;
