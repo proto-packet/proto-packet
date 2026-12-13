@@ -296,7 +296,7 @@ static CURLcode pp_curl_post(
     if (is_owned) {
         code = curl_easy_setopt(handle, CURLOPT_FOLLOWLOCATION, 0L);
         if (code == CURLE_OK) {
-#ifdef CURLOPT_PROTOCOLS_STR
+#if defined(LIBCURL_VERSION_NUM) && LIBCURL_VERSION_NUM >= 0x075500
             code = curl_easy_setopt(handle, CURLOPT_PROTOCOLS_STR, "http,https");
 #else
             code = curl_easy_setopt(
