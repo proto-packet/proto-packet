@@ -1645,19 +1645,24 @@ static inline pp_error pp_check_size(size_t size, size_t *len) {
     return PP_OK;
 }
 
-/** Adds the length of a message with no unknown fields, of `count` fields of the `size`. */
-static inline pp_error pp_check_message(size_t count, size_t size, size_t *len) {
+/** Adds the length of a message with high tags. */
+static inline pp_error pp_check_message_tags(size_t count, size_t high, size_t size, size_t *len) {
     if (count == 0) {
         return PP_OK;
     }
-    if (count > UINT16_MAX) {
+    if (count > UINT16_MAX || high > count) {
         return PP_ERROR_TOO_LARGE;
     }
-    size_t header = 10 + PP_END_SIZE * (count - 1);
+    size_t header = 10 + 2 * high + PP_END_SIZE * (count - 1);
     if (size > UINT32_MAX - header) {
         return PP_ERROR_TOO_LARGE;
     }
     return pp_check_size(header + size, len);
+}
+
+/** Adds the length of a message with no unknown fields, of `count` fields of the `size`. */
+static inline pp_error pp_check_message(size_t count, size_t size, size_t *len) {
+    return pp_check_message_tags(count, 0, size, len);
 }
 
 static inline uint8_t *pp_put_u8(uint8_t *p, uint8_t value) {

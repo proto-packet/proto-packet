@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=@PP_PC_LIBDIR@
+includedir=@PP_PC_INCLUDEDIR@
+
+Name: proto-packet-microhttpd
+Description: HTTP server for ProtoPacket C runtime
+Version: @PROJECT_VERSION@
+Requires: proto-packet libmicrohttpd
+Libs: -L${libdir} -lproto_packet_microhttpd
+Cflags: -I${includedir}

@@ -1,0 +1,38 @@
+// A message with one field past tag 64.
+message SingleHigh {
+
+    // A field at the first high tag.
+    first: u32 = 65;
+}
+
+// A message with multiple fields past tag 64 and no low tags.
+message OnlyHighTags {
+
+    // A field at tag 65.
+    first: u32 = 65;
+
+    // A string field at tag 100.
+    second: string = 100;
+
+    // A field at the largest tag.
+    last: u64 = 65535;
+}
+
+// A message with low tags, boundary tags, and high tags.
+message MixedHighTags {
+
+    // A field at tag 1.
+    low: u32 = 1;
+
+    // A field at the last bit tag.
+    boundary: bool = 64;
+
+    // A field at the first high tag.
+    first_high: u32 = 65;
+
+    // A string field at tag 300.
+    middle: string = 300;
+
+    // A field at the largest tag.
+    last_high: u32 = 65535;
+}

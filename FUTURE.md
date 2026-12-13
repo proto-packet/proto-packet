@@ -5,9 +5,7 @@
 - Change an element of a C buf in its bytes, without decoding the whole field to an arena first.
 - Add C lists that map the program's data to elements with a callback as they are encoded.
 - Read the fields of a C message ref & the variable-size fields of a struct ref inline.
-- Generate the C codec of a message with a field past tag 64, which the runtime walks now.
 - Read C JSON floats past the exact fast path without `strtod`, like Eisel-Lemire does.
-- Add install rules & a pkg-config file to the C runtime.
 - Speed up the C `f128` text, which does exact math on big integers of up to 768 limbs.
 
 ## C++

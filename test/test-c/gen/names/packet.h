@@ -37,15 +37,135 @@ enum {
     names_Tone_Deep = 2,
 };
 
+typedef struct Option_u32 Option_u32;
+typedef struct high_tags_SingleHigh high_tags_SingleHigh;
+typedef struct Option_string Option_string;
+typedef struct Option_u64 Option_u64;
+typedef struct high_tags_OnlyHighTags high_tags_OnlyHighTags;
+typedef struct Option_bool Option_bool;
+typedef struct high_tags_MixedHighTags high_tags_MixedHighTags;
 typedef struct my_mod_Item my_mod_Item;
 typedef struct my_mod_ModItem my_mod_ModItem;
 typedef struct names_Vec2 names_Vec2;
 typedef struct Option_u8 Option_u8;
-typedef struct Option_string Option_string;
 typedef struct Option_names_Vec2 Option_names_Vec2;
 typedef struct names_Labels names_Labels;
 typedef struct names_Choice names_Choice;
 typedef struct names_Camel names_Camel;
+
+/** The C type of `option<u32>`. */
+struct Option_u32 {
+    bool present;
+    uint32_t value;
+};
+
+/**
+ * A message with one field past tag 64.
+ *
+ * ```pps
+ * message SingleHigh {
+ *     // A field at the first high tag.
+ *     first: u32 = 65;
+ * }
+ * ```
+ */
+struct high_tags_SingleHigh {
+    /** A field at the first high tag. */
+    Option_u32 first;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
+
+/** The C type of `option<string>`. */
+struct Option_string {
+    bool present;
+    pp_string value;
+};
+
+/** The C type of `option<u64>`. */
+struct Option_u64 {
+    bool present;
+    uint64_t value;
+};
+
+/**
+ * A message with multiple fields past tag 64 and no low tags.
+ *
+ * ```pps
+ * message OnlyHighTags {
+ *     // A field at tag 65.
+ *     first: u32 = 65;
+ *
+ *     // A string field at tag 100.
+ *     second: string = 100;
+ *
+ *     // A field at the largest tag.
+ *     last: u64 = 65535;
+ * }
+ * ```
+ */
+struct high_tags_OnlyHighTags {
+    /** A field at tag 65. */
+    Option_u32 first;
+
+    /** A string field at tag 100. */
+    Option_string second;
+
+    /** A field at the largest tag. */
+    Option_u64 last;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
+
+/** The C type of `option<bool>`. */
+struct Option_bool {
+    bool present;
+    bool value;
+};
+
+/**
+ * A message with low tags, boundary tags, and high tags.
+ *
+ * ```pps
+ * message MixedHighTags {
+ *     // A field at tag 1.
+ *     low: u32 = 1;
+ *
+ *     // A field at the last bit tag.
+ *     boundary: bool = 64;
+ *
+ *     // A field at the first high tag.
+ *     first_high: u32 = 65;
+ *
+ *     // A string field at tag 300.
+ *     middle: string = 300;
+ *
+ *     // A field at the largest tag.
+ *     last_high: u32 = 65535;
+ * }
+ * ```
+ */
+struct high_tags_MixedHighTags {
+    /** A field at tag 1. */
+    Option_u32 low;
+
+    /** A field at the last bit tag. */
+    Option_bool boundary;
+
+    /** A field at the first high tag. */
+    Option_u32 first_high;
+
+    /** A string field at tag 300. */
+    Option_string middle;
+
+    /** A field at the largest tag. */
+    Option_u32 last_high;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
 
 /**
  * A struct whose C name would be the C name of the struct of `my_mod` without its rename.
@@ -114,12 +234,6 @@ struct names_Vec2 {
 struct Option_u8 {
     bool present;
     uint8_t value;
-};
-
-/** The C type of `option<string>`. */
-struct Option_string {
-    bool present;
-    pp_string value;
 };
 
 /** The C type of `option<names.Point>`. */
@@ -226,6 +340,45 @@ struct names_Camel {
     /** A field renamed to snake case. */
     uint8_t foo_bar;
 };
+
+/** The valid encoded bytes of a `high_tags.SingleHigh`, read in place. */
+typedef struct high_tags_SingleHighRef {
+    const uint8_t *data;
+    size_t len;
+} high_tags_SingleHighRef;
+
+/** The valid encoded bytes of a `high_tags.SingleHigh` from `malloc`, which it owns. */
+typedef struct high_tags_SingleHighBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} high_tags_SingleHighBuf;
+
+/** The valid encoded bytes of a `high_tags.OnlyHighTags`, read in place. */
+typedef struct high_tags_OnlyHighTagsRef {
+    const uint8_t *data;
+    size_t len;
+} high_tags_OnlyHighTagsRef;
+
+/** The valid encoded bytes of a `high_tags.OnlyHighTags` from `malloc`, which it owns. */
+typedef struct high_tags_OnlyHighTagsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} high_tags_OnlyHighTagsBuf;
+
+/** The valid encoded bytes of a `high_tags.MixedHighTags`, read in place. */
+typedef struct high_tags_MixedHighTagsRef {
+    const uint8_t *data;
+    size_t len;
+} high_tags_MixedHighTagsRef;
+
+/** The valid encoded bytes of a `high_tags.MixedHighTags` from `malloc`, which it owns. */
+typedef struct high_tags_MixedHighTagsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} high_tags_MixedHighTagsBuf;
 
 /** The valid encoded bytes of a `my.mod.Item`, read in place. */
 typedef struct my_mod_ItemRef {
@@ -377,14 +530,682 @@ extern const pp_type *const packet_types[];
 /** The number of types in `packet_types`. */
 extern const size_t packet_type_count;
 
+/** The type of `option<bool>`. */
+extern const pp_type Option_bool_type;
+
 /** The type of `option<names.Point>`. */
 extern const pp_type Option_names_Vec2_type;
 
 /** The type of `option<string>`. */
 extern const pp_type Option_string_type;
 
+/** The type of `option<u32>`. */
+extern const pp_type Option_u32_type;
+
+/** The type of `option<u64>`. */
+extern const pp_type Option_u64_type;
+
 /** The type of `option<u8>`. */
 extern const pp_type Option_u8_type;
+
+extern const pp_type high_tags_SingleHigh_type;
+
+static inline pp_error high_tags_SingleHigh_encoded_len(
+    const high_tags_SingleHigh *value,
+    size_t *len
+) {
+    return pp_encoded_len(&high_tags_SingleHigh_type, value, len);
+}
+
+static inline pp_error high_tags_SingleHigh_encode(
+    const high_tags_SingleHigh *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&high_tags_SingleHigh_type, value, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_SingleHigh_encode_arena(
+    const high_tags_SingleHigh *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&high_tags_SingleHigh_type, value, arena, bytes);
+}
+
+static inline pp_error high_tags_SingleHigh_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    high_tags_SingleHigh *value
+) {
+    return pp_decode(&high_tags_SingleHigh_type, bytes, len, arena, value);
+}
+
+static inline pp_error high_tags_SingleHigh_compare(
+    const high_tags_SingleHigh *a,
+    const high_tags_SingleHigh *b,
+    int *order
+) {
+    return pp_compare(&high_tags_SingleHigh_type, a, b, order);
+}
+
+static inline pp_error high_tags_SingleHigh_write_json(
+    const high_tags_SingleHigh *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&high_tags_SingleHigh_type, value, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_SingleHigh_write_json_arena(
+    const high_tags_SingleHigh *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&high_tags_SingleHigh_type, value, arena, json);
+}
+
+static inline pp_error high_tags_SingleHigh_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    high_tags_SingleHigh *value
+) {
+    return pp_read_json(&high_tags_SingleHigh_type, json, len, arena, value);
+}
+
+static inline pp_error high_tags_SingleHighRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    high_tags_SingleHighRef *ref
+) {
+    return pp_ref_new(&high_tags_SingleHigh_type, bytes, len, ref);
+}
+
+static inline pp_error high_tags_SingleHighRef_decode(
+    high_tags_SingleHighRef ref,
+    pp_arena *arena,
+    high_tags_SingleHigh *value
+) {
+    return pp_decode(&high_tags_SingleHigh_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error high_tags_SingleHighRef_encode(
+    high_tags_SingleHighRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline Option_u32 high_tags_SingleHighRef_get_first(high_tags_SingleHighRef ref) {
+    Option_u32 value;
+    pp_ref_message_field(&high_tags_SingleHigh_type, ref.data, ref.len, 65, &value, sizeof value);
+    return value;
+}
+
+static inline pp_error high_tags_SingleHighRef_unknown_fields(
+    high_tags_SingleHighRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(&high_tags_SingleHigh_type, ref.data, ref.len, arena, fields);
+}
+
+static inline pp_error high_tags_SingleHighBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    high_tags_SingleHighBuf *buf
+) {
+    return pp_buf_new(&high_tags_SingleHigh_type, bytes, len, buf);
+}
+
+static inline pp_error high_tags_SingleHighBuf_from_value(
+    const high_tags_SingleHigh *value,
+    high_tags_SingleHighBuf *buf
+) {
+    return pp_buf_from_value(&high_tags_SingleHigh_type, value, buf);
+}
+
+static inline pp_error high_tags_SingleHighBuf_from_ref(
+    high_tags_SingleHighRef ref,
+    high_tags_SingleHighBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline high_tags_SingleHighRef high_tags_SingleHighBuf_ref(
+    const high_tags_SingleHighBuf *buf
+) {
+    high_tags_SingleHighRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void high_tags_SingleHighBuf_free(high_tags_SingleHighBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error high_tags_SingleHighBuf_decode(
+    const high_tags_SingleHighBuf *buf,
+    pp_arena *arena,
+    high_tags_SingleHigh *value
+) {
+    return pp_decode(&high_tags_SingleHigh_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error high_tags_SingleHighBuf_encode(
+    const high_tags_SingleHighBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_SingleHighBuf_set_first(
+    high_tags_SingleHighBuf *buf,
+    uint32_t value
+) {
+    return pp_buf_set_message_field(&high_tags_SingleHigh_type, buf, 65, &value);
+}
+
+static inline pp_error high_tags_SingleHighBuf_clear_first(high_tags_SingleHighBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_SingleHigh_type, buf, 65, NULL);
+}
+
+extern const pp_type high_tags_OnlyHighTags_type;
+
+static inline pp_error high_tags_OnlyHighTags_encoded_len(
+    const high_tags_OnlyHighTags *value,
+    size_t *len
+) {
+    return pp_encoded_len(&high_tags_OnlyHighTags_type, value, len);
+}
+
+static inline pp_error high_tags_OnlyHighTags_encode(
+    const high_tags_OnlyHighTags *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&high_tags_OnlyHighTags_type, value, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_OnlyHighTags_encode_arena(
+    const high_tags_OnlyHighTags *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&high_tags_OnlyHighTags_type, value, arena, bytes);
+}
+
+static inline pp_error high_tags_OnlyHighTags_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    high_tags_OnlyHighTags *value
+) {
+    return pp_decode(&high_tags_OnlyHighTags_type, bytes, len, arena, value);
+}
+
+static inline pp_error high_tags_OnlyHighTags_compare(
+    const high_tags_OnlyHighTags *a,
+    const high_tags_OnlyHighTags *b,
+    int *order
+) {
+    return pp_compare(&high_tags_OnlyHighTags_type, a, b, order);
+}
+
+static inline pp_error high_tags_OnlyHighTags_write_json(
+    const high_tags_OnlyHighTags *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&high_tags_OnlyHighTags_type, value, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_OnlyHighTags_write_json_arena(
+    const high_tags_OnlyHighTags *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&high_tags_OnlyHighTags_type, value, arena, json);
+}
+
+static inline pp_error high_tags_OnlyHighTags_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    high_tags_OnlyHighTags *value
+) {
+    return pp_read_json(&high_tags_OnlyHighTags_type, json, len, arena, value);
+}
+
+static inline pp_error high_tags_OnlyHighTagsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    high_tags_OnlyHighTagsRef *ref
+) {
+    return pp_ref_new(&high_tags_OnlyHighTags_type, bytes, len, ref);
+}
+
+static inline pp_error high_tags_OnlyHighTagsRef_decode(
+    high_tags_OnlyHighTagsRef ref,
+    pp_arena *arena,
+    high_tags_OnlyHighTags *value
+) {
+    return pp_decode(&high_tags_OnlyHighTags_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error high_tags_OnlyHighTagsRef_encode(
+    high_tags_OnlyHighTagsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline Option_u32 high_tags_OnlyHighTagsRef_get_first(high_tags_OnlyHighTagsRef ref) {
+    Option_u32 value;
+    pp_ref_message_field(&high_tags_OnlyHighTags_type, ref.data, ref.len, 65, &value, sizeof value);
+    return value;
+}
+
+static inline Option_string high_tags_OnlyHighTagsRef_get_second(high_tags_OnlyHighTagsRef ref) {
+    Option_string value;
+    pp_ref_message_field(
+        &high_tags_OnlyHighTags_type,
+        ref.data,
+        ref.len,
+        100,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline Option_u64 high_tags_OnlyHighTagsRef_get_last(high_tags_OnlyHighTagsRef ref) {
+    Option_u64 value;
+    pp_ref_message_field(
+        &high_tags_OnlyHighTags_type,
+        ref.data,
+        ref.len,
+        65535,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error high_tags_OnlyHighTagsRef_unknown_fields(
+    high_tags_OnlyHighTagsRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(&high_tags_OnlyHighTags_type, ref.data, ref.len, arena, fields);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    high_tags_OnlyHighTagsBuf *buf
+) {
+    return pp_buf_new(&high_tags_OnlyHighTags_type, bytes, len, buf);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_from_value(
+    const high_tags_OnlyHighTags *value,
+    high_tags_OnlyHighTagsBuf *buf
+) {
+    return pp_buf_from_value(&high_tags_OnlyHighTags_type, value, buf);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_from_ref(
+    high_tags_OnlyHighTagsRef ref,
+    high_tags_OnlyHighTagsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline high_tags_OnlyHighTagsRef high_tags_OnlyHighTagsBuf_ref(
+    const high_tags_OnlyHighTagsBuf *buf
+) {
+    high_tags_OnlyHighTagsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void high_tags_OnlyHighTagsBuf_free(high_tags_OnlyHighTagsBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_decode(
+    const high_tags_OnlyHighTagsBuf *buf,
+    pp_arena *arena,
+    high_tags_OnlyHighTags *value
+) {
+    return pp_decode(&high_tags_OnlyHighTags_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_encode(
+    const high_tags_OnlyHighTagsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_set_first(
+    high_tags_OnlyHighTagsBuf *buf,
+    uint32_t value
+) {
+    return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 65, &value);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_clear_first(high_tags_OnlyHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 65, NULL);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_set_second(
+    high_tags_OnlyHighTagsBuf *buf,
+    pp_string value
+) {
+    return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 100, &value);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_clear_second(high_tags_OnlyHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 100, NULL);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_set_last(
+    high_tags_OnlyHighTagsBuf *buf,
+    uint64_t value
+) {
+    return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 65535, &value);
+}
+
+static inline pp_error high_tags_OnlyHighTagsBuf_clear_last(high_tags_OnlyHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_OnlyHighTags_type, buf, 65535, NULL);
+}
+
+extern const pp_type high_tags_MixedHighTags_type;
+
+static inline pp_error high_tags_MixedHighTags_encoded_len(
+    const high_tags_MixedHighTags *value,
+    size_t *len
+) {
+    return pp_encoded_len(&high_tags_MixedHighTags_type, value, len);
+}
+
+static inline pp_error high_tags_MixedHighTags_encode(
+    const high_tags_MixedHighTags *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&high_tags_MixedHighTags_type, value, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_MixedHighTags_encode_arena(
+    const high_tags_MixedHighTags *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&high_tags_MixedHighTags_type, value, arena, bytes);
+}
+
+static inline pp_error high_tags_MixedHighTags_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    high_tags_MixedHighTags *value
+) {
+    return pp_decode(&high_tags_MixedHighTags_type, bytes, len, arena, value);
+}
+
+static inline pp_error high_tags_MixedHighTags_compare(
+    const high_tags_MixedHighTags *a,
+    const high_tags_MixedHighTags *b,
+    int *order
+) {
+    return pp_compare(&high_tags_MixedHighTags_type, a, b, order);
+}
+
+static inline pp_error high_tags_MixedHighTags_write_json(
+    const high_tags_MixedHighTags *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&high_tags_MixedHighTags_type, value, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_MixedHighTags_write_json_arena(
+    const high_tags_MixedHighTags *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&high_tags_MixedHighTags_type, value, arena, json);
+}
+
+static inline pp_error high_tags_MixedHighTags_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    high_tags_MixedHighTags *value
+) {
+    return pp_read_json(&high_tags_MixedHighTags_type, json, len, arena, value);
+}
+
+static inline pp_error high_tags_MixedHighTagsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    high_tags_MixedHighTagsRef *ref
+) {
+    return pp_ref_new(&high_tags_MixedHighTags_type, bytes, len, ref);
+}
+
+static inline pp_error high_tags_MixedHighTagsRef_decode(
+    high_tags_MixedHighTagsRef ref,
+    pp_arena *arena,
+    high_tags_MixedHighTags *value
+) {
+    return pp_decode(&high_tags_MixedHighTags_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error high_tags_MixedHighTagsRef_encode(
+    high_tags_MixedHighTagsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline Option_u32 high_tags_MixedHighTagsRef_get_low(high_tags_MixedHighTagsRef ref) {
+    Option_u32 value;
+    pp_ref_message_field(&high_tags_MixedHighTags_type, ref.data, ref.len, 1, &value, sizeof value);
+    return value;
+}
+
+static inline Option_bool high_tags_MixedHighTagsRef_get_boundary(high_tags_MixedHighTagsRef ref) {
+    Option_bool value;
+    pp_ref_message_field(
+        &high_tags_MixedHighTags_type,
+        ref.data,
+        ref.len,
+        64,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline Option_u32 high_tags_MixedHighTagsRef_get_first_high(high_tags_MixedHighTagsRef ref) {
+    Option_u32 value;
+    pp_ref_message_field(
+        &high_tags_MixedHighTags_type,
+        ref.data,
+        ref.len,
+        65,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline Option_string high_tags_MixedHighTagsRef_get_middle(high_tags_MixedHighTagsRef ref) {
+    Option_string value;
+    pp_ref_message_field(
+        &high_tags_MixedHighTags_type,
+        ref.data,
+        ref.len,
+        300,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline Option_u32 high_tags_MixedHighTagsRef_get_last_high(high_tags_MixedHighTagsRef ref) {
+    Option_u32 value;
+    pp_ref_message_field(
+        &high_tags_MixedHighTags_type,
+        ref.data,
+        ref.len,
+        65535,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error high_tags_MixedHighTagsRef_unknown_fields(
+    high_tags_MixedHighTagsRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(&high_tags_MixedHighTags_type, ref.data, ref.len, arena, fields);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    high_tags_MixedHighTagsBuf *buf
+) {
+    return pp_buf_new(&high_tags_MixedHighTags_type, bytes, len, buf);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_from_value(
+    const high_tags_MixedHighTags *value,
+    high_tags_MixedHighTagsBuf *buf
+) {
+    return pp_buf_from_value(&high_tags_MixedHighTags_type, value, buf);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_from_ref(
+    high_tags_MixedHighTagsRef ref,
+    high_tags_MixedHighTagsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline high_tags_MixedHighTagsRef high_tags_MixedHighTagsBuf_ref(
+    const high_tags_MixedHighTagsBuf *buf
+) {
+    high_tags_MixedHighTagsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void high_tags_MixedHighTagsBuf_free(high_tags_MixedHighTagsBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_decode(
+    const high_tags_MixedHighTagsBuf *buf,
+    pp_arena *arena,
+    high_tags_MixedHighTags *value
+) {
+    return pp_decode(&high_tags_MixedHighTags_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_encode(
+    const high_tags_MixedHighTagsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_set_low(
+    high_tags_MixedHighTagsBuf *buf,
+    uint32_t value
+) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 1, &value);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_clear_low(high_tags_MixedHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 1, NULL);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_set_boundary(
+    high_tags_MixedHighTagsBuf *buf,
+    bool value
+) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 64, &value);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_clear_boundary(high_tags_MixedHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 64, NULL);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_set_first_high(
+    high_tags_MixedHighTagsBuf *buf,
+    uint32_t value
+) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 65, &value);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_clear_first_high(
+    high_tags_MixedHighTagsBuf *buf
+) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 65, NULL);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_set_middle(
+    high_tags_MixedHighTagsBuf *buf,
+    pp_string value
+) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 300, &value);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_clear_middle(high_tags_MixedHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 300, NULL);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_set_last_high(
+    high_tags_MixedHighTagsBuf *buf,
+    uint32_t value
+) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 65535, &value);
+}
+
+static inline pp_error high_tags_MixedHighTagsBuf_clear_last_high(high_tags_MixedHighTagsBuf *buf) {
+    return pp_buf_set_message_field(&high_tags_MixedHighTags_type, buf, 65535, NULL);
+}
 
 extern const pp_type my_mod_Item_type;
 

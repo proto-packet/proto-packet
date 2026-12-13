@@ -70,7 +70,7 @@ static void test_type_conflicts(void) {
     CHECK(item.value == 1 && mod_item.value == 2);
     CHECK(strcmp(my_mod_Item_type.name, "my.mod.Item") == 0);
     CHECK(strcmp(my_mod_ModItem_type.name, "my_mod.Item") == 0);
-    CHECK(packet_type_count == 7);
+    CHECK(packet_type_count == 10);
 }
 
 const test_case name_tests[] = {
