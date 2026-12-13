@@ -460,6 +460,7 @@ private constructor(
         fun readJson(reader: JsonReader): FunctionNames {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var default: Byte? = null
             var new: Byte? = null
             var validate: Byte? = null
@@ -473,131 +474,99 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "default" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (default != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             default = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "new" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (new != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             new = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "validate" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (validate != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             validate = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "as_bytes" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (asBytes != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             asBytes = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "unknown_fields" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (unknownFields_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             unknownFields_ = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "encode_to_vec" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (encodeToVec != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             encodeToVec = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "min" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (min != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             min = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "into" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 7)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (into != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             into = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                     }
                     "1" -> {
-                        if (default != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         default = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "2" -> {
-                        if (new != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         new = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "3" -> {
-                        if (validate != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         validate = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "4" -> {
-                        if (asBytes != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         asBytes = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "5" -> {
-                        if (unknownFields_ != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         unknownFields_ = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "6" -> {
-                        if (encodeToVec != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                         encodeToVec = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "7" -> {
-                        if (min != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                         min = Json.decodeBytes(reader, Scalars.U8)
                     }
                     "8" -> {
-                        if (into != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 7)
                         into = Json.decodeBytes(reader, Scalars.U8)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -614,7 +583,7 @@ private constructor(
                 encodeToVec,
                 min,
                 into,
-                Messages.freezeJson(unknownFields),
+                Messages.freezeJson(unknownFields, reader),
                 Unit,
             )
         }

@@ -268,6 +268,7 @@ private constructor(
         fun readJson(reader: JsonReader): UnorderedTags {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var three: String? = null
             var one: String? = null
             var two: String? = null
@@ -276,51 +277,39 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "three" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             three = reader.nextString()
                         }
                     }
                     "one" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             one = reader.nextString()
                         }
                     }
                     "two" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             two = reader.nextString()
                         }
                     }
                     "3" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         three = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         one = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         two = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -328,7 +317,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return UnorderedTags(three, one, two, Messages.freezeJson(unknownFields), Unit)
+            return UnorderedTags(three, one, two, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

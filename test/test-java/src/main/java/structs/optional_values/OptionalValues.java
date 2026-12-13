@@ -661,27 +661,23 @@ public final class OptionalValues
                     value.three = THREE_CODEC.readJson(reader);
                 }
                 case "four" -> {
-                    if (value.four != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = FOUR_CODEC.readJson(reader);
                 }
                 case "five" -> {
-                    if (value.five != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = FIVE_CODEC.readJson(reader);
                 }
                 case "six" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 case "seven" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.seven = SEVEN_CODEC.readJson(reader);
                 }
                 case "eight" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.eight = EIGHT_CODEC.readJson(reader);
                 }
                 default -> {
@@ -699,13 +695,13 @@ public final class OptionalValues
         if ((seen0 & 1L << 2) == 0) {
             throw Json.missingField(reader, "three");
         }
-        if ((seen0 & 1L << 3) == 0) {
+        if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "six");
         }
-        if ((seen0 & 1L << 4) == 0) {
+        if ((seen0 & 1L << 6) == 0) {
             throw Json.missingField(reader, "seven");
         }
-        if ((seen0 & 1L << 5) == 0) {
+        if ((seen0 & 1L << 7) == 0) {
             throw Json.missingField(reader, "eight");
         }
         reader.exit();

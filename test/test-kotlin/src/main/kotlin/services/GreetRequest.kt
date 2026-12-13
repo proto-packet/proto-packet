@@ -201,25 +201,22 @@ private constructor(
         fun readJson(reader: JsonReader): GreetRequest {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var name_: String? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
                 when (name) {
                     "name" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (name_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             name_ = reader.nextString()
                         }
                     }
                     "1" -> {
-                        if (name_ != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         name_ = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -227,7 +224,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return GreetRequest(name_, Messages.freezeJson(unknownFields), Unit)
+            return GreetRequest(name_, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

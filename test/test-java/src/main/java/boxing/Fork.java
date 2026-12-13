@@ -257,12 +257,10 @@ public final class Fork implements Packet, Comparable<Fork>, ForkView, ForkViewM
                     value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                 }
                 case "branches" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.branches != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.branches = BRANCHES_CODEC.readJson(reader);
                     }
                 }

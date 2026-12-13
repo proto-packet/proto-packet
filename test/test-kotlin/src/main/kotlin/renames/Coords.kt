@@ -179,25 +179,20 @@ class Coords(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "x" -> {
-                            if (x != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             x = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "y" -> {
-                            if (y != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             y = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "set_y" -> {
-                            if (setY != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             setY = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         else -> reader.skipValue()

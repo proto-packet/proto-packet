@@ -168,19 +168,16 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "corners" -> {
-                            if (corners != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             corners = CORNERS_CODEC.readJson(reader)
                         }
                         "normal" -> {
-                            if (normal != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             normal = Vector.readJson(reader)
                         }
                         else -> reader.skipValue()

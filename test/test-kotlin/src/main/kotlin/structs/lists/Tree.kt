@@ -167,19 +167,16 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "value" -> {
-                            if (value != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         "children" -> {
-                            if (children != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             children = CHILDREN_CODEC.readJson(reader)
                         }
                         else -> reader.skipValue()

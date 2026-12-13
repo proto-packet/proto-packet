@@ -158,19 +158,16 @@ class Labeled(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "label" -> {
-                            if (label != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             label = Label.readJson(reader)
                         }
                         "number" -> {
-                            if (number != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             number = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         else -> reader.skipValue()

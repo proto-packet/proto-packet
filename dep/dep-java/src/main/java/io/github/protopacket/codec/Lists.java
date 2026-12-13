@@ -137,10 +137,19 @@ public final class Lists {
 
             @Override
             public ByteList readJson(JsonReader reader) throws JsonException {
-                byte[] bytes = Json.readBase64(reader);
-                if (this.length >= 0 && bytes.length != this.length) {
-                    throw reader.error(
-                            "an array of " + bytes.length + " bytes, not " + this.length);
+                String text = reader.nextString();
+                if (this.length >= 0) {
+                    int decoded = Base64.decodedLength(text);
+                    if (decoded < 0) {
+                        throw reader.error("not base-64 text: " + text);
+                    }
+                    if (decoded != this.length) {
+                        throw reader.error("an array of " + decoded + " bytes, not " + this.length);
+                    }
+                }
+                byte[] bytes = Base64.decode(text);
+                if (bytes == null) {
+                    throw reader.error("not base-64 text: " + text);
                 }
                 return ByteList.wrap(bytes);
             }
@@ -522,7 +531,9 @@ public final class Lists {
 
         @Override
         public int size() {
-            return this.length < 0 ? VARIABLE : this.length * this.element.size();
+            return this.length < 0
+                    ? VARIABLE
+                    : Math.multiplyExact(this.length, this.element.size());
         }
 
         @Override
@@ -537,7 +548,7 @@ public final class Lists {
         public L decode(byte[] bytes, int start, int end, int levels) throws DecodeException {
             int size = this.element.size();
             if (this.length >= 0) {
-                Read.checkSize(start, end, this.length * size);
+                Read.checkSize(start, end, Math.multiplyExact(this.length, size));
             } else if ((end - start) % size != 0) {
                 throw new DecodeException(Reason.INVALID_LIST);
             }
@@ -548,7 +559,7 @@ public final class Lists {
         public void validate(byte[] bytes, int start, int end, int levels) throws DecodeException {
             int size = this.element.size();
             if (this.length >= 0) {
-                Read.checkSize(start, end, this.length * size);
+                Read.checkSize(start, end, Math.multiplyExact(this.length, size));
             } else if ((end - start) % size != 0) {
                 throw new DecodeException(Reason.INVALID_LIST);
             }
@@ -586,6 +597,9 @@ public final class Lists {
             List<E> values = new ArrayList<>();
             reader.beginArray();
             while (reader.hasNext()) {
+                if (this.length >= 0 && values.size() == this.length) {
+                    throw reader.error("an array with more than " + this.length + " elements");
+                }
                 values.add(this.element.readJson(reader));
             }
             reader.endArray();

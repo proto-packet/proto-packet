@@ -157,19 +157,16 @@ class ClearNames(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "name" -> {
-                            if (name_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             name_ = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "clear_name" -> {
-                            if (clearName != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             clearName = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         else -> reader.skipValue()

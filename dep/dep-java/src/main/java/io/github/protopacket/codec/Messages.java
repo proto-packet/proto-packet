@@ -382,13 +382,14 @@ public final class Messages {
     /**
      * Reads the value of an unknown field from JSON, if its name is a tag number.
      *
-     * <p>A name that isn't a tag number is skipped with its value.
+     * <p>A name that isn't a tag number is skipped with its value. Duplicate unknown tags are
+     * rejected by {@link #freezeJson(List, JsonReader)}.
      *
      * @param fields the unknown fields read before, or {@code null} if there are none
      * @param name the name
      * @param reader the reader
      * @return the unknown fields
-     * @throws JsonException if the value is not base-64 text, or the field is repeated
+     * @throws JsonException if the value is not base-64 text
      */
     public static List<UnknownField> readUnknownJson(
             List<UnknownField> fields, String name, JsonReader reader) throws JsonException {
@@ -399,26 +400,31 @@ public final class Messages {
         }
         byte[] bytes = Json.readBase64(reader);
         List<UnknownField> list = fields == null ? new ArrayList<>(2) : fields;
-        for (UnknownField field : list) {
-            if (field.tagNumber() == tag) {
-                throw Json.repeatedField(reader, name);
-            }
-        }
         list.add(new UnknownField(tag, ByteList.wrap(bytes)));
         return list;
     }
 
     /**
-     * Freezes the unknown fields read from JSON, in the order of their tag numbers.
+     * Freezes the unknown fields read from JSON, in the order of their tag numbers, and rejects
+     * repeated tags.
      *
      * @param fields the unknown fields, or {@code null} if there are none
+     * @param reader the reader
      * @return the immutable list
+     * @throws JsonException if two unknown fields have the same tag number
      */
-    public static List<UnknownField> freezeJson(List<UnknownField> fields) {
+    public static List<UnknownField> freezeJson(List<UnknownField> fields, JsonReader reader)
+            throws JsonException {
         if (fields == null) {
             return List.of();
         }
         fields.sort(ORDER);
+        for (int index = 1; index < fields.size(); index++) {
+            int tag = fields.get(index).tagNumber();
+            if (fields.get(index - 1).tagNumber() == tag) {
+                throw Json.repeatedField(reader, Integer.toString(tag));
+            }
+        }
         return List.copyOf(fields);
     }
 

@@ -243,12 +243,10 @@ public final class Node implements Packet, Comparable<Node>, NodeView, NodeViewM
                     value.value = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                 }
                 case "next" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.next != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.next = Node.readJson(reader);
                     }
                 }

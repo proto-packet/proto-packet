@@ -650,17 +650,15 @@ public final class ListFields
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 case "seven" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.seven != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.seven = Lists.U16_LIST.readJson(reader);
                     }
                 }
                 case "eight" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.eight = EIGHT_CODEC.readJson(reader);
                 }
                 default -> {
@@ -687,7 +685,7 @@ public final class ListFields
         if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "six");
         }
-        if ((seen0 & 1L << 6) == 0) {
+        if ((seen0 & 1L << 7) == 0) {
             throw Json.missingField(reader, "eight");
         }
         reader.exit();

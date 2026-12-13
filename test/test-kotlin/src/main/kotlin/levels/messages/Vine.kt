@@ -328,6 +328,7 @@ private constructor(
         fun readJson(reader: JsonReader): Vine {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var length: Int? = null
             var leaf: Leaf? = null
             var bud: Bud? = null
@@ -338,83 +339,63 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "length" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (length != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             length = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                     }
                     "leaf" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (leaf != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             leaf = Leaf.readJson(reader)
                         }
                     }
                     "bud" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (bud != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             bud = Bud.readJson(reader)
                         }
                     }
                     "buds" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (buds != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             buds = BUDS_CODEC.readJson(reader)
                         }
                     }
                     "next" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (next != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             next = Vine.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (length != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         length = Json.decodeBytes(reader, Scalars.U32)
                     }
                     "2" -> {
-                        if (leaf != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         leaf = Json.decodeBytes(reader, Leaf.CODEC)
                     }
                     "3" -> {
-                        if (bud != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         bud = Json.decodeBytes(reader, Bud.CODEC)
                     }
                     "4" -> {
-                        if (buds != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         buds = Json.decodeBytes(reader, BUDS_CODEC)
                     }
                     "5" -> {
-                        if (next != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         next = Json.decodeBytes(reader, Vine.CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -422,7 +403,15 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return Vine(length, leaf, bud, buds, next, Messages.freezeJson(unknownFields), Unit)
+            return Vine(
+                length,
+                leaf,
+                bud,
+                buds,
+                next,
+                Messages.freezeJson(unknownFields, reader),
+                Unit,
+            )
         }
     }
 }

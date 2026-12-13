@@ -176,22 +176,19 @@ class Flags(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "set" -> {
-                            if (set != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             set = reader.nextBoolean()
                         }
                         "count" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (count != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 count = Json.readInt(reader, 0, 0xFF).toByte()
                             }
                         }

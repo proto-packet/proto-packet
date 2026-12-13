@@ -237,6 +237,7 @@ private constructor(
         fun readJson(reader: JsonReader): ProbabilityMessage {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: Probability8? = null
             var two: Probability32? = null
             var unknownFields: List<UnknownField>? = null
@@ -244,35 +245,27 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             one = Scalars.P8.readJson(reader)
                         }
                     }
                     "two" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             two = Scalars.P32.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, Scalars.P8)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = Json.decodeBytes(reader, Scalars.P32)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -280,7 +273,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return ProbabilityMessage(one, two, Messages.freezeJson(unknownFields), Unit)
+            return ProbabilityMessage(one, two, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

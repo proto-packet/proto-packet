@@ -294,17 +294,15 @@ public final class MessageFields
                     value.one = Label.readJson(reader);
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Label.readJson(reader);
                     }
                 }
                 case "three" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                 }
                 default -> {
@@ -316,7 +314,7 @@ public final class MessageFields
         if ((seen0 & 1L << 0) == 0) {
             throw Json.missingField(reader, "one");
         }
-        if ((seen0 & 1L << 1) == 0) {
+        if ((seen0 & 1L << 2) == 0) {
             throw Json.missingField(reader, "three");
         }
         reader.exit();

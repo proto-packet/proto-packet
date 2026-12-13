@@ -237,6 +237,7 @@ private constructor(
         fun readJson(reader: JsonReader): EdgeTags {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var min: Int? = null
             var max: Int? = null
             var unknownFields: List<UnknownField>? = null
@@ -244,35 +245,27 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "min" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (min != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             min = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                     }
                     "max" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (max != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             max = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                     }
                     "1" -> {
-                        if (min != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         min = Json.decodeBytes(reader, Scalars.U32)
                     }
                     "65535" -> {
-                        if (max != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         max = Json.decodeBytes(reader, Scalars.U32)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -280,7 +273,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return EdgeTags(min, max, Messages.freezeJson(unknownFields), Unit)
+            return EdgeTags(min, max, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

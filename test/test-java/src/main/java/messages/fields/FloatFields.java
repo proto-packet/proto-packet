@@ -327,42 +327,35 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
         reader.beginObject();
         FloatFields value = new FloatFields();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasOne) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = Floats.normalize(Json.readF32(reader));
                         value.hasOne = true;
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasTwo) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Floats.normalize(Json.readF64(reader));
                         value.hasTwo = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasOne) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Floats.normalize(Json.decodeBytes(reader, Scalars.F32));
                     value.hasOne = true;
                 }
                 case "2" -> {
-                    if (value.hasTwo) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = Floats.normalize(Json.decodeBytes(reader, Scalars.F64));
                     value.hasTwo = true;
                 }
@@ -372,7 +365,7 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

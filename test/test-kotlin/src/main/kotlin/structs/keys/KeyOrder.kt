@@ -440,67 +440,48 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "signed" -> {
-                            if (signed != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             signed = SIGNED_CODEC.readJson(reader)
                         }
                         "chars" -> {
-                            if (chars != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             chars = CHARS_CODEC.readJson(reader)
                         }
                         "floats" -> {
-                            if (floats != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             floats = FLOATS_CODEC.readJson(reader)
                         }
                         "dates" -> {
-                            if (dates != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             dates = DATES_CODEC.readJson(reader)
                         }
                         "ids" -> {
-                            if (ids != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             ids = IDS_CODEC.readJson(reader)
                         }
                         "lists" -> {
-                            if (lists != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                             lists = LISTS_CODEC.readJson(reader)
                         }
                         "arrays" -> {
-                            if (arrays != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                             arrays = ARRAYS_CODEC.readJson(reader)
                         }
                         "maps" -> {
-                            if (maps != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 7)
                             maps = MAPS_CODEC.readJson(reader)
                         }
                         "pairs" -> {
-                            if (pairs != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 8)
                             pairs = PAIRS_CODEC.readJson(reader)
                         }
                         "labeled" -> {
-                            if (labeled != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 9)
                             labeled = LABELED_CODEC.readJson(reader)
                         }
                         else -> reader.skipValue()

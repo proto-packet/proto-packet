@@ -161,16 +161,15 @@ class NamedFields(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (one != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 one = GeneralFields.readJson(reader)
                             }
                         }

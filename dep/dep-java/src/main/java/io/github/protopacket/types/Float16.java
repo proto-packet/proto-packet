@@ -1,9 +1,5 @@
 package io.github.protopacket.types;
 
-import java.math.BigDecimal;
-import java.math.MathContext;
-import java.math.RoundingMode;
-
 /**
  * A 16-bit float, the value of an {@code f16}, kept as its IEEE 754 bits.
  *
@@ -39,8 +35,8 @@ public final class Float16 implements Comparable<Float16> {
     /** The exponent bias. */
     private static final int BIAS = 15;
 
-    /** The most significant digits of the shortest decimal of a float. */
-    private static final int MAX_DIGITS = 5;
+    /** The mask of the fraction bits. */
+    private static final int FRACTION_MASK = 0x03FF;
 
     /** The bits. */
     private final short bits;
@@ -240,7 +236,7 @@ public final class Float16 implements Comparable<Float16> {
     /**
      * Gets the shortest {@code double} that is read back as the float. (ex: {@code 0.1})
      *
-     * <p>It is the value of the shortest decimal of the float, as a {@code double}.
+     * <p>It uses the exact IEEE 754 rounding interval so asymmetric powers of 2 stay minimal.
      *
      * @return the value
      */
@@ -249,15 +245,115 @@ public final class Float16 implements Comparable<Float16> {
         if (!Double.isFinite(value) || value == 0.0) {
             return value;
         }
-        BigDecimal exact = new BigDecimal(value);
-        for (int digits = 1; digits <= MAX_DIGITS; digits++) {
-            BigDecimal rounded = exact.round(new MathContext(digits, RoundingMode.HALF_EVEN));
-            double shortest = Double.parseDouble(rounded.toString());
-            if (of(shortest).bits == this.bits) {
-                return shortest;
+        int magBits = this.bits & 0x7FFF;
+        boolean isEven = (magBits & 1) == 0;
+        int expField = magBits >>> FRACTION_BITS;
+        long frac = magBits & FRACTION_MASK;
+        long sig;
+        int bitExp;
+        if (expField == 0) {
+            sig = frac;
+            bitExp = 1 - BIAS - FRACTION_BITS;
+        } else {
+            sig = frac | (1L << FRACTION_BITS);
+            bitExp = expField - BIAS - FRACTION_BITS;
+        }
+        boolean asymmetric = expField > 1 && frac == 0;
+        long rVal;
+        long dLo;
+        long dHi;
+        int commonExp;
+        if (asymmetric) {
+            rVal = sig << 2;
+            dLo = 1;
+            dHi = 2;
+            commonExp = bitExp - 2;
+        } else {
+            rVal = sig << 1;
+            dLo = 1;
+            dHi = 1;
+            commonExp = bitExp - 1;
+        }
+
+        long s = 1;
+        if (commonExp >= 0) {
+            rVal <<= commonExp;
+            dLo <<= commonExp;
+            dHi <<= commonExp;
+        } else {
+            s <<= -commonExp;
+        }
+
+        int k = 0;
+        long hi = rVal + dHi;
+        while (hi > 10 * s || (isEven && hi == 10 * s)) {
+            s *= 10;
+            k++;
+        }
+        while (hi < s || (!isEven && hi == s)) {
+            rVal *= 10;
+            dLo *= 10;
+            dHi *= 10;
+            hi = rVal + dHi;
+            k--;
+        }
+
+        long digits = 0;
+        while (true) {
+            long digit = rVal / s;
+            rVal %= s;
+            boolean lowOk = isEven ? rVal <= dLo : rVal < dLo;
+            boolean highOk = isEven ? rVal + dHi >= s : rVal + dHi > s;
+            if (!lowOk && !highOk) {
+                digits = digits * 10 + digit;
+                rVal *= 10;
+                dLo *= 10;
+                dHi *= 10;
+                k--;
+            } else if (lowOk && !highOk) {
+                digits = digits * 10 + digit;
+                break;
+            } else if (!lowOk) {
+                digits = digits * 10 + digit + 1;
+                break;
+            } else {
+                long doubled = rVal << 1;
+                long chosen;
+                if (doubled < s) {
+                    chosen = digit;
+                } else if (doubled > s) {
+                    chosen = digit + 1;
+                } else {
+                    chosen = digit + (digit & 1);
+                }
+                digits = digits * 10 + chosen;
+                break;
             }
         }
-        return value;
+        double mag = k >= 0 ? digits * pow10(k) : digits / pow10(-k);
+        return isNegative() ? -mag : mag;
+    }
+
+    /**
+     * Computes {@code 10.0^exp} for a non-negative {@code exp}.
+     *
+     * @param exp the exponent
+     * @return the power of ten
+     */
+    private static double pow10(int exp) {
+        double result = 1.0;
+        double base = 10.0;
+        int e = exp;
+        while (e > 0) {
+            if ((e & 1) != 0) {
+                result *= base;
+            }
+            e >>>= 1;
+            if (e > 0) {
+                base *= base;
+            }
+        }
+        return result;
     }
 
     //

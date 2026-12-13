@@ -252,12 +252,10 @@ public final class Flags implements Packet, Comparable<Flags>, FlagsView, FlagsV
                     value.set = reader.nextBoolean();
                 }
                 case "count" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasCount) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.count = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasCount = true;
                     }

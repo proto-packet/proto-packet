@@ -229,6 +229,7 @@ private constructor(
         fun readJson(reader: JsonReader): Entry {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var key: String? = null
             var value: Int? = null
             var unknownFields: List<UnknownField>? = null
@@ -236,35 +237,27 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "key" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (key != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             key = reader.nextString()
                         }
                     }
                     "value" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (value != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             value = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                     }
                     "1" -> {
-                        if (key != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         key = Json.decodeBytes(reader, Scalars.STRING)
                     }
                     "2" -> {
-                        if (value != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         value = Json.decodeBytes(reader, Scalars.U32)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -272,7 +265,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return Entry(key, value, Messages.freezeJson(unknownFields), Unit)
+            return Entry(key, value, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

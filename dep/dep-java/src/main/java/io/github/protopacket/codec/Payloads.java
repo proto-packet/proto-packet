@@ -53,16 +53,15 @@ public final class Payloads {
      * @param response the response
      * @param <T> the type of the response
      * @return the encoded response
-     * @throws ServiceException an {@code INTERNAL_SERVER_ERROR}, with the reason, if the response
-     *     can't be encoded
+     * @throws ServiceException an {@code INTERNAL_SERVER_ERROR} without internal details if the
+     *     response can't be encoded
      */
     public static <T> byte[] encodeResponse(Codec<T> codec, Format format, T response)
             throws ServiceException {
         try {
             return encode(codec, format, response);
         } catch (EncodeException error) {
-            throw new ServiceException(
-                    ServiceErrorReason.INTERNAL_SERVER_ERROR, error.getMessage());
+            throw new ServiceException(ServiceErrorReason.INTERNAL_SERVER_ERROR);
         }
     }
 

@@ -592,96 +592,77 @@ public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFie
         reader.beginObject();
         TimeFields value = new TimeFields();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasOne) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = Json.readI64(reader);
                         value.hasOne = true;
                     }
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasTwo) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Json.readI64(reader);
                         value.hasTwo = true;
                     }
                 }
                 case "three" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasThree) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.three = Json.readI64(reader);
                         value.hasThree = true;
                     }
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasFour) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = Json.readDate(reader);
                         value.hasFour = true;
                     }
                 }
                 case "five" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasFive) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.five = Json.readI64(reader);
                         value.hasFive = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasOne) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, Scalars.NANOTIME).nanos();
                     value.hasOne = true;
                 }
                 case "2" -> {
-                    if (value.hasTwo) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = Json.decodeBytes(reader, Scalars.MICROTIME).micros();
                     value.hasTwo = true;
                 }
                 case "3" -> {
-                    if (value.hasThree) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = Json.decodeBytes(reader, Scalars.MILLITIME).millis();
                     value.hasThree = true;
                 }
                 case "4" -> {
-                    if (value.hasFour) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = Json.decodeBytes(reader, Scalars.DATE).days();
                     value.hasFour = true;
                 }
                 case "5" -> {
-                    if (value.hasFive) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = Json.decodeBytes(reader, Scalars.DURATION).nanos();
                     value.hasFive = true;
                 }
@@ -691,7 +672,7 @@ public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFie
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

@@ -381,43 +381,32 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
         reader.beginObject();
         ListFields value = new ListFields();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = ONE_CODEC.readJson(reader);
                 }
                 case "two" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = TWO_CODEC.readJson(reader);
                 }
                 case "three" -> {
-                    if (value.three != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = THREE_CODEC.readJson(reader);
                 }
                 case "1" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, ONE_CODEC);
                 }
                 case "2" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = Json.decodeBytes(reader, TWO_CODEC);
                 }
                 case "3" -> {
-                    if (value.three != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = Json.decodeBytes(reader, THREE_CODEC);
                 }
                 default -> {
@@ -426,7 +415,7 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

@@ -183,25 +183,20 @@ class FlagHolder(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "first" -> {
-                            if (first != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             first = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "flags" -> {
-                            if (flags != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             flags = Flags.readJson(reader)
                         }
                         "last" -> {
-                            if (last != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             last = reader.nextBoolean()
                         }
                         else -> reader.skipValue()

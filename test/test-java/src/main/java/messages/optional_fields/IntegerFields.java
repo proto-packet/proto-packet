@@ -902,127 +902,88 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
         reader.beginObject();
         IntegerFields value = new IntegerFields();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = ONE_CODEC.readJson(reader);
                 }
                 case "two" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = TWO_CODEC.readJson(reader);
                 }
                 case "three" -> {
-                    if (value.three != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = THREE_CODEC.readJson(reader);
                 }
                 case "four" -> {
-                    if (value.four != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = FOUR_CODEC.readJson(reader);
                 }
                 case "five" -> {
-                    if (value.five != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = FIVE_CODEC.readJson(reader);
                 }
                 case "six" -> {
-                    if (value.six != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 case "seven" -> {
-                    if (value.seven != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.seven = SEVEN_CODEC.readJson(reader);
                 }
                 case "eight" -> {
-                    if (value.eight != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.eight = EIGHT_CODEC.readJson(reader);
                 }
                 case "nine" -> {
-                    if (value.nine != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 8);
                     value.nine = NINE_CODEC.readJson(reader);
                 }
                 case "ten" -> {
-                    if (value.ten != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 9);
                     value.ten = TEN_CODEC.readJson(reader);
                 }
                 case "1" -> {
-                    if (value.one != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, ONE_CODEC);
                 }
                 case "2" -> {
-                    if (value.two != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.two = Json.decodeBytes(reader, TWO_CODEC);
                 }
                 case "3" -> {
-                    if (value.three != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = Json.decodeBytes(reader, THREE_CODEC);
                 }
                 case "4" -> {
-                    if (value.four != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = Json.decodeBytes(reader, FOUR_CODEC);
                 }
                 case "5" -> {
-                    if (value.five != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = Json.decodeBytes(reader, FIVE_CODEC);
                 }
                 case "6" -> {
-                    if (value.six != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = Json.decodeBytes(reader, SIX_CODEC);
                 }
                 case "7" -> {
-                    if (value.seven != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.seven = Json.decodeBytes(reader, SEVEN_CODEC);
                 }
                 case "8" -> {
-                    if (value.eight != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.eight = Json.decodeBytes(reader, EIGHT_CODEC);
                 }
                 case "9" -> {
-                    if (value.nine != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 8);
                     value.nine = Json.decodeBytes(reader, NINE_CODEC);
                 }
                 case "10" -> {
-                    if (value.ten != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 9);
                     value.ten = Json.decodeBytes(reader, TEN_CODEC);
                 }
                 default -> {
@@ -1031,7 +992,7 @@ public final class IntegerFields implements Packet, Comparable<IntegerFields>, I
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

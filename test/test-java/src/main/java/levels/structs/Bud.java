@@ -188,16 +188,15 @@ public final class Bud implements Packet, Comparable<Bud>, BudView, BudViewMut {
             return value;
         }
         reader.beginObject();
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "leaf" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.leaf != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.leaf = Leaf.readJson(reader);
                     }
                 }

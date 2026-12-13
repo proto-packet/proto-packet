@@ -238,6 +238,16 @@ public final class JsonReader {
                 this.index = index;
                 throw error("a control character in a string");
             }
+            if (Character.isSurrogate(c)) {
+                if (Character.isHighSurrogate(c)
+                        && index + 1 < text.length()
+                        && Character.isLowSurrogate(text.charAt(index + 1))) {
+                    index++;
+                } else {
+                    this.index = index;
+                    throw error("a lone surrogate in a string");
+                }
+            }
         }
         this.index = text.length();
         throw error("an unexpected end in a string");
@@ -267,6 +277,17 @@ public final class JsonReader {
                 throw error("a control character in a string");
             }
             if (c != '\\') {
+                if (Character.isSurrogate(c)) {
+                    if (Character.isHighSurrogate(c)
+                            && index < text.length()
+                            && Character.isLowSurrogate(text.charAt(index))) {
+                        value.append(c);
+                        value.append(text.charAt(index++));
+                        continue;
+                    }
+                    this.index = index - 1;
+                    throw error("a lone surrogate in a string");
+                }
                 value.append(c);
                 continue;
             }

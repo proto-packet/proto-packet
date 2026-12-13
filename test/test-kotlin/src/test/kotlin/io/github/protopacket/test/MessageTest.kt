@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import structs.optional_fields.FloatFields
 
 /** Tests the generated messages. */
 class MessageTest {
@@ -88,5 +89,29 @@ class MessageTest {
         assertEquals("""{"new":2,"unknown_fields":1}""", names.toJson())
         assertEquals(listOf<UnknownField>(), names.unknownFields)
         assertEquals(names, FunctionNames.decode(names.encode()))
+    }
+
+    @Test
+    fun duplicateNullOptionalFieldsAreRejected() {
+        val bytes: String = Base64.getEncoder().encodeToString(byteArrayOf(7, 0, 0, 0))
+        for (json in
+            listOf(
+                """{"id":1,"id":null}""",
+                """{"id":null,"id":1}""",
+                """{"id":null,"id":null}""",
+                """{"id":null,"2":"$bytes"}""",
+                """{"2":"$bytes","id":null}""",
+                """{"9":"AQ==","9":"AQ=="}""",
+            )) {
+            assertThrows(JsonException::class.java, { VersionOne.fromJson(json) }, json)
+        }
+        for (json in
+            listOf(
+                """{"one":1.0,"one":null}""",
+                """{"one":null,"one":1.0}""",
+                """{"one":null,"one":null}""",
+            )) {
+            assertThrows(JsonException::class.java, { FloatFields.fromJson(json) }, json)
+        }
     }
 }

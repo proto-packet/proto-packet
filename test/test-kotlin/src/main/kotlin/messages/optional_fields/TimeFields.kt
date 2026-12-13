@@ -343,6 +343,7 @@ private constructor(
         fun readJson(reader: JsonReader): TimeFields {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: Optional<Nanotime>? = null
             var two: Optional<Microtime>? = null
             var three: Optional<Millitime>? = null
@@ -353,63 +354,43 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = ONE_CODEC.readJson(reader)
                     }
                     "two" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = TWO_CODEC.readJson(reader)
                     }
                     "three" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         three = THREE_CODEC.readJson(reader)
                     }
                     "four" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         four = FOUR_CODEC.readJson(reader)
                     }
                     "five" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         five = FIVE_CODEC.readJson(reader)
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, ONE_CODEC)
                     }
                     "2" -> {
-                        if (two != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         two = Json.decodeBytes(reader, TWO_CODEC)
                     }
                     "3" -> {
-                        if (three != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         three = Json.decodeBytes(reader, THREE_CODEC)
                     }
                     "4" -> {
-                        if (four != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         four = Json.decodeBytes(reader, FOUR_CODEC)
                     }
                     "5" -> {
-                        if (five != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                         five = Json.decodeBytes(reader, FIVE_CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -417,7 +398,15 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return TimeFields(one, two, three, four, five, Messages.freezeJson(unknownFields), Unit)
+            return TimeFields(
+                one,
+                two,
+                three,
+                four,
+                five,
+                Messages.freezeJson(unknownFields, reader),
+                Unit,
+            )
         }
     }
 }

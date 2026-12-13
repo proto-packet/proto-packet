@@ -212,29 +212,24 @@ class MessageFields(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             one = Label.readJson(reader)
                         }
                         "two" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (two != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 two = Label.readJson(reader)
                             }
                         }
                         "three" -> {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         else -> reader.skipValue()

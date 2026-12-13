@@ -550,89 +550,70 @@ public final class Vine implements Packet, Comparable<Vine>, VineView {
         reader.beginObject();
         Vine value = new Vine();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "length" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasLength) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.length = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasLength = true;
                     }
                 }
                 case "leaf" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.leaf != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.leaf = Leaf.readJson(reader);
                     }
                 }
                 case "bud" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.bud != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.bud = Bud.readJson(reader);
                     }
                 }
                 case "buds" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.buds != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.buds = BUDS_CODEC.readJson(reader);
                     }
                 }
                 case "next" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.next != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.next = Vine.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.hasLength) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.length = Json.decodeBytes(reader, Scalars.U32);
                     value.hasLength = true;
                 }
                 case "2" -> {
-                    if (value.leaf != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.leaf = Json.decodeBytes(reader, Leaf.CODEC);
                 }
                 case "3" -> {
-                    if (value.bud != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.bud = Json.decodeBytes(reader, Bud.CODEC);
                 }
                 case "4" -> {
-                    if (value.buds != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.buds = Json.decodeBytes(reader, BUDS_CODEC);
                 }
                 case "5" -> {
-                    if (value.next != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.next = Json.decodeBytes(reader, Vine.CODEC);
                 }
                 default -> {
@@ -641,7 +622,7 @@ public final class Vine implements Packet, Comparable<Vine>, VineView {
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

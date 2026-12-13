@@ -244,24 +244,21 @@ public final class TimeOfDayMessage
         reader.beginObject();
         TimeOfDayMessage value = new TimeOfDayMessage();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "one" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasOne) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.one = Json.readTimeOfDay(reader);
                         value.hasOne = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasOne) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.one = Json.decodeBytes(reader, Scalars.TIME_OF_DAY).nanos();
                     value.hasOne = true;
                 }
@@ -271,7 +268,7 @@ public final class TimeOfDayMessage
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

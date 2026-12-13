@@ -439,75 +439,56 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             one = Scalars.F16.readJson(reader)
                         }
                         "two" -> {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             two = Scalars.F128.readJson(reader)
                         }
                         "three" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (three != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 three = Scalars.F16.readJson(reader)
                             }
                         }
                         "four" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (four != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 four = Scalars.F128.readJson(reader)
                             }
                         }
                         "five" -> {
-                            if (five != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             five = FIVE_CODEC.readJson(reader)
                         }
                         "six" -> {
-                            if (six != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                             six = SIX_CODEC.readJson(reader)
                         }
                         "seven" -> {
-                            if (seven != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                             seven = SEVEN_CODEC.readJson(reader)
                         }
                         "eight" -> {
-                            if (eight != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 7)
                             eight = EIGHT_CODEC.readJson(reader)
                         }
                         "nine" -> {
-                            if (nine != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 8)
                             nine = NINE_CODEC.readJson(reader)
                         }
                         "ten" -> {
-                            if (ten != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 9)
                             ten = TEN_CODEC.readJson(reader)
                         }
                         else -> reader.skipValue()

@@ -83,13 +83,21 @@ public final class Fixeds {
      * @return the decimal with the scale, or {@code null} if it has more digits
      */
     private static BigDecimal scaledOrNull(BigDecimal value, int precision, int scale) {
-        BigDecimal scaled;
-        try {
-            scaled = value.setScale(scale, RoundingMode.UNNECESSARY);
-        } catch (ArithmeticException e) {
+        if (value.signum() == 0) {
+            return BigDecimal.ZERO.setScale(scale, RoundingMode.UNNECESSARY);
+        }
+        if ((long) value.precision() - (long) value.scale() > (long) precision - (long) scale) {
             return null;
         }
-        return scaled.precision() <= precision || scaled.signum() == 0 ? scaled : null;
+        BigDecimal candidate = value;
+        if (candidate.scale() > scale) {
+            candidate = candidate.stripTrailingZeros();
+            if (candidate.scale() > scale) {
+                return null;
+            }
+        }
+        BigDecimal scaled = candidate.setScale(scale, RoundingMode.UNNECESSARY);
+        return scaled.precision() <= precision ? scaled : null;
     }
 
     /**
@@ -133,7 +141,23 @@ public final class Fixeds {
                         || !isDigits(text, point + 1, text.length()))) {
             return null;
         }
-        return scaledOrNull(new BigDecimal(text), precision, scale);
+        int firstNonZero = start;
+        while (firstNonZero < integerEnd && text.charAt(firstNonZero) == '0') {
+            firstNonZero++;
+        }
+        if (integerEnd - firstNonZero > precision - scale) {
+            return null;
+        }
+        String trimmed;
+        if (firstNonZero == start) {
+            trimmed = text;
+        } else {
+            String intPart =
+                    firstNonZero == integerEnd ? "0" : text.substring(firstNonZero, integerEnd);
+            String fracPart = point < 0 ? "" : text.substring(point);
+            trimmed = (start == 1 ? "-" : "") + intPart + fracPart;
+        }
+        return scaledOrNull(new BigDecimal(trimmed), precision, scale);
     }
 
     /**

@@ -154,19 +154,16 @@ class Padded(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "small" -> {
-                            if (small != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             small = Json.readInt(reader, 0, 0xFF).toByte()
                         }
                         "large" -> {
-                            if (large != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             large = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                         }
                         else -> reader.skipValue()

@@ -198,25 +198,20 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "flags" -> {
-                            if (flags != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             flags = FLAGS_CODEC.readJson(reader)
                         }
                         "empties" -> {
-                            if (empties != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             empties = EMPTIES_CODEC.readJson(reader)
                         }
                         "last" -> {
-                            if (last != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             last = reader.nextBoolean()
                         }
                         else -> reader.skipValue()

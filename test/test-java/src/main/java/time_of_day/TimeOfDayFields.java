@@ -443,26 +443,24 @@ public final class TimeOfDayFields
                     value.one = Json.readTimeOfDay(reader);
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasTwo) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Json.readTimeOfDay(reader);
                         value.hasTwo = true;
                     }
                 }
                 case "three" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = THREE_CODEC.readJson(reader);
                 }
                 case "four" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = FOUR_CODEC.readJson(reader);
                 }
                 case "five" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = FIVE_CODEC.readJson(reader);
                 }
                 default -> {
@@ -474,13 +472,13 @@ public final class TimeOfDayFields
         if ((seen0 & 1L << 0) == 0) {
             throw Json.missingField(reader, "one");
         }
-        if ((seen0 & 1L << 1) == 0) {
+        if ((seen0 & 1L << 2) == 0) {
             throw Json.missingField(reader, "three");
         }
-        if ((seen0 & 1L << 2) == 0) {
+        if ((seen0 & 1L << 3) == 0) {
             throw Json.missingField(reader, "four");
         }
-        if ((seen0 & 1L << 3) == 0) {
+        if ((seen0 & 1L << 4) == 0) {
             throw Json.missingField(reader, "five");
         }
         reader.exit();

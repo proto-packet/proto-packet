@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import io.github.protopacket.DecodeException;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.types.UnknownField;
 
@@ -14,6 +15,8 @@ import messages.versions.VersionOne;
 import messages.versions.VersionTwo;
 
 import org.junit.jupiter.api.Test;
+
+import structs.optional_fields.FloatFields;
 
 import java.util.List;
 import java.util.Optional;
@@ -75,5 +78,34 @@ class MessageTest {
     void orderIsTheOrderOfTheBytes() {
         assertTrue(new VersionOne().compareTo(new VersionOne().withId(0)) < 0);
         assertEquals(0, new VersionOne().withId(1).compareTo(new VersionOne().withId(1)));
+    }
+
+    @Test
+    void hardeningChecks() {
+        // impossible highCount > 65471 fails with INVALID_MESSAGE even on short input
+        byte[] impossibleHigh = new byte[] {(byte) 0xFF, (byte) 0xFF, 0, 0, 0, 0, 0, 0, 0, 0};
+        DecodeException error =
+                assertThrows(DecodeException.class, () -> VersionOne.decode(impossibleHigh));
+        assertEquals(DecodeException.Reason.INVALID_MESSAGE, error.reason());
+
+        // duplicate null optional fields are rejected in messages and structs
+        String encodedId = java.util.Base64.getEncoder().encodeToString(new byte[] {7, 0, 0, 0});
+        for (String json :
+                List.of(
+                        "{\"id\":1,\"id\":null}",
+                        "{\"id\":null,\"id\":1}",
+                        "{\"id\":null,\"id\":null}",
+                        "{\"id\":null,\"2\":\"" + encodedId + "\"}",
+                        "{\"2\":\"" + encodedId + "\",\"id\":null}",
+                        "{\"9\":\"AQ==\",\"9\":\"AQ==\"}")) {
+            assertThrows(JsonException.class, () -> VersionOne.fromJson(json), json);
+        }
+        for (String json :
+                List.of(
+                        "{\"one\":1.0,\"one\":null}",
+                        "{\"one\":null,\"one\":1.0}",
+                        "{\"one\":null,\"one\":null}")) {
+            assertThrows(JsonException.class, () -> FloatFields.fromJson(json), json);
+        }
     }
 }

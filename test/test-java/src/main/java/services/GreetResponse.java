@@ -227,23 +227,20 @@ public final class GreetResponse implements Packet, Comparable<GreetResponse>, G
         reader.beginObject();
         GreetResponse value = new GreetResponse();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "greeting" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.greeting != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.greeting = reader.nextString();
                     }
                 }
                 case "1" -> {
-                    if (value.greeting != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.greeting = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 default -> {
@@ -252,7 +249,7 @@ public final class GreetResponse implements Packet, Comparable<GreetResponse>, G
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

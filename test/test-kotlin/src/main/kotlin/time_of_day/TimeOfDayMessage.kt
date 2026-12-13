@@ -203,25 +203,22 @@ private constructor(
         fun readJson(reader: JsonReader): TimeOfDayMessage {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var one: TimeOfDay? = null
             var unknownFields: List<UnknownField>? = null
             while (reader.hasNext()) {
                 val name: String = reader.nextName()
                 when (name) {
                     "one" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             one = TimeOfDay(Json.readTimeOfDay(reader))
                         }
                     }
                     "1" -> {
-                        if (one != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         one = Json.decodeBytes(reader, Scalars.TIME_OF_DAY)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -229,7 +226,7 @@ private constructor(
             }
             reader.endObject()
             reader.exit()
-            return TimeOfDayMessage(one, Messages.freezeJson(unknownFields), Unit)
+            return TimeOfDayMessage(one, Messages.freezeJson(unknownFields, reader), Unit)
         }
     }
 }

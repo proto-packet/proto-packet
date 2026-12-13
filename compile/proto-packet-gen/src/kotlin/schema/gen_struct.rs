@@ -477,30 +477,27 @@ impl KotlinGenerator {
     ///
     /// # Note
     /// - A `null` is an absent value, unless the type of a value is optional.
-    /// - A field read before is an error, unless it was `null`.
+    /// - A field read before is an error, even if it was `null`.
     pub(crate) fn gen_field_json_case(
         &self,
         file: &KotlinFile,
         locals: &Locals,
         field: &StoredField,
         local: &str,
+        mask: &str,
+        bit: usize,
     ) -> WhenCase {
         let reader: &str = locals.reader.as_str();
+        let json: String = file.rt("codec.Json");
         let read: String = self.read_json_value(file, &field.kind, field.type_tag(), reader);
-        let set: Block = Block::default()
-            .with_statement(
-                IfStatement::from(format!("{local} != null")).with_success_statements(
-                    Block::default().with_literal(format!(
-                        "throw {}.repeatedField({reader}, {})",
-                        file.rt("codec.Json"),
-                        locals.name
-                    )),
-                ),
-            )
-            .with_literal(format!("{local} = {read}"));
-        let case: WhenCase = WhenCase::from(format!("\"{}\"", field.field.schema_name));
+        let mark: String = format!(
+            "{mask} = {json}.seen({reader}, {}, {mask}, 1L shl {bit})",
+            locals.name
+        );
+        let case: WhenCase =
+            WhenCase::from(format!("\"{}\"", field.field.schema_name)).with_literal(mark);
         if !field.is_optional() || matches!(field.type_tag(), TypeTag::Option { .. }) {
-            return self.with_block(case, set);
+            return case.with_literal(format!("{local} = {read}"));
         }
         case.with_statement(
             IfStatement::from(format!(
@@ -508,20 +505,8 @@ impl KotlinGenerator {
                 file.rt("json.JsonReader")
             ))
             .with_success_statements(Block::default().with_literal(format!("{reader}.nextNull()")))
-            .with_else_statements(set),
+            .with_else_statements(Block::default().with_literal(format!("{local} = {read}"))),
         )
-    }
-
-    /// Adds the statements of the `block` to the `target`.
-    pub(crate) fn with_block<S>(&self, target: S, block: Block) -> S
-    where
-        S: WithStatements,
-    {
-        let mut target: S = target;
-        for statement in Vec::from(block) {
-            target.add_boxed_statement(statement);
-        }
-        target
     }
 
     /// Gets the statements that read the JSON array of a struct's `fields` to their `locals`.
@@ -581,14 +566,17 @@ impl KotlinGenerator {
         let mut function: Function = self
             .gen_read_json_signature(file, locals)
             .with_literal(format!("{reader}.enter()"));
+        let seen_names: Vec<String> = (0..fields.len().div_ceil(64))
+            .map(|mask: usize| file.local(format!("seen{mask}").as_str()))
+            .collect();
+        let mut taken: Vec<&String> = locals.read_json_locals().to_vec();
+        taken.extend(seen_names.iter());
         let local_names: Vec<String> = fields
             .iter()
-            .map(|field: &StoredField| {
-                locals.field_local(self, field.name(), &locals.read_json_locals())
-            })
+            .map(|field: &StoredField| locals.field_local(self, field.name(), &taken))
             .collect();
         let mut when: WhenStatement = WhenStatement::from(name);
-        for (field, local) in fields.iter().zip(&local_names) {
+        for (index, (field, local)) in fields.iter().zip(&local_names).enumerate() {
             let kotlin_type: String = self.ref_type(file, field.type_tag());
             function.add_statement(
                 VarInit::from((
@@ -597,7 +585,14 @@ impl KotlinGenerator {
                 ))
                 .with_mutable(),
             );
-            when.add_when_case(self.gen_field_json_case(file, locals, field, local.as_str()));
+            when.add_when_case(self.gen_field_json_case(
+                file,
+                locals,
+                field,
+                local.as_str(),
+                seen_names[index / 64].as_str(),
+                index % 64,
+            ));
         }
         when.add_when_case(WhenCase::from("else").with_expression(format!("{reader}.skipValue()")));
         let mut loop_: WhileLoop = WhileLoop::from(format!("{reader}.hasNext()"));
@@ -611,8 +606,14 @@ impl KotlinGenerator {
             )));
             loop_.add_statement(when);
         }
-        let object: Block = Block::default()
-            .with_literal(format!("{reader}.beginObject()"))
+        let mut object: Block = Block::default().with_literal(format!("{reader}.beginObject()"));
+        for seen_name in &seen_names {
+            object.add_statement(
+                VarInit::from((Var::from((seen_name.as_str(), file.kt("Long"))), "0L"))
+                    .with_mutable(),
+            );
+        }
+        object = object
             .with_statement(loop_)
             .with_literal(format!("{reader}.endObject()"));
         function.add_statement(

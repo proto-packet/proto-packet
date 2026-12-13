@@ -133,13 +133,12 @@ class Int(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "fun" -> {
-                            if (fun_ != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             fun_ = Json.readInt(reader, -0x8000_0000L, 0x7FFF_FFFF).toInt()
                         }
                         else -> reader.skipValue()

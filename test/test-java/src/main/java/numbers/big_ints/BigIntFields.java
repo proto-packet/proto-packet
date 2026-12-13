@@ -519,29 +519,27 @@ public final class BigIntFields
                     value.one = Scalars.BIG_INT.readJson(reader);
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Scalars.BIG_INT.readJson(reader);
                     }
                 }
                 case "three" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = THREE_CODEC.readJson(reader);
                 }
                 case "four" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.four = FOUR_CODEC.readJson(reader);
                 }
                 case "five" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     value.five = FIVE_CODEC.readJson(reader);
                 }
                 case "six" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 default -> {
@@ -553,16 +551,16 @@ public final class BigIntFields
         if ((seen0 & 1L << 0) == 0) {
             throw Json.missingField(reader, "one");
         }
-        if ((seen0 & 1L << 1) == 0) {
+        if ((seen0 & 1L << 2) == 0) {
             throw Json.missingField(reader, "three");
         }
-        if ((seen0 & 1L << 2) == 0) {
+        if ((seen0 & 1L << 3) == 0) {
             throw Json.missingField(reader, "four");
         }
-        if ((seen0 & 1L << 3) == 0) {
+        if ((seen0 & 1L << 4) == 0) {
             throw Json.missingField(reader, "five");
         }
-        if ((seen0 & 1L << 4) == 0) {
+        if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "six");
         }
         reader.exit();

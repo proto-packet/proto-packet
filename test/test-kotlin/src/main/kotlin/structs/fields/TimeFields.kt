@@ -229,37 +229,28 @@ class TimeFields(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             one = Nanotime(Json.readI64(reader))
                         }
                         "two" -> {
-                            if (two != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             two = Microtime(Json.readI64(reader))
                         }
                         "three" -> {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             three = Millitime(Json.readI64(reader))
                         }
                         "four" -> {
-                            if (four != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             four = Date(Json.readDate(reader))
                         }
                         "five" -> {
-                            if (five != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             five = Duration(Json.readI64(reader))
                         }
                         else -> reader.skipValue()

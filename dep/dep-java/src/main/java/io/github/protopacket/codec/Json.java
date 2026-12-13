@@ -177,7 +177,7 @@ public final class Json {
             return parseLarge(reader, reader.nextString(), isSigned, bits);
         }
         String number = reader.nextNumber();
-        if (!isInteger(number) || number.equals("-0")) {
+        if (!isInteger(number) || number.equals("-0") || number.length() > 20) {
             throw reader.error("a number that is not an integer: " + number);
         }
         BigInteger value = new BigInteger(number);
@@ -188,7 +188,7 @@ public final class Json {
     }
 
     /**
-     * Parses a large integer from its decimal text, with an optional sign.
+     * Parses a large integer from its decimal text, with an optional {@code -} when signed.
      *
      * @param reader the reader
      * @param text the text
@@ -199,10 +199,8 @@ public final class Json {
      */
     private static BigInteger parseLarge(JsonReader reader, String text, boolean isSigned, int bits)
             throws JsonException {
-        int start = 0;
-        if (!text.isEmpty() && (text.charAt(0) == '+' || (isSigned && text.charAt(0) == '-'))) {
-            start = 1;
-        }
+        boolean negative = isSigned && text.startsWith("-");
+        int start = negative ? 1 : 0;
         if (start == text.length()) {
             throw reader.error("not an integer: " + text);
         }
@@ -212,7 +210,19 @@ public final class Json {
                 throw reader.error("not an integer: " + text);
             }
         }
-        return checkLarge(reader, new BigInteger(text), isSigned, bits, text);
+        int firstNonZero = start;
+        while (firstNonZero < text.length() && text.charAt(firstNonZero) == '0') {
+            firstNonZero++;
+        }
+        if (firstNonZero == text.length()) {
+            return BigInteger.ZERO;
+        }
+        int maxDigits = bits == 64 ? 20 : 39;
+        if (text.length() - firstNonZero > maxDigits) {
+            throw reader.error("an integer out of range: " + text);
+        }
+        String trimmed = (negative ? "-" : "") + text.substring(firstNonZero);
+        return checkLarge(reader, new BigInteger(trimmed), isSigned, bits, text);
     }
 
     /**
@@ -354,7 +364,7 @@ public final class Json {
         if (Double.isInfinite(value)) {
             throw reader.error("a number out of range: " + number);
         }
-        return value;
+        return value == 0.0 ? 0.0 : value;
     }
 
     /**
@@ -380,7 +390,7 @@ public final class Json {
         if (Double.isInfinite(value) || Float.isInfinite(result)) {
             throw reader.error("a number out of range: " + number);
         }
-        return result;
+        return result == 0.0f ? 0.0f : result;
     }
 
     /**
@@ -510,7 +520,8 @@ public final class Json {
      * @throws JsonException if the text is not an integer
      */
     public static BigInteger keyBigInt(JsonReader reader, String text) throws JsonException {
-        int start = text.startsWith("-") ? 1 : 0;
+        boolean negative = text.startsWith("-");
+        int start = negative ? 1 : 0;
         if (start == text.length()) {
             throw reader.error("not an integer: " + text);
         }
@@ -520,7 +531,17 @@ public final class Json {
                 throw reader.error("not an integer: " + text);
             }
         }
-        return new BigInteger(text);
+        int firstNonZero = start;
+        while (firstNonZero < text.length() && text.charAt(firstNonZero) == '0') {
+            firstNonZero++;
+        }
+        if (firstNonZero == text.length()) {
+            return BigInteger.ZERO;
+        }
+        if (firstNonZero == start) {
+            return new BigInteger(text);
+        }
+        return new BigInteger((negative ? "-" : "") + text.substring(firstNonZero));
     }
 
     /**
@@ -531,7 +552,7 @@ public final class Json {
      * @return the integer, or {@code null} if the number is not one
      */
     private static BigInteger integer(String number) {
-        if (!isInteger(number) || number.equals("-0")) {
+        if (!isInteger(number) || number.equals("-0") || number.length() > 20) {
             return null;
         }
         BigInteger value = new BigInteger(number);
@@ -606,7 +627,11 @@ public final class Json {
         if (text.isEmpty() || text.length() != Character.charCount(text.codePointAt(0))) {
             throw reader.error("not one character: " + text);
         }
-        return text.codePointAt(0);
+        int codePoint = text.codePointAt(0);
+        if (codePoint >= Character.MIN_SURROGATE && codePoint <= Character.MAX_SURROGATE) {
+            throw reader.error("not one character: " + text);
+        }
+        return codePoint;
     }
 
     /**

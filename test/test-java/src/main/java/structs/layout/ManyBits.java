@@ -620,12 +620,10 @@ public final class ManyBits implements Packet, Comparable<ManyBits>, ManyBitsVie
                     value.nine = reader.nextBoolean();
                 }
                 case "ten" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 9);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasTen) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.ten = reader.nextBoolean();
                         value.hasTen = true;
                     }

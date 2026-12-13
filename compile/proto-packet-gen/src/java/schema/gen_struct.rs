@@ -527,29 +527,33 @@ impl JavaGenerator {
         locals: &Locals,
         field: &StoredField,
         kind: &ValueKind,
+        mask: &str,
+        bit: usize,
     ) -> SwitchCase {
         let reader: &str = locals.reader.as_str();
         let value: &str = locals.value.as_str();
+        let json: String = file.rt("codec.Json");
         let read: String = self.read_json_value(file, kind, field.field.type_tag, reader);
-        let mut set: Block = Block::default().with_statement(
-            IfStatement::from(field.is_present(value)).with_success_statements(
-                Block::default().with_semi(format!(
-                    "throw {}.repeatedField({reader}, {})",
-                    file.rt("codec.Json"),
-                    locals.name
-                )),
-            ),
+        let mark: String = format!(
+            "{mask} = {json}.seen({reader}, {}, {mask}, 1L << {bit})",
+            locals.name
         );
-        set.add_semi(format!("{} = {read}", field.stored(value)));
-        if field.has_flag() {
-            set.add_semi(format!("{value}.{} = true", field.field.has()));
-        }
-        let case: SwitchCase = SwitchCase::from(format!("\"{}\"", field.field.schema_name));
+        let mut case: SwitchCase =
+            SwitchCase::from(format!("\"{}\"", field.field.schema_name)).with_semi(mark);
         if matches!(
             field.field.type_tag,
             proto_packet_tree::TypeTag::Option { .. }
         ) {
-            return case.with_statement(set);
+            case.add_semi(format!("{} = {read}", field.stored(value)));
+            if field.has_flag() {
+                case.add_semi(format!("{value}.{} = true", field.field.has()));
+            }
+            return case;
+        }
+        let mut set: Block =
+            Block::default().with_semi(format!("{} = {read}", field.stored(value)));
+        if field.has_flag() {
+            set.add_semi(format!("{value}.{} = true", field.field.has()));
         }
         case.with_statement(
             IfStatement::from(format!(
@@ -629,27 +633,24 @@ impl JavaGenerator {
             .with_semi(format!("{0} {value} = new {0}()", file.type_name()))
             .with_statement(self.gen_struct_read_json_array(file, locals, fields))
             .with_semi(format!("{reader}.beginObject()"));
-        let required: Vec<&LaidField> = fields
-            .iter()
-            .filter(|field: &&LaidField| !field.stored.field.is_optional)
-            .collect();
         let seen = |index: usize| -> String { file.local(format!("seen{}", index / 64).as_str()) };
-        for mask in 0..required.len().div_ceil(64) {
+        for mask in 0..fields.len().div_ceil(64) {
             function.add_semi(format!("long {} = 0", seen(mask * 64)));
         }
         let mut switch: SwitchStatement = SwitchStatement::from(name);
-        let mut index: usize = 0;
-        for field in fields {
+        for (index, field) in fields.iter().enumerate() {
             let stored: &StoredField = &field.stored;
+            let mask: String = seen(index);
             if stored.field.is_optional {
                 switch.add_switch_case(self.gen_optional_json_case(
                     file,
                     locals,
                     stored,
                     &field.kind,
+                    mask.as_str(),
+                    index % 64,
                 ));
             } else {
-                let mask: String = seen(index);
                 let read: String =
                     self.read_json_value(file, &field.kind, stored.field.type_tag, reader);
                 switch.add_switch_case(
@@ -660,7 +661,6 @@ impl JavaGenerator {
                         ))
                         .with_semi(format!("{} = {read}", stored.stored(value))),
                 );
-                index += 1;
             }
         }
         switch.add_switch_case(SwitchCase::default().with_semi(format!("{reader}.skipValue()")));
@@ -679,14 +679,16 @@ impl JavaGenerator {
         }
         function.add_statement(loop_);
         function.add_semi(format!("{reader}.endObject()"));
-        for (index, field) in required.iter().enumerate() {
-            function.add_statement(
-                IfStatement::from(format!("({} & 1L << {}) == 0", seen(index), index % 64))
-                    .with_success_statements(Block::default().with_semi(format!(
-                        "throw {json}.missingField({reader}, \"{}\")",
-                        field.stored.field.schema_name
-                    ))),
-            );
+        for (index, field) in fields.iter().enumerate() {
+            if !field.stored.field.is_optional {
+                function.add_statement(
+                    IfStatement::from(format!("({} & 1L << {}) == 0", seen(index), index % 64))
+                        .with_success_statements(Block::default().with_semi(format!(
+                            "throw {json}.missingField({reader}, \"{}\")",
+                            field.stored.field.schema_name
+                        ))),
+                );
+            }
         }
         function
             .with_semi(format!("{reader}.exit()"))

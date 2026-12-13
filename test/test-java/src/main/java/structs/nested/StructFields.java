@@ -375,26 +375,22 @@ public final class StructFields
                     value.one = Point.readJson(reader);
                 }
                 case "two" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.two != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.two = Point.readJson(reader);
                     }
                 }
                 case "three" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.three = SpecialTypes.readJson(reader);
                 }
                 case "four" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.four != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.four = SpecialTypes.readJson(reader);
                     }
                 }
@@ -407,7 +403,7 @@ public final class StructFields
         if ((seen0 & 1L << 0) == 0) {
             throw Json.missingField(reader, "one");
         }
-        if ((seen0 & 1L << 1) == 0) {
+        if ((seen0 & 1L << 2) == 0) {
             throw Json.missingField(reader, "three");
         }
         reader.exit();

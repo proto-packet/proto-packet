@@ -298,45 +298,36 @@ private constructor(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
-                            if (one != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             one = Point.readJson(reader)
                         }
                         "two" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (two != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 two = Point.readJson(reader)
                             }
                         }
                         "three" -> {
-                            if (three != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             three = THREE_CODEC.readJson(reader)
                         }
                         "four" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (four != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 four = FOUR_CODEC.readJson(reader)
                             }
                         }
                         "five" -> {
-                            if (five != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             five = Color.readJson(reader)
                         }
                         else -> reader.skipValue()

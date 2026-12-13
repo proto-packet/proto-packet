@@ -709,33 +709,31 @@ public final class FixedFields
                     value.four = Scalars.fixed(1, 0).readJson(reader);
                 }
                 case "five" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.five != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.five = Scalars.fixed(10, 2).readJson(reader);
                     }
                 }
                 case "six" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 4);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
                     value.six = SIX_CODEC.readJson(reader);
                 }
                 case "seven" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 5);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
                     value.seven = SEVEN_CODEC.readJson(reader);
                 }
                 case "eight" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 6);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
                     value.eight = EIGHT_CODEC.readJson(reader);
                 }
                 case "nine" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 7);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 8);
                     value.nine = NINE_CODEC.readJson(reader);
                 }
                 case "ten" -> {
-                    seen0 = Json.seen(reader, name, seen0, 1L << 8);
+                    seen0 = Json.seen(reader, name, seen0, 1L << 9);
                     value.ten = TEN_CODEC.readJson(reader);
                 }
                 default -> {
@@ -756,19 +754,19 @@ public final class FixedFields
         if ((seen0 & 1L << 3) == 0) {
             throw Json.missingField(reader, "four");
         }
-        if ((seen0 & 1L << 4) == 0) {
+        if ((seen0 & 1L << 5) == 0) {
             throw Json.missingField(reader, "six");
         }
-        if ((seen0 & 1L << 5) == 0) {
+        if ((seen0 & 1L << 6) == 0) {
             throw Json.missingField(reader, "seven");
         }
-        if ((seen0 & 1L << 6) == 0) {
+        if ((seen0 & 1L << 7) == 0) {
             throw Json.missingField(reader, "eight");
         }
-        if ((seen0 & 1L << 7) == 0) {
+        if ((seen0 & 1L << 8) == 0) {
             throw Json.missingField(reader, "nine");
         }
-        if ((seen0 & 1L << 8) == 0) {
+        if ((seen0 & 1L << 9) == 0) {
             throw Json.missingField(reader, "ten");
         }
         reader.exit();

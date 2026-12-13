@@ -331,42 +331,35 @@ public final class EdgeTags implements Packet, Comparable<EdgeTags>, EdgeTagsVie
         reader.beginObject();
         EdgeTags value = new EdgeTags();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "min" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasMin) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.min = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasMin = true;
                     }
                 }
                 case "max" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasMax) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.max = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasMax = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasMin) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.min = Json.decodeBytes(reader, Scalars.U32);
                     value.hasMin = true;
                 }
                 case "65535" -> {
-                    if (value.hasMax) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.max = Json.decodeBytes(reader, Scalars.U32);
                     value.hasMax = true;
                 }
@@ -376,7 +369,7 @@ public final class EdgeTags implements Packet, Comparable<EdgeTags>, EdgeTagsVie
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

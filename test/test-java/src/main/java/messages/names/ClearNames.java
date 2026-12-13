@@ -326,42 +326,35 @@ public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNa
         reader.beginObject();
         ClearNames value = new ClearNames();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "name" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasName) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.name = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasName = true;
                     }
                 }
                 case "clear_name" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasClearName) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.clearName_ = (byte) Json.readInt(reader, 0, 0xFF);
                         value.hasClearName = true;
                     }
                 }
                 case "1" -> {
-                    if (value.hasName) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.name = Json.decodeBytes(reader, Scalars.U8);
                     value.hasName = true;
                 }
                 case "2" -> {
-                    if (value.hasClearName) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.clearName_ = Json.decodeBytes(reader, Scalars.U8);
                     value.hasClearName = true;
                 }
@@ -371,7 +364,7 @@ public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNa
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

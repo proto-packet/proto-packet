@@ -86,7 +86,7 @@ public record Int128(long high, long low) {
     }
 
     /**
-     * Parses the decimal text of an {@code i128}, with an optional sign.
+     * Parses the decimal text of an {@code i128}, with an optional {@code -}.
      *
      * @param text the text
      * @return the integer
@@ -94,14 +94,14 @@ public record Int128(long high, long low) {
      */
     public static Int128 parse(String text) {
         try {
-            return ofSigned(new BigInteger(checkDigits(text, true), 10));
+            return ofSigned(parseDigits(text, true));
         } catch (ArithmeticException e) {
             throw new NumberFormatException("an i128 out of range: " + text);
         }
     }
 
     /**
-     * Parses the decimal text of a {@code u128}, with an optional {@code +}.
+     * Parses the decimal text of a {@code u128}.
      *
      * @param text the text
      * @return the integer
@@ -109,24 +109,23 @@ public record Int128(long high, long low) {
      */
     public static Int128 parseUnsigned(String text) {
         try {
-            return ofUnsigned(new BigInteger(checkDigits(text, false), 10));
+            return ofUnsigned(parseDigits(text, false));
         } catch (ArithmeticException e) {
             throw new NumberFormatException("a u128 out of range: " + text);
         }
     }
 
     /**
-     * Checks the text is digits after an optional sign.
+     * Checks the text is digits after an optional {@code -} and parses them without excess
+     * allocation on leading zeros.
      *
      * @param text the text
      * @param isSigned whether a {@code -} sign is allowed
-     * @return the text
+     * @return the parsed integer
      */
-    private static String checkDigits(String text, boolean isSigned) {
-        int start = 0;
-        if (!text.isEmpty() && (text.charAt(0) == '+' || (isSigned && text.charAt(0) == '-'))) {
-            start = 1;
-        }
+    private static BigInteger parseDigits(String text, boolean isSigned) {
+        boolean negative = isSigned && text.startsWith("-");
+        int start = negative ? 1 : 0;
         if (start == text.length()) {
             throw new NumberFormatException("not an integer: " + text);
         }
@@ -136,7 +135,17 @@ public record Int128(long high, long low) {
                 throw new NumberFormatException("not an integer: " + text);
             }
         }
-        return text;
+        int firstNonZero = start;
+        while (firstNonZero < text.length() && text.charAt(firstNonZero) == '0') {
+            firstNonZero++;
+        }
+        if (firstNonZero == text.length()) {
+            return BigInteger.ZERO;
+        }
+        if (text.length() - firstNonZero > 39) {
+            throw new NumberFormatException("an integer out of range: " + text);
+        }
+        return new BigInteger((negative ? "-" : "") + text.substring(firstNonZero), 10);
     }
 
     /**

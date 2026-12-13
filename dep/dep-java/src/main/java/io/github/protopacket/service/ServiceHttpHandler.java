@@ -26,7 +26,10 @@ public final class ServiceHttpHandler implements HttpHandler {
      * @param service the service
      */
     public ServiceHttpHandler(Service<Void> service) {
-        this(service, (String name, String call, HttpExchange exchange) -> null);
+        this(
+                service,
+                (String name, String call, HttpExchange exchange) -> null,
+                HttpRouter.DEFAULT_MAX_REQUEST_BYTES);
     }
 
     /**
@@ -37,6 +40,24 @@ public final class ServiceHttpHandler implements HttpHandler {
      * @param authorizer the authorizer
      */
     public <C> ServiceHttpHandler(Service<C> service, Authorizer<C> authorizer) {
+        this(service, authorizer, HttpRouter.DEFAULT_MAX_REQUEST_BYTES);
+    }
+
+    /**
+     * Creates a new handler of a service, with the authorizer of its calls and a request body
+     * limit.
+     *
+     * @param <C> the type of the context of a call
+     * @param service the service
+     * @param authorizer the authorizer
+     * @param maxRequestBytes the maximum request body size in bytes
+     * @throws IllegalArgumentException if {@code maxRequestBytes} is negative
+     */
+    public <C> ServiceHttpHandler(
+            Service<C> service, Authorizer<C> authorizer, int maxRequestBytes) {
+        if (maxRequestBytes < 0) {
+            throw new IllegalArgumentException("max request bytes must not be negative");
+        }
         HttpRouter<C> router = new HttpRouter<>(service);
         String name = service.name();
         Objects.requireNonNull(authorizer);
@@ -49,7 +70,11 @@ public final class ServiceHttpHandler implements HttpHandler {
                             uri.getRawQuery(),
                             exchange.getRequestHeaders().getFirst("Content-Type"),
                             (String call) -> authorizer.authorize(name, call, exchange),
-                            () -> exchange.getRequestBody().readAllBytes());
+                            () ->
+                                    HttpRouter.readBody(
+                                            exchange.getRequestBody(),
+                                            exchange.getRequestHeaders().getFirst("Content-Length"),
+                                            maxRequestBytes));
                 };
     }
 
@@ -73,6 +98,10 @@ public final class ServiceHttpHandler implements HttpHandler {
             HttpRouter.Response response = this.route.route(exchange);
             byte[] body = response.body();
             exchange.getResponseHeaders().set("Content-Type", response.contentType());
+            String allow = response.allow();
+            if (allow != null) {
+                exchange.getResponseHeaders().set("Allow", allow);
+            }
             exchange.sendResponseHeaders(response.status(), body.length == 0 ? -1 : body.length);
             if (body.length != 0) {
                 exchange.getResponseBody().write(body);

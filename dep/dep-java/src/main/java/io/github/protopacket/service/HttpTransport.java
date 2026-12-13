@@ -1,6 +1,8 @@
 package io.github.protopacket.service;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -8,10 +10,12 @@ import java.net.http.HttpResponse;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalLong;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
@@ -21,24 +25,44 @@ import java.util.TreeMap;
  * <ul>
  *   <li>Each call is a {@code POST} of its request to {@code {url}/{name}/{call}}.
  *   <li>The content type of a call is the media type of the format.
+ *   <li>Redirects are not followed on the default client, and timeouts and response size limits are
+ *       enforced.
  *   <li>An error is the reason of its status, with the body after its reason phrase as its message.
  *   <li>A status that isn't a reason is a {@code TRANSPORT} error.
- *   <li>A transport is immutable, so a header or the format is set on a copy.
+ *   <li>A transport is immutable, so a header, format, timeout, or size limit is set on a copy.
  * </ul>
  */
 public final class HttpTransport implements Transport {
 
+    /** The default maximum response size in bytes. */
+    public static final int DEFAULT_MAX_RESPONSE_BYTES = 64 * 1024 * 1024;
+
+    /** The default connection timeout for a new client. */
+    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(10);
+
+    /** The default request timeout. */
+    private static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(30);
+
+    /** The chunk size for streaming responses. */
+    private static final int BUFFER_SIZE = 8 * 1024;
+
     /** The client of the calls. */
     private final HttpClient client;
 
-    /** The URL of the services, without a trailing {@code /}. */
-    private final String url;
+    /** The base URI of the services. */
+    private final URI baseUri;
 
     /** The headers of every call, by their names in any case. */
     private final SortedMap<String, String> headers;
 
     /** The format of the requests and the responses. */
     private final Format format;
+
+    /** The maximum response size in bytes. */
+    private final int maxResponseBytes;
+
+    /** The timeout of each request. */
+    private final Duration timeout;
 
     /**
      * Creates a new transport of the services at a URL, which calls with a new client.
@@ -47,7 +71,12 @@ public final class HttpTransport implements Transport {
      * @throws IllegalArgumentException if the URL isn't a URI
      */
     public HttpTransport(String url) {
-        this(HttpClient.newHttpClient(), url);
+        this(
+                HttpClient.newBuilder()
+                        .followRedirects(HttpClient.Redirect.NEVER)
+                        .connectTimeout(DEFAULT_CONNECT_TIMEOUT)
+                        .build(),
+                url);
     }
 
     /**
@@ -58,24 +87,38 @@ public final class HttpTransport implements Transport {
      * @throws IllegalArgumentException if the URL isn't a URI
      */
     public HttpTransport(HttpClient client, String url) {
-        this(client, trimSlashes(url), Collections.emptySortedMap(), Format.BINARY);
-        URI.create(this.url);
+        this(
+                client,
+                URI.create(Objects.requireNonNull(url)),
+                Collections.emptySortedMap(),
+                Format.BINARY,
+                DEFAULT_MAX_RESPONSE_BYTES,
+                DEFAULT_TIMEOUT);
     }
 
     /**
      * Creates a new transport.
      *
      * @param client the client
-     * @param url the URL, without a trailing {@code /}
+     * @param baseUri the base URI
      * @param headers the immutable headers
      * @param format the format
+     * @param maxResponseBytes the maximum response size in bytes
+     * @param timeout the request timeout
      */
     private HttpTransport(
-            HttpClient client, String url, SortedMap<String, String> headers, Format format) {
+            HttpClient client,
+            URI baseUri,
+            SortedMap<String, String> headers,
+            Format format,
+            int maxResponseBytes,
+            Duration timeout) {
         this.client = Objects.requireNonNull(client);
-        this.url = url;
+        this.baseUri = Objects.requireNonNull(baseUri);
         this.headers = headers;
         this.format = Objects.requireNonNull(format);
+        this.maxResponseBytes = maxResponseBytes;
+        this.timeout = Objects.requireNonNull(timeout);
     }
 
     /**
@@ -91,7 +134,12 @@ public final class HttpTransport implements Transport {
         headers.remove(Objects.requireNonNull(name));
         headers.put(name, Objects.requireNonNull(value));
         return new HttpTransport(
-                this.client, this.url, Collections.unmodifiableSortedMap(headers), this.format);
+                this.client,
+                this.baseUri,
+                Collections.unmodifiableSortedMap(headers),
+                this.format,
+                this.maxResponseBytes,
+                this.timeout);
     }
 
     /**
@@ -101,7 +149,49 @@ public final class HttpTransport implements Transport {
      * @return the copy
      */
     public HttpTransport withFormat(Format format) {
-        return new HttpTransport(this.client, this.url, this.headers, format);
+        return new HttpTransport(
+                this.client,
+                this.baseUri,
+                this.headers,
+                format,
+                this.maxResponseBytes,
+                this.timeout);
+    }
+
+    /**
+     * Gets a copy of the transport with a maximum response size in bytes.
+     *
+     * @param maxBytes the maximum response size in bytes
+     * @return the copy
+     * @throws IllegalArgumentException if {@code maxBytes} is negative
+     */
+    public HttpTransport withMaxResponseBytes(int maxBytes) {
+        if (maxBytes < 0) {
+            throw new IllegalArgumentException("max response bytes must not be negative");
+        }
+        return new HttpTransport(
+                this.client, this.baseUri, this.headers, this.format, maxBytes, this.timeout);
+    }
+
+    /**
+     * Gets a copy of the transport with a request timeout.
+     *
+     * @param timeout the positive request timeout
+     * @return the copy
+     * @throws IllegalArgumentException if {@code timeout} is not positive
+     */
+    public HttpTransport withTimeout(Duration timeout) {
+        Objects.requireNonNull(timeout);
+        if (timeout.isZero() || timeout.isNegative()) {
+            throw new IllegalArgumentException("timeout must be positive");
+        }
+        return new HttpTransport(
+                this.client,
+                this.baseUri,
+                this.headers,
+                this.format,
+                this.maxResponseBytes,
+                timeout);
     }
 
     @Override
@@ -111,30 +201,135 @@ public final class HttpTransport implements Transport {
 
     @Override
     public byte[] call(String service, String call, byte[] request) throws ClientException {
-        HttpRequest.Builder builder;
+        HttpRequest httpRequest;
         try {
-            builder = HttpRequest.newBuilder(URI.create(this.url + "/" + service + "/" + call));
+            URI uri = buildUri(service, call);
+            HttpRequest.Builder builder = HttpRequest.newBuilder(uri).timeout(this.timeout);
+            for (Map.Entry<String, String> header : this.headers.entrySet()) {
+                builder.header(header.getKey(), header.getValue());
+            }
+            builder.setHeader("Content-Type", this.format.mediaType());
+            if (!this.headers.containsKey("Accept")) {
+                builder.setHeader("Accept", this.format.mediaType());
+            }
+            builder.POST(HttpRequest.BodyPublishers.ofByteArray(request));
+            httpRequest = builder.build();
         } catch (IllegalArgumentException error) {
             throw new ClientException(ClientException.Kind.TRANSPORT, error.getMessage(), error);
         }
-        for (Map.Entry<String, String> header : this.headers.entrySet()) {
-            builder.header(header.getKey(), header.getValue());
-        }
-        builder.setHeader("Content-Type", this.format.mediaType());
-        builder.POST(HttpRequest.BodyPublishers.ofByteArray(request));
-        HttpResponse<byte[]> response;
+        HttpResponse<InputStream> response;
         try {
-            response = this.client.send(builder.build(), HttpResponse.BodyHandlers.ofByteArray());
+            response = this.client.send(httpRequest, HttpResponse.BodyHandlers.ofInputStream());
         } catch (IOException error) {
             throw new ClientException(ClientException.Kind.TRANSPORT, error.toString(), error);
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             throw new ClientException(ClientException.Kind.TRANSPORT, "interrupted", error);
         }
+        byte[] body = readResponseBody(response);
         if (response.statusCode() != 200) {
-            throw statusError(response.statusCode(), response.body());
+            throw statusError(response.statusCode(), body);
         }
-        return response.body();
+        return body;
+    }
+
+    /**
+     * Builds the target URI for a service call.
+     *
+     * @param service the service name
+     * @param call the call name
+     * @return the target URI
+     * @throws ClientException if the base URI or path segment is invalid
+     */
+    private URI buildUri(String service, String call) throws ClientException {
+        if (!isValidSegment(service)) {
+            throw new ClientException(
+                    ClientException.Kind.TRANSPORT, "invalid service name: " + service, null);
+        }
+        if (!isValidSegment(call)) {
+            throw new ClientException(
+                    ClientException.Kind.TRANSPORT, "invalid call name: " + call, null);
+        }
+        if (this.baseUri.isOpaque()
+                || this.baseUri.getScheme() == null
+                || this.baseUri.getRawAuthority() == null) {
+            throw new ClientException(
+                    ClientException.Kind.TRANSPORT, "base URL cannot have path segments", null);
+        }
+        String rawPath = this.baseUri.getRawPath();
+        String basePath = rawPath == null ? "" : trimSlashes(rawPath);
+        StringBuilder uri = new StringBuilder();
+        uri.append(this.baseUri.getScheme())
+                .append("://")
+                .append(this.baseUri.getRawAuthority())
+                .append(basePath)
+                .append('/')
+                .append(service)
+                .append('/')
+                .append(call);
+        if (this.baseUri.getRawQuery() != null) {
+            uri.append('?').append(this.baseUri.getRawQuery());
+        }
+        if (this.baseUri.getRawFragment() != null) {
+            uri.append('#').append(this.baseUri.getRawFragment());
+        }
+        return URI.create(uri.toString());
+    }
+
+    /**
+     * Reads the response body up to the configured size limit.
+     *
+     * @param response the HTTP response
+     * @return the body bytes
+     * @throws ClientException if reading fails or exceeds the limit
+     */
+    private byte[] readResponseBody(HttpResponse<InputStream> response) throws ClientException {
+        try (InputStream stream = response.body()) {
+            OptionalLong contentLength = response.headers().firstValueAsLong("Content-Length");
+            if (contentLength.isPresent() && contentLength.getAsLong() > this.maxResponseBytes) {
+                throw new ClientException(
+                        ClientException.Kind.TRANSPORT,
+                        "response exceeds limit of " + this.maxResponseBytes + " bytes",
+                        null);
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[BUFFER_SIZE];
+            int total = 0;
+            int read;
+            while ((read = stream.read(buffer)) != -1) {
+                if (read > this.maxResponseBytes - total) {
+                    throw new ClientException(
+                            ClientException.Kind.TRANSPORT,
+                            "response exceeds limit of " + this.maxResponseBytes + " bytes",
+                            null);
+                }
+                out.write(buffer, 0, read);
+                total += read;
+            }
+            return out.toByteArray();
+        } catch (IOException error) {
+            throw new ClientException(ClientException.Kind.TRANSPORT, error.toString(), error);
+        }
+    }
+
+    /**
+     * Checks if a service or call name is a single safe URL path segment.
+     *
+     * @param segment the segment
+     * @return whether it is valid
+     */
+    private static boolean isValidSegment(String segment) {
+        if (segment == null || segment.isEmpty() || segment.equals(".") || segment.equals("..")) {
+            return false;
+        }
+        for (int index = 0; index < segment.length(); index++) {
+            char c = segment.charAt(index);
+            if (c == '/' || c == '\\' || c == '?' || c == '#' || c == '%' || c <= 0x1F
+                    || c == 0x7F) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -150,10 +345,16 @@ public final class HttpTransport implements Transport {
             return new ClientException(
                     ClientException.Kind.TRANSPORT, "unexpected status: " + status, null);
         }
-        String prefix = reason.get().reasonPhrase() + ": ";
+        String phrase = reason.get().reasonPhrase();
         String text = utf8(body);
-        String message =
-                text != null && text.startsWith(prefix) ? text.substring(prefix.length()) : null;
+        String message;
+        if (text == null || text.isEmpty() || text.equals(phrase)) {
+            message = null;
+        } else if (text.startsWith(phrase + ": ")) {
+            message = text.substring(phrase.length() + 2);
+        } else {
+            message = text;
+        }
         return new ClientException(new ServiceException(reason.get(), message));
     }
 

@@ -451,71 +451,56 @@ public final class Aliases implements Packet, Comparable<Aliases>, AliasesView {
         reader.beginObject();
         Aliases value = new Aliases();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "empty_struct" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.emptyStruct != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.emptyStruct = Empty.readJson(reader);
                     }
                 }
                 case "empty_message" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.emptyMessage != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.emptyMessage = messages.empty.Empty.readJson(reader);
                     }
                 }
                 case "point" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.point != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.point = Point.readJson(reader);
                     }
                 }
                 case "boxing_point" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.boxingPoint != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.boxingPoint = boxing.Point.readJson(reader);
                     }
                 }
                 case "1" -> {
-                    if (value.emptyStruct != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.emptyStruct = Json.decodeBytes(reader, Empty.CODEC);
                 }
                 case "2" -> {
-                    if (value.emptyMessage != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.emptyMessage = Json.decodeBytes(reader, messages.empty.Empty.CODEC);
                 }
                 case "3" -> {
-                    if (value.point != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 2);
                     value.point = Json.decodeBytes(reader, Point.CODEC);
                 }
                 case "4" -> {
-                    if (value.boxingPoint != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 3);
                     value.boxingPoint = Json.decodeBytes(reader, boxing.Point.CODEC);
                 }
                 default -> {
@@ -524,7 +509,7 @@ public final class Aliases implements Packet, Comparable<Aliases>, AliasesView {
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }

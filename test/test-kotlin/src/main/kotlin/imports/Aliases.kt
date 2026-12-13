@@ -315,6 +315,7 @@ private constructor(
         fun readJson(reader: JsonReader): Aliases {
             reader.enter()
             reader.beginObject()
+            var seen0: Long = 0L
             var emptyStruct: Empty? = null
             var emptyMessage: messages.empty.Empty? = null
             var point: Point? = null
@@ -324,67 +325,51 @@ private constructor(
                 val name: String = reader.nextName()
                 when (name) {
                     "empty_struct" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (emptyStruct != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             emptyStruct = Empty.readJson(reader)
                         }
                     }
                     "empty_message" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (emptyMessage != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             emptyMessage = messages.empty.Empty.readJson(reader)
                         }
                     }
                     "point" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (point != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             point = Point.readJson(reader)
                         }
                     }
                     "boxing_point" -> {
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         if (reader.peek() == JsonReader.Token.NULL) {
                             reader.nextNull()
                         } else {
-                            if (boxingPoint != null) {
-                                throw Json.repeatedField(reader, name)
-                            }
                             boxingPoint = boxing.Point.readJson(reader)
                         }
                     }
                     "1" -> {
-                        if (emptyStruct != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                         emptyStruct = Json.decodeBytes(reader, Empty.CODEC)
                     }
                     "2" -> {
-                        if (emptyMessage != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                         emptyMessage = Json.decodeBytes(reader, messages.empty.Empty.CODEC)
                     }
                     "3" -> {
-                        if (point != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                         point = Json.decodeBytes(reader, Point.CODEC)
                     }
                     "4" -> {
-                        if (boxingPoint != null) {
-                            throw Json.repeatedField(reader, name)
-                        }
+                        seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                         boxingPoint = Json.decodeBytes(reader, boxing.Point.CODEC)
                     }
                     else -> unknownFields = Messages.readUnknownJson(unknownFields, name, reader)
@@ -397,7 +382,7 @@ private constructor(
                 emptyMessage,
                 point,
                 boxingPoint,
-                Messages.freezeJson(unknownFields),
+                Messages.freezeJson(unknownFields, reader),
                 Unit,
             )
         }

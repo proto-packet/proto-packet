@@ -563,106 +563,87 @@ class IntegerFields(
                 reader.endArray()
             } else {
                 reader.beginObject()
+                var seen0: Long = 0L
                 while (reader.hasNext()) {
                     val name: String = reader.nextName()
                     when (name) {
                         "one" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 0)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (one != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 one = Json.readInt(reader, 0, 0xFF).toByte()
                             }
                         }
                         "two" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 1)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (two != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 two = Json.readInt(reader, 0, 0xFFFF).toShort()
                             }
                         }
                         "three" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 2)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (three != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 three = Json.readInt(reader, 0, 0xFFFF_FFFFL).toInt()
                             }
                         }
                         "four" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 3)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (four != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 four = Json.readU64(reader)
                             }
                         }
                         "five" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 4)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (five != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 five = Scalars.U128.readJson(reader)
                             }
                         }
                         "six" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 5)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (six != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 six = Json.readInt(reader, -0x80, 0x7F).toByte()
                             }
                         }
                         "seven" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 6)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (seven != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 seven = Json.readInt(reader, -0x8000, 0x7FFF).toShort()
                             }
                         }
                         "eight" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 7)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (eight != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 eight = Json.readInt(reader, -0x8000_0000L, 0x7FFF_FFFF).toInt()
                             }
                         }
                         "nine" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 8)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (nine != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 nine = Json.readI64(reader)
                             }
                         }
                         "ten" -> {
+                            seen0 = Json.seen(reader, name, seen0, 1L shl 9)
                             if (reader.peek() == JsonReader.Token.NULL) {
                                 reader.nextNull()
                             } else {
-                                if (ten != null) {
-                                    throw Json.repeatedField(reader, name)
-                                }
                                 ten = Scalars.I128.readJson(reader)
                             }
                         }

@@ -315,41 +315,34 @@ public final class VersionOne implements Packet, Comparable<VersionOne>, Version
         reader.beginObject();
         VersionOne value = new VersionOne();
         List<UnknownField> unknownFields = null;
+        long seen0 = 0;
         while (reader.hasNext()) {
             String name = reader.nextName();
             switch (name) {
                 case "id" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.hasId) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.id = (int) Json.readInt(reader, 0, 0xFFFF_FFFFL);
                         value.hasId = true;
                     }
                 }
                 case "name" -> {
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     if (reader.peek() == JsonReader.Token.NULL) {
                         reader.nextNull();
                     } else {
-                        if (value.name != null) {
-                            throw Json.repeatedField(reader, name);
-                        }
                         value.name = reader.nextString();
                     }
                 }
                 case "2" -> {
-                    if (value.hasId) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 0);
                     value.id = Json.decodeBytes(reader, Scalars.U32);
                     value.hasId = true;
                 }
                 case "4" -> {
-                    if (value.name != null) {
-                        throw Json.repeatedField(reader, name);
-                    }
+                    seen0 = Json.seen(reader, name, seen0, 1L << 1);
                     value.name = Json.decodeBytes(reader, Scalars.STRING);
                 }
                 default -> {
@@ -358,7 +351,7 @@ public final class VersionOne implements Packet, Comparable<VersionOne>, Version
             }
         }
         reader.endObject();
-        value.unknownFields = Messages.freezeJson(unknownFields);
+        value.unknownFields = Messages.freezeJson(unknownFields, reader);
         reader.exit();
         return value;
     }
