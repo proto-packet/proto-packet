@@ -63,6 +63,14 @@ proto_packet::Error BoxedPointBuf::set_point(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 0, value);
 }
 
+template <typename S>
+proto_packet::Error BoxedPointViewMut::set_point(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(native_->point, value);
+    }
+    return encoded_.set_point(value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

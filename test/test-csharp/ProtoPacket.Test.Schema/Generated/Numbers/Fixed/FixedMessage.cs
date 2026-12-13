@@ -618,6 +618,30 @@ public sealed class FixedMessageBuf : global::ProtoPacket.Test.Numbers.Fixed.IFi
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
         }
     }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeEntry(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> key, string value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string, global::ProtoPacket.Codecs.StringCodec>(field.Span, key, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveThreeEntry(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> key)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string, global::ProtoPacket.Codecs.StringCodec>(field.Span, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+        return true;
+    }
 }
 
 /// <summary>

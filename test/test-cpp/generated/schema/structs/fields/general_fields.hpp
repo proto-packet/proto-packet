@@ -103,6 +103,27 @@ inline proto_packet::Error GeneralFieldsBuf::set_four(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 21, 1, 0, value);
 }
 
+inline proto_packet::Error GeneralFieldsViewMut::set_one(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error GeneralFieldsViewMut::set_two(proto_packet::Uuid value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::UuidCodec>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error GeneralFieldsViewMut::set_three(char32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {

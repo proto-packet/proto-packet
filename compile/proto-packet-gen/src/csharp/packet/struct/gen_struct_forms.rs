@@ -1,4 +1,4 @@
-use crate::csharp::packet::forms::FormNames;
+use crate::csharp::packet::forms::{FieldRewrite, FormNames};
 use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ValueForm, ViewSource};
 use crate::{FieldLayout, FieldPresence, StructLayout};
 use code_gen::csharp::{
@@ -6,6 +6,7 @@ use code_gen::csharp::{
     WithComments, WithFunctions, WithModifiers, WithProperties, WithVarParams,
 };
 use code_gen::{Block, WithStatements};
+use proto_packet_tree::TypeTag;
 
 /// The form whose fields a setter sets.
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
@@ -48,7 +49,9 @@ impl CSharpGenerator {
         fields: &[CSharpField],
         layout: &StructLayout,
     ) -> Class {
-        let mut result: Class = self.buf_class(names, true);
+        let mut result: Class = self
+            .buf_class(names, true)
+            .with_base_type(names.view_mut_path());
         let members = fields.iter().zip(layout.fields()).zip(layout.presences());
         for ((field, field_layout), presence) in members {
             let setter: Option<Function> =
@@ -56,6 +59,9 @@ impl CSharpGenerator {
             if let Some(setter) = setter {
                 result.add_function(setter);
             }
+        }
+        for setter in self.struct_element_setters(context, fields, layout, SetTarget::Buf) {
+            result.add_function(setter);
         }
         for property in
             self.field_view_properties(context, names, fields, ViewSource::Ref, "AsRef().")
@@ -76,7 +82,7 @@ impl CSharpGenerator {
         fields: &[CSharpField],
         layout: &StructLayout,
     ) -> Struct {
-        let mut result: Struct = self.mut_struct(names);
+        let mut result: Struct = self.mut_struct(names).with_base_type(names.view_mut_path());
         let members = fields.iter().zip(layout.fields()).zip(layout.presences());
         for ((field, field_layout), presence) in members {
             let setter: Option<Function> =
@@ -84,6 +90,9 @@ impl CSharpGenerator {
             if let Some(setter) = setter {
                 result.add_function(setter);
             }
+        }
+        for setter in self.struct_element_setters(context, fields, layout, SetTarget::Mut) {
+            result.add_function(setter);
         }
         result
     }
@@ -133,11 +142,8 @@ impl CSharpGenerator {
         presence: FieldPresence,
         target: SetTarget,
     ) -> Option<Function> {
-        let structs: &str = "global::ProtoPacket.Codecs.Structs";
-        let bits: &str = match target {
-            SetTarget::Buf => "_bytes",
-            SetTarget::Mut => "_bytes.Span",
-        };
+        let structs: &str = Self::STRUCTS;
+        let bits: &str = self.target_bytes(target);
         let set_bit = |offset: usize, bit: u8, value: &str| {
             format!("{structs}.SetBit({bits}, {offset}, {bit}, {value})")
         };
@@ -155,12 +161,7 @@ impl CSharpGenerator {
         let mut function: Function = self.setter_function(context, field);
         match (field_layout, presence) {
             (FieldLayout::Bytes { offset, size }, presence) => {
-                let slice: String = match target {
-                    SetTarget::Buf => {
-                        format!("new global::System.Span<byte>(_bytes, {offset}, {size})")
-                    }
-                    SetTarget::Mut => format!("_bytes.Span.Slice({offset}, {size})"),
-                };
+                let slice: String = self.target_slice(target, offset, size);
                 match presence {
                     FieldPresence::Required => function.add_semi(format!(
                         "{structs}.SetValue{value_generics}({slice}, value)"
@@ -232,14 +233,135 @@ impl CSharpGenerator {
 
     /// Creates the setter of the `field` of a struct or a message, without its body.
     pub(crate) fn setter_function(&self, context: &CSharpContext, field: &CSharpField) -> Function {
-        let signature: Signature = Signature::from(format!("Set{}", field.ident()))
-            .with_param(("value", field.property_type(context)));
-        let function: Function = Function::from(signature)
-            .with_comment(format!(
-                " Sets the <c>{}</c> field to the <paramref name=\"value\"/>.",
-                field.name()
-            ))
+        let function: Function = Function::from(self.setter_signature(context, field))
+            .with_comment(self.setter_comment(field))
             .with_access(Access::Public);
         self.with_obsolete(function, field.docs().is_deprecated())
+    }
+
+    /// Creates the signature of the setter of the `field` of a struct or a message.
+    pub(crate) fn setter_signature(
+        &self,
+        context: &CSharpContext,
+        field: &CSharpField,
+    ) -> Signature {
+        Signature::from(format!("Set{}", field.ident()))
+            .with_param(("value", field.property_type(context)))
+    }
+
+    /// Gets the comment of the setter of the `field` of a struct or a message.
+    pub(crate) fn setter_comment(&self, field: &CSharpField) -> String {
+        format!(
+            " Sets the <c>{}</c> field to the <paramref name=\"value\"/>.",
+            field.name()
+        )
+    }
+}
+
+impl CSharpGenerator {
+    //! Struct Element Setters
+
+    /// Creates the element setters of the `fields` of the `layout`, of the `target`.
+    ///
+    /// # Note
+    /// - An element of an array of the header is set in place.
+    /// - An element of a field of the tail is set by writing the field again, by a buffer.
+    fn struct_element_setters(
+        &self,
+        context: &CSharpContext,
+        fields: &[CSharpField],
+        layout: &StructLayout,
+        target: SetTarget,
+    ) -> Vec<Function> {
+        let mut setters: Vec<Function> = Vec::default();
+        let members = fields.iter().zip(layout.fields()).zip(layout.presences());
+        for ((field, field_layout), presence) in members {
+            if let Some(setter) =
+                self.array_element_setter(context, field, *field_layout, *presence, target)
+            {
+                setters.push(setter);
+            }
+            if target == SetTarget::Buf
+                && let Some(rewrite) = self.tail_rewrite(*field_layout, *presence)
+            {
+                setters.extend(self.rewritten_element_setters(context, field, rewrite));
+            }
+        }
+        setters
+    }
+
+    /// Creates the setter of an element of the array `field` of the header, of the `target`.
+    ///
+    /// # Note
+    /// - An absent array has no elements, so its count is 0.
+    fn array_element_setter(
+        &self,
+        context: &CSharpContext,
+        field: &CSharpField,
+        field_layout: FieldLayout,
+        presence: FieldPresence,
+        target: SetTarget,
+    ) -> Option<Function> {
+        let (FieldLayout::Bytes { offset, size }, TypeTag::Array { len, base }) =
+            (field_layout, field.value_tag())
+        else {
+            return None;
+        };
+        let count: String = match presence {
+            FieldPresence::Bit { offset, bit } => {
+                let bytes: &str = self.target_bytes(target);
+                format!("{} ? {len} : 0", self.byte_bit(bytes, offset, bit))
+            }
+            FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => len.to_string(),
+        };
+        let set: String = format!(
+            "{}.SetArrayElement<{}>({}, {count}, index, value)",
+            Self::ELEMENT_SETTERS,
+            self.element_generics(context, base, false),
+            self.target_slice(target, offset, size)
+        );
+        Some(self.element_setter(context, field, base).with_semi(set))
+    }
+
+    /// Gets how the element setters of a field get its encoding & set it again.
+    ///
+    /// # Note
+    /// - The field has the `field_layout` & the `presence`.
+    /// - A field that isn't in the tail, or is absent when its entry is empty, has none.
+    fn tail_rewrite(
+        &self,
+        field_layout: FieldLayout,
+        presence: FieldPresence,
+    ) -> Option<FieldRewrite> {
+        let FieldLayout::Tail { ends, count, index } = field_layout else {
+            return None;
+        };
+        let presence: Option<(usize, u8)> = match presence {
+            FieldPresence::Required => None,
+            FieldPresence::Bit { offset, bit } => Some((offset, bit)),
+            FieldPresence::Zero | FieldPresence::Empty => return None,
+        };
+        Some(FieldRewrite::Tail {
+            ends,
+            count,
+            index,
+            presence,
+        })
+    }
+
+    /// Gets the C# bytes of the `target`, as a span or an array.
+    fn target_bytes(&self, target: SetTarget) -> &'static str {
+        match target {
+            SetTarget::Buf => "_bytes",
+            SetTarget::Mut => "_bytes.Span",
+        }
+    }
+
+    /// Gets the C# span of the `size` of bytes at the `offset` of the bytes of the `target`.
+    fn target_slice(&self, target: SetTarget, offset: usize, size: usize) -> String {
+        match target {
+            SetTarget::Buf => format!("new global::System.Span<byte>(_bytes, {offset}, {size})"),
+            SetTarget::Mut => format!("_bytes.Span.Slice({offset}, {size})"),
+        }
     }
 }

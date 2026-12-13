@@ -775,6 +775,14 @@ export class ListFieldsBuf extends ListFieldsMut {
   set three(value) {
     this.$setTail(3, 1, 1, mapStringU8, value);
   }
+
+  setThreeEntry(key, value) {
+    this.$editTail(3, 1, 1, pp.mapWithEntry(mapStringU8, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$editTail(3, 1, 1, pp.mapWithoutEntry(mapStringU8, key));
+  }
 }
 
 /**

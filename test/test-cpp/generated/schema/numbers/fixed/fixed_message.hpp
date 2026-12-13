@@ -83,6 +83,14 @@ inline void FixedMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
 }
 
+inline proto_packet::Error FixedMessageBuf::set_three_entry(proto_packet::Fixed<10, 2> key, std::string_view value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key, value);
+}
+
+inline proto_packet::Result<bool> FixedMessageBuf::remove_three_entry(proto_packet::Fixed<10, 2> key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key);
+}
+
 } // namespace numbers::fixed
 
 namespace proto_packet::codec {

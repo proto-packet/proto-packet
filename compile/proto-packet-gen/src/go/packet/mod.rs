@@ -1,5 +1,6 @@
 mod gen_buf;
 mod gen_builder;
+mod gen_element_setters;
 mod gen_enum;
 mod gen_file;
 mod gen_forms;
@@ -10,3 +11,4 @@ mod gen_ref;
 mod gen_service;
 mod gen_struct;
 mod gen_variant;
+mod gen_view_mut;

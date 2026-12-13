@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : LabeledView {
+) : LabeledView, LabeledViewMut {
     override val label: LabelRef
         get() = asRef().label
 
@@ -45,7 +45,7 @@ private constructor(
     }
 
     /** Sets the `number` field. */
-    fun setNumber(number: Byte) {
+    override fun setNumber(number: Byte) {
         Structs.putByte(bytes_, start_, number.toInt())
     }
 

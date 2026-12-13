@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : FlagsView {
+) : FlagsView, FlagsViewMut {
     override val set: Boolean
         get() = asRef().set
 
@@ -44,7 +44,7 @@ private constructor(
     }
 
     /** Sets the `set` field. */
-    fun setSet(set: Boolean) {
+    override fun setSet(set: Boolean) {
         Structs.setBit(bytes_, start_ + 1, 0, set)
     }
 
@@ -53,7 +53,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setCount(count: Byte?) {
+    override fun setCount(count: Byte?) {
         if (count == null) {
             Structs.clear(bytes_, start_, 1)
             Structs.setBit(bytes_, start_ + 1, 1, false)

@@ -35,6 +35,15 @@ export interface HoursView {
   readonly closes: number;
 }
 
+/** The fields of {@link Hours}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface HoursViewMut extends HoursView {
+  /** The time it opens. */
+  opens: number;
+
+  /** The time it closes. */
+  closes: number;
+}
+
 /** A ref of an encoded {@link Hours}, which reads each field when it is got. */
 export declare class HoursRef extends pp.PacketRef<Hours> implements HoursView {
   protected get $type(): pp.Struct<Hours, HoursRef>;
@@ -121,6 +130,19 @@ export interface TimeOfDayFieldsView {
   readonly five: pp.ListView<HoursView>;
 }
 
+/** The fields of {@link TimeOfDayFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TimeOfDayFieldsViewMut extends TimeOfDayFieldsView {
+  /** A `timeofday` field. */
+  one: number;
+
+  /** An optional `timeofday` field. */
+  two?: number | undefined;
+
+  /** An array of times of day. */
+  get four(): pp.ListView<number>;
+  set four(value: number[]);
+}
+
 /** A ref of an encoded {@link TimeOfDayFields}, which reads each field when it is got. */
 export declare class TimeOfDayFieldsRef extends pp.PacketRef<TimeOfDayFields> implements TimeOfDayFieldsView {
   protected get $type(): pp.Struct<TimeOfDayFields, TimeOfDayFieldsRef>;
@@ -151,6 +173,13 @@ export declare class TimeOfDayFieldsMut extends TimeOfDayFieldsRef {
 
   get four(): pp.ListView<number>;
   set four(value: pp.Build<number[]>);
+
+  /**
+   * Sets the element at the `index` of the `four` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: number): void;
 }
 
 /** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes & sets each field. */
@@ -163,6 +192,20 @@ export declare class TimeOfDayFieldsBuf extends TimeOfDayFieldsMut {
 
   get five(): pp.ListView<HoursRef>;
   set five(value: pp.Build<Hours[]>);
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: number): void;
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: pp.Build<Hours>): void;
 }
 
 /**

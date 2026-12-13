@@ -72,6 +72,18 @@ proto_packet::Error TreeBuf::set_children(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(encoded_, 4, 1, 0, value);
 }
 
+template <typename S>
+proto_packet::Error TreeBuf::set_children_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(proto_packet::codec::TailField(encoded_, 4, 1, 0), index, value);
+}
+
+inline proto_packet::Error TreeViewMut::set_value(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);
+    }
+    return encoded_.set_value(value);
+}
+
 } // namespace structs::lists
 
 namespace proto_packet::codec {

@@ -59,7 +59,8 @@ impl JavaGenerator {
             .with_modifier(Modifier::Final)
             .with_implements(file.rt("Packet"))
             .with_implements(format!("Comparable<{name}>"))
-            .with_implements(self.form_name(file, type_dec, Form::View));
+            .with_implements(self.form_name(file, type_dec, Form::View))
+            .with_implements(self.form_name(file, type_dec, Form::ViewMut));
         let size: String = if layout.is_fixed_size() {
             layout.size().to_string()
         } else {
@@ -86,6 +87,9 @@ impl JavaGenerator {
         }
         for field in &fields {
             for function in self.gen_field_functions(file, &field.stored, "struct") {
+                class.add_function(function);
+            }
+            for function in self.gen_element_setters(file, &field.stored, None) {
                 class.add_function(function);
             }
         }

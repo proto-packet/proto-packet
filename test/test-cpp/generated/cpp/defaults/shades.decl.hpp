@@ -90,7 +90,12 @@ public:
     template <typename S>
     proto_packet::Error set_shades(const S& value);
 
+    /// Sets the element at the `index` of the `shades` field, in place.
+    proto_packet::Error set_shades_at(std::size_t index, ::app::model::defaults::Shade value);
+
 private:
+    friend class ShadesViewMut;
+
     friend class proto_packet::Result<ShadesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -141,6 +146,9 @@ public:
     template <typename S>
     proto_packet::Error set_shades(const S& value);
 
+    /// Sets the element at the `index` of the `shades` field, in place.
+    proto_packet::Error set_shades_at(std::size_t index, ::app::model::defaults::Shade value);
+
 private:
     friend class proto_packet::Result<ShadesBuf>;
 
@@ -148,6 +156,34 @@ private:
     ShadesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Shades`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ShadesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ShadesViewMut(Shades& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ShadesViewMut(ShadesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ShadesViewMut(ShadesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `shades` field.
+    template <typename S>
+    proto_packet::Error set_shades(const S& value);
+
+    /// Sets the element at the `index` of the `shades` field, in place.
+    proto_packet::Error set_shades_at(std::size_t index, ::app::model::defaults::Shade value);
+
+private:
+    Shades* native_ = nullptr;
+    ShadesMut encoded_;
 };
 
 /// The fields of a `Shades` to encode, whose values can be borrowed.

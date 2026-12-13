@@ -244,3 +244,25 @@ func (m AMut) SetOne(v uint8) error {
 	copy(m[0:1], value)
 	return nil
 }
+
+// AViewMut sets the fixed-size fields of a [A], of its buf or of its mut.
+type AViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v uint8) error
+}
+
+// AViewMutOf gets the view mut of the struct, which sets its fields.
+func AViewMutOf(v *A) AViewMut {
+	return nativeA{v: v}
+}
+
+// nativeA sets the fields of a [A], as a [AViewMut].
+type nativeA struct {
+	v *A
+}
+
+// SetOne sets the field `one`.
+func (n nativeA) SetOne(v uint8) error {
+	n.v.One = v
+	return nil
+}

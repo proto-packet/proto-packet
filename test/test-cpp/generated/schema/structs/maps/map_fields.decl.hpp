@@ -161,6 +161,8 @@ public:
     MapFields decode() const;
 
 private:
+    friend class MapFieldsViewMut;
+
     friend class proto_packet::Result<MapFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -211,21 +213,55 @@ public:
     template <typename S>
     proto_packet::Error set_one(const S& value);
 
+    /// Sets the value of the `key` of the `one` field.
+    proto_packet::Error set_one_entry(std::uint32_t key, std::uint64_t value);
+
+    /// Removes the `key` from the `one` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_one_entry(std::uint32_t key);
+
     /// Sets the `two` field.
     template <typename S>
     proto_packet::Error set_two(const S& value);
+
+    /// Sets the value of the `key` of the `two` field.
+    proto_packet::Error set_two_entry(std::string_view key, std::string_view value);
+
+    /// Removes the `key` from the `two` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_two_entry(std::string_view key);
 
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Sets the value of the `key` of the `three` field.
+    template <typename K, typename S>
+    proto_packet::Error set_three_entry(const K& key, const S& value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_three_entry(const K& key);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
 
+    /// Sets the value of the `key` of the `four` field.
+    template <typename S>
+    proto_packet::Error set_four_entry(proto_packet::Bytes key, const S& value);
+
+    /// Removes the `key` from the `four` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_four_entry(proto_packet::Bytes key);
+
     /// Sets the `five` field.
     template <typename S>
     proto_packet::Error set_five(const S& value);
+
+    /// Sets the value of the `key` of the `five` field.
+    template <typename S>
+    proto_packet::Error set_five_entry(std::uint8_t key, const S& value);
+
+    /// Removes the `key` from the `five` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_five_entry(std::uint8_t key);
 
     /// Sets the `six` field.
     template <typename S>
@@ -234,9 +270,23 @@ public:
     /// Clears the `six` field, so it is absent.
     void clear_six();
 
+    /// Sets the value of the `key` of the `six` field.
+    template <typename S>
+    proto_packet::Error set_six_entry(proto_packet::Uuid key, const S& value);
+
+    /// Removes the `key` from the `six` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_six_entry(proto_packet::Uuid key);
+
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
+
+    /// Sets the value of the `key` of the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven_entry(std::uint32_t key, const S& value);
+
+    /// Removes the `key` from the `seven` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_seven_entry(std::uint32_t key);
 
 private:
     friend class proto_packet::Result<MapFieldsBuf>;
@@ -245,6 +295,27 @@ private:
     MapFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `MapFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class MapFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    MapFieldsViewMut(MapFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    MapFieldsViewMut(MapFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    MapFieldsViewMut(MapFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] MapFields* native_ = nullptr;
+    MapFieldsMut encoded_;
 };
 
 /// The fields of a `MapFields` to encode, whose values can be borrowed.

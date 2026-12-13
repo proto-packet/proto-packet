@@ -77,6 +77,14 @@ proto_packet::Error BlockedBuf::set_leaf(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(encoded_, 0, value);
 }
 
+template <typename S>
+proto_packet::Error BlockedViewMut::set_leaf(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(native_->leaf, value);
+    }
+    return encoded_.set_leaf(value);
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

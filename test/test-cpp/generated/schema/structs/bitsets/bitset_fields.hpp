@@ -98,8 +98,23 @@ proto_packet::Error BitsetFieldsBuf::set_three(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error BitsetFieldsBuf::set_three_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::BitsetCodec>>(proto_packet::codec::TailField(encoded_, 1, 4, 2), index, value);
+}
+
+template <typename S>
 proto_packet::Error BitsetFieldsBuf::set_four(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(encoded_, 1, 4, 3, value);
+}
+
+template <typename K, typename S>
+proto_packet::Error BitsetFieldsBuf::set_four_entry(const K& key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(proto_packet::codec::TailField(encoded_, 1, 4, 3), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> BitsetFieldsBuf::remove_four_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(proto_packet::codec::TailField(encoded_, 1, 4, 3), key);
 }
 
 } // namespace structs::bitsets

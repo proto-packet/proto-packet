@@ -7,6 +7,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
@@ -26,7 +27,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : ProbabilityFieldsView {
+) : ProbabilityFieldsView, ProbabilityFieldsViewMut {
     override val one: Probability8
         get() = asRef().one
 
@@ -68,21 +69,21 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Probability8) {
+    override fun setOne(one: Probability8) {
         val writer: Writer = Writer()
         Scalars.P8.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Probability16) {
+    override fun setTwo(two: Probability16) {
         val writer: Writer = Writer()
         Scalars.P16.encode(two, writer)
         Structs.put(bytes_, start_ + 1, writer)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Probability32) {
+    override fun setThree(three: Probability32) {
         val writer: Writer = Writer()
         Scalars.P32.encode(three, writer)
         Structs.put(bytes_, start_ + 3, writer)
@@ -93,7 +94,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFour(four: Probability8?) {
+    override fun setFour(four: Probability8?) {
         if (four == null) {
             Structs.clear(bytes_, start_ + 7, 1)
             Structs.setBit(bytes_, start_ + 14, 0, false)
@@ -106,10 +107,20 @@ private constructor(
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: List<Probability16>) {
+    override fun setSix(six: List<Probability16>) {
         val writer: Writer = Writer()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, start_ + 8, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setSixAt(index: Int, value: Probability16) {
+        Objects.checkIndex(index, 3)
+        Edits.putElement(bytes_, start_ + 8 + 2 * index, Scalars.P16, value)
     }
 
     companion object {

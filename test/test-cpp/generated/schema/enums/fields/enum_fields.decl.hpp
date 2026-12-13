@@ -130,6 +130,8 @@ public:
     proto_packet::Error set_four(::enums::colors::Level value);
 
 private:
+    friend class EnumFieldsViewMut;
+
     friend class proto_packet::Result<EnumFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -198,6 +200,42 @@ private:
     EnumFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `EnumFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class EnumFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    EnumFieldsViewMut(EnumFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    EnumFieldsViewMut(EnumFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    EnumFieldsViewMut(EnumFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(::enums::colors::Color value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(::enums::colors::Color value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint8_t value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(::enums::colors::Level value);
+
+private:
+    EnumFields* native_ = nullptr;
+    EnumFieldsMut encoded_;
 };
 
 } // namespace enums::fields

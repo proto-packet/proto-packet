@@ -26,7 +26,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Letters implements Packet, Comparable<Letters>, LettersView {
+public final class Letters implements Packet, Comparable<Letters>, LettersView, LettersViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

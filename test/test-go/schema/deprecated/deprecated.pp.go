@@ -248,6 +248,28 @@ func (m OldPointMut) SetX(v uint8) error {
 	return nil
 }
 
+// OldPointViewMut sets the fixed-size fields of a [OldPoint], of its buf or of its mut.
+type OldPointViewMut interface {
+	// SetX sets the field `x`.
+	SetX(v uint8) error
+}
+
+// OldPointViewMutOf gets the view mut of the struct, which sets its fields.
+func OldPointViewMutOf(v *OldPoint) OldPointViewMut {
+	return nativeOldPoint{v: v}
+}
+
+// nativeOldPoint sets the fields of a [OldPoint], as a [OldPointViewMut].
+type nativeOldPoint struct {
+	v *OldPoint
+}
+
+// SetX sets the field `x`.
+func (n nativeOldPoint) SetX(v uint8) error {
+	n.v.X = v
+	return nil
+}
+
 // A struct that holds a deprecated struct, which the generated code uses without a warning.
 //
 //	struct Holder {
@@ -489,6 +511,28 @@ func (m HolderMut) SetPoint(v OldPoint) error {
 		return err
 	}
 	copy(m[0:1], value)
+	return nil
+}
+
+// HolderViewMut sets the fixed-size fields of a [Holder], of its buf or of its mut.
+type HolderViewMut interface {
+	// SetPoint sets the field `point`.
+	SetPoint(v OldPoint) error
+}
+
+// HolderViewMutOf gets the view mut of the struct, which sets its fields.
+func HolderViewMutOf(v *Holder) HolderViewMut {
+	return nativeHolder{v: v}
+}
+
+// nativeHolder sets the fields of a [Holder], as a [HolderViewMut].
+type nativeHolder struct {
+	v *Holder
+}
+
+// SetPoint sets the field `point`.
+func (n nativeHolder) SetPoint(v OldPoint) error {
+	n.v.Point = v
 	return nil
 }
 
@@ -847,6 +891,27 @@ func (b *SizesBuf) SetOldNames(v []string) error {
 	return nil
 }
 
+// SetOldNamesAt sets the element at the index of the field `old_names`.
+func (b *SizesBuf) SetOldNamesAt(i int, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[2:]
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 2, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // SizesMut is a view of the encoded bytes of a [Sizes], which sets its fixed-size fields in place.
 type SizesMut []byte
 
@@ -884,6 +949,37 @@ func (m SizesMut) SetOldWidth(v uint8) error {
 		return err
 	}
 	copy(m[1:2], value)
+	return nil
+}
+
+// SizesViewMut sets the fixed-size fields of a [Sizes], of its buf or of its mut.
+type SizesViewMut interface {
+	// SetWidth sets the field `width`.
+	SetWidth(v uint8) error
+
+	// SetOldWidth sets the field `old_width`.
+	SetOldWidth(v uint8) error
+}
+
+// SizesViewMutOf gets the view mut of the struct, which sets its fields.
+func SizesViewMutOf(v *Sizes) SizesViewMut {
+	return nativeSizes{v: v}
+}
+
+// nativeSizes sets the fields of a [Sizes], as a [SizesViewMut].
+type nativeSizes struct {
+	v *Sizes
+}
+
+// SetWidth sets the field `width`.
+func (n nativeSizes) SetWidth(v uint8) error {
+	n.v.Width = v
+	return nil
+}
+
+// SetOldWidth sets the field `old_width`.
+func (n nativeSizes) SetOldWidth(v uint8) error {
+	n.v.OldWidth = v
 	return nil
 }
 
@@ -2560,5 +2656,27 @@ func (m KeywordMut) Ref() KeywordRef {
 // SetDeprecated sets the field `deprecated`.
 func (m KeywordMut) SetDeprecated(v bool) error {
 	protopacket.SetBit(m, 0, 0, v)
+	return nil
+}
+
+// KeywordViewMut sets the fixed-size fields of a [Keyword], of its buf or of its mut.
+type KeywordViewMut interface {
+	// SetDeprecated sets the field `deprecated`.
+	SetDeprecated(v bool) error
+}
+
+// KeywordViewMutOf gets the view mut of the struct, which sets its fields.
+func KeywordViewMutOf(v *Keyword) KeywordViewMut {
+	return nativeKeyword{v: v}
+}
+
+// nativeKeyword sets the fields of a [Keyword], as a [KeywordViewMut].
+type nativeKeyword struct {
+	v *Keyword
+}
+
+// SetDeprecated sets the field `deprecated`.
+func (n nativeKeyword) SetDeprecated(v bool) error {
+	n.v.Deprecated = v
 	return nil
 }

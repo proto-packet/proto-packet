@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView
+public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.FloatFields>, global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView, global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsViewMut
 {
     /// <summary>
     /// An optional `f32` field.
@@ -31,6 +31,16 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
 
     float? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.One => One;
     double? global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView.Two => Two;
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsViewMut.SetOne(float? value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsViewMut.SetTwo(double? value)
+    {
+        Two = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -390,7 +400,7 @@ public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Structs.Optiona
 /// <summary>
 /// A buffer of an encoded <see cref="FloatFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView
+public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsView, global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -513,7 +523,7 @@ public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFi
 /// <summary>
 /// A mutable ref of an encoded <see cref="FloatFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct FloatFieldsMut
+public readonly struct FloatFieldsMut : global::ProtoPacket.Test.Structs.OptionalFields.IFloatFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -653,4 +663,20 @@ public interface IFloatFieldsView
     /// An optional `f64` field.
     /// </summary>
     double? Two { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="FloatFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IFloatFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(float? value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(double? value);
 }

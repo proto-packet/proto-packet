@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_weight(float value);
 
 private:
+    friend class WeightedViewMut;
+
     friend class proto_packet::Result<WeightedMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     WeightedBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Weighted`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class WeightedViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    WeightedViewMut(Weighted& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    WeightedViewMut(WeightedMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    WeightedViewMut(WeightedBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(std::uint32_t value);
+
+    /// Sets the `weight` field.
+    proto_packet::Error set_weight(float value);
+
+private:
+    Weighted* native_ = nullptr;
+    WeightedMut encoded_;
 };
 
 } // namespace structs::plain

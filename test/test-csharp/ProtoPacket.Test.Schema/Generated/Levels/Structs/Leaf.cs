@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Leaf : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Leaf>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Leaf>, global::ProtoPacket.Test.Levels.Structs.ILeafView
+public sealed partial class Leaf : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Leaf>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Leaf>, global::ProtoPacket.Test.Levels.Structs.ILeafView, global::ProtoPacket.Test.Levels.Structs.ILeafViewMut
 {
     /// <summary>
     /// The value.
@@ -22,6 +22,11 @@ public sealed partial class Leaf : global::System.IEquatable<global::ProtoPacket
     public required uint Value { get; set; }
 
     uint global::ProtoPacket.Test.Levels.Structs.ILeafView.Value => Value;
+
+    void global::ProtoPacket.Test.Levels.Structs.ILeafViewMut.SetValue(uint value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +346,7 @@ public readonly struct LeafRef : global::ProtoPacket.Test.Levels.Structs.ILeafVi
 /// <summary>
 /// A buffer of an encoded <see cref="Leaf"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LeafBuf : global::ProtoPacket.Test.Levels.Structs.ILeafView
+public sealed class LeafBuf : global::ProtoPacket.Test.Levels.Structs.ILeafView, global::ProtoPacket.Test.Levels.Structs.ILeafViewMut
 {
     private byte[] _bytes;
 
@@ -437,7 +442,7 @@ public sealed class LeafBuf : global::ProtoPacket.Test.Levels.Structs.ILeafView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Leaf"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct LeafMut
+public readonly struct LeafMut : global::ProtoPacket.Test.Levels.Structs.ILeafViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -535,4 +540,15 @@ public interface ILeafView
     /// The value.
     /// </summary>
     uint Value { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Leaf"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ILeafViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(uint value);
 }

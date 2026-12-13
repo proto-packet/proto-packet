@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::ProtoPacket.Test.Structs.Plain.IWideView
+public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Wide>, global::ProtoPacket.Test.Structs.Plain.IWideView, global::ProtoPacket.Test.Structs.Plain.IWideViewMut
 {
     /// <summary>
     /// The `x` coordinate.
@@ -31,6 +31,16 @@ public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket
 
     double global::ProtoPacket.Test.Structs.Plain.IWideView.X => X;
     double global::ProtoPacket.Test.Structs.Plain.IWideView.Y => Y;
+
+    void global::ProtoPacket.Test.Structs.Plain.IWideViewMut.SetX(double value)
+    {
+        X = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IWideViewMut.SetY(double value)
+    {
+        Y = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct WideRef : global::ProtoPacket.Test.Structs.Plain.IWideVie
 /// <summary>
 /// A buffer of an encoded <see cref="Wide"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class WideBuf : global::ProtoPacket.Test.Structs.Plain.IWideView
+public sealed class WideBuf : global::ProtoPacket.Test.Structs.Plain.IWideView, global::ProtoPacket.Test.Structs.Plain.IWideViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class WideBuf : global::ProtoPacket.Test.Structs.Plain.IWideView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Wide"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct WideMut
+public readonly struct WideMut : global::ProtoPacket.Test.Structs.Plain.IWideViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IWideView
     /// The `y` coordinate.
     /// </summary>
     double Y { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Wide"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IWideViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetX(double value);
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetY(double value);
 }

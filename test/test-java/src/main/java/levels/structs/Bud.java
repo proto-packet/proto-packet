@@ -26,7 +26,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Bud implements Packet, Comparable<Bud>, BudView {
+public final class Bud implements Packet, Comparable<Bud>, BudView, BudViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

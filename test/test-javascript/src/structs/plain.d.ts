@@ -45,6 +45,18 @@ export interface VectorView {
   readonly z: number;
 }
 
+/** The fields of {@link Vector}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface VectorViewMut extends VectorView {
+  /** The `x` coordinate. */
+  x: number;
+
+  /** The `y` coordinate. */
+  y: number;
+
+  /** The `z` coordinate. */
+  z: number;
+}
+
 /** A ref of an encoded {@link Vector}, which reads each field when it is got. */
 export declare class VectorRef extends pp.PacketRef<Vector> implements VectorView {
   protected get $type(): pp.Struct<Vector, VectorRef>;
@@ -110,6 +122,17 @@ export interface TriangleView {
   readonly normal: VectorView;
 }
 
+/** The fields of {@link Triangle}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TriangleViewMut extends TriangleView {
+  /** The corners. */
+  get corners(): pp.ListView<VectorView>;
+  set corners(value: Vector[]);
+
+  /** The normal. */
+  get normal(): VectorView;
+  set normal(value: Vector);
+}
+
 /** A ref of an encoded {@link Triangle}, which reads each field when it is got. */
 export declare class TriangleRef extends pp.PacketRef<Triangle> implements TriangleView {
   protected get $type(): pp.Struct<Triangle, TriangleRef>;
@@ -128,6 +151,13 @@ export declare class TriangleMut extends TriangleRef {
 
   get normal(): VectorRef;
   set normal(value: pp.Build<Vector>);
+
+  /**
+   * Sets the element at the `index` of the `corners` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setCornersAt(index: number, value: pp.Build<Vector>): void;
 }
 
 /** A buf of an encoded {@link Triangle}, which owns its bytes & sets each field. */
@@ -167,6 +197,15 @@ export interface WeightedView {
 
   /** The weight. */
   readonly weight: number;
+}
+
+/** The fields of {@link Weighted}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface WeightedViewMut extends WeightedView {
+  /** The id. */
+  id: number;
+
+  /** The weight. */
+  weight: number;
 }
 
 /** A ref of an encoded {@link Weighted}, which reads each field when it is got. */
@@ -237,6 +276,18 @@ export interface GlyphView {
   readonly id: string;
 }
 
+/** The fields of {@link Glyph}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface GlyphViewMut extends GlyphView {
+  /** The character. */
+  character: string;
+
+  /** The width. */
+  width: number;
+
+  /** The id. */
+  id: string;
+}
+
 /** A ref of an encoded {@link Glyph}, which reads each field when it is got. */
 export declare class GlyphRef extends pp.PacketRef<Glyph> implements GlyphView {
   protected get $type(): pp.Struct<Glyph, GlyphRef>;
@@ -302,6 +353,15 @@ export interface LettersView {
   readonly second: string;
 }
 
+/** The fields of {@link Letters}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface LettersViewMut extends LettersView {
+  /** The first letter. */
+  first: string;
+
+  /** The second letter. */
+  second: string;
+}
+
 /** A ref of an encoded {@link Letters}, which reads each field when it is got. */
 export declare class LettersRef extends pp.PacketRef<Letters> implements LettersView {
   protected get $type(): pp.Struct<Letters, LettersRef>;
@@ -361,6 +421,15 @@ export interface WideView {
   readonly y: number;
 }
 
+/** The fields of {@link Wide}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface WideViewMut extends WideView {
+  /** The `x` coordinate. */
+  x: number;
+
+  /** The `y` coordinate. */
+  y: number;
+}
+
 /** A ref of an encoded {@link Wide}, which reads each field when it is got. */
 export declare class WideRef extends pp.PacketRef<Wide> implements WideView {
   protected get $type(): pp.Struct<Wide, WideRef>;
@@ -418,6 +487,15 @@ export interface PaddedView {
 
   /** The large field. */
   readonly large: number;
+}
+
+/** The fields of {@link Padded}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PaddedViewMut extends PaddedView {
+  /** The small field. */
+  small: number;
+
+  /** The large field. */
+  large: number;
 }
 
 /** A ref of an encoded {@link Padded}, which reads each field when it is got. */
@@ -533,6 +611,9 @@ export interface PlainListsView {
   readonly eight: pp.ListView<string>;
 }
 
+/** The fields of {@link PlainLists}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PlainListsViewMut extends PlainListsView {}
+
 /** A ref of an encoded {@link PlainLists}, which reads each field when it is got. */
 export declare class PlainListsRef extends pp.PacketRef<PlainLists> implements PlainListsView {
   protected get $type(): pp.Struct<PlainLists, PlainListsRef>;
@@ -593,4 +674,60 @@ export declare class PlainListsBuf extends PlainListsMut {
 
   get eight(): pp.ListView<string>;
   set eight(value: pp.Build<string[]>);
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: pp.Build<Point>): void;
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: pp.Build<Vector>): void;
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: pp.Build<Triangle>): void;
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: pp.Build<Weighted>): void;
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: pp.Build<Glyph>): void;
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: pp.Build<Padded>): void;
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: number): void;
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: string): void;
 }

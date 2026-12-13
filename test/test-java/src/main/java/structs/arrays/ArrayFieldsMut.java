@@ -7,9 +7,12 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Floats;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -32,7 +35,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class ArrayFieldsMut implements ArrayFieldsView {
+public final class ArrayFieldsMut implements ArrayFieldsView, ArrayFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -150,6 +153,18 @@ public final class ArrayFieldsMut implements ArrayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, float value) {
+        Objects.checkIndex(index, 3);
+        Structs.putFloat(this.bytes, this.start + 4 * index, Floats.normalize(value));
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -161,14 +176,38 @@ public final class ArrayFieldsMut implements ArrayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, boolean value) {
+        Objects.checkIndex(index, 2);
+        Structs.setBit(this.bytes, this.start + 12 + (index >>> 3), index & 7, value);
+    }
+
+    /**
      * Sets {@code three}.
      *
      * @param three the value
      */
-    public void setThree(List<? extends Source<Point>> three) {
+    public void setThree(List<Point> three) {
         Writer writer = new Writer();
         THREE_ENCODER.encode(three, writer);
         Structs.put(this.bytes, this.start + 13, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Point value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, this.start + 13 + 8 * index, Point.CODEC, value);
     }
 
     /**
@@ -180,6 +219,18 @@ public final class ArrayFieldsMut implements ArrayFieldsView {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, this.start + 29, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, ByteList value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, this.start + 29 + 3 * index, Lists.u8List(3), value);
     }
 
     /**
@@ -200,6 +251,18 @@ public final class ArrayFieldsMut implements ArrayFieldsView {
     public void clearFive() {
         Structs.clear(this.bytes, this.start + 35, 8);
         Structs.setBit(this.bytes, this.start + 43, 0, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFiveAt(int index, short value) {
+        Edits.checkIndex(Read.bit(this.bytes, this.start + 43, 0), index, 4);
+        Structs.putShort(this.bytes, this.start + 35 + 2 * index, value);
     }
 
     /**

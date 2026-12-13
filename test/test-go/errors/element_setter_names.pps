@@ -1,0 +1,11 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct whose element setter is named like the setter of another field.
+struct Path {
+
+    // A list, whose element setter is `SetStepsAt`.
+    steps: []u32;
+
+    // The field whose setter is `SetStepsAt`.
+    steps_at: u32;
+}

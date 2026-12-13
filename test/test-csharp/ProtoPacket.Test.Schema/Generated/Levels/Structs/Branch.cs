@@ -32,7 +32,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Branch : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::ProtoPacket.Test.Levels.Structs.IBranchView
+public sealed partial class Branch : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Branch>, global::ProtoPacket.Test.Levels.Structs.IBranchView, global::ProtoPacket.Test.Levels.Structs.IBranchViewMut
 {
     /// <summary>
     /// A struct of one level, in the header.
@@ -76,6 +76,31 @@ public sealed partial class Branch : global::System.IEquatable<global::ProtoPack
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => Buds;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
     global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => Next;
+
+    void global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        Leaf = value;
+    }
+
+    void global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.SetTwig(global::ProtoPacket.Test.Levels.Structs.Twig? value)
+    {
+        Twig = value;
+    }
+
+    void global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.SetBud(global::ProtoPacket.Test.Levels.Structs.Bud? value)
+    {
+        Bud = value;
+    }
+
+    void global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.SetPair(global::ProtoPacket.Test.Levels.Structs.Bud[]? value)
+    {
+        Pair = value;
+    }
+
+    void global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.SetPairAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Pair, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -590,7 +615,7 @@ public readonly struct BranchRef : global::ProtoPacket.Test.Levels.Structs.IBran
 /// <summary>
 /// A buffer of an encoded <see cref="Branch"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BranchBuf : global::ProtoPacket.Test.Levels.Structs.IBranchView
+public sealed class BranchBuf : global::ProtoPacket.Test.Levels.Structs.IBranchView, global::ProtoPacket.Test.Levels.Structs.IBranchViewMut
 {
     private byte[] _bytes;
 
@@ -780,12 +805,54 @@ public sealed class BranchBuf : global::ProtoPacket.Test.Levels.Structs.IBranchV
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 23, 4, false);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>pair</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPairAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(new global::System.Span<byte>(_bytes, 13, 10), (_bytes[23] & 0x08) != 0 ? 2 : 0, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>buds</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBudsAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 24, 3, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 24, 3, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>labels</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLabelsEntry(byte key, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 24, 3, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 24, 3, 1, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>labels</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveLabelsEntry(byte key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 24, 3, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 24, 3, 1, encoded);
+        return true;
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="Branch"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BranchMut
+public readonly struct BranchMut : global::ProtoPacket.Test.Levels.Structs.IBranchViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -885,6 +952,14 @@ public readonly struct BranchMut
             _bytes.Span.Slice(13, 10).Clear();
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 23, 3, false);
         }
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>pair</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPairAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(_bytes.Span.Slice(13, 10), (_bytes.Span[23] & 0x08) != 0 ? 2 : 0, index, value);
     }
 }
 
@@ -1026,4 +1101,35 @@ public interface IBranchView
     /// The next branch.
     /// </summary>
     global::ProtoPacket.Test.Levels.Structs.IBranchView? Next { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Branch"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBranchViewMut
+{
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value);
+
+    /// <summary>
+    /// Sets the <c>twig</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwig(global::ProtoPacket.Test.Levels.Structs.Twig? value);
+
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud? value);
+
+    /// <summary>
+    /// Sets the <c>pair</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetPair(global::ProtoPacket.Test.Levels.Structs.Bud[]? value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>pair</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetPairAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value);
 }

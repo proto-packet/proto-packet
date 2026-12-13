@@ -8,15 +8,18 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import java.math.BigDecimal
+import java.util.Objects
 
 /** A buf of a [FixedFields]: its bytes, which its setters rewrite. */
-class FixedFieldsBuf private constructor(private var bytes_: ByteArray) : FixedFieldsView {
+class FixedFieldsBuf private constructor(private var bytes_: ByteArray) :
+    FixedFieldsView, FixedFieldsViewMut {
     override val one: BigDecimal
         get() = asRef().one
 
@@ -51,28 +54,28 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) : FixedF
     fun asRef(): FixedFieldsRef = FixedFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: BigDecimal) {
+    override fun setOne(one: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(18, 2).encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: BigDecimal) {
+    override fun setTwo(two: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(19, 2).encode(two, writer)
         Structs.put(bytes_, 8, writer)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: BigDecimal) {
+    override fun setThree(three: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(38, 38).encode(three, writer)
         Structs.put(bytes_, 24, writer)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: BigDecimal) {
+    override fun setFour(four: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(1, 0).encode(four, writer)
         Structs.put(bytes_, 40, writer)
@@ -83,7 +86,7 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) : FixedF
      *
      * A `null` clears it.
      */
-    fun setFive(five: BigDecimal?) {
+    override fun setFive(five: BigDecimal?) {
         if (five == null) {
             Structs.clear(bytes_, 48, 8)
             Structs.setBit(bytes_, 88, 0, false)
@@ -102,11 +105,38 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) : FixedF
         bytes_ = Structs.setEntry(bytes_, 89, 3, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setSixAt(index: Int, value: BigDecimal) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 89, 3, 0, bytes_.size),
+                Scalars.fixed(10, 2),
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 89, 3, 0, writer)
+    }
+
     /** Sets the `seven` field. */
-    fun setSeven(seven: List<BigDecimal>) {
+    override fun setSeven(seven: List<BigDecimal>) {
         val writer: Writer = Writer()
         SEVEN_ENCODER.encode(seven, writer)
         Structs.put(bytes_, 56, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `seven` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setSevenAt(index: Int, value: BigDecimal) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, 56 + 16 * index, Scalars.fixed(30, 10), value)
     }
 
     /** Sets the `eight` field. */
@@ -116,6 +146,32 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) : FixedF
         bytes_ = Structs.setEntry(bytes_, 89, 3, 1, writer)
     }
 
+    /** Adds the `value` to the `eight` field. Returns if it wasn't in the set. */
+    fun addEightElement(value: BigDecimal): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 89, 3, 1, bytes_.size),
+                Scalars.fixed(5, 0),
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 89, 3, 1, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `eight` field. Returns if it was in the set. */
+    fun removeEightElement(value: BigDecimal): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 89, 3, 1, bytes_.size),
+                Scalars.fixed(5, 0),
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 89, 3, 1, writer)
+        return true
+    }
+
     /** Sets the `nine` field. */
     fun setNine(nine: Map<out BigDecimal, BigDecimal>) {
         val writer: Writer = Writer()
@@ -123,10 +179,55 @@ class FixedFieldsBuf private constructor(private var bytes_: ByteArray) : FixedF
         bytes_ = Structs.setEntry(bytes_, 89, 3, 2, writer)
     }
 
+    /** Sets the value of the `key` of the `nine` field. */
+    fun setNineEntry(key: BigDecimal, value: BigDecimal) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 89, 3, 2, bytes_.size),
+                Scalars.fixed(10, 2),
+                Scalars.fixed(20, 5),
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 89, 3, 2, writer)
+    }
+
+    /** Removes the `key` from the `nine` field. Returns if it was in the map. */
+    fun removeNineEntry(key: BigDecimal): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 89, 3, 2, bytes_.size),
+                Scalars.fixed(10, 2),
+                Scalars.fixed(20, 5),
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 89, 3, 2, writer)
+        return true
+    }
+
     /** Sets the `ten` field. */
     fun setTen(ten: List<Source<Prices>>) {
         val writer: Writer = Writer()
         TEN_ENCODER.encode(ten, writer)
+        bytes_ = Structs.setEntry(bytes_, 89, 3, 3, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `ten` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTenAt(index: Int, value: Prices) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 89, 3, 3, bytes_.size),
+                Prices.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 89, 3, 3, writer)
     }
 

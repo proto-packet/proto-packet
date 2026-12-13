@@ -13,7 +13,7 @@ import io.github.protopacket.types.TimeOfDay;
 /**
  * A buf of a {@link Hours}: its bytes, which its setters rewrite.
  */
-public final class HoursBuf implements HoursView {
+public final class HoursBuf implements HoursView, HoursViewMut {
     private byte[] bytes;
 
     private HoursBuf(byte[] bytes) {

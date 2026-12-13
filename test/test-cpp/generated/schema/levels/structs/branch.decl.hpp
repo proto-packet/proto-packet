@@ -170,7 +170,13 @@ public:
     /// Clears the `pair` field, so it is absent.
     void clear_pair();
 
+    /// Sets the element at the `index` of the `pair` field, in place.
+    template <typename S>
+    proto_packet::Error set_pair_at(std::size_t index, const S& value);
+
 private:
+    friend class BranchViewMut;
+
     friend class proto_packet::Result<BranchMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -245,13 +251,28 @@ public:
     /// Clears the `pair` field, so it is absent.
     void clear_pair();
 
+    /// Sets the element at the `index` of the `pair` field, in place.
+    template <typename S>
+    proto_packet::Error set_pair_at(std::size_t index, const S& value);
+
     /// Sets the `buds` field.
     template <typename S>
     proto_packet::Error set_buds(const S& value);
 
+    /// Sets the element at the `index` of the `buds` field.
+    template <typename S>
+    proto_packet::Error set_buds_at(std::size_t index, const S& value);
+
     /// Sets the `labels` field.
     template <typename S>
     proto_packet::Error set_labels(const S& value);
+
+    /// Sets the value of the `key` of the `labels` field.
+    template <typename S>
+    proto_packet::Error set_labels_entry(std::uint8_t key, const S& value);
+
+    /// Removes the `key` from the `labels` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_labels_entry(std::uint8_t key);
 
     /// Sets the `next` field.
     template <typename S>
@@ -267,6 +288,59 @@ private:
     BranchBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Branch`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class BranchViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    BranchViewMut(Branch& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    BranchViewMut(BranchMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    BranchViewMut(BranchBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+    /// Clears the `leaf` field, so it is absent.
+    void clear_leaf();
+
+    /// Sets the `twig` field.
+    template <typename S>
+    proto_packet::Error set_twig(const S& value);
+
+    /// Clears the `twig` field, so it is absent.
+    void clear_twig();
+
+    /// Sets the `bud` field.
+    template <typename S>
+    proto_packet::Error set_bud(const S& value);
+
+    /// Clears the `bud` field, so it is absent.
+    void clear_bud();
+
+    /// Sets the `pair` field.
+    template <typename S>
+    proto_packet::Error set_pair(const S& value);
+
+    /// Clears the `pair` field, so it is absent.
+    void clear_pair();
+
+    /// Sets the element at the `index` of the `pair` field, in place.
+    template <typename S>
+    proto_packet::Error set_pair_at(std::size_t index, const S& value);
+
+private:
+    Branch* native_ = nullptr;
+    BranchMut encoded_;
 };
 
 /// The fields of a `Branch` to encode, whose values can be borrowed.

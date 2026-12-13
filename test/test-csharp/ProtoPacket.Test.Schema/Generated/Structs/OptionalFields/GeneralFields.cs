@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Structs.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class GeneralFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields>, global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView
+public sealed partial class GeneralFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.GeneralFields>, global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView, global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut
 {
     /// <summary>
     /// An optional `bool` field.
@@ -49,6 +49,21 @@ public sealed partial class GeneralFields : global::System.IEquatable<global::Pr
     global::System.Guid? global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView.Two => Two;
     global::System.Text.Rune? global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView.Three => Three;
     string? global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView.Four => Four;
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut.SetOne(bool? value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut.SetTwo(global::System.Guid? value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut.SetThree(global::System.Text.Rune? value)
+    {
+        Three = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -474,7 +489,7 @@ public readonly struct GeneralFieldsRef : global::ProtoPacket.Test.Structs.Optio
 /// <summary>
 /// A buffer of an encoded <see cref="GeneralFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class GeneralFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView
+public sealed class GeneralFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView, global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -625,7 +640,7 @@ public sealed class GeneralFieldsBuf : global::ProtoPacket.Test.Structs.Optional
 /// <summary>
 /// A mutable ref of an encoded <see cref="GeneralFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct GeneralFieldsMut
+public readonly struct GeneralFieldsMut : global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -800,4 +815,25 @@ public interface IGeneralFieldsView
     /// An optional `string` field.
     /// </summary>
     string? Four { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="GeneralFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IGeneralFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(bool? value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::System.Guid? value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(global::System.Text.Rune? value);
 }

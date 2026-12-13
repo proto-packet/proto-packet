@@ -214,4 +214,8 @@ export class VineBuf extends VineRef {
   set next(value) {
     this.$set(5, Vine, value);
   }
+
+  setBudsAt(index, value) {
+    this.$edit(4, pp.listWithElement(listBud, index, value));
+  }
 }

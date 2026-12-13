@@ -91,6 +91,27 @@ inline proto_packet::Error GlyphBuf::set_id(proto_packet::Uuid value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 12, value);
 }
 
+inline proto_packet::Error GlyphViewMut::set_character(char32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->character, value);
+    }
+    return encoded_.set_character(value);
+}
+
+inline proto_packet::Error GlyphViewMut::set_width(double value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F64>(native_->width, value);
+    }
+    return encoded_.set_width(value);
+}
+
+inline proto_packet::Error GlyphViewMut::set_id(proto_packet::Uuid value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::UuidCodec>(native_->id, value);
+    }
+    return encoded_.set_id(value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {

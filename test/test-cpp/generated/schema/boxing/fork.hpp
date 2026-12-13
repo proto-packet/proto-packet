@@ -79,6 +79,18 @@ inline void ForkBuf::clear_branches() {
     proto_packet::codec::clear_entry(encoded_, 5, 1, 0, 4, 1U);
 }
 
+template <typename S>
+proto_packet::Error ForkBuf::set_branches_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Fork>, 2>>>(proto_packet::codec::TailField(encoded_, 5, 1, 0, 4, 1U), index, value);
+}
+
+inline proto_packet::Error ForkViewMut::set_value(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);
+    }
+    return encoded_.set_value(value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

@@ -9,6 +9,8 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import java.util.Objects
@@ -24,7 +26,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : EnumCollectionsView {
+) : EnumCollectionsView, EnumCollectionsViewMut {
     override val one: List<Color>
         get() = asRef().one
 
@@ -54,10 +56,20 @@ private constructor(
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: List<Color>) {
+    override fun setTwo(two: List<Color>) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
         Structs.put(bytes_, start_, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setTwoAt(index: Int, value: Color) {
+        Objects.checkIndex(index, 3)
+        Edits.putElement(bytes_, start_ + 2 * index, Color.CODEC, value)
     }
 
     /**
@@ -65,7 +77,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFour(four: List<Level>?) {
+    override fun setFour(four: List<Level>?) {
         if (four == null) {
             Structs.clear(bytes_, start_ + 6, 4)
             Structs.setBit(bytes_, start_ + 10, 0, false)
@@ -75,6 +87,17 @@ private constructor(
             Structs.put(bytes_, start_ + 6, writer)
             Structs.setBit(bytes_, start_ + 10, 0, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setFourAt(index: Int, value: Level) {
+        Edits.checkIndex(Read.bit(bytes_, start_ + 10, 0), index, 2)
+        Edits.putElement(bytes_, start_ + 6 + 2 * index, Level.CODEC, value)
     }
 
     companion object {

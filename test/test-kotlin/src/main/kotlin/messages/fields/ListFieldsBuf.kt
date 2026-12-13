@@ -7,6 +7,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
@@ -53,6 +54,25 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
     }
 
     /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setOneAt(index: Int, value: Byte) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 1),
+                Scalars.U8,
+                3,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 1, writer)
+    }
+
+    /**
      * Sets the `two` field.
      *
      * A `null` clears it.
@@ -68,6 +88,23 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
     }
 
     /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTwoAt(index: Int, value: Byte) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 2),
+                Scalars.U8,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 2, writer)
+    }
+
+    /**
      * Sets the `three` field.
      *
      * A `null` clears it.
@@ -80,6 +117,34 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
+    }
+
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: String, value: Byte) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.STRING,
+                Scalars.U8,
+                key,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 3, writer)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: String): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.STRING,
+                Scalars.U8,
+                key,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 3, writer)
+        return true
     }
 
     /** Decodes the value. */

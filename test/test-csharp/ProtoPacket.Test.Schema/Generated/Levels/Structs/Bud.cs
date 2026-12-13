@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Test.Levels.Structs.IBudView
+public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Test.Levels.Structs.IBudView, global::ProtoPacket.Test.Levels.Structs.IBudViewMut
 {
     /// <summary>
     /// The leaf.
@@ -22,6 +22,11 @@ public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.
     public global::ProtoPacket.Test.Levels.Structs.Leaf? Leaf { get; set; }
 
     global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBudView.Leaf => Leaf;
+
+    void global::ProtoPacket.Test.Levels.Structs.IBudViewMut.SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
+    {
+        Leaf = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -350,7 +355,7 @@ public readonly struct BudRef : global::ProtoPacket.Test.Levels.Structs.IBudView
 /// <summary>
 /// A buffer of an encoded <see cref="Bud"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BudBuf : global::ProtoPacket.Test.Levels.Structs.IBudView
+public sealed class BudBuf : global::ProtoPacket.Test.Levels.Structs.IBudView, global::ProtoPacket.Test.Levels.Structs.IBudViewMut
 {
     private byte[] _bytes;
 
@@ -455,7 +460,7 @@ public sealed class BudBuf : global::ProtoPacket.Test.Levels.Structs.IBudView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Bud"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BudMut
+public readonly struct BudMut : global::ProtoPacket.Test.Levels.Structs.IBudViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -565,4 +570,15 @@ public interface IBudView
     /// The leaf.
     /// </summary>
     global::ProtoPacket.Test.Levels.Structs.ILeafView? Leaf { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Bud"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBudViewMut
+{
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value);
 }

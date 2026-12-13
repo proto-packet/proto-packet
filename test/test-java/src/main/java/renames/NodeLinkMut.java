@@ -17,7 +17,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class NodeLinkMut implements NodeLinkView {
+public final class NodeLinkMut implements NodeLinkView, NodeLinkViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -74,6 +74,17 @@ public final class NodeLinkMut implements NodeLinkView {
      * @param node the value
      */
     public void setNode(Source<Node> node) {
+        Writer writer = new Writer();
+        node.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
+     * Sets {@code node}.
+     *
+     * @param node the value
+     */
+    public void setNode(Node node) {
         Writer writer = new Writer();
         node.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);

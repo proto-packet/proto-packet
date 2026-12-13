@@ -112,6 +112,8 @@ public:
     proto_packet::Error set_id(proto_packet::Uuid value);
 
 private:
+    friend class GlyphViewMut;
+
     friend class proto_packet::Result<GlyphMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -174,6 +176,36 @@ private:
     GlyphBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Glyph`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class GlyphViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    GlyphViewMut(Glyph& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    GlyphViewMut(GlyphMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    GlyphViewMut(GlyphBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `character` field.
+    proto_packet::Error set_character(char32_t value);
+
+    /// Sets the `width` field.
+    proto_packet::Error set_width(double value);
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(proto_packet::Uuid value);
+
+private:
+    Glyph* native_ = nullptr;
+    GlyphMut encoded_;
 };
 
 } // namespace structs::plain

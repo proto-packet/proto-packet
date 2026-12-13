@@ -100,7 +100,7 @@ impl JavaGenerator {
                 )];
                 self.form_code(file, class, type_dec, &summary)
             }
-            Form::Mut => unreachable!("a variant has no mut"),
+            Form::Mut | Form::ViewMut => unreachable!("a variant has no mut"),
         };
         Ok(code)
     }

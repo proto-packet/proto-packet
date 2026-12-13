@@ -120,8 +120,18 @@ proto_packet::Error PlainListsBuf::set_one(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error PlainListsBuf::set_one_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(proto_packet::codec::TailField(encoded_, 0, 8, 0), index, value);
+}
+
+template <typename S>
 proto_packet::Error PlainListsBuf::set_two(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Vector>>>(encoded_, 0, 8, 1, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_two_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Vector>>>(proto_packet::codec::TailField(encoded_, 0, 8, 1), index, value);
 }
 
 template <typename S>
@@ -130,8 +140,18 @@ proto_packet::Error PlainListsBuf::set_three(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error PlainListsBuf::set_three_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Triangle>>>(proto_packet::codec::TailField(encoded_, 0, 8, 2), index, value);
+}
+
+template <typename S>
 proto_packet::Error PlainListsBuf::set_four(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Weighted>>>(encoded_, 0, 8, 3, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_four_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Weighted>>>(proto_packet::codec::TailField(encoded_, 0, 8, 3), index, value);
 }
 
 template <typename S>
@@ -140,8 +160,18 @@ proto_packet::Error PlainListsBuf::set_five(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error PlainListsBuf::set_five_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Glyph>>>(proto_packet::codec::TailField(encoded_, 0, 8, 4), index, value);
+}
+
+template <typename S>
 proto_packet::Error PlainListsBuf::set_six(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Padded>>>(encoded_, 0, 8, 5, value);
+}
+
+template <typename S>
+proto_packet::Error PlainListsBuf::set_six_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Padded>>>(proto_packet::codec::TailField(encoded_, 0, 8, 5), index, value);
 }
 
 template <typename S>
@@ -149,9 +179,17 @@ proto_packet::Error PlainListsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::F64>>(encoded_, 0, 8, 6, value);
 }
 
+inline proto_packet::Error PlainListsBuf::set_seven_at(std::size_t index, double value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::F64>>(proto_packet::codec::TailField(encoded_, 0, 8, 6), index, value);
+}
+
 template <typename S>
 proto_packet::Error PlainListsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Char>>(encoded_, 0, 8, 7, value);
+}
+
+inline proto_packet::Error PlainListsBuf::set_eight_at(std::size_t index, char32_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Char>>(proto_packet::codec::TailField(encoded_, 0, 8, 7), index, value);
 }
 
 } // namespace structs::plain

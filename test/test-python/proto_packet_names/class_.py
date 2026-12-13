@@ -33,6 +33,16 @@ class None_View(typing.Protocol):
     def from_(self) -> int: ...
 
 
+class None_ViewMut(None_View, typing.Protocol):
+    """The fields of a `None_` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def from_(self) -> int: ...
+
+    @from_.setter
+    def from_(self, value: int) -> None: ...
+
+
 class None_Ref(pp.StructRef[None_]):
     """The encoded bytes of a `None_`, read in place."""
 

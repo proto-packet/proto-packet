@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Coords]: its bytes, which its setters rewrite. */
-class CoordsBuf private constructor(private var bytes_: ByteArray) : CoordsView {
+class CoordsBuf private constructor(private var bytes_: ByteArray) : CoordsView, CoordsViewMut {
     override val x: Int
         get() = asRef().x
 
@@ -24,17 +24,17 @@ class CoordsBuf private constructor(private var bytes_: ByteArray) : CoordsView 
     fun asRef(): CoordsRef = CoordsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    fun setX(x: Int) {
+    override fun setX(x: Int) {
         Structs.putInt(bytes_, 0, x)
     }
 
     /** Sets the `y` field. */
-    fun setY(y: Int) {
+    override fun setY(y: Int) {
         Structs.putInt(bytes_, 4, y)
     }
 
     /** Sets the `setY` field. */
-    fun setSetY(setY: Int) {
+    override fun setSetY(setY: Int) {
         Structs.putInt(bytes_, 8, setY)
     }
 

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Fixeds;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.MessageReader;
@@ -224,6 +225,29 @@ public final class FixedMessage implements Packet, Comparable<FixedMessage>, Fix
     public FixedMessage withoutThree() {
         this.clearThree();
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(BigDecimal key, String value) {
+        this.three = Edits.withEntry(this.three, key, value, Scalars.fixed(10, 2));
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(BigDecimal key) {
+        SortedMap<BigDecimal, String> edited = Edits.withoutEntry(this.three, key);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
     }
 
     /**

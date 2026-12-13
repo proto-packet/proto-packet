@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Messages
@@ -78,6 +79,34 @@ class FixedMessageBuf private constructor(private var bytes_: ByteArray) : Fixed
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
+    }
+
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: BigDecimal, value: String) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.fixed(10, 2),
+                Scalars.STRING,
+                key,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 3, writer)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: BigDecimal): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.fixed(10, 2),
+                Scalars.STRING,
+                key,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 3, writer)
+        return true
     }
 
     /** Decodes the value. */

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -53,7 +54,7 @@ import java.util.SortedMap;
  * }</pre>
  */
 public final class OptionalValues
-        implements Packet, Comparable<OptionalValues>, OptionalValuesView {
+        implements Packet, Comparable<OptionalValues>, OptionalValuesView, OptionalValuesViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -144,6 +145,17 @@ public final class OptionalValues
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, Optional<Integer> value) {
+        this.one = Edits.withElement(this.one, index, value);
+    }
+
+    /**
      * An array of optional variable-size values.
      *
      * @return the value
@@ -173,6 +185,17 @@ public final class OptionalValues
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Optional<String> value) {
+        this.two = Edits.withElement(this.two, index, value);
+    }
+
+    /**
      * A map of optional keys to optional values.
      *
      * @return the value
@@ -199,6 +222,29 @@ public final class OptionalValues
     public OptionalValues withThree(Map<Optional<Byte>, Optional<String>> three) {
         this.setThree(three);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Optional<Byte> key, Optional<String> value) {
+        this.three = Edits.withEntry(this.three, key, value, Containers.option(Scalars.U8));
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Optional<Byte> key) {
+        SortedMap<Optional<Byte>, Optional<String>> edited = Edits.withoutEntry(this.three, key);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
     }
 
     /**
@@ -341,6 +387,17 @@ public final class OptionalValues
     }
 
     /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Optional<Color> value) {
+        this.six = Edits.withElement(this.six, index, value);
+    }
+
+    /**
      * A list of optional variants.
      *
      * @return the value
@@ -370,6 +427,17 @@ public final class OptionalValues
     }
 
     /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, Optional<Shape> value) {
+        this.seven = Edits.withElement(this.seven, index, value);
+    }
+
+    /**
      * An array of optional <code>bool</code> values.
      *
      * @return the value
@@ -396,6 +464,17 @@ public final class OptionalValues
     public OptionalValues withEight(List<Optional<Boolean>> eight) {
         this.setEight(eight);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Optional<Boolean> value) {
+        this.eight = Edits.withElement(this.eight, index, value);
     }
 
     @Override

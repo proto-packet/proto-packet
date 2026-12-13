@@ -331,4 +331,8 @@ export class VersionTwoBuf extends VersionTwoRef {
   set notes(value) {
     this.$set(5, listString, value);
   }
+
+  setNotesAt(index, value) {
+    this.$edit(5, pp.listWithElement(listString, index, value));
+  }
 }

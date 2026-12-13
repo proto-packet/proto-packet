@@ -143,6 +143,51 @@ inline void GeneralFieldsBuf::clear_four() {
     proto_packet::codec::clear_entry(encoded_, 21, 1, 0, 20, 16U);
 }
 
+inline proto_packet::Error GeneralFieldsViewMut::set_one(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline void GeneralFieldsViewMut::clear_one() {
+    if (native_ != nullptr) {
+        native_->one.reset();
+        return;
+    }
+    encoded_.clear_one();
+}
+
+inline proto_packet::Error GeneralFieldsViewMut::set_two(proto_packet::Uuid value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::UuidCodec>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void GeneralFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
+inline proto_packet::Error GeneralFieldsViewMut::set_three(char32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline void GeneralFieldsViewMut::clear_three() {
+    if (native_ != nullptr) {
+        native_->three.reset();
+        return;
+    }
+    encoded_.clear_three();
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {

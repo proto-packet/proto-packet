@@ -243,7 +243,7 @@ impl KotlinGenerator {
                 )];
                 self.form_code(file, class, type_dec, &summary, has_deprecated)
             }
-            Form::Mut => unreachable!("a variant has no mut"),
+            Form::Mut | Form::ViewMut => unreachable!("a variant has no mut"),
             Form::Builder => {
                 let class: Class = self.gen_variant_builder(file, type_dec, &encoders, &cases);
                 let summary: Vec<String> = vec![format!(

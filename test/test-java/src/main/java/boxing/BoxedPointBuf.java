@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link BoxedPoint}: its bytes, which its setters rewrite.
  */
-public final class BoxedPointBuf implements BoxedPointView {
+public final class BoxedPointBuf implements BoxedPointView, BoxedPointViewMut {
     private byte[] bytes;
 
     private BoxedPointBuf(byte[] bytes) {
@@ -63,6 +63,17 @@ public final class BoxedPointBuf implements BoxedPointView {
      * @param point the value
      */
     public void setPoint(Source<Point> point) {
+        Writer writer = new Writer();
+        point.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
+     * Sets {@code point}.
+     *
+     * @param point the value
+     */
+    public void setPoint(Point point) {
         Writer writer = new Writer();
         point.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);

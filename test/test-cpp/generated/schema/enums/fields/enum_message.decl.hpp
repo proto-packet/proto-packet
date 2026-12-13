@@ -133,12 +133,21 @@ public:
     /// Clears the `two` field, so it is absent.
     void clear_two();
 
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, ::enums::colors::Color value);
+
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
     /// Clears the `three` field, so it is absent.
     void clear_three();
+
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(::enums::colors::Color key, ::enums::colors::Level value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(::enums::colors::Color key);
 
 private:
     friend class proto_packet::Result<EnumMessageBuf>;

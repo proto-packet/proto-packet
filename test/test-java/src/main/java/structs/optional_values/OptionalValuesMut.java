@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -24,7 +25,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class OptionalValuesMut implements OptionalValuesView {
+public final class OptionalValuesMut implements OptionalValuesView, OptionalValuesViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -164,6 +165,19 @@ public final class OptionalValuesMut implements OptionalValuesView {
         Writer writer = new Writer();
         EIGHT_ENCODER.encode(eight, writer);
         Structs.put(this.bytes, this.start + 2, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Optional<Boolean> value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(
+                this.bytes, this.start + 2 + 2 * index, Containers.option(Scalars.BOOL), value);
     }
 
     /**

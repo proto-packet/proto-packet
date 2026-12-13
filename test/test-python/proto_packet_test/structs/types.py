@@ -43,6 +43,16 @@ class SpecialTypesView(typing.Protocol):
     def two(self) -> str: ...
 
 
+class SpecialTypesViewMut(SpecialTypesView, typing.Protocol):
+    """The fields of a `SpecialTypes` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> uuid.UUID: ...
+
+    @one.setter
+    def one(self, value: uuid.UUID) -> None: ...
+
+
 class SpecialTypesRef(pp.StructRef[SpecialTypes]):
     """The encoded bytes of a `SpecialTypes`, read in place."""
 

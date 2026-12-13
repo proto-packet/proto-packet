@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Twig]: its bytes, which its setters rewrite. */
-class TwigBuf private constructor(private var bytes_: ByteArray) : TwigView {
+class TwigBuf private constructor(private var bytes_: ByteArray) : TwigView, TwigViewMut {
     override val leaf: LeafRef
         get() = asRef().leaf
 
@@ -18,7 +18,7 @@ class TwigBuf private constructor(private var bytes_: ByteArray) : TwigView {
     fun asRef(): TwigRef = TwigRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `leaf` field. */
-    fun setLeaf(leaf: Source<Leaf>) {
+    override fun setLeaf(leaf: Source<Leaf>) {
         val writer: Writer = Writer()
         leaf.encodeTo(writer)
         Structs.put(bytes_, 0, writer)

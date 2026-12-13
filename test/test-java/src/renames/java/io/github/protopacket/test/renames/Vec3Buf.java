@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Vec3}: its bytes, which its setters rewrite.
  */
-public final class Vec3Buf implements Vec3View {
+public final class Vec3Buf implements Vec3View, Vec3ViewMut {
     private byte[] bytes;
 
     private Vec3Buf(byte[] bytes) {

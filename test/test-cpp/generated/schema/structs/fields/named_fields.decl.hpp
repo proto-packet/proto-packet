@@ -87,6 +87,8 @@ public:
     NamedFields decode() const;
 
 private:
+    friend class NamedFieldsViewMut;
+
     friend class proto_packet::Result<NamedFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,27 @@ private:
     NamedFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `NamedFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class NamedFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    NamedFieldsViewMut(NamedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    NamedFieldsViewMut(NamedFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    NamedFieldsViewMut(NamedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] NamedFields* native_ = nullptr;
+    NamedFieldsMut encoded_;
 };
 
 /// The fields of a `NamedFields` to encode, whose values can be borrowed.

@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Point : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.Point>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Test.Structs.Nested.IPointView
+public sealed partial class Point : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.Point>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.Point>, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Nested.IPointViewMut
 {
     /// <summary>
     /// The `x` coordinate.
@@ -31,6 +31,16 @@ public sealed partial class Point : global::System.IEquatable<global::ProtoPacke
 
     uint global::ProtoPacket.Test.Structs.Nested.IPointView.X => X;
     uint global::ProtoPacket.Test.Structs.Nested.IPointView.Y => Y;
+
+    void global::ProtoPacket.Test.Structs.Nested.IPointViewMut.SetX(uint value)
+    {
+        X = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Nested.IPointViewMut.SetY(uint value)
+    {
+        Y = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct PointRef : global::ProtoPacket.Test.Structs.Nested.IPoint
 /// <summary>
 /// A buffer of an encoded <see cref="Point"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PointBuf : global::ProtoPacket.Test.Structs.Nested.IPointView
+public sealed class PointBuf : global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Nested.IPointViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class PointBuf : global::ProtoPacket.Test.Structs.Nested.IPointVie
 /// <summary>
 /// A mutable ref of an encoded <see cref="Point"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PointMut
+public readonly struct PointMut : global::ProtoPacket.Test.Structs.Nested.IPointViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IPointView
     /// The `y` coordinate.
     /// </summary>
     uint Y { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Point"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPointViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetX(uint value);
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetY(uint value);
 }

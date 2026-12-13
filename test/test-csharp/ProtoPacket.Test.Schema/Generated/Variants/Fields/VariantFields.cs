@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Variants.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class VariantFields : global::System.IEquatable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::System.IComparable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView
+public sealed partial class VariantFields : global::System.IEquatable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::System.IComparable<global::ProtoPacket.Test.Variants.Fields.VariantFields>, global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView, global::ProtoPacket.Test.Variants.Fields.IVariantFieldsViewMut
 {
     /// <summary>
     /// A variant field.
@@ -40,6 +40,11 @@ public sealed partial class VariantFields : global::System.IEquatable<global::Pr
     global::ProtoPacket.Test.Variants.Shapes.IShapeView global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.One => One;
     global::ProtoPacket.Test.Variants.Shapes.IShapeView? global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Two => Two;
     byte global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Three => Three;
+
+    void global::ProtoPacket.Test.Variants.Fields.IVariantFieldsViewMut.SetThree(byte value)
+    {
+        Three = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -423,7 +428,7 @@ public readonly struct VariantFieldsRef : global::ProtoPacket.Test.Variants.Fiel
 /// <summary>
 /// A buffer of an encoded <see cref="VariantFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class VariantFieldsBuf : global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView
+public sealed class VariantFieldsBuf : global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView, global::ProtoPacket.Test.Variants.Fields.IVariantFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -537,7 +542,7 @@ public sealed class VariantFieldsBuf : global::ProtoPacket.Test.Variants.Fields.
 /// <summary>
 /// A mutable ref of an encoded <see cref="VariantFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct VariantFieldsMut
+public readonly struct VariantFieldsMut : global::ProtoPacket.Test.Variants.Fields.IVariantFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -662,4 +667,15 @@ public interface IVariantFieldsView
     /// A field after the variant fields.
     /// </summary>
     byte Three { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="VariantFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IVariantFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(byte value);
 }

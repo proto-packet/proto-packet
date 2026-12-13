@@ -45,6 +45,10 @@ proto_packet::Error ShadesMut::set_shades(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error ShadesMut::set_shades_at(std::size_t index, ::app::model::defaults::Shade value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(encoded_, 0, index, value);
+}
+
 inline proto_packet::Result<ShadesBuf> ShadesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::app::model::defaults::Shades>, ShadesBuf>(std::move(bytes));
 }
@@ -61,6 +65,25 @@ inline Shades ShadesBuf::decode() const {
 template <typename S>
 proto_packet::Error ShadesBuf::set_shades(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(encoded_, 0, value);
+}
+
+inline proto_packet::Error ShadesBuf::set_shades_at(std::size_t index, ::app::model::defaults::Shade value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(encoded_, 0, index, value);
+}
+
+template <typename S>
+proto_packet::Error ShadesViewMut::set_shades(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(native_->shades, value);
+    }
+    return encoded_.set_shades(value);
+}
+
+inline proto_packet::Error ShadesViewMut::set_shades_at(std::size_t index, ::app::model::defaults::Shade value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(native_->shades, index, value);
+    }
+    return encoded_.set_shades_at(index, value);
 }
 
 } // namespace app::model::defaults

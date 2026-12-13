@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link KeywordNames}: its bytes, which its setters rewrite.
  */
-public final class KeywordNamesBuf implements KeywordNamesView {
+public final class KeywordNamesBuf implements KeywordNamesView, KeywordNamesViewMut {
     private byte[] bytes;
 
     private KeywordNamesBuf(byte[] bytes) {

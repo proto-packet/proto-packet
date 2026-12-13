@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [FlagHolder]: its bytes, which its setters rewrite. */
-class FlagHolderBuf private constructor(private var bytes_: ByteArray) : FlagHolderView {
+class FlagHolderBuf private constructor(private var bytes_: ByteArray) :
+    FlagHolderView, FlagHolderViewMut {
     override val first: Byte
         get() = asRef().first
 
@@ -24,19 +25,19 @@ class FlagHolderBuf private constructor(private var bytes_: ByteArray) : FlagHol
     fun asRef(): FlagHolderRef = FlagHolderRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `first` field. */
-    fun setFirst(first: Byte) {
+    override fun setFirst(first: Byte) {
         Structs.putByte(bytes_, 0, first.toInt())
     }
 
     /** Sets the `flags` field. */
-    fun setFlags(flags: Source<Flags>) {
+    override fun setFlags(flags: Source<Flags>) {
         val writer: Writer = Writer()
         flags.encodeTo(writer)
         Structs.put(bytes_, 1, writer)
     }
 
     /** Sets the `last` field. */
-    fun setLast(last: Boolean) {
+    override fun setLast(last: Boolean) {
         Structs.setBit(bytes_, 3, 0, last)
     }
 

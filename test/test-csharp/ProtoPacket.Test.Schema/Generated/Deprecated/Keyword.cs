@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Keyword : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Keyword>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Keyword>, global::ProtoPacket.Test.Deprecated.IKeywordView
+public sealed partial class Keyword : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Keyword>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Keyword>, global::ProtoPacket.Test.Deprecated.IKeywordView, global::ProtoPacket.Test.Deprecated.IKeywordViewMut
 {
     /// <summary>
     /// The field.
@@ -22,6 +22,11 @@ public sealed partial class Keyword : global::System.IEquatable<global::ProtoPac
     public required bool Deprecated { get; set; }
 
     bool global::ProtoPacket.Test.Deprecated.IKeywordView.Deprecated => Deprecated;
+
+    void global::ProtoPacket.Test.Deprecated.IKeywordViewMut.SetDeprecated(bool value)
+    {
+        Deprecated = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -345,7 +350,7 @@ public readonly struct KeywordRef : global::ProtoPacket.Test.Deprecated.IKeyword
 /// <summary>
 /// A buffer of an encoded <see cref="Keyword"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class KeywordBuf : global::ProtoPacket.Test.Deprecated.IKeywordView
+public sealed class KeywordBuf : global::ProtoPacket.Test.Deprecated.IKeywordView, global::ProtoPacket.Test.Deprecated.IKeywordViewMut
 {
     private byte[] _bytes;
 
@@ -441,7 +446,7 @@ public sealed class KeywordBuf : global::ProtoPacket.Test.Deprecated.IKeywordVie
 /// <summary>
 /// A mutable ref of an encoded <see cref="Keyword"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct KeywordMut
+public readonly struct KeywordMut : global::ProtoPacket.Test.Deprecated.IKeywordViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -541,4 +546,15 @@ public interface IKeywordView
     /// The field.
     /// </summary>
     bool Deprecated { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Keyword"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IKeywordViewMut
+{
+    /// <summary>
+    /// Sets the <c>deprecated</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetDeprecated(bool value);
 }

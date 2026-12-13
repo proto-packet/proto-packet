@@ -133,12 +133,24 @@ public:
     /// Clears the `two` field, so it is absent.
     void clear_two();
 
+    /// Sets the element at the `index` of the `two` field.
+    template <typename S>
+    proto_packet::Error set_two_at(std::size_t index, const S& value);
+
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
     /// Clears the `three` field, so it is absent.
     void clear_three();
+
+    /// Sets the value of the `key` of the `three` field.
+    template <typename K, typename S>
+    proto_packet::Error set_three_entry(const K& key, const S& value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_three_entry(const K& key);
 
 private:
     friend class proto_packet::Result<VariantMessageBuf>;

@@ -426,6 +426,55 @@ func (m EnumFieldsMut) SetFour(v colors.Level) error {
 	return nil
 }
 
+// EnumFieldsViewMut sets the fixed-size fields of a [EnumFields], of its buf or of its mut.
+type EnumFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v colors.Color) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[colors.Color]) error
+
+	// SetThree sets the field `three`.
+	SetThree(v uint8) error
+
+	// SetFour sets the field `four`.
+	SetFour(v colors.Level) error
+}
+
+// EnumFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func EnumFieldsViewMutOf(v *EnumFields) EnumFieldsViewMut {
+	return nativeEnumFields{v: v}
+}
+
+// nativeEnumFields sets the fields of a [EnumFields], as a [EnumFieldsViewMut].
+type nativeEnumFields struct {
+	v *EnumFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeEnumFields) SetOne(v colors.Color) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeEnumFields) SetTwo(v protopacket.Option[colors.Color]) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeEnumFields) SetThree(v uint8) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeEnumFields) SetFour(v colors.Level) error {
+	n.v.Four = v
+	return nil
+}
+
 // A struct with collections of enums.
 //
 //	struct EnumCollections {
@@ -1018,6 +1067,100 @@ func (b *EnumCollectionsBuf) SetFour(v protopacket.Option[[2]colors.Level]) erro
 	return nil
 }
 
+// SetTwoAt sets the element at the index of the field `two`, in place.
+func (b *EnumCollectionsBuf) SetTwoAt(i int, v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 0, 3, 2, i, value)
+}
+
+// SetFourAt sets the element at the index of the field `four`, in place.
+func (b *EnumCollectionsBuf) SetFourAt(i int, v colors.Level) error {
+	if !protopacket.GetBit(b.b[10], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 6, 2, 2, i, value)
+}
+
+// SetOneAt sets the element at the index of the field `one`.
+func (b *EnumCollectionsBuf) SetOneAt(i int, v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[11:], 2, 0)
+	edited, err := protopacket.ListWithElement(field, 2, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 11, 1, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *EnumCollectionsBuf) SetThreeEntry(k colors.Level, v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(k))
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[11:], 2, 1)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 2, 2, protopacket.ReadEnum[colors.Level], protopacket.ReadEnum[colors.Color], protopacket.Compare[colors.Level]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 11, 1, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *EnumCollectionsBuf) RemoveThreeEntry(k colors.Level) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(k))
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[11:], 2, 1)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 2, 2, protopacket.ReadEnum[colors.Level], protopacket.ReadEnum[colors.Color], protopacket.Compare[colors.Level]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 11, 1, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // EnumCollectionsMut is a view of the encoded bytes of a [EnumCollections], which sets its fixed-size fields in place.
 type EnumCollectionsMut []byte
 
@@ -1064,6 +1207,86 @@ func (m EnumCollectionsMut) SetFour(v protopacket.Option[[2]colors.Level]) error
 	}
 	copy(m[6:10], value)
 	protopacket.SetBit(m, 10, 0, v.Valid)
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`, in place.
+func (m EnumCollectionsMut) SetTwoAt(i int, v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 0, 3, 2, i, value)
+}
+
+// SetFourAt sets the element at the index of the field `four`, in place.
+func (m EnumCollectionsMut) SetFourAt(i int, v colors.Level) error {
+	if !protopacket.GetBit(m[10], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 6, 2, 2, i, value)
+}
+
+// EnumCollectionsViewMut sets the fixed-size fields of a [EnumCollections], of its buf or of its mut.
+type EnumCollectionsViewMut interface {
+	// SetTwo sets the field `two`.
+	SetTwo(v [3]colors.Color) error
+
+	// SetTwoAt sets the element at the index of the field `two`.
+	SetTwoAt(i int, v colors.Color) error
+
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Option[[2]colors.Level]) error
+
+	// SetFourAt sets the element at the index of the field `four`.
+	SetFourAt(i int, v colors.Level) error
+}
+
+// EnumCollectionsViewMutOf gets the view mut of the struct, which sets its fields.
+func EnumCollectionsViewMutOf(v *EnumCollections) EnumCollectionsViewMut {
+	return nativeEnumCollections{v: v}
+}
+
+// nativeEnumCollections sets the fields of a [EnumCollections], as a [EnumCollectionsViewMut].
+type nativeEnumCollections struct {
+	v *EnumCollections
+}
+
+// SetTwo sets the field `two`.
+func (n nativeEnumCollections) SetTwo(v [3]colors.Color) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (n nativeEnumCollections) SetTwoAt(i int, v colors.Color) error {
+	if i < 0 || i >= 3 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Two[i] = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeEnumCollections) SetFour(v protopacket.Option[[2]colors.Level]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (n nativeEnumCollections) SetFourAt(i int, v colors.Level) error {
+	if !n.v.Four.Valid || i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Four.Value[i] = v
 	return nil
 }
 
@@ -1677,6 +1900,75 @@ func (b *EnumMessageBuf) SetThree(v protopacket.Option[map[colors.Color]colors.L
 	}
 	b.b = set
 	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *EnumMessageBuf) SetTwoAt(i int, v colors.Color) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 2)
+	edited, err := protopacket.ListWithElement(field, 2, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *EnumMessageBuf) SetThreeEntry(k colors.Color, v colors.Level) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(k))
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Enum(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 2, 2, protopacket.ReadEnum[colors.Color], protopacket.ReadEnum[colors.Level], protopacket.Compare[colors.Color]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *EnumMessageBuf) RemoveThreeEntry(k colors.Color) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Enum(uint16(k))
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 2, 2, protopacket.ReadEnum[colors.Color], protopacket.ReadEnum[colors.Level], protopacket.Compare[colors.Color]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
 }
 
 // EnumMessageBuilder has the fields of a [EnumMessage], to encode the message without making one.

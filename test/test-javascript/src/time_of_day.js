@@ -251,6 +251,10 @@ export class TimeOfDayFieldsMut extends TimeOfDayFieldsRef {
   set four(value) {
     this.$setBytes(16, array2TimeOfDay, value);
   }
+
+  setFourAt(index, value) {
+    this.$setElement(16, array2TimeOfDay, index, value);
+  }
 }
 
 /** A buf of an encoded {@link TimeOfDayFields}, which owns its bytes & sets each field. */
@@ -274,6 +278,14 @@ export class TimeOfDayFieldsBuf extends TimeOfDayFieldsMut {
 
   set five(value) {
     this.$setTail(33, 1, 1, listHours, value);
+  }
+
+  setThreeAt(index, value) {
+    this.$editTail(33, 1, 0, pp.listWithElement(listTimeOfDay, index, value));
+  }
+
+  setFiveAt(index, value) {
+    this.$editTail(33, 1, 1, pp.listWithElement(listHours, index, value));
   }
 }
 

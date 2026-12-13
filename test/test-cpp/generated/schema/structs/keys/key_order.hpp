@@ -131,9 +131,25 @@ proto_packet::Error KeyOrderBuf::set_signed(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(encoded_, 0, 10, 0, value);
 }
 
+inline proto_packet::Error KeyOrderBuf::set_signed_entry(std::int32_t key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 0), key, value);
+}
+
+inline proto_packet::Result<bool> KeyOrderBuf::remove_signed_entry(std::int32_t key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 0), key);
+}
+
 template <typename S>
 proto_packet::Error KeyOrderBuf::set_chars(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(encoded_, 0, 10, 1, value);
+}
+
+inline proto_packet::Error KeyOrderBuf::set_chars_entry(char32_t key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 1), key, value);
+}
+
+inline proto_packet::Result<bool> KeyOrderBuf::remove_chars_entry(char32_t key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 1), key);
 }
 
 template <typename S>
@@ -141,9 +157,25 @@ proto_packet::Error KeyOrderBuf::set_floats(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(encoded_, 0, 10, 2, value);
 }
 
+inline proto_packet::Error KeyOrderBuf::set_floats_entry(float key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 2), key, value);
+}
+
+inline proto_packet::Result<bool> KeyOrderBuf::remove_floats_entry(float key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 2), key);
+}
+
 template <typename S>
 proto_packet::Error KeyOrderBuf::set_dates(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(encoded_, 0, 10, 3, value);
+}
+
+inline proto_packet::Error KeyOrderBuf::set_dates_entry(proto_packet::Date key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 3), key, value);
+}
+
+inline proto_packet::Result<bool> KeyOrderBuf::remove_dates_entry(proto_packet::Date key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 3), key);
 }
 
 template <typename S>
@@ -151,9 +183,25 @@ proto_packet::Error KeyOrderBuf::set_ids(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(encoded_, 0, 10, 4, value);
 }
 
+inline proto_packet::Error KeyOrderBuf::set_ids_entry(proto_packet::Uuid key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 4), key, value);
+}
+
+inline proto_packet::Result<bool> KeyOrderBuf::remove_ids_entry(proto_packet::Uuid key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 4), key);
+}
+
 template <typename S>
 proto_packet::Error KeyOrderBuf::set_lists(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(encoded_, 0, 10, 5, value);
+}
+
+inline proto_packet::Error KeyOrderBuf::set_lists_entry(proto_packet::Bytes key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 5), key, value);
+}
+
+inline proto_packet::Result<bool> KeyOrderBuf::remove_lists_entry(proto_packet::Bytes key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 5), key);
 }
 
 template <typename S>
@@ -161,9 +209,29 @@ proto_packet::Error KeyOrderBuf::set_arrays(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(encoded_, 0, 10, 6, value);
 }
 
+template <typename K>
+proto_packet::Error KeyOrderBuf::set_arrays_entry(const K& key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 6), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> KeyOrderBuf::remove_arrays_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 6), key);
+}
+
 template <typename S>
 proto_packet::Error KeyOrderBuf::set_maps(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(encoded_, 0, 10, 7, value);
+}
+
+template <typename K>
+proto_packet::Error KeyOrderBuf::set_maps_entry(const K& key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 7), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> KeyOrderBuf::remove_maps_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 7), key);
 }
 
 template <typename S>
@@ -171,9 +239,29 @@ proto_packet::Error KeyOrderBuf::set_pairs(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(encoded_, 0, 10, 8, value);
 }
 
+template <typename K>
+proto_packet::Error KeyOrderBuf::set_pairs_entry(const K& key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 8), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> KeyOrderBuf::remove_pairs_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 8), key);
+}
+
 template <typename S>
 proto_packet::Error KeyOrderBuf::set_labeled(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(encoded_, 0, 10, 9, value);
+}
+
+template <typename K>
+proto_packet::Error KeyOrderBuf::set_labeled_entry(const K& key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 9), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> KeyOrderBuf::remove_labeled_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 9), key);
 }
 
 } // namespace structs::keys

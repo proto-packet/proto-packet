@@ -30,7 +30,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Vec3 implements Packet, Comparable<Vec3>, Vec3View {
+public final class Vec3 implements Packet, Comparable<Vec3>, Vec3View, Vec3ViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

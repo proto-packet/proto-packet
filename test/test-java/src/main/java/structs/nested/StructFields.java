@@ -37,7 +37,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class StructFields implements Packet, Comparable<StructFields>, StructFieldsView {
+public final class StructFields
+        implements Packet, Comparable<StructFields>, StructFieldsView, StructFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

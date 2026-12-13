@@ -1298,6 +1298,412 @@ func (b *SetFieldsBuf) SetEight(v []bool) error {
 	return nil
 }
 
+// AddOneElement adds the value to the field `one`, & gets if it is new.
+func (b *SetFieldsBuf) AddOneElement(v uint32) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 0)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, 4, protopacket.DecodeUint32, protopacket.Compare[uint32]), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 0, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveOneElement removes the value from the field `one`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveOneElement(v uint32) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 0)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, 4, protopacket.DecodeUint32, protopacket.Compare[uint32]), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 0, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// AddTwoElement adds the value to the field `two`, & gets if it is new.
+func (b *SetFieldsBuf) AddTwoElement(v string) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 1)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.ReadString, protopacket.Compare[string]), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveTwoElement removes the value from the field `two`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveTwoElement(v string) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 1)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.ReadString, protopacket.Compare[string]), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// AddThreeElement adds the value to the field `three`, & gets if it is new.
+func (b *SetFieldsBuf) AddThreeElement(v nested.Point) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 2)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, 8, func(b1 []byte) nested.Point {
+		return nested.PointRef(b1).Decode()
+	}, func(a1, b1 nested.Point) int {
+		return a1.Compare(&b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 2, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveThreeElement removes the value from the field `three`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveThreeElement(v nested.Point) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 2)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, 8, func(b1 []byte) nested.Point {
+		return nested.PointRef(b1).Decode()
+	}, func(a1, b1 nested.Point) int {
+		return a1.Compare(&b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 2, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// AddFourElement adds the value to the field `four`, & gets if it is new.
+func (b *SetFieldsBuf) AddFourElement(v []byte) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 3)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.DecodeBytes, protopacket.CompareBytes), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 3, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveFourElement removes the value from the field `four`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveFourElement(v []byte) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 3)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.DecodeBytes, protopacket.CompareBytes), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 3, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// AddFiveElement adds the value to the field `five`, & gets if it is new.
+func (b *SetFieldsBuf) AddFiveElement(v []byte) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	order0, ok0 := protopacket.Order(len(v), func(i, j int) int {
+		return protopacket.Compare(v[i], v[j])
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidSet)
+	}
+	for i1 := range len(v) {
+		e.Uint8(v[protopacket.At(order0, i1)])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 4)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.Checked(func(b1 []byte) ([]byte, error) {
+		var v1 []byte
+		if s0 := b1; len(s0) > 0 {
+			count0, err := protopacket.PackedCount(s0, 1)
+			if err != nil {
+				return v1, err
+			}
+			v1 = make([]byte, count0)
+			for i0 := range v1 {
+				v1[i0] = protopacket.Slot(s0, 1, i0)[0]
+			}
+		}
+		if !protopacket.StrictlyIncreasing(v1, protopacket.Compare[uint8]) {
+			return v1, protopacket.ErrInvalidSet
+		}
+		return v1, nil
+	}), func(a1, b1 []byte) int {
+		return protopacket.CompareBytes(a1, b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 4, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveFiveElement removes the value from the field `five`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveFiveElement(v []byte) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	order0, ok0 := protopacket.Order(len(v), func(i, j int) int {
+		return protopacket.Compare(v[i], v[j])
+	})
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidSet)
+	}
+	for i1 := range len(v) {
+		e.Uint8(v[protopacket.At(order0, i1)])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 4)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.Checked(func(b1 []byte) ([]byte, error) {
+		var v1 []byte
+		if s0 := b1; len(s0) > 0 {
+			count0, err := protopacket.PackedCount(s0, 1)
+			if err != nil {
+				return v1, err
+			}
+			v1 = make([]byte, count0)
+			for i0 := range v1 {
+				v1[i0] = protopacket.Slot(s0, 1, i0)[0]
+			}
+		}
+		if !protopacket.StrictlyIncreasing(v1, protopacket.Compare[uint8]) {
+			return v1, protopacket.ErrInvalidSet
+		}
+		return v1, nil
+	}), func(a1, b1 []byte) int {
+		return protopacket.CompareBytes(a1, b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 4, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// AddSixElement adds the value to the field `six`, & gets if it is new.
+func (b *SetFieldsBuf) AddSixElement(v protopacket.UUID) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 5)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, 16, protopacket.DecodeUUID, protopacket.CompareUUID), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 5, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, true)
+	return true, nil
+}
+
+// RemoveSixElement removes the value from the field `six`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveSixElement(v protopacket.UUID) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 5)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, 16, protopacket.DecodeUUID, protopacket.CompareUUID), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 5, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, true)
+	return true, nil
+}
+
+// AddSevenElement adds the value to the field `seven`, & gets if it is new.
+func (b *SetFieldsBuf) AddSevenElement(v empty.Empty) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 6)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, 0, func(b1 []byte) empty.Empty {
+		return empty.EmptyRef(b1).Decode()
+	}, func(a1, b1 empty.Empty) int {
+		return a1.Compare(&b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 6, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveSevenElement removes the value from the field `seven`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveSevenElement(v empty.Empty) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 6)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, 0, func(b1 []byte) empty.Empty {
+		return empty.EmptyRef(b1).Decode()
+	}, func(a1, b1 empty.Empty) int {
+		return a1.Compare(&b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 6, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// AddEightElement adds the value to the field `eight`, & gets if it is new.
+func (b *SetFieldsBuf) AddEightElement(v bool) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Bool(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 8, 7)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, protopacket.SizeBit, protopacket.ReadBool, protopacket.CompareBool), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 7, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveEightElement removes the value from the field `eight`, & gets if it was there.
+func (b *SetFieldsBuf) RemoveEightElement(v bool) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Bool(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 8, 7)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, protopacket.SizeBit, protopacket.ReadBool, protopacket.CompareBool), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 7, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // SetFieldsMut is a view of the encoded bytes of a [SetFields], which sets its fixed-size fields in place.
 type SetFieldsMut []byte
 
@@ -1312,6 +1718,20 @@ func NewSetFieldsMut(b []byte) (SetFieldsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m SetFieldsMut) Ref() SetFieldsRef {
 	return SetFieldsRef(m)
+}
+
+// SetFieldsViewMut sets the fixed-size fields of a [SetFields], of its buf or of its mut.
+type SetFieldsViewMut interface {
+}
+
+// SetFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func SetFieldsViewMutOf(v *SetFields) SetFieldsViewMut {
+	return nativeSetFields{v: v}
+}
+
+// nativeSetFields sets the fields of a [SetFields], as a [SetFieldsViewMut].
+type nativeSetFields struct {
+	v *SetFields
 }
 
 // SetFieldsBuilder has the fields of a [SetFields], to encode the struct without making one.

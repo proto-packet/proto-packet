@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.MessageReader;
@@ -159,6 +160,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, int value) {
+        this.one = Edits.withElement(this.one, index, value);
+    }
+
+    /**
      * A list of variable-size elements.
      *
      * @return the value, if it is present
@@ -211,6 +223,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     public Collections withoutTwo() {
         this.clearTwo();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, String value) {
+        this.two = Edits.withElement(this.two, index, value);
     }
 
     /**
@@ -269,6 +292,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Entry value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * An array of fixed-size elements.
      *
      * @return the value, if it is present
@@ -321,6 +355,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     public Collections withoutFour() {
         this.clearFour();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFourAt(int index, short value) {
+        this.four = Edits.withElement(this.four, index, value);
     }
 
     /**
@@ -379,6 +424,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFiveAt(int index, boolean value) {
+        this.five = Edits.withElement(this.five, index, value);
+    }
+
+    /**
      * An array of variable-size elements.
      *
      * @return the value, if it is present
@@ -431,6 +487,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     public Collections withoutSix() {
         this.clearSix();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setSixAt(int index, String value) {
+        this.six = Edits.withElement(this.six, index, value);
     }
 
     /**
@@ -489,6 +556,29 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     }
 
     /**
+     * Sets the value of the {@code key} of {@code seven}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSevenEntry(String key, int value) {
+        this.seven = Edits.withEntry(this.seven, key, value, Scalars.STRING);
+    }
+
+    /**
+     * Removes the {@code key} from {@code seven}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSevenEntry(String key) {
+        SortedMap<String, Integer> edited = Edits.withoutEntry(this.seven, key);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of message keys &amp; values.
      *
      * @return the value, if it is present
@@ -541,6 +631,29 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     public Collections withoutEight() {
         this.clearEight();
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code eight}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setEightEntry(Entry key, Entry value) {
+        this.eight = Edits.withEntry(this.eight, key, value, Entry.CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code eight}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeEightEntry(Entry key) {
+        SortedMap<Entry, Entry> edited = Edits.withoutEntry(this.eight, key);
+        boolean isChanged = edited != this.eight;
+        this.eight = edited;
+        return isChanged;
     }
 
     /**
@@ -599,6 +712,17 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     }
 
     /**
+     * Sets the element at the {@code index} of {@code nine}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setNineAt(int index, Entry value) {
+        this.nine = Edits.withElement(this.nine, index, value);
+    }
+
+    /**
      * A set of messages.
      *
      * @return the value, if it is present
@@ -651,6 +775,32 @@ public final class Collections implements Packet, Comparable<Collections>, Colle
     public Collections withoutTen() {
         this.clearTen();
         return this;
+    }
+
+    /**
+     * Adds the {@code value} to {@code ten}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addTenElement(Entry value) {
+        SortedSet<Entry> edited = Edits.withElement(this.ten, value, Entry.CODEC);
+        boolean isChanged = edited != this.ten;
+        this.ten = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code ten}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeTenElement(Entry value) {
+        SortedSet<Entry> edited = Edits.withoutElement(this.ten, value);
+        boolean isChanged = edited != this.ten;
+        this.ten = edited;
+        return isChanged;
     }
 
     /**

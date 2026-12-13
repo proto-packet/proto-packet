@@ -90,6 +90,24 @@ proto_packet::Error SizesBuf::set_old_names(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 2, 1, 0, value);
 }
 
+inline proto_packet::Error SizesBuf::set_old_names_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 2, 1, 0), index, value);
+}
+
+inline proto_packet::Error SizesViewMut::set_width(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->width, value);
+    }
+    return encoded_.set_width(value);
+}
+
+inline proto_packet::Error SizesViewMut::set_old_width(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->old_width, value);
+    }
+    return encoded_.set_old_width(value);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {

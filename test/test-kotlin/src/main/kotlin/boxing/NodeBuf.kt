@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Node]: its bytes, which its setters rewrite. */
-class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView {
+class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView, NodeViewMut {
     override val value: Int
         get() = asRef().value
 
@@ -21,7 +21,7 @@ class NodeBuf private constructor(private var bytes_: ByteArray) : NodeView {
     fun asRef(): NodeRef = NodeRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    fun setValue(value: Int) {
+    override fun setValue(value: Int) {
         Structs.putInt(bytes_, 0, value)
     }
 

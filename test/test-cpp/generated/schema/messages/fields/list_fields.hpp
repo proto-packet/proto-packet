@@ -66,12 +66,20 @@ inline void ListFieldsBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline proto_packet::Error ListFieldsBuf::set_one_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(proto_packet::codec::MessageField(encoded_, 1), index, value);
+}
+
 inline proto_packet::Error ListFieldsBuf::set_two(proto_packet::Bytes value) {
     return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 2, value);
 }
 
 inline void ListFieldsBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_two_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::U8>>(proto_packet::codec::MessageField(encoded_, 2), index, value);
 }
 
 template <typename S>
@@ -81,6 +89,14 @@ proto_packet::Error ListFieldsBuf::set_three(const S& value) {
 
 inline void ListFieldsBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_three_entry(std::string_view key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(proto_packet::codec::MessageField(encoded_, 3), key, value);
+}
+
+inline proto_packet::Result<bool> ListFieldsBuf::remove_three_entry(std::string_view key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
 } // namespace messages::fields

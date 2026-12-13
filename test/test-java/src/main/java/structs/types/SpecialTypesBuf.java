@@ -14,7 +14,7 @@ import java.util.UUID;
 /**
  * A buf of a {@link SpecialTypes}: its bytes, which its setters rewrite.
  */
-public final class SpecialTypesBuf implements SpecialTypesView {
+public final class SpecialTypesBuf implements SpecialTypesView, SpecialTypesViewMut {
     private byte[] bytes;
 
     private SpecialTypesBuf(byte[] bytes) {

@@ -108,14 +108,24 @@ public:
     template <typename S>
     proto_packet::Error set_flags(const S& value);
 
+    /// Sets the element at the `index` of the `flags` field, in place.
+    template <typename S>
+    proto_packet::Error set_flags_at(std::size_t index, const S& value);
+
     /// Sets the `empties` field.
     template <typename S>
     proto_packet::Error set_empties(const S& value);
+
+    /// Sets the element at the `index` of the `empties` field, in place.
+    template <typename S>
+    proto_packet::Error set_empties_at(std::size_t index, const S& value);
 
     /// Sets the `last` field.
     proto_packet::Error set_last(bool value);
 
 private:
+    friend class OddArraysViewMut;
+
     friend class proto_packet::Result<OddArraysMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -166,9 +176,17 @@ public:
     template <typename S>
     proto_packet::Error set_flags(const S& value);
 
+    /// Sets the element at the `index` of the `flags` field, in place.
+    template <typename S>
+    proto_packet::Error set_flags_at(std::size_t index, const S& value);
+
     /// Sets the `empties` field.
     template <typename S>
     proto_packet::Error set_empties(const S& value);
+
+    /// Sets the element at the `index` of the `empties` field, in place.
+    template <typename S>
+    proto_packet::Error set_empties_at(std::size_t index, const S& value);
 
     /// Sets the `last` field.
     proto_packet::Error set_last(bool value);
@@ -180,6 +198,46 @@ private:
     OddArraysBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `OddArrays`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class OddArraysViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    OddArraysViewMut(OddArrays& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    OddArraysViewMut(OddArraysMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    OddArraysViewMut(OddArraysBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `flags` field.
+    template <typename S>
+    proto_packet::Error set_flags(const S& value);
+
+    /// Sets the element at the `index` of the `flags` field, in place.
+    template <typename S>
+    proto_packet::Error set_flags_at(std::size_t index, const S& value);
+
+    /// Sets the `empties` field.
+    template <typename S>
+    proto_packet::Error set_empties(const S& value);
+
+    /// Sets the element at the `index` of the `empties` field, in place.
+    template <typename S>
+    proto_packet::Error set_empties_at(std::size_t index, const S& value);
+
+    /// Sets the `last` field.
+    proto_packet::Error set_last(bool value);
+
+private:
+    OddArrays* native_ = nullptr;
+    OddArraysMut encoded_;
 };
 
 } // namespace structs::layout

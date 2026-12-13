@@ -26,7 +26,7 @@ import io.github.protopacket.json.JsonWriter;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldPoint implements Packet, Comparable<OldPoint>, OldPointView {
+public final class OldPoint implements Packet, Comparable<OldPoint>, OldPointView, OldPointViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

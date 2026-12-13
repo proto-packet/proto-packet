@@ -17,7 +17,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link VariantFields}: its bytes, which its setters rewrite.
  */
-public final class VariantFieldsBuf implements VariantFieldsView {
+public final class VariantFieldsBuf implements VariantFieldsView, VariantFieldsViewMut {
     private byte[] bytes;
 
     private VariantFieldsBuf(byte[] bytes) {

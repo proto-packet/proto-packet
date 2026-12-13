@@ -116,6 +116,24 @@ export interface FunctionNamesView {
   readonly into: number;
 }
 
+/** The fields of {@link FunctionNames}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FunctionNamesViewMut extends FunctionNamesView {
+  /** A field named like a constructor. */
+  new: number;
+
+  /** A field named like the function that decodes an encoded struct. */
+  decode: number;
+
+  /** A field named like the function that gets the bytes of an encoded struct. */
+  asBytes: number;
+
+  /** A field named like the function that gets the smaller of two values. */
+  min: number;
+
+  /** A field named like the function that converts a value. */
+  into: number;
+}
+
 /** A ref of an encoded {@link FunctionNames}, which reads each field when it is got. */
 export class FunctionNamesRef extends pp.PacketRef<FunctionNames> implements FunctionNamesView {
   protected override get $type(): pp.Struct<FunctionNames, FunctionNamesRef> {
@@ -249,6 +267,12 @@ export interface KeywordNamesView {
   readonly option: number;
 }
 
+/** The fields of {@link KeywordNames}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface KeywordNamesViewMut extends KeywordNamesView {
+  /** A field named like the keyword of an option. */
+  option: number;
+}
+
 /** A ref of an encoded {@link KeywordNames}, which reads each field when it is got. */
 export class KeywordNamesRef extends pp.PacketRef<KeywordNames> implements KeywordNamesView {
   protected override get $type(): pp.Struct<KeywordNames, KeywordNamesRef> {
@@ -341,6 +365,15 @@ export interface ClearNamesView {
 
   /** A field named like the clear function of `name`. */
   readonly clearName: number;
+}
+
+/** The fields of {@link ClearNames}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ClearNamesViewMut extends ClearNamesView {
+  /** A field without a clear function, since it isn't optional. */
+  name: number;
+
+  /** A field named like the clear function of `name`. */
+  clearName: number;
 }
 
 /** A ref of an encoded {@link ClearNames}, which reads each field when it is got. */

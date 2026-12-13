@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : SpecialTypesView {
+) : SpecialTypesView, SpecialTypesViewMut {
     override val one: UUID
         get() = asRef().one
 
@@ -45,7 +45,7 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: UUID) {
+    override fun setOne(one: UUID) {
         val writer: Writer = Writer()
         writer.writeUuid(one)
         Structs.put(bytes_, start_, writer)

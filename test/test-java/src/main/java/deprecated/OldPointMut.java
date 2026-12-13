@@ -19,7 +19,7 @@ import java.util.Objects;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldPointMut implements OldPointView {
+public final class OldPointMut implements OldPointView, OldPointViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

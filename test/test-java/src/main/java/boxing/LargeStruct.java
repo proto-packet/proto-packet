@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -26,7 +27,8 @@ import io.github.protopacket.types.ByteList;
  * }
  * }</pre>
  */
-public final class LargeStruct implements Packet, Comparable<LargeStruct>, LargeStructView {
+public final class LargeStruct
+        implements Packet, Comparable<LargeStruct>, LargeStructView, LargeStructViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -75,6 +77,17 @@ public final class LargeStruct implements Packet, Comparable<LargeStruct>, Large
     public LargeStruct withLarge(ByteList large) {
         this.setLarge(large);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code large}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setLargeAt(int index, byte value) {
+        this.large = Edits.withElement(this.large, index, value);
     }
 
     @Override

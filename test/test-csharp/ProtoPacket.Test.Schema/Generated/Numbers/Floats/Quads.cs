@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Numbers.Floats;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Quads : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Floats.Quads>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Floats.Quads>, global::ProtoPacket.Test.Numbers.Floats.IQuadsView
+public sealed partial class Quads : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Floats.Quads>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Floats.Quads>, global::ProtoPacket.Test.Numbers.Floats.IQuadsView, global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut
 {
     /// <summary>
     /// The first value.
@@ -31,6 +31,16 @@ public sealed partial class Quads : global::System.IEquatable<global::ProtoPacke
 
     global::ProtoPacket.Float128 global::ProtoPacket.Test.Numbers.Floats.IQuadsView.A => A;
     global::ProtoPacket.Float128 global::ProtoPacket.Test.Numbers.Floats.IQuadsView.B => B;
+
+    void global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut.SetA(global::ProtoPacket.Float128 value)
+    {
+        A = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut.SetB(global::ProtoPacket.Float128 value)
+    {
+        B = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct QuadsRef : global::ProtoPacket.Test.Numbers.Floats.IQuads
 /// <summary>
 /// A buffer of an encoded <see cref="Quads"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class QuadsBuf : global::ProtoPacket.Test.Numbers.Floats.IQuadsView
+public sealed class QuadsBuf : global::ProtoPacket.Test.Numbers.Floats.IQuadsView, global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class QuadsBuf : global::ProtoPacket.Test.Numbers.Floats.IQuadsVie
 /// <summary>
 /// A mutable ref of an encoded <see cref="Quads"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct QuadsMut
+public readonly struct QuadsMut : global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IQuadsView
     /// The second value.
     /// </summary>
     global::ProtoPacket.Float128 B { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Quads"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IQuadsViewMut
+{
+    /// <summary>
+    /// Sets the <c>a</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetA(global::ProtoPacket.Float128 value);
+
+    /// <summary>
+    /// Sets the <c>b</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetB(global::ProtoPacket.Float128 value);
 }

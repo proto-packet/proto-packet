@@ -12,7 +12,8 @@ import io.github.protopacket.codec.Views
 /** A buf of a [OldPoint]: its bytes, which its setters rewrite. */
 @Deprecated("Deprecated in the schema.")
 @Suppress("DEPRECATION")
-class OldPointBuf private constructor(private var bytes_: ByteArray) : OldPointView {
+class OldPointBuf private constructor(private var bytes_: ByteArray) :
+    OldPointView, OldPointViewMut {
     override val x: Byte
         get() = asRef().x
 
@@ -20,7 +21,7 @@ class OldPointBuf private constructor(private var bytes_: ByteArray) : OldPointV
     fun asRef(): OldPointRef = OldPointRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    fun setX(x: Byte) {
+    override fun setX(x: Byte) {
         Structs.putByte(bytes_, 0, x.toInt())
     }
 

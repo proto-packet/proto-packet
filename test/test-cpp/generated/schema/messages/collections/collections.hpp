@@ -104,6 +104,10 @@ inline void CollectionsBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline proto_packet::Error CollectionsBuf::set_one_at(std::size_t index, std::uint32_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::U32>>(proto_packet::codec::MessageField(encoded_, 1), index, value);
+}
+
 template <typename S>
 proto_packet::Error CollectionsBuf::set_two(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 2, value);
@@ -111,6 +115,10 @@ proto_packet::Error CollectionsBuf::set_two(const S& value) {
 
 inline void CollectionsBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
+}
+
+inline proto_packet::Error CollectionsBuf::set_two_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 2), index, value);
 }
 
 template <typename S>
@@ -123,12 +131,21 @@ inline void CollectionsBuf::clear_three() {
 }
 
 template <typename S>
+proto_packet::Error CollectionsBuf::set_three_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 3), index, value);
+}
+
+template <typename S>
 proto_packet::Error CollectionsBuf::set_four(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::Array<proto_packet::codec::U16, 3>>(encoded_, 4, value);
 }
 
 inline void CollectionsBuf::clear_four() {
     proto_packet::codec::clear_field(encoded_, 4);
+}
+
+inline proto_packet::Error CollectionsBuf::set_four_at(std::size_t index, std::uint16_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::U16, 3>>(proto_packet::codec::MessageField(encoded_, 4), index, value);
 }
 
 template <typename S>
@@ -140,6 +157,10 @@ inline void CollectionsBuf::clear_five() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline proto_packet::Error CollectionsBuf::set_five_at(std::size_t index, bool value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::Bool, 10>>(proto_packet::codec::MessageField(encoded_, 5), index, value);
+}
+
 template <typename S>
 proto_packet::Error CollectionsBuf::set_six(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::Array<proto_packet::codec::String, 2>>(encoded_, 6, value);
@@ -147,6 +168,10 @@ proto_packet::Error CollectionsBuf::set_six(const S& value) {
 
 inline void CollectionsBuf::clear_six() {
     proto_packet::codec::clear_field(encoded_, 6);
+}
+
+inline proto_packet::Error CollectionsBuf::set_six_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::String, 2>>(proto_packet::codec::MessageField(encoded_, 6), index, value);
 }
 
 template <typename S>
@@ -158,6 +183,14 @@ inline void CollectionsBuf::clear_seven() {
     proto_packet::codec::clear_field(encoded_, 7);
 }
 
+inline proto_packet::Error CollectionsBuf::set_seven_entry(std::string_view key, std::uint32_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U32>>(proto_packet::codec::MessageField(encoded_, 7), key, value);
+}
+
+inline proto_packet::Result<bool> CollectionsBuf::remove_seven_entry(std::string_view key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U32>>(proto_packet::codec::MessageField(encoded_, 7), key);
+}
+
 template <typename S>
 proto_packet::Error CollectionsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 8, value);
@@ -165,6 +198,16 @@ proto_packet::Error CollectionsBuf::set_eight(const S& value) {
 
 inline void CollectionsBuf::clear_eight() {
     proto_packet::codec::clear_field(encoded_, 8);
+}
+
+template <typename K, typename S>
+proto_packet::Error CollectionsBuf::set_eight_entry(const K& key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 8), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> CollectionsBuf::remove_eight_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 8), key);
 }
 
 template <typename S>
@@ -177,12 +220,27 @@ inline void CollectionsBuf::clear_nine() {
 }
 
 template <typename S>
+proto_packet::Error CollectionsBuf::set_nine_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::messages::collections::Entry>, 2>>>(proto_packet::codec::MessageField(encoded_, 9), index, value);
+}
+
+template <typename S>
 proto_packet::Error CollectionsBuf::set_ten(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(encoded_, 10, value);
 }
 
 inline void CollectionsBuf::clear_ten() {
     proto_packet::codec::clear_field(encoded_, 10);
+}
+
+template <typename S>
+proto_packet::Result<bool> CollectionsBuf::add_ten_element(const S& value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 10), value);
+}
+
+template <typename S>
+proto_packet::Result<bool> CollectionsBuf::remove_ten_element(const S& value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 10), value);
 }
 
 } // namespace messages::collections

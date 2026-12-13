@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : OddsView {
+) : OddsView, OddsViewMut {
     override val win: Probability16
         get() = asRef().win
 
@@ -46,14 +46,14 @@ private constructor(
     }
 
     /** Sets the `win` field. */
-    fun setWin(win: Probability16) {
+    override fun setWin(win: Probability16) {
         val writer: Writer = Writer()
         Scalars.P16.encode(win, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `loss` field. */
-    fun setLoss(loss: Probability16) {
+    override fun setLoss(loss: Probability16) {
         val writer: Writer = Writer()
         Scalars.P16.encode(loss, writer)
         Structs.put(bytes_, start_ + 2, writer)

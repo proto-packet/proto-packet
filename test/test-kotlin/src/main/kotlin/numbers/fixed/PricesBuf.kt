@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views
 import java.math.BigDecimal
 
 /** A buf of a [Prices]: its bytes, which its setters rewrite. */
-class PricesBuf private constructor(private var bytes_: ByteArray) : PricesView {
+class PricesBuf private constructor(private var bytes_: ByteArray) : PricesView, PricesViewMut {
     override val low: BigDecimal
         get() = asRef().low
 
@@ -23,14 +23,14 @@ class PricesBuf private constructor(private var bytes_: ByteArray) : PricesView 
     fun asRef(): PricesRef = PricesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `low` field. */
-    fun setLow(low: BigDecimal) {
+    override fun setLow(low: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(10, 2).encode(low, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `high` field. */
-    fun setHigh(high: BigDecimal) {
+    override fun setHigh(high: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(10, 2).encode(high, writer)
         Structs.put(bytes_, 8, writer)

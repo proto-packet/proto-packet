@@ -6,9 +6,11 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -20,7 +22,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link ListFields}: its bytes, which its setters rewrite.
  */
-public final class ListFieldsBuf implements ListFieldsView {
+public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<ByteList> ONE_ENCODER = Lists.u8List(3);
     private static final Encoder<Map<? extends String, ? extends Byte>> THREE_ENCODER =
@@ -114,6 +116,18 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setOneAt(int index, byte value) {
+        Edits.checkIndex(Read.bit(this.bytes, 3, 0), index, 3);
+        Structs.putByte(this.bytes, 1 * index, value);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -134,6 +148,27 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, byte value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 3, 1)
+                                ? Structs.entry(this.bytes, 4, 1, 0, this.bytes.length)
+                                : -1,
+                        Scalars.U8,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 4, 1, 0, writer);
+        Structs.setBit(this.bytes, 3, 1, true);
+    }
+
+    /**
      * Sets {@code three}.
      *
      * @param three the value
@@ -151,6 +186,51 @@ public final class ListFieldsBuf implements ListFieldsView {
     public void clearThree() {
         this.bytes = Structs.setEntry(this.bytes, 4, 1, 1, null);
         Structs.setBit(this.bytes, 3, 2, false);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(String key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Read.bit(this.bytes, 3, 2)
+                                ? Structs.entry(this.bytes, 4, 1, 1, this.bytes.length)
+                                : -1,
+                        Scalars.STRING,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 4, 1, 1, writer);
+        Structs.setBit(this.bytes, 3, 2, true);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(String key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Read.bit(this.bytes, 3, 2)
+                                ? Structs.entry(this.bytes, 4, 1, 1, this.bytes.length)
+                                : -1,
+                        Scalars.STRING,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 4, 1, 1, writer);
+        Structs.setBit(this.bytes, 3, 2, true);
+        return true;
     }
 
     /**

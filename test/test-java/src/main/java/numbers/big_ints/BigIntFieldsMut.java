@@ -25,7 +25,7 @@ import java.util.Set;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class BigIntFieldsMut implements BigIntFieldsView {
+public final class BigIntFieldsMut implements BigIntFieldsView, BigIntFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

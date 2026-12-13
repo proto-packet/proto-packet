@@ -6,13 +6,16 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
+import java.util.Objects
 
 /** A buf of a [Triangle]: its bytes, which its setters rewrite. */
-class TriangleBuf private constructor(private var bytes_: ByteArray) : TriangleView {
+class TriangleBuf private constructor(private var bytes_: ByteArray) :
+    TriangleView, TriangleViewMut {
     override val corners: List<VectorRef>
         get() = asRef().corners
 
@@ -23,14 +26,24 @@ class TriangleBuf private constructor(private var bytes_: ByteArray) : TriangleV
     fun asRef(): TriangleRef = TriangleRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `corners` field. */
-    fun setCorners(corners: List<Source<Vector>>) {
+    override fun setCorners(corners: List<Source<Vector>>) {
         val writer: Writer = Writer()
         CORNERS_ENCODER.encode(corners, writer)
         Structs.put(bytes_, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `corners` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setCornersAt(index: Int, value: Vector) {
+        Objects.checkIndex(index, 3)
+        Edits.putElement(bytes_, 12 * index, Vector.CODEC, value)
+    }
+
     /** Sets the `normal` field. */
-    fun setNormal(normal: Source<Vector>) {
+    override fun setNormal(normal: Source<Vector>) {
         val writer: Writer = Writer()
         normal.encodeTo(writer)
         Structs.put(bytes_, 36, writer)

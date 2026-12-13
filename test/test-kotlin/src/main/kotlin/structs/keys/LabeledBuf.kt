@@ -12,7 +12,7 @@ import messages.nested.Label
 import messages.nested.LabelRef
 
 /** A buf of a [Labeled]: its bytes, which its setters rewrite. */
-class LabeledBuf private constructor(private var bytes_: ByteArray) : LabeledView {
+class LabeledBuf private constructor(private var bytes_: ByteArray) : LabeledView, LabeledViewMut {
     override val label: LabelRef
         get() = asRef().label
 
@@ -30,7 +30,7 @@ class LabeledBuf private constructor(private var bytes_: ByteArray) : LabeledVie
     }
 
     /** Sets the `number` field. */
-    fun setNumber(number: Byte) {
+    override fun setNumber(number: Byte) {
         Structs.putByte(bytes_, 0, number.toInt())
     }
 

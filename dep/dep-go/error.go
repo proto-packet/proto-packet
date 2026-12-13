@@ -65,6 +65,9 @@ const (
 
 	// KindInvalidBigInt is a bigint with more bytes than the fewest bytes of its integer.
 	KindInvalidBigInt
+
+	// KindIndexOutOfRange is an index past the last element of a list or an array, or of an absent array.
+	KindIndexOutOfRange
 )
 
 // Error is why a value can't be encoded or decoded.
@@ -101,6 +104,7 @@ var (
 	ErrNestedTooDeep     error = &Error{Kind: KindNestedTooDeep}
 	ErrInvalidFixed      error = &Error{Kind: KindInvalidFixed}
 	ErrInvalidBigInt     error = &Error{Kind: KindInvalidBigInt}
+	ErrIndexOutOfRange   error = &Error{Kind: KindIndexOutOfRange}
 )
 
 // Error gets the text of the error.
@@ -147,6 +151,8 @@ func (e *Error) Error() string {
 		return "invalid fixed"
 	case KindInvalidBigInt:
 		return "invalid bigint"
+	case KindIndexOutOfRange:
+		return "the index is past the last element"
 	default:
 		return "unknown error"
 	}

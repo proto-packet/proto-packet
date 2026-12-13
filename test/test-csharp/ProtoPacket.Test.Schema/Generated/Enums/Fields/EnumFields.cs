@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Enums.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class EnumFields : global::System.IEquatable<global::ProtoPacket.Test.Enums.Fields.EnumFields>, global::System.IComparable<global::ProtoPacket.Test.Enums.Fields.EnumFields>, global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView
+public sealed partial class EnumFields : global::System.IEquatable<global::ProtoPacket.Test.Enums.Fields.EnumFields>, global::System.IComparable<global::ProtoPacket.Test.Enums.Fields.EnumFields>, global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView, global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut
 {
     /// <summary>
     /// An enum field.
@@ -49,6 +49,26 @@ public sealed partial class EnumFields : global::System.IEquatable<global::Proto
     global::ProtoPacket.Test.Enums.Colors.Color? global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView.Two => Two;
     byte global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView.Three => Three;
     global::ProtoPacket.Test.Enums.Colors.Level global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView.Four => Four;
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut.SetOne(global::ProtoPacket.Test.Enums.Colors.Color value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut.SetTwo(global::ProtoPacket.Test.Enums.Colors.Color? value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut.SetThree(byte value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut.SetFour(global::ProtoPacket.Test.Enums.Colors.Level value)
+    {
+        Four = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -452,7 +472,7 @@ public readonly struct EnumFieldsRef : global::ProtoPacket.Test.Enums.Fields.IEn
 /// <summary>
 /// A buffer of an encoded <see cref="EnumFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class EnumFieldsBuf : global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView
+public sealed class EnumFieldsBuf : global::ProtoPacket.Test.Enums.Fields.IEnumFieldsView, global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -575,7 +595,7 @@ public sealed class EnumFieldsBuf : global::ProtoPacket.Test.Enums.Fields.IEnumF
 /// <summary>
 /// A mutable ref of an encoded <see cref="EnumFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct EnumFieldsMut
+public readonly struct EnumFieldsMut : global::ProtoPacket.Test.Enums.Fields.IEnumFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -733,4 +753,30 @@ public interface IEnumFieldsView
     /// A boxed enum field of a type named with its mod path.
     /// </summary>
     global::ProtoPacket.Test.Enums.Colors.Level Four { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="EnumFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IEnumFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.Test.Enums.Colors.Color value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Test.Enums.Colors.Color? value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(byte value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Test.Enums.Colors.Level value);
 }

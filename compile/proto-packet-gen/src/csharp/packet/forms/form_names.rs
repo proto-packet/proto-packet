@@ -20,6 +20,8 @@ pub(crate) struct FormNames {
     builder_path: String,
     view_ident: String,
     view_path: String,
+    view_mut_ident: String,
+    view_mut_path: String,
 }
 
 impl CSharpGenerator {
@@ -33,6 +35,7 @@ impl CSharpGenerator {
         type_ident: &str,
     ) -> FormNames {
         let mut_ident: String = self.mut_ident(type_ident);
+        let view_mut_ident: String = self.view_mut_ident(type_ident);
         FormNames {
             type_ident: type_ident.to_string(),
             type_path: context.type_path(name),
@@ -46,6 +49,8 @@ impl CSharpGenerator {
             builder_path: context.builder_path(name),
             view_ident: self.view_ident(type_ident),
             view_path: context.view_path(name),
+            view_mut_path: context.path_beside(name, view_mut_ident.as_str()),
+            view_mut_ident,
         }
     }
 }
@@ -111,6 +116,16 @@ impl FormNames {
     /// Gets the C# path of the view.
     pub(crate) fn view_path(&self) -> &str {
         self.view_path.as_str()
+    }
+
+    /// Gets the C# identifier of the mutable view.
+    pub(crate) fn view_mut_ident(&self) -> &str {
+        self.view_mut_ident.as_str()
+    }
+
+    /// Gets the C# path of the mutable view.
+    pub(crate) fn view_mut_path(&self) -> &str {
+        self.view_mut_path.as_str()
     }
 
     /// Gets the generic arguments of the type, its ref & its codec. (ex: `<Point, PointRef, ...>`)

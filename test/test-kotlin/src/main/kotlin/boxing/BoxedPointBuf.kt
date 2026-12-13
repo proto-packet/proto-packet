@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [BoxedPoint]: its bytes, which its setters rewrite. */
-class BoxedPointBuf private constructor(private var bytes_: ByteArray) : BoxedPointView {
+class BoxedPointBuf private constructor(private var bytes_: ByteArray) :
+    BoxedPointView, BoxedPointViewMut {
     override val point: PointRef
         get() = asRef().point
 
@@ -18,7 +19,7 @@ class BoxedPointBuf private constructor(private var bytes_: ByteArray) : BoxedPo
     fun asRef(): BoxedPointRef = BoxedPointRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `point` field. */
-    fun setPoint(point: Source<Point>) {
+    override fun setPoint(point: Source<Point>) {
         val writer: Writer = Writer()
         point.encodeTo(writer)
         Structs.put(bytes_, 0, writer)

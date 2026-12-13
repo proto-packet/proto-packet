@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [TextHolder]: its bytes, which its setters rewrite. */
-class TextHolderBuf private constructor(private var bytes_: ByteArray) : TextHolderView {
+class TextHolderBuf private constructor(private var bytes_: ByteArray) :
+    TextHolderView, TextHolderViewMut {
     override val id: Byte
         get() = asRef().id
 
@@ -24,7 +25,7 @@ class TextHolderBuf private constructor(private var bytes_: ByteArray) : TextHol
     fun asRef(): TextHolderRef = TextHolderRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `id` field. */
-    fun setId(id: Byte) {
+    override fun setId(id: Byte) {
         Structs.putByte(bytes_, 0, id.toInt())
     }
 

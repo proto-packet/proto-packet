@@ -94,6 +94,8 @@ public:
     void clear_leaf();
 
 private:
+    friend class BudViewMut;
+
     friend class proto_packet::Result<BudMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -154,6 +156,34 @@ private:
     BudBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Bud`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class BudViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    BudViewMut(Bud& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    BudViewMut(BudMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    BudViewMut(BudBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+    /// Clears the `leaf` field, so it is absent.
+    void clear_leaf();
+
+private:
+    Bud* native_ = nullptr;
+    BudMut encoded_;
 };
 
 } // namespace levels::structs

@@ -167,6 +167,16 @@ export interface OptionalValuesView {
   readonly eight: pp.ListView<boolean | null>;
 }
 
+/** The fields of {@link OptionalValues}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface OptionalValuesViewMut extends OptionalValuesView {
+  /** An optional field of an optional fixed-size value. */
+  four?: number | null | undefined;
+
+  /** An array of optional `bool` values. */
+  get eight(): pp.ListView<boolean | null>;
+  set eight(value: (boolean | null)[]);
+}
+
 /** A ref of an encoded {@link OptionalValues}, which reads each field when it is got. */
 export declare class OptionalValuesRef extends pp.PacketRef<OptionalValues> implements OptionalValuesView {
   protected get $type(): pp.Struct<OptionalValues, OptionalValuesRef>;
@@ -203,6 +213,13 @@ export declare class OptionalValuesMut extends OptionalValuesRef {
 
   get eight(): pp.ListView<boolean | null>;
   set eight(value: pp.Build<(boolean | null)[]>);
+
+  /**
+   * Sets the element at the `index` of the `eight` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: boolean | null): void;
 }
 
 /** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
@@ -227,4 +244,38 @@ export declare class OptionalValuesBuf extends OptionalValuesMut {
 
   get seven(): pp.ListView<ShapeRef | null>;
   set seven(value: pp.Build<(Shape | null)[]>);
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: number | null): void;
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: string | null): void;
+
+  /** Sets the value of the `key` of the `three` field. */
+  setThreeEntry(key: number | null, value: string | null): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: number | null): boolean;
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: Color | null): void;
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: pp.Build<Shape | null>): void;
 }

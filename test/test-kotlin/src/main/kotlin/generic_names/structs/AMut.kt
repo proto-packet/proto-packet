@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : AView {
+) : AView, AViewMut {
     override val one: Byte
         get() = asRef().one
 
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Byte) {
+    override fun setOne(one: Byte) {
         Structs.putByte(bytes_, start_, one.toInt())
     }
 

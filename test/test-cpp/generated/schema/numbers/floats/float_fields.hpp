@@ -148,6 +148,10 @@ proto_packet::Error FloatFieldsMut::set_six(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(encoded_, 36, value);
 }
 
+inline proto_packet::Error FloatFieldsMut::set_six_at(std::size_t index, proto_packet::Float128 value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(encoded_, 36, index, value);
+}
+
 inline proto_packet::Result<FloatFieldsBuf> FloatFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::numbers::floats::FloatFields>, FloatFieldsBuf>(std::move(bytes));
 }
@@ -190,9 +194,17 @@ proto_packet::Error FloatFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::F16>>(encoded_, 69, 5, 0, value);
 }
 
+inline proto_packet::Error FloatFieldsBuf::set_five_at(std::size_t index, proto_packet::Float16 value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::F16>>(proto_packet::codec::TailField(encoded_, 69, 5, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error FloatFieldsBuf::set_six(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(encoded_, 36, value);
+}
+
+inline proto_packet::Error FloatFieldsBuf::set_six_at(std::size_t index, proto_packet::Float128 value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(encoded_, 36, index, value);
 }
 
 template <typename S>
@@ -200,9 +212,25 @@ proto_packet::Error FloatFieldsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::F16>>(encoded_, 69, 5, 1, value);
 }
 
+inline proto_packet::Result<bool> FloatFieldsBuf::add_seven_element(proto_packet::Float16 value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::F16>>(proto_packet::codec::TailField(encoded_, 69, 5, 1), value);
+}
+
+inline proto_packet::Result<bool> FloatFieldsBuf::remove_seven_element(proto_packet::Float16 value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::F16>>(proto_packet::codec::TailField(encoded_, 69, 5, 1), value);
+}
+
 template <typename S>
 proto_packet::Error FloatFieldsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::F128, proto_packet::codec::F16>>(encoded_, 69, 5, 2, value);
+}
+
+inline proto_packet::Error FloatFieldsBuf::set_eight_entry(proto_packet::Float128 key, proto_packet::Float16 value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::F128, proto_packet::codec::F16>>(proto_packet::codec::TailField(encoded_, 69, 5, 2), key, value);
+}
+
+inline proto_packet::Result<bool> FloatFieldsBuf::remove_eight_entry(proto_packet::Float128 key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::F128, proto_packet::codec::F16>>(proto_packet::codec::TailField(encoded_, 69, 5, 2), key);
 }
 
 template <typename S>
@@ -211,8 +239,77 @@ proto_packet::Error FloatFieldsBuf::set_nine(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error FloatFieldsBuf::set_nine_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Halves>>>(proto_packet::codec::TailField(encoded_, 69, 5, 3), index, value);
+}
+
+template <typename S>
 proto_packet::Error FloatFieldsBuf::set_ten(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Quads>>>(encoded_, 69, 5, 4, value);
+}
+
+template <typename S>
+proto_packet::Error FloatFieldsBuf::set_ten_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Quads>>>(proto_packet::codec::TailField(encoded_, 69, 5, 4), index, value);
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_one(proto_packet::Float16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F16>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_two(proto_packet::Float128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F128>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_three(proto_packet::Float16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F16>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline void FloatFieldsViewMut::clear_three() {
+    if (native_ != nullptr) {
+        native_->three.reset();
+        return;
+    }
+    encoded_.clear_three();
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_four(proto_packet::Float128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F128>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline void FloatFieldsViewMut::clear_four() {
+    if (native_ != nullptr) {
+        native_->four.reset();
+        return;
+    }
+    encoded_.clear_four();
+}
+
+template <typename S>
+proto_packet::Error FloatFieldsViewMut::set_six(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(native_->six, value);
+    }
+    return encoded_.set_six(value);
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_six_at(std::size_t index, proto_packet::Float128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(native_->six, index, value);
+    }
+    return encoded_.set_six_at(index, value);
 }
 
 } // namespace numbers::floats

@@ -11,7 +11,8 @@ import io.github.protopacket.codec.Views
 import java.util.UUID
 
 /** A buf of a [GeneralFields]: its bytes, which its setters rewrite. */
-class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : GeneralFieldsView {
+class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) :
+    GeneralFieldsView, GeneralFieldsViewMut {
     override val one: Boolean?
         get() = asRef().one
 
@@ -32,7 +33,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
      *
      * A `null` clears it.
      */
-    fun setOne(one: Boolean?) {
+    override fun setOne(one: Boolean?) {
         if (one == null) {
             Structs.setBit(bytes_, 20, 1, false)
             Structs.setBit(bytes_, 20, 0, false)
@@ -47,7 +48,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
      *
      * A `null` clears it.
      */
-    fun setTwo(two: UUID?) {
+    override fun setTwo(two: UUID?) {
         if (two == null) {
             Structs.clear(bytes_, 0, 16)
             Structs.setBit(bytes_, 20, 2, false)
@@ -64,7 +65,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
      *
      * A `null` clears it.
      */
-    fun setThree(three: Int?) {
+    override fun setThree(three: Int?) {
         if (three == null) {
             Structs.clear(bytes_, 16, 4)
             Structs.setBit(bytes_, 20, 3, false)

@@ -92,6 +92,15 @@ export interface PointView {
   readonly y: number;
 }
 
+/** The fields of {@link Point}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PointViewMut extends PointView {
+  /** The x coordinate. */
+  x: number;
+
+  /** The y coordinate. */
+  y: number;
+}
+
 /** A ref of an encoded {@link Point}, which reads each field when it is got. */
 export class PointRef extends pp.PacketRef<Point> implements PointView {
   protected override get $type(): pp.Struct<Point, PointRef> {
@@ -282,6 +291,23 @@ export interface BoxedFieldsView {
   readonly five: Color;
 }
 
+/** The fields of {@link BoxedFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BoxedFieldsViewMut extends BoxedFieldsView {
+  /** A boxed struct field. */
+  get one(): PointView;
+  set one(value: Point);
+
+  /** An optional boxed struct field. */
+  two?: PointView | undefined;
+
+  /** A boxed array field. */
+  get three(): pp.ListView<number>;
+  set three(value: number[]);
+
+  /** A boxed enum field. */
+  five: Color;
+}
+
 /** A ref of an encoded {@link BoxedFields}, which reads each field when it is got. */
 export class BoxedFieldsRef extends pp.PacketRef<BoxedFields> implements BoxedFieldsView {
   protected override get $type(): pp.Struct<BoxedFields, BoxedFieldsRef> {
@@ -347,6 +373,15 @@ export class BoxedFieldsMut extends BoxedFieldsRef {
   override set five(value: Color) {
     this.$setBytes(22, Color, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `three` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: number): void {
+    this.$setElement(16, array3U16, index, value);
+  }
 }
 
 /** A buf of an encoded {@link BoxedFields}, which owns its bytes & sets each field. */
@@ -362,6 +397,16 @@ export class BoxedFieldsBuf extends BoxedFieldsMut {
 
   override set four(value: pp.Build<string[]> | undefined) {
     this.$setTail(25, 0, 0, array2String, value, 24, 1);
+  }
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFourAt(index: number, value: string): void {
+    this.$editTail(25, 0, 0, pp.listWithElement(array2String, index, value), 24, 1);
   }
 }
 
@@ -414,6 +459,13 @@ export const BoxedPoint: pp.Struct<BoxedPoint, BoxedPointRef> = pp.struct({
 export interface BoxedPointView {
   /** The boxed point. */
   readonly point: PointView;
+}
+
+/** The fields of {@link BoxedPoint}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BoxedPointViewMut extends BoxedPointView {
+  /** The boxed point. */
+  get point(): PointView;
+  set point(value: Point);
 }
 
 /** A ref of an encoded {@link BoxedPoint}, which reads each field when it is got. */
@@ -502,6 +554,9 @@ export interface BoxedPointsView {
   readonly points: pp.ListView<BoxedPointView>;
 }
 
+/** The fields of {@link BoxedPoints}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BoxedPointsViewMut extends BoxedPointsView {}
+
 /** A ref of an encoded {@link BoxedPoints}, which reads each field when it is got. */
 export class BoxedPointsRef extends pp.PacketRef<BoxedPoints> implements BoxedPointsView {
   protected override get $type(): pp.Struct<BoxedPoints, BoxedPointsRef> {
@@ -530,6 +585,15 @@ export class BoxedPointsBuf extends BoxedPointsMut {
 
   override set points(value: pp.Build<BoxedPoint[]>) {
     this.$setTail(0, 0, 0, listBoxedPoint, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `points` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setPointsAt(index: number, value: pp.Build<BoxedPoint>): void {
+    this.$editTail(0, 0, 0, pp.listWithElement(listBoxedPoint, index, value));
   }
 }
 
@@ -613,6 +677,12 @@ export interface NodeView {
 
   /** The next node. */
   readonly next?: NodeView | undefined;
+}
+
+/** The fields of {@link Node}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface NodeViewMut extends NodeView {
+  /** The value. */
+  value: number;
 }
 
 /** A ref of an encoded {@link Node}, which reads each field when it is got. */
@@ -741,6 +811,12 @@ export interface ForkView {
   readonly branches?: pp.ListView<ForkView> | undefined;
 }
 
+/** The fields of {@link Fork}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ForkViewMut extends ForkView {
+  /** The value. */
+  value: number;
+}
+
 /** A ref of an encoded {@link Fork}, which reads each field when it is got. */
 export class ForkRef extends pp.PacketRef<Fork> implements ForkView {
   protected override get $type(): pp.Struct<Fork, ForkRef> {
@@ -782,6 +858,16 @@ export class ForkBuf extends ForkMut {
 
   override set branches(value: pp.Build<Fork[]> | undefined) {
     this.$setTail(5, 0, 0, array2Fork, value, 4, 0);
+  }
+
+  /**
+   * Sets the element at the `index` of the `branches` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setBranchesAt(index: number, value: pp.Build<Fork>): void {
+    this.$editTail(5, 0, 0, pp.listWithElement(array2Fork, index, value), 4, 0);
   }
 }
 
@@ -1546,6 +1632,12 @@ export interface LargeStructView {
   readonly large: Uint8Array;
 }
 
+/** The fields of {@link LargeStruct}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface LargeStructViewMut extends LargeStructView {
+  /** An array of 4 MiB. */
+  large: Uint8Array;
+}
+
 /** A ref of an encoded {@link LargeStruct}, which reads each field when it is got. */
 export class LargeStructRef extends pp.PacketRef<LargeStruct> implements LargeStructView {
   protected override get $type(): pp.Struct<LargeStruct, LargeStructRef> {
@@ -1969,6 +2061,12 @@ export interface LinkView {
 
   /** The rest of the chain. */
   readonly rest: ChainView;
+}
+
+/** The fields of {@link Link}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface LinkViewMut extends LinkView {
+  /** The value. */
+  value: number;
 }
 
 /** A ref of an encoded {@link Link}, which reads each field when it is got. */

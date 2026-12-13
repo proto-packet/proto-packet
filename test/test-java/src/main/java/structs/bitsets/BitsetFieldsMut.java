@@ -23,7 +23,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class BitsetFieldsMut implements BitsetFieldsView {
+public final class BitsetFieldsMut implements BitsetFieldsView, BitsetFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

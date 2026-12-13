@@ -250,6 +250,28 @@ class VectorView(typing.Protocol):
     def z(self) -> float: ...
 
 
+class VectorViewMut(VectorView, typing.Protocol):
+    """The fields of a `Vector` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def x(self) -> float: ...
+
+    @x.setter
+    def x(self, value: float) -> None: ...
+
+    @property
+    def y(self) -> float: ...
+
+    @y.setter
+    def y(self, value: float) -> None: ...
+
+    @property
+    def z(self) -> float: ...
+
+    @z.setter
+    def z(self, value: float) -> None: ...
+
+
 class VectorRef(pp.StructRef[Vector]):
     """The encoded bytes of a `Vector`, read in place."""
 
@@ -320,6 +342,24 @@ class TriangleView(typing.Protocol):
     def normal(self) -> VectorView: ...
 
 
+class TriangleViewMut(TriangleView, typing.Protocol):
+    """The fields of a `Triangle` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def corners(self) -> pp.ListView[VectorView]: ...
+
+    @corners.setter
+    def corners(self, value: pp.ListView[VectorView]) -> None: ...
+
+    @property
+    def normal(self) -> VectorView: ...
+
+    @normal.setter
+    def normal(self, value: VectorView) -> None: ...
+
+    def set_corners_at(self, index: int, value: VectorView) -> None: ...
+
+
 class TriangleRef(pp.StructRef[Triangle]):
     """The encoded bytes of a `Triangle`, read in place."""
 
@@ -359,6 +399,10 @@ class TriangleMut(pp.StructMut[Triangle], TriangleRef):
     def normal(self, value: VectorView) -> None:
         self._set(1, value)
 
+    def set_corners_at(self, index: int, value: VectorView) -> None:
+        """Sets the element at the `index` of the `corners` field, in place."""
+        self._set_array_element(0, index, value)
+
 
 class TriangleBuf(pp.StructBuf[Triangle, TriangleView], TriangleMut):
     """The owned encoded bytes of a `Triangle`, whose fields are set."""
@@ -374,6 +418,22 @@ class WeightedView(typing.Protocol):
 
     @property
     def weight(self) -> float: ...
+
+
+class WeightedViewMut(WeightedView, typing.Protocol):
+    """The fields of a `Weighted` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def id(self) -> int: ...
+
+    @id.setter
+    def id(self, value: int) -> None: ...
+
+    @property
+    def weight(self) -> float: ...
+
+    @weight.setter
+    def weight(self, value: float) -> None: ...
 
 
 class WeightedRef(pp.StructRef[Weighted]):
@@ -433,6 +493,28 @@ class GlyphView(typing.Protocol):
 
     @property
     def id(self) -> uuid.UUID: ...
+
+
+class GlyphViewMut(GlyphView, typing.Protocol):
+    """The fields of a `Glyph` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def character(self) -> str: ...
+
+    @character.setter
+    def character(self, value: str) -> None: ...
+
+    @property
+    def width(self) -> float: ...
+
+    @width.setter
+    def width(self, value: float) -> None: ...
+
+    @property
+    def id(self) -> uuid.UUID: ...
+
+    @id.setter
+    def id(self, value: uuid.UUID) -> None: ...
 
 
 class GlyphRef(pp.StructRef[Glyph]):
@@ -505,6 +587,22 @@ class LettersView(typing.Protocol):
     def second(self) -> str: ...
 
 
+class LettersViewMut(LettersView, typing.Protocol):
+    """The fields of a `Letters` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def first(self) -> str: ...
+
+    @first.setter
+    def first(self, value: str) -> None: ...
+
+    @property
+    def second(self) -> str: ...
+
+    @second.setter
+    def second(self, value: str) -> None: ...
+
+
 class LettersRef(pp.StructRef[Letters]):
     """The encoded bytes of a `Letters`, read in place."""
 
@@ -561,6 +659,22 @@ class WideView(typing.Protocol):
     def y(self) -> float: ...
 
 
+class WideViewMut(WideView, typing.Protocol):
+    """The fields of a `Wide` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def x(self) -> float: ...
+
+    @x.setter
+    def x(self, value: float) -> None: ...
+
+    @property
+    def y(self) -> float: ...
+
+    @y.setter
+    def y(self, value: float) -> None: ...
+
+
 class WideRef(pp.StructRef[Wide]):
     """The encoded bytes of a `Wide`, read in place."""
 
@@ -615,6 +729,22 @@ class PaddedView(typing.Protocol):
 
     @property
     def large(self) -> int: ...
+
+
+class PaddedViewMut(PaddedView, typing.Protocol):
+    """The fields of a `Padded` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def small(self) -> int: ...
+
+    @small.setter
+    def small(self, value: int) -> None: ...
+
+    @property
+    def large(self) -> int: ...
+
+    @large.setter
+    def large(self, value: int) -> None: ...
 
 
 class PaddedRef(pp.StructRef[Padded]):
@@ -689,6 +819,10 @@ class PlainListsView(typing.Protocol):
 
     @property
     def eight(self) -> pp.ListView[str]: ...
+
+
+class PlainListsViewMut(PlainListsView, typing.Protocol):
+    """The fields of a `PlainLists` that are set in place, which its `Mut` & its `Buf` set."""
 
 
 class PlainListsRef(pp.StructRef[PlainLists]):
@@ -819,6 +953,38 @@ class PlainListsBuf(pp.StructBuf[PlainLists, PlainListsView], PlainListsMut):
     @eight.setter
     def eight(self, value: pp.ListView[str]) -> None:
         self._set(7, value)
+
+    def set_one_at(self, index: int, value: _nested.PointView) -> None:
+        """Sets the element at the `index` of the `one` field."""
+        self._set_element(0, index, value)
+
+    def set_two_at(self, index: int, value: VectorView) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_at(self, index: int, value: TriangleView) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
+
+    def set_four_at(self, index: int, value: WeightedView) -> None:
+        """Sets the element at the `index` of the `four` field."""
+        self._set_element(3, index, value)
+
+    def set_five_at(self, index: int, value: GlyphView) -> None:
+        """Sets the element at the `index` of the `five` field."""
+        self._set_element(4, index, value)
+
+    def set_six_at(self, index: int, value: PaddedView) -> None:
+        """Sets the element at the `index` of the `six` field."""
+        self._set_element(5, index, value)
+
+    def set_seven_at(self, index: int, value: float) -> None:
+        """Sets the element at the `index` of the `seven` field."""
+        self._set_element(6, index, value)
+
+    def set_eight_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `eight` field."""
+        self._set_element(7, index, value)
 
 
 class _Vector__Codec(pps.StructCodec[Vector]):

@@ -94,6 +94,13 @@ inline proto_packet::Error MessageFieldsBuf::set_three(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
 }
 
+inline proto_packet::Error MessageFieldsViewMut::set_three(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
 } // namespace messages::nested
 
 namespace proto_packet::codec {

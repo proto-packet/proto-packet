@@ -7,9 +7,11 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
@@ -22,7 +24,8 @@ import structs.nested.Point
 import structs.nested.PointRef
 
 /** A buf of a [SetFields]: its bytes, which its setters rewrite. */
-class SetFieldsBuf private constructor(private var bytes_: ByteArray) : SetFieldsView {
+class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
+    SetFieldsView, SetFieldsViewMut {
     override val one: Set<Int>
         get() = asRef().one
 
@@ -57,11 +60,63 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) : SetField
         bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
     }
 
+    /** Adds the `value` to the `one` field. Returns if it wasn't in the set. */
+    fun addOneElement(value: Int): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 0, bytes_.size),
+                Scalars.U32,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `one` field. Returns if it was in the set. */
+    fun removeOneElement(value: Int): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 0, bytes_.size),
+                Scalars.U32,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
+        return true
+    }
+
     /** Sets the `two` field. */
     fun setTwo(two: Collection<String>) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 1, writer)
+    }
+
+    /** Adds the `value` to the `two` field. Returns if it wasn't in the set. */
+    fun addTwoElement(value: String): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 1, bytes_.size),
+                Scalars.STRING,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 1, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `two` field. Returns if it was in the set. */
+    fun removeTwoElement(value: String): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 1, bytes_.size),
+                Scalars.STRING,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 1, writer)
+        return true
     }
 
     /** Sets the `three` field. */
@@ -71,6 +126,32 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) : SetField
         bytes_ = Structs.setEntry(bytes_, 1, 7, 2, writer)
     }
 
+    /** Adds the `value` to the `three` field. Returns if it wasn't in the set. */
+    fun addThreeElement(value: Point): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 2, bytes_.size),
+                Point.CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 2, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `three` field. Returns if it was in the set. */
+    fun removeThreeElement(value: Point): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 2, bytes_.size),
+                Point.CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 2, writer)
+        return true
+    }
+
     /** Sets the `four` field. */
     fun setFour(four: Collection<ByteList>) {
         val writer: Writer = Writer()
@@ -78,11 +159,63 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) : SetField
         bytes_ = Structs.setEntry(bytes_, 1, 7, 3, writer)
     }
 
+    /** Adds the `value` to the `four` field. Returns if it wasn't in the set. */
+    fun addFourElement(value: ByteList): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 3, bytes_.size),
+                Lists.U8_LIST,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 3, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `four` field. Returns if it was in the set. */
+    fun removeFourElement(value: ByteList): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 3, bytes_.size),
+                Lists.U8_LIST,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 3, writer)
+        return true
+    }
+
     /** Sets the `five` field. */
     fun setFive(five: Collection<SortedSet<Byte>>) {
         val writer: Writer = Writer()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
+    }
+
+    /** Adds the `value` to the `five` field. Returns if it wasn't in the set. */
+    fun addFiveElement(value: SortedSet<Byte>): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 4, bytes_.size),
+                Containers.set(Scalars.U8),
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `five` field. Returns if it was in the set. */
+    fun removeFiveElement(value: SortedSet<Byte>): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 4, bytes_.size),
+                Containers.set(Scalars.U8),
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
+        return true
     }
 
     /**
@@ -102,6 +235,34 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) : SetField
         }
     }
 
+    /** Adds the `value` to the `six` field. Returns if it wasn't in the set. */
+    fun addSixElement(value: UUID): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                if (Read.bit(bytes_, 0, 0)) Structs.entry(bytes_, 1, 7, 5, bytes_.size) else -1L,
+                Scalars.UUID_CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 5, writer)
+        Structs.setBit(bytes_, 0, 0, true)
+        return true
+    }
+
+    /** Removes the `value` from the `six` field. Returns if it was in the set. */
+    fun removeSixElement(value: UUID): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                if (Read.bit(bytes_, 0, 0)) Structs.entry(bytes_, 1, 7, 5, bytes_.size) else -1L,
+                Scalars.UUID_CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 5, writer)
+        Structs.setBit(bytes_, 0, 0, true)
+        return true
+    }
+
     /** Sets the `seven` field. */
     fun setSeven(seven: Collection<Empty>) {
         val writer: Writer = Writer()
@@ -109,11 +270,63 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) : SetField
         bytes_ = Structs.setEntry(bytes_, 1, 7, 6, writer)
     }
 
+    /** Adds the `value` to the `seven` field. Returns if it wasn't in the set. */
+    fun addSevenElement(value: Empty): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 6, bytes_.size),
+                Empty.CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 6, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `seven` field. Returns if it was in the set. */
+    fun removeSevenElement(value: Empty): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 6, bytes_.size),
+                Empty.CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 6, writer)
+        return true
+    }
+
     /** Sets the `eight` field. */
     fun setEight(eight: Collection<Boolean>) {
         val writer: Writer = Writer()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 7, writer)
+    }
+
+    /** Adds the `value` to the `eight` field. Returns if it wasn't in the set. */
+    fun addEightElement(value: Boolean): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 7, bytes_.size),
+                Scalars.BOOL,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 7, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `eight` field. Returns if it was in the set. */
+    fun removeEightElement(value: Boolean): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 7, 7, bytes_.size),
+                Scalars.BOOL,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 7, 7, writer)
+        return true
     }
 
     /** Decodes the value. */

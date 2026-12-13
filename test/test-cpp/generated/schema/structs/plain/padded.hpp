@@ -75,6 +75,20 @@ inline proto_packet::Error PaddedBuf::set_large(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 1, value);
 }
 
+inline proto_packet::Error PaddedViewMut::set_small(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->small, value);
+    }
+    return encoded_.set_small(value);
+}
+
+inline proto_packet::Error PaddedViewMut::set_large(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->large, value);
+    }
+    return encoded_.set_large(value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {

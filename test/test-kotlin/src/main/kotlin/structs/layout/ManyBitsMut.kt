@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : ManyBitsView {
+) : ManyBitsView, ManyBitsViewMut {
     override val one: Boolean
         get() = asRef().one
 
@@ -68,47 +68,47 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Boolean) {
+    override fun setOne(one: Boolean) {
         Structs.setBit(bytes_, start_, 0, one)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Boolean) {
+    override fun setTwo(two: Boolean) {
         Structs.setBit(bytes_, start_, 1, two)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Boolean) {
+    override fun setThree(three: Boolean) {
         Structs.setBit(bytes_, start_, 2, three)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Boolean) {
+    override fun setFour(four: Boolean) {
         Structs.setBit(bytes_, start_, 3, four)
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Boolean) {
+    override fun setFive(five: Boolean) {
         Structs.setBit(bytes_, start_, 4, five)
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: Boolean) {
+    override fun setSix(six: Boolean) {
         Structs.setBit(bytes_, start_, 5, six)
     }
 
     /** Sets the `seven` field. */
-    fun setSeven(seven: Boolean) {
+    override fun setSeven(seven: Boolean) {
         Structs.setBit(bytes_, start_, 6, seven)
     }
 
     /** Sets the `eight` field. */
-    fun setEight(eight: Boolean) {
+    override fun setEight(eight: Boolean) {
         Structs.setBit(bytes_, start_, 7, eight)
     }
 
     /** Sets the `nine` field. */
-    fun setNine(nine: Boolean) {
+    override fun setNine(nine: Boolean) {
         Structs.setBit(bytes_, start_ + 1, 0, nine)
     }
 
@@ -117,7 +117,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTen(ten: Boolean?) {
+    override fun setTen(ten: Boolean?) {
         if (ten == null) {
             Structs.setBit(bytes_, start_ + 1, 2, false)
             Structs.setBit(bytes_, start_ + 1, 1, false)

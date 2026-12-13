@@ -92,6 +92,9 @@ export interface ListFieldsView {
   readonly eight: pp.ListView<EmptyView>;
 }
 
+/** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ListFieldsViewMut extends ListFieldsView {}
+
 /** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
 export declare class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {
   protected get $type(): pp.Struct<ListFields, ListFieldsRef>;
@@ -152,6 +155,63 @@ export declare class ListFieldsBuf extends ListFieldsMut {
 
   get eight(): pp.ListView<EmptyRef>;
   set eight(value: pp.Build<Empty[]>);
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: number): void;
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: boolean): void;
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: string): void;
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: pp.Build<Point>): void;
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: pp.Build<SpecialTypes>): void;
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: Uint8Array): void;
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setSevenAt(index: number, value: number): void;
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: pp.Build<Empty>): void;
 }
 
 /**
@@ -187,6 +247,12 @@ export interface TreeView {
   readonly children: pp.ListView<TreeView>;
 }
 
+/** The fields of {@link Tree}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TreeViewMut extends TreeView {
+  /** The value. */
+  value: number;
+}
+
 /** A ref of an encoded {@link Tree}, which reads each field when it is got. */
 export declare class TreeRef extends pp.PacketRef<Tree> implements TreeView {
   protected get $type(): pp.Struct<Tree, TreeRef>;
@@ -211,4 +277,11 @@ export declare class TreeBuf extends TreeMut {
 
   get children(): pp.ListView<TreeRef>;
   set children(value: pp.Build<Tree[]>);
+
+  /**
+   * Sets the element at the `index` of the `children` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setChildrenAt(index: number, value: pp.Build<Tree>): void;
 }

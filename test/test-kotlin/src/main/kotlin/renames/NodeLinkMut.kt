@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : NodeLinkView {
+) : NodeLinkView, NodeLinkViewMut {
     override val node: NodeRef
         get() = asRef().node
 
@@ -42,7 +42,7 @@ private constructor(
     }
 
     /** Sets the `node` field. */
-    fun setNode(node: Source<Node>) {
+    override fun setNode(node: Source<Node>) {
         val writer: Writer = Writer()
         node.encodeTo(writer)
         Structs.put(bytes_, start_, writer)

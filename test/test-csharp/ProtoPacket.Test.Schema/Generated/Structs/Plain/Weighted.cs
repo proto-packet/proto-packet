@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Weighted : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::ProtoPacket.Test.Structs.Plain.IWeightedView
+public sealed partial class Weighted : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Weighted>, global::ProtoPacket.Test.Structs.Plain.IWeightedView, global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut
 {
     /// <summary>
     /// The id.
@@ -31,6 +31,16 @@ public sealed partial class Weighted : global::System.IEquatable<global::ProtoPa
 
     uint global::ProtoPacket.Test.Structs.Plain.IWeightedView.Id => Id;
     float global::ProtoPacket.Test.Structs.Plain.IWeightedView.Weight => Weight;
+
+    void global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut.SetId(uint value)
+    {
+        Id = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut.SetWeight(float value)
+    {
+        Weight = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct WeightedRef : global::ProtoPacket.Test.Structs.Plain.IWei
 /// <summary>
 /// A buffer of an encoded <see cref="Weighted"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class WeightedBuf : global::ProtoPacket.Test.Structs.Plain.IWeightedView
+public sealed class WeightedBuf : global::ProtoPacket.Test.Structs.Plain.IWeightedView, global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class WeightedBuf : global::ProtoPacket.Test.Structs.Plain.IWeight
 /// <summary>
 /// A mutable ref of an encoded <see cref="Weighted"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct WeightedMut
+public readonly struct WeightedMut : global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IWeightedView
     /// The weight.
     /// </summary>
     float Weight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Weighted"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IWeightedViewMut
+{
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetId(uint value);
+
+    /// <summary>
+    /// Sets the <c>weight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetWeight(float value);
 }

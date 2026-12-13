@@ -91,6 +91,8 @@ public:
     proto_packet::Error set_point(const S& value);
 
 private:
+    friend class BoxedPointViewMut;
+
     friend class proto_packet::Result<BoxedPointMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,31 @@ private:
     BoxedPointBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `BoxedPoint`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class BoxedPointViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    BoxedPointViewMut(BoxedPoint& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    BoxedPointViewMut(BoxedPointMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    BoxedPointViewMut(BoxedPointBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `point` field.
+    template <typename S>
+    proto_packet::Error set_point(const S& value);
+
+private:
+    BoxedPoint* native_ = nullptr;
+    BoxedPointMut encoded_;
 };
 
 /// The fields of a `BoxedPoint` to encode, whose values can be borrowed.

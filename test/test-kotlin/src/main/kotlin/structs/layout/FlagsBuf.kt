@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Flags]: its bytes, which its setters rewrite. */
-class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView {
+class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView, FlagsViewMut {
     override val set: Boolean
         get() = asRef().set
 
@@ -21,7 +21,7 @@ class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView {
     fun asRef(): FlagsRef = FlagsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `set` field. */
-    fun setSet(set: Boolean) {
+    override fun setSet(set: Boolean) {
         Structs.setBit(bytes_, 1, 0, set)
     }
 
@@ -30,7 +30,7 @@ class FlagsBuf private constructor(private var bytes_: ByteArray) : FlagsView {
      *
      * A `null` clears it.
      */
-    fun setCount(count: Byte?) {
+    override fun setCount(count: Byte?) {
         if (count == null) {
             Structs.clear(bytes_, 0, 1)
             Structs.setBit(bytes_, 1, 1, false)

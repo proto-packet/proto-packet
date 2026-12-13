@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -57,7 +58,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ArrayFields implements Packet, Comparable<ArrayFields>, ArrayFieldsView {
+public final class ArrayFields
+        implements Packet, Comparable<ArrayFields>, ArrayFieldsView, ArrayFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -142,6 +144,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, float value) {
+        this.one = Edits.withElement(this.one, index, value);
+    }
+
+    /**
      * An array of <code>bool</code> elements.
      *
      * @return the value
@@ -168,6 +181,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     public ArrayFields withTwo(BooleanList two) {
         this.setTwo(two);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, boolean value) {
+        this.two = Edits.withElement(this.two, index, value);
     }
 
     /**
@@ -200,6 +224,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Point value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * An array of arrays.
      *
      * @return the value
@@ -226,6 +261,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     public ArrayFields withFour(List<ByteList> four) {
         this.setFour(four);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, ByteList value) {
+        this.four = Edits.withElement(this.four, index, value);
     }
 
     /**
@@ -284,6 +330,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFiveAt(int index, short value) {
+        this.five = Edits.withElement(this.five, index, value);
+    }
+
+    /**
      * A list of arrays.
      *
      * @return the value
@@ -313,6 +370,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     }
 
     /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, IntList value) {
+        this.six = Edits.withElement(this.six, index, value);
+    }
+
+    /**
      * An array of variable-size elements.
      *
      * @return the value
@@ -339,6 +407,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     public ArrayFields withSeven(List<String> seven) {
         this.setSeven(seven);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, String value) {
+        this.seven = Edits.withElement(this.seven, index, value);
     }
 
     /**
@@ -394,6 +473,17 @@ public final class ArrayFields implements Packet, Comparable<ArrayFields>, Array
     public ArrayFields withoutEight() {
         this.clearEight();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setEightAt(int index, ByteList value) {
+        this.eight = Edits.withElement(this.eight, index, value);
     }
 
     @Override

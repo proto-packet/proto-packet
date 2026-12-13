@@ -30,7 +30,7 @@ import java.math.BigDecimal;
  * }
  * }</pre>
  */
-public final class Prices implements Packet, Comparable<Prices>, PricesView {
+public final class Prices implements Packet, Comparable<Prices>, PricesView, PricesViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

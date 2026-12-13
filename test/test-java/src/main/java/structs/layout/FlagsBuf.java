@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link Flags}: its bytes, which its setters rewrite.
  */
-public final class FlagsBuf implements FlagsView {
+public final class FlagsBuf implements FlagsView, FlagsViewMut {
     private byte[] bytes;
 
     private FlagsBuf(byte[] bytes) {

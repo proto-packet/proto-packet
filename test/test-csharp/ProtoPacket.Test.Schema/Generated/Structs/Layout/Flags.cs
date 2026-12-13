@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Flags : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::ProtoPacket.Test.Structs.Layout.IFlagsView
+public sealed partial class Flags : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Flags>, global::ProtoPacket.Test.Structs.Layout.IFlagsView, global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut
 {
     /// <summary>
     /// A `bool` field.
@@ -31,6 +31,16 @@ public sealed partial class Flags : global::System.IEquatable<global::ProtoPacke
 
     bool global::ProtoPacket.Test.Structs.Layout.IFlagsView.Set => Set;
     byte? global::ProtoPacket.Test.Structs.Layout.IFlagsView.Count => Count;
+
+    void global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut.SetSet(bool value)
+    {
+        Set = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut.SetCount(byte? value)
+    {
+        Count = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -385,7 +395,7 @@ public readonly struct FlagsRef : global::ProtoPacket.Test.Structs.Layout.IFlags
 /// <summary>
 /// A buffer of an encoded <see cref="Flags"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FlagsBuf : global::ProtoPacket.Test.Structs.Layout.IFlagsView
+public sealed class FlagsBuf : global::ProtoPacket.Test.Structs.Layout.IFlagsView, global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut
 {
     private byte[] _bytes;
 
@@ -499,7 +509,7 @@ public sealed class FlagsBuf : global::ProtoPacket.Test.Structs.Layout.IFlagsVie
 /// <summary>
 /// A mutable ref of an encoded <see cref="Flags"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct FlagsMut
+public readonly struct FlagsMut : global::ProtoPacket.Test.Structs.Layout.IFlagsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -629,4 +639,20 @@ public interface IFlagsView
     /// An optional field, which keeps the struct fixed-size.
     /// </summary>
     byte? Count { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Flags"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IFlagsViewMut
+{
+    /// <summary>
+    /// Sets the <c>set</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSet(bool value);
+
+    /// <summary>
+    /// Sets the <c>count</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetCount(byte? value);
 }

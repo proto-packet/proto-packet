@@ -1,0 +1,11 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field named like the element setter of another.
+struct Pair {
+
+    // The list.
+    one: []u32;
+
+    // The field named like the element setter of the list.
+    set_one_at: u8;
+}

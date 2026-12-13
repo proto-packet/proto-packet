@@ -4,13 +4,13 @@ use code_gen::{Block, WithStatements};
 /// A member function of a form, which its class declares & its public header defines.
 ///
 /// # Note
-/// - A template function takes the type `S` of a source. (ex: `template <typename S>`)
+/// - A template function takes the types of its sources. (ex: `template <typename S>`)
 #[must_use]
 pub(crate) struct FormFunction {
     comments: Vec<String>,
     is_deprecated: bool,
     is_static: bool,
-    is_template: bool,
+    templates: Vec<&'static str>,
     result: String,
     name: String,
     params: Vec<(String, String)>,
@@ -31,7 +31,7 @@ impl FormFunction {
             comments: Vec::default(),
             is_deprecated: false,
             is_static: false,
-            is_template: false,
+            templates: Vec::default(),
             result: result.into(),
             name: name.into(),
             params: Vec::default(),
@@ -67,8 +67,13 @@ impl FormFunction {
     }
 
     /// Makes the function a template of the type `S` of a source. Returns the function itself.
-    pub(crate) fn with_template(mut self) -> Self {
-        self.is_template = true;
+    pub(crate) fn with_template(self) -> Self {
+        self.with_template_type("S")
+    }
+
+    /// Adds the type `name` to the parameters of the template. Returns the function itself.
+    pub(crate) fn with_template_type(mut self, name: &'static str) -> Self {
+        self.templates.push(name);
         self
     }
 
@@ -98,6 +103,19 @@ impl FormFunction {
 impl FormFunction {
     //! Code
 
+    /// Gets the line that starts a template, if the function is one. (ex: `template <typename S>`)
+    fn template_line(&self) -> Option<String> {
+        if self.templates.is_empty() {
+            return None;
+        }
+        let types: Vec<String> = self
+            .templates
+            .iter()
+            .map(|name: &&str| format!("typename {name}"))
+            .collect();
+        Some(format!("template <{}>", types.join(", ")))
+    }
+
     /// Gets the declaration in the class.
     ///
     /// # Note
@@ -107,8 +125,8 @@ impl FormFunction {
         for comment in &self.comments {
             block.add_literal(format!("///{comment}"));
         }
-        if self.is_template {
-            block.add_literal("template <typename S>");
+        if let Some(line) = self.template_line() {
+            block.add_literal(line);
         }
         let params: Vec<String> = self
             .params
@@ -135,7 +153,8 @@ impl FormFunction {
     /// # Note
     /// - A function that isn't a template is inline, since it is in a header.
     pub(crate) fn definition(self, class: &str) -> Block {
-        let inline: &str = if self.is_template { "" } else { "inline " };
+        let line: Option<String> = self.template_line();
+        let inline: &str = if line.is_some() { "" } else { "inline " };
         let mut function: FunctionDef =
             FunctionDef::new(format!("{inline}{} {class}::{}", self.result, self.name));
         for (param_type, name) in self.params {
@@ -143,8 +162,8 @@ impl FormFunction {
         }
         let function: FunctionDef = function.with_tail(self.tail).with_body(self.body);
         let mut block: Block = Block::default();
-        if self.is_template {
-            block.add_literal("template <typename S>");
+        if let Some(line) = line {
+            block.add_literal(line);
         }
         block.with_statement(function)
     }

@@ -25,7 +25,7 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class NodeLink : global::System.IEquatable<global::ProtoPacket.Test.Renames.NodeLink>, global::System.IComparable<global::ProtoPacket.Test.Renames.NodeLink>, global::ProtoPacket.Test.Renames.INodeLinkView
+public sealed partial class NodeLink : global::System.IEquatable<global::ProtoPacket.Test.Renames.NodeLink>, global::System.IComparable<global::ProtoPacket.Test.Renames.NodeLink>, global::ProtoPacket.Test.Renames.INodeLinkView, global::ProtoPacket.Test.Renames.INodeLinkViewMut
 {
     /// <summary>
     /// The node.
@@ -33,6 +33,11 @@ public sealed partial class NodeLink : global::System.IEquatable<global::ProtoPa
     public required global::ProtoPacket.Test.Renames.Node Node { get; set; }
 
     global::ProtoPacket.Test.Renames.INodeView global::ProtoPacket.Test.Renames.INodeLinkView.Node => Node;
+
+    void global::ProtoPacket.Test.Renames.INodeLinkViewMut.SetNode(global::ProtoPacket.Test.Renames.Node value)
+    {
+        Node = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -352,7 +357,7 @@ public readonly struct NodeLinkRef : global::ProtoPacket.Test.Renames.INodeLinkV
 /// <summary>
 /// A buffer of an encoded <see cref="NodeLink"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class NodeLinkBuf : global::ProtoPacket.Test.Renames.INodeLinkView
+public sealed class NodeLinkBuf : global::ProtoPacket.Test.Renames.INodeLinkView, global::ProtoPacket.Test.Renames.INodeLinkViewMut
 {
     private byte[] _bytes;
 
@@ -448,7 +453,7 @@ public sealed class NodeLinkBuf : global::ProtoPacket.Test.Renames.INodeLinkView
 /// <summary>
 /// A mutable ref of an encoded <see cref="NodeLink"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct NodeLinkMut
+public readonly struct NodeLinkMut : global::ProtoPacket.Test.Renames.INodeLinkViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -546,4 +551,15 @@ public interface INodeLinkView
     /// The node.
     /// </summary>
     global::ProtoPacket.Test.Renames.INodeView Node { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="NodeLink"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface INodeLinkViewMut
+{
+    /// <summary>
+    /// Sets the <c>node</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetNode(global::ProtoPacket.Test.Renames.Node value);
 }

@@ -189,7 +189,12 @@ public:
     template <typename S>
     proto_packet::Error set_seven(const S& value);
 
+    /// Sets the element at the `index` of the `seven` field, in place.
+    proto_packet::Error set_seven_at(std::size_t index, proto_packet::Fixed<30, 10> value);
+
 private:
+    friend class FixedFieldsViewMut;
+
     friend class proto_packet::Result<FixedFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -258,21 +263,43 @@ public:
     template <typename S>
     proto_packet::Error set_six(const S& value);
 
+    /// Sets the element at the `index` of the `six` field.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Fixed<10, 2> value);
+
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
+
+    /// Sets the element at the `index` of the `seven` field, in place.
+    proto_packet::Error set_seven_at(std::size_t index, proto_packet::Fixed<30, 10> value);
 
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
 
+    /// Adds the `value` to the `eight` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_eight_element(proto_packet::Fixed<5, 0> value);
+
+    /// Removes the `value` from the `eight` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_eight_element(proto_packet::Fixed<5, 0> value);
+
     /// Sets the `nine` field.
     template <typename S>
     proto_packet::Error set_nine(const S& value);
 
+    /// Sets the value of the `key` of the `nine` field.
+    proto_packet::Error set_nine_entry(proto_packet::Fixed<10, 2> key, proto_packet::Fixed<20, 5> value);
+
+    /// Removes the `key` from the `nine` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_nine_entry(proto_packet::Fixed<10, 2> key);
+
     /// Sets the `ten` field.
     template <typename S>
     proto_packet::Error set_ten(const S& value);
+
+    /// Sets the element at the `index` of the `ten` field.
+    template <typename S>
+    proto_packet::Error set_ten_at(std::size_t index, const S& value);
 
 private:
     friend class proto_packet::Result<FixedFieldsBuf>;
@@ -281,6 +308,52 @@ private:
     FixedFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `FixedFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class FixedFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    FixedFieldsViewMut(FixedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    FixedFieldsViewMut(FixedFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    FixedFieldsViewMut(FixedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Fixed<18, 2> value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Fixed<19, 2> value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(proto_packet::Fixed<38, 38> value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(proto_packet::Fixed<1, 0> value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(proto_packet::Fixed<10, 2> value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+    /// Sets the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven(const S& value);
+
+    /// Sets the element at the `index` of the `seven` field, in place.
+    proto_packet::Error set_seven_at(std::size_t index, proto_packet::Fixed<30, 10> value);
+
+private:
+    FixedFields* native_ = nullptr;
+    FixedFieldsMut encoded_;
 };
 
 /// The fields of a `FixedFields` to encode, whose values can be borrowed.

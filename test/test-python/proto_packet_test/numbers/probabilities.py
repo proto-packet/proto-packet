@@ -166,6 +166,22 @@ class OddsView(typing.Protocol):
     def loss(self) -> pp.Probability16: ...
 
 
+class OddsViewMut(OddsView, typing.Protocol):
+    """The fields of a `Odds` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def win(self) -> pp.Probability16: ...
+
+    @win.setter
+    def win(self, value: pp.Probability16) -> None: ...
+
+    @property
+    def loss(self) -> pp.Probability16: ...
+
+    @loss.setter
+    def loss(self, value: pp.Probability16) -> None: ...
+
+
 class OddsRef(pp.StructRef[Odds]):
     """The encoded bytes of a `Odds`, read in place."""
 
@@ -238,6 +254,42 @@ class ProbabilityFieldsView(typing.Protocol):
 
     @property
     def eight(self) -> pp.ListView[OddsView]: ...
+
+
+class ProbabilityFieldsViewMut(ProbabilityFieldsView, typing.Protocol):
+    """The fields of a `ProbabilityFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> pp.Probability8: ...
+
+    @one.setter
+    def one(self, value: pp.Probability8) -> None: ...
+
+    @property
+    def two(self) -> pp.Probability16: ...
+
+    @two.setter
+    def two(self, value: pp.Probability16) -> None: ...
+
+    @property
+    def three(self) -> pp.Probability32: ...
+
+    @three.setter
+    def three(self, value: pp.Probability32) -> None: ...
+
+    @property
+    def four(self) -> pp.Probability8 | None: ...
+
+    @four.setter
+    def four(self, value: pp.Probability8 | None) -> None: ...
+
+    @property
+    def six(self) -> pp.ListView[pp.Probability16]: ...
+
+    @six.setter
+    def six(self, value: pp.ListView[pp.Probability16]) -> None: ...
+
+    def set_six_at(self, index: int, value: pp.Probability16) -> None: ...
 
 
 class ProbabilityFieldsRef(pp.StructRef[ProbabilityFields]):
@@ -336,6 +388,10 @@ class ProbabilityFieldsMut(pp.StructMut[ProbabilityFields], ProbabilityFieldsRef
     def six(self, value: pp.ListView[pp.Probability16]) -> None:
         self._set(5, value)
 
+    def set_six_at(self, index: int, value: pp.Probability16) -> None:
+        """Sets the element at the `index` of the `six` field, in place."""
+        self._set_array_element(5, index, value)
+
 
 class ProbabilityFieldsBuf(
     pp.StructBuf[ProbabilityFields, ProbabilityFieldsView], ProbabilityFieldsMut
@@ -370,6 +426,22 @@ class ProbabilityFieldsBuf(
     @eight.setter
     def eight(self, value: pp.ListView[OddsView]) -> None:
         self._set(7, value)
+
+    def set_five_at(self, index: int, value: pp.Probability32) -> None:
+        """Sets the element at the `index` of the `five` field."""
+        self._set_element(4, index, value)
+
+    def set_seven_entry(self, key: pp.Probability8, value: pp.Probability32) -> None:
+        """Sets the value of the `key` of the `seven` field."""
+        self._set_entry(6, key, value)
+
+    def remove_seven_entry(self, key: pp.Probability8) -> bool:
+        """Removes the `key` from the `seven` field. Returns if it was in the map."""
+        return self._remove_entry(6, key)
+
+    def set_eight_at(self, index: int, value: OddsView) -> None:
+        """Sets the element at the `index` of the `eight` field."""
+        self._set_element(7, index, value)
 
 
 class ProbabilityMessageView(typing.Protocol):

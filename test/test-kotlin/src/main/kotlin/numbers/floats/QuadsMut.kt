@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : QuadsView {
+) : QuadsView, QuadsViewMut {
     override val a: Float128
         get() = asRef().a
 
@@ -46,14 +46,14 @@ private constructor(
     }
 
     /** Sets the `a` field. */
-    fun setA(a: Float128) {
+    override fun setA(a: Float128) {
         val writer: Writer = Writer()
         Scalars.F128.encode(a, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `b` field. */
-    fun setB(b: Float128) {
+    override fun setB(b: Float128) {
         val writer: Writer = Writer()
         Scalars.F128.encode(b, writer)
         Structs.put(bytes_, start_ + 16, writer)

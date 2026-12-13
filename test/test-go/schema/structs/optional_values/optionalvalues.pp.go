@@ -1652,6 +1652,217 @@ func (b *OptionalValuesBuf) SetEight(v [2]protopacket.Option[bool]) error {
 	return nil
 }
 
+// SetEightAt sets the element at the index of the field `eight`, in place.
+func (b *OptionalValuesBuf) SetEightAt(i int, v protopacket.Option[bool]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(1)
+		e.Bool(v.Value)
+	} else {
+		e.Zeros(2)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 2, 2, 2, i, value)
+}
+
+// SetOneAt sets the element at the index of the field `one`.
+func (b *OptionalValuesBuf) SetOneAt(i int, v protopacket.Option[uint32]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(1)
+		e.Uint32(v.Value)
+	} else {
+		e.Zeros(5)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[7:], 6, 0)
+	edited, err := protopacket.ListWithElement(field, 5, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *OptionalValuesBuf) SetTwoAt(i int, v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(1)
+		e.String(v.Value)
+	} else {
+		e.Uint8(0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[7:], 6, 1)
+	edited, err := protopacket.ArrayWithElement(field, 3, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *OptionalValuesBuf) SetThreeEntry(k protopacket.Option[uint8], v protopacket.Option[string]) error {
+	e := protopacket.FieldEncoder(nil)
+	if k.Valid {
+		e.Uint8(1)
+		e.Uint8(k.Value)
+	} else {
+		e.Zeros(2)
+	}
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(1)
+		e.String(v.Value)
+	} else {
+		e.Uint8(0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[7:], 6, 2)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 2, protopacket.SizeVariable, protopacket.Checked(func(b1 []byte) (protopacket.Option[uint8], error) {
+		var v1 protopacket.Option[uint8]
+		if err := protopacket.CheckLen(b1, 2); err != nil {
+			return v1, err
+		}
+		if s0, ok0, err := protopacket.Optional(b1, 1); err != nil {
+			return v1, err
+		} else if ok0 {
+			v1.Value = s0[0]
+			v1.Valid = true
+		}
+		return v1, nil
+	}), func(b1 []byte) protopacket.Option[string] {
+		return protopacket.ReadOption(b1, protopacket.ReadString)
+	}, func(a1, b1 protopacket.Option[uint8]) int {
+		return protopacket.CompareOptions(a1, b1, protopacket.Compare[uint8])
+	}), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *OptionalValuesBuf) RemoveThreeEntry(k protopacket.Option[uint8]) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	if k.Valid {
+		e.Uint8(1)
+		e.Uint8(k.Value)
+	} else {
+		e.Zeros(2)
+	}
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[7:], 6, 2)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 2, protopacket.SizeVariable, protopacket.Checked(func(b1 []byte) (protopacket.Option[uint8], error) {
+		var v1 protopacket.Option[uint8]
+		if err := protopacket.CheckLen(b1, 2); err != nil {
+			return v1, err
+		}
+		if s0, ok0, err := protopacket.Optional(b1, 1); err != nil {
+			return v1, err
+		} else if ok0 {
+			v1.Value = s0[0]
+			v1.Valid = true
+		}
+		return v1, nil
+	}), func(b1 []byte) protopacket.Option[string] {
+		return protopacket.ReadOption(b1, protopacket.ReadString)
+	}, func(a1, b1 protopacket.Option[uint8]) int {
+		return protopacket.CompareOptions(a1, b1, protopacket.Compare[uint8])
+	}), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 2, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (b *OptionalValuesBuf) SetSixAt(i int, v protopacket.Option[Color]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Enum(uint16(v.Value))
+	} else {
+		e.Uint16(0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[7:], 6, 4)
+	edited, err := protopacket.ListWithElement(field, 2, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 4, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSevenAt sets the element at the index of the field `seven`.
+func (b *OptionalValuesBuf) SetSevenAt(i int, v protopacket.Option[Shape]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Variant(v.Value)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[7:], 6, 5)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 7, 5, 5, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // OptionalValuesMut is a view of the encoded bytes of a [OptionalValues], which sets its fixed-size fields in place.
 type OptionalValuesMut []byte
 
@@ -1706,6 +1917,65 @@ func (m OptionalValuesMut) SetEight(v [2]protopacket.Option[bool]) error {
 		return err
 	}
 	copy(m[2:6], value)
+	return nil
+}
+
+// SetEightAt sets the element at the index of the field `eight`, in place.
+func (m OptionalValuesMut) SetEightAt(i int, v protopacket.Option[bool]) error {
+	e := protopacket.FieldEncoder(nil)
+	if v.Valid {
+		e.Uint8(1)
+		e.Bool(v.Value)
+	} else {
+		e.Zeros(2)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 2, 2, 2, i, value)
+}
+
+// OptionalValuesViewMut sets the fixed-size fields of a [OptionalValues], of its buf or of its mut.
+type OptionalValuesViewMut interface {
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Option[protopacket.Option[uint8]]) error
+
+	// SetEight sets the field `eight`.
+	SetEight(v [2]protopacket.Option[bool]) error
+
+	// SetEightAt sets the element at the index of the field `eight`.
+	SetEightAt(i int, v protopacket.Option[bool]) error
+}
+
+// OptionalValuesViewMutOf gets the view mut of the struct, which sets its fields.
+func OptionalValuesViewMutOf(v *OptionalValues) OptionalValuesViewMut {
+	return nativeOptionalValues{v: v}
+}
+
+// nativeOptionalValues sets the fields of a [OptionalValues], as a [OptionalValuesViewMut].
+type nativeOptionalValues struct {
+	v *OptionalValues
+}
+
+// SetFour sets the field `four`.
+func (n nativeOptionalValues) SetFour(v protopacket.Option[protopacket.Option[uint8]]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (n nativeOptionalValues) SetEight(v [2]protopacket.Option[bool]) error {
+	n.v.Eight = v
+	return nil
+}
+
+// SetEightAt sets the element at the index of the field `eight`.
+func (n nativeOptionalValues) SetEightAt(i int, v protopacket.Option[bool]) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Eight[i] = v
 	return nil
 }
 

@@ -46,6 +46,24 @@ pub(crate) struct FormProperty {
     pub(crate) setter: Option<(String, ScriptExpr)>,
 }
 
+/// A method of a class of a form. (ex: the setter of an element of a list)
+pub(crate) struct FormMethod {
+    /// The lines of the doc comment.
+    pub(crate) doc: Vec<String>,
+
+    /// The name in the code.
+    pub(crate) name: String,
+
+    /// The parameters, each with its name & its type.
+    pub(crate) params: Vec<(&'static str, String)>,
+
+    /// The type of the result. (ex: `void`)
+    pub(crate) result: &'static str,
+
+    /// The call of the runtime that the method makes, & returns unless the result is `void`.
+    pub(crate) call: ScriptExpr,
+}
+
 impl FileContext<'_> {
     //! Forms
 
@@ -220,5 +238,43 @@ impl FileContext<'_> {
                 code.annotated_param(format!("set {name}").as_str(), "value", set_type, ";");
             }
         }
+    }
+
+    /// Writes the `method` in the `mode`.
+    ///
+    /// # Note
+    /// - A JavaScript method has its doc comment in the declaration file, like a getter.
+    /// - The parameters are on their own lines when the signature doesn't fit, like Prettier does.
+    pub(crate) fn gen_form_method(code: &mut ScriptCode, mode: ClassMode, method: &FormMethod) {
+        if mode.is_typed() {
+            code.doc(method.doc.as_slice());
+        }
+        let params: Vec<String> = method
+            .params
+            .iter()
+            .map(|(name, param_type): &(&str, String)| match mode {
+                ClassMode::Untyped => name.to_string(),
+                ClassMode::Typed | ClassMode::Declared => format!("{name}: {param_type}"),
+            })
+            .collect();
+        let result: &str = method.result;
+        let suffix: String = match mode {
+            ClassMode::Typed => format!(": {result} {{"),
+            ClassMode::Untyped => " {".to_string(),
+            ClassMode::Declared => format!(": {result};"),
+        };
+        code.list(
+            method.name.as_str(),
+            ["(", "", ")"],
+            &params,
+            suffix.as_str(),
+        );
+        if mode == ClassMode::Declared {
+            return;
+        }
+        code.level_in();
+        let prefix: &str = if result == "void" { "" } else { "return " };
+        code.expr(prefix, &method.call, ";");
+        code.close("}");
     }
 }

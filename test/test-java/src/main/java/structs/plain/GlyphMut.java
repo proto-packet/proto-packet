@@ -18,7 +18,7 @@ import java.util.UUID;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class GlyphMut implements GlyphView {
+public final class GlyphMut implements GlyphView, GlyphViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

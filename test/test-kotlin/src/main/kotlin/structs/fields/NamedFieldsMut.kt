@@ -19,7 +19,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : NamedFieldsView {
+) : NamedFieldsView, NamedFieldsViewMut {
     override val one: GeneralFieldsRef
         get() = asRef().one
 

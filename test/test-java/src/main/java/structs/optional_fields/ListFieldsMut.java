@@ -5,9 +5,11 @@ package structs.optional_fields;
 import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -23,7 +25,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class ListFieldsMut implements ListFieldsView {
+public final class ListFieldsMut implements ListFieldsView, ListFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -120,6 +122,18 @@ public final class ListFieldsMut implements ListFieldsView {
     public void clearOne() {
         Structs.clear(this.bytes, this.start, 3);
         Structs.setBit(this.bytes, this.start + 3, 0, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setOneAt(int index, byte value) {
+        Edits.checkIndex(Read.bit(this.bytes, this.start + 3, 0), index, 3);
+        Structs.putByte(this.bytes, this.start + 1 * index, value);
     }
 
     /**

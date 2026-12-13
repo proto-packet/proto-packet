@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link Pair}: its bytes, which its setters rewrite.
  */
-public final class PairBuf implements PairView {
+public final class PairBuf implements PairView, PairViewMut {
     private byte[] bytes;
 
     private PairBuf(byte[] bytes) {

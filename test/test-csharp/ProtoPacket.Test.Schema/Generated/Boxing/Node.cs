@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Node>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Node>, global::ProtoPacket.Test.Boxing.INodeView
+public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Node>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Node>, global::ProtoPacket.Test.Boxing.INodeView, global::ProtoPacket.Test.Boxing.INodeViewMut
 {
     /// <summary>
     /// The value.
@@ -31,6 +31,11 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
 
     uint global::ProtoPacket.Test.Boxing.INodeView.Value => Value;
     global::ProtoPacket.Test.Boxing.INodeView? global::ProtoPacket.Test.Boxing.INodeView.Next => Next;
+
+    void global::ProtoPacket.Test.Boxing.INodeViewMut.SetValue(uint value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -390,7 +395,7 @@ public readonly struct NodeRef : global::ProtoPacket.Test.Boxing.INodeView
 /// <summary>
 /// A buffer of an encoded <see cref="Node"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class NodeBuf : global::ProtoPacket.Test.Boxing.INodeView
+public sealed class NodeBuf : global::ProtoPacket.Test.Boxing.INodeView, global::ProtoPacket.Test.Boxing.INodeViewMut
 {
     private byte[] _bytes;
 
@@ -504,7 +509,7 @@ public sealed class NodeBuf : global::ProtoPacket.Test.Boxing.INodeView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Node"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct NodeMut
+public readonly struct NodeMut : global::ProtoPacket.Test.Boxing.INodeViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -617,4 +622,15 @@ public interface INodeView
     /// The next node.
     /// </summary>
     global::ProtoPacket.Test.Boxing.INodeView? Next { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Node"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface INodeViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(uint value);
 }

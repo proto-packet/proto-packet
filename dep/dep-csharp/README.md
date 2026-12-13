@@ -68,13 +68,14 @@ A decode error is a `ProtoPacket.PacketException`, with its reason as a `ProtoPa
 
 Each generated struct, message & variant `X` has other forms beside its class:
 
-| Form       | What it is                                                               |
-|------------|--------------------------------------------------------------------------|
-| `XRef`     | a struct over encoded bytes, whose values are read when they are used    |
-| `XBuf`     | a class that owns encoded bytes, with a setter of each field or case     |
-| `XMut`     | a struct over the caller's bytes, with a setter of each fixed-size field |
-| `XBuilder` | encodes the values of the program, without the class                     |
-| `IXView`   | the read access that the class, the ref & the buffer share               |
+| Form        | What it is                                                               |
+|-------------|--------------------------------------------------------------------------|
+| `XRef`      | a struct over encoded bytes, whose values are read when they are used    |
+| `XBuf`      | a class that owns encoded bytes, with a setter of each field or case     |
+| `XMut`      | a struct over the caller's bytes, with a setter of each fixed-size field |
+| `XBuilder`  | encodes the values of the program, without the class                     |
+| `IXView`    | the read access that the class, the ref & the buffer share               |
+| `IXViewMut` | the fixed-size setters that a struct's class, mut & buffer share         |
 
 ```csharp
 PointRef point = PointRef.Create(bytes);
@@ -91,6 +92,26 @@ byte[] built = new PointBuilder { X = 1, Y = 2 }.Encode();
 - A builder's collection is a `BuildList`, a `BuildArray`, a `BuildSet` or a `BuildMap`.
 - A builder's collection holds an array or a collection, or maps one with a function.
 - Each form encodes to the bytes of its native value.
+
+## Elements
+
+A buffer sets one element of a list, an array or a set, or one entry of a map, in its bytes.
+A mutable ref sets an element of a fixed-size array in place.
+
+```csharp
+buf.SetScoresAt(2, 10);
+bool added = buf.AddTagsElement("new");
+buf.SetNamesEntry(id, "Ada");
+bool removed = buf.RemoveNamesEntry(other);
+
+static void Move<T>(T point) where T : IPointViewMut => point.SetX(5);
+```
+
+- An index that isn't of an element throws an `ArgumentOutOfRangeException`.
+- An absent list or array has no elements, & an absent set or map gets its first one.
+- A set & the keys of a map stay in the order of their codecs.
+- An adder or a remover returns `false` when the field doesn't change.
+- `IXViewMut` sets the fields of the header of a struct, & the elements of its arrays.
 
 ## Sets & Maps
 

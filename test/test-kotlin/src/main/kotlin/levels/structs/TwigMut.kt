@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : TwigView {
+) : TwigView, TwigViewMut {
     override val leaf: LeafRef
         get() = asRef().leaf
 
@@ -42,7 +42,7 @@ private constructor(
     }
 
     /** Sets the `leaf` field. */
-    fun setLeaf(leaf: Source<Leaf>) {
+    override fun setLeaf(leaf: Source<Leaf>) {
         val writer: Writer = Writer()
         leaf.encodeTo(writer)
         Structs.put(bytes_, start_, writer)

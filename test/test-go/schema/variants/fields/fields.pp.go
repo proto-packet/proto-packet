@@ -360,6 +360,28 @@ func (m VariantFieldsMut) SetThree(v uint8) error {
 	return nil
 }
 
+// VariantFieldsViewMut sets the fixed-size fields of a [VariantFields], of its buf or of its mut.
+type VariantFieldsViewMut interface {
+	// SetThree sets the field `three`.
+	SetThree(v uint8) error
+}
+
+// VariantFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func VariantFieldsViewMutOf(v *VariantFields) VariantFieldsViewMut {
+	return nativeVariantFields{v: v}
+}
+
+// nativeVariantFields sets the fields of a [VariantFields], as a [VariantFieldsViewMut].
+type nativeVariantFields struct {
+	v *VariantFields
+}
+
+// SetThree sets the field `three`.
+func (n nativeVariantFields) SetThree(v uint8) error {
+	n.v.Three = v
+	return nil
+}
+
 // A message with variant fields.
 //
 //	message VariantMessage {
@@ -941,6 +963,83 @@ func (b *VariantMessageBuf) SetThree(v protopacket.Option[[]protopacket.Entry[sh
 	}
 	b.b = set
 	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *VariantMessageBuf) SetTwoAt(i int, v shapes.Shape) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Variant(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 2)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *VariantMessageBuf) SetThreeEntry(k shapes.Shape, v shapes.Shape) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Variant(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Variant(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, func(b1 []byte) shapes.Shape {
+		return shapes.ShapeRef(b1).Decode()
+	}, protopacket.ReadRef[shapes.ShapeRef], func(a1, b1 shapes.Shape) int {
+		return protopacket.CompareEncoded(a1, b1)
+	}), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *VariantMessageBuf) RemoveThreeEntry(k shapes.Shape) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Variant(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, func(b1 []byte) shapes.Shape {
+		return shapes.ShapeRef(b1).Decode()
+	}, protopacket.ReadRef[shapes.ShapeRef], func(a1, b1 shapes.Shape) int {
+		return protopacket.CompareEncoded(a1, b1)
+	}), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
 }
 
 // VariantMessageBuilder has the fields of a [VariantMessage], to encode the message without making one.

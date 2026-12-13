@@ -149,6 +149,19 @@ static inline bool pp_is_never_zero(const pp_type *type) {
     return type->kind == PP_KIND_ENUM || type->kind == PP_KIND_VARIANT;
 }
 
+/** Gets the type of a value of the `type` that is set, which is the value in it for a box. */
+static inline const pp_type *pp_unboxed(const pp_type *type) {
+    return type->kind == PP_KIND_BOX ? PP_INFO(pp_option_info, type)->base : type;
+}
+
+/** Gets the type of the value of the struct `field`, inside its option when it is optional. */
+static inline const pp_type *pp_field_base(const pp_struct_field *field) {
+    if (field->presence == PP_PRESENCE_REQUIRED) {
+        return pp_unboxed(field->type);
+    }
+    return PP_INFO(pp_option_info, field->type)->base;
+}
+
 /** Finds the case of the `tag` in the `cases` of a variant, or `NULL`. */
 const pp_variant_case *pp_variant_case_of(const pp_variant_info *info, uint16_t tag);
 

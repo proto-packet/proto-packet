@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class ClearNamesMut implements ClearNamesView {
+public final class ClearNamesMut implements ClearNamesView, ClearNamesViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

@@ -98,6 +98,10 @@ proto_packet::Error BoxedFieldsMut::set_three(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_, 16, value);
 }
 
+inline proto_packet::Error BoxedFieldsMut::set_three_at(std::size_t index, std::uint16_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_, 16, index, value);
+}
+
 inline proto_packet::Error BoxedFieldsMut::set_five(::boxing::Color value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::boxing::Color>>(encoded_, 22, value);
 }
@@ -134,6 +138,10 @@ proto_packet::Error BoxedFieldsBuf::set_three(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_, 16, value);
 }
 
+inline proto_packet::Error BoxedFieldsBuf::set_three_at(std::size_t index, std::uint16_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_, 16, index, value);
+}
+
 template <typename S>
 proto_packet::Error BoxedFieldsBuf::set_four(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::String, 2>>>(encoded_, 25, 1, 0, value, 24, 2U);
@@ -143,8 +151,58 @@ inline void BoxedFieldsBuf::clear_four() {
     proto_packet::codec::clear_entry(encoded_, 25, 1, 0, 24, 2U);
 }
 
+inline proto_packet::Error BoxedFieldsBuf::set_four_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::String, 2>>>(proto_packet::codec::TailField(encoded_, 25, 1, 0, 24, 2U), index, value);
+}
+
 inline proto_packet::Error BoxedFieldsBuf::set_five(::boxing::Color value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::boxing::Color>>(encoded_, 22, value);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsViewMut::set_one(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsViewMut::set_two(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void BoxedFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
+template <typename S>
+proto_packet::Error BoxedFieldsViewMut::set_three(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error BoxedFieldsViewMut::set_three_at(std::size_t index, std::uint16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(native_->three, index, value);
+    }
+    return encoded_.set_three_at(index, value);
+}
+
+inline proto_packet::Error BoxedFieldsViewMut::set_five(::boxing::Color value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Enum<::boxing::Color>>(native_->five, value);
+    }
+    return encoded_.set_five(value);
 }
 
 } // namespace boxing

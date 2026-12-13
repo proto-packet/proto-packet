@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Structs.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class IntegerFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.IntegerFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.IntegerFields>, global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView
+public sealed partial class IntegerFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.IntegerFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.IntegerFields>, global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView, global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut
 {
     /// <summary>
     /// A `u8` field.
@@ -103,6 +103,56 @@ public sealed partial class IntegerFields : global::System.IEquatable<global::Pr
     int global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView.Eight => Eight;
     long global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView.Nine => Nine;
     global::System.Int128 global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView.Ten => Ten;
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetOne(byte value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetTwo(ushort value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetThree(uint value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetFour(ulong value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetFive(global::System.UInt128 value)
+    {
+        Five = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetSix(sbyte value)
+    {
+        Six = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetSeven(short value)
+    {
+        Seven = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetEight(int value)
+    {
+        Eight = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetNine(long value)
+    {
+        Nine = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut.SetTen(global::System.Int128 value)
+    {
+        Ten = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -665,7 +715,7 @@ public readonly struct IntegerFieldsRef : global::ProtoPacket.Test.Structs.Field
 /// <summary>
 /// A buffer of an encoded <see cref="IntegerFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView
+public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsView, global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -842,7 +892,7 @@ public sealed class IntegerFieldsBuf : global::ProtoPacket.Test.Structs.Fields.I
 /// <summary>
 /// A mutable ref of an encoded <see cref="IntegerFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct IntegerFieldsMut
+public readonly struct IntegerFieldsMut : global::ProtoPacket.Test.Structs.Fields.IIntegerFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -1120,4 +1170,60 @@ public interface IIntegerFieldsView
     /// An `i128` field.
     /// </summary>
     global::System.Int128 Ten { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="IntegerFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IIntegerFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(byte value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(ushort value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(uint value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(ulong value);
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFive(global::System.UInt128 value);
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSix(sbyte value);
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSeven(short value);
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetEight(int value);
+
+    /// <summary>
+    /// Sets the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetNine(long value);
+
+    /// <summary>
+    /// Sets the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTen(global::System.Int128 value);
 }

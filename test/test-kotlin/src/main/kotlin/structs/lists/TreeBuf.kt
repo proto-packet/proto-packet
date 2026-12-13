@@ -6,13 +6,14 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Tree]: its bytes, which its setters rewrite. */
-class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
+class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView, TreeViewMut {
     override val value: Int
         get() = asRef().value
 
@@ -23,7 +24,7 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
     fun asRef(): TreeRef = TreeRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    fun setValue(value: Int) {
+    override fun setValue(value: Int) {
         Structs.putInt(bytes_, 0, value)
     }
 
@@ -31,6 +32,23 @@ class TreeBuf private constructor(private var bytes_: ByteArray) : TreeView {
     fun setChildren(children: List<Source<Tree>>) {
         val writer: Writer = Writer()
         CHILDREN_ENCODER.encode(children, writer)
+        bytes_ = Structs.setEntry(bytes_, 4, 0, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `children` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setChildrenAt(index: Int, value: Tree) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 4, 0, 0, bytes_.size),
+                Tree.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 4, 0, 0, writer)
     }
 

@@ -26,7 +26,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Padded implements Packet, Comparable<Padded>, PaddedView {
+public final class Padded implements Packet, Comparable<Padded>, PaddedView, PaddedViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

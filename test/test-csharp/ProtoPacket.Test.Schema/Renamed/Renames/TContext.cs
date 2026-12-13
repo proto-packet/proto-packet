@@ -13,7 +13,7 @@ namespace ProtoPacket.Renamed.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TContext : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.TContext>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.TContext>, global::ProtoPacket.Renamed.Renames.ITContextView
+public sealed partial class TContext : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.TContext>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.TContext>, global::ProtoPacket.Renamed.Renames.ITContextView, global::ProtoPacket.Renamed.Renames.ITContextViewMut
 {
     /// <summary>
     /// Gets or sets the <c>value</c> field.
@@ -21,6 +21,11 @@ public sealed partial class TContext : global::System.IEquatable<global::ProtoPa
     public required uint Value { get; set; }
 
     uint global::ProtoPacket.Renamed.Renames.ITContextView.Value => Value;
+
+    void global::ProtoPacket.Renamed.Renames.ITContextViewMut.SetValue(uint value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -340,7 +345,7 @@ public readonly struct TContextRef : global::ProtoPacket.Renamed.Renames.ITConte
 /// <summary>
 /// A buffer of an encoded <see cref="TContext"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TContextBuf : global::ProtoPacket.Renamed.Renames.ITContextView
+public sealed class TContextBuf : global::ProtoPacket.Renamed.Renames.ITContextView, global::ProtoPacket.Renamed.Renames.ITContextViewMut
 {
     private byte[] _bytes;
 
@@ -436,7 +441,7 @@ public sealed class TContextBuf : global::ProtoPacket.Renamed.Renames.ITContextV
 /// <summary>
 /// A mutable ref of an encoded <see cref="TContext"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TContextMut
+public readonly struct TContextMut : global::ProtoPacket.Renamed.Renames.ITContextViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -534,4 +539,15 @@ public interface ITContextView
     /// Gets the <c>value</c> field.
     /// </summary>
     uint Value { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="TContext"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITContextViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(uint value);
 }

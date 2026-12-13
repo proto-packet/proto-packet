@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Lists;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Lists.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Lists.ListFields>, global::ProtoPacket.Test.Structs.Lists.IListFieldsView
+public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Lists.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Lists.ListFields>, global::ProtoPacket.Test.Structs.Lists.IListFieldsView, global::ProtoPacket.Test.Structs.Lists.IListFieldsViewMut
 {
     /// <summary>
     /// A list of fixed-size elements.
@@ -615,7 +615,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Structs.Lists.IL
 /// <summary>
 /// A buffer of an encoded <see cref="ListFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.Lists.IListFieldsView
+public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.Lists.IListFieldsView, global::ProtoPacket.Test.Structs.Lists.IListFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -778,12 +778,93 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.Lists.IList
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>>(ref _bytes, 1, 8, 7, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, uint value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<uint, global::ProtoPacket.Codecs.U32Codec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, bool value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<bool, global::ProtoPacket.Codecs.BoolCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 1, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, string value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<string, global::ProtoPacket.Codecs.StringCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 3, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, global::ProtoPacket.Test.Structs.Types.SpecialTypes value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 4);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Types.SpecialTypesCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 4, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, byte[] value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 5);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<byte[], global::ProtoPacket.Codecs.BytesCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 5, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenAt(int index, ushort value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 6);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<ushort, global::ProtoPacket.Codecs.U16Codec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 6, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightAt(int index, global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 7);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 7, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="ListFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ListFieldsMut
+public readonly struct ListFieldsMut : global::ProtoPacket.Test.Structs.Lists.IListFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -969,4 +1050,11 @@ public interface IListFieldsView
     /// A list of elements of no size.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> Eight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="ListFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IListFieldsViewMut
+{
 }

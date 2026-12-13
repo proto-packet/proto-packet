@@ -169,4 +169,12 @@ export declare class VersionTwoBuf extends VersionTwoRef {
 
   get notes(): pp.ListView<string> | undefined;
   set notes(value: pp.Build<string[]> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `notes` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setNotesAt(index: number, value: string): void;
 }

@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class OddArrays : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::ProtoPacket.Test.Structs.Layout.IOddArraysView
+public sealed partial class OddArrays : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.OddArrays>, global::ProtoPacket.Test.Structs.Layout.IOddArraysView, global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut
 {
     /// <summary>
     /// An array of arrays of `bool`, which is a byte for each inner array.
@@ -40,6 +40,31 @@ public sealed partial class OddArrays : global::System.IEquatable<global::ProtoP
     global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<bool>> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Flags => Flags;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Empties => Empties;
     bool global::ProtoPacket.Test.Structs.Layout.IOddArraysView.Last => Last;
+
+    void global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.SetFlags(bool[][] value)
+    {
+        Flags = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.SetEmpties(global::ProtoPacket.Test.Structs.Empty_.Empty[] value)
+    {
+        Empties = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.SetLast(bool value)
+    {
+        Last = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.SetFlagsAt(int index, bool[] value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Flags, index, value);
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut.SetEmptiesAt(int index, global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Empties, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -417,7 +442,7 @@ public readonly struct OddArraysRef : global::ProtoPacket.Test.Structs.Layout.IO
 /// <summary>
 /// A buffer of an encoded <see cref="OddArrays"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class OddArraysBuf : global::ProtoPacket.Test.Structs.Layout.IOddArraysView
+public sealed class OddArraysBuf : global::ProtoPacket.Test.Structs.Layout.IOddArraysView, global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut
 {
     private byte[] _bytes;
 
@@ -526,12 +551,28 @@ public sealed class OddArraysBuf : global::ProtoPacket.Test.Structs.Layout.IOddA
     {
         global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 2, 0, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFlagsAt(int index, bool[] value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>>(new global::System.Span<byte>(_bytes, 0, 2), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>empties</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEmptiesAt(int index, global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(new global::System.Span<byte>(_bytes, 2, 0), 2, index, value);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="OddArrays"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct OddArraysMut
+public readonly struct OddArraysMut : global::ProtoPacket.Test.Structs.Layout.IOddArraysViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -587,6 +628,22 @@ public readonly struct OddArraysMut
     public void SetLast(bool value)
     {
         global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 2, 0, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFlagsAt(int index, bool[] value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<bool[], global::ProtoPacket.Codecs.ArrayCodec<bool, global::ProtoPacket.Codecs.BoolCodec, global::ProtoPacket.Codecs.Digit3>>(_bytes.Span.Slice(0, 2), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>empties</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEmptiesAt(int index, global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(_bytes.Span.Slice(2, 0), 2, index, value);
     }
 }
 
@@ -671,4 +728,35 @@ public interface IOddArraysView
     /// A `bool` field, in the bits of the struct.
     /// </summary>
     bool Last { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="OddArrays"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IOddArraysViewMut
+{
+    /// <summary>
+    /// Sets the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFlags(bool[][] value);
+
+    /// <summary>
+    /// Sets the <c>empties</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetEmpties(global::ProtoPacket.Test.Structs.Empty_.Empty[] value);
+
+    /// <summary>
+    /// Sets the <c>last</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLast(bool value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFlagsAt(int index, bool[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>empties</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetEmptiesAt(int index, global::ProtoPacket.Test.Structs.Empty_.Empty value);
 }

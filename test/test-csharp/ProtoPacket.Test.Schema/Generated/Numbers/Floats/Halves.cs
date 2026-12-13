@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Numbers.Floats;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Halves : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Floats.Halves>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Floats.Halves>, global::ProtoPacket.Test.Numbers.Floats.IHalvesView
+public sealed partial class Halves : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Floats.Halves>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Floats.Halves>, global::ProtoPacket.Test.Numbers.Floats.IHalvesView, global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut
 {
     /// <summary>
     /// The first value.
@@ -31,6 +31,16 @@ public sealed partial class Halves : global::System.IEquatable<global::ProtoPack
 
     global::System.Half global::ProtoPacket.Test.Numbers.Floats.IHalvesView.A => A;
     global::System.Half global::ProtoPacket.Test.Numbers.Floats.IHalvesView.B => B;
+
+    void global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut.SetA(global::System.Half value)
+    {
+        A = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut.SetB(global::System.Half value)
+    {
+        B = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct HalvesRef : global::ProtoPacket.Test.Numbers.Floats.IHalv
 /// <summary>
 /// A buffer of an encoded <see cref="Halves"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class HalvesBuf : global::ProtoPacket.Test.Numbers.Floats.IHalvesView
+public sealed class HalvesBuf : global::ProtoPacket.Test.Numbers.Floats.IHalvesView, global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class HalvesBuf : global::ProtoPacket.Test.Numbers.Floats.IHalvesV
 /// <summary>
 /// A mutable ref of an encoded <see cref="Halves"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct HalvesMut
+public readonly struct HalvesMut : global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IHalvesView
     /// The second value.
     /// </summary>
     global::System.Half B { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Halves"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IHalvesViewMut
+{
+    /// <summary>
+    /// Sets the <c>a</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetA(global::System.Half value);
+
+    /// <summary>
+    /// Sets the <c>b</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetB(global::System.Half value);
 }

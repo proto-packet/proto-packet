@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : PotView {
+) : PotView, PotViewMut {
     override val bud: BudRef
         get() = asRef().bud
 
@@ -45,7 +45,7 @@ private constructor(
     }
 
     /** Sets the `bud` field. */
-    fun setBud(bud: Source<Bud>) {
+    override fun setBud(bud: Source<Bud>) {
         val writer: Writer = Writer()
         bud.encodeTo(writer)
         Structs.put(bytes_, start_, writer)

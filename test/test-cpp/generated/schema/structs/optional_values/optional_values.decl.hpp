@@ -162,7 +162,12 @@ public:
     template <typename S>
     proto_packet::Error set_eight(const S& value);
 
+    /// Sets the element at the `index` of the `eight` field, in place.
+    proto_packet::Error set_eight_at(std::size_t index, std::optional<bool> value);
+
 private:
+    friend class OptionalValuesViewMut;
+
     friend class proto_packet::Result<OptionalValuesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -213,13 +218,25 @@ public:
     template <typename S>
     proto_packet::Error set_one(const S& value);
 
+    /// Sets the element at the `index` of the `one` field.
+    proto_packet::Error set_one_at(std::size_t index, std::optional<std::uint32_t> value);
+
     /// Sets the `two` field.
     template <typename S>
     proto_packet::Error set_two(const S& value);
 
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, std::optional<std::string_view> value);
+
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
+
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(std::optional<std::uint8_t> key, std::optional<std::string_view> value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(std::optional<std::uint8_t> key);
 
     /// Sets the `four` field.
     proto_packet::Error set_four(std::optional<std::uint8_t> value);
@@ -237,13 +254,23 @@ public:
     template <typename S>
     proto_packet::Error set_six(const S& value);
 
+    /// Sets the element at the `index` of the `six` field.
+    proto_packet::Error set_six_at(std::size_t index, std::optional<::structs::optional_values::Color> value);
+
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
 
+    /// Sets the element at the `index` of the `seven` field.
+    template <typename S>
+    proto_packet::Error set_seven_at(std::size_t index, const S& value);
+
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
+
+    /// Sets the element at the `index` of the `eight` field, in place.
+    proto_packet::Error set_eight_at(std::size_t index, std::optional<bool> value);
 
 private:
     friend class proto_packet::Result<OptionalValuesBuf>;
@@ -252,6 +279,40 @@ private:
     OptionalValuesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `OptionalValues`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class OptionalValuesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    OptionalValuesViewMut(OptionalValues& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    OptionalValuesViewMut(OptionalValuesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    OptionalValuesViewMut(OptionalValuesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::optional<std::uint8_t> value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight(const S& value);
+
+    /// Sets the element at the `index` of the `eight` field, in place.
+    proto_packet::Error set_eight_at(std::size_t index, std::optional<bool> value);
+
+private:
+    OptionalValues* native_ = nullptr;
+    OptionalValuesMut encoded_;
 };
 
 /// The fields of a `OptionalValues` to encode, whose values can be borrowed.

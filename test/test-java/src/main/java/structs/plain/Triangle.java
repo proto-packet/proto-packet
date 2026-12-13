@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -30,7 +31,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Triangle implements Packet, Comparable<Triangle>, TriangleView {
+public final class Triangle implements Packet, Comparable<Triangle>, TriangleView, TriangleViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -81,6 +82,17 @@ public final class Triangle implements Packet, Comparable<Triangle>, TriangleVie
     public Triangle withCorners(List<Vector> corners) {
         this.setCorners(corners);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code corners}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setCornersAt(int index, Vector value) {
+        this.corners = Edits.withElement(this.corners, index, value);
     }
 
     /**

@@ -118,9 +118,25 @@ proto_packet::Error SetFieldsBuf::set_one(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(encoded_, 1, 8, 0, value);
 }
 
+inline proto_packet::Result<bool> SetFieldsBuf::add_one_element(std::uint32_t value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(proto_packet::codec::TailField(encoded_, 1, 8, 0), value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::remove_one_element(std::uint32_t value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(proto_packet::codec::TailField(encoded_, 1, 8, 0), value);
+}
+
 template <typename S>
 proto_packet::Error SetFieldsBuf::set_two(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::String>>(encoded_, 1, 8, 1, value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::add_two_element(std::string_view value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 1, 8, 1), value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::remove_two_element(std::string_view value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 1, 8, 1), value);
 }
 
 template <typename S>
@@ -129,13 +145,41 @@ proto_packet::Error SetFieldsBuf::set_three(const S& value) {
 }
 
 template <typename S>
+proto_packet::Result<bool> SetFieldsBuf::add_three_element(const S& value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::nested::Point>>>(proto_packet::codec::TailField(encoded_, 1, 8, 2), value);
+}
+
+template <typename S>
+proto_packet::Result<bool> SetFieldsBuf::remove_three_element(const S& value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::nested::Point>>>(proto_packet::codec::TailField(encoded_, 1, 8, 2), value);
+}
+
+template <typename S>
 proto_packet::Error SetFieldsBuf::set_four(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(encoded_, 1, 8, 3, value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::add_four_element(proto_packet::Bytes value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(proto_packet::codec::TailField(encoded_, 1, 8, 3), value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::remove_four_element(proto_packet::Bytes value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(proto_packet::codec::TailField(encoded_, 1, 8, 3), value);
 }
 
 template <typename S>
 proto_packet::Error SetFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(encoded_, 1, 8, 4, value);
+}
+
+template <typename S>
+proto_packet::Result<bool> SetFieldsBuf::add_five_element(const S& value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(proto_packet::codec::TailField(encoded_, 1, 8, 4), value);
+}
+
+template <typename S>
+proto_packet::Result<bool> SetFieldsBuf::remove_five_element(const S& value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(proto_packet::codec::TailField(encoded_, 1, 8, 4), value);
 }
 
 template <typename S>
@@ -147,14 +191,40 @@ inline void SetFieldsBuf::clear_six() {
     proto_packet::codec::clear_entry(encoded_, 1, 8, 5, 0, 1U);
 }
 
+inline proto_packet::Result<bool> SetFieldsBuf::add_six_element(proto_packet::Uuid value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::UuidCodec>>(proto_packet::codec::TailField(encoded_, 1, 8, 5, 0, 1U), value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::remove_six_element(proto_packet::Uuid value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::UuidCodec>>(proto_packet::codec::TailField(encoded_, 1, 8, 5, 0, 1U), value);
+}
+
 template <typename S>
 proto_packet::Error SetFieldsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_, 1, 8, 6, value);
 }
 
 template <typename S>
+proto_packet::Result<bool> SetFieldsBuf::add_seven_element(const S& value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 8, 6), value);
+}
+
+template <typename S>
+proto_packet::Result<bool> SetFieldsBuf::remove_seven_element(const S& value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 8, 6), value);
+}
+
+template <typename S>
 proto_packet::Error SetFieldsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(encoded_, 1, 8, 7, value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::add_eight_element(bool value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(proto_packet::codec::TailField(encoded_, 1, 8, 7), value);
+}
+
+inline proto_packet::Result<bool> SetFieldsBuf::remove_eight_element(bool value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(proto_packet::codec::TailField(encoded_, 1, 8, 7), value);
 }
 
 } // namespace structs::sets

@@ -87,6 +87,8 @@ public:
     ShadedLink decode() const;
 
 private:
+    friend class ShadedLinkViewMut;
+
     friend class proto_packet::Result<ShadedLinkMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,27 @@ private:
     ShadedLinkBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `ShadedLink`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ShadedLinkViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ShadedLinkViewMut(ShadedLink& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ShadedLinkViewMut(ShadedLinkMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ShadedLinkViewMut(ShadedLinkBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] ShadedLink* native_ = nullptr;
+    ShadedLinkMut encoded_;
 };
 
 /// The fields of a `ShadedLink` to encode, whose values can be borrowed.

@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link FunctionNames}: its bytes, which its setters rewrite.
  */
-public final class FunctionNamesBuf implements FunctionNamesView {
+public final class FunctionNamesBuf implements FunctionNamesView, FunctionNamesViewMut {
     private byte[] bytes;
 
     private FunctionNamesBuf(byte[] bytes) {

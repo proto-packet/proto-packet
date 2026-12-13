@@ -124,6 +124,10 @@ proto_packet::Error ProbabilityFieldsMut::set_six(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(encoded_, 8, value);
 }
 
+inline proto_packet::Error ProbabilityFieldsMut::set_six_at(std::size_t index, proto_packet::Probability16 value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(encoded_, 8, index, value);
+}
+
 inline proto_packet::Result<ProbabilityFieldsBuf> ProbabilityFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::numbers::probabilities::ProbabilityFields>, ProbabilityFieldsBuf>(std::move(bytes));
 }
@@ -162,9 +166,17 @@ proto_packet::Error ProbabilityFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::P32>>(encoded_, 15, 3, 0, value);
 }
 
+inline proto_packet::Error ProbabilityFieldsBuf::set_five_at(std::size_t index, proto_packet::Probability32 value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::P32>>(proto_packet::codec::TailField(encoded_, 15, 3, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error ProbabilityFieldsBuf::set_six(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(encoded_, 8, value);
+}
+
+inline proto_packet::Error ProbabilityFieldsBuf::set_six_at(std::size_t index, proto_packet::Probability16 value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(encoded_, 8, index, value);
 }
 
 template <typename S>
@@ -172,9 +184,73 @@ proto_packet::Error ProbabilityFieldsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::P8, proto_packet::codec::P32>>(encoded_, 15, 3, 1, value);
 }
 
+inline proto_packet::Error ProbabilityFieldsBuf::set_seven_entry(proto_packet::Probability8 key, proto_packet::Probability32 value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::P8, proto_packet::codec::P32>>(proto_packet::codec::TailField(encoded_, 15, 3, 1), key, value);
+}
+
+inline proto_packet::Result<bool> ProbabilityFieldsBuf::remove_seven_entry(proto_packet::Probability8 key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::P8, proto_packet::codec::P32>>(proto_packet::codec::TailField(encoded_, 15, 3, 1), key);
+}
+
 template <typename S>
 proto_packet::Error ProbabilityFieldsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::numbers::probabilities::Odds>>>(encoded_, 15, 3, 2, value);
+}
+
+template <typename S>
+proto_packet::Error ProbabilityFieldsBuf::set_eight_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::probabilities::Odds>>>(proto_packet::codec::TailField(encoded_, 15, 3, 2), index, value);
+}
+
+inline proto_packet::Error ProbabilityFieldsViewMut::set_one(proto_packet::Probability8 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::P8>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error ProbabilityFieldsViewMut::set_two(proto_packet::Probability16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::P16>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error ProbabilityFieldsViewMut::set_three(proto_packet::Probability32 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::P32>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error ProbabilityFieldsViewMut::set_four(proto_packet::Probability8 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::P8>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline void ProbabilityFieldsViewMut::clear_four() {
+    if (native_ != nullptr) {
+        native_->four.reset();
+        return;
+    }
+    encoded_.clear_four();
+}
+
+template <typename S>
+proto_packet::Error ProbabilityFieldsViewMut::set_six(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(native_->six, value);
+    }
+    return encoded_.set_six(value);
+}
+
+inline proto_packet::Error ProbabilityFieldsViewMut::set_six_at(std::size_t index, proto_packet::Probability16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(native_->six, index, value);
+    }
+    return encoded_.set_six_at(index, value);
 }
 
 } // namespace numbers::probabilities

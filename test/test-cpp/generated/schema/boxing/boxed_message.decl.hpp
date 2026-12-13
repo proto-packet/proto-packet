@@ -132,6 +132,9 @@ public:
     /// Clears the `two` field, so it is absent.
     void clear_two();
 
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, std::uint8_t value);
+
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);

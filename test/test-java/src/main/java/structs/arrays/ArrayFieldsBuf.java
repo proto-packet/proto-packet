@@ -7,9 +7,12 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Floats;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -23,12 +26,13 @@ import structs.nested.Point;
 import structs.nested.PointRef;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A buf of a {@link ArrayFields}: its bytes, which its setters rewrite.
  */
-public final class ArrayFieldsBuf implements ArrayFieldsView {
+public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<FloatList> ONE_ENCODER = Lists.f32List(3);
     private static final Encoder<BooleanList> TWO_ENCODER = Lists.boolList(2);
@@ -140,6 +144,18 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, float value) {
+        Objects.checkIndex(index, 3);
+        Structs.putFloat(this.bytes, 4 * index, Floats.normalize(value));
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -151,14 +167,38 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, boolean value) {
+        Objects.checkIndex(index, 2);
+        Structs.setBit(this.bytes, 12 + (index >>> 3), index & 7, value);
+    }
+
+    /**
      * Sets {@code three}.
      *
      * @param three the value
      */
-    public void setThree(List<? extends Source<Point>> three) {
+    public void setThree(List<Point> three) {
         Writer writer = new Writer();
         THREE_ENCODER.encode(three, writer);
         Structs.put(this.bytes, 13, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Point value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 13 + 8 * index, Point.CODEC, value);
     }
 
     /**
@@ -170,6 +210,18 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, 29, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, ByteList value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 29 + 3 * index, Lists.u8List(3), value);
     }
 
     /**
@@ -193,6 +245,18 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFiveAt(int index, short value) {
+        Edits.checkIndex(Read.bit(this.bytes, 43, 0), index, 4);
+        Structs.putShort(this.bytes, 35 + 2 * index, value);
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -204,6 +268,24 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, IntList value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 44, 2, 0, this.bytes.length),
+                        Lists.u32List(2),
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 44, 2, 0, writer);
+    }
+
+    /**
      * Sets {@code seven}.
      *
      * @param seven the value
@@ -211,6 +293,25 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
     public void setSeven(List<String> seven) {
         Writer writer = new Writer();
         SEVEN_ENCODER.encode(seven, writer);
+        this.bytes = Structs.setEntry(this.bytes, 44, 2, 1, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, String value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 44, 2, 1, this.bytes.length),
+                        Scalars.STRING,
+                        2,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 44, 2, 1, writer);
     }
 
@@ -232,6 +333,28 @@ public final class ArrayFieldsBuf implements ArrayFieldsView {
     public void clearEight() {
         this.bytes = Structs.setEntry(this.bytes, 44, 2, 2, null);
         Structs.setBit(this.bytes, 43, 1, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setEightAt(int index, ByteList value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 43, 1)
+                                ? Structs.entry(this.bytes, 44, 2, 2, this.bytes.length)
+                                : -1,
+                        Lists.U8_LIST,
+                        2,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 44, 2, 2, writer);
+        Structs.setBit(this.bytes, 43, 1, true);
     }
 
     /**

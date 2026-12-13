@@ -59,6 +59,13 @@ inline proto_packet::Error KeywordNamesBuf::set_option(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline proto_packet::Error KeywordNamesViewMut::set_option(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->option, value);
+    }
+    return encoded_.set_option(value);
+}
+
 } // namespace structs::names
 
 namespace proto_packet::codec {

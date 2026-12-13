@@ -107,6 +107,40 @@ class FunctionNamesView(typing.Protocol):
     def into(self) -> int: ...
 
 
+class FunctionNamesViewMut(FunctionNamesView, typing.Protocol):
+    """The fields of a `FunctionNames` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def new(self) -> int: ...
+
+    @new.setter
+    def new(self, value: int) -> None: ...
+
+    @property
+    def decode_(self) -> int: ...
+
+    @decode_.setter
+    def decode_(self, value: int) -> None: ...
+
+    @property
+    def as_bytes(self) -> int: ...
+
+    @as_bytes.setter
+    def as_bytes(self, value: int) -> None: ...
+
+    @property
+    def min(self) -> int: ...
+
+    @min.setter
+    def min(self, value: int) -> None: ...
+
+    @property
+    def into(self) -> int: ...
+
+    @into.setter
+    def into(self, value: int) -> None: ...
+
+
 class FunctionNamesRef(pp.StructRef[FunctionNames]):
     """The encoded bytes of a `FunctionNames`, read in place."""
 
@@ -204,6 +238,16 @@ class KeywordNamesView(typing.Protocol):
     def option(self) -> int: ...
 
 
+class KeywordNamesViewMut(KeywordNamesView, typing.Protocol):
+    """The fields of a `KeywordNames` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def option(self) -> int: ...
+
+    @option.setter
+    def option(self, value: int) -> None: ...
+
+
 class KeywordNamesRef(pp.StructRef[KeywordNames]):
     """The encoded bytes of a `KeywordNames`, read in place."""
 
@@ -244,6 +288,22 @@ class ClearNamesView(typing.Protocol):
 
     @property
     def clear_name(self) -> int: ...
+
+
+class ClearNamesViewMut(ClearNamesView, typing.Protocol):
+    """The fields of a `ClearNames` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def name(self) -> int: ...
+
+    @name.setter
+    def name(self, value: int) -> None: ...
+
+    @property
+    def clear_name(self) -> int: ...
+
+    @clear_name.setter
+    def clear_name(self, value: int) -> None: ...
 
 
 class ClearNamesRef(pp.StructRef[ClearNames]):

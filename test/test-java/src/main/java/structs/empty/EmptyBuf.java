@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Empty}: its bytes, which its setters rewrite.
  */
-public final class EmptyBuf implements EmptyView {
+public final class EmptyBuf implements EmptyView, EmptyViewMut {
     private byte[] bytes;
 
     private EmptyBuf(byte[] bytes) {

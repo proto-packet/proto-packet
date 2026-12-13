@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -37,7 +38,8 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class ListFields implements Packet, Comparable<ListFields>, ListFieldsView {
+public final class ListFields
+        implements Packet, Comparable<ListFields>, ListFieldsView, ListFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -100,6 +102,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, byte value) {
+        this.one = Edits.withElement(this.one, index, value);
+    }
+
+    /**
      * A list field.
      *
      * @return the value
@@ -129,6 +142,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, byte value) {
+        this.two = Edits.withElement(this.two, index, value);
+    }
+
+    /**
      * A map field.
      *
      * @return the value
@@ -155,6 +179,29 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     public ListFields withThree(Map<String, Byte> three) {
         this.setThree(three);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(String key, byte value) {
+        this.three = Edits.withEntry(this.three, key, value, Scalars.STRING);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(String key) {
+        SortedMap<String, Byte> edited = Edits.withoutEntry(this.three, key);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
     }
 
     @Override

@@ -105,6 +105,9 @@ public:
     /// Clears the `large` field, so it is absent.
     void clear_large();
 
+    /// Sets the element at the `index` of the `large` field.
+    proto_packet::Error set_large_at(std::size_t index, std::uint8_t value);
+
 private:
     friend class proto_packet::Result<LargeMessageBuf>;
 

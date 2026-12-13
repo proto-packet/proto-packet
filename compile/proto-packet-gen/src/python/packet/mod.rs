@@ -1,7 +1,9 @@
+pub(crate) use gen_element_setters::*;
 pub(crate) use struct_plan::*;
 
 mod gen_codec_methods;
 mod gen_docs;
+mod gen_element_setters;
 mod gen_enum;
 mod gen_forms;
 mod gen_levels;

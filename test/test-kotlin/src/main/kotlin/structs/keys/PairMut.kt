@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : PairView {
+) : PairView, PairViewMut {
     override val first: Byte?
         get() = asRef().first
 
@@ -48,7 +48,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFirst(first: Byte?) {
+    override fun setFirst(first: Byte?) {
         if (first == null) {
             Structs.clear(bytes_, start_, 1)
             Structs.setBit(bytes_, start_ + 3, 0, false)
@@ -59,7 +59,7 @@ private constructor(
     }
 
     /** Sets the `second` field. */
-    fun setSecond(second: Short) {
+    override fun setSecond(second: Short) {
         Structs.putShort(bytes_, start_ + 1, second.toInt())
     }
 

@@ -95,10 +95,13 @@ impl GoFile<'_> {
         names: &[String],
     ) {
         self.gen_buf_type(code, type_name, "struct", false);
-        let receiver: String = format!("func (b *{})", GoNames.buf_name(type_name));
+        let buf_name: String = GoNames.buf_name(type_name);
+        let receiver: String = format!("func (b *{buf_name})");
         for (field, name) in fields.iter().zip(names) {
             self.gen_struct_setter(code, receiver.as_str(), "b.b", field, name);
         }
+        self.gen_header_element_setters(code, receiver.as_str(), "b.b", (fields, names));
+        self.gen_tail_element_setters(code, buf_name.as_str(), (fields, names));
         let mut_name: String = GoNames.mut_name(type_name);
         let ref_name: String = GoNames.ref_name(type_name);
         code.blank();
@@ -133,6 +136,7 @@ impl GoFile<'_> {
                 self.gen_struct_setter(code, receiver.as_str(), "m", field, name);
             }
         }
+        self.gen_header_element_setters(code, receiver.as_str(), "m", (fields, names));
     }
 
     /// Writes the setter of the `field` with the Go `name`, of the struct of the `bytes`.
@@ -246,6 +250,7 @@ impl GoFile<'_> {
             code.line("return nil");
             code.close();
         }
+        self.gen_message_element_setters(code, buf_name.as_str(), fields);
     }
 }
 

@@ -79,6 +79,13 @@ inline void NodeBuf::clear_next() {
     proto_packet::codec::clear_entry(encoded_, 5, 1, 0, 4, 1U);
 }
 
+inline proto_packet::Error NodeViewMut::set_value(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);
+    }
+    return encoded_.set_value(value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

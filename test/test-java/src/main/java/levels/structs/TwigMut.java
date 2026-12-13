@@ -17,7 +17,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class TwigMut implements TwigView {
+public final class TwigMut implements TwigView, TwigViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -74,6 +74,17 @@ public final class TwigMut implements TwigView {
      * @param leaf the value
      */
     public void setLeaf(Source<Leaf> leaf) {
+        Writer writer = new Writer();
+        leaf.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
+     * Sets {@code leaf}.
+     *
+     * @param leaf the value
+     */
+    public void setLeaf(Leaf leaf) {
         Writer writer = new Writer();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);

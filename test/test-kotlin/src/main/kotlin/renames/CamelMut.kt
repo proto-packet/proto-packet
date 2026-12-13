@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : CamelView {
+) : CamelView, CamelViewMut {
     override val fooBar: Byte
         get() = asRef().fooBar
 
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `fooBar` field. */
-    fun setFooBar(fooBar: Byte) {
+    override fun setFooBar(fooBar: Byte) {
         Structs.putByte(bytes_, start_, fooBar.toInt())
     }
 

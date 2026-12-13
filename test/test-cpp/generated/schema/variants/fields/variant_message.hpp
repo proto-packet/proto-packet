@@ -79,12 +79,27 @@ inline void VariantMessageBuf::clear_two() {
 }
 
 template <typename S>
+proto_packet::Error VariantMessageBuf::set_two_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::variants::shapes::Shape>>>(proto_packet::codec::MessageField(encoded_, 2), index, value);
+}
+
+template <typename S>
 proto_packet::Error VariantMessageBuf::set_three(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>>(encoded_, 3, value);
 }
 
 inline void VariantMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
+}
+
+template <typename K, typename S>
+proto_packet::Error VariantMessageBuf::set_three_entry(const K& key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>>(proto_packet::codec::MessageField(encoded_, 3), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> VariantMessageBuf::remove_three_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
 } // namespace variants::fields

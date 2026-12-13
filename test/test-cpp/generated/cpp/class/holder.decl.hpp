@@ -105,6 +105,8 @@ public:
     proto_packet::Error set_renamed(const S& value);
 
 private:
+    friend class HolderViewMut;
+
     friend class proto_packet::Result<HolderMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -166,6 +168,35 @@ private:
     HolderBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Holder`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class HolderViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    HolderViewMut(Holder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    HolderViewMut(HolderMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    HolderViewMut(HolderBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `keywords` field.
+    template <typename S>
+    proto_packet::Error set_keywords(const S& value);
+
+    /// Sets the `renamed` field.
+    template <typename S>
+    proto_packet::Error set_renamed(const S& value);
+
+private:
+    Holder* native_ = nullptr;
+    HolderMut encoded_;
 };
 
 } // namespace app::model::class_

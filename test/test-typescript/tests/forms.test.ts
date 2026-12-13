@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import { test, type TestContext } from 'node:test';
 import { type Build, PacketError, type PacketRef, type VariantBuf } from 'proto-packet';
+import { EnumFields, EnumFieldsBuf, EnumFieldsMut, type EnumFieldsViewMut } from '../src/enums/fields.ts';
+import { ArrayFields, ArrayFieldsBuf, ArrayFieldsMut, type ArrayFieldsViewMut } from '../src/structs/arrays.ts';
+import {
+  Point,
+  PointBuf,
+  PointMut,
+  type PointViewMut,
+  StructFields,
+  StructFieldsBuf,
+  StructFieldsMut,
+  type StructFieldsViewMut,
+} from '../src/structs/nested.ts';
 import {
   builderOf,
   bytes,
@@ -158,4 +170,78 @@ test("a mut sets each fixed-size field in the caller's bytes", async (t: TestCon
     }
   }
   t.diagnostic(`${count} pairs`);
+});
+
+/** Moves the `point` through its mutable view, which any form of it is. */
+function move(point: PointViewMut): void {
+  point.x += 1;
+  point.y = point.x * 2;
+}
+
+test('a mutable view sets the fixed-size fields of a native value, a mut & a buf alike', (): void => {
+  const native: Point = { x: 1, y: 0 };
+  const caller: Uint8Array = Point.encode(native);
+  const buf: PointBuf = PointBuf.from(native);
+  const views: PointViewMut[] = [native, new PointMut(caller), buf];
+  views.forEach(move);
+  assert.deepEqual(native, { x: 2, y: 4 });
+  assert.equal(hex(caller), hex(Point.encode(native)));
+  assert.equal(hex(buf.$bytes), hex(Point.encode(native)));
+
+  // an enum, an optional field & a field of the tail, which is read-only
+  const fields: EnumFields = { one: 'Red', three: 1, four: 'High' };
+  const enumCaller: Uint8Array = EnumFields.encode(fields);
+  const enumBuf: EnumFieldsBuf = EnumFieldsBuf.from(fields);
+  const enumViews: EnumFieldsViewMut[] = [fields, new EnumFieldsMut(enumCaller), enumBuf];
+  for (const view of enumViews) {
+    view.one = 'Green';
+    view.two = 'Red';
+    view.two = undefined;
+    view.two = 'Green';
+    view.three = view.three + 1;
+  }
+  assert.equal(hex(enumCaller), hex(EnumFields.encode(fields)));
+  assert.equal(hex(enumBuf.$bytes), hex(EnumFields.encode(fields)));
+});
+
+test('a mutable view sets a field to its native value, & reads it as its view', (): void => {
+  const special: StructFields['three'] = { one: '00112233-4455-6677-8899-aabbccddeeff', two: 'tail' };
+  const structs: StructFields = { one: { x: 1, y: 2 }, three: special };
+  const caller: Uint8Array = StructFields.encode(structs);
+  const buf: StructFieldsBuf = StructFieldsBuf.from(structs);
+  const structViews: StructFieldsViewMut[] = [structs, new StructFieldsMut(caller), buf];
+  for (const view of structViews) {
+    view.one = { x: view.one.x + 2, y: 5 };
+    view.two = { x: 7, y: 8 };
+    assert.equal(view.two.y, 8);
+    assert.equal(view.three.two, 'tail');
+  }
+  assert.deepEqual(structs.one, { x: 3, y: 5 });
+  assert.equal(hex(caller), hex(StructFields.encode(structs)));
+  assert.equal(hex(buf.$bytes), hex(StructFields.encode(structs)));
+
+  const arrays: ArrayFields = {
+    one: [1, 2, 3],
+    two: [true, false],
+    three: [
+      { x: 1, y: 2 },
+      { x: 3, y: 4 },
+    ],
+    four: [Uint8Array.of(1, 2, 3), Uint8Array.of(4, 5, 6)],
+    six: [],
+    seven: ['a', 'b'],
+  };
+  const arraysCaller: Uint8Array = ArrayFields.encode(arrays);
+  const arraysBuf: ArrayFieldsBuf = ArrayFieldsBuf.from(arrays);
+  const arrayViews: ArrayFieldsViewMut[] = [arrays, new ArrayFieldsMut(arraysCaller), arraysBuf];
+  for (const view of arrayViews) {
+    view.one = [view.one.at(2)!, 5, 6];
+    view.two = [false, true];
+    view.five = [1, 2, 3, 4];
+    assert.equal(view.five.length, 4);
+    assert.equal(view.seven.at(1), 'b');
+  }
+  assert.deepEqual(arrays.one, [3, 5, 6]);
+  assert.equal(hex(arraysCaller), hex(ArrayFields.encode(arrays)));
+  assert.equal(hex(arraysBuf.$bytes), hex(ArrayFields.encode(arrays)));
 });

@@ -82,6 +82,22 @@ proto_packet::Error HolderBuf::set_renamed(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_, 4, value);
 }
 
+template <typename S>
+proto_packet::Error HolderViewMut::set_keywords(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::app::model::names::Keywords>>(native_->keywords, value);
+    }
+    return encoded_.set_keywords(value);
+}
+
+template <typename S>
+proto_packet::Error HolderViewMut::set_renamed(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::app::model::names::Moved>>(native_->renamed, value);
+    }
+    return encoded_.set_renamed(value);
+}
+
 } // namespace app::model::class_
 
 namespace proto_packet::codec {

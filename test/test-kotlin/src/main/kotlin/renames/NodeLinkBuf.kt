@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [NodeLink]: its bytes, which its setters rewrite. */
-class NodeLinkBuf private constructor(private var bytes_: ByteArray) : NodeLinkView {
+class NodeLinkBuf private constructor(private var bytes_: ByteArray) :
+    NodeLinkView, NodeLinkViewMut {
     override val node: NodeRef
         get() = asRef().node
 
@@ -18,7 +19,7 @@ class NodeLinkBuf private constructor(private var bytes_: ByteArray) : NodeLinkV
     fun asRef(): NodeLinkRef = NodeLinkRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `node` field. */
-    fun setNode(node: Source<Node>) {
+    override fun setNode(node: Source<Node>) {
         val writer: Writer = Writer()
         node.encodeTo(writer)
         Structs.put(bytes_, 0, writer)

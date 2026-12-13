@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_b(proto_packet::Float128 value);
 
 private:
+    friend class QuadsViewMut;
+
     friend class proto_packet::Result<QuadsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     QuadsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Quads`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class QuadsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    QuadsViewMut(Quads& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    QuadsViewMut(QuadsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    QuadsViewMut(QuadsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `a` field.
+    proto_packet::Error set_a(proto_packet::Float128 value);
+
+    /// Sets the `b` field.
+    proto_packet::Error set_b(proto_packet::Float128 value);
+
+private:
+    Quads* native_ = nullptr;
+    QuadsMut encoded_;
 };
 
 } // namespace numbers::floats

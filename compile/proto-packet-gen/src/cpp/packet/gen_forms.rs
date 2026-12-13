@@ -213,6 +213,9 @@ impl CppGenerator {
     //! Muts
 
     /// Gets the class of the mut of the struct `ty`, without its setters.
+    ///
+    /// # Note
+    /// - The view mut of the struct holds a default mut when it views a native struct.
     pub(super) fn mut_class(&self, ty: &FormType) -> FormClass {
         let form: String = ty.form("Mut");
         let mut class: FormClass = FormClass::new(form.as_str())
@@ -238,6 +241,9 @@ impl CppGenerator {
         class.add_public(self.bytes_getter());
         class.add_public(self.form_getter(&ty.form("Ref"), "as_ref", " const"));
         class.add_function(self.decode_from_ref(ty));
+        class.add_private(
+            Block::default().with_semi(format!("friend class {}", ty.form("ViewMut"))),
+        );
         self.add_private_members(
             &mut class,
             &form,
@@ -316,9 +322,6 @@ impl CppGenerator {
     //! Setters
 
     /// Gets the setter with the `name` of a value of the `type_tag`, without its body.
-    ///
-    /// # Note
-    /// - A setter of a value a builder holds by value takes it, & any other is a template.
     pub(super) fn setter(
         &self,
         cx: &ProjectContext,
@@ -326,9 +329,26 @@ impl CppGenerator {
         type_tag: &TypeTag,
     ) -> FormFunction {
         let function: FormFunction = FormFunction::new("proto_packet::Error", name);
+        self.with_source_param(cx, function, "value", "S", type_tag)
+    }
+
+    /// Adds the parameter with the `name` of a value of the `type_tag` to the `function`.
+    ///
+    /// # Note
+    /// - A value a builder holds by value is taken, & any other is a source of the `template` type.
+    pub(super) fn with_source_param(
+        &self,
+        cx: &ProjectContext,
+        function: FormFunction,
+        name: &str,
+        template: &'static str,
+        type_tag: &TypeTag,
+    ) -> FormFunction {
         match self.setter_type(cx, type_tag) {
-            Some(value_type) => function.with_param(value_type, "value"),
-            None => function.with_template().with_param("const S&", "value"),
+            Some(value_type) => function.with_param(value_type, name),
+            None => function
+                .with_template_type(template)
+                .with_param(format!("const {template}&"), name),
         }
     }
 }

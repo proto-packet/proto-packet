@@ -10,19 +10,22 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A buf of a {@link EnumCollections}: its bytes, which its setters rewrite.
  */
-public final class EnumCollectionsBuf implements EnumCollectionsView {
+public final class EnumCollectionsBuf implements EnumCollectionsView, EnumCollectionsViewMut {
     private byte[] bytes;
     private static final Encoder<List<Color>> ONE_ENCODER = Containers.list(Color.CODEC);
     private static final Encoder<List<Color>> TWO_ENCODER = Containers.array(Color.CODEC, 3);
@@ -104,6 +107,24 @@ public final class EnumCollectionsBuf implements EnumCollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, Color value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 11, 1, 0, this.bytes.length),
+                        Color.CODEC,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 11, 1, 0, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -115,6 +136,18 @@ public final class EnumCollectionsBuf implements EnumCollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Color value) {
+        Objects.checkIndex(index, 3);
+        Edits.putElement(this.bytes, 2 * index, Color.CODEC, value);
+    }
+
+    /**
      * Sets {@code three}.
      *
      * @param three the value
@@ -123,6 +156,45 @@ public final class EnumCollectionsBuf implements EnumCollectionsView {
         Writer writer = new Writer();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 11, 1, 1, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Level key, Color value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 11, 1, 1, this.bytes.length),
+                        Level.CODEC,
+                        Color.CODEC,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 11, 1, 1, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Level key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 11, 1, 1, this.bytes.length),
+                        Level.CODEC,
+                        Color.CODEC,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 11, 1, 1, writer);
+        return true;
     }
 
     /**
@@ -143,6 +215,18 @@ public final class EnumCollectionsBuf implements EnumCollectionsView {
     public void clearFour() {
         Structs.clear(this.bytes, 6, 4);
         Structs.setBit(this.bytes, 10, 0, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFourAt(int index, Level value) {
+        Edits.checkIndex(Read.bit(this.bytes, 10, 0), index, 2);
+        Edits.putElement(this.bytes, 6 + 2 * index, Level.CODEC, value);
     }
 
     /**

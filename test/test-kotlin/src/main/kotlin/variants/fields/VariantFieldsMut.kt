@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : VariantFieldsView {
+) : VariantFieldsView, VariantFieldsViewMut {
     override val one: ShapeRef
         get() = asRef().one
 
@@ -48,7 +48,7 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Byte) {
+    override fun setThree(three: Byte) {
         Structs.putByte(bytes_, start_, three.toInt())
     }
 

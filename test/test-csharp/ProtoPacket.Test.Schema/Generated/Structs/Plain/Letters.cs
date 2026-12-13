@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Letters : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Letters>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Letters>, global::ProtoPacket.Test.Structs.Plain.ILettersView
+public sealed partial class Letters : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Letters>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Letters>, global::ProtoPacket.Test.Structs.Plain.ILettersView, global::ProtoPacket.Test.Structs.Plain.ILettersViewMut
 {
     /// <summary>
     /// The first letter.
@@ -31,6 +31,16 @@ public sealed partial class Letters : global::System.IEquatable<global::ProtoPac
 
     global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.ILettersView.First => First;
     global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.ILettersView.Second => Second;
+
+    void global::ProtoPacket.Test.Structs.Plain.ILettersViewMut.SetFirst(global::System.Text.Rune value)
+    {
+        First = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.ILettersViewMut.SetSecond(global::System.Text.Rune value)
+    {
+        Second = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct LettersRef : global::ProtoPacket.Test.Structs.Plain.ILett
 /// <summary>
 /// A buffer of an encoded <see cref="Letters"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LettersBuf : global::ProtoPacket.Test.Structs.Plain.ILettersView
+public sealed class LettersBuf : global::ProtoPacket.Test.Structs.Plain.ILettersView, global::ProtoPacket.Test.Structs.Plain.ILettersViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class LettersBuf : global::ProtoPacket.Test.Structs.Plain.ILetters
 /// <summary>
 /// A mutable ref of an encoded <see cref="Letters"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct LettersMut
+public readonly struct LettersMut : global::ProtoPacket.Test.Structs.Plain.ILettersViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface ILettersView
     /// The second letter.
     /// </summary>
     global::System.Text.Rune Second { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Letters"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ILettersViewMut
+{
+    /// <summary>
+    /// Sets the <c>first</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFirst(global::System.Text.Rune value);
+
+    /// <summary>
+    /// Sets the <c>second</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSecond(global::System.Text.Rune value);
 }

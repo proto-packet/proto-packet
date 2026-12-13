@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link ClearNames}: its bytes, which its setters rewrite.
  */
-public final class ClearNamesBuf implements ClearNamesView {
+public final class ClearNamesBuf implements ClearNamesView, ClearNamesViewMut {
     private byte[] bytes;
 
     private ClearNamesBuf(byte[] bytes) {

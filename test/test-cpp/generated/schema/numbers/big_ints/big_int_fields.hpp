@@ -111,9 +111,17 @@ proto_packet::Error BigIntFieldsBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>(encoded_, 1, 6, 2, value);
 }
 
+inline proto_packet::Error BigIntFieldsBuf::set_three_at(std::size_t index, proto_packet::BigIntRef value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>(proto_packet::codec::TailField(encoded_, 1, 6, 2), index, value);
+}
+
 template <typename S>
 proto_packet::Error BigIntFieldsBuf::set_four(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Array<proto_packet::codec::BigIntCodec, 2>>(encoded_, 1, 6, 3, value);
+}
+
+inline proto_packet::Error BigIntFieldsBuf::set_four_at(std::size_t index, proto_packet::BigIntRef value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::BigIntCodec, 2>>(proto_packet::codec::TailField(encoded_, 1, 6, 3), index, value);
 }
 
 template <typename S>
@@ -121,9 +129,25 @@ proto_packet::Error BigIntFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::BigIntCodec>>(encoded_, 1, 6, 4, value);
 }
 
+inline proto_packet::Result<bool> BigIntFieldsBuf::add_five_element(proto_packet::BigIntRef value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::BigIntCodec>>(proto_packet::codec::TailField(encoded_, 1, 6, 4), value);
+}
+
+inline proto_packet::Result<bool> BigIntFieldsBuf::remove_five_element(proto_packet::BigIntRef value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::BigIntCodec>>(proto_packet::codec::TailField(encoded_, 1, 6, 4), value);
+}
+
 template <typename S>
 proto_packet::Error BigIntFieldsBuf::set_six(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec>>(encoded_, 1, 6, 5, value);
+}
+
+inline proto_packet::Error BigIntFieldsBuf::set_six_entry(proto_packet::BigIntRef key, proto_packet::BigIntRef value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec>>(proto_packet::codec::TailField(encoded_, 1, 6, 5), key, value);
+}
+
+inline proto_packet::Result<bool> BigIntFieldsBuf::remove_six_entry(proto_packet::BigIntRef key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec>>(proto_packet::codec::TailField(encoded_, 1, 6, 5), key);
 }
 
 } // namespace numbers::big_ints

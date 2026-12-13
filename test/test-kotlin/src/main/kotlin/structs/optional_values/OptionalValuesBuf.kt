@@ -8,15 +8,18 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
+import java.util.Objects
 import java.util.Optional
 
 /** A buf of a [OptionalValues]: its bytes, which its setters rewrite. */
-class OptionalValuesBuf private constructor(private var bytes_: ByteArray) : OptionalValuesView {
+class OptionalValuesBuf private constructor(private var bytes_: ByteArray) :
+    OptionalValuesView, OptionalValuesViewMut {
     override val one: List<Optional<Int>>
         get() = asRef().one
 
@@ -51,10 +54,45 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) : Opt
         bytes_ = Structs.setEntry(bytes_, 7, 5, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setOneAt(index: Int, value: Optional<Int>) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 7, 5, 0, bytes_.size),
+                Containers.option(Scalars.U32),
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 7, 5, 0, writer)
+    }
+
     /** Sets the `two` field. */
     fun setTwo(two: List<Optional<String>>) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
+        bytes_ = Structs.setEntry(bytes_, 7, 5, 1, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTwoAt(index: Int, value: Optional<String>) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Structs.entry(bytes_, 7, 5, 1, bytes_.size),
+                Containers.option(Scalars.STRING),
+                3,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 7, 5, 1, writer)
     }
 
@@ -65,12 +103,40 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) : Opt
         bytes_ = Structs.setEntry(bytes_, 7, 5, 2, writer)
     }
 
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: Optional<Byte>, value: Optional<String>) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 7, 5, 2, bytes_.size),
+                Containers.option(Scalars.U8),
+                Containers.option(Scalars.STRING),
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 7, 5, 2, writer)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: Optional<Byte>): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 7, 5, 2, bytes_.size),
+                Containers.option(Scalars.U8),
+                Containers.option(Scalars.STRING),
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 7, 5, 2, writer)
+        return true
+    }
+
     /**
      * Sets the `four` field.
      *
      * A `null` clears it.
      */
-    fun setFour(four: Optional<Byte>?) {
+    override fun setFour(four: Optional<Byte>?) {
         if (four == null) {
             Structs.clear(bytes_, 0, 2)
             Structs.setBit(bytes_, 6, 0, false)
@@ -106,6 +172,23 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) : Opt
         bytes_ = Structs.setEntry(bytes_, 7, 5, 4, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setSixAt(index: Int, value: Optional<Color>) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 7, 5, 4, bytes_.size),
+                Containers.option(Color.CODEC),
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 7, 5, 4, writer)
+    }
+
     /** Sets the `seven` field. */
     fun setSeven(seven: List<Optional<out Source<Shape>>>) {
         val writer: Writer = Writer()
@@ -113,11 +196,38 @@ class OptionalValuesBuf private constructor(private var bytes_: ByteArray) : Opt
         bytes_ = Structs.setEntry(bytes_, 7, 5, 5, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `seven` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setSevenAt(index: Int, value: Optional<Shape>) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 7, 5, 5, bytes_.size),
+                Containers.option(Shape.CODEC),
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 7, 5, 5, writer)
+    }
+
     /** Sets the `eight` field. */
-    fun setEight(eight: List<Optional<Boolean>>) {
+    override fun setEight(eight: List<Optional<Boolean>>) {
         val writer: Writer = Writer()
         EIGHT_ENCODER.encode(eight, writer)
         Structs.put(bytes_, 2, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `eight` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setEightAt(index: Int, value: Optional<Boolean>) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, 2 + 2 * index, Containers.option(Scalars.BOOL), value)
     }
 
     /** Decodes the value. */

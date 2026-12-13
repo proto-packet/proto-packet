@@ -44,6 +44,8 @@ const char *pp_error_text(pp_error error) {
             return "invalid variant";
         case PP_ERROR_NESTED_TOO_DEEP:
             return "too many nested levels";
+        case PP_ERROR_INDEX_OUT_OF_RANGE:
+            return "index out of range";
         case PP_ERROR_NULL:
             return "a needed pointer is null";
         case PP_ERROR_OUT_OF_MEMORY:

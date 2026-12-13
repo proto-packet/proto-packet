@@ -1,0 +1,7 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose mutable view is named like the other struct.
+struct Point {}
+
+// A struct named like the mutable view of the struct.
+struct PointViewMut {}

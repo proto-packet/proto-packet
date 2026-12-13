@@ -285,6 +285,16 @@ class NodeView(typing.Protocol):
     def value(self) -> int: ...
 
 
+class NodeViewMut(NodeView, typing.Protocol):
+    """The fields of a `Node` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
+
+
 class NodeRef(pp.StructRef[Node]):
     """The encoded bytes of a `Node`, read in place."""
 
@@ -322,6 +332,16 @@ class NodeLinkView(typing.Protocol):
 
     @property
     def node(self) -> NodeView: ...
+
+
+class NodeLinkViewMut(NodeLinkView, typing.Protocol):
+    """The fields of a `NodeLink` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def node(self) -> NodeView: ...
+
+    @node.setter
+    def node(self, value: NodeView) -> None: ...
 
 
 class NodeLinkRef(pp.StructRef[NodeLink]):
@@ -367,6 +387,28 @@ class CoordsView(typing.Protocol):
 
     @property
     def set_y(self) -> int: ...
+
+
+class CoordsViewMut(CoordsView, typing.Protocol):
+    """The fields of a `Coords` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def x(self) -> int: ...
+
+    @x.setter
+    def x(self, value: int) -> None: ...
+
+    @property
+    def y(self) -> int: ...
+
+    @y.setter
+    def y(self, value: int) -> None: ...
+
+    @property
+    def set_y(self) -> int: ...
+
+    @set_y.setter
+    def set_y(self, value: int) -> None: ...
 
 
 class CoordsRef(pp.StructRef[Coords]):
@@ -514,6 +556,16 @@ class CamelView(typing.Protocol):
 
     @property
     def foo_bar(self) -> int: ...
+
+
+class CamelViewMut(CamelView, typing.Protocol):
+    """The fields of a `Camel` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def foo_bar(self) -> int: ...
+
+    @foo_bar.setter
+    def foo_bar(self, value: int) -> None: ...
 
 
 class CamelRef(pp.StructRef[Camel]):

@@ -17,7 +17,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class FlagHolderMut implements FlagHolderView {
+public final class FlagHolderMut implements FlagHolderView, FlagHolderViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -93,6 +93,17 @@ public final class FlagHolderMut implements FlagHolderView {
      * @param flags the value
      */
     public void setFlags(Source<Flags> flags) {
+        Writer writer = new Writer();
+        flags.encodeTo(writer);
+        Structs.put(this.bytes, this.start + 1, writer);
+    }
+
+    /**
+     * Sets {@code flags}.
+     *
+     * @param flags the value
+     */
+    public void setFlags(Flags flags) {
         Writer writer = new Writer();
         flags.encodeTo(writer);
         Structs.put(this.bytes, this.start + 1, writer);

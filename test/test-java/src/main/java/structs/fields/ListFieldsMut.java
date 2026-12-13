@@ -22,7 +22,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class ListFieldsMut implements ListFieldsView {
+public final class ListFieldsMut implements ListFieldsView, ListFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -95,6 +95,18 @@ public final class ListFieldsMut implements ListFieldsView {
         Writer writer = new Writer();
         ONE_ENCODER.encode(one, writer);
         Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, byte value) {
+        Objects.checkIndex(index, 3);
+        Structs.putByte(this.bytes, this.start + 1 * index, value);
     }
 
     /**

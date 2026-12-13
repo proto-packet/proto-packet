@@ -13,7 +13,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Wide}: its bytes, which its setters rewrite.
  */
-public final class WideBuf implements WideView {
+public final class WideBuf implements WideView, WideViewMut {
     private byte[] bytes;
 
     private WideBuf(byte[] bytes) {

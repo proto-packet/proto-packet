@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Node}: its bytes, which its setters rewrite.
  */
-public final class NodeBuf implements NodeView {
+public final class NodeBuf implements NodeView, NodeViewMut {
     private byte[] bytes;
 
     private NodeBuf(byte[] bytes) {

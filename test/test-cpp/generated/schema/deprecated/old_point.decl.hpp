@@ -92,6 +92,8 @@ public:
     proto_packet::Error set_x(std::uint8_t value);
 
 private:
+    friend class OldPointViewMut;
+
     friend class proto_packet::Result<OldPointMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,30 @@ private:
     OldPointBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `OldPoint`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class [[deprecated]] OldPointViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    OldPointViewMut(OldPoint& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    OldPointViewMut(OldPointMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    OldPointViewMut(OldPointBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint8_t value);
+
+private:
+    OldPoint* native_ = nullptr;
+    OldPointMut encoded_;
 };
 
 } // namespace deprecated

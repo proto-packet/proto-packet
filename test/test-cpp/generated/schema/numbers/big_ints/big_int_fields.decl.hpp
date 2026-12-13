@@ -130,6 +130,8 @@ public:
     BigIntFields decode() const;
 
 private:
+    friend class BigIntFieldsViewMut;
+
     friend class proto_packet::Result<BigIntFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -189,17 +191,35 @@ public:
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Sets the element at the `index` of the `three` field.
+    proto_packet::Error set_three_at(std::size_t index, proto_packet::BigIntRef value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
+
+    /// Sets the element at the `index` of the `four` field.
+    proto_packet::Error set_four_at(std::size_t index, proto_packet::BigIntRef value);
 
     /// Sets the `five` field.
     template <typename S>
     proto_packet::Error set_five(const S& value);
 
+    /// Adds the `value` to the `five` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_five_element(proto_packet::BigIntRef value);
+
+    /// Removes the `value` from the `five` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_five_element(proto_packet::BigIntRef value);
+
     /// Sets the `six` field.
     template <typename S>
     proto_packet::Error set_six(const S& value);
+
+    /// Sets the value of the `key` of the `six` field.
+    proto_packet::Error set_six_entry(proto_packet::BigIntRef key, proto_packet::BigIntRef value);
+
+    /// Removes the `key` from the `six` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_six_entry(proto_packet::BigIntRef key);
 
 private:
     friend class proto_packet::Result<BigIntFieldsBuf>;
@@ -208,6 +228,27 @@ private:
     BigIntFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `BigIntFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class BigIntFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    BigIntFieldsViewMut(BigIntFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    BigIntFieldsViewMut(BigIntFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    BigIntFieldsViewMut(BigIntFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] BigIntFields* native_ = nullptr;
+    BigIntFieldsMut encoded_;
 };
 
 /// The fields of a `BigIntFields` to encode, whose values can be borrowed.

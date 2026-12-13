@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BigIntFieldsView {
+) : BigIntFieldsView, BigIntFieldsViewMut {
     override val one: BigInteger
         get() = asRef().one
 

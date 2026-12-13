@@ -75,6 +75,20 @@ inline proto_packet::Error WeightedBuf::set_weight(float value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 4, value);
 }
 
+inline proto_packet::Error WeightedViewMut::set_id(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->id, value);
+    }
+    return encoded_.set_id(value);
+}
+
+inline proto_packet::Error WeightedViewMut::set_weight(float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->weight, value);
+    }
+    return encoded_.set_weight(value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {

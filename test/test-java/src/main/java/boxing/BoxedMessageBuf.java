@@ -6,10 +6,12 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Messages;
+import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Views;
 import io.github.protopacket.types.ByteList;
 import io.github.protopacket.types.UnknownField;
@@ -132,6 +134,25 @@ public final class BoxedMessageBuf implements BoxedMessageView {
      */
     public void clearTwo() {
         this.bytes = Messages.setField(this.bytes, 2, null);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setTwoAt(int index, byte value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 2),
+                        Scalars.U8,
+                        2,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 2, writer);
     }
 
     /**

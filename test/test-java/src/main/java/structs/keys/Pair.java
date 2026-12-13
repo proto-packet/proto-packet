@@ -28,7 +28,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Pair implements Packet, Comparable<Pair>, PairView {
+public final class Pair implements Packet, Comparable<Pair>, PairView, PairViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

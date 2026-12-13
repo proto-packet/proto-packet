@@ -8,15 +8,18 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.TimeOfDay
+import java.util.Objects
 
 /** A buf of a [TimeOfDayFields]: its bytes, which its setters rewrite. */
-class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) : TimeOfDayFieldsView {
+class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) :
+    TimeOfDayFieldsView, TimeOfDayFieldsViewMut {
     override val one: TimeOfDay
         get() = asRef().one
 
@@ -36,7 +39,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) : Ti
     fun asRef(): TimeOfDayFieldsRef = TimeOfDayFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: TimeOfDay) {
+    override fun setOne(one: TimeOfDay) {
         val writer: Writer = Writer()
         writer.writeLong(one.nanos)
         Structs.put(bytes_, 0, writer)
@@ -47,7 +50,7 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) : Ti
      *
      * A `null` clears it.
      */
-    fun setTwo(two: TimeOfDay?) {
+    override fun setTwo(two: TimeOfDay?) {
         if (two == null) {
             Structs.clear(bytes_, 8, 8)
             Structs.setBit(bytes_, 32, 0, false)
@@ -66,17 +69,61 @@ class TimeOfDayFieldsBuf private constructor(private var bytes_: ByteArray) : Ti
         bytes_ = Structs.setEntry(bytes_, 33, 1, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setThreeAt(index: Int, value: TimeOfDay) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 33, 1, 0, bytes_.size),
+                Scalars.TIME_OF_DAY,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 33, 1, 0, writer)
+    }
+
     /** Sets the `four` field. */
-    fun setFour(four: List<TimeOfDay>) {
+    override fun setFour(four: List<TimeOfDay>) {
         val writer: Writer = Writer()
         FOUR_ENCODER.encode(four, writer)
         Structs.put(bytes_, 16, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setFourAt(index: Int, value: TimeOfDay) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, 16 + 8 * index, Scalars.TIME_OF_DAY, value)
     }
 
     /** Sets the `five` field. */
     fun setFive(five: List<Source<Hours>>) {
         val writer: Writer = Writer()
         FIVE_ENCODER.encode(five, writer)
+        bytes_ = Structs.setEntry(bytes_, 33, 1, 1, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `five` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setFiveAt(index: Int, value: Hours) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 33, 1, 1, bytes_.size),
+                Hours.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 33, 1, 1, writer)
     }
 

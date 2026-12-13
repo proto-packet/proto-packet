@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Numbers.Fixed;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Prices : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Fixed.Prices>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Fixed.Prices>, global::ProtoPacket.Test.Numbers.Fixed.IPricesView
+public sealed partial class Prices : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Fixed.Prices>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Fixed.Prices>, global::ProtoPacket.Test.Numbers.Fixed.IPricesView, global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut
 {
     /// <summary>
     /// The lowest price.
@@ -31,6 +31,16 @@ public sealed partial class Prices : global::System.IEquatable<global::ProtoPack
 
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> global::ProtoPacket.Test.Numbers.Fixed.IPricesView.Low => Low;
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> global::ProtoPacket.Test.Numbers.Fixed.IPricesView.High => High;
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut.SetLow(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value)
+    {
+        Low = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut.SetHigh(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value)
+    {
+        High = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct PricesRef : global::ProtoPacket.Test.Numbers.Fixed.IPrice
 /// <summary>
 /// A buffer of an encoded <see cref="Prices"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PricesBuf : global::ProtoPacket.Test.Numbers.Fixed.IPricesView
+public sealed class PricesBuf : global::ProtoPacket.Test.Numbers.Fixed.IPricesView, global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class PricesBuf : global::ProtoPacket.Test.Numbers.Fixed.IPricesVi
 /// <summary>
 /// A mutable ref of an encoded <see cref="Prices"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PricesMut
+public readonly struct PricesMut : global::ProtoPacket.Test.Numbers.Fixed.IPricesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IPricesView
     /// The highest price.
     /// </summary>
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> High { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Prices"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPricesViewMut
+{
+    /// <summary>
+    /// Sets the <c>low</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLow(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value);
+
+    /// <summary>
+    /// Sets the <c>high</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetHigh(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value);
 }

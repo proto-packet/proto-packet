@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_large(std::uint32_t value);
 
 private:
+    friend class PaddedViewMut;
+
     friend class proto_packet::Result<PaddedMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     PaddedBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Padded`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class PaddedViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    PaddedViewMut(Padded& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    PaddedViewMut(PaddedMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    PaddedViewMut(PaddedBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `small` field.
+    proto_packet::Error set_small(std::uint8_t value);
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::uint32_t value);
+
+private:
+    Padded* native_ = nullptr;
+    PaddedMut encoded_;
 };
 
 } // namespace structs::plain

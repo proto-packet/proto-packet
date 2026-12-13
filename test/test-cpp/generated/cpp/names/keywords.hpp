@@ -107,6 +107,34 @@ inline proto_packet::Error KeywordsBuf::set_assert(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 3, value);
 }
 
+inline proto_packet::Error KeywordsViewMut::set_class(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->class_, value);
+    }
+    return encoded_.set_class(value);
+}
+
+inline proto_packet::Error KeywordsViewMut::set_int(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->int_, value);
+    }
+    return encoded_.set_int(value);
+}
+
+inline proto_packet::Error KeywordsViewMut::set_std(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->std_, value);
+    }
+    return encoded_.set_std(value);
+}
+
+inline proto_packet::Error KeywordsViewMut::set_assert(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->assert_, value);
+    }
+    return encoded_.set_assert(value);
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {

@@ -256,6 +256,10 @@ export class SizesBuf extends SizesMut {
   set oldNames(value) {
     this.$setTail(2, 0, 0, listString, value);
   }
+
+  setOldNamesAt(index, value) {
+    this.$editTail(2, 0, 0, pp.listWithElement(listString, index, value));
+  }
 }
 
 /**

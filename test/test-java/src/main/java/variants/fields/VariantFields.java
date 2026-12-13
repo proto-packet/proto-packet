@@ -34,7 +34,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class VariantFields implements Packet, Comparable<VariantFields>, VariantFieldsView {
+public final class VariantFields
+        implements Packet, Comparable<VariantFields>, VariantFieldsView, VariantFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

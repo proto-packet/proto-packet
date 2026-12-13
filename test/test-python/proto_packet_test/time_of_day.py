@@ -132,6 +132,22 @@ class HoursView(typing.Protocol):
     def closes(self) -> pp.TimeOfDay: ...
 
 
+class HoursViewMut(HoursView, typing.Protocol):
+    """The fields of a `Hours` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def opens(self) -> pp.TimeOfDay: ...
+
+    @opens.setter
+    def opens(self, value: pp.TimeOfDay) -> None: ...
+
+    @property
+    def closes(self) -> pp.TimeOfDay: ...
+
+    @closes.setter
+    def closes(self, value: pp.TimeOfDay) -> None: ...
+
+
 class HoursRef(pp.StructRef[Hours]):
     """The encoded bytes of a `Hours`, read in place."""
 
@@ -197,6 +213,30 @@ class TimeOfDayFieldsView(typing.Protocol):
     def five(self) -> pp.ListView[HoursView]: ...
 
 
+class TimeOfDayFieldsViewMut(TimeOfDayFieldsView, typing.Protocol):
+    """The fields of a `TimeOfDayFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> pp.TimeOfDay: ...
+
+    @one.setter
+    def one(self, value: pp.TimeOfDay) -> None: ...
+
+    @property
+    def two(self) -> pp.TimeOfDay | None: ...
+
+    @two.setter
+    def two(self, value: pp.TimeOfDay | None) -> None: ...
+
+    @property
+    def four(self) -> pp.ListView[pp.TimeOfDay]: ...
+
+    @four.setter
+    def four(self, value: pp.ListView[pp.TimeOfDay]) -> None: ...
+
+    def set_four_at(self, index: int, value: pp.TimeOfDay) -> None: ...
+
+
 class TimeOfDayFieldsRef(pp.StructRef[TimeOfDayFields]):
     """The encoded bytes of a `TimeOfDayFields`, read in place."""
 
@@ -260,6 +300,10 @@ class TimeOfDayFieldsMut(pp.StructMut[TimeOfDayFields], TimeOfDayFieldsRef):
     def four(self, value: pp.ListView[pp.TimeOfDay]) -> None:
         self._set(3, value)
 
+    def set_four_at(self, index: int, value: pp.TimeOfDay) -> None:
+        """Sets the element at the `index` of the `four` field, in place."""
+        self._set_array_element(3, index, value)
+
 
 class TimeOfDayFieldsBuf(
     pp.StructBuf[TimeOfDayFields, TimeOfDayFieldsView], TimeOfDayFieldsMut
@@ -285,6 +329,14 @@ class TimeOfDayFieldsBuf(
     @five.setter
     def five(self, value: pp.ListView[HoursView]) -> None:
         self._set(4, value)
+
+    def set_three_at(self, index: int, value: pp.TimeOfDay) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
+
+    def set_five_at(self, index: int, value: HoursView) -> None:
+        """Sets the element at the `index` of the `five` field."""
+        self._set_element(4, index, value)
 
 
 class TimeOfDayMessageView(typing.Protocol):

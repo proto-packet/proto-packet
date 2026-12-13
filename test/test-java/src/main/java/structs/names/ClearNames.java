@@ -26,7 +26,8 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class ClearNames implements Packet, Comparable<ClearNames>, ClearNamesView {
+public final class ClearNames
+        implements Packet, Comparable<ClearNames>, ClearNamesView, ClearNamesViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

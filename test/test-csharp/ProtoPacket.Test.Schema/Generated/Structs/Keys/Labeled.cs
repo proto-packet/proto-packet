@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Keys;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::ProtoPacket.Test.Structs.Keys.ILabeledView
+public sealed partial class Labeled : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Labeled>, global::ProtoPacket.Test.Structs.Keys.ILabeledView, global::ProtoPacket.Test.Structs.Keys.ILabeledViewMut
 {
     /// <summary>
     /// The message field, which is in the tail.
@@ -31,6 +31,11 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
 
     global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Structs.Keys.ILabeledView.Label => Label;
     byte global::ProtoPacket.Test.Structs.Keys.ILabeledView.Number => Number;
+
+    void global::ProtoPacket.Test.Structs.Keys.ILabeledViewMut.SetNumber(byte value)
+    {
+        Number = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +386,7 @@ public readonly struct LabeledRef : global::ProtoPacket.Test.Structs.Keys.ILabel
 /// <summary>
 /// A buffer of an encoded <see cref="Labeled"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LabeledBuf : global::ProtoPacket.Test.Structs.Keys.ILabeledView
+public sealed class LabeledBuf : global::ProtoPacket.Test.Structs.Keys.ILabeledView, global::ProtoPacket.Test.Structs.Keys.ILabeledViewMut
 {
     private byte[] _bytes;
 
@@ -486,7 +491,7 @@ public sealed class LabeledBuf : global::ProtoPacket.Test.Structs.Keys.ILabeledV
 /// <summary>
 /// A mutable ref of an encoded <see cref="Labeled"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct LabeledMut
+public readonly struct LabeledMut : global::ProtoPacket.Test.Structs.Keys.ILabeledViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -596,4 +601,15 @@ public interface ILabeledView
     /// The field in the header, which comes first in the bytes.
     /// </summary>
     byte Number { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Labeled"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ILabeledViewMut
+{
+    /// <summary>
+    /// Sets the <c>number</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetNumber(byte value);
 }

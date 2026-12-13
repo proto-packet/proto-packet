@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Triangle : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::ProtoPacket.Test.Structs.Plain.ITriangleView
+public sealed partial class Triangle : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Triangle>, global::ProtoPacket.Test.Structs.Plain.ITriangleView, global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut
 {
     /// <summary>
     /// The corners.
@@ -31,6 +31,21 @@ public sealed partial class Triangle : global::System.IEquatable<global::ProtoPa
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.ITriangleView.Corners => Corners;
     global::ProtoPacket.Test.Structs.Plain.IVectorView global::ProtoPacket.Test.Structs.Plain.ITriangleView.Normal => Normal;
+
+    void global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut.SetCorners(global::ProtoPacket.Test.Structs.Plain.Vector[] value)
+    {
+        Corners = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut.SetNormal(global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        Normal = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut.SetCornersAt(int index, global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Corners, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +392,7 @@ public readonly struct TriangleRef : global::ProtoPacket.Test.Structs.Plain.ITri
 /// <summary>
 /// A buffer of an encoded <see cref="Triangle"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TriangleBuf : global::ProtoPacket.Test.Structs.Plain.ITriangleView
+public sealed class TriangleBuf : global::ProtoPacket.Test.Structs.Plain.ITriangleView, global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut
 {
     private byte[] _bytes;
 
@@ -477,12 +492,20 @@ public sealed class TriangleBuf : global::ProtoPacket.Test.Structs.Plain.ITriang
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(new global::System.Span<byte>(_bytes, 36, 12), value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>corners</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCornersAt(int index, global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(new global::System.Span<byte>(_bytes, 0, 36), 3, index, value);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="Triangle"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TriangleMut
+public readonly struct TriangleMut : global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -530,6 +553,14 @@ public readonly struct TriangleMut
     public void SetNormal(global::ProtoPacket.Test.Structs.Plain.Vector value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(_bytes.Span.Slice(36, 12), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>corners</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCornersAt(int index, global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(_bytes.Span.Slice(0, 36), 3, index, value);
     }
 }
 
@@ -600,4 +631,25 @@ public interface ITriangleView
     /// The normal.
     /// </summary>
     global::ProtoPacket.Test.Structs.Plain.IVectorView Normal { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Triangle"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITriangleViewMut
+{
+    /// <summary>
+    /// Sets the <c>corners</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetCorners(global::ProtoPacket.Test.Structs.Plain.Vector[] value);
+
+    /// <summary>
+    /// Sets the <c>normal</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetNormal(global::ProtoPacket.Test.Structs.Plain.Vector value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>corners</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetCornersAt(int index, global::ProtoPacket.Test.Structs.Plain.Vector value);
 }

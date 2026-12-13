@@ -36,6 +36,15 @@ export interface PointView {
   readonly y: number;
 }
 
+/** The fields of {@link Point}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PointViewMut extends PointView {
+  /** The `x` coordinate. */
+  x: number;
+
+  /** The `y` coordinate. */
+  y: number;
+}
+
 /** A ref of an encoded {@link Point}, which reads each field when it is got. */
 export declare class PointRef extends pp.PacketRef<Point> implements PointView {
   protected get $type(): pp.Struct<Point, PointRef>;
@@ -111,6 +120,16 @@ export interface StructFieldsView {
 
   /** An optional variable-size struct field of a type named with its mod path. */
   readonly four?: SpecialTypesView | undefined;
+}
+
+/** The fields of {@link StructFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface StructFieldsViewMut extends StructFieldsView {
+  /** A fixed-size struct field. */
+  get one(): PointView;
+  set one(value: Point);
+
+  /** An optional fixed-size struct field. */
+  two?: PointView | undefined;
 }
 
 /** A ref of an encoded {@link StructFields}, which reads each field when it is got. */

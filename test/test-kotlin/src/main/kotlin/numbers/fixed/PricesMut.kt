@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : PricesView {
+) : PricesView, PricesViewMut {
     override val low: BigDecimal
         get() = asRef().low
 
@@ -46,14 +46,14 @@ private constructor(
     }
 
     /** Sets the `low` field. */
-    fun setLow(low: BigDecimal) {
+    override fun setLow(low: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(10, 2).encode(low, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `high` field. */
-    fun setHigh(high: BigDecimal) {
+    override fun setHigh(high: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(10, 2).encode(high, writer)
         Structs.put(bytes_, start_ + 8, writer)

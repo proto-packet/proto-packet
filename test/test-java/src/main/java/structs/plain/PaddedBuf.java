@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Padded}: its bytes, which its setters rewrite.
  */
-public final class PaddedBuf implements PaddedView {
+public final class PaddedBuf implements PaddedView, PaddedViewMut {
     private byte[] bytes;
 
     private PaddedBuf(byte[] bytes) {

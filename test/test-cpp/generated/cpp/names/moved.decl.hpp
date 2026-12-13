@@ -104,6 +104,8 @@ public:
     proto_packet::Error set_y(std::uint32_t value);
 
 private:
+    friend class MovedViewMut;
+
     friend class proto_packet::Result<MovedMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,33 @@ private:
     MovedBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Moved`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class MovedViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    MovedViewMut(Moved& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    MovedViewMut(MovedMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    MovedViewMut(MovedBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(std::uint32_t value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(std::uint32_t value);
+
+private:
+    Moved* native_ = nullptr;
+    MovedMut encoded_;
 };
 
 } // namespace app::model::names

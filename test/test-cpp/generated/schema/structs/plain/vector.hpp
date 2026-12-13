@@ -91,6 +91,27 @@ inline proto_packet::Error VectorBuf::set_z(float value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 8, value);
 }
 
+inline proto_packet::Error VectorViewMut::set_x(float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->x, value);
+    }
+    return encoded_.set_x(value);
+}
+
+inline proto_packet::Error VectorViewMut::set_y(float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->y, value);
+    }
+    return encoded_.set_y(value);
+}
+
+inline proto_packet::Error VectorViewMut::set_z(float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->z, value);
+    }
+    return encoded_.set_z(value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {

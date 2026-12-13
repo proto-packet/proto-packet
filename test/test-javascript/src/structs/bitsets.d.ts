@@ -53,6 +53,9 @@ export interface BitsetFieldsView {
   readonly four: pp.MapView<boolean[], pp.ListView<boolean>, pp.ListView<boolean>>;
 }
 
+/** The fields of {@link BitsetFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BitsetFieldsViewMut extends BitsetFieldsView {}
+
 /** A ref of an encoded {@link BitsetFields}, which reads each field when it is got. */
 export declare class BitsetFieldsRef extends pp.PacketRef<BitsetFields> implements BitsetFieldsView {
   protected get $type(): pp.Struct<BitsetFields, BitsetFieldsRef>;
@@ -89,6 +92,19 @@ export declare class BitsetFieldsBuf extends BitsetFieldsMut {
 
   get four(): pp.MapView<boolean[], pp.ListView<boolean>, pp.ListView<boolean>>;
   set four(value: pp.Build<Map<boolean[], boolean[]>>);
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: pp.Build<boolean[]>): void;
+
+  /** Sets the value of the `key` of the `four` field. */
+  setFourEntry(key: boolean[], value: pp.Build<boolean[]>): void;
+
+  /** Removes the entry of the `key` from the `four` field, & gets if it was in the map. */
+  removeFourEntry(key: boolean[]): boolean;
 }
 
 /**

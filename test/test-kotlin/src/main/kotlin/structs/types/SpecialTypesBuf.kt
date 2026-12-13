@@ -11,7 +11,8 @@ import io.github.protopacket.codec.Views
 import java.util.UUID
 
 /** A buf of a [SpecialTypes]: its bytes, which its setters rewrite. */
-class SpecialTypesBuf private constructor(private var bytes_: ByteArray) : SpecialTypesView {
+class SpecialTypesBuf private constructor(private var bytes_: ByteArray) :
+    SpecialTypesView, SpecialTypesViewMut {
     override val one: UUID
         get() = asRef().one
 
@@ -22,7 +23,7 @@ class SpecialTypesBuf private constructor(private var bytes_: ByteArray) : Speci
     fun asRef(): SpecialTypesRef = SpecialTypesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: UUID) {
+    override fun setOne(one: UUID) {
         val writer: Writer = Writer()
         writer.writeUuid(one)
         Structs.put(bytes_, 0, writer)

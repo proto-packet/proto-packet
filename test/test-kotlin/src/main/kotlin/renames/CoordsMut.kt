@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : CoordsView {
+) : CoordsView, CoordsViewMut {
     override val x: Int
         get() = asRef().x
 
@@ -47,17 +47,17 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    fun setX(x: Int) {
+    override fun setX(x: Int) {
         Structs.putInt(bytes_, start_, x)
     }
 
     /** Sets the `y` field. */
-    fun setY(y: Int) {
+    override fun setY(y: Int) {
         Structs.putInt(bytes_, start_ + 4, y)
     }
 
     /** Sets the `setY` field. */
-    fun setSetY(setY: Int) {
+    override fun setSetY(setY: Int) {
         Structs.putInt(bytes_, start_ + 8, setY)
     }
 

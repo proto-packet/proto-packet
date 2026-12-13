@@ -6,8 +6,10 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -23,7 +25,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class BranchMut implements BranchView {
+public final class BranchMut implements BranchView, BranchViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -148,6 +150,18 @@ public final class BranchMut implements BranchView {
     }
 
     /**
+     * Sets {@code leaf}.
+     *
+     * @param leaf the value
+     */
+    public void setLeaf(Leaf leaf) {
+        Writer writer = new Writer();
+        leaf.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+        Structs.setBit(this.bytes, this.start + 23, 0, true);
+    }
+
+    /**
      * Clears {@code leaf}.
      */
     public void clearLeaf() {
@@ -161,6 +175,18 @@ public final class BranchMut implements BranchView {
      * @param twig the value
      */
     public void setTwig(Source<Twig> twig) {
+        Writer writer = new Writer();
+        twig.encodeTo(writer);
+        Structs.put(this.bytes, this.start + 4, writer);
+        Structs.setBit(this.bytes, this.start + 23, 1, true);
+    }
+
+    /**
+     * Sets {@code twig}.
+     *
+     * @param twig the value
+     */
+    public void setTwig(Twig twig) {
         Writer writer = new Writer();
         twig.encodeTo(writer);
         Structs.put(this.bytes, this.start + 4, writer);
@@ -188,6 +214,18 @@ public final class BranchMut implements BranchView {
     }
 
     /**
+     * Sets {@code bud}.
+     *
+     * @param bud the value
+     */
+    public void setBud(Bud bud) {
+        Writer writer = new Writer();
+        bud.encodeTo(writer);
+        Structs.put(this.bytes, this.start + 8, writer);
+        Structs.setBit(this.bytes, this.start + 23, 2, true);
+    }
+
+    /**
      * Clears {@code bud}.
      */
     public void clearBud() {
@@ -200,7 +238,7 @@ public final class BranchMut implements BranchView {
      *
      * @param pair the value
      */
-    public void setPair(List<? extends Source<Bud>> pair) {
+    public void setPair(List<Bud> pair) {
         Writer writer = new Writer();
         PAIR_ENCODER.encode(pair, writer);
         Structs.put(this.bytes, this.start + 13, writer);
@@ -213,6 +251,18 @@ public final class BranchMut implements BranchView {
     public void clearPair() {
         Structs.clear(this.bytes, this.start + 13, 10);
         Structs.setBit(this.bytes, this.start + 23, 3, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code pair}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setPairAt(int index, Bud value) {
+        Edits.checkIndex(Read.bit(this.bytes, this.start + 23, 3), index, 2);
+        Edits.putElement(this.bytes, this.start + 13 + 5 * index, Bud.CODEC, value);
     }
 
     /**

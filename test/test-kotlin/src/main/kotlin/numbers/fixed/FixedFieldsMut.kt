@@ -7,6 +7,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
@@ -24,7 +25,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : FixedFieldsView {
+) : FixedFieldsView, FixedFieldsViewMut {
     override val one: BigDecimal
         get() = asRef().one
 
@@ -72,28 +73,28 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: BigDecimal) {
+    override fun setOne(one: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(18, 2).encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: BigDecimal) {
+    override fun setTwo(two: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(19, 2).encode(two, writer)
         Structs.put(bytes_, start_ + 8, writer)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: BigDecimal) {
+    override fun setThree(three: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(38, 38).encode(three, writer)
         Structs.put(bytes_, start_ + 24, writer)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: BigDecimal) {
+    override fun setFour(four: BigDecimal) {
         val writer: Writer = Writer()
         Scalars.fixed(1, 0).encode(four, writer)
         Structs.put(bytes_, start_ + 40, writer)
@@ -104,7 +105,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFive(five: BigDecimal?) {
+    override fun setFive(five: BigDecimal?) {
         if (five == null) {
             Structs.clear(bytes_, start_ + 48, 8)
             Structs.setBit(bytes_, start_ + 88, 0, false)
@@ -117,10 +118,20 @@ private constructor(
     }
 
     /** Sets the `seven` field. */
-    fun setSeven(seven: List<BigDecimal>) {
+    override fun setSeven(seven: List<BigDecimal>) {
         val writer: Writer = Writer()
         SEVEN_ENCODER.encode(seven, writer)
         Structs.put(bytes_, start_ + 56, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `seven` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setSevenAt(index: Int, value: BigDecimal) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 56 + 16 * index, Scalars.fixed(30, 10), value)
     }
 
     companion object {

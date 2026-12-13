@@ -16,7 +16,7 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Camel : global::System.IEquatable<global::ProtoPacket.Test.Renames.Camel>, global::System.IComparable<global::ProtoPacket.Test.Renames.Camel>, global::ProtoPacket.Test.Renames.ICamelView
+public sealed partial class Camel : global::System.IEquatable<global::ProtoPacket.Test.Renames.Camel>, global::System.IComparable<global::ProtoPacket.Test.Renames.Camel>, global::ProtoPacket.Test.Renames.ICamelView, global::ProtoPacket.Test.Renames.ICamelViewMut
 {
     /// <summary>
     /// A field renamed to snake case.
@@ -24,6 +24,11 @@ public sealed partial class Camel : global::System.IEquatable<global::ProtoPacke
     public required byte FooBar { get; set; }
 
     byte global::ProtoPacket.Test.Renames.ICamelView.FooBar => FooBar;
+
+    void global::ProtoPacket.Test.Renames.ICamelViewMut.SetFooBar(byte value)
+    {
+        FooBar = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -343,7 +348,7 @@ public readonly struct CamelRef : global::ProtoPacket.Test.Renames.ICamelView
 /// <summary>
 /// A buffer of an encoded <see cref="Camel"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class CamelBuf : global::ProtoPacket.Test.Renames.ICamelView
+public sealed class CamelBuf : global::ProtoPacket.Test.Renames.ICamelView, global::ProtoPacket.Test.Renames.ICamelViewMut
 {
     private byte[] _bytes;
 
@@ -439,7 +444,7 @@ public sealed class CamelBuf : global::ProtoPacket.Test.Renames.ICamelView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Camel"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct CamelMut
+public readonly struct CamelMut : global::ProtoPacket.Test.Renames.ICamelViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -537,4 +542,15 @@ public interface ICamelView
     /// A field renamed to snake case.
     /// </summary>
     byte FooBar { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Camel"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ICamelViewMut
+{
+    /// <summary>
+    /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFooBar(byte value);
 }

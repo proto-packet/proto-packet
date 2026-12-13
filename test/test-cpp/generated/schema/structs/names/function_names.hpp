@@ -123,6 +123,41 @@ inline proto_packet::Error FunctionNamesBuf::set_into(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 4, value);
 }
 
+inline proto_packet::Error FunctionNamesViewMut::set_new(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->new_, value);
+    }
+    return encoded_.set_new(value);
+}
+
+inline proto_packet::Error FunctionNamesViewMut::set_decode(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->decode, value);
+    }
+    return encoded_.set_decode(value);
+}
+
+inline proto_packet::Error FunctionNamesViewMut::set_as_bytes(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->as_bytes, value);
+    }
+    return encoded_.set_as_bytes(value);
+}
+
+inline proto_packet::Error FunctionNamesViewMut::set_min(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->min, value);
+    }
+    return encoded_.set_min(value);
+}
+
+inline proto_packet::Error FunctionNamesViewMut::set_into(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->into, value);
+    }
+    return encoded_.set_into(value);
+}
+
 } // namespace structs::names
 
 namespace proto_packet::codec {

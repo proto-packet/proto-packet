@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Structs;
@@ -16,7 +17,7 @@ import java.util.List;
 /**
  * A buf of a {@link Tree}: its bytes, which its setters rewrite.
  */
-public final class TreeBuf implements TreeView {
+public final class TreeBuf implements TreeView, TreeViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<Tree>>> CHILDREN_ENCODER =
             Encoders.list(Encoders.source(Tree.CODEC));
@@ -85,6 +86,24 @@ public final class TreeBuf implements TreeView {
     public void setChildren(List<? extends Source<Tree>> children) {
         Writer writer = new Writer();
         CHILDREN_ENCODER.encode(children, writer);
+        this.bytes = Structs.setEntry(this.bytes, 4, 0, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code children}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setChildrenAt(int index, Tree value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 4, 0, 0, this.bytes.length),
+                        Tree.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 4, 0, 0, writer);
     }
 

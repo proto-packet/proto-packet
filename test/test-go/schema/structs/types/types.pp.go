@@ -293,3 +293,25 @@ func (m SpecialTypesMut) SetOne(v protopacket.UUID) error {
 	copy(m[0:16], value)
 	return nil
 }
+
+// SpecialTypesViewMut sets the fixed-size fields of a [SpecialTypes], of its buf or of its mut.
+type SpecialTypesViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.UUID) error
+}
+
+// SpecialTypesViewMutOf gets the view mut of the struct, which sets its fields.
+func SpecialTypesViewMutOf(v *SpecialTypes) SpecialTypesViewMut {
+	return nativeSpecialTypes{v: v}
+}
+
+// nativeSpecialTypes sets the fields of a [SpecialTypes], as a [SpecialTypesViewMut].
+type nativeSpecialTypes struct {
+	v *SpecialTypes
+}
+
+// SetOne sets the field `one`.
+func (n nativeSpecialTypes) SetOne(v protopacket.UUID) error {
+	n.v.One = v
+	return nil
+}

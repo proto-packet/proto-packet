@@ -29,6 +29,12 @@ export interface NotificationPreferencesOfTheAccountView {
   readonly value: number;
 }
 
+/** The fields of {@link NotificationPreferencesOfTheAccount}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface NotificationPreferencesOfTheAccountViewMut extends NotificationPreferencesOfTheAccountView {
+  /** A field. */
+  value: number;
+}
+
 /** A ref of an encoded {@link NotificationPreferencesOfTheAccount}, which reads each field when it is got. */
 export declare class NotificationPreferencesOfTheAccountRef
   extends pp.PacketRef<NotificationPreferencesOfTheAccount>
@@ -98,6 +104,9 @@ export interface WideTypesView {
   readonly optionalPreferencesByAccountName?: pp.MapView<string, NotificationPreferencesOfTheAccountView> | undefined;
 }
 
+/** The fields of {@link WideTypes}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface WideTypesViewMut extends WideTypesView {}
+
 /** A ref of an encoded {@link WideTypes}, which reads each field when it is got. */
 export declare class WideTypesRef extends pp.PacketRef<WideTypes> implements WideTypesView {
   protected get $type(): pp.Struct<WideTypes, WideTypesRef>;
@@ -138,6 +147,35 @@ export declare class WideTypesBuf extends WideTypesMut {
 
   get optionalPreferencesByAccountName(): pp.MapView<string, NotificationPreferencesOfTheAccountRef> | undefined;
   set optionalPreferencesByAccountName(value: pp.Build<Map<string, NotificationPreferencesOfTheAccount>> | undefined);
+
+  /** Sets the value of the `key` of the `preferencesByPreferences` field. */
+  setPreferencesByPreferencesEntry(
+    key: NotificationPreferencesOfTheAccount,
+    value: pp.Build<NotificationPreferencesOfTheAccount>,
+  ): void;
+
+  /** Removes the entry of the `key` from the `preferencesByPreferences` field, & gets if it was in the map. */
+  removePreferencesByPreferencesEntry(key: NotificationPreferencesOfTheAccount): boolean;
+
+  /**
+   * Sets the element at the `index` of the `listsOfMapsOfPreferencesByName` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setListsOfMapsOfPreferencesByNameAt(
+    index: number,
+    value: pp.Build<Map<string, NotificationPreferencesOfTheAccount>>,
+  ): void;
+
+  /**
+   * Sets the value of the `key` of the `optionalPreferencesByAccountName` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setOptionalPreferencesByAccountNameEntry(key: string, value: pp.Build<NotificationPreferencesOfTheAccount>): void;
+
+  /** Removes the entry of the `key` from the `optionalPreferencesByAccountName` field, & gets if it was in the map. */
+  removeOptionalPreferencesByAccountNameEntry(key: string): boolean;
 }
 
 /**
@@ -205,6 +243,19 @@ export declare class WideMessageBuf extends WideMessageRef {
   set preferencesByPreferences(
     value: pp.Build<Map<NotificationPreferencesOfTheAccount, NotificationPreferencesOfTheAccount>> | undefined,
   );
+
+  /**
+   * Sets the value of the `key` of the `preferencesByPreferences` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setPreferencesByPreferencesEntry(
+    key: NotificationPreferencesOfTheAccount,
+    value: pp.Build<NotificationPreferencesOfTheAccount>,
+  ): void;
+
+  /** Removes the entry of the `key` from the `preferencesByPreferences` field, & gets if it was in the map. */
+  removePreferencesByPreferencesEntry(key: NotificationPreferencesOfTheAccount): boolean;
 }
 
 /**

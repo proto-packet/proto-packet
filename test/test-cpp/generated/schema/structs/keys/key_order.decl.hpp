@@ -171,6 +171,8 @@ public:
     KeyOrder decode() const;
 
 private:
+    friend class KeyOrderViewMut;
+
     friend class proto_packet::Result<KeyOrderMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -221,41 +223,109 @@ public:
     template <typename S>
     proto_packet::Error set_signed(const S& value);
 
+    /// Sets the value of the `key` of the `signed` field.
+    proto_packet::Error set_signed_entry(std::int32_t key, std::uint8_t value);
+
+    /// Removes the `key` from the `signed` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_signed_entry(std::int32_t key);
+
     /// Sets the `chars` field.
     template <typename S>
     proto_packet::Error set_chars(const S& value);
+
+    /// Sets the value of the `key` of the `chars` field.
+    proto_packet::Error set_chars_entry(char32_t key, std::uint8_t value);
+
+    /// Removes the `key` from the `chars` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_chars_entry(char32_t key);
 
     /// Sets the `floats` field.
     template <typename S>
     proto_packet::Error set_floats(const S& value);
 
+    /// Sets the value of the `key` of the `floats` field.
+    proto_packet::Error set_floats_entry(float key, std::uint8_t value);
+
+    /// Removes the `key` from the `floats` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_floats_entry(float key);
+
     /// Sets the `dates` field.
     template <typename S>
     proto_packet::Error set_dates(const S& value);
+
+    /// Sets the value of the `key` of the `dates` field.
+    proto_packet::Error set_dates_entry(proto_packet::Date key, std::uint8_t value);
+
+    /// Removes the `key` from the `dates` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_dates_entry(proto_packet::Date key);
 
     /// Sets the `ids` field.
     template <typename S>
     proto_packet::Error set_ids(const S& value);
 
+    /// Sets the value of the `key` of the `ids` field.
+    proto_packet::Error set_ids_entry(proto_packet::Uuid key, std::uint8_t value);
+
+    /// Removes the `key` from the `ids` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_ids_entry(proto_packet::Uuid key);
+
     /// Sets the `lists` field.
     template <typename S>
     proto_packet::Error set_lists(const S& value);
+
+    /// Sets the value of the `key` of the `lists` field.
+    proto_packet::Error set_lists_entry(proto_packet::Bytes key, std::uint8_t value);
+
+    /// Removes the `key` from the `lists` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_lists_entry(proto_packet::Bytes key);
 
     /// Sets the `arrays` field.
     template <typename S>
     proto_packet::Error set_arrays(const S& value);
 
+    /// Sets the value of the `key` of the `arrays` field.
+    template <typename K>
+    proto_packet::Error set_arrays_entry(const K& key, std::uint8_t value);
+
+    /// Removes the `key` from the `arrays` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_arrays_entry(const K& key);
+
     /// Sets the `maps` field.
     template <typename S>
     proto_packet::Error set_maps(const S& value);
+
+    /// Sets the value of the `key` of the `maps` field.
+    template <typename K>
+    proto_packet::Error set_maps_entry(const K& key, std::uint8_t value);
+
+    /// Removes the `key` from the `maps` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_maps_entry(const K& key);
 
     /// Sets the `pairs` field.
     template <typename S>
     proto_packet::Error set_pairs(const S& value);
 
+    /// Sets the value of the `key` of the `pairs` field.
+    template <typename K>
+    proto_packet::Error set_pairs_entry(const K& key, std::uint8_t value);
+
+    /// Removes the `key` from the `pairs` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_pairs_entry(const K& key);
+
     /// Sets the `labeled` field.
     template <typename S>
     proto_packet::Error set_labeled(const S& value);
+
+    /// Sets the value of the `key` of the `labeled` field.
+    template <typename K>
+    proto_packet::Error set_labeled_entry(const K& key, std::uint8_t value);
+
+    /// Removes the `key` from the `labeled` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_labeled_entry(const K& key);
 
 private:
     friend class proto_packet::Result<KeyOrderBuf>;
@@ -264,6 +334,27 @@ private:
     KeyOrderBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `KeyOrder`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class KeyOrderViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    KeyOrderViewMut(KeyOrder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    KeyOrderViewMut(KeyOrderMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    KeyOrderViewMut(KeyOrderBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] KeyOrder* native_ = nullptr;
+    KeyOrderMut encoded_;
 };
 
 /// The fields of a `KeyOrder` to encode, whose values can be borrowed.

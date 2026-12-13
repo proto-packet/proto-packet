@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.TimeOfDay
 
 /** A buf of a [Hours]: its bytes, which its setters rewrite. */
-class HoursBuf private constructor(private var bytes_: ByteArray) : HoursView {
+class HoursBuf private constructor(private var bytes_: ByteArray) : HoursView, HoursViewMut {
     override val opens: TimeOfDay
         get() = asRef().opens
 
@@ -22,14 +22,14 @@ class HoursBuf private constructor(private var bytes_: ByteArray) : HoursView {
     fun asRef(): HoursRef = HoursRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `opens` field. */
-    fun setOpens(opens: TimeOfDay) {
+    override fun setOpens(opens: TimeOfDay) {
         val writer: Writer = Writer()
         writer.writeLong(opens.nanos)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `closes` field. */
-    fun setCloses(closes: TimeOfDay) {
+    override fun setCloses(closes: TimeOfDay) {
         val writer: Writer = Writer()
         writer.writeLong(closes.nanos)
         Structs.put(bytes_, 8, writer)

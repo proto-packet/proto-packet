@@ -296,6 +296,37 @@ func (m PointMut) SetY(v uint32) error {
 	return nil
 }
 
+// PointViewMut sets the fixed-size fields of a [Point], of its buf or of its mut.
+type PointViewMut interface {
+	// SetX sets the field `x`.
+	SetX(v uint32) error
+
+	// SetY sets the field `y`.
+	SetY(v uint32) error
+}
+
+// PointViewMutOf gets the view mut of the struct, which sets its fields.
+func PointViewMutOf(v *Point) PointViewMut {
+	return nativePoint{v: v}
+}
+
+// nativePoint sets the fields of a [Point], as a [PointViewMut].
+type nativePoint struct {
+	v *Point
+}
+
+// SetX sets the field `x`.
+func (n nativePoint) SetX(v uint32) error {
+	n.v.X = v
+	return nil
+}
+
+// SetY sets the field `y`.
+func (n nativePoint) SetY(v uint32) error {
+	n.v.Y = v
+	return nil
+}
+
 // A struct with struct fields of each kind.
 //
 //	struct StructFields {
@@ -754,5 +785,36 @@ func (m StructFieldsMut) SetTwo(v protopacket.Option[Point]) error {
 	}
 	copy(m[8:16], value)
 	protopacket.SetBit(m, 16, 0, v.Valid)
+	return nil
+}
+
+// StructFieldsViewMut sets the fixed-size fields of a [StructFields], of its buf or of its mut.
+type StructFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v Point) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[Point]) error
+}
+
+// StructFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func StructFieldsViewMutOf(v *StructFields) StructFieldsViewMut {
+	return nativeStructFields{v: v}
+}
+
+// nativeStructFields sets the fields of a [StructFields], as a [StructFieldsViewMut].
+type nativeStructFields struct {
+	v *StructFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeStructFields) SetOne(v Point) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeStructFields) SetTwo(v protopacket.Option[Point]) error {
+	n.v.Two = v
 	return nil
 }

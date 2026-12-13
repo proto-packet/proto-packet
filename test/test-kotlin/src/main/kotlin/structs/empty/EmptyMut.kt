@@ -19,7 +19,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : EmptyView {
+) : EmptyView, EmptyViewMut {
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): EmptyRef = EmptyRef.VIEWER.view(bytes_, start_, end_)
 

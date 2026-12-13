@@ -7,8 +7,10 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Messages
+import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
@@ -41,6 +43,25 @@ class LargeMessageBuf private constructor(private var bytes_: ByteArray) : Large
             LARGE_ENCODER.encode(large, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `large` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setLargeAt(index: Int, value: Byte) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 1),
+                Scalars.U8,
+                4194304,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 1, writer)
     }
 
     /** Decodes the value. */

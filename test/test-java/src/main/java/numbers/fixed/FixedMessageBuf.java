@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Messages;
@@ -150,6 +151,45 @@ public final class FixedMessageBuf implements FixedMessageView {
      */
     public void clearThree() {
         this.bytes = Messages.setField(this.bytes, 3, null);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(BigDecimal key, String value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 3),
+                        Scalars.fixed(10, 2),
+                        Scalars.STRING,
+                        key,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 3, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(BigDecimal key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 3),
+                        Scalars.fixed(10, 2),
+                        Scalars.STRING,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Messages.setField(this.bytes, 3, writer);
+        return true;
     }
 
     /**

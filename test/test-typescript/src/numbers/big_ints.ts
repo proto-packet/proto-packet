@@ -174,6 +174,9 @@ export interface BigIntFieldsView {
   readonly six: pp.MapView<bigint, bigint>;
 }
 
+/** The fields of {@link BigIntFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BigIntFieldsViewMut extends BigIntFieldsView {}
+
 /** A ref of an encoded {@link BigIntFields}, which reads each field when it is got. */
 export class BigIntFieldsRef extends pp.PacketRef<BigIntFields> implements BigIntFieldsView {
   protected override get $type(): pp.Struct<BigIntFields, BigIntFieldsRef> {
@@ -269,6 +272,44 @@ export class BigIntFieldsBuf extends BigIntFieldsMut {
 
   override set six(value: pp.Build<Map<bigint, bigint>>) {
     this.$setTail(1, 5, 5, mapBigintBigint, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: bigint): void {
+    this.$editTail(1, 5, 2, pp.listWithElement(listBigint, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: bigint): void {
+    this.$editTail(1, 5, 3, pp.listWithElement(array2Bigint, index, value));
+  }
+
+  /** Adds the `value` to the `five` field, & gets if it wasn't in the set. */
+  addFiveElement(value: bigint): boolean {
+    return this.$editTail(1, 5, 4, pp.setWithElement(setBigint, value));
+  }
+
+  /** Removes the `value` from the `five` field, & gets if it was in the set. */
+  removeFiveElement(value: bigint): boolean {
+    return this.$editTail(1, 5, 4, pp.setWithoutElement(setBigint, value));
+  }
+
+  /** Sets the value of the `key` of the `six` field. */
+  setSixEntry(key: bigint, value: bigint): void {
+    this.$editTail(1, 5, 5, pp.mapWithEntry(mapBigintBigint, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `six` field, & gets if it was in the map. */
+  removeSixEntry(key: bigint): boolean {
+    return this.$editTail(1, 5, 5, pp.mapWithoutEntry(mapBigintBigint, key));
   }
 }
 
@@ -453,6 +494,30 @@ export class BigIntMessageBuf extends BigIntMessageRef {
 
   override set three(value: pp.Build<Map<bigint, string>> | undefined) {
     this.$set(3, mapBigintString, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setTwoAt(index: number, value: bigint): void {
+    this.$edit(2, pp.listWithElement(listBigint, index, value));
+  }
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: bigint, value: string): void {
+    this.$edit(3, pp.mapWithEntry(mapBigintString, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: bigint): boolean {
+    return this.$edit(3, pp.mapWithoutEntry(mapBigintString, key));
   }
 }
 

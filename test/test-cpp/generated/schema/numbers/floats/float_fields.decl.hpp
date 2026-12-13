@@ -191,7 +191,12 @@ public:
     template <typename S>
     proto_packet::Error set_six(const S& value);
 
+    /// Sets the element at the `index` of the `six` field, in place.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Float128 value);
+
 private:
+    friend class FloatFieldsViewMut;
+
     friend class proto_packet::Result<FloatFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -260,25 +265,51 @@ public:
     template <typename S>
     proto_packet::Error set_five(const S& value);
 
+    /// Sets the element at the `index` of the `five` field.
+    proto_packet::Error set_five_at(std::size_t index, proto_packet::Float16 value);
+
     /// Sets the `six` field.
     template <typename S>
     proto_packet::Error set_six(const S& value);
+
+    /// Sets the element at the `index` of the `six` field, in place.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Float128 value);
 
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
 
+    /// Adds the `value` to the `seven` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_seven_element(proto_packet::Float16 value);
+
+    /// Removes the `value` from the `seven` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_seven_element(proto_packet::Float16 value);
+
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
+
+    /// Sets the value of the `key` of the `eight` field.
+    proto_packet::Error set_eight_entry(proto_packet::Float128 key, proto_packet::Float16 value);
+
+    /// Removes the `key` from the `eight` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_eight_entry(proto_packet::Float128 key);
 
     /// Sets the `nine` field.
     template <typename S>
     proto_packet::Error set_nine(const S& value);
 
+    /// Sets the element at the `index` of the `nine` field.
+    template <typename S>
+    proto_packet::Error set_nine_at(std::size_t index, const S& value);
+
     /// Sets the `ten` field.
     template <typename S>
     proto_packet::Error set_ten(const S& value);
+
+    /// Sets the element at the `index` of the `ten` field.
+    template <typename S>
+    proto_packet::Error set_ten_at(std::size_t index, const S& value);
 
 private:
     friend class proto_packet::Result<FloatFieldsBuf>;
@@ -287,6 +318,52 @@ private:
     FloatFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `FloatFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class FloatFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    FloatFieldsViewMut(FloatFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    FloatFieldsViewMut(FloatFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    FloatFieldsViewMut(FloatFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Float16 value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Float128 value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(proto_packet::Float16 value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(proto_packet::Float128 value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Sets the element at the `index` of the `six` field, in place.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Float128 value);
+
+private:
+    FloatFields* native_ = nullptr;
+    FloatFieldsMut encoded_;
 };
 
 /// The fields of a `FloatFields` to encode, whose values can be borrowed.

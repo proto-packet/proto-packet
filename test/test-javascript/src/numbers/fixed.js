@@ -367,6 +367,10 @@ export class FixedFieldsMut extends FixedFieldsRef {
   set seven(value) {
     this.$setBytes(56, array2Fixed30_10, value);
   }
+
+  setSevenAt(index, value) {
+    this.$setElement(56, array2Fixed30_10, index, value);
+  }
 }
 
 /** A buf of an encoded {@link FixedFields}, which owns its bytes & sets each field. */
@@ -406,6 +410,30 @@ export class FixedFieldsBuf extends FixedFieldsMut {
 
   set ten(value) {
     this.$setTail(89, 3, 3, listPrices, value);
+  }
+
+  setSixAt(index, value) {
+    this.$editTail(89, 3, 0, pp.listWithElement(listFixed10_2, index, value));
+  }
+
+  addEightElement(value) {
+    return this.$editTail(89, 3, 1, pp.setWithElement(setFixed5_0, value));
+  }
+
+  removeEightElement(value) {
+    return this.$editTail(89, 3, 1, pp.setWithoutElement(setFixed5_0, value));
+  }
+
+  setNineEntry(key, value) {
+    this.$editTail(89, 3, 2, pp.mapWithEntry(mapFixed10_2Fixed20_5, key, value));
+  }
+
+  removeNineEntry(key) {
+    return this.$editTail(89, 3, 2, pp.mapWithoutEntry(mapFixed10_2Fixed20_5, key));
+  }
+
+  setTenAt(index, value) {
+    this.$editTail(89, 3, 3, pp.listWithElement(listPrices, index, value));
   }
 }
 
@@ -557,6 +585,14 @@ export class FixedMessageBuf extends FixedMessageRef {
 
   set three(value) {
     this.$set(3, mapFixed10_2String, value);
+  }
+
+  setThreeEntry(key, value) {
+    this.$edit(3, pp.mapWithEntry(mapFixed10_2String, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$edit(3, pp.mapWithoutEntry(mapFixed10_2String, key));
   }
 }
 

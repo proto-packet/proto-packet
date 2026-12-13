@@ -97,6 +97,8 @@ public:
     proto_packet::Error set_one(proto_packet::Uuid value);
 
 private:
+    friend class SpecialTypesViewMut;
+
     friend class proto_packet::Result<SpecialTypesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -156,6 +158,30 @@ private:
     SpecialTypesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `SpecialTypes`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class SpecialTypesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    SpecialTypesViewMut(SpecialTypes& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    SpecialTypesViewMut(SpecialTypesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    SpecialTypesViewMut(SpecialTypesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Uuid value);
+
+private:
+    SpecialTypes* native_ = nullptr;
+    SpecialTypesMut encoded_;
 };
 
 /// The fields of a `SpecialTypes` to encode, whose values can be borrowed.

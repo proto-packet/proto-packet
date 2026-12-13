@@ -333,6 +333,10 @@ export class OptionalValuesMut extends OptionalValuesRef {
   set eight(value) {
     this.$setBytes(2, array2OptionBool, value);
   }
+
+  setEightAt(index, value) {
+    this.$setElement(2, array2OptionBool, index, value);
+  }
 }
 
 /** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
@@ -388,5 +392,29 @@ export class OptionalValuesBuf extends OptionalValuesMut {
 
   set seven(value) {
     this.$setTail(7, 5, 5, listOptionShape, value);
+  }
+
+  setOneAt(index, value) {
+    this.$editTail(7, 5, 0, pp.listWithElement(listOptionU32, index, value));
+  }
+
+  setTwoAt(index, value) {
+    this.$editTail(7, 5, 1, pp.listWithElement(array3OptionString, index, value));
+  }
+
+  setThreeEntry(key, value) {
+    this.$editTail(7, 5, 2, pp.mapWithEntry(mapOptionU8OptionString, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$editTail(7, 5, 2, pp.mapWithoutEntry(mapOptionU8OptionString, key));
+  }
+
+  setSixAt(index, value) {
+    this.$editTail(7, 5, 4, pp.listWithElement(listOptionColor, index, value));
+  }
+
+  setSevenAt(index, value) {
+    this.$editTail(7, 5, 5, pp.listWithElement(listOptionShape, index, value));
   }
 }

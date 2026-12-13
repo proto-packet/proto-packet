@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::ProtoPacket.Test.Structs.Layout.IManyBitsView
+public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.ManyBits>, global::ProtoPacket.Test.Structs.Layout.IManyBitsView, global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut
 {
     /// <summary>
     /// The first `bool` field.
@@ -103,6 +103,56 @@ public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPa
     bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Eight => Eight;
     bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Nine => Nine;
     bool? global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Ten => Ten;
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetOne(bool value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetTwo(bool value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetThree(bool value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetFour(bool value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetFive(bool value)
+    {
+        Five = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetSix(bool value)
+    {
+        Six = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetSeven(bool value)
+    {
+        Seven = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetEight(bool value)
+    {
+        Eight = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetNine(bool value)
+    {
+        Nine = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetTen(bool? value)
+    {
+        Ten = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -668,7 +718,7 @@ public readonly struct ManyBitsRef : global::ProtoPacket.Test.Structs.Layout.IMa
 /// <summary>
 /// A buffer of an encoded <see cref="ManyBits"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ManyBitsBuf : global::ProtoPacket.Test.Structs.Layout.IManyBitsView
+public sealed class ManyBitsBuf : global::ProtoPacket.Test.Structs.Layout.IManyBitsView, global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut
 {
     private byte[] _bytes;
 
@@ -846,7 +896,7 @@ public sealed class ManyBitsBuf : global::ProtoPacket.Test.Structs.Layout.IManyB
 /// <summary>
 /// A mutable ref of an encoded <see cref="ManyBits"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ManyBitsMut
+public readonly struct ManyBitsMut : global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -1130,4 +1180,60 @@ public interface IManyBitsView
     /// An optional `bool` field, with its presence bit &amp; its value bit.
     /// </summary>
     bool? Ten { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="ManyBits"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IManyBitsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(bool value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(bool value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(bool value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(bool value);
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFive(bool value);
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSix(bool value);
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSeven(bool value);
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetEight(bool value);
+
+    /// <summary>
+    /// Sets the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetNine(bool value);
+
+    /// <summary>
+    /// Sets the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTen(bool? value);
 }

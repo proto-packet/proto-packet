@@ -1604,6 +1604,393 @@ func (b *MapFieldsBuf) SetSeven(v map[uint32]empty.Empty) error {
 	return nil
 }
 
+// SetOneEntry sets the value of the key of the field `one`.
+func (b *MapFieldsBuf) SetOneEntry(k uint32, v uint64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Uint64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 0)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 4, 8, protopacket.DecodeUint32, protopacket.DecodeUint64, protopacket.Compare[uint32]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveOneEntry removes the key from the field `one`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveOneEntry(k uint32) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 0)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 4, 8, protopacket.DecodeUint32, protopacket.DecodeUint64, protopacket.Compare[uint32]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 0, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetTwoEntry sets the value of the key of the field `two`.
+func (b *MapFieldsBuf) SetTwoEntry(k string, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 1)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadString, protopacket.ReadString, protopacket.Compare[string]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveTwoEntry removes the key from the field `two`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveTwoEntry(k string) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 1)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadString, protopacket.ReadString, protopacket.Compare[string]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *MapFieldsBuf) SetThreeEntry(k nested.Point, v types.SpecialTypes) error {
+	e := protopacket.FieldEncoder(nil)
+	k.EncodePacket(e)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 2)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 8, protopacket.SizeVariable, func(b1 []byte) nested.Point {
+		return nested.PointRef(b1).Decode()
+	}, protopacket.ReadRef[types.SpecialTypesRef], func(a1, b1 nested.Point) int {
+		return a1.Compare(&b1)
+	}), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveThreeEntry(k nested.Point) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	k.EncodePacket(e)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 2)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 8, protopacket.SizeVariable, func(b1 []byte) nested.Point {
+		return nested.PointRef(b1).Decode()
+	}, protopacket.ReadRef[types.SpecialTypesRef], func(a1, b1 nested.Point) int {
+		return a1.Compare(&b1)
+	}), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 2, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetFourEntry sets the value of the key of the field `four`.
+func (b *MapFieldsBuf) SetFourEntry(k []byte, v []string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	if count1 := len(v); count1 > 0 {
+		start1 := e.Len()
+		e.Count(count1)
+		ends1 := e.Reserve(4 * (count1 - 1))
+		for i1 := range count1 {
+			if i1 > 0 {
+				e.End(ends1, i1-1)
+			}
+			e.String(v[i1])
+		}
+		e.Limit(start1)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.DecodeBytes, func(b1 []byte) protopacket.ListRef[string] {
+		return protopacket.NewListRef(b1, protopacket.SizeVariable, protopacket.ReadString)
+	}, protopacket.CompareBytes), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveFourEntry removes the key from the field `four`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveFourEntry(k []byte) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.DecodeBytes, func(b1 []byte) protopacket.ListRef[string] {
+		return protopacket.NewListRef(b1, protopacket.SizeVariable, protopacket.ReadString)
+	}, protopacket.CompareBytes), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 3, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetFiveEntry sets the value of the key of the field `five`.
+func (b *MapFieldsBuf) SetFiveEntry(k uint8, v map[uint8]bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	ents0, ok0 := protopacket.SortedEntries(v, protopacket.Compare[uint8])
+	if !ok0 {
+		e.Fail(protopacket.ErrInvalidMap)
+	}
+	if count0 := len(ents0); count0 > 0 {
+		start0 := e.Reserve(4)
+		for i1 := range count0 {
+			e.Uint8(ents0[i1].Key)
+		}
+		e.End(start0, 0)
+		bits0 := make([]bool, count0)
+		for i0 := range ents0 {
+			bits0[i0] = ents0[i0].Value
+		}
+		e.BitArray(bits0)
+		e.Limit(start0)
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 4)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 1, protopacket.SizeVariable, protopacket.ReadUint8, func(b1 []byte) protopacket.MapRef[uint8, bool] {
+		return protopacket.NewMapRef(b1, 1, protopacket.SizeBit, protopacket.ReadUint8, protopacket.ReadBool, protopacket.Compare[uint8])
+	}, protopacket.Compare[uint8]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 4, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveFiveEntry removes the key from the field `five`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveFiveEntry(k uint8) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 4)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 1, protopacket.SizeVariable, protopacket.ReadUint8, func(b1 []byte) protopacket.MapRef[uint8, bool] {
+		return protopacket.NewMapRef(b1, 1, protopacket.SizeBit, protopacket.ReadUint8, protopacket.ReadBool, protopacket.Compare[uint8])
+	}, protopacket.Compare[uint8]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 4, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetSixEntry sets the value of the key of the field `six`.
+func (b *MapFieldsBuf) SetSixEntry(k protopacket.UUID, v [2]float32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.Float32(v[i0])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 5)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 16, 8, protopacket.DecodeUUID, func(b1 []byte) protopacket.ListRef[float32] {
+		return protopacket.NewArrayRef(b1, 2, 4, protopacket.ReadFloat32)
+	}, protopacket.CompareUUID), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 5, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, true)
+	return nil
+}
+
+// RemoveSixEntry removes the key from the field `six`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveSixEntry(k protopacket.UUID) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.UUID(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 5)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 16, 8, protopacket.DecodeUUID, func(b1 []byte) protopacket.ListRef[float32] {
+		return protopacket.NewArrayRef(b1, 2, 4, protopacket.ReadFloat32)
+	}, protopacket.CompareUUID), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 5, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, true)
+	return true, nil
+}
+
+// SetSevenEntry sets the value of the key of the field `seven`.
+func (b *MapFieldsBuf) SetSevenEntry(k uint32, v empty.Empty) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 7, 6)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 4, 0, protopacket.DecodeUint32, protopacket.ReadRef[empty.EmptyRef], protopacket.Compare[uint32]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 6, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveSevenEntry removes the key from the field `seven`, & gets if it was there.
+func (b *MapFieldsBuf) RemoveSevenEntry(k uint32) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 7, 6)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 4, 0, protopacket.DecodeUint32, protopacket.ReadRef[empty.EmptyRef], protopacket.Compare[uint32]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 6, 6, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // MapFieldsMut is a view of the encoded bytes of a [MapFields], which sets its fixed-size fields in place.
 type MapFieldsMut []byte
 
@@ -1618,6 +2005,20 @@ func NewMapFieldsMut(b []byte) (MapFieldsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m MapFieldsMut) Ref() MapFieldsRef {
 	return MapFieldsRef(m)
+}
+
+// MapFieldsViewMut sets the fixed-size fields of a [MapFields], of its buf or of its mut.
+type MapFieldsViewMut interface {
+}
+
+// MapFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func MapFieldsViewMutOf(v *MapFields) MapFieldsViewMut {
+	return nativeMapFields{v: v}
+}
+
+// nativeMapFields sets the fields of a [MapFields], as a [MapFieldsViewMut].
+type nativeMapFields struct {
+	v *MapFields
 }
 
 // MapFieldsBuilder has the fields of a [MapFields], to encode the struct without making one.

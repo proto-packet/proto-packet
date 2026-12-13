@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -42,7 +43,10 @@ import java.util.Optional;
  * }</pre>
  */
 public final class TimeOfDayFields
-        implements Packet, Comparable<TimeOfDayFields>, TimeOfDayFieldsView {
+        implements Packet,
+                Comparable<TimeOfDayFields>,
+                TimeOfDayFieldsView,
+                TimeOfDayFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -216,6 +220,17 @@ public final class TimeOfDayFields
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, TimeOfDay value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * An array of times of day.
      *
      * @return the value
@@ -245,6 +260,17 @@ public final class TimeOfDayFields
     }
 
     /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, TimeOfDay value) {
+        this.four = Edits.withElement(this.four, index, value);
+    }
+
+    /**
      * A list of plain structs of times of day.
      *
      * @return the value
@@ -271,6 +297,17 @@ public final class TimeOfDayFields
     public TimeOfDayFields withFive(List<Hours> five) {
         this.setFive(five);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Hours value) {
+        this.five = Edits.withElement(this.five, index, value);
     }
 
     @Override

@@ -216,6 +216,7 @@ void each_changed_field(MessageRef message, std::uint16_t tag, bool is_present, 
 ///
 /// # Note
 /// - The field is gone, or is `len` bytes that `write(out)` writes if it `is_present`.
+/// - A tag is never 0, & the shift of its bit is masked so the analyzer knows it.
 template <typename W>
 Error rewrite_message(std::vector<std::uint8_t>& bytes, std::uint16_t tag, bool is_present,
                       std::size_t len, const W& write) {
@@ -227,7 +228,7 @@ Error rewrite_message(std::vector<std::uint8_t>& bytes, std::uint16_t tag, bool 
     each_changed_field(message, tag, is_present, [&](std::uint16_t t, std::optional<Bytes> old) {
         ++count;
         if (is_bit_tag(t)) {
-            bits |= std::uint64_t{1} << (t - 1);
+            bits |= std::uint64_t{1} << ((t - 1) & 63);
         } else {
             ++high;
         }

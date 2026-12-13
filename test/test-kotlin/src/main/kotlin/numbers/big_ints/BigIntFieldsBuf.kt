@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
@@ -16,7 +17,8 @@ import io.github.protopacket.codec.Views
 import java.math.BigInteger
 
 /** A buf of a [BigIntFields]: its bytes, which its setters rewrite. */
-class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) : BigIntFieldsView {
+class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) :
+    BigIntFieldsView, BigIntFieldsViewMut {
     override val one: BigInteger
         get() = asRef().one
 
@@ -69,10 +71,45 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) : BigIn
         bytes_ = Structs.setEntry(bytes_, 1, 5, 2, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setThreeAt(index: Int, value: BigInteger) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 5, 2, bytes_.size),
+                Scalars.BIG_INT,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 5, 2, writer)
+    }
+
     /** Sets the `four` field. */
     fun setFour(four: List<BigInteger>) {
         val writer: Writer = Writer()
         FOUR_ENCODER.encode(four, writer)
+        bytes_ = Structs.setEntry(bytes_, 1, 5, 3, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setFourAt(index: Int, value: BigInteger) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 5, 3, bytes_.size),
+                Scalars.BIG_INT,
+                2,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 1, 5, 3, writer)
     }
 
@@ -83,11 +120,65 @@ class BigIntFieldsBuf private constructor(private var bytes_: ByteArray) : BigIn
         bytes_ = Structs.setEntry(bytes_, 1, 5, 4, writer)
     }
 
+    /** Adds the `value` to the `five` field. Returns if it wasn't in the set. */
+    fun addFiveElement(value: BigInteger): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 5, 4, bytes_.size),
+                Scalars.BIG_INT,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 5, 4, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `five` field. Returns if it was in the set. */
+    fun removeFiveElement(value: BigInteger): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 5, 4, bytes_.size),
+                Scalars.BIG_INT,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 5, 4, writer)
+        return true
+    }
+
     /** Sets the `six` field. */
     fun setSix(six: Map<out BigInteger, BigInteger>) {
         val writer: Writer = Writer()
         SIX_ENCODER.encode(six, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 5, 5, writer)
+    }
+
+    /** Sets the value of the `key` of the `six` field. */
+    fun setSixEntry(key: BigInteger, value: BigInteger) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 5, 5, bytes_.size),
+                Scalars.BIG_INT,
+                Scalars.BIG_INT,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 5, 5, writer)
+    }
+
+    /** Removes the `key` from the `six` field. Returns if it was in the map. */
+    fun removeSixEntry(key: BigInteger): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 5, 5, bytes_.size),
+                Scalars.BIG_INT,
+                Scalars.BIG_INT,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 5, 5, writer)
+        return true
     }
 
     /** Decodes the value. */

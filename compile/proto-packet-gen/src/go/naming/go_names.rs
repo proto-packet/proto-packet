@@ -4,8 +4,8 @@ use crate::go::{
 };
 use crate::{ESCAPE, Language, escape, pascal_case};
 use proto_packet_tree::{
-    MessageField, ModNameRef, ModPathRef, ServiceCall, StructField, WithCaseName, WithConfig,
-    WithFieldName, WithTypeName,
+    MessageField, ModNameRef, ModPathRef, ServiceCall, StructField, TypeTag, WithCaseName,
+    WithConfig, WithFieldName, WithTypeName,
 };
 
 /// The names a schema makes in Go.
@@ -103,6 +103,9 @@ impl GoNames {
         if is_struct {
             names.push(self.mut_name(type_name));
             names.push(format!("New{type_name}Mut"));
+            names.push(self.view_mut_name(type_name));
+            names.push(self.view_mut_of_name(type_name));
+            names.push(self.native_view_mut_name(type_name));
         }
         names
     }
@@ -122,6 +125,21 @@ impl GoNames {
         format!("{type_name}Mut")
     }
 
+    /// Gets the name of the view mut of the struct with the Go `type_name`. (ex: `PointViewMut`)
+    pub(crate) fn view_mut_name(&self, type_name: &str) -> String {
+        format!("{type_name}ViewMut")
+    }
+
+    /// Gets the name of the fn that gets the view mut of a struct value. (ex: `PointViewMutOf`)
+    pub(crate) fn view_mut_of_name(&self, type_name: &str) -> String {
+        format!("{type_name}ViewMutOf")
+    }
+
+    /// Gets the name of the unexported view mut of a struct value. (ex: `nativePoint`)
+    pub(crate) fn native_view_mut_name(&self, type_name: &str) -> String {
+        format!("native{type_name}")
+    }
+
     /// Gets the name of the builder of the type with the Go `type_name`. (ex: `PointBuilder`)
     pub(crate) fn builder_name(&self, type_name: &str) -> String {
         format!("{type_name}Builder")
@@ -131,6 +149,55 @@ impl GoNames {
     /// `type_name`. (ex: `PointBuilderOf`)
     pub(crate) fn builder_of_name(&self, type_name: &str) -> String {
         format!("{type_name}BuilderOf")
+    }
+
+    /// Gets the names of the setters of a field with the Go `name` & the `type_tag`, on a buf.
+    ///
+    /// # Note
+    /// - A list or an array has an element setter, & a map has an entry setter & an entry remover.
+    /// - A set has an element adder & an element remover.
+    pub(crate) fn setter_names(&self, name: &str, type_tag: &TypeTag) -> Vec<String> {
+        let mut names: Vec<String> = vec![format!("Set{name}")];
+        match type_tag {
+            TypeTag::List { .. } | TypeTag::Array { .. } => {
+                names.push(self.element_setter_name(name));
+            }
+            TypeTag::Set { .. } => {
+                names.push(self.element_adder_name(name));
+                names.push(self.element_remover_name(name));
+            }
+            TypeTag::Map { .. } => {
+                names.push(self.entry_setter_name(name));
+                names.push(self.entry_remover_name(name));
+            }
+            _ => {}
+        }
+        names
+    }
+
+    /// Gets the name of the element setter of a list or an array. (ex: `SetNamesAt`)
+    pub(crate) fn element_setter_name(&self, name: &str) -> String {
+        format!("Set{name}At")
+    }
+
+    /// Gets the name of the element adder of a set with the Go `name`. (ex: `AddNamesElement`)
+    pub(crate) fn element_adder_name(&self, name: &str) -> String {
+        format!("Add{name}Element")
+    }
+
+    /// Gets the name of the element remover of a set. (ex: `RemoveNamesElement`)
+    pub(crate) fn element_remover_name(&self, name: &str) -> String {
+        format!("Remove{name}Element")
+    }
+
+    /// Gets the name of the entry setter of a map with the Go `name`. (ex: `SetNamesEntry`)
+    pub(crate) fn entry_setter_name(&self, name: &str) -> String {
+        format!("Set{name}Entry")
+    }
+
+    /// Gets the name of the entry remover of a map with the Go `name`. (ex: `RemoveNamesEntry`)
+    pub(crate) fn entry_remover_name(&self, name: &str) -> String {
+        format!("Remove{name}Entry")
     }
 
     /// Gets the name of the getter of a ref, from the Go `name` of its field or its case.

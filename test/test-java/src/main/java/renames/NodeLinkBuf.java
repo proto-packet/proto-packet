@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link NodeLink}: its bytes, which its setters rewrite.
  */
-public final class NodeLinkBuf implements NodeLinkView {
+public final class NodeLinkBuf implements NodeLinkView, NodeLinkViewMut {
     private byte[] bytes;
 
     private NodeLinkBuf(byte[] bytes) {
@@ -63,6 +63,17 @@ public final class NodeLinkBuf implements NodeLinkView {
      * @param node the value
      */
     public void setNode(Source<Node> node) {
+        Writer writer = new Writer();
+        node.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
+     * Sets {@code node}.
+     *
+     * @param node the value
+     */
+    public void setNode(Node node) {
         Writer writer = new Writer();
         node.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);

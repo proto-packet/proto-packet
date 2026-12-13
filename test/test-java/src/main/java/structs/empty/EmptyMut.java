@@ -15,7 +15,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class EmptyMut implements EmptyView {
+public final class EmptyMut implements EmptyView, EmptyViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

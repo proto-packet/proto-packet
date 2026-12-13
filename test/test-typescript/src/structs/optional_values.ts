@@ -371,6 +371,16 @@ export interface OptionalValuesView {
   readonly eight: pp.ListView<boolean | null>;
 }
 
+/** The fields of {@link OptionalValues}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface OptionalValuesViewMut extends OptionalValuesView {
+  /** An optional field of an optional fixed-size value. */
+  four?: number | null | undefined;
+
+  /** An array of optional `bool` values. */
+  get eight(): pp.ListView<boolean | null>;
+  set eight(value: (boolean | null)[]);
+}
+
 /** A ref of an encoded {@link OptionalValues}, which reads each field when it is got. */
 export class OptionalValuesRef extends pp.PacketRef<OptionalValues> implements OptionalValuesView {
   protected override get $type(): pp.Struct<OptionalValues, OptionalValuesRef> {
@@ -437,6 +447,15 @@ export class OptionalValuesMut extends OptionalValuesRef {
   override set eight(value: pp.Build<(boolean | null)[]>) {
     this.$setBytes(2, array2OptionBool, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `eight` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: boolean | null): void {
+    this.$setElement(2, array2OptionBool, index, value);
+  }
 }
 
 /** A buf of an encoded {@link OptionalValues}, which owns its bytes & sets each field. */
@@ -492,5 +511,51 @@ export class OptionalValuesBuf extends OptionalValuesMut {
 
   override set seven(value: pp.Build<(Shape | null)[]>) {
     this.$setTail(7, 5, 5, listOptionShape, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: number | null): void {
+    this.$editTail(7, 5, 0, pp.listWithElement(listOptionU32, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: string | null): void {
+    this.$editTail(7, 5, 1, pp.listWithElement(array3OptionString, index, value));
+  }
+
+  /** Sets the value of the `key` of the `three` field. */
+  setThreeEntry(key: number | null, value: string | null): void {
+    this.$editTail(7, 5, 2, pp.mapWithEntry(mapOptionU8OptionString, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: number | null): boolean {
+    return this.$editTail(7, 5, 2, pp.mapWithoutEntry(mapOptionU8OptionString, key));
+  }
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: Color | null): void {
+    this.$editTail(7, 5, 4, pp.listWithElement(listOptionColor, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: pp.Build<Shape | null>): void {
+    this.$editTail(7, 5, 5, pp.listWithElement(listOptionShape, index, value));
   }
 }

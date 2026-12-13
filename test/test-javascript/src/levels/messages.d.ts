@@ -108,4 +108,12 @@ export declare class VineBuf extends VineRef {
 
   get next(): VineRef | undefined;
   set next(value: pp.Build<Vine> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `buds` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setBudsAt(index: number, value: pp.Build<Bud>): void;
 }

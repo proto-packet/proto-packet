@@ -100,6 +100,10 @@ class SetFieldsView(typing.Protocol):
     def eight(self) -> pp.SetView[bool]: ...
 
 
+class SetFieldsViewMut(SetFieldsView, typing.Protocol):
+    """The fields of a `SetFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class SetFieldsRef(pp.StructRef[SetFields]):
     """The encoded bytes of a `SetFields`, read in place."""
 
@@ -228,6 +232,70 @@ class SetFieldsBuf(pp.StructBuf[SetFields, SetFieldsView], SetFieldsMut):
     @eight.setter
     def eight(self, value: pp.SetView[bool]) -> None:
         self._set(7, value)
+
+    def add_one_element(self, value: int) -> bool:
+        """Adds the `value` to the `one` field. Returns if it wasn't in the set."""
+        return self._add_element(0, value)
+
+    def remove_one_element(self, value: int) -> bool:
+        """Removes the `value` from the `one` field. Returns if it was in the set."""
+        return self._remove_element(0, value)
+
+    def add_two_element(self, value: str) -> bool:
+        """Adds the `value` to the `two` field. Returns if it wasn't in the set."""
+        return self._add_element(1, value)
+
+    def remove_two_element(self, value: str) -> bool:
+        """Removes the `value` from the `two` field. Returns if it was in the set."""
+        return self._remove_element(1, value)
+
+    def add_three_element(self, value: _nested.Point) -> bool:
+        """Adds the `value` to the `three` field. Returns if it wasn't in the set."""
+        return self._add_element(2, value)
+
+    def remove_three_element(self, value: _nested.Point) -> bool:
+        """Removes the `value` from the `three` field. Returns if it was in the set."""
+        return self._remove_element(2, value)
+
+    def add_four_element(self, value: bytes) -> bool:
+        """Adds the `value` to the `four` field. Returns if it wasn't in the set."""
+        return self._add_element(3, value)
+
+    def remove_four_element(self, value: bytes) -> bool:
+        """Removes the `value` from the `four` field. Returns if it was in the set."""
+        return self._remove_element(3, value)
+
+    def add_five_element(self, value: frozenset[int]) -> bool:
+        """Adds the `value` to the `five` field. Returns if it wasn't in the set."""
+        return self._add_element(4, value)
+
+    def remove_five_element(self, value: frozenset[int]) -> bool:
+        """Removes the `value` from the `five` field. Returns if it was in the set."""
+        return self._remove_element(4, value)
+
+    def add_six_element(self, value: uuid.UUID) -> bool:
+        """Adds the `value` to the `six` field. Returns if it wasn't in the set."""
+        return self._add_element(5, value)
+
+    def remove_six_element(self, value: uuid.UUID) -> bool:
+        """Removes the `value` from the `six` field. Returns if it was in the set."""
+        return self._remove_element(5, value)
+
+    def add_seven_element(self, value: _empty.Empty) -> bool:
+        """Adds the `value` to the `seven` field. Returns if it wasn't in the set."""
+        return self._add_element(6, value)
+
+    def remove_seven_element(self, value: _empty.Empty) -> bool:
+        """Removes the `value` from the `seven` field. Returns if it was in the set."""
+        return self._remove_element(6, value)
+
+    def add_eight_element(self, value: bool) -> bool:
+        """Adds the `value` to the `eight` field. Returns if it wasn't in the set."""
+        return self._add_element(7, value)
+
+    def remove_eight_element(self, value: bool) -> bool:
+        """Removes the `value` from the `eight` field. Returns if it was in the set."""
+        return self._remove_element(7, value)
 
 
 class _SetFields__Codec(pps.StructCodec[SetFields]):

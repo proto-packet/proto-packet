@@ -7237,6 +7237,15 @@ typedef struct test_boxing_PointMut {
     size_t len;
 } test_boxing_PointMut;
 
+/** The fixed-size fields of a `boxing.Point`, in its C value or in its mut alike. */
+typedef struct test_boxing_PointViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_Point *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_PointMut mut;
+} test_boxing_PointViewMut;
+
 /** The valid encoded bytes of a `boxing.BoxedFields`, read in place. */
 typedef struct test_boxing_BoxedFieldsRef {
     const uint8_t *data;
@@ -7255,6 +7264,15 @@ typedef struct test_boxing_BoxedFieldsMut {
     uint8_t *data;
     size_t len;
 } test_boxing_BoxedFieldsMut;
+
+/** The fixed-size fields of a `boxing.BoxedFields`, in its C value or in its mut alike. */
+typedef struct test_boxing_BoxedFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_BoxedFields *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_BoxedFieldsMut mut;
+} test_boxing_BoxedFieldsViewMut;
 
 /** The valid encoded bytes of a `boxing.BoxedPoint`, read in place. */
 typedef struct test_boxing_BoxedPointRef {
@@ -7275,6 +7293,15 @@ typedef struct test_boxing_BoxedPointMut {
     size_t len;
 } test_boxing_BoxedPointMut;
 
+/** The fixed-size fields of a `boxing.BoxedPoint`, in its C value or in its mut alike. */
+typedef struct test_boxing_BoxedPointViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_BoxedPoint *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_BoxedPointMut mut;
+} test_boxing_BoxedPointViewMut;
+
 /** The valid encoded bytes of a `boxing.BoxedPoints`, read in place. */
 typedef struct test_boxing_BoxedPointsRef {
     const uint8_t *data;
@@ -7293,6 +7320,15 @@ typedef struct test_boxing_BoxedPointsMut {
     uint8_t *data;
     size_t len;
 } test_boxing_BoxedPointsMut;
+
+/** The fixed-size fields of a `boxing.BoxedPoints`, in its C value or in its mut alike. */
+typedef struct test_boxing_BoxedPointsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_BoxedPoints *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_BoxedPointsMut mut;
+} test_boxing_BoxedPointsViewMut;
 
 /** The valid encoded bytes of a `boxing.Node`, read in place. */
 typedef struct test_boxing_NodeRef {
@@ -7313,6 +7349,15 @@ typedef struct test_boxing_NodeMut {
     size_t len;
 } test_boxing_NodeMut;
 
+/** The fixed-size fields of a `boxing.Node`, in its C value or in its mut alike. */
+typedef struct test_boxing_NodeViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_Node *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_NodeMut mut;
+} test_boxing_NodeViewMut;
+
 /** The valid encoded bytes of a `boxing.Fork`, read in place. */
 typedef struct test_boxing_ForkRef {
     const uint8_t *data;
@@ -7331,6 +7376,15 @@ typedef struct test_boxing_ForkMut {
     uint8_t *data;
     size_t len;
 } test_boxing_ForkMut;
+
+/** The fixed-size fields of a `boxing.Fork`, in its C value or in its mut alike. */
+typedef struct test_boxing_ForkViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_Fork *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_ForkMut mut;
+} test_boxing_ForkViewMut;
 
 /** The valid encoded bytes of a `boxing.BoxedMessage`, read in place. */
 typedef struct test_boxing_BoxedMessageRef {
@@ -7403,6 +7457,15 @@ typedef struct test_boxing_LargeStructMut {
     size_t len;
 } test_boxing_LargeStructMut;
 
+/** The fixed-size fields of a `boxing.LargeStruct`, in its C value or in its mut alike. */
+typedef struct test_boxing_LargeStructViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_LargeStruct *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_LargeStructMut mut;
+} test_boxing_LargeStructViewMut;
+
 /** The valid encoded bytes of a `boxing.LargeMessage`, read in place. */
 typedef struct test_boxing_LargeMessageRef {
     const uint8_t *data;
@@ -7461,6 +7524,15 @@ typedef struct test_boxing_LinkMut {
     size_t len;
 } test_boxing_LinkMut;
 
+/** The fixed-size fields of a `boxing.Link`, in its C value or in its mut alike. */
+typedef struct test_boxing_LinkViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_boxing_Link *value;
+
+    /** The mut, when there is no C value. */
+    test_boxing_LinkMut mut;
+} test_boxing_LinkViewMut;
+
 /** The valid encoded bytes of a `deprecated.OldPoint`, read in place. */
 typedef struct test_deprecated_OldPointRef {
     const uint8_t *data;
@@ -7479,6 +7551,15 @@ typedef struct test_deprecated_OldPointMut {
     uint8_t *data;
     size_t len;
 } test_deprecated_OldPointMut;
+
+/** The fixed-size fields of a `deprecated.OldPoint`, in its C value or in its mut alike. */
+typedef struct test_deprecated_OldPointViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_deprecated_OldPoint *value;
+
+    /** The mut, when there is no C value. */
+    test_deprecated_OldPointMut mut;
+} test_deprecated_OldPointViewMut;
 
 /** The valid encoded bytes of a `deprecated.Holder`, read in place. */
 typedef struct test_deprecated_HolderRef {
@@ -7499,6 +7580,15 @@ typedef struct test_deprecated_HolderMut {
     size_t len;
 } test_deprecated_HolderMut;
 
+/** The fixed-size fields of a `deprecated.Holder`, in its C value or in its mut alike. */
+typedef struct test_deprecated_HolderViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_deprecated_Holder *value;
+
+    /** The mut, when there is no C value. */
+    test_deprecated_HolderMut mut;
+} test_deprecated_HolderViewMut;
+
 /** The valid encoded bytes of a `deprecated.Sizes`, read in place. */
 typedef struct test_deprecated_SizesRef {
     const uint8_t *data;
@@ -7517,6 +7607,15 @@ typedef struct test_deprecated_SizesMut {
     uint8_t *data;
     size_t len;
 } test_deprecated_SizesMut;
+
+/** The fixed-size fields of a `deprecated.Sizes`, in its C value or in its mut alike. */
+typedef struct test_deprecated_SizesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_deprecated_Sizes *value;
+
+    /** The mut, when there is no C value. */
+    test_deprecated_SizesMut mut;
+} test_deprecated_SizesViewMut;
 
 /** The valid encoded bytes of a `deprecated.OldLabel`, read in place. */
 typedef struct test_deprecated_OldLabelRef {
@@ -7576,6 +7675,15 @@ typedef struct test_deprecated_KeywordMut {
     size_t len;
 } test_deprecated_KeywordMut;
 
+/** The fixed-size fields of a `deprecated.Keyword`, in its C value or in its mut alike. */
+typedef struct test_deprecated_KeywordViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_deprecated_Keyword *value;
+
+    /** The mut, when there is no C value. */
+    test_deprecated_KeywordMut mut;
+} test_deprecated_KeywordViewMut;
+
 /** The valid encoded bytes of a `enums.fields.EnumFields`, read in place. */
 typedef struct test_enums_fields_EnumFieldsRef {
     const uint8_t *data;
@@ -7595,6 +7703,15 @@ typedef struct test_enums_fields_EnumFieldsMut {
     size_t len;
 } test_enums_fields_EnumFieldsMut;
 
+/** The fixed-size fields of a `enums.fields.EnumFields`, in its C value or in its mut alike. */
+typedef struct test_enums_fields_EnumFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_enums_fields_EnumFields *value;
+
+    /** The mut, when there is no C value. */
+    test_enums_fields_EnumFieldsMut mut;
+} test_enums_fields_EnumFieldsViewMut;
+
 /** The valid encoded bytes of a `enums.fields.EnumCollections`, read in place. */
 typedef struct test_enums_fields_EnumCollectionsRef {
     const uint8_t *data;
@@ -7613,6 +7730,15 @@ typedef struct test_enums_fields_EnumCollectionsMut {
     uint8_t *data;
     size_t len;
 } test_enums_fields_EnumCollectionsMut;
+
+/** The fixed-size fields of a `enums.fields.EnumCollections`, in its C value or in its mut alike. */
+typedef struct test_enums_fields_EnumCollectionsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_enums_fields_EnumCollections *value;
+
+    /** The mut, when there is no C value. */
+    test_enums_fields_EnumCollectionsMut mut;
+} test_enums_fields_EnumCollectionsViewMut;
 
 /** The valid encoded bytes of a `enums.fields.EnumMessage`, read in place. */
 typedef struct test_enums_fields_EnumMessageRef {
@@ -7658,6 +7784,15 @@ typedef struct test_generic_names_structs_AMut {
     uint8_t *data;
     size_t len;
 } test_generic_names_structs_AMut;
+
+/** The fixed-size fields of a `generic_names.structs.A`, in its C value or in its mut alike. */
+typedef struct test_generic_names_structs_AViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_generic_names_structs_A *value;
+
+    /** The mut, when there is no C value. */
+    test_generic_names_structs_AMut mut;
+} test_generic_names_structs_AViewMut;
 
 /** The valid encoded bytes of a `generic_names.variants.A`, read in place. */
 typedef struct test_generic_names_variants_ARef {
@@ -7730,6 +7865,15 @@ typedef struct test_levels_structs_LeafMut {
     size_t len;
 } test_levels_structs_LeafMut;
 
+/** The fixed-size fields of a `levels.structs.Leaf`, in its C value or in its mut alike. */
+typedef struct test_levels_structs_LeafViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_levels_structs_Leaf *value;
+
+    /** The mut, when there is no C value. */
+    test_levels_structs_LeafMut mut;
+} test_levels_structs_LeafViewMut;
+
 /** The valid encoded bytes of a `levels.structs.Twig`, read in place. */
 typedef struct test_levels_structs_TwigRef {
     const uint8_t *data;
@@ -7748,6 +7892,15 @@ typedef struct test_levels_structs_TwigMut {
     uint8_t *data;
     size_t len;
 } test_levels_structs_TwigMut;
+
+/** The fixed-size fields of a `levels.structs.Twig`, in its C value or in its mut alike. */
+typedef struct test_levels_structs_TwigViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_levels_structs_Twig *value;
+
+    /** The mut, when there is no C value. */
+    test_levels_structs_TwigMut mut;
+} test_levels_structs_TwigViewMut;
 
 /** The valid encoded bytes of a `levels.structs.Bud`, read in place. */
 typedef struct test_levels_structs_BudRef {
@@ -7768,6 +7921,15 @@ typedef struct test_levels_structs_BudMut {
     size_t len;
 } test_levels_structs_BudMut;
 
+/** The fixed-size fields of a `levels.structs.Bud`, in its C value or in its mut alike. */
+typedef struct test_levels_structs_BudViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_levels_structs_Bud *value;
+
+    /** The mut, when there is no C value. */
+    test_levels_structs_BudMut mut;
+} test_levels_structs_BudViewMut;
+
 /** The valid encoded bytes of a `levels.structs.Pot`, read in place. */
 typedef struct test_levels_structs_PotRef {
     const uint8_t *data;
@@ -7787,6 +7949,15 @@ typedef struct test_levels_structs_PotMut {
     size_t len;
 } test_levels_structs_PotMut;
 
+/** The fixed-size fields of a `levels.structs.Pot`, in its C value or in its mut alike. */
+typedef struct test_levels_structs_PotViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_levels_structs_Pot *value;
+
+    /** The mut, when there is no C value. */
+    test_levels_structs_PotMut mut;
+} test_levels_structs_PotViewMut;
+
 /** The valid encoded bytes of a `levels.structs.Branch`, read in place. */
 typedef struct test_levels_structs_BranchRef {
     const uint8_t *data;
@@ -7805,6 +7976,15 @@ typedef struct test_levels_structs_BranchMut {
     uint8_t *data;
     size_t len;
 } test_levels_structs_BranchMut;
+
+/** The fixed-size fields of a `levels.structs.Branch`, in its C value or in its mut alike. */
+typedef struct test_levels_structs_BranchViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_levels_structs_Branch *value;
+
+    /** The mut, when there is no C value. */
+    test_levels_structs_BranchMut mut;
+} test_levels_structs_BranchViewMut;
 
 /** The valid encoded bytes of a `levels.variants.Fruit`, read in place. */
 typedef struct test_levels_variants_FruitRef {
@@ -8007,6 +8187,15 @@ typedef struct test_messages_nested_MessageFieldsMut {
     size_t len;
 } test_messages_nested_MessageFieldsMut;
 
+/** The fixed-size fields of a `messages.nested.MessageFields`, in its C value or in its mut alike. */
+typedef struct test_messages_nested_MessageFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_messages_nested_MessageFields *value;
+
+    /** The mut, when there is no C value. */
+    test_messages_nested_MessageFieldsMut mut;
+} test_messages_nested_MessageFieldsViewMut;
+
 /** The valid encoded bytes of a `messages.optional_fields.GeneralFields`, read in place. */
 typedef struct test_messages_optional_fields_GeneralFieldsRef {
     const uint8_t *data;
@@ -8156,6 +8345,15 @@ typedef struct test_numbers_big_ints_BigIntFieldsMut {
     size_t len;
 } test_numbers_big_ints_BigIntFieldsMut;
 
+/** The fixed-size fields of a `numbers.big_ints.BigIntFields`, in its C value or in its mut alike. */
+typedef struct test_numbers_big_ints_BigIntFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_big_ints_BigIntFields *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_big_ints_BigIntFieldsMut mut;
+} test_numbers_big_ints_BigIntFieldsViewMut;
+
 /** The valid encoded bytes of a `numbers.big_ints.BigIntMessage`, read in place. */
 typedef struct test_numbers_big_ints_BigIntMessageRef {
     const uint8_t *data;
@@ -8201,6 +8399,15 @@ typedef struct test_numbers_fixed_PricesMut {
     size_t len;
 } test_numbers_fixed_PricesMut;
 
+/** The fixed-size fields of a `numbers.fixed.Prices`, in its C value or in its mut alike. */
+typedef struct test_numbers_fixed_PricesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_fixed_Prices *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_fixed_PricesMut mut;
+} test_numbers_fixed_PricesViewMut;
+
 /** The valid encoded bytes of a `numbers.fixed.FixedFields`, read in place. */
 typedef struct test_numbers_fixed_FixedFieldsRef {
     const uint8_t *data;
@@ -8219,6 +8426,15 @@ typedef struct test_numbers_fixed_FixedFieldsMut {
     uint8_t *data;
     size_t len;
 } test_numbers_fixed_FixedFieldsMut;
+
+/** The fixed-size fields of a `numbers.fixed.FixedFields`, in its C value or in its mut alike. */
+typedef struct test_numbers_fixed_FixedFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_fixed_FixedFields *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_fixed_FixedFieldsMut mut;
+} test_numbers_fixed_FixedFieldsViewMut;
 
 /** The valid encoded bytes of a `numbers.fixed.FixedMessage`, read in place. */
 typedef struct test_numbers_fixed_FixedMessageRef {
@@ -8265,6 +8481,15 @@ typedef struct test_numbers_floats_HalvesMut {
     size_t len;
 } test_numbers_floats_HalvesMut;
 
+/** The fixed-size fields of a `numbers.floats.Halves`, in its C value or in its mut alike. */
+typedef struct test_numbers_floats_HalvesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_floats_Halves *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_floats_HalvesMut mut;
+} test_numbers_floats_HalvesViewMut;
+
 /** The valid encoded bytes of a `numbers.floats.Quads`, read in place. */
 typedef struct test_numbers_floats_QuadsRef {
     const uint8_t *data;
@@ -8284,6 +8509,15 @@ typedef struct test_numbers_floats_QuadsMut {
     size_t len;
 } test_numbers_floats_QuadsMut;
 
+/** The fixed-size fields of a `numbers.floats.Quads`, in its C value or in its mut alike. */
+typedef struct test_numbers_floats_QuadsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_floats_Quads *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_floats_QuadsMut mut;
+} test_numbers_floats_QuadsViewMut;
+
 /** The valid encoded bytes of a `numbers.floats.FloatFields`, read in place. */
 typedef struct test_numbers_floats_FloatFieldsRef {
     const uint8_t *data;
@@ -8302,6 +8536,15 @@ typedef struct test_numbers_floats_FloatFieldsMut {
     uint8_t *data;
     size_t len;
 } test_numbers_floats_FloatFieldsMut;
+
+/** The fixed-size fields of a `numbers.floats.FloatFields`, in its C value or in its mut alike. */
+typedef struct test_numbers_floats_FloatFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_floats_FloatFields *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_floats_FloatFieldsMut mut;
+} test_numbers_floats_FloatFieldsViewMut;
 
 /** The valid encoded bytes of a `numbers.floats.FloatMessage`, read in place. */
 typedef struct test_numbers_floats_FloatMessageRef {
@@ -8348,6 +8591,15 @@ typedef struct test_numbers_probabilities_OddsMut {
     size_t len;
 } test_numbers_probabilities_OddsMut;
 
+/** The fixed-size fields of a `numbers.probabilities.Odds`, in its C value or in its mut alike. */
+typedef struct test_numbers_probabilities_OddsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_probabilities_Odds *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_probabilities_OddsMut mut;
+} test_numbers_probabilities_OddsViewMut;
+
 /** The valid encoded bytes of a `numbers.probabilities.ProbabilityFields`, read in place. */
 typedef struct test_numbers_probabilities_ProbabilityFieldsRef {
     const uint8_t *data;
@@ -8366,6 +8618,15 @@ typedef struct test_numbers_probabilities_ProbabilityFieldsMut {
     uint8_t *data;
     size_t len;
 } test_numbers_probabilities_ProbabilityFieldsMut;
+
+/** The fixed-size fields of a `numbers.probabilities.ProbabilityFields`, in its C value or in its mut alike. */
+typedef struct test_numbers_probabilities_ProbabilityFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_numbers_probabilities_ProbabilityFields *value;
+
+    /** The mut, when there is no C value. */
+    test_numbers_probabilities_ProbabilityFieldsMut mut;
+} test_numbers_probabilities_ProbabilityFieldsViewMut;
 
 /** The valid encoded bytes of a `numbers.probabilities.ProbabilityMessage`, read in place. */
 typedef struct test_numbers_probabilities_ProbabilityMessageRef {
@@ -8412,6 +8673,15 @@ typedef struct test_renames_NodeMut {
     size_t len;
 } test_renames_NodeMut;
 
+/** The fixed-size fields of a `renames.Node`, in its C value or in its mut alike. */
+typedef struct test_renames_NodeViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_renames_Node *value;
+
+    /** The mut, when there is no C value. */
+    test_renames_NodeMut mut;
+} test_renames_NodeViewMut;
+
 /** The valid encoded bytes of a `renames.NodeRef`, read in place. */
 typedef struct test_renames_NodeLinkRef {
     const uint8_t *data;
@@ -8431,6 +8701,15 @@ typedef struct test_renames_NodeLinkMut {
     size_t len;
 } test_renames_NodeLinkMut;
 
+/** The fixed-size fields of a `renames.NodeRef`, in its C value or in its mut alike. */
+typedef struct test_renames_NodeLinkViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_renames_NodeLink *value;
+
+    /** The mut, when there is no C value. */
+    test_renames_NodeLinkMut mut;
+} test_renames_NodeLinkViewMut;
+
 /** The valid encoded bytes of a `renames.Coords`, read in place. */
 typedef struct test_renames_CoordsRef {
     const uint8_t *data;
@@ -8449,6 +8728,15 @@ typedef struct test_renames_CoordsMut {
     uint8_t *data;
     size_t len;
 } test_renames_CoordsMut;
+
+/** The fixed-size fields of a `renames.Coords`, in its C value or in its mut alike. */
+typedef struct test_renames_CoordsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_renames_Coords *value;
+
+    /** The mut, when there is no C value. */
+    test_renames_CoordsMut mut;
+} test_renames_CoordsViewMut;
 
 /** The valid encoded bytes of a `renames.Labeled`, read in place. */
 typedef struct test_renames_LabeledRef {
@@ -8495,6 +8783,15 @@ typedef struct test_renames_CamelMut {
     size_t len;
 } test_renames_CamelMut;
 
+/** The fixed-size fields of a `renames.Camel`, in its C value or in its mut alike. */
+typedef struct test_renames_CamelViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_renames_Camel *value;
+
+    /** The mut, when there is no C value. */
+    test_renames_CamelMut mut;
+} test_renames_CamelViewMut;
+
 /** The valid encoded bytes of a `services.GreetRequest`, read in place. */
 typedef struct test_services_GreetRequestRef {
     const uint8_t *data;
@@ -8540,6 +8837,15 @@ typedef struct test_structs_arrays_ArrayFieldsMut {
     size_t len;
 } test_structs_arrays_ArrayFieldsMut;
 
+/** The fixed-size fields of a `structs.arrays.ArrayFields`, in its C value or in its mut alike. */
+typedef struct test_structs_arrays_ArrayFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_arrays_ArrayFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_arrays_ArrayFieldsMut mut;
+} test_structs_arrays_ArrayFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.bitsets.BitsetFields`, read in place. */
 typedef struct test_structs_bitsets_BitsetFieldsRef {
     const uint8_t *data;
@@ -8558,6 +8864,15 @@ typedef struct test_structs_bitsets_BitsetFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_bitsets_BitsetFieldsMut;
+
+/** The fixed-size fields of a `structs.bitsets.BitsetFields`, in its C value or in its mut alike. */
+typedef struct test_structs_bitsets_BitsetFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_bitsets_BitsetFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_bitsets_BitsetFieldsMut mut;
+} test_structs_bitsets_BitsetFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.bitsets.BitsetMessage`, read in place. */
 typedef struct test_structs_bitsets_BitsetMessageRef {
@@ -8604,6 +8919,15 @@ typedef struct test_structs_empty_EmptyMut {
     size_t len;
 } test_structs_empty_EmptyMut;
 
+/** The fixed-size fields of a `structs.empty.Empty`, in its C value or in its mut alike. */
+typedef struct test_structs_empty_EmptyViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_empty_Empty *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_empty_EmptyMut mut;
+} test_structs_empty_EmptyViewMut;
+
 /** The valid encoded bytes of a `structs.fields.GeneralFields`, read in place. */
 typedef struct test_structs_fields_GeneralFieldsRef {
     const uint8_t *data;
@@ -8622,6 +8946,15 @@ typedef struct test_structs_fields_GeneralFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_fields_GeneralFieldsMut;
+
+/** The fixed-size fields of a `structs.fields.GeneralFields`, in its C value or in its mut alike. */
+typedef struct test_structs_fields_GeneralFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_fields_GeneralFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_fields_GeneralFieldsMut mut;
+} test_structs_fields_GeneralFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.fields.IntegerFields`, read in place. */
 typedef struct test_structs_fields_IntegerFieldsRef {
@@ -8642,6 +8975,15 @@ typedef struct test_structs_fields_IntegerFieldsMut {
     size_t len;
 } test_structs_fields_IntegerFieldsMut;
 
+/** The fixed-size fields of a `structs.fields.IntegerFields`, in its C value or in its mut alike. */
+typedef struct test_structs_fields_IntegerFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_fields_IntegerFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_fields_IntegerFieldsMut mut;
+} test_structs_fields_IntegerFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.fields.FloatFields`, read in place. */
 typedef struct test_structs_fields_FloatFieldsRef {
     const uint8_t *data;
@@ -8660,6 +9002,15 @@ typedef struct test_structs_fields_FloatFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_fields_FloatFieldsMut;
+
+/** The fixed-size fields of a `structs.fields.FloatFields`, in its C value or in its mut alike. */
+typedef struct test_structs_fields_FloatFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_fields_FloatFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_fields_FloatFieldsMut mut;
+} test_structs_fields_FloatFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.fields.TimeFields`, read in place. */
 typedef struct test_structs_fields_TimeFieldsRef {
@@ -8680,6 +9031,15 @@ typedef struct test_structs_fields_TimeFieldsMut {
     size_t len;
 } test_structs_fields_TimeFieldsMut;
 
+/** The fixed-size fields of a `structs.fields.TimeFields`, in its C value or in its mut alike. */
+typedef struct test_structs_fields_TimeFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_fields_TimeFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_fields_TimeFieldsMut mut;
+} test_structs_fields_TimeFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.fields.ListFields`, read in place. */
 typedef struct test_structs_fields_ListFieldsRef {
     const uint8_t *data;
@@ -8698,6 +9058,15 @@ typedef struct test_structs_fields_ListFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_fields_ListFieldsMut;
+
+/** The fixed-size fields of a `structs.fields.ListFields`, in its C value or in its mut alike. */
+typedef struct test_structs_fields_ListFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_fields_ListFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_fields_ListFieldsMut mut;
+} test_structs_fields_ListFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.fields.NamedFields`, read in place. */
 typedef struct test_structs_fields_NamedFieldsRef {
@@ -8718,6 +9087,15 @@ typedef struct test_structs_fields_NamedFieldsMut {
     size_t len;
 } test_structs_fields_NamedFieldsMut;
 
+/** The fixed-size fields of a `structs.fields.NamedFields`, in its C value or in its mut alike. */
+typedef struct test_structs_fields_NamedFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_fields_NamedFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_fields_NamedFieldsMut mut;
+} test_structs_fields_NamedFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.keys.Pair`, read in place. */
 typedef struct test_structs_keys_PairRef {
     const uint8_t *data;
@@ -8736,6 +9114,15 @@ typedef struct test_structs_keys_PairMut {
     uint8_t *data;
     size_t len;
 } test_structs_keys_PairMut;
+
+/** The fixed-size fields of a `structs.keys.Pair`, in its C value or in its mut alike. */
+typedef struct test_structs_keys_PairViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_keys_Pair *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_keys_PairMut mut;
+} test_structs_keys_PairViewMut;
 
 /** The valid encoded bytes of a `structs.keys.Labeled`, read in place. */
 typedef struct test_structs_keys_LabeledRef {
@@ -8756,6 +9143,15 @@ typedef struct test_structs_keys_LabeledMut {
     size_t len;
 } test_structs_keys_LabeledMut;
 
+/** The fixed-size fields of a `structs.keys.Labeled`, in its C value or in its mut alike. */
+typedef struct test_structs_keys_LabeledViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_keys_Labeled *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_keys_LabeledMut mut;
+} test_structs_keys_LabeledViewMut;
+
 /** The valid encoded bytes of a `structs.keys.KeyOrder`, read in place. */
 typedef struct test_structs_keys_KeyOrderRef {
     const uint8_t *data;
@@ -8774,6 +9170,15 @@ typedef struct test_structs_keys_KeyOrderMut {
     uint8_t *data;
     size_t len;
 } test_structs_keys_KeyOrderMut;
+
+/** The fixed-size fields of a `structs.keys.KeyOrder`, in its C value or in its mut alike. */
+typedef struct test_structs_keys_KeyOrderViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_keys_KeyOrder *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_keys_KeyOrderMut mut;
+} test_structs_keys_KeyOrderViewMut;
 
 /** The valid encoded bytes of a `structs.layout.ManyBits`, read in place. */
 typedef struct test_structs_layout_ManyBitsRef {
@@ -8794,6 +9199,15 @@ typedef struct test_structs_layout_ManyBitsMut {
     size_t len;
 } test_structs_layout_ManyBitsMut;
 
+/** The fixed-size fields of a `structs.layout.ManyBits`, in its C value or in its mut alike. */
+typedef struct test_structs_layout_ManyBitsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_layout_ManyBits *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_layout_ManyBitsMut mut;
+} test_structs_layout_ManyBitsViewMut;
+
 /** The valid encoded bytes of a `structs.layout.Flags`, read in place. */
 typedef struct test_structs_layout_FlagsRef {
     const uint8_t *data;
@@ -8812,6 +9226,15 @@ typedef struct test_structs_layout_FlagsMut {
     uint8_t *data;
     size_t len;
 } test_structs_layout_FlagsMut;
+
+/** The fixed-size fields of a `structs.layout.Flags`, in its C value or in its mut alike. */
+typedef struct test_structs_layout_FlagsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_layout_Flags *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_layout_FlagsMut mut;
+} test_structs_layout_FlagsViewMut;
 
 /** The valid encoded bytes of a `structs.layout.FlagHolder`, read in place. */
 typedef struct test_structs_layout_FlagHolderRef {
@@ -8832,6 +9255,15 @@ typedef struct test_structs_layout_FlagHolderMut {
     size_t len;
 } test_structs_layout_FlagHolderMut;
 
+/** The fixed-size fields of a `structs.layout.FlagHolder`, in its C value or in its mut alike. */
+typedef struct test_structs_layout_FlagHolderViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_layout_FlagHolder *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_layout_FlagHolderMut mut;
+} test_structs_layout_FlagHolderViewMut;
+
 /** The valid encoded bytes of a `structs.layout.Texts`, read in place. */
 typedef struct test_structs_layout_TextsRef {
     const uint8_t *data;
@@ -8850,6 +9282,15 @@ typedef struct test_structs_layout_TextsMut {
     uint8_t *data;
     size_t len;
 } test_structs_layout_TextsMut;
+
+/** The fixed-size fields of a `structs.layout.Texts`, in its C value or in its mut alike. */
+typedef struct test_structs_layout_TextsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_layout_Texts *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_layout_TextsMut mut;
+} test_structs_layout_TextsViewMut;
 
 /** The valid encoded bytes of a `structs.layout.TextHolder`, read in place. */
 typedef struct test_structs_layout_TextHolderRef {
@@ -8870,6 +9311,15 @@ typedef struct test_structs_layout_TextHolderMut {
     size_t len;
 } test_structs_layout_TextHolderMut;
 
+/** The fixed-size fields of a `structs.layout.TextHolder`, in its C value or in its mut alike. */
+typedef struct test_structs_layout_TextHolderViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_layout_TextHolder *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_layout_TextHolderMut mut;
+} test_structs_layout_TextHolderViewMut;
+
 /** The valid encoded bytes of a `structs.layout.OddArrays`, read in place. */
 typedef struct test_structs_layout_OddArraysRef {
     const uint8_t *data;
@@ -8888,6 +9338,15 @@ typedef struct test_structs_layout_OddArraysMut {
     uint8_t *data;
     size_t len;
 } test_structs_layout_OddArraysMut;
+
+/** The fixed-size fields of a `structs.layout.OddArrays`, in its C value or in its mut alike. */
+typedef struct test_structs_layout_OddArraysViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_layout_OddArrays *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_layout_OddArraysMut mut;
+} test_structs_layout_OddArraysViewMut;
 
 /** The valid encoded bytes of a `structs.lists.ListFields`, read in place. */
 typedef struct test_structs_lists_ListFieldsRef {
@@ -8908,6 +9367,15 @@ typedef struct test_structs_lists_ListFieldsMut {
     size_t len;
 } test_structs_lists_ListFieldsMut;
 
+/** The fixed-size fields of a `structs.lists.ListFields`, in its C value or in its mut alike. */
+typedef struct test_structs_lists_ListFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_lists_ListFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_lists_ListFieldsMut mut;
+} test_structs_lists_ListFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.lists.Tree`, read in place. */
 typedef struct test_structs_lists_TreeRef {
     const uint8_t *data;
@@ -8926,6 +9394,15 @@ typedef struct test_structs_lists_TreeMut {
     uint8_t *data;
     size_t len;
 } test_structs_lists_TreeMut;
+
+/** The fixed-size fields of a `structs.lists.Tree`, in its C value or in its mut alike. */
+typedef struct test_structs_lists_TreeViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_lists_Tree *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_lists_TreeMut mut;
+} test_structs_lists_TreeViewMut;
 
 /** The valid encoded bytes of a `structs.maps.MapFields`, read in place. */
 typedef struct test_structs_maps_MapFieldsRef {
@@ -8946,6 +9423,15 @@ typedef struct test_structs_maps_MapFieldsMut {
     size_t len;
 } test_structs_maps_MapFieldsMut;
 
+/** The fixed-size fields of a `structs.maps.MapFields`, in its C value or in its mut alike. */
+typedef struct test_structs_maps_MapFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_maps_MapFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_maps_MapFieldsMut mut;
+} test_structs_maps_MapFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.names.FunctionNames`, read in place. */
 typedef struct test_structs_names_FunctionNamesRef {
     const uint8_t *data;
@@ -8964,6 +9450,15 @@ typedef struct test_structs_names_FunctionNamesMut {
     uint8_t *data;
     size_t len;
 } test_structs_names_FunctionNamesMut;
+
+/** The fixed-size fields of a `structs.names.FunctionNames`, in its C value or in its mut alike. */
+typedef struct test_structs_names_FunctionNamesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_names_FunctionNames *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_names_FunctionNamesMut mut;
+} test_structs_names_FunctionNamesViewMut;
 
 /** The valid encoded bytes of a `structs.names.KeywordNames`, read in place. */
 typedef struct test_structs_names_KeywordNamesRef {
@@ -8984,6 +9479,15 @@ typedef struct test_structs_names_KeywordNamesMut {
     size_t len;
 } test_structs_names_KeywordNamesMut;
 
+/** The fixed-size fields of a `structs.names.KeywordNames`, in its C value or in its mut alike. */
+typedef struct test_structs_names_KeywordNamesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_names_KeywordNames *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_names_KeywordNamesMut mut;
+} test_structs_names_KeywordNamesViewMut;
+
 /** The valid encoded bytes of a `structs.names.ClearNames`, read in place. */
 typedef struct test_structs_names_ClearNamesRef {
     const uint8_t *data;
@@ -9002,6 +9506,15 @@ typedef struct test_structs_names_ClearNamesMut {
     uint8_t *data;
     size_t len;
 } test_structs_names_ClearNamesMut;
+
+/** The fixed-size fields of a `structs.names.ClearNames`, in its C value or in its mut alike. */
+typedef struct test_structs_names_ClearNamesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_names_ClearNames *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_names_ClearNamesMut mut;
+} test_structs_names_ClearNamesViewMut;
 
 /** The valid encoded bytes of a `structs.nested.Point`, read in place. */
 typedef struct test_structs_nested_PointRef {
@@ -9022,6 +9535,15 @@ typedef struct test_structs_nested_PointMut {
     size_t len;
 } test_structs_nested_PointMut;
 
+/** The fixed-size fields of a `structs.nested.Point`, in its C value or in its mut alike. */
+typedef struct test_structs_nested_PointViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_nested_Point *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_nested_PointMut mut;
+} test_structs_nested_PointViewMut;
+
 /** The valid encoded bytes of a `structs.nested.StructFields`, read in place. */
 typedef struct test_structs_nested_StructFieldsRef {
     const uint8_t *data;
@@ -9040,6 +9562,15 @@ typedef struct test_structs_nested_StructFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_nested_StructFieldsMut;
+
+/** The fixed-size fields of a `structs.nested.StructFields`, in its C value or in its mut alike. */
+typedef struct test_structs_nested_StructFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_nested_StructFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_nested_StructFieldsMut mut;
+} test_structs_nested_StructFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.optional_fields.GeneralFields`, read in place. */
 typedef struct test_structs_optional_fields_GeneralFieldsRef {
@@ -9060,6 +9591,15 @@ typedef struct test_structs_optional_fields_GeneralFieldsMut {
     size_t len;
 } test_structs_optional_fields_GeneralFieldsMut;
 
+/** The fixed-size fields of a `structs.optional_fields.GeneralFields`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_fields_GeneralFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_fields_GeneralFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_fields_GeneralFieldsMut mut;
+} test_structs_optional_fields_GeneralFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.optional_fields.IntegerFields`, read in place. */
 typedef struct test_structs_optional_fields_IntegerFieldsRef {
     const uint8_t *data;
@@ -9078,6 +9618,15 @@ typedef struct test_structs_optional_fields_IntegerFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_optional_fields_IntegerFieldsMut;
+
+/** The fixed-size fields of a `structs.optional_fields.IntegerFields`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_fields_IntegerFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_fields_IntegerFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_fields_IntegerFieldsMut mut;
+} test_structs_optional_fields_IntegerFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.optional_fields.FloatFields`, read in place. */
 typedef struct test_structs_optional_fields_FloatFieldsRef {
@@ -9098,6 +9647,15 @@ typedef struct test_structs_optional_fields_FloatFieldsMut {
     size_t len;
 } test_structs_optional_fields_FloatFieldsMut;
 
+/** The fixed-size fields of a `structs.optional_fields.FloatFields`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_fields_FloatFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_fields_FloatFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_fields_FloatFieldsMut mut;
+} test_structs_optional_fields_FloatFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.optional_fields.TimeFields`, read in place. */
 typedef struct test_structs_optional_fields_TimeFieldsRef {
     const uint8_t *data;
@@ -9116,6 +9674,15 @@ typedef struct test_structs_optional_fields_TimeFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_optional_fields_TimeFieldsMut;
+
+/** The fixed-size fields of a `structs.optional_fields.TimeFields`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_fields_TimeFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_fields_TimeFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_fields_TimeFieldsMut mut;
+} test_structs_optional_fields_TimeFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.optional_fields.ListFields`, read in place. */
 typedef struct test_structs_optional_fields_ListFieldsRef {
@@ -9136,6 +9703,15 @@ typedef struct test_structs_optional_fields_ListFieldsMut {
     size_t len;
 } test_structs_optional_fields_ListFieldsMut;
 
+/** The fixed-size fields of a `structs.optional_fields.ListFields`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_fields_ListFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_fields_ListFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_fields_ListFieldsMut mut;
+} test_structs_optional_fields_ListFieldsViewMut;
+
 /** The valid encoded bytes of a `structs.optional_fields.NamedFields`, read in place. */
 typedef struct test_structs_optional_fields_NamedFieldsRef {
     const uint8_t *data;
@@ -9154,6 +9730,15 @@ typedef struct test_structs_optional_fields_NamedFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_optional_fields_NamedFieldsMut;
+
+/** The fixed-size fields of a `structs.optional_fields.NamedFields`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_fields_NamedFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_fields_NamedFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_fields_NamedFieldsMut mut;
+} test_structs_optional_fields_NamedFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.optional_values.Shape`, read in place. */
 typedef struct test_structs_optional_values_ShapeRef {
@@ -9187,6 +9772,15 @@ typedef struct test_structs_optional_values_OptionalValuesMut {
     size_t len;
 } test_structs_optional_values_OptionalValuesMut;
 
+/** The fixed-size fields of a `structs.optional_values.OptionalValues`, in its C value or in its mut alike. */
+typedef struct test_structs_optional_values_OptionalValuesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_optional_values_OptionalValues *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_optional_values_OptionalValuesMut mut;
+} test_structs_optional_values_OptionalValuesViewMut;
+
 /** The valid encoded bytes of a `structs.plain.Vector`, read in place. */
 typedef struct test_structs_plain_VectorRef {
     const uint8_t *data;
@@ -9205,6 +9799,15 @@ typedef struct test_structs_plain_VectorMut {
     uint8_t *data;
     size_t len;
 } test_structs_plain_VectorMut;
+
+/** The fixed-size fields of a `structs.plain.Vector`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_VectorViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Vector *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_VectorMut mut;
+} test_structs_plain_VectorViewMut;
 
 /** The valid encoded bytes of a `structs.plain.Triangle`, read in place. */
 typedef struct test_structs_plain_TriangleRef {
@@ -9225,6 +9828,15 @@ typedef struct test_structs_plain_TriangleMut {
     size_t len;
 } test_structs_plain_TriangleMut;
 
+/** The fixed-size fields of a `structs.plain.Triangle`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_TriangleViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Triangle *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_TriangleMut mut;
+} test_structs_plain_TriangleViewMut;
+
 /** The valid encoded bytes of a `structs.plain.Weighted`, read in place. */
 typedef struct test_structs_plain_WeightedRef {
     const uint8_t *data;
@@ -9243,6 +9855,15 @@ typedef struct test_structs_plain_WeightedMut {
     uint8_t *data;
     size_t len;
 } test_structs_plain_WeightedMut;
+
+/** The fixed-size fields of a `structs.plain.Weighted`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_WeightedViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Weighted *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_WeightedMut mut;
+} test_structs_plain_WeightedViewMut;
 
 /** The valid encoded bytes of a `structs.plain.Glyph`, read in place. */
 typedef struct test_structs_plain_GlyphRef {
@@ -9263,6 +9884,15 @@ typedef struct test_structs_plain_GlyphMut {
     size_t len;
 } test_structs_plain_GlyphMut;
 
+/** The fixed-size fields of a `structs.plain.Glyph`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_GlyphViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Glyph *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_GlyphMut mut;
+} test_structs_plain_GlyphViewMut;
+
 /** The valid encoded bytes of a `structs.plain.Letters`, read in place. */
 typedef struct test_structs_plain_LettersRef {
     const uint8_t *data;
@@ -9281,6 +9911,15 @@ typedef struct test_structs_plain_LettersMut {
     uint8_t *data;
     size_t len;
 } test_structs_plain_LettersMut;
+
+/** The fixed-size fields of a `structs.plain.Letters`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_LettersViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Letters *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_LettersMut mut;
+} test_structs_plain_LettersViewMut;
 
 /** The valid encoded bytes of a `structs.plain.Wide`, read in place. */
 typedef struct test_structs_plain_WideRef {
@@ -9301,6 +9940,15 @@ typedef struct test_structs_plain_WideMut {
     size_t len;
 } test_structs_plain_WideMut;
 
+/** The fixed-size fields of a `structs.plain.Wide`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_WideViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Wide *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_WideMut mut;
+} test_structs_plain_WideViewMut;
+
 /** The valid encoded bytes of a `structs.plain.Padded`, read in place. */
 typedef struct test_structs_plain_PaddedRef {
     const uint8_t *data;
@@ -9319,6 +9967,15 @@ typedef struct test_structs_plain_PaddedMut {
     uint8_t *data;
     size_t len;
 } test_structs_plain_PaddedMut;
+
+/** The fixed-size fields of a `structs.plain.Padded`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_PaddedViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_Padded *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_PaddedMut mut;
+} test_structs_plain_PaddedViewMut;
 
 /** The valid encoded bytes of a `structs.plain.PlainLists`, read in place. */
 typedef struct test_structs_plain_PlainListsRef {
@@ -9339,6 +9996,15 @@ typedef struct test_structs_plain_PlainListsMut {
     size_t len;
 } test_structs_plain_PlainListsMut;
 
+/** The fixed-size fields of a `structs.plain.PlainLists`, in its C value or in its mut alike. */
+typedef struct test_structs_plain_PlainListsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_plain_PlainLists *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_plain_PlainListsMut mut;
+} test_structs_plain_PlainListsViewMut;
+
 /** The valid encoded bytes of a `structs.sets.SetFields`, read in place. */
 typedef struct test_structs_sets_SetFieldsRef {
     const uint8_t *data;
@@ -9357,6 +10023,15 @@ typedef struct test_structs_sets_SetFieldsMut {
     uint8_t *data;
     size_t len;
 } test_structs_sets_SetFieldsMut;
+
+/** The fixed-size fields of a `structs.sets.SetFields`, in its C value or in its mut alike. */
+typedef struct test_structs_sets_SetFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_sets_SetFields *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_sets_SetFieldsMut mut;
+} test_structs_sets_SetFieldsViewMut;
 
 /** The valid encoded bytes of a `structs.types.SpecialTypes`, read in place. */
 typedef struct test_structs_types_SpecialTypesRef {
@@ -9377,6 +10052,15 @@ typedef struct test_structs_types_SpecialTypesMut {
     size_t len;
 } test_structs_types_SpecialTypesMut;
 
+/** The fixed-size fields of a `structs.types.SpecialTypes`, in its C value or in its mut alike. */
+typedef struct test_structs_types_SpecialTypesViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_structs_types_SpecialTypes *value;
+
+    /** The mut, when there is no C value. */
+    test_structs_types_SpecialTypesMut mut;
+} test_structs_types_SpecialTypesViewMut;
+
 /** The valid encoded bytes of a `time_of_day.Hours`, read in place. */
 typedef struct test_time_of_day_HoursRef {
     const uint8_t *data;
@@ -9396,6 +10080,15 @@ typedef struct test_time_of_day_HoursMut {
     size_t len;
 } test_time_of_day_HoursMut;
 
+/** The fixed-size fields of a `time_of_day.Hours`, in its C value or in its mut alike. */
+typedef struct test_time_of_day_HoursViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_time_of_day_Hours *value;
+
+    /** The mut, when there is no C value. */
+    test_time_of_day_HoursMut mut;
+} test_time_of_day_HoursViewMut;
+
 /** The valid encoded bytes of a `time_of_day.TimeOfDayFields`, read in place. */
 typedef struct test_time_of_day_TimeOfDayFieldsRef {
     const uint8_t *data;
@@ -9414,6 +10107,15 @@ typedef struct test_time_of_day_TimeOfDayFieldsMut {
     uint8_t *data;
     size_t len;
 } test_time_of_day_TimeOfDayFieldsMut;
+
+/** The fixed-size fields of a `time_of_day.TimeOfDayFields`, in its C value or in its mut alike. */
+typedef struct test_time_of_day_TimeOfDayFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_time_of_day_TimeOfDayFields *value;
+
+    /** The mut, when there is no C value. */
+    test_time_of_day_TimeOfDayFieldsMut mut;
+} test_time_of_day_TimeOfDayFieldsViewMut;
 
 /** The valid encoded bytes of a `time_of_day.TimeOfDayMessage`, read in place. */
 typedef struct test_time_of_day_TimeOfDayMessageRef {
@@ -9563,6 +10265,15 @@ typedef struct test_variants_fields_VariantFieldsMut {
     uint8_t *data;
     size_t len;
 } test_variants_fields_VariantFieldsMut;
+
+/** The fixed-size fields of a `variants.fields.VariantFields`, in its C value or in its mut alike. */
+typedef struct test_variants_fields_VariantFieldsViewMut {
+    /** The C value, or `NULL` for the mut. */
+    test_variants_fields_VariantFields *value;
+
+    /** The mut, when there is no C value. */
+    test_variants_fields_VariantFieldsMut mut;
+} test_variants_fields_VariantFieldsViewMut;
 
 /** The valid encoded bytes of a `variants.fields.VariantMessage`, read in place. */
 typedef struct test_variants_fields_VariantMessageRef {
@@ -14200,6 +14911,56 @@ static inline pp_error test_boxing_PointMut_set_y(test_boxing_PointMut mut, int3
     return pp_mut_set_struct_field(&test_boxing_Point_type, mut.data, mut.len, 1, &value);
 }
 
+static inline test_boxing_PointViewMut test_boxing_Point_view_mut(test_boxing_Point *value) {
+    test_boxing_PointViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_PointViewMut test_boxing_PointBuf_view_mut(test_boxing_PointBuf *buf) {
+    test_boxing_PointViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_PointBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_PointViewMut test_boxing_PointMut_view_mut(test_boxing_PointMut mut) {
+    test_boxing_PointViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_PointViewMut_set_x(
+    test_boxing_PointViewMut view,
+    int32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_Point_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_boxing_PointViewMut_set_y(
+    test_boxing_PointViewMut view,
+    int32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_Point_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_boxing_BoxedFields_type;
 
 static inline pp_error test_boxing_BoxedFields_encoded_len(
@@ -14439,6 +15200,22 @@ static inline pp_error test_boxing_BoxedFieldsBuf_set_five(
     return pp_buf_set_struct_field(&test_boxing_BoxedFields_type, buf, 4, &value);
 }
 
+static inline pp_error test_boxing_BoxedFieldsBuf_set_three_at(
+    test_boxing_BoxedFieldsBuf *buf,
+    size_t index,
+    uint16_t value
+) {
+    return pp_buf_set_element(&test_boxing_BoxedFields_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_boxing_BoxedFieldsBuf_set_four_at(
+    test_boxing_BoxedFieldsBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_boxing_BoxedFields_type, buf, 3, index, &value);
+}
+
 static inline pp_error test_boxing_BoxedFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -14503,6 +15280,127 @@ static inline pp_error test_boxing_BoxedFieldsMut_set_five(
     test_boxing_Color value
 ) {
     return pp_mut_set_struct_field(&test_boxing_BoxedFields_type, mut.data, mut.len, 4, &value);
+}
+
+static inline pp_error test_boxing_BoxedFieldsMut_set_three_at(
+    test_boxing_BoxedFieldsMut mut,
+    size_t index,
+    uint16_t value
+) {
+    return pp_mut_set_element(&test_boxing_BoxedFields_type, mut.data, mut.len, 2, index, &value);
+}
+
+static inline test_boxing_BoxedFieldsViewMut test_boxing_BoxedFields_view_mut(
+    test_boxing_BoxedFields *value
+) {
+    test_boxing_BoxedFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_BoxedFieldsViewMut test_boxing_BoxedFieldsBuf_view_mut(
+    test_boxing_BoxedFieldsBuf *buf
+) {
+    test_boxing_BoxedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_BoxedFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_BoxedFieldsViewMut test_boxing_BoxedFieldsMut_view_mut(
+    test_boxing_BoxedFieldsMut mut
+) {
+    test_boxing_BoxedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_BoxedFieldsViewMut_set_one(
+    test_boxing_BoxedFieldsViewMut view,
+    test_boxing_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_BoxedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_boxing_BoxedFieldsViewMut_set_two(
+    test_boxing_BoxedFieldsViewMut view,
+    test_boxing_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_BoxedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_boxing_BoxedFieldsViewMut_clear_two(
+    test_boxing_BoxedFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_BoxedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_boxing_BoxedFieldsViewMut_set_three(
+    test_boxing_BoxedFieldsViewMut view,
+    uint16_t *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_BoxedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        value
+    );
+}
+
+static inline pp_error test_boxing_BoxedFieldsViewMut_set_five(
+    test_boxing_BoxedFieldsViewMut view,
+    test_boxing_Color value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_BoxedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_boxing_BoxedFieldsViewMut_set_three_at(
+    test_boxing_BoxedFieldsViewMut view,
+    size_t index,
+    uint16_t value
+) {
+    return pp_view_mut_set_element(
+        &test_boxing_BoxedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        index,
+        &value
+    );
 }
 
 extern const pp_type test_boxing_BoxedPoint_type;
@@ -14716,6 +15614,48 @@ static inline pp_error test_boxing_BoxedPointMut_set_point(
     return pp_mut_set_struct_field(&test_boxing_BoxedPoint_type, mut.data, mut.len, 0, value);
 }
 
+static inline test_boxing_BoxedPointViewMut test_boxing_BoxedPoint_view_mut(
+    test_boxing_BoxedPoint *value
+) {
+    test_boxing_BoxedPointViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_BoxedPointViewMut test_boxing_BoxedPointBuf_view_mut(
+    test_boxing_BoxedPointBuf *buf
+) {
+    test_boxing_BoxedPointViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_BoxedPointBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_BoxedPointViewMut test_boxing_BoxedPointMut_view_mut(
+    test_boxing_BoxedPointMut mut
+) {
+    test_boxing_BoxedPointViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_BoxedPointViewMut_set_point(
+    test_boxing_BoxedPointViewMut view,
+    test_boxing_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_BoxedPoint_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
 extern const pp_type test_boxing_BoxedPoints_type;
 
 static inline pp_error test_boxing_BoxedPoints_encoded_len(
@@ -14886,6 +15826,14 @@ static inline pp_error test_boxing_BoxedPointsBuf_set_points(
     return pp_buf_set_struct_field(&test_boxing_BoxedPoints_type, buf, 0, value);
 }
 
+static inline pp_error test_boxing_BoxedPointsBuf_set_points_at(
+    test_boxing_BoxedPointsBuf *buf,
+    size_t index,
+    const test_boxing_BoxedPoint *value
+) {
+    return pp_buf_set_element(&test_boxing_BoxedPoints_type, buf, 0, index, value);
+}
+
 static inline pp_error test_boxing_BoxedPointsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -14918,6 +15866,34 @@ static inline pp_error test_boxing_BoxedPointsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_boxing_BoxedPointsViewMut test_boxing_BoxedPoints_view_mut(
+    test_boxing_BoxedPoints *value
+) {
+    test_boxing_BoxedPointsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_BoxedPointsViewMut test_boxing_BoxedPointsBuf_view_mut(
+    test_boxing_BoxedPointsBuf *buf
+) {
+    test_boxing_BoxedPointsViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_BoxedPointsBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_BoxedPointsViewMut test_boxing_BoxedPointsMut_view_mut(
+    test_boxing_BoxedPointsMut mut
+) {
+    test_boxing_BoxedPointsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_boxing_Node_type;
@@ -15132,6 +16108,42 @@ static inline pp_error test_boxing_NodeMut_set_value(test_boxing_NodeMut mut, ui
     return pp_mut_set_struct_field(&test_boxing_Node_type, mut.data, mut.len, 0, &value);
 }
 
+static inline test_boxing_NodeViewMut test_boxing_Node_view_mut(test_boxing_Node *value) {
+    test_boxing_NodeViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_NodeViewMut test_boxing_NodeBuf_view_mut(test_boxing_NodeBuf *buf) {
+    test_boxing_NodeViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_NodeBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_NodeViewMut test_boxing_NodeMut_view_mut(test_boxing_NodeMut mut) {
+    test_boxing_NodeViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_NodeViewMut_set_value(
+    test_boxing_NodeViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_Node_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type test_boxing_Fork_type;
 
 static inline pp_error test_boxing_Fork_encoded_len(const test_boxing_Fork *value, size_t *len) {
@@ -15310,6 +16322,14 @@ static inline pp_error test_boxing_ForkBuf_clear_branches(test_boxing_ForkBuf *b
     return pp_buf_set_struct_field(&test_boxing_Fork_type, buf, 1, NULL);
 }
 
+static inline pp_error test_boxing_ForkBuf_set_branches_at(
+    test_boxing_ForkBuf *buf,
+    size_t index,
+    const test_boxing_Fork *value
+) {
+    return pp_buf_set_element(&test_boxing_Fork_type, buf, 1, index, value);
+}
+
 static inline pp_error test_boxing_ForkMut_new(
     uint8_t *bytes,
     size_t len,
@@ -15344,6 +16364,42 @@ static inline pp_error test_boxing_ForkMut_encode(
 
 static inline pp_error test_boxing_ForkMut_set_value(test_boxing_ForkMut mut, uint32_t value) {
     return pp_mut_set_struct_field(&test_boxing_Fork_type, mut.data, mut.len, 0, &value);
+}
+
+static inline test_boxing_ForkViewMut test_boxing_Fork_view_mut(test_boxing_Fork *value) {
+    test_boxing_ForkViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_ForkViewMut test_boxing_ForkBuf_view_mut(test_boxing_ForkBuf *buf) {
+    test_boxing_ForkViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_ForkBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_ForkViewMut test_boxing_ForkMut_view_mut(test_boxing_ForkMut mut) {
+    test_boxing_ForkViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_ForkViewMut_set_value(
+    test_boxing_ForkViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_Fork_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 extern const pp_type test_boxing_BoxedMessage_type;
@@ -15576,6 +16632,14 @@ static inline pp_error test_boxing_BoxedMessageBuf_set_three(
 
 static inline pp_error test_boxing_BoxedMessageBuf_clear_three(test_boxing_BoxedMessageBuf *buf) {
     return pp_buf_set_message_field(&test_boxing_BoxedMessage_type, buf, 3, NULL);
+}
+
+static inline pp_error test_boxing_BoxedMessageBuf_set_two_at(
+    test_boxing_BoxedMessageBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_boxing_BoxedMessage_type, buf, 2, index, &value);
 }
 
 extern const pp_type test_boxing_Tree_type;
@@ -16441,6 +17505,14 @@ static inline pp_error test_boxing_LargeStructBuf_set_large(
     return pp_buf_set_struct_field(&test_boxing_LargeStruct_type, buf, 0, value);
 }
 
+static inline pp_error test_boxing_LargeStructBuf_set_large_at(
+    test_boxing_LargeStructBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_boxing_LargeStruct_type, buf, 0, index, &value);
+}
+
 static inline pp_error test_boxing_LargeStructMut_new(
     uint8_t *bytes,
     size_t len,
@@ -16480,6 +17552,72 @@ static inline pp_error test_boxing_LargeStructMut_set_large(
     const uint8_t *value
 ) {
     return pp_mut_set_struct_field(&test_boxing_LargeStruct_type, mut.data, mut.len, 0, value);
+}
+
+static inline pp_error test_boxing_LargeStructMut_set_large_at(
+    test_boxing_LargeStructMut mut,
+    size_t index,
+    uint8_t value
+) {
+    return pp_mut_set_element(&test_boxing_LargeStruct_type, mut.data, mut.len, 0, index, &value);
+}
+
+static inline test_boxing_LargeStructViewMut test_boxing_LargeStruct_view_mut(
+    test_boxing_LargeStruct *value
+) {
+    test_boxing_LargeStructViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_LargeStructViewMut test_boxing_LargeStructBuf_view_mut(
+    test_boxing_LargeStructBuf *buf
+) {
+    test_boxing_LargeStructViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_LargeStructBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_LargeStructViewMut test_boxing_LargeStructMut_view_mut(
+    test_boxing_LargeStructMut mut
+) {
+    test_boxing_LargeStructViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_LargeStructViewMut_set_large(
+    test_boxing_LargeStructViewMut view,
+    uint8_t *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_LargeStruct_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_boxing_LargeStructViewMut_set_large_at(
+    test_boxing_LargeStructViewMut view,
+    size_t index,
+    uint8_t value
+) {
+    return pp_view_mut_set_element(
+        &test_boxing_LargeStruct_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        index,
+        &value
+    );
 }
 
 extern const pp_type test_boxing_LargeMessage_type;
@@ -16660,6 +17798,14 @@ static inline pp_error test_boxing_LargeMessageBuf_set_large(
 
 static inline pp_error test_boxing_LargeMessageBuf_clear_large(test_boxing_LargeMessageBuf *buf) {
     return pp_buf_set_message_field(&test_boxing_LargeMessage_type, buf, 1, NULL);
+}
+
+static inline pp_error test_boxing_LargeMessageBuf_set_large_at(
+    test_boxing_LargeMessageBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_boxing_LargeMessage_type, buf, 1, index, &value);
 }
 
 extern const pp_type test_boxing_LargeVariant_type;
@@ -17238,6 +18384,42 @@ static inline pp_error test_boxing_LinkMut_set_value(test_boxing_LinkMut mut, ui
     return pp_mut_set_struct_field(&test_boxing_Link_type, mut.data, mut.len, 0, &value);
 }
 
+static inline test_boxing_LinkViewMut test_boxing_Link_view_mut(test_boxing_Link *value) {
+    test_boxing_LinkViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_boxing_LinkViewMut test_boxing_LinkBuf_view_mut(test_boxing_LinkBuf *buf) {
+    test_boxing_LinkViewMut view;
+    view.value = NULL;
+    view.mut = test_boxing_LinkBuf_mut(buf);
+    return view;
+}
+
+static inline test_boxing_LinkViewMut test_boxing_LinkMut_view_mut(test_boxing_LinkMut mut) {
+    test_boxing_LinkViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_boxing_LinkViewMut_set_value(
+    test_boxing_LinkViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_boxing_Link_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type test_deprecated_OldPoint_type;
 
 static inline pp_error test_deprecated_OldPoint_encoded_len(
@@ -17446,6 +18628,48 @@ static inline pp_error test_deprecated_OldPointMut_set_x(
     uint8_t value
 ) {
     return pp_mut_set_struct_field(&test_deprecated_OldPoint_type, mut.data, mut.len, 0, &value);
+}
+
+static inline test_deprecated_OldPointViewMut test_deprecated_OldPoint_view_mut(
+    test_deprecated_OldPoint *value
+) {
+    test_deprecated_OldPointViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_deprecated_OldPointViewMut test_deprecated_OldPointBuf_view_mut(
+    test_deprecated_OldPointBuf *buf
+) {
+    test_deprecated_OldPointViewMut view;
+    view.value = NULL;
+    view.mut = test_deprecated_OldPointBuf_mut(buf);
+    return view;
+}
+
+static inline test_deprecated_OldPointViewMut test_deprecated_OldPointMut_view_mut(
+    test_deprecated_OldPointMut mut
+) {
+    test_deprecated_OldPointViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_deprecated_OldPointViewMut_set_x(
+    test_deprecated_OldPointViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_deprecated_OldPoint_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 extern const pp_type test_deprecated_Holder_type;
@@ -17659,6 +18883,48 @@ static inline pp_error test_deprecated_HolderMut_set_point(
     return pp_mut_set_struct_field(&test_deprecated_Holder_type, mut.data, mut.len, 0, value);
 }
 
+static inline test_deprecated_HolderViewMut test_deprecated_Holder_view_mut(
+    test_deprecated_Holder *value
+) {
+    test_deprecated_HolderViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_deprecated_HolderViewMut test_deprecated_HolderBuf_view_mut(
+    test_deprecated_HolderBuf *buf
+) {
+    test_deprecated_HolderViewMut view;
+    view.value = NULL;
+    view.mut = test_deprecated_HolderBuf_mut(buf);
+    return view;
+}
+
+static inline test_deprecated_HolderViewMut test_deprecated_HolderMut_view_mut(
+    test_deprecated_HolderMut mut
+) {
+    test_deprecated_HolderViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_deprecated_HolderViewMut_set_point(
+    test_deprecated_HolderViewMut view,
+    const test_deprecated_OldPoint *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_deprecated_Holder_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
 extern const pp_type test_deprecated_Sizes_type;
 
 static inline pp_error test_deprecated_Sizes_encoded_len(
@@ -17855,6 +19121,14 @@ static inline pp_error test_deprecated_SizesBuf_set_old_names(
     return pp_buf_set_struct_field(&test_deprecated_Sizes_type, buf, 2, value);
 }
 
+static inline pp_error test_deprecated_SizesBuf_set_old_names_at(
+    test_deprecated_SizesBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_deprecated_Sizes_type, buf, 2, index, &value);
+}
+
 static inline pp_error test_deprecated_SizesMut_new(
     uint8_t *bytes,
     size_t len,
@@ -17899,6 +19173,62 @@ static inline pp_error test_deprecated_SizesMut_set_old_width(
     uint8_t value
 ) {
     return pp_mut_set_struct_field(&test_deprecated_Sizes_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_deprecated_SizesViewMut test_deprecated_Sizes_view_mut(
+    test_deprecated_Sizes *value
+) {
+    test_deprecated_SizesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_deprecated_SizesViewMut test_deprecated_SizesBuf_view_mut(
+    test_deprecated_SizesBuf *buf
+) {
+    test_deprecated_SizesViewMut view;
+    view.value = NULL;
+    view.mut = test_deprecated_SizesBuf_mut(buf);
+    return view;
+}
+
+static inline test_deprecated_SizesViewMut test_deprecated_SizesMut_view_mut(
+    test_deprecated_SizesMut mut
+) {
+    test_deprecated_SizesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_deprecated_SizesViewMut_set_width(
+    test_deprecated_SizesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_deprecated_Sizes_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_deprecated_SizesViewMut_set_old_width(
+    test_deprecated_SizesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_deprecated_Sizes_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_deprecated_OldLabel_type;
@@ -18779,6 +20109,48 @@ static inline pp_error test_deprecated_KeywordMut_set_deprecated(
     return pp_mut_set_struct_field(&test_deprecated_Keyword_type, mut.data, mut.len, 0, &value);
 }
 
+static inline test_deprecated_KeywordViewMut test_deprecated_Keyword_view_mut(
+    test_deprecated_Keyword *value
+) {
+    test_deprecated_KeywordViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_deprecated_KeywordViewMut test_deprecated_KeywordBuf_view_mut(
+    test_deprecated_KeywordBuf *buf
+) {
+    test_deprecated_KeywordViewMut view;
+    view.value = NULL;
+    view.mut = test_deprecated_KeywordBuf_mut(buf);
+    return view;
+}
+
+static inline test_deprecated_KeywordViewMut test_deprecated_KeywordMut_view_mut(
+    test_deprecated_KeywordMut mut
+) {
+    test_deprecated_KeywordViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_deprecated_KeywordViewMut_set_deprecated(
+    test_deprecated_KeywordViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_deprecated_Keyword_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type test_enums_cases_NoCases_type;
 
 static inline pp_error test_enums_cases_NoCases_encoded_len(
@@ -19581,6 +20953,103 @@ static inline pp_error test_enums_fields_EnumFieldsMut_set_four(
     );
 }
 
+static inline test_enums_fields_EnumFieldsViewMut test_enums_fields_EnumFields_view_mut(
+    test_enums_fields_EnumFields *value
+) {
+    test_enums_fields_EnumFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_enums_fields_EnumFieldsViewMut test_enums_fields_EnumFieldsBuf_view_mut(
+    test_enums_fields_EnumFieldsBuf *buf
+) {
+    test_enums_fields_EnumFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_enums_fields_EnumFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_enums_fields_EnumFieldsViewMut test_enums_fields_EnumFieldsMut_view_mut(
+    test_enums_fields_EnumFieldsMut mut
+) {
+    test_enums_fields_EnumFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_enums_fields_EnumFieldsViewMut_set_one(
+    test_enums_fields_EnumFieldsViewMut view,
+    test_enums_colors_Color value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumFieldsViewMut_set_two(
+    test_enums_fields_EnumFieldsViewMut view,
+    test_enums_colors_Color value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumFieldsViewMut_clear_two(
+    test_enums_fields_EnumFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_enums_fields_EnumFieldsViewMut_set_three(
+    test_enums_fields_EnumFieldsViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumFieldsViewMut_set_four(
+    test_enums_fields_EnumFieldsViewMut view,
+    test_enums_colors_Level value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
 extern const pp_type test_enums_fields_EnumCollections_type;
 
 static inline pp_error test_enums_fields_EnumCollections_encoded_len(
@@ -19830,6 +21299,46 @@ static inline pp_error test_enums_fields_EnumCollectionsBuf_clear_four(
     return pp_buf_set_struct_field(&test_enums_fields_EnumCollections_type, buf, 3, NULL);
 }
 
+static inline pp_error test_enums_fields_EnumCollectionsBuf_set_one_at(
+    test_enums_fields_EnumCollectionsBuf *buf,
+    size_t index,
+    test_enums_colors_Color value
+) {
+    return pp_buf_set_element(&test_enums_fields_EnumCollections_type, buf, 0, index, &value);
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsBuf_set_two_at(
+    test_enums_fields_EnumCollectionsBuf *buf,
+    size_t index,
+    test_enums_colors_Color value
+) {
+    return pp_buf_set_element(&test_enums_fields_EnumCollections_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsBuf_set_three_entry(
+    test_enums_fields_EnumCollectionsBuf *buf,
+    test_enums_colors_Level key,
+    test_enums_colors_Color value
+) {
+    return pp_buf_set_entry(&test_enums_fields_EnumCollections_type, buf, 2, &key, &value);
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsBuf_remove_three_entry(
+    test_enums_fields_EnumCollectionsBuf *buf,
+    test_enums_colors_Level key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_enums_fields_EnumCollections_type, buf, 2, &key, removed);
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsBuf_set_four_at(
+    test_enums_fields_EnumCollectionsBuf *buf,
+    size_t index,
+    test_enums_colors_Level value
+) {
+    return pp_buf_set_element(&test_enums_fields_EnumCollections_type, buf, 3, index, &value);
+}
+
 static inline pp_error test_enums_fields_EnumCollectionsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -19899,6 +21408,135 @@ static inline pp_error test_enums_fields_EnumCollectionsMut_clear_four(
         mut.len,
         3,
         NULL
+    );
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsMut_set_two_at(
+    test_enums_fields_EnumCollectionsMut mut,
+    size_t index,
+    test_enums_colors_Color value
+) {
+    return pp_mut_set_element(
+        &test_enums_fields_EnumCollections_type,
+        mut.data,
+        mut.len,
+        1,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsMut_set_four_at(
+    test_enums_fields_EnumCollectionsMut mut,
+    size_t index,
+    test_enums_colors_Level value
+) {
+    return pp_mut_set_element(
+        &test_enums_fields_EnumCollections_type,
+        mut.data,
+        mut.len,
+        3,
+        index,
+        &value
+    );
+}
+
+static inline test_enums_fields_EnumCollectionsViewMut test_enums_fields_EnumCollections_view_mut(
+    test_enums_fields_EnumCollections *value
+) {
+    test_enums_fields_EnumCollectionsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_enums_fields_EnumCollectionsViewMut
+test_enums_fields_EnumCollectionsBuf_view_mut(test_enums_fields_EnumCollectionsBuf *buf) {
+    test_enums_fields_EnumCollectionsViewMut view;
+    view.value = NULL;
+    view.mut = test_enums_fields_EnumCollectionsBuf_mut(buf);
+    return view;
+}
+
+static inline test_enums_fields_EnumCollectionsViewMut
+test_enums_fields_EnumCollectionsMut_view_mut(test_enums_fields_EnumCollectionsMut mut) {
+    test_enums_fields_EnumCollectionsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsViewMut_set_two(
+    test_enums_fields_EnumCollectionsViewMut view,
+    const test_enums_colors_Color *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumCollections_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsViewMut_set_four(
+    test_enums_fields_EnumCollectionsViewMut view,
+    const test_enums_colors_Level *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumCollections_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsViewMut_clear_four(
+    test_enums_fields_EnumCollectionsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_enums_fields_EnumCollections_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsViewMut_set_two_at(
+    test_enums_fields_EnumCollectionsViewMut view,
+    size_t index,
+    test_enums_colors_Color value
+) {
+    return pp_view_mut_set_element(
+        &test_enums_fields_EnumCollections_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_enums_fields_EnumCollectionsViewMut_set_four_at(
+    test_enums_fields_EnumCollectionsViewMut view,
+    size_t index,
+    test_enums_colors_Level value
+) {
+    return pp_view_mut_set_element(
+        &test_enums_fields_EnumCollections_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        index,
+        &value
     );
 }
 
@@ -20143,6 +21781,30 @@ static inline pp_error test_enums_fields_EnumMessageBuf_clear_three(
     test_enums_fields_EnumMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_enums_fields_EnumMessage_type, buf, 3, NULL);
+}
+
+static inline pp_error test_enums_fields_EnumMessageBuf_set_two_at(
+    test_enums_fields_EnumMessageBuf *buf,
+    size_t index,
+    test_enums_colors_Color value
+) {
+    return pp_buf_set_element(&test_enums_fields_EnumMessage_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_enums_fields_EnumMessageBuf_set_three_entry(
+    test_enums_fields_EnumMessageBuf *buf,
+    test_enums_colors_Color key,
+    test_enums_colors_Level value
+) {
+    return pp_buf_set_entry(&test_enums_fields_EnumMessage_type, buf, 3, &key, &value);
+}
+
+static inline pp_error test_enums_fields_EnumMessageBuf_remove_three_entry(
+    test_enums_fields_EnumMessageBuf *buf,
+    test_enums_colors_Color key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_enums_fields_EnumMessage_type, buf, 3, &key, removed);
 }
 
 extern const pp_type test_generic_names_messages_A_type;
@@ -20544,6 +22206,48 @@ static inline pp_error test_generic_names_structs_AMut_set_one(
         &test_generic_names_structs_A_type,
         mut.data,
         mut.len,
+        0,
+        &value
+    );
+}
+
+static inline test_generic_names_structs_AViewMut test_generic_names_structs_A_view_mut(
+    test_generic_names_structs_A *value
+) {
+    test_generic_names_structs_AViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_generic_names_structs_AViewMut test_generic_names_structs_ABuf_view_mut(
+    test_generic_names_structs_ABuf *buf
+) {
+    test_generic_names_structs_AViewMut view;
+    view.value = NULL;
+    view.mut = test_generic_names_structs_ABuf_mut(buf);
+    return view;
+}
+
+static inline test_generic_names_structs_AViewMut test_generic_names_structs_AMut_view_mut(
+    test_generic_names_structs_AMut mut
+) {
+    test_generic_names_structs_AViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_generic_names_structs_AViewMut_set_one(
+    test_generic_names_structs_AViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_generic_names_structs_A_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         0,
         &value
     );
@@ -21453,6 +23157,14 @@ static inline pp_error test_levels_messages_VineBuf_clear_next(test_levels_messa
     return pp_buf_set_message_field(&test_levels_messages_Vine_type, buf, 5, NULL);
 }
 
+static inline pp_error test_levels_messages_VineBuf_set_buds_at(
+    test_levels_messages_VineBuf *buf,
+    size_t index,
+    const test_levels_structs_Bud *value
+) {
+    return pp_buf_set_element(&test_levels_messages_Vine_type, buf, 4, index, value);
+}
+
 extern const pp_type test_levels_structs_Leaf_type;
 
 static inline pp_error test_levels_structs_Leaf_encoded_len(
@@ -21661,6 +23373,48 @@ static inline pp_error test_levels_structs_LeafMut_set_value(
     uint32_t value
 ) {
     return pp_mut_set_struct_field(&test_levels_structs_Leaf_type, mut.data, mut.len, 0, &value);
+}
+
+static inline test_levels_structs_LeafViewMut test_levels_structs_Leaf_view_mut(
+    test_levels_structs_Leaf *value
+) {
+    test_levels_structs_LeafViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_levels_structs_LeafViewMut test_levels_structs_LeafBuf_view_mut(
+    test_levels_structs_LeafBuf *buf
+) {
+    test_levels_structs_LeafViewMut view;
+    view.value = NULL;
+    view.mut = test_levels_structs_LeafBuf_mut(buf);
+    return view;
+}
+
+static inline test_levels_structs_LeafViewMut test_levels_structs_LeafMut_view_mut(
+    test_levels_structs_LeafMut mut
+) {
+    test_levels_structs_LeafViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_levels_structs_LeafViewMut_set_value(
+    test_levels_structs_LeafViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Leaf_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 extern const pp_type test_levels_structs_Twig_type;
@@ -21872,6 +23626,48 @@ static inline pp_error test_levels_structs_TwigMut_set_leaf(
     const test_levels_structs_Leaf *value
 ) {
     return pp_mut_set_struct_field(&test_levels_structs_Twig_type, mut.data, mut.len, 0, value);
+}
+
+static inline test_levels_structs_TwigViewMut test_levels_structs_Twig_view_mut(
+    test_levels_structs_Twig *value
+) {
+    test_levels_structs_TwigViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_levels_structs_TwigViewMut test_levels_structs_TwigBuf_view_mut(
+    test_levels_structs_TwigBuf *buf
+) {
+    test_levels_structs_TwigViewMut view;
+    view.value = NULL;
+    view.mut = test_levels_structs_TwigBuf_mut(buf);
+    return view;
+}
+
+static inline test_levels_structs_TwigViewMut test_levels_structs_TwigMut_view_mut(
+    test_levels_structs_TwigMut mut
+) {
+    test_levels_structs_TwigViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_levels_structs_TwigViewMut_set_leaf(
+    test_levels_structs_TwigViewMut view,
+    const test_levels_structs_Leaf *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Twig_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
 }
 
 extern const pp_type test_levels_structs_Bud_type;
@@ -22093,6 +23889,61 @@ static inline pp_error test_levels_structs_BudMut_clear_leaf(test_levels_structs
     return pp_mut_set_struct_field(&test_levels_structs_Bud_type, mut.data, mut.len, 0, NULL);
 }
 
+static inline test_levels_structs_BudViewMut test_levels_structs_Bud_view_mut(
+    test_levels_structs_Bud *value
+) {
+    test_levels_structs_BudViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_levels_structs_BudViewMut test_levels_structs_BudBuf_view_mut(
+    test_levels_structs_BudBuf *buf
+) {
+    test_levels_structs_BudViewMut view;
+    view.value = NULL;
+    view.mut = test_levels_structs_BudBuf_mut(buf);
+    return view;
+}
+
+static inline test_levels_structs_BudViewMut test_levels_structs_BudMut_view_mut(
+    test_levels_structs_BudMut mut
+) {
+    test_levels_structs_BudViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_levels_structs_BudViewMut_set_leaf(
+    test_levels_structs_BudViewMut view,
+    const test_levels_structs_Leaf *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Bud_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_levels_structs_BudViewMut_clear_leaf(
+    test_levels_structs_BudViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Bud_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
 extern const pp_type test_levels_structs_Pot_type;
 
 static inline pp_error test_levels_structs_Pot_encoded_len(
@@ -22278,6 +24129,14 @@ static inline pp_error test_levels_structs_PotBuf_set_buds(
     return pp_buf_set_struct_field(&test_levels_structs_Pot_type, buf, 1, value);
 }
 
+static inline pp_error test_levels_structs_PotBuf_set_buds_at(
+    test_levels_structs_PotBuf *buf,
+    size_t index,
+    const test_levels_structs_Bud *value
+) {
+    return pp_buf_set_element(&test_levels_structs_Pot_type, buf, 1, index, value);
+}
+
 static inline pp_error test_levels_structs_PotMut_new(
     uint8_t *bytes,
     size_t len,
@@ -22317,6 +24176,48 @@ static inline pp_error test_levels_structs_PotMut_set_bud(
     const test_levels_structs_Bud *value
 ) {
     return pp_mut_set_struct_field(&test_levels_structs_Pot_type, mut.data, mut.len, 0, value);
+}
+
+static inline test_levels_structs_PotViewMut test_levels_structs_Pot_view_mut(
+    test_levels_structs_Pot *value
+) {
+    test_levels_structs_PotViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_levels_structs_PotViewMut test_levels_structs_PotBuf_view_mut(
+    test_levels_structs_PotBuf *buf
+) {
+    test_levels_structs_PotViewMut view;
+    view.value = NULL;
+    view.mut = test_levels_structs_PotBuf_mut(buf);
+    return view;
+}
+
+static inline test_levels_structs_PotViewMut test_levels_structs_PotMut_view_mut(
+    test_levels_structs_PotMut mut
+) {
+    test_levels_structs_PotViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_levels_structs_PotViewMut_set_bud(
+    test_levels_structs_PotViewMut view,
+    const test_levels_structs_Bud *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Pot_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
 }
 
 extern const pp_type test_levels_structs_Branch_type;
@@ -22656,6 +24557,38 @@ static inline pp_error test_levels_structs_BranchBuf_clear_next(
     return pp_buf_set_struct_field(&test_levels_structs_Branch_type, buf, 6, NULL);
 }
 
+static inline pp_error test_levels_structs_BranchBuf_set_pair_at(
+    test_levels_structs_BranchBuf *buf,
+    size_t index,
+    const test_levels_structs_Bud *value
+) {
+    return pp_buf_set_element(&test_levels_structs_Branch_type, buf, 3, index, value);
+}
+
+static inline pp_error test_levels_structs_BranchBuf_set_buds_at(
+    test_levels_structs_BranchBuf *buf,
+    size_t index,
+    const test_levels_structs_Bud *value
+) {
+    return pp_buf_set_element(&test_levels_structs_Branch_type, buf, 4, index, value);
+}
+
+static inline pp_error test_levels_structs_BranchBuf_set_labels_entry(
+    test_levels_structs_BranchBuf *buf,
+    uint8_t key,
+    const test_levels_structs_Bud *value
+) {
+    return pp_buf_set_entry(&test_levels_structs_Branch_type, buf, 5, &key, value);
+}
+
+static inline pp_error test_levels_structs_BranchBuf_remove_labels_entry(
+    test_levels_structs_BranchBuf *buf,
+    uint8_t key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_levels_structs_Branch_type, buf, 5, &key, removed);
+}
+
 static inline pp_error test_levels_structs_BranchMut_new(
     uint8_t *bytes,
     size_t len,
@@ -22732,6 +24665,166 @@ static inline pp_error test_levels_structs_BranchMut_set_pair(
 
 static inline pp_error test_levels_structs_BranchMut_clear_pair(test_levels_structs_BranchMut mut) {
     return pp_mut_set_struct_field(&test_levels_structs_Branch_type, mut.data, mut.len, 3, NULL);
+}
+
+static inline pp_error test_levels_structs_BranchMut_set_pair_at(
+    test_levels_structs_BranchMut mut,
+    size_t index,
+    const test_levels_structs_Bud *value
+) {
+    return pp_mut_set_element(&test_levels_structs_Branch_type, mut.data, mut.len, 3, index, value);
+}
+
+static inline test_levels_structs_BranchViewMut test_levels_structs_Branch_view_mut(
+    test_levels_structs_Branch *value
+) {
+    test_levels_structs_BranchViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_levels_structs_BranchViewMut test_levels_structs_BranchBuf_view_mut(
+    test_levels_structs_BranchBuf *buf
+) {
+    test_levels_structs_BranchViewMut view;
+    view.value = NULL;
+    view.mut = test_levels_structs_BranchBuf_mut(buf);
+    return view;
+}
+
+static inline test_levels_structs_BranchViewMut test_levels_structs_BranchMut_view_mut(
+    test_levels_structs_BranchMut mut
+) {
+    test_levels_structs_BranchViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_set_leaf(
+    test_levels_structs_BranchViewMut view,
+    const test_levels_structs_Leaf *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_clear_leaf(
+    test_levels_structs_BranchViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_set_twig(
+    test_levels_structs_BranchViewMut view,
+    const test_levels_structs_Twig *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_clear_twig(
+    test_levels_structs_BranchViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_set_bud(
+    test_levels_structs_BranchViewMut view,
+    const test_levels_structs_Bud *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        value
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_clear_bud(
+    test_levels_structs_BranchViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        NULL
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_set_pair(
+    test_levels_structs_BranchViewMut view,
+    const test_levels_structs_Bud *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        value
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_clear_pair(
+    test_levels_structs_BranchViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_levels_structs_BranchViewMut_set_pair_at(
+    test_levels_structs_BranchViewMut view,
+    size_t index,
+    const test_levels_structs_Bud *value
+) {
+    return pp_view_mut_set_element(
+        &test_levels_structs_Branch_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        index,
+        value
+    );
 }
 
 extern const pp_type test_levels_variants_Fruit_type;
@@ -23681,6 +25774,116 @@ static inline pp_error test_messages_collections_CollectionsBuf_clear_ten(
     test_messages_collections_CollectionsBuf *buf
 ) {
     return pp_buf_set_message_field(&test_messages_collections_Collections_type, buf, 10, NULL);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_one_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    uint32_t value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_two_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_three_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    const test_messages_collections_Entry *value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 3, index, value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_four_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    uint16_t value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 4, index, &value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_five_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    bool value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 5, index, &value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_six_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 6, index, &value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_seven_entry(
+    test_messages_collections_CollectionsBuf *buf,
+    pp_string key,
+    uint32_t value
+) {
+    return pp_buf_set_entry(&test_messages_collections_Collections_type, buf, 7, &key, &value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_remove_seven_entry(
+    test_messages_collections_CollectionsBuf *buf,
+    pp_string key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_messages_collections_Collections_type, buf, 7, &key, removed);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_eight_entry(
+    test_messages_collections_CollectionsBuf *buf,
+    const test_messages_collections_Entry *key,
+    const test_messages_collections_Entry *value
+) {
+    return pp_buf_set_entry(&test_messages_collections_Collections_type, buf, 8, key, value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_remove_eight_entry(
+    test_messages_collections_CollectionsBuf *buf,
+    const test_messages_collections_Entry *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_messages_collections_Collections_type, buf, 8, key, removed);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_set_nine_at(
+    test_messages_collections_CollectionsBuf *buf,
+    size_t index,
+    const test_messages_collections_Entry *value
+) {
+    return pp_buf_set_element(&test_messages_collections_Collections_type, buf, 9, index, value);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_add_ten_element(
+    test_messages_collections_CollectionsBuf *buf,
+    const test_messages_collections_Entry *value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_messages_collections_Collections_type, buf, 10, value, added);
+}
+
+static inline pp_error test_messages_collections_CollectionsBuf_remove_ten_element(
+    test_messages_collections_CollectionsBuf *buf,
+    const test_messages_collections_Entry *value,
+    bool *removed
+) {
+    return pp_buf_remove_element(
+        &test_messages_collections_Collections_type,
+        buf,
+        10,
+        value,
+        removed
+    );
 }
 
 extern const pp_type test_messages_empty_Empty_type;
@@ -25319,6 +27522,38 @@ static inline pp_error test_messages_fields_ListFieldsBuf_clear_three(
     return pp_buf_set_message_field(&test_messages_fields_ListFields_type, buf, 3, NULL);
 }
 
+static inline pp_error test_messages_fields_ListFieldsBuf_set_one_at(
+    test_messages_fields_ListFieldsBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_messages_fields_ListFields_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_messages_fields_ListFieldsBuf_set_two_at(
+    test_messages_fields_ListFieldsBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_messages_fields_ListFields_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_messages_fields_ListFieldsBuf_set_three_entry(
+    test_messages_fields_ListFieldsBuf *buf,
+    pp_string key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_messages_fields_ListFields_type, buf, 3, &key, &value);
+}
+
+static inline pp_error test_messages_fields_ListFieldsBuf_remove_three_entry(
+    test_messages_fields_ListFieldsBuf *buf,
+    pp_string key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_messages_fields_ListFields_type, buf, 3, &key, removed);
+}
+
 extern const pp_type test_messages_fields_NamedFields_type;
 
 static inline pp_error test_messages_fields_NamedFields_encoded_len(
@@ -26864,6 +29099,46 @@ static inline pp_error test_messages_nested_MessageFieldsMut_set_three(
         &test_messages_nested_MessageFields_type,
         mut.data,
         mut.len,
+        2,
+        &value
+    );
+}
+
+static inline test_messages_nested_MessageFieldsViewMut test_messages_nested_MessageFields_view_mut(
+    test_messages_nested_MessageFields *value
+) {
+    test_messages_nested_MessageFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_messages_nested_MessageFieldsViewMut
+test_messages_nested_MessageFieldsBuf_view_mut(test_messages_nested_MessageFieldsBuf *buf) {
+    test_messages_nested_MessageFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_messages_nested_MessageFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_messages_nested_MessageFieldsViewMut
+test_messages_nested_MessageFieldsMut_view_mut(test_messages_nested_MessageFieldsMut mut) {
+    test_messages_nested_MessageFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_messages_nested_MessageFieldsViewMut_set_three(
+    test_messages_nested_MessageFieldsViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_messages_nested_MessageFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         2,
         &value
     );
@@ -29801,6 +32076,14 @@ static inline pp_error test_messages_versions_VersionTwoBuf_clear_notes(
     return pp_buf_set_message_field(&test_messages_versions_VersionTwo_type, buf, 5, NULL);
 }
 
+static inline pp_error test_messages_versions_VersionTwoBuf_set_notes_at(
+    test_messages_versions_VersionTwoBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_messages_versions_VersionTwo_type, buf, 5, index, &value);
+}
+
 extern const pp_type test_numbers_big_ints_BigIntFields_type;
 
 static inline pp_error test_numbers_big_ints_BigIntFields_encoded_len(
@@ -30096,6 +32379,54 @@ static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_six(
     return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 5, value);
 }
 
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_three_at(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    size_t index,
+    pp_bigint value
+) {
+    return pp_buf_set_element(&test_numbers_big_ints_BigIntFields_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_four_at(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    size_t index,
+    pp_bigint value
+) {
+    return pp_buf_set_element(&test_numbers_big_ints_BigIntFields_type, buf, 3, index, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_add_five_element(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_bigint value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_numbers_big_ints_BigIntFields_type, buf, 4, &value, added);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_remove_five_element(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_bigint value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_numbers_big_ints_BigIntFields_type, buf, 4, &value, removed);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_six_entry(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_bigint key,
+    pp_bigint value
+) {
+    return pp_buf_set_entry(&test_numbers_big_ints_BigIntFields_type, buf, 5, &key, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_remove_six_entry(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_bigint key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_numbers_big_ints_BigIntFields_type, buf, 5, &key, removed);
+}
+
 static inline pp_error test_numbers_big_ints_BigIntFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -30128,6 +32459,32 @@ static inline pp_error test_numbers_big_ints_BigIntFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_numbers_big_ints_BigIntFieldsViewMut test_numbers_big_ints_BigIntFields_view_mut(
+    test_numbers_big_ints_BigIntFields *value
+) {
+    test_numbers_big_ints_BigIntFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_big_ints_BigIntFieldsViewMut
+test_numbers_big_ints_BigIntFieldsBuf_view_mut(test_numbers_big_ints_BigIntFieldsBuf *buf) {
+    test_numbers_big_ints_BigIntFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_big_ints_BigIntFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_big_ints_BigIntFieldsViewMut
+test_numbers_big_ints_BigIntFieldsMut_view_mut(test_numbers_big_ints_BigIntFieldsMut mut) {
+    test_numbers_big_ints_BigIntFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_numbers_big_ints_BigIntMessage_type;
@@ -30374,6 +32731,30 @@ static inline pp_error test_numbers_big_ints_BigIntMessageBuf_clear_three(
     test_numbers_big_ints_BigIntMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 3, NULL);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_set_two_at(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    size_t index,
+    pp_bigint value
+) {
+    return pp_buf_set_element(&test_numbers_big_ints_BigIntMessage_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_set_three_entry(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    pp_bigint key,
+    pp_string value
+) {
+    return pp_buf_set_entry(&test_numbers_big_ints_BigIntMessage_type, buf, 3, &key, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_remove_three_entry(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    pp_bigint key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_numbers_big_ints_BigIntMessage_type, buf, 3, &key, removed);
 }
 
 extern const pp_type test_numbers_big_ints_BigIntCase_type;
@@ -30832,6 +33213,62 @@ static inline pp_error test_numbers_fixed_PricesMut_set_high(
     return pp_mut_set_struct_field(&test_numbers_fixed_Prices_type, mut.data, mut.len, 1, &value);
 }
 
+static inline test_numbers_fixed_PricesViewMut test_numbers_fixed_Prices_view_mut(
+    test_numbers_fixed_Prices *value
+) {
+    test_numbers_fixed_PricesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_fixed_PricesViewMut test_numbers_fixed_PricesBuf_view_mut(
+    test_numbers_fixed_PricesBuf *buf
+) {
+    test_numbers_fixed_PricesViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_fixed_PricesBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_fixed_PricesViewMut test_numbers_fixed_PricesMut_view_mut(
+    test_numbers_fixed_PricesMut mut
+) {
+    test_numbers_fixed_PricesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_fixed_PricesViewMut_set_low(
+    test_numbers_fixed_PricesViewMut view,
+    pp_fixed64 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_Prices_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_PricesViewMut_set_high(
+    test_numbers_fixed_PricesViewMut view,
+    pp_fixed64 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_Prices_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_numbers_fixed_FixedFields_type;
 
 static inline pp_error test_numbers_fixed_FixedFields_encoded_len(
@@ -31213,6 +33650,62 @@ static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_ten(
     return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 9, value);
 }
 
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_six_at(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    size_t index,
+    pp_fixed64 value
+) {
+    return pp_buf_set_element(&test_numbers_fixed_FixedFields_type, buf, 5, index, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_seven_at(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    size_t index,
+    pp_fixed128 value
+) {
+    return pp_buf_set_element(&test_numbers_fixed_FixedFields_type, buf, 6, index, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_add_eight_element(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_numbers_fixed_FixedFields_type, buf, 7, &value, added);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_remove_eight_element(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_numbers_fixed_FixedFields_type, buf, 7, &value, removed);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_nine_entry(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 key,
+    pp_fixed128 value
+) {
+    return pp_buf_set_entry(&test_numbers_fixed_FixedFields_type, buf, 8, &key, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_remove_nine_entry(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_numbers_fixed_FixedFields_type, buf, 8, &key, removed);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_ten_at(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    size_t index,
+    const test_numbers_fixed_Prices *value
+) {
+    return pp_buf_set_element(&test_numbers_fixed_FixedFields_type, buf, 9, index, value);
+}
+
 static inline pp_error test_numbers_fixed_FixedFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -31334,6 +33827,162 @@ static inline pp_error test_numbers_fixed_FixedFieldsMut_set_seven(
         mut.len,
         6,
         value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_seven_at(
+    test_numbers_fixed_FixedFieldsMut mut,
+    size_t index,
+    pp_fixed128 value
+) {
+    return pp_mut_set_element(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        6,
+        index,
+        &value
+    );
+}
+
+static inline test_numbers_fixed_FixedFieldsViewMut test_numbers_fixed_FixedFields_view_mut(
+    test_numbers_fixed_FixedFields *value
+) {
+    test_numbers_fixed_FixedFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_fixed_FixedFieldsViewMut test_numbers_fixed_FixedFieldsBuf_view_mut(
+    test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    test_numbers_fixed_FixedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_fixed_FixedFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_fixed_FixedFieldsViewMut test_numbers_fixed_FixedFieldsMut_view_mut(
+    test_numbers_fixed_FixedFieldsMut mut
+) {
+    test_numbers_fixed_FixedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_one(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    pp_fixed64 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_two(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    pp_fixed128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_three(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    pp_fixed128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_four(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    pp_fixed64 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_five(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    pp_fixed64 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_clear_five(
+    test_numbers_fixed_FixedFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_seven(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    const pp_fixed128 *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        6,
+        value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsViewMut_set_seven_at(
+    test_numbers_fixed_FixedFieldsViewMut view,
+    size_t index,
+    pp_fixed128 value
+) {
+    return pp_view_mut_set_element(
+        &test_numbers_fixed_FixedFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        6,
+        index,
+        &value
     );
 }
 
@@ -31581,6 +34230,22 @@ static inline pp_error test_numbers_fixed_FixedMessageBuf_clear_three(
     test_numbers_fixed_FixedMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 3, NULL);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_set_three_entry(
+    test_numbers_fixed_FixedMessageBuf *buf,
+    pp_fixed64 key,
+    pp_string value
+) {
+    return pp_buf_set_entry(&test_numbers_fixed_FixedMessage_type, buf, 3, &key, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_remove_three_entry(
+    test_numbers_fixed_FixedMessageBuf *buf,
+    pp_fixed64 key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_numbers_fixed_FixedMessage_type, buf, 3, &key, removed);
 }
 
 extern const pp_type test_numbers_fixed_FixedCase_type;
@@ -32035,6 +34700,62 @@ static inline pp_error test_numbers_floats_HalvesMut_set_b(
     return pp_mut_set_struct_field(&test_numbers_floats_Halves_type, mut.data, mut.len, 1, &value);
 }
 
+static inline test_numbers_floats_HalvesViewMut test_numbers_floats_Halves_view_mut(
+    test_numbers_floats_Halves *value
+) {
+    test_numbers_floats_HalvesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_floats_HalvesViewMut test_numbers_floats_HalvesBuf_view_mut(
+    test_numbers_floats_HalvesBuf *buf
+) {
+    test_numbers_floats_HalvesViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_floats_HalvesBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_floats_HalvesViewMut test_numbers_floats_HalvesMut_view_mut(
+    test_numbers_floats_HalvesMut mut
+) {
+    test_numbers_floats_HalvesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_floats_HalvesViewMut_set_a(
+    test_numbers_floats_HalvesViewMut view,
+    pp_f16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_Halves_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_HalvesViewMut_set_b(
+    test_numbers_floats_HalvesViewMut view,
+    pp_f16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_Halves_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_numbers_floats_Quads_type;
 
 static inline pp_error test_numbers_floats_Quads_encoded_len(
@@ -32276,6 +34997,62 @@ static inline pp_error test_numbers_floats_QuadsMut_set_b(
     pp_f128 value
 ) {
     return pp_mut_set_struct_field(&test_numbers_floats_Quads_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_numbers_floats_QuadsViewMut test_numbers_floats_Quads_view_mut(
+    test_numbers_floats_Quads *value
+) {
+    test_numbers_floats_QuadsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_floats_QuadsViewMut test_numbers_floats_QuadsBuf_view_mut(
+    test_numbers_floats_QuadsBuf *buf
+) {
+    test_numbers_floats_QuadsViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_floats_QuadsBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_floats_QuadsViewMut test_numbers_floats_QuadsMut_view_mut(
+    test_numbers_floats_QuadsMut mut
+) {
+    test_numbers_floats_QuadsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_floats_QuadsViewMut_set_a(
+    test_numbers_floats_QuadsViewMut view,
+    pp_f128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_Quads_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_QuadsViewMut_set_b(
+    test_numbers_floats_QuadsViewMut view,
+    pp_f128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_Quads_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_numbers_floats_FloatFields_type;
@@ -32667,6 +35444,70 @@ static inline pp_error test_numbers_floats_FloatFieldsBuf_set_ten(
     return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 9, value);
 }
 
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_five_at(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    size_t index,
+    pp_f16 value
+) {
+    return pp_buf_set_element(&test_numbers_floats_FloatFields_type, buf, 4, index, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_six_at(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    size_t index,
+    pp_f128 value
+) {
+    return pp_buf_set_element(&test_numbers_floats_FloatFields_type, buf, 5, index, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_add_seven_element(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f16 value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_numbers_floats_FloatFields_type, buf, 6, &value, added);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_remove_seven_element(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f16 value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_numbers_floats_FloatFields_type, buf, 6, &value, removed);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_eight_entry(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f128 key,
+    pp_f16 value
+) {
+    return pp_buf_set_entry(&test_numbers_floats_FloatFields_type, buf, 7, &key, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_remove_eight_entry(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f128 key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_numbers_floats_FloatFields_type, buf, 7, &key, removed);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_nine_at(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    size_t index,
+    const test_numbers_floats_Halves *value
+) {
+    return pp_buf_set_element(&test_numbers_floats_FloatFields_type, buf, 8, index, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_ten_at(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    size_t index,
+    const test_numbers_floats_Quads *value
+) {
+    return pp_buf_set_element(&test_numbers_floats_FloatFields_type, buf, 9, index, value);
+}
+
 static inline pp_error test_numbers_floats_FloatFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -32787,6 +35628,161 @@ static inline pp_error test_numbers_floats_FloatFieldsMut_set_six(
         mut.len,
         5,
         value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_set_six_at(
+    test_numbers_floats_FloatFieldsMut mut,
+    size_t index,
+    pp_f128 value
+) {
+    return pp_mut_set_element(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        5,
+        index,
+        &value
+    );
+}
+
+static inline test_numbers_floats_FloatFieldsViewMut test_numbers_floats_FloatFields_view_mut(
+    test_numbers_floats_FloatFields *value
+) {
+    test_numbers_floats_FloatFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_floats_FloatFieldsViewMut test_numbers_floats_FloatFieldsBuf_view_mut(
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    test_numbers_floats_FloatFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_floats_FloatFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_floats_FloatFieldsViewMut test_numbers_floats_FloatFieldsMut_view_mut(
+    test_numbers_floats_FloatFieldsMut mut
+) {
+    test_numbers_floats_FloatFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_one(
+    test_numbers_floats_FloatFieldsViewMut view,
+    pp_f16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_two(
+    test_numbers_floats_FloatFieldsViewMut view,
+    pp_f128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_three(
+    test_numbers_floats_FloatFieldsViewMut view,
+    pp_f16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_clear_three(
+    test_numbers_floats_FloatFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_four(
+    test_numbers_floats_FloatFieldsViewMut view,
+    pp_f128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_clear_four(
+    test_numbers_floats_FloatFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_six(
+    test_numbers_floats_FloatFieldsViewMut view,
+    const pp_f128 *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsViewMut_set_six_at(
+    test_numbers_floats_FloatFieldsViewMut view,
+    size_t index,
+    pp_f128 value
+) {
+    return pp_view_mut_set_element(
+        &test_numbers_floats_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        index,
+        &value
     );
 }
 
@@ -33034,6 +36030,14 @@ static inline pp_error test_numbers_floats_FloatMessageBuf_clear_three(
     test_numbers_floats_FloatMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 3, NULL);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_set_three_at(
+    test_numbers_floats_FloatMessageBuf *buf,
+    size_t index,
+    pp_f128 value
+) {
+    return pp_buf_set_element(&test_numbers_floats_FloatMessage_type, buf, 3, index, &value);
 }
 
 extern const pp_type test_numbers_floats_FloatCase_type;
@@ -33506,6 +36510,62 @@ static inline pp_error test_numbers_probabilities_OddsMut_set_loss(
     );
 }
 
+static inline test_numbers_probabilities_OddsViewMut test_numbers_probabilities_Odds_view_mut(
+    test_numbers_probabilities_Odds *value
+) {
+    test_numbers_probabilities_OddsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_probabilities_OddsViewMut test_numbers_probabilities_OddsBuf_view_mut(
+    test_numbers_probabilities_OddsBuf *buf
+) {
+    test_numbers_probabilities_OddsViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_probabilities_OddsBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_probabilities_OddsViewMut test_numbers_probabilities_OddsMut_view_mut(
+    test_numbers_probabilities_OddsMut mut
+) {
+    test_numbers_probabilities_OddsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_probabilities_OddsViewMut_set_win(
+    test_numbers_probabilities_OddsViewMut view,
+    pp_p16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_Odds_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_OddsViewMut_set_loss(
+    test_numbers_probabilities_OddsViewMut view,
+    pp_p16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_Odds_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_numbers_probabilities_ProbabilityFields_type;
 
 static inline pp_error test_numbers_probabilities_ProbabilityFields_encoded_len(
@@ -33928,6 +36988,76 @@ static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_eight
     );
 }
 
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_five_at(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    size_t index,
+    pp_p32 value
+) {
+    return pp_buf_set_element(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        4,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_six_at(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    size_t index,
+    pp_p16 value
+) {
+    return pp_buf_set_element(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        5,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_seven_entry(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_p8 key,
+    pp_p32 value
+) {
+    return pp_buf_set_entry(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        6,
+        &key,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_remove_seven_entry(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_p8 key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        6,
+        &key,
+        removed
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_eight_at(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    size_t index,
+    const test_numbers_probabilities_Odds *value
+) {
+    return pp_buf_set_element(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        7,
+        index,
+        value
+    );
+}
+
 static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -34043,6 +37173,151 @@ static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_six(
         mut.len,
         5,
         value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_six_at(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    size_t index,
+    pp_p16 value
+) {
+    return pp_mut_set_element(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        5,
+        index,
+        &value
+    );
+}
+
+static inline test_numbers_probabilities_ProbabilityFieldsViewMut
+test_numbers_probabilities_ProbabilityFields_view_mut(
+    test_numbers_probabilities_ProbabilityFields *value
+) {
+    test_numbers_probabilities_ProbabilityFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_numbers_probabilities_ProbabilityFieldsViewMut
+test_numbers_probabilities_ProbabilityFieldsBuf_view_mut(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    test_numbers_probabilities_ProbabilityFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_numbers_probabilities_ProbabilityFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_numbers_probabilities_ProbabilityFieldsViewMut
+test_numbers_probabilities_ProbabilityFieldsMut_view_mut(
+    test_numbers_probabilities_ProbabilityFieldsMut mut
+) {
+    test_numbers_probabilities_ProbabilityFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_one(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view,
+    pp_p8 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_two(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view,
+    pp_p16 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_three(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view,
+    pp_p32 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_four(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view,
+    pp_p8 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_clear_four(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_six(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view,
+    const pp_p16 *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsViewMut_set_six_at(
+    test_numbers_probabilities_ProbabilityFieldsViewMut view,
+    size_t index,
+    pp_p16 value
+) {
+    return pp_view_mut_set_element(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        index,
+        &value
     );
 }
 
@@ -34768,6 +38043,42 @@ static inline pp_error test_renames_NodeMut_set_value(test_renames_NodeMut mut, 
     return pp_mut_set_struct_field(&test_renames_Node_type, mut.data, mut.len, 0, &value);
 }
 
+static inline test_renames_NodeViewMut test_renames_Node_view_mut(test_renames_Node *value) {
+    test_renames_NodeViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_renames_NodeViewMut test_renames_NodeBuf_view_mut(test_renames_NodeBuf *buf) {
+    test_renames_NodeViewMut view;
+    view.value = NULL;
+    view.mut = test_renames_NodeBuf_mut(buf);
+    return view;
+}
+
+static inline test_renames_NodeViewMut test_renames_NodeMut_view_mut(test_renames_NodeMut mut) {
+    test_renames_NodeViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_renames_NodeViewMut_set_value(
+    test_renames_NodeViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_renames_Node_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type test_renames_NodeLink_type;
 
 static inline pp_error test_renames_NodeLink_encoded_len(
@@ -34971,6 +38282,48 @@ static inline pp_error test_renames_NodeLinkMut_set_node(
     const test_renames_Node *value
 ) {
     return pp_mut_set_struct_field(&test_renames_NodeLink_type, mut.data, mut.len, 0, value);
+}
+
+static inline test_renames_NodeLinkViewMut test_renames_NodeLink_view_mut(
+    test_renames_NodeLink *value
+) {
+    test_renames_NodeLinkViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_renames_NodeLinkViewMut test_renames_NodeLinkBuf_view_mut(
+    test_renames_NodeLinkBuf *buf
+) {
+    test_renames_NodeLinkViewMut view;
+    view.value = NULL;
+    view.mut = test_renames_NodeLinkBuf_mut(buf);
+    return view;
+}
+
+static inline test_renames_NodeLinkViewMut test_renames_NodeLinkMut_view_mut(
+    test_renames_NodeLinkMut mut
+) {
+    test_renames_NodeLinkViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_renames_NodeLinkViewMut_set_node(
+    test_renames_NodeLinkViewMut view,
+    const test_renames_Node *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_renames_NodeLink_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
 }
 
 extern const pp_type test_renames_Coords_type;
@@ -35205,6 +38558,74 @@ static inline pp_error test_renames_CoordsMut_set_set_y(
     uint32_t value
 ) {
     return pp_mut_set_struct_field(&test_renames_Coords_type, mut.data, mut.len, 2, &value);
+}
+
+static inline test_renames_CoordsViewMut test_renames_Coords_view_mut(test_renames_Coords *value) {
+    test_renames_CoordsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_renames_CoordsViewMut test_renames_CoordsBuf_view_mut(
+    test_renames_CoordsBuf *buf
+) {
+    test_renames_CoordsViewMut view;
+    view.value = NULL;
+    view.mut = test_renames_CoordsBuf_mut(buf);
+    return view;
+}
+
+static inline test_renames_CoordsViewMut test_renames_CoordsMut_view_mut(
+    test_renames_CoordsMut mut
+) {
+    test_renames_CoordsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_renames_CoordsViewMut_set_x(
+    test_renames_CoordsViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_renames_Coords_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_renames_CoordsViewMut_set_y(
+    test_renames_CoordsViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_renames_Coords_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_renames_CoordsViewMut_set_set_y(
+    test_renames_CoordsViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_renames_Coords_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
 }
 
 extern const pp_type test_renames_Labeled_type;
@@ -35863,6 +39284,42 @@ static inline pp_error test_renames_CamelMut_encode(
 
 static inline pp_error test_renames_CamelMut_set_fooBar(test_renames_CamelMut mut, uint8_t value) {
     return pp_mut_set_struct_field(&test_renames_Camel_type, mut.data, mut.len, 0, &value);
+}
+
+static inline test_renames_CamelViewMut test_renames_Camel_view_mut(test_renames_Camel *value) {
+    test_renames_CamelViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_renames_CamelViewMut test_renames_CamelBuf_view_mut(test_renames_CamelBuf *buf) {
+    test_renames_CamelViewMut view;
+    view.value = NULL;
+    view.mut = test_renames_CamelBuf_mut(buf);
+    return view;
+}
+
+static inline test_renames_CamelViewMut test_renames_CamelMut_view_mut(test_renames_CamelMut mut) {
+    test_renames_CamelViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_renames_CamelViewMut_set_fooBar(
+    test_renames_CamelViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_renames_Camel_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 extern const pp_type test_services_GreetRequest_type;
@@ -36586,6 +40043,70 @@ static inline pp_error test_structs_arrays_ArrayFieldsBuf_clear_eight(
     return pp_buf_set_struct_field(&test_structs_arrays_ArrayFields_type, buf, 7, NULL);
 }
 
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_one_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    float value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 0, index, &value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_two_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    bool value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_three_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    const test_structs_nested_Point *value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 2, index, value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_four_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    const uint8_t *value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 3, index, value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_five_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    uint16_t value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 4, index, &value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_six_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    const uint32_t *value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 5, index, value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_seven_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 6, index, &value);
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsBuf_set_eight_at(
+    test_structs_arrays_ArrayFieldsBuf *buf,
+    size_t index,
+    const test_List_u8 *value
+) {
+    return pp_buf_set_element(&test_structs_arrays_ArrayFields_type, buf, 7, index, value);
+}
+
 static inline pp_error test_structs_arrays_ArrayFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -36694,6 +40215,272 @@ static inline pp_error test_structs_arrays_ArrayFieldsMut_clear_five(
         mut.len,
         4,
         NULL
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsMut_set_one_at(
+    test_structs_arrays_ArrayFieldsMut mut,
+    size_t index,
+    float value
+) {
+    return pp_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        mut.data,
+        mut.len,
+        0,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsMut_set_two_at(
+    test_structs_arrays_ArrayFieldsMut mut,
+    size_t index,
+    bool value
+) {
+    return pp_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        mut.data,
+        mut.len,
+        1,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsMut_set_three_at(
+    test_structs_arrays_ArrayFieldsMut mut,
+    size_t index,
+    const test_structs_nested_Point *value
+) {
+    return pp_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        mut.data,
+        mut.len,
+        2,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsMut_set_four_at(
+    test_structs_arrays_ArrayFieldsMut mut,
+    size_t index,
+    const uint8_t *value
+) {
+    return pp_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        mut.data,
+        mut.len,
+        3,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsMut_set_five_at(
+    test_structs_arrays_ArrayFieldsMut mut,
+    size_t index,
+    uint16_t value
+) {
+    return pp_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        mut.data,
+        mut.len,
+        4,
+        index,
+        &value
+    );
+}
+
+static inline test_structs_arrays_ArrayFieldsViewMut test_structs_arrays_ArrayFields_view_mut(
+    test_structs_arrays_ArrayFields *value
+) {
+    test_structs_arrays_ArrayFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_arrays_ArrayFieldsViewMut test_structs_arrays_ArrayFieldsBuf_view_mut(
+    test_structs_arrays_ArrayFieldsBuf *buf
+) {
+    test_structs_arrays_ArrayFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_arrays_ArrayFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_arrays_ArrayFieldsViewMut test_structs_arrays_ArrayFieldsMut_view_mut(
+    test_structs_arrays_ArrayFieldsMut mut
+) {
+    test_structs_arrays_ArrayFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_one(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    const float *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_two(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    const bool *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_three(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    const test_structs_nested_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_four(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    const uint8_t (*value)[3]
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_five(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    const uint16_t *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_clear_five(
+    test_structs_arrays_ArrayFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_one_at(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    size_t index,
+    float value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_two_at(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    size_t index,
+    bool value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        index,
+        &value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_three_at(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    size_t index,
+    const test_structs_nested_Point *value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_four_at(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    size_t index,
+    const uint8_t *value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_arrays_ArrayFieldsViewMut_set_five_at(
+    test_structs_arrays_ArrayFieldsViewMut view,
+    size_t index,
+    uint16_t value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_arrays_ArrayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        index,
+        &value
     );
 }
 
@@ -36948,6 +40735,30 @@ static inline pp_error test_structs_bitsets_BitsetFieldsBuf_set_four(
     return pp_buf_set_struct_field(&test_structs_bitsets_BitsetFields_type, buf, 3, value);
 }
 
+static inline pp_error test_structs_bitsets_BitsetFieldsBuf_set_three_at(
+    test_structs_bitsets_BitsetFieldsBuf *buf,
+    size_t index,
+    pp_bitset value
+) {
+    return pp_buf_set_element(&test_structs_bitsets_BitsetFields_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_structs_bitsets_BitsetFieldsBuf_set_four_entry(
+    test_structs_bitsets_BitsetFieldsBuf *buf,
+    pp_bitset key,
+    pp_bitset value
+) {
+    return pp_buf_set_entry(&test_structs_bitsets_BitsetFields_type, buf, 3, &key, &value);
+}
+
+static inline pp_error test_structs_bitsets_BitsetFieldsBuf_remove_four_entry(
+    test_structs_bitsets_BitsetFieldsBuf *buf,
+    pp_bitset key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_bitsets_BitsetFields_type, buf, 3, &key, removed);
+}
+
 static inline pp_error test_structs_bitsets_BitsetFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -36980,6 +40791,32 @@ static inline pp_error test_structs_bitsets_BitsetFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_bitsets_BitsetFieldsViewMut test_structs_bitsets_BitsetFields_view_mut(
+    test_structs_bitsets_BitsetFields *value
+) {
+    test_structs_bitsets_BitsetFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_bitsets_BitsetFieldsViewMut
+test_structs_bitsets_BitsetFieldsBuf_view_mut(test_structs_bitsets_BitsetFieldsBuf *buf) {
+    test_structs_bitsets_BitsetFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_bitsets_BitsetFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_bitsets_BitsetFieldsViewMut
+test_structs_bitsets_BitsetFieldsMut_view_mut(test_structs_bitsets_BitsetFieldsMut mut) {
+    test_structs_bitsets_BitsetFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_bitsets_BitsetMessage_type;
@@ -37553,6 +41390,34 @@ static inline pp_error test_structs_empty_EmptyMut_encode(
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
 }
 
+static inline test_structs_empty_EmptyViewMut test_structs_empty_Empty_view_mut(
+    test_structs_empty_Empty *value
+) {
+    test_structs_empty_EmptyViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_empty_EmptyViewMut test_structs_empty_EmptyBuf_view_mut(
+    test_structs_empty_EmptyBuf *buf
+) {
+    test_structs_empty_EmptyViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_empty_EmptyBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_empty_EmptyViewMut test_structs_empty_EmptyMut_view_mut(
+    test_structs_empty_EmptyMut mut
+) {
+    test_structs_empty_EmptyViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
 extern const pp_type test_structs_fields_GeneralFields_type;
 
 static inline pp_error test_structs_fields_GeneralFields_encoded_len(
@@ -37854,6 +41719,74 @@ static inline pp_error test_structs_fields_GeneralFieldsMut_set_three(
         &test_structs_fields_GeneralFields_type,
         mut.data,
         mut.len,
+        2,
+        &value
+    );
+}
+
+static inline test_structs_fields_GeneralFieldsViewMut test_structs_fields_GeneralFields_view_mut(
+    test_structs_fields_GeneralFields *value
+) {
+    test_structs_fields_GeneralFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_fields_GeneralFieldsViewMut
+test_structs_fields_GeneralFieldsBuf_view_mut(test_structs_fields_GeneralFieldsBuf *buf) {
+    test_structs_fields_GeneralFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_fields_GeneralFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_fields_GeneralFieldsViewMut
+test_structs_fields_GeneralFieldsMut_view_mut(test_structs_fields_GeneralFieldsMut mut) {
+    test_structs_fields_GeneralFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_fields_GeneralFieldsViewMut_set_one(
+    test_structs_fields_GeneralFieldsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_GeneralFieldsViewMut_set_two(
+    test_structs_fields_GeneralFieldsViewMut view,
+    pp_uuid value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_GeneralFieldsViewMut_set_three(
+    test_structs_fields_GeneralFieldsViewMut view,
+    pp_char value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         2,
         &value
     );
@@ -38352,6 +42285,172 @@ static inline pp_error test_structs_fields_IntegerFieldsMut_set_ten(
     );
 }
 
+static inline test_structs_fields_IntegerFieldsViewMut test_structs_fields_IntegerFields_view_mut(
+    test_structs_fields_IntegerFields *value
+) {
+    test_structs_fields_IntegerFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_fields_IntegerFieldsViewMut
+test_structs_fields_IntegerFieldsBuf_view_mut(test_structs_fields_IntegerFieldsBuf *buf) {
+    test_structs_fields_IntegerFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_fields_IntegerFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_fields_IntegerFieldsViewMut
+test_structs_fields_IntegerFieldsMut_view_mut(test_structs_fields_IntegerFieldsMut mut) {
+    test_structs_fields_IntegerFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_one(
+    test_structs_fields_IntegerFieldsViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_two(
+    test_structs_fields_IntegerFieldsViewMut view,
+    uint16_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_three(
+    test_structs_fields_IntegerFieldsViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_four(
+    test_structs_fields_IntegerFieldsViewMut view,
+    uint64_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_five(
+    test_structs_fields_IntegerFieldsViewMut view,
+    pp_u128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_six(
+    test_structs_fields_IntegerFieldsViewMut view,
+    int8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_seven(
+    test_structs_fields_IntegerFieldsViewMut view,
+    int16_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        6,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_eight(
+    test_structs_fields_IntegerFieldsViewMut view,
+    int32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        7,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_nine(
+    test_structs_fields_IntegerFieldsViewMut view,
+    int64_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        8,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_IntegerFieldsViewMut_set_ten(
+    test_structs_fields_IntegerFieldsViewMut view,
+    pp_i128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        9,
+        &value
+    );
+}
+
 extern const pp_type test_structs_fields_FloatFields_type;
 
 static inline pp_error test_structs_fields_FloatFields_encoded_len(
@@ -38596,6 +42695,62 @@ static inline pp_error test_structs_fields_FloatFieldsMut_set_two(
         &test_structs_fields_FloatFields_type,
         mut.data,
         mut.len,
+        1,
+        &value
+    );
+}
+
+static inline test_structs_fields_FloatFieldsViewMut test_structs_fields_FloatFields_view_mut(
+    test_structs_fields_FloatFields *value
+) {
+    test_structs_fields_FloatFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_fields_FloatFieldsViewMut test_structs_fields_FloatFieldsBuf_view_mut(
+    test_structs_fields_FloatFieldsBuf *buf
+) {
+    test_structs_fields_FloatFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_fields_FloatFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_fields_FloatFieldsViewMut test_structs_fields_FloatFieldsMut_view_mut(
+    test_structs_fields_FloatFieldsMut mut
+) {
+    test_structs_fields_FloatFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_fields_FloatFieldsViewMut_set_one(
+    test_structs_fields_FloatFieldsViewMut view,
+    float value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_FloatFieldsViewMut_set_two(
+    test_structs_fields_FloatFieldsViewMut view,
+    double value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         1,
         &value
     );
@@ -38935,6 +43090,104 @@ static inline pp_error test_structs_fields_TimeFieldsMut_set_five(
     );
 }
 
+static inline test_structs_fields_TimeFieldsViewMut test_structs_fields_TimeFields_view_mut(
+    test_structs_fields_TimeFields *value
+) {
+    test_structs_fields_TimeFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_fields_TimeFieldsViewMut test_structs_fields_TimeFieldsBuf_view_mut(
+    test_structs_fields_TimeFieldsBuf *buf
+) {
+    test_structs_fields_TimeFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_fields_TimeFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_fields_TimeFieldsViewMut test_structs_fields_TimeFieldsMut_view_mut(
+    test_structs_fields_TimeFieldsMut mut
+) {
+    test_structs_fields_TimeFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_fields_TimeFieldsViewMut_set_one(
+    test_structs_fields_TimeFieldsViewMut view,
+    pp_nanotime value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_TimeFieldsViewMut_set_two(
+    test_structs_fields_TimeFieldsViewMut view,
+    pp_microtime value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_TimeFieldsViewMut_set_three(
+    test_structs_fields_TimeFieldsViewMut view,
+    pp_millitime value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_TimeFieldsViewMut_set_four(
+    test_structs_fields_TimeFieldsViewMut view,
+    pp_date value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_structs_fields_TimeFieldsViewMut_set_five(
+    test_structs_fields_TimeFieldsViewMut view,
+    pp_duration value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
 extern const pp_type test_structs_fields_ListFields_type;
 
 static inline pp_error test_structs_fields_ListFields_encoded_len(
@@ -39156,6 +43409,38 @@ static inline pp_error test_structs_fields_ListFieldsBuf_set_three(
     return pp_buf_set_struct_field(&test_structs_fields_ListFields_type, buf, 2, value);
 }
 
+static inline pp_error test_structs_fields_ListFieldsBuf_set_one_at(
+    test_structs_fields_ListFieldsBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_structs_fields_ListFields_type, buf, 0, index, &value);
+}
+
+static inline pp_error test_structs_fields_ListFieldsBuf_set_two_at(
+    test_structs_fields_ListFieldsBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_structs_fields_ListFields_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_structs_fields_ListFieldsBuf_set_three_entry(
+    test_structs_fields_ListFieldsBuf *buf,
+    pp_string key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_fields_ListFields_type, buf, 2, &key, &value);
+}
+
+static inline pp_error test_structs_fields_ListFieldsBuf_remove_three_entry(
+    test_structs_fields_ListFieldsBuf *buf,
+    pp_string key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_fields_ListFields_type, buf, 2, &key, removed);
+}
+
 static inline pp_error test_structs_fields_ListFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -39200,6 +43485,79 @@ static inline pp_error test_structs_fields_ListFieldsMut_set_one(
         mut.len,
         0,
         value
+    );
+}
+
+static inline pp_error test_structs_fields_ListFieldsMut_set_one_at(
+    test_structs_fields_ListFieldsMut mut,
+    size_t index,
+    uint8_t value
+) {
+    return pp_mut_set_element(
+        &test_structs_fields_ListFields_type,
+        mut.data,
+        mut.len,
+        0,
+        index,
+        &value
+    );
+}
+
+static inline test_structs_fields_ListFieldsViewMut test_structs_fields_ListFields_view_mut(
+    test_structs_fields_ListFields *value
+) {
+    test_structs_fields_ListFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_fields_ListFieldsViewMut test_structs_fields_ListFieldsBuf_view_mut(
+    test_structs_fields_ListFieldsBuf *buf
+) {
+    test_structs_fields_ListFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_fields_ListFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_fields_ListFieldsViewMut test_structs_fields_ListFieldsMut_view_mut(
+    test_structs_fields_ListFieldsMut mut
+) {
+    test_structs_fields_ListFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_fields_ListFieldsViewMut_set_one(
+    test_structs_fields_ListFieldsViewMut view,
+    const uint8_t *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_fields_ListFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_structs_fields_ListFieldsViewMut_set_one_at(
+    test_structs_fields_ListFieldsViewMut view,
+    size_t index,
+    uint8_t value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_fields_ListFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        index,
+        &value
     );
 }
 
@@ -39414,6 +43772,34 @@ static inline pp_error test_structs_fields_NamedFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_fields_NamedFieldsViewMut test_structs_fields_NamedFields_view_mut(
+    test_structs_fields_NamedFields *value
+) {
+    test_structs_fields_NamedFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_fields_NamedFieldsViewMut test_structs_fields_NamedFieldsBuf_view_mut(
+    test_structs_fields_NamedFieldsBuf *buf
+) {
+    test_structs_fields_NamedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_fields_NamedFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_fields_NamedFieldsViewMut test_structs_fields_NamedFieldsMut_view_mut(
+    test_structs_fields_NamedFieldsMut mut
+) {
+    test_structs_fields_NamedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_keys_Pair_type;
@@ -39657,6 +44043,75 @@ static inline pp_error test_structs_keys_PairMut_set_second(
     return pp_mut_set_struct_field(&test_structs_keys_Pair_type, mut.data, mut.len, 1, &value);
 }
 
+static inline test_structs_keys_PairViewMut test_structs_keys_Pair_view_mut(
+    test_structs_keys_Pair *value
+) {
+    test_structs_keys_PairViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_keys_PairViewMut test_structs_keys_PairBuf_view_mut(
+    test_structs_keys_PairBuf *buf
+) {
+    test_structs_keys_PairViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_keys_PairBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_keys_PairViewMut test_structs_keys_PairMut_view_mut(
+    test_structs_keys_PairMut mut
+) {
+    test_structs_keys_PairViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_keys_PairViewMut_set_first(
+    test_structs_keys_PairViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_keys_Pair_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_keys_PairViewMut_clear_first(
+    test_structs_keys_PairViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_keys_Pair_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_keys_PairViewMut_set_second(
+    test_structs_keys_PairViewMut view,
+    uint16_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_keys_Pair_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_structs_keys_Labeled_type;
 
 static inline pp_error test_structs_keys_Labeled_encoded_len(
@@ -39887,6 +44342,48 @@ static inline pp_error test_structs_keys_LabeledMut_set_number(
     uint8_t value
 ) {
     return pp_mut_set_struct_field(&test_structs_keys_Labeled_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_structs_keys_LabeledViewMut test_structs_keys_Labeled_view_mut(
+    test_structs_keys_Labeled *value
+) {
+    test_structs_keys_LabeledViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_keys_LabeledViewMut test_structs_keys_LabeledBuf_view_mut(
+    test_structs_keys_LabeledBuf *buf
+) {
+    test_structs_keys_LabeledViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_keys_LabeledBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_keys_LabeledViewMut test_structs_keys_LabeledMut_view_mut(
+    test_structs_keys_LabeledMut mut
+) {
+    test_structs_keys_LabeledViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_keys_LabeledViewMut_set_number(
+    test_structs_keys_LabeledViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_keys_Labeled_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_structs_keys_KeyOrder_type;
@@ -40264,6 +44761,166 @@ static inline pp_error test_structs_keys_KeyOrderBuf_set_labeled(
     return pp_buf_set_struct_field(&test_structs_keys_KeyOrder_type, buf, 9, value);
 }
 
+static inline pp_error test_structs_keys_KeyOrderBuf_set_signed__entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    int32_t key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 0, &key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_signed__entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    int32_t key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 0, &key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_chars_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    pp_char key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 1, &key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_chars_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    pp_char key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 1, &key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_floats_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    float key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 2, &key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_floats_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    float key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 2, &key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_dates_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    pp_date key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 3, &key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_dates_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    pp_date key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 3, &key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_ids_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    pp_uuid key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 4, &key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_ids_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    pp_uuid key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 4, &key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_lists_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_List_u8 *key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 5, key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_lists_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_List_u8 *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 5, key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_arrays_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const uint16_t *key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 6, key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_arrays_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const uint16_t *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 6, key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_maps_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_Map_u8_u8 *key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 7, key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_maps_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_Map_u8_u8 *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 7, key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_pairs_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_structs_keys_Pair *key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 8, key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_pairs_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_structs_keys_Pair *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 8, key, removed);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_set_labeled_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_structs_keys_Labeled *key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_keys_KeyOrder_type, buf, 9, key, &value);
+}
+
+static inline pp_error test_structs_keys_KeyOrderBuf_remove_labeled_entry(
+    test_structs_keys_KeyOrderBuf *buf,
+    const test_structs_keys_Labeled *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_keys_KeyOrder_type, buf, 9, key, removed);
+}
+
 static inline pp_error test_structs_keys_KeyOrderMut_new(
     uint8_t *bytes,
     size_t len,
@@ -40296,6 +44953,34 @@ static inline pp_error test_structs_keys_KeyOrderMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_keys_KeyOrderViewMut test_structs_keys_KeyOrder_view_mut(
+    test_structs_keys_KeyOrder *value
+) {
+    test_structs_keys_KeyOrderViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_keys_KeyOrderViewMut test_structs_keys_KeyOrderBuf_view_mut(
+    test_structs_keys_KeyOrderBuf *buf
+) {
+    test_structs_keys_KeyOrderViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_keys_KeyOrderBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_keys_KeyOrderViewMut test_structs_keys_KeyOrderMut_view_mut(
+    test_structs_keys_KeyOrderMut mut
+) {
+    test_structs_keys_KeyOrderViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_layout_ManyBits_type;
@@ -40773,6 +45458,187 @@ static inline pp_error test_structs_layout_ManyBitsMut_clear_ten(
     return pp_mut_set_struct_field(&test_structs_layout_ManyBits_type, mut.data, mut.len, 9, NULL);
 }
 
+static inline test_structs_layout_ManyBitsViewMut test_structs_layout_ManyBits_view_mut(
+    test_structs_layout_ManyBits *value
+) {
+    test_structs_layout_ManyBitsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_layout_ManyBitsViewMut test_structs_layout_ManyBitsBuf_view_mut(
+    test_structs_layout_ManyBitsBuf *buf
+) {
+    test_structs_layout_ManyBitsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_layout_ManyBitsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_layout_ManyBitsViewMut test_structs_layout_ManyBitsMut_view_mut(
+    test_structs_layout_ManyBitsMut mut
+) {
+    test_structs_layout_ManyBitsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_one(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_two(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_three(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_four(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_five(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_six(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_seven(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        6,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_eight(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        7,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_nine(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        8,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_set_ten(
+    test_structs_layout_ManyBitsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        9,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_ManyBitsViewMut_clear_ten(
+    test_structs_layout_ManyBitsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_ManyBits_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        9,
+        NULL
+    );
+}
+
 extern const pp_type test_structs_layout_Flags_type;
 
 static inline pp_error test_structs_layout_Flags_encoded_len(
@@ -41014,6 +45880,75 @@ static inline pp_error test_structs_layout_FlagsMut_set_count(
 
 static inline pp_error test_structs_layout_FlagsMut_clear_count(test_structs_layout_FlagsMut mut) {
     return pp_mut_set_struct_field(&test_structs_layout_Flags_type, mut.data, mut.len, 1, NULL);
+}
+
+static inline test_structs_layout_FlagsViewMut test_structs_layout_Flags_view_mut(
+    test_structs_layout_Flags *value
+) {
+    test_structs_layout_FlagsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_layout_FlagsViewMut test_structs_layout_FlagsBuf_view_mut(
+    test_structs_layout_FlagsBuf *buf
+) {
+    test_structs_layout_FlagsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_layout_FlagsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_layout_FlagsViewMut test_structs_layout_FlagsMut_view_mut(
+    test_structs_layout_FlagsMut mut
+) {
+    test_structs_layout_FlagsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_layout_FlagsViewMut_set_set(
+    test_structs_layout_FlagsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_Flags_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_FlagsViewMut_set_count(
+    test_structs_layout_FlagsViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_Flags_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_FlagsViewMut_clear_count(
+    test_structs_layout_FlagsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_Flags_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
 }
 
 extern const pp_type test_structs_layout_FlagHolder_type;
@@ -41298,6 +46233,76 @@ static inline pp_error test_structs_layout_FlagHolderMut_set_last(
     );
 }
 
+static inline test_structs_layout_FlagHolderViewMut test_structs_layout_FlagHolder_view_mut(
+    test_structs_layout_FlagHolder *value
+) {
+    test_structs_layout_FlagHolderViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_layout_FlagHolderViewMut test_structs_layout_FlagHolderBuf_view_mut(
+    test_structs_layout_FlagHolderBuf *buf
+) {
+    test_structs_layout_FlagHolderViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_layout_FlagHolderBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_layout_FlagHolderViewMut test_structs_layout_FlagHolderMut_view_mut(
+    test_structs_layout_FlagHolderMut mut
+) {
+    test_structs_layout_FlagHolderViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_layout_FlagHolderViewMut_set_first(
+    test_structs_layout_FlagHolderViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_FlagHolder_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_FlagHolderViewMut_set_flags(
+    test_structs_layout_FlagHolderViewMut view,
+    const test_structs_layout_Flags *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_FlagHolder_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_structs_layout_FlagHolderViewMut_set_last(
+    test_structs_layout_FlagHolderViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_FlagHolder_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
 extern const pp_type test_structs_layout_Texts_type;
 
 static inline pp_error test_structs_layout_Texts_encoded_len(
@@ -41545,6 +46550,34 @@ static inline pp_error test_structs_layout_TextsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_layout_TextsViewMut test_structs_layout_Texts_view_mut(
+    test_structs_layout_Texts *value
+) {
+    test_structs_layout_TextsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_layout_TextsViewMut test_structs_layout_TextsBuf_view_mut(
+    test_structs_layout_TextsBuf *buf
+) {
+    test_structs_layout_TextsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_layout_TextsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_layout_TextsViewMut test_structs_layout_TextsMut_view_mut(
+    test_structs_layout_TextsMut mut
+) {
+    test_structs_layout_TextsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_layout_TextHolder_type;
@@ -41809,6 +46842,48 @@ static inline pp_error test_structs_layout_TextHolderMut_set_id(
     );
 }
 
+static inline test_structs_layout_TextHolderViewMut test_structs_layout_TextHolder_view_mut(
+    test_structs_layout_TextHolder *value
+) {
+    test_structs_layout_TextHolderViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_layout_TextHolderViewMut test_structs_layout_TextHolderBuf_view_mut(
+    test_structs_layout_TextHolderBuf *buf
+) {
+    test_structs_layout_TextHolderViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_layout_TextHolderBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_layout_TextHolderViewMut test_structs_layout_TextHolderMut_view_mut(
+    test_structs_layout_TextHolderMut mut
+) {
+    test_structs_layout_TextHolderViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_layout_TextHolderViewMut_set_id(
+    test_structs_layout_TextHolderViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_TextHolder_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type test_structs_layout_OddArrays_type;
 
 static inline pp_error test_structs_layout_OddArrays_encoded_len(
@@ -42022,6 +47097,22 @@ static inline pp_error test_structs_layout_OddArraysBuf_set_last(
     return pp_buf_set_struct_field(&test_structs_layout_OddArrays_type, buf, 2, &value);
 }
 
+static inline pp_error test_structs_layout_OddArraysBuf_set_flags_at(
+    test_structs_layout_OddArraysBuf *buf,
+    size_t index,
+    const bool *value
+) {
+    return pp_buf_set_element(&test_structs_layout_OddArrays_type, buf, 0, index, value);
+}
+
+static inline pp_error test_structs_layout_OddArraysBuf_set_empties_at(
+    test_structs_layout_OddArraysBuf *buf,
+    size_t index,
+    const test_structs_empty_Empty *value
+) {
+    return pp_buf_set_element(&test_structs_layout_OddArrays_type, buf, 1, index, value);
+}
+
 static inline pp_error test_structs_layout_OddArraysMut_new(
     uint8_t *bytes,
     size_t len,
@@ -42092,6 +47183,138 @@ static inline pp_error test_structs_layout_OddArraysMut_set_last(
         mut.len,
         2,
         &value
+    );
+}
+
+static inline pp_error test_structs_layout_OddArraysMut_set_flags_at(
+    test_structs_layout_OddArraysMut mut,
+    size_t index,
+    const bool *value
+) {
+    return pp_mut_set_element(
+        &test_structs_layout_OddArrays_type,
+        mut.data,
+        mut.len,
+        0,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_layout_OddArraysMut_set_empties_at(
+    test_structs_layout_OddArraysMut mut,
+    size_t index,
+    const test_structs_empty_Empty *value
+) {
+    return pp_mut_set_element(
+        &test_structs_layout_OddArrays_type,
+        mut.data,
+        mut.len,
+        1,
+        index,
+        value
+    );
+}
+
+static inline test_structs_layout_OddArraysViewMut test_structs_layout_OddArrays_view_mut(
+    test_structs_layout_OddArrays *value
+) {
+    test_structs_layout_OddArraysViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_layout_OddArraysViewMut test_structs_layout_OddArraysBuf_view_mut(
+    test_structs_layout_OddArraysBuf *buf
+) {
+    test_structs_layout_OddArraysViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_layout_OddArraysBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_layout_OddArraysViewMut test_structs_layout_OddArraysMut_view_mut(
+    test_structs_layout_OddArraysMut mut
+) {
+    test_structs_layout_OddArraysViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_layout_OddArraysViewMut_set_flags(
+    test_structs_layout_OddArraysViewMut view,
+    const bool (*value)[3]
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_OddArrays_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_structs_layout_OddArraysViewMut_set_empties(
+    test_structs_layout_OddArraysViewMut view,
+    const test_structs_empty_Empty *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_OddArrays_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_structs_layout_OddArraysViewMut_set_last(
+    test_structs_layout_OddArraysViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_layout_OddArrays_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_layout_OddArraysViewMut_set_flags_at(
+    test_structs_layout_OddArraysViewMut view,
+    size_t index,
+    const bool *value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_layout_OddArrays_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_layout_OddArraysViewMut_set_empties_at(
+    test_structs_layout_OddArraysViewMut view,
+    size_t index,
+    const test_structs_empty_Empty *value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_layout_OddArrays_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        index,
+        value
     );
 }
 
@@ -42432,6 +47655,70 @@ static inline pp_error test_structs_lists_ListFieldsBuf_set_eight(
     return pp_buf_set_struct_field(&test_structs_lists_ListFields_type, buf, 7, value);
 }
 
+static inline pp_error test_structs_lists_ListFieldsBuf_set_one_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    uint32_t value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 0, index, &value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_two_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    bool value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_three_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    pp_string value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_four_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    const test_structs_nested_Point *value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 3, index, value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_five_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    const test_structs_types_SpecialTypes *value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 4, index, value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_six_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    const test_List_u8 *value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 5, index, value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_seven_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    uint16_t value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 6, index, &value);
+}
+
+static inline pp_error test_structs_lists_ListFieldsBuf_set_eight_at(
+    test_structs_lists_ListFieldsBuf *buf,
+    size_t index,
+    const test_structs_empty_Empty *value
+) {
+    return pp_buf_set_element(&test_structs_lists_ListFields_type, buf, 7, index, value);
+}
+
 static inline pp_error test_structs_lists_ListFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -42464,6 +47751,34 @@ static inline pp_error test_structs_lists_ListFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_lists_ListFieldsViewMut test_structs_lists_ListFields_view_mut(
+    test_structs_lists_ListFields *value
+) {
+    test_structs_lists_ListFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_lists_ListFieldsViewMut test_structs_lists_ListFieldsBuf_view_mut(
+    test_structs_lists_ListFieldsBuf *buf
+) {
+    test_structs_lists_ListFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_lists_ListFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_lists_ListFieldsViewMut test_structs_lists_ListFieldsMut_view_mut(
+    test_structs_lists_ListFieldsMut mut
+) {
+    test_structs_lists_ListFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_lists_Tree_type;
@@ -42650,6 +47965,14 @@ static inline pp_error test_structs_lists_TreeBuf_set_children(
     return pp_buf_set_struct_field(&test_structs_lists_Tree_type, buf, 1, value);
 }
 
+static inline pp_error test_structs_lists_TreeBuf_set_children_at(
+    test_structs_lists_TreeBuf *buf,
+    size_t index,
+    const test_structs_lists_Tree *value
+) {
+    return pp_buf_set_element(&test_structs_lists_Tree_type, buf, 1, index, value);
+}
+
 static inline pp_error test_structs_lists_TreeMut_new(
     uint8_t *bytes,
     size_t len,
@@ -42689,6 +48012,48 @@ static inline pp_error test_structs_lists_TreeMut_set_value(
     uint32_t value
 ) {
     return pp_mut_set_struct_field(&test_structs_lists_Tree_type, mut.data, mut.len, 0, &value);
+}
+
+static inline test_structs_lists_TreeViewMut test_structs_lists_Tree_view_mut(
+    test_structs_lists_Tree *value
+) {
+    test_structs_lists_TreeViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_lists_TreeViewMut test_structs_lists_TreeBuf_view_mut(
+    test_structs_lists_TreeBuf *buf
+) {
+    test_structs_lists_TreeViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_lists_TreeBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_lists_TreeViewMut test_structs_lists_TreeMut_view_mut(
+    test_structs_lists_TreeMut mut
+) {
+    test_structs_lists_TreeViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_lists_TreeViewMut_set_value(
+    test_structs_lists_TreeViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_lists_Tree_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 extern const pp_type test_structs_maps_MapFields_type;
@@ -43005,6 +48370,118 @@ static inline pp_error test_structs_maps_MapFieldsBuf_set_seven(
     return pp_buf_set_struct_field(&test_structs_maps_MapFields_type, buf, 6, value);
 }
 
+static inline pp_error test_structs_maps_MapFieldsBuf_set_one_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    uint32_t key,
+    uint64_t value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 0, &key, &value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_one_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    uint32_t key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 0, &key, removed);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_set_two_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    pp_string key,
+    pp_string value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 1, &key, &value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_two_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    pp_string key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 1, &key, removed);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_set_three_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    const test_structs_nested_Point *key,
+    const test_structs_types_SpecialTypes *value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 2, key, value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_three_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    const test_structs_nested_Point *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 2, key, removed);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_set_four_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    const test_List_u8 *key,
+    const test_List_string *value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 3, key, value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_four_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    const test_List_u8 *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 3, key, removed);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_set_five_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    uint8_t key,
+    const test_Map_u8_bool *value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 4, &key, value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_five_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    uint8_t key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 4, &key, removed);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_set_six_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    pp_uuid key,
+    const float *value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 5, &key, value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_six_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    pp_uuid key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 5, &key, removed);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_set_seven_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    uint32_t key,
+    const test_structs_empty_Empty *value
+) {
+    return pp_buf_set_entry(&test_structs_maps_MapFields_type, buf, 6, &key, value);
+}
+
+static inline pp_error test_structs_maps_MapFieldsBuf_remove_seven_entry(
+    test_structs_maps_MapFieldsBuf *buf,
+    uint32_t key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_structs_maps_MapFields_type, buf, 6, &key, removed);
+}
+
 static inline pp_error test_structs_maps_MapFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -43037,6 +48514,34 @@ static inline pp_error test_structs_maps_MapFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_maps_MapFieldsViewMut test_structs_maps_MapFields_view_mut(
+    test_structs_maps_MapFields *value
+) {
+    test_structs_maps_MapFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_maps_MapFieldsViewMut test_structs_maps_MapFieldsBuf_view_mut(
+    test_structs_maps_MapFieldsBuf *buf
+) {
+    test_structs_maps_MapFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_maps_MapFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_maps_MapFieldsViewMut test_structs_maps_MapFieldsMut_view_mut(
+    test_structs_maps_MapFieldsMut mut
+) {
+    test_structs_maps_MapFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_names_FunctionNames_type;
@@ -43375,6 +48880,104 @@ static inline pp_error test_structs_names_FunctionNamesMut_set_into(
     );
 }
 
+static inline test_structs_names_FunctionNamesViewMut test_structs_names_FunctionNames_view_mut(
+    test_structs_names_FunctionNames *value
+) {
+    test_structs_names_FunctionNamesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_names_FunctionNamesViewMut test_structs_names_FunctionNamesBuf_view_mut(
+    test_structs_names_FunctionNamesBuf *buf
+) {
+    test_structs_names_FunctionNamesViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_names_FunctionNamesBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_names_FunctionNamesViewMut test_structs_names_FunctionNamesMut_view_mut(
+    test_structs_names_FunctionNamesMut mut
+) {
+    test_structs_names_FunctionNamesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_names_FunctionNamesViewMut_set_new_(
+    test_structs_names_FunctionNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_FunctionNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_names_FunctionNamesViewMut_set_decode(
+    test_structs_names_FunctionNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_FunctionNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_names_FunctionNamesViewMut_set_as_bytes(
+    test_structs_names_FunctionNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_FunctionNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_names_FunctionNamesViewMut_set_min(
+    test_structs_names_FunctionNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_FunctionNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_structs_names_FunctionNamesViewMut_set_into(
+    test_structs_names_FunctionNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_FunctionNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
 extern const pp_type test_structs_names_KeywordNames_type;
 
 static inline pp_error test_structs_names_KeywordNames_encoded_len(
@@ -43590,6 +49193,48 @@ static inline pp_error test_structs_names_KeywordNamesMut_set_option(
         &test_structs_names_KeywordNames_type,
         mut.data,
         mut.len,
+        0,
+        &value
+    );
+}
+
+static inline test_structs_names_KeywordNamesViewMut test_structs_names_KeywordNames_view_mut(
+    test_structs_names_KeywordNames *value
+) {
+    test_structs_names_KeywordNamesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_names_KeywordNamesViewMut test_structs_names_KeywordNamesBuf_view_mut(
+    test_structs_names_KeywordNamesBuf *buf
+) {
+    test_structs_names_KeywordNamesViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_names_KeywordNamesBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_names_KeywordNamesViewMut test_structs_names_KeywordNamesMut_view_mut(
+    test_structs_names_KeywordNamesMut mut
+) {
+    test_structs_names_KeywordNamesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_names_KeywordNamesViewMut_set_option(
+    test_structs_names_KeywordNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_KeywordNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         0,
         &value
     );
@@ -43842,6 +49487,62 @@ static inline pp_error test_structs_names_ClearNamesMut_set_clear_name(
     );
 }
 
+static inline test_structs_names_ClearNamesViewMut test_structs_names_ClearNames_view_mut(
+    test_structs_names_ClearNames *value
+) {
+    test_structs_names_ClearNamesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_names_ClearNamesViewMut test_structs_names_ClearNamesBuf_view_mut(
+    test_structs_names_ClearNamesBuf *buf
+) {
+    test_structs_names_ClearNamesViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_names_ClearNamesBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_names_ClearNamesViewMut test_structs_names_ClearNamesMut_view_mut(
+    test_structs_names_ClearNamesMut mut
+) {
+    test_structs_names_ClearNamesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_names_ClearNamesViewMut_set_name(
+    test_structs_names_ClearNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_ClearNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_names_ClearNamesViewMut_set_clear_name(
+    test_structs_names_ClearNamesViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_names_ClearNames_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_structs_nested_Point_type;
 
 static inline pp_error test_structs_nested_Point_encoded_len(
@@ -44071,6 +49772,62 @@ static inline pp_error test_structs_nested_PointMut_set_y(
     uint32_t value
 ) {
     return pp_mut_set_struct_field(&test_structs_nested_Point_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_structs_nested_PointViewMut test_structs_nested_Point_view_mut(
+    test_structs_nested_Point *value
+) {
+    test_structs_nested_PointViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_nested_PointViewMut test_structs_nested_PointBuf_view_mut(
+    test_structs_nested_PointBuf *buf
+) {
+    test_structs_nested_PointViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_nested_PointBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_nested_PointViewMut test_structs_nested_PointMut_view_mut(
+    test_structs_nested_PointMut mut
+) {
+    test_structs_nested_PointViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_nested_PointViewMut_set_x(
+    test_structs_nested_PointViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_nested_Point_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_nested_PointViewMut_set_y(
+    test_structs_nested_PointViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_nested_Point_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_structs_nested_StructFields_type;
@@ -44396,6 +50153,75 @@ static inline pp_error test_structs_nested_StructFieldsMut_clear_two(
         &test_structs_nested_StructFields_type,
         mut.data,
         mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline test_structs_nested_StructFieldsViewMut test_structs_nested_StructFields_view_mut(
+    test_structs_nested_StructFields *value
+) {
+    test_structs_nested_StructFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_nested_StructFieldsViewMut test_structs_nested_StructFieldsBuf_view_mut(
+    test_structs_nested_StructFieldsBuf *buf
+) {
+    test_structs_nested_StructFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_nested_StructFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_nested_StructFieldsViewMut test_structs_nested_StructFieldsMut_view_mut(
+    test_structs_nested_StructFieldsMut mut
+) {
+    test_structs_nested_StructFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_nested_StructFieldsViewMut_set_one(
+    test_structs_nested_StructFieldsViewMut view,
+    const test_structs_nested_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_nested_StructFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_structs_nested_StructFieldsViewMut_set_two(
+    test_structs_nested_StructFieldsViewMut view,
+    const test_structs_nested_Point *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_nested_StructFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_structs_nested_StructFieldsViewMut_clear_two(
+    test_structs_nested_StructFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_nested_StructFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         1,
         NULL
     );
@@ -44824,6 +50650,118 @@ static inline pp_error test_structs_optional_fields_GeneralFieldsMut_clear_three
         &test_structs_optional_fields_GeneralFields_type,
         mut.data,
         mut.len,
+        2,
+        NULL
+    );
+}
+
+static inline test_structs_optional_fields_GeneralFieldsViewMut
+test_structs_optional_fields_GeneralFields_view_mut(
+    test_structs_optional_fields_GeneralFields *value
+) {
+    test_structs_optional_fields_GeneralFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_fields_GeneralFieldsViewMut
+test_structs_optional_fields_GeneralFieldsBuf_view_mut(
+    test_structs_optional_fields_GeneralFieldsBuf *buf
+) {
+    test_structs_optional_fields_GeneralFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_fields_GeneralFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_fields_GeneralFieldsViewMut
+test_structs_optional_fields_GeneralFieldsMut_view_mut(
+    test_structs_optional_fields_GeneralFieldsMut mut
+) {
+    test_structs_optional_fields_GeneralFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_set_one(
+    test_structs_optional_fields_GeneralFieldsViewMut view,
+    bool value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_clear_one(
+    test_structs_optional_fields_GeneralFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_set_two(
+    test_structs_optional_fields_GeneralFieldsViewMut view,
+    pp_uuid value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_clear_two(
+    test_structs_optional_fields_GeneralFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_set_three(
+    test_structs_optional_fields_GeneralFieldsViewMut view,
+    pp_char value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_GeneralFieldsViewMut_clear_three(
+    test_structs_optional_fields_GeneralFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_GeneralFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         2,
         NULL
     );
@@ -45606,6 +51544,307 @@ static inline pp_error test_structs_optional_fields_IntegerFieldsMut_clear_ten(
     );
 }
 
+static inline test_structs_optional_fields_IntegerFieldsViewMut
+test_structs_optional_fields_IntegerFields_view_mut(
+    test_structs_optional_fields_IntegerFields *value
+) {
+    test_structs_optional_fields_IntegerFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_fields_IntegerFieldsViewMut
+test_structs_optional_fields_IntegerFieldsBuf_view_mut(
+    test_structs_optional_fields_IntegerFieldsBuf *buf
+) {
+    test_structs_optional_fields_IntegerFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_fields_IntegerFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_fields_IntegerFieldsViewMut
+test_structs_optional_fields_IntegerFieldsMut_view_mut(
+    test_structs_optional_fields_IntegerFieldsMut mut
+) {
+    test_structs_optional_fields_IntegerFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_one(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_one(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_two(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    uint16_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_two(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_three(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_three(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_four(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    uint64_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_four(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_five(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    pp_u128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_five(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_six(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    int8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_six(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        5,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_seven(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    int16_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        6,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_seven(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        6,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_eight(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    int32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        7,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_eight(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        7,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_nine(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    int64_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        8,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_nine(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        8,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_set_ten(
+    test_structs_optional_fields_IntegerFieldsViewMut view,
+    pp_i128 value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        9,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_IntegerFieldsViewMut_clear_ten(
+    test_structs_optional_fields_IntegerFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_IntegerFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        9,
+        NULL
+    );
+}
+
 extern const pp_type test_structs_optional_fields_FloatFields_type;
 
 static inline pp_error test_structs_optional_fields_FloatFields_encoded_len(
@@ -45913,6 +52152,89 @@ static inline pp_error test_structs_optional_fields_FloatFieldsMut_clear_two(
         &test_structs_optional_fields_FloatFields_type,
         mut.data,
         mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline test_structs_optional_fields_FloatFieldsViewMut
+test_structs_optional_fields_FloatFields_view_mut(test_structs_optional_fields_FloatFields *value) {
+    test_structs_optional_fields_FloatFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_fields_FloatFieldsViewMut
+test_structs_optional_fields_FloatFieldsBuf_view_mut(
+    test_structs_optional_fields_FloatFieldsBuf *buf
+) {
+    test_structs_optional_fields_FloatFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_fields_FloatFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_fields_FloatFieldsViewMut
+test_structs_optional_fields_FloatFieldsMut_view_mut(
+    test_structs_optional_fields_FloatFieldsMut mut
+) {
+    test_structs_optional_fields_FloatFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_optional_fields_FloatFieldsViewMut_set_one(
+    test_structs_optional_fields_FloatFieldsViewMut view,
+    float value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_FloatFieldsViewMut_clear_one(
+    test_structs_optional_fields_FloatFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_FloatFieldsViewMut_set_two(
+    test_structs_optional_fields_FloatFieldsViewMut view,
+    double value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_FloatFieldsViewMut_clear_two(
+    test_structs_optional_fields_FloatFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_FloatFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
         1,
         NULL
     );
@@ -46377,6 +52699,170 @@ static inline pp_error test_structs_optional_fields_TimeFieldsMut_clear_five(
     );
 }
 
+static inline test_structs_optional_fields_TimeFieldsViewMut
+test_structs_optional_fields_TimeFields_view_mut(test_structs_optional_fields_TimeFields *value) {
+    test_structs_optional_fields_TimeFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_fields_TimeFieldsViewMut
+test_structs_optional_fields_TimeFieldsBuf_view_mut(
+    test_structs_optional_fields_TimeFieldsBuf *buf
+) {
+    test_structs_optional_fields_TimeFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_fields_TimeFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_fields_TimeFieldsViewMut
+test_structs_optional_fields_TimeFieldsMut_view_mut(
+    test_structs_optional_fields_TimeFieldsMut mut
+) {
+    test_structs_optional_fields_TimeFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_set_one(
+    test_structs_optional_fields_TimeFieldsViewMut view,
+    pp_nanotime value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_clear_one(
+    test_structs_optional_fields_TimeFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_set_two(
+    test_structs_optional_fields_TimeFieldsViewMut view,
+    pp_microtime value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_clear_two(
+    test_structs_optional_fields_TimeFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_set_three(
+    test_structs_optional_fields_TimeFieldsViewMut view,
+    pp_millitime value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_clear_three(
+    test_structs_optional_fields_TimeFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_set_four(
+    test_structs_optional_fields_TimeFieldsViewMut view,
+    pp_date value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_clear_four(
+    test_structs_optional_fields_TimeFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_set_five(
+    test_structs_optional_fields_TimeFieldsViewMut view,
+    pp_duration value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_TimeFieldsViewMut_clear_five(
+    test_structs_optional_fields_TimeFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_TimeFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        4,
+        NULL
+    );
+}
+
 extern const pp_type test_structs_optional_fields_ListFields_type;
 
 static inline pp_error test_structs_optional_fields_ListFields_encoded_len(
@@ -46636,6 +53122,44 @@ static inline pp_error test_structs_optional_fields_ListFieldsBuf_clear_three(
     return pp_buf_set_struct_field(&test_structs_optional_fields_ListFields_type, buf, 2, NULL);
 }
 
+static inline pp_error test_structs_optional_fields_ListFieldsBuf_set_one_at(
+    test_structs_optional_fields_ListFieldsBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_structs_optional_fields_ListFields_type, buf, 0, index, &value);
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsBuf_set_two_at(
+    test_structs_optional_fields_ListFieldsBuf *buf,
+    size_t index,
+    uint8_t value
+) {
+    return pp_buf_set_element(&test_structs_optional_fields_ListFields_type, buf, 1, index, &value);
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsBuf_set_three_entry(
+    test_structs_optional_fields_ListFieldsBuf *buf,
+    pp_string key,
+    uint8_t value
+) {
+    return pp_buf_set_entry(&test_structs_optional_fields_ListFields_type, buf, 2, &key, &value);
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsBuf_remove_three_entry(
+    test_structs_optional_fields_ListFieldsBuf *buf,
+    pp_string key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(
+        &test_structs_optional_fields_ListFields_type,
+        buf,
+        2,
+        &key,
+        removed
+    );
+}
+
 static inline pp_error test_structs_optional_fields_ListFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -46697,6 +53221,93 @@ static inline pp_error test_structs_optional_fields_ListFieldsMut_clear_one(
         mut.len,
         0,
         NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsMut_set_one_at(
+    test_structs_optional_fields_ListFieldsMut mut,
+    size_t index,
+    uint8_t value
+) {
+    return pp_mut_set_element(
+        &test_structs_optional_fields_ListFields_type,
+        mut.data,
+        mut.len,
+        0,
+        index,
+        &value
+    );
+}
+
+static inline test_structs_optional_fields_ListFieldsViewMut
+test_structs_optional_fields_ListFields_view_mut(test_structs_optional_fields_ListFields *value) {
+    test_structs_optional_fields_ListFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_fields_ListFieldsViewMut
+test_structs_optional_fields_ListFieldsBuf_view_mut(
+    test_structs_optional_fields_ListFieldsBuf *buf
+) {
+    test_structs_optional_fields_ListFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_fields_ListFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_fields_ListFieldsViewMut
+test_structs_optional_fields_ListFieldsMut_view_mut(
+    test_structs_optional_fields_ListFieldsMut mut
+) {
+    test_structs_optional_fields_ListFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsViewMut_set_one(
+    test_structs_optional_fields_ListFieldsViewMut view,
+    const uint8_t *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_ListFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsViewMut_clear_one(
+    test_structs_optional_fields_ListFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_fields_ListFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_fields_ListFieldsViewMut_set_one_at(
+    test_structs_optional_fields_ListFieldsViewMut view,
+    size_t index,
+    uint8_t value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_optional_fields_ListFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        index,
+        &value
     );
 }
 
@@ -46941,6 +53552,35 @@ static inline pp_error test_structs_optional_fields_NamedFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_optional_fields_NamedFieldsViewMut
+test_structs_optional_fields_NamedFields_view_mut(test_structs_optional_fields_NamedFields *value) {
+    test_structs_optional_fields_NamedFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_fields_NamedFieldsViewMut
+test_structs_optional_fields_NamedFieldsBuf_view_mut(
+    test_structs_optional_fields_NamedFieldsBuf *buf
+) {
+    test_structs_optional_fields_NamedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_fields_NamedFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_fields_NamedFieldsViewMut
+test_structs_optional_fields_NamedFieldsMut_view_mut(
+    test_structs_optional_fields_NamedFieldsMut mut
+) {
+    test_structs_optional_fields_NamedFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_optional_values_Color_type;
@@ -47649,6 +54289,98 @@ static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_eight(
     );
 }
 
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_one_at(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    size_t index,
+    const test_Option_u32 *value
+) {
+    return pp_buf_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        buf,
+        0,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_two_at(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    size_t index,
+    const test_Option_string *value
+) {
+    return pp_buf_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        buf,
+        1,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_three_entry(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    const test_Option_u8 *key,
+    const test_Option_string *value
+) {
+    return pp_buf_set_entry(&test_structs_optional_values_OptionalValues_type, buf, 2, key, value);
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_remove_three_entry(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    const test_Option_u8 *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(
+        &test_structs_optional_values_OptionalValues_type,
+        buf,
+        2,
+        key,
+        removed
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_six_at(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    size_t index,
+    const test_Option_structs_optional_values_Color *value
+) {
+    return pp_buf_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        buf,
+        5,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_seven_at(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    size_t index,
+    const test_Option_structs_optional_values_Shape *value
+) {
+    return pp_buf_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        buf,
+        6,
+        index,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesBuf_set_eight_at(
+    test_structs_optional_values_OptionalValuesBuf *buf,
+    size_t index,
+    const test_Option_bool *value
+) {
+    return pp_buf_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        buf,
+        7,
+        index,
+        value
+    );
+}
+
 static inline pp_error test_structs_optional_values_OptionalValuesMut_new(
     uint8_t *bytes,
     size_t len,
@@ -47724,6 +54456,109 @@ static inline pp_error test_structs_optional_values_OptionalValuesMut_set_eight(
         mut.data,
         mut.len,
         7,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesMut_set_eight_at(
+    test_structs_optional_values_OptionalValuesMut mut,
+    size_t index,
+    const test_Option_bool *value
+) {
+    return pp_mut_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        mut.data,
+        mut.len,
+        7,
+        index,
+        value
+    );
+}
+
+static inline test_structs_optional_values_OptionalValuesViewMut
+test_structs_optional_values_OptionalValues_view_mut(
+    test_structs_optional_values_OptionalValues *value
+) {
+    test_structs_optional_values_OptionalValuesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_optional_values_OptionalValuesViewMut
+test_structs_optional_values_OptionalValuesBuf_view_mut(
+    test_structs_optional_values_OptionalValuesBuf *buf
+) {
+    test_structs_optional_values_OptionalValuesViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_optional_values_OptionalValuesBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_optional_values_OptionalValuesViewMut
+test_structs_optional_values_OptionalValuesMut_view_mut(
+    test_structs_optional_values_OptionalValuesMut mut
+) {
+    test_structs_optional_values_OptionalValuesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesViewMut_set_four(
+    test_structs_optional_values_OptionalValuesViewMut view,
+    const test_Option_u8 *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_values_OptionalValues_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesViewMut_clear_four(
+    test_structs_optional_values_OptionalValuesViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_values_OptionalValues_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesViewMut_set_eight(
+    test_structs_optional_values_OptionalValuesViewMut view,
+    const test_Option_bool *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_optional_values_OptionalValues_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        7,
+        value
+    );
+}
+
+static inline pp_error test_structs_optional_values_OptionalValuesViewMut_set_eight_at(
+    test_structs_optional_values_OptionalValuesViewMut view,
+    size_t index,
+    const test_Option_bool *value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_optional_values_OptionalValues_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        7,
+        index,
         value
     );
 }
@@ -47980,6 +54815,76 @@ static inline pp_error test_structs_plain_VectorMut_set_z(
     return pp_mut_set_struct_field(&test_structs_plain_Vector_type, mut.data, mut.len, 2, &value);
 }
 
+static inline test_structs_plain_VectorViewMut test_structs_plain_Vector_view_mut(
+    test_structs_plain_Vector *value
+) {
+    test_structs_plain_VectorViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_VectorViewMut test_structs_plain_VectorBuf_view_mut(
+    test_structs_plain_VectorBuf *buf
+) {
+    test_structs_plain_VectorViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_VectorBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_VectorViewMut test_structs_plain_VectorMut_view_mut(
+    test_structs_plain_VectorMut mut
+) {
+    test_structs_plain_VectorViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_VectorViewMut_set_x(
+    test_structs_plain_VectorViewMut view,
+    float value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Vector_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_VectorViewMut_set_y(
+    test_structs_plain_VectorViewMut view,
+    float value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Vector_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_VectorViewMut_set_z(
+    test_structs_plain_VectorViewMut view,
+    float value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Vector_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
 extern const pp_type test_structs_plain_Triangle_type;
 
 static inline pp_error test_structs_plain_Triangle_encoded_len(
@@ -48179,6 +55084,14 @@ static inline pp_error test_structs_plain_TriangleBuf_set_normal(
     return pp_buf_set_struct_field(&test_structs_plain_Triangle_type, buf, 1, value);
 }
 
+static inline pp_error test_structs_plain_TriangleBuf_set_corners_at(
+    test_structs_plain_TriangleBuf *buf,
+    size_t index,
+    const test_structs_plain_Vector *value
+) {
+    return pp_buf_set_element(&test_structs_plain_Triangle_type, buf, 0, index, value);
+}
+
 static inline pp_error test_structs_plain_TriangleMut_new(
     uint8_t *bytes,
     size_t len,
@@ -48225,6 +55138,93 @@ static inline pp_error test_structs_plain_TriangleMut_set_normal(
     const test_structs_plain_Vector *value
 ) {
     return pp_mut_set_struct_field(&test_structs_plain_Triangle_type, mut.data, mut.len, 1, value);
+}
+
+static inline pp_error test_structs_plain_TriangleMut_set_corners_at(
+    test_structs_plain_TriangleMut mut,
+    size_t index,
+    const test_structs_plain_Vector *value
+) {
+    return pp_mut_set_element(
+        &test_structs_plain_Triangle_type,
+        mut.data,
+        mut.len,
+        0,
+        index,
+        value
+    );
+}
+
+static inline test_structs_plain_TriangleViewMut test_structs_plain_Triangle_view_mut(
+    test_structs_plain_Triangle *value
+) {
+    test_structs_plain_TriangleViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_TriangleViewMut test_structs_plain_TriangleBuf_view_mut(
+    test_structs_plain_TriangleBuf *buf
+) {
+    test_structs_plain_TriangleViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_TriangleBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_TriangleViewMut test_structs_plain_TriangleMut_view_mut(
+    test_structs_plain_TriangleMut mut
+) {
+    test_structs_plain_TriangleViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_TriangleViewMut_set_corners(
+    test_structs_plain_TriangleViewMut view,
+    const test_structs_plain_Vector *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Triangle_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        value
+    );
+}
+
+static inline pp_error test_structs_plain_TriangleViewMut_set_normal(
+    test_structs_plain_TriangleViewMut view,
+    const test_structs_plain_Vector *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Triangle_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        value
+    );
+}
+
+static inline pp_error test_structs_plain_TriangleViewMut_set_corners_at(
+    test_structs_plain_TriangleViewMut view,
+    size_t index,
+    const test_structs_plain_Vector *value
+) {
+    return pp_view_mut_set_element(
+        &test_structs_plain_Triangle_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        index,
+        value
+    );
 }
 
 extern const pp_type test_structs_plain_Weighted_type;
@@ -48456,6 +55456,62 @@ static inline pp_error test_structs_plain_WeightedMut_set_weight(
     float value
 ) {
     return pp_mut_set_struct_field(&test_structs_plain_Weighted_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_structs_plain_WeightedViewMut test_structs_plain_Weighted_view_mut(
+    test_structs_plain_Weighted *value
+) {
+    test_structs_plain_WeightedViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_WeightedViewMut test_structs_plain_WeightedBuf_view_mut(
+    test_structs_plain_WeightedBuf *buf
+) {
+    test_structs_plain_WeightedViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_WeightedBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_WeightedViewMut test_structs_plain_WeightedMut_view_mut(
+    test_structs_plain_WeightedMut mut
+) {
+    test_structs_plain_WeightedViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_WeightedViewMut_set_id(
+    test_structs_plain_WeightedViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Weighted_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_WeightedViewMut_set_weight(
+    test_structs_plain_WeightedViewMut view,
+    float value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Weighted_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_structs_plain_Glyph_type;
@@ -48709,6 +55765,76 @@ static inline pp_error test_structs_plain_GlyphMut_set_id(
     return pp_mut_set_struct_field(&test_structs_plain_Glyph_type, mut.data, mut.len, 2, &value);
 }
 
+static inline test_structs_plain_GlyphViewMut test_structs_plain_Glyph_view_mut(
+    test_structs_plain_Glyph *value
+) {
+    test_structs_plain_GlyphViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_GlyphViewMut test_structs_plain_GlyphBuf_view_mut(
+    test_structs_plain_GlyphBuf *buf
+) {
+    test_structs_plain_GlyphViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_GlyphBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_GlyphViewMut test_structs_plain_GlyphMut_view_mut(
+    test_structs_plain_GlyphMut mut
+) {
+    test_structs_plain_GlyphViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_GlyphViewMut_set_character(
+    test_structs_plain_GlyphViewMut view,
+    pp_char value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Glyph_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_GlyphViewMut_set_width(
+    test_structs_plain_GlyphViewMut view,
+    double value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Glyph_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_GlyphViewMut_set_id(
+    test_structs_plain_GlyphViewMut view,
+    pp_uuid value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Glyph_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
 extern const pp_type test_structs_plain_Letters_type;
 
 static inline pp_error test_structs_plain_Letters_encoded_len(
@@ -48938,6 +56064,62 @@ static inline pp_error test_structs_plain_LettersMut_set_second(
     pp_char value
 ) {
     return pp_mut_set_struct_field(&test_structs_plain_Letters_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_structs_plain_LettersViewMut test_structs_plain_Letters_view_mut(
+    test_structs_plain_Letters *value
+) {
+    test_structs_plain_LettersViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_LettersViewMut test_structs_plain_LettersBuf_view_mut(
+    test_structs_plain_LettersBuf *buf
+) {
+    test_structs_plain_LettersViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_LettersBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_LettersViewMut test_structs_plain_LettersMut_view_mut(
+    test_structs_plain_LettersMut mut
+) {
+    test_structs_plain_LettersViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_LettersViewMut_set_first(
+    test_structs_plain_LettersViewMut view,
+    pp_char value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Letters_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_LettersViewMut_set_second(
+    test_structs_plain_LettersViewMut view,
+    pp_char value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Letters_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_structs_plain_Wide_type;
@@ -49171,6 +56353,62 @@ static inline pp_error test_structs_plain_WideMut_set_y(
     return pp_mut_set_struct_field(&test_structs_plain_Wide_type, mut.data, mut.len, 1, &value);
 }
 
+static inline test_structs_plain_WideViewMut test_structs_plain_Wide_view_mut(
+    test_structs_plain_Wide *value
+) {
+    test_structs_plain_WideViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_WideViewMut test_structs_plain_WideBuf_view_mut(
+    test_structs_plain_WideBuf *buf
+) {
+    test_structs_plain_WideViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_WideBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_WideViewMut test_structs_plain_WideMut_view_mut(
+    test_structs_plain_WideMut mut
+) {
+    test_structs_plain_WideViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_WideViewMut_set_x(
+    test_structs_plain_WideViewMut view,
+    double value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Wide_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_WideViewMut_set_y(
+    test_structs_plain_WideViewMut view,
+    double value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Wide_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
 extern const pp_type test_structs_plain_Padded_type;
 
 static inline pp_error test_structs_plain_Padded_encoded_len(
@@ -49400,6 +56638,62 @@ static inline pp_error test_structs_plain_PaddedMut_set_large(
     uint32_t value
 ) {
     return pp_mut_set_struct_field(&test_structs_plain_Padded_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_structs_plain_PaddedViewMut test_structs_plain_Padded_view_mut(
+    test_structs_plain_Padded *value
+) {
+    test_structs_plain_PaddedViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_PaddedViewMut test_structs_plain_PaddedBuf_view_mut(
+    test_structs_plain_PaddedBuf *buf
+) {
+    test_structs_plain_PaddedViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_PaddedBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_PaddedViewMut test_structs_plain_PaddedMut_view_mut(
+    test_structs_plain_PaddedMut mut
+) {
+    test_structs_plain_PaddedViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_plain_PaddedViewMut_set_small(
+    test_structs_plain_PaddedViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Padded_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_structs_plain_PaddedViewMut_set_large(
+    test_structs_plain_PaddedViewMut view,
+    uint32_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_plain_Padded_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_structs_plain_PlainLists_type;
@@ -49733,6 +57027,70 @@ static inline pp_error test_structs_plain_PlainListsBuf_set_eight(
     return pp_buf_set_struct_field(&test_structs_plain_PlainLists_type, buf, 7, value);
 }
 
+static inline pp_error test_structs_plain_PlainListsBuf_set_one_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    const test_structs_nested_Point *value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 0, index, value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_two_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    const test_structs_plain_Vector *value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 1, index, value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_three_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    const test_structs_plain_Triangle *value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 2, index, value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_four_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    const test_structs_plain_Weighted *value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 3, index, value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_five_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    const test_structs_plain_Glyph *value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 4, index, value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_six_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    const test_structs_plain_Padded *value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 5, index, value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_seven_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    double value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 6, index, &value);
+}
+
+static inline pp_error test_structs_plain_PlainListsBuf_set_eight_at(
+    test_structs_plain_PlainListsBuf *buf,
+    size_t index,
+    pp_char value
+) {
+    return pp_buf_set_element(&test_structs_plain_PlainLists_type, buf, 7, index, &value);
+}
+
 static inline pp_error test_structs_plain_PlainListsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -49765,6 +57123,34 @@ static inline pp_error test_structs_plain_PlainListsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_plain_PlainListsViewMut test_structs_plain_PlainLists_view_mut(
+    test_structs_plain_PlainLists *value
+) {
+    test_structs_plain_PlainListsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_plain_PlainListsViewMut test_structs_plain_PlainListsBuf_view_mut(
+    test_structs_plain_PlainListsBuf *buf
+) {
+    test_structs_plain_PlainListsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_plain_PlainListsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_plain_PlainListsViewMut test_structs_plain_PlainListsMut_view_mut(
+    test_structs_plain_PlainListsMut mut
+) {
+    test_structs_plain_PlainListsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_sets_SetFields_type;
@@ -50104,6 +57490,134 @@ static inline pp_error test_structs_sets_SetFieldsBuf_set_eight(
     return pp_buf_set_struct_field(&test_structs_sets_SetFields_type, buf, 7, value);
 }
 
+static inline pp_error test_structs_sets_SetFieldsBuf_add_one_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    uint32_t value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 0, &value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_one_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    uint32_t value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 0, &value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_two_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    pp_string value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 1, &value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_two_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    pp_string value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 1, &value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_three_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_structs_nested_Point *value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 2, value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_three_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_structs_nested_Point *value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 2, value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_four_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_List_u8 *value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 3, value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_four_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_List_u8 *value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 3, value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_five_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_Set_u8 *value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 4, value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_five_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_Set_u8 *value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 4, value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_six_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    pp_uuid value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 5, &value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_six_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    pp_uuid value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 5, &value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_seven_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_structs_empty_Empty *value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 6, value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_seven_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    const test_structs_empty_Empty *value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 6, value, removed);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_add_eight_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    bool value,
+    bool *added
+) {
+    return pp_buf_add_element(&test_structs_sets_SetFields_type, buf, 7, &value, added);
+}
+
+static inline pp_error test_structs_sets_SetFieldsBuf_remove_eight_element(
+    test_structs_sets_SetFieldsBuf *buf,
+    bool value,
+    bool *removed
+) {
+    return pp_buf_remove_element(&test_structs_sets_SetFields_type, buf, 7, &value, removed);
+}
+
 static inline pp_error test_structs_sets_SetFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -50136,6 +57650,34 @@ static inline pp_error test_structs_sets_SetFieldsMut_encode(
     size_t *len
 ) {
     return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline test_structs_sets_SetFieldsViewMut test_structs_sets_SetFields_view_mut(
+    test_structs_sets_SetFields *value
+) {
+    test_structs_sets_SetFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_sets_SetFieldsViewMut test_structs_sets_SetFieldsBuf_view_mut(
+    test_structs_sets_SetFieldsBuf *buf
+) {
+    test_structs_sets_SetFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_sets_SetFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_sets_SetFieldsViewMut test_structs_sets_SetFieldsMut_view_mut(
+    test_structs_sets_SetFieldsMut mut
+) {
+    test_structs_sets_SetFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
 }
 
 extern const pp_type test_structs_types_SpecialTypes_type;
@@ -50386,6 +57928,48 @@ static inline pp_error test_structs_types_SpecialTypesMut_set_one(
     );
 }
 
+static inline test_structs_types_SpecialTypesViewMut test_structs_types_SpecialTypes_view_mut(
+    test_structs_types_SpecialTypes *value
+) {
+    test_structs_types_SpecialTypesViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_structs_types_SpecialTypesViewMut test_structs_types_SpecialTypesBuf_view_mut(
+    test_structs_types_SpecialTypesBuf *buf
+) {
+    test_structs_types_SpecialTypesViewMut view;
+    view.value = NULL;
+    view.mut = test_structs_types_SpecialTypesBuf_mut(buf);
+    return view;
+}
+
+static inline test_structs_types_SpecialTypesViewMut test_structs_types_SpecialTypesMut_view_mut(
+    test_structs_types_SpecialTypesMut mut
+) {
+    test_structs_types_SpecialTypesViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_structs_types_SpecialTypesViewMut_set_one(
+    test_structs_types_SpecialTypesViewMut view,
+    pp_uuid value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_structs_types_SpecialTypes_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type test_time_of_day_Hours_type;
 
 static inline pp_error test_time_of_day_Hours_encoded_len(
@@ -50615,6 +58199,62 @@ static inline pp_error test_time_of_day_HoursMut_set_closes(
     pp_timeofday value
 ) {
     return pp_mut_set_struct_field(&test_time_of_day_Hours_type, mut.data, mut.len, 1, &value);
+}
+
+static inline test_time_of_day_HoursViewMut test_time_of_day_Hours_view_mut(
+    test_time_of_day_Hours *value
+) {
+    test_time_of_day_HoursViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_time_of_day_HoursViewMut test_time_of_day_HoursBuf_view_mut(
+    test_time_of_day_HoursBuf *buf
+) {
+    test_time_of_day_HoursViewMut view;
+    view.value = NULL;
+    view.mut = test_time_of_day_HoursBuf_mut(buf);
+    return view;
+}
+
+static inline test_time_of_day_HoursViewMut test_time_of_day_HoursMut_view_mut(
+    test_time_of_day_HoursMut mut
+) {
+    test_time_of_day_HoursViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_time_of_day_HoursViewMut_set_opens(
+    test_time_of_day_HoursViewMut view,
+    pp_timeofday value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_time_of_day_Hours_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_time_of_day_HoursViewMut_set_closes(
+    test_time_of_day_HoursViewMut view,
+    pp_timeofday value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_time_of_day_Hours_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
 }
 
 extern const pp_type test_time_of_day_TimeOfDayFields_type;
@@ -50880,6 +58520,30 @@ static inline pp_error test_time_of_day_TimeOfDayFieldsBuf_set_five(
     return pp_buf_set_struct_field(&test_time_of_day_TimeOfDayFields_type, buf, 4, value);
 }
 
+static inline pp_error test_time_of_day_TimeOfDayFieldsBuf_set_three_at(
+    test_time_of_day_TimeOfDayFieldsBuf *buf,
+    size_t index,
+    pp_timeofday value
+) {
+    return pp_buf_set_element(&test_time_of_day_TimeOfDayFields_type, buf, 2, index, &value);
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsBuf_set_four_at(
+    test_time_of_day_TimeOfDayFieldsBuf *buf,
+    size_t index,
+    pp_timeofday value
+) {
+    return pp_buf_set_element(&test_time_of_day_TimeOfDayFields_type, buf, 3, index, &value);
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsBuf_set_five_at(
+    test_time_of_day_TimeOfDayFieldsBuf *buf,
+    size_t index,
+    const test_time_of_day_Hours *value
+) {
+    return pp_buf_set_element(&test_time_of_day_TimeOfDayFields_type, buf, 4, index, value);
+}
+
 static inline pp_error test_time_of_day_TimeOfDayFieldsMut_new(
     uint8_t *bytes,
     size_t len,
@@ -50962,6 +58626,120 @@ static inline pp_error test_time_of_day_TimeOfDayFieldsMut_set_four(
         mut.len,
         3,
         value
+    );
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsMut_set_four_at(
+    test_time_of_day_TimeOfDayFieldsMut mut,
+    size_t index,
+    pp_timeofday value
+) {
+    return pp_mut_set_element(
+        &test_time_of_day_TimeOfDayFields_type,
+        mut.data,
+        mut.len,
+        3,
+        index,
+        &value
+    );
+}
+
+static inline test_time_of_day_TimeOfDayFieldsViewMut test_time_of_day_TimeOfDayFields_view_mut(
+    test_time_of_day_TimeOfDayFields *value
+) {
+    test_time_of_day_TimeOfDayFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_time_of_day_TimeOfDayFieldsViewMut test_time_of_day_TimeOfDayFieldsBuf_view_mut(
+    test_time_of_day_TimeOfDayFieldsBuf *buf
+) {
+    test_time_of_day_TimeOfDayFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_time_of_day_TimeOfDayFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_time_of_day_TimeOfDayFieldsViewMut test_time_of_day_TimeOfDayFieldsMut_view_mut(
+    test_time_of_day_TimeOfDayFieldsMut mut
+) {
+    test_time_of_day_TimeOfDayFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsViewMut_set_one(
+    test_time_of_day_TimeOfDayFieldsViewMut view,
+    pp_timeofday value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_time_of_day_TimeOfDayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsViewMut_set_two(
+    test_time_of_day_TimeOfDayFieldsViewMut view,
+    pp_timeofday value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_time_of_day_TimeOfDayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsViewMut_clear_two(
+    test_time_of_day_TimeOfDayFieldsViewMut view
+) {
+    return pp_view_mut_set_struct_field(
+        &test_time_of_day_TimeOfDayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsViewMut_set_four(
+    test_time_of_day_TimeOfDayFieldsViewMut view,
+    const pp_timeofday *value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_time_of_day_TimeOfDayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        value
+    );
+}
+
+static inline pp_error test_time_of_day_TimeOfDayFieldsViewMut_set_four_at(
+    test_time_of_day_TimeOfDayFieldsViewMut view,
+    size_t index,
+    pp_timeofday value
+) {
+    return pp_view_mut_set_element(
+        &test_time_of_day_TimeOfDayFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        3,
+        index,
+        &value
     );
 }
 
@@ -53684,6 +61462,46 @@ static inline pp_error test_variants_fields_VariantFieldsMut_set_three(
     );
 }
 
+static inline test_variants_fields_VariantFieldsViewMut test_variants_fields_VariantFields_view_mut(
+    test_variants_fields_VariantFields *value
+) {
+    test_variants_fields_VariantFieldsViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline test_variants_fields_VariantFieldsViewMut
+test_variants_fields_VariantFieldsBuf_view_mut(test_variants_fields_VariantFieldsBuf *buf) {
+    test_variants_fields_VariantFieldsViewMut view;
+    view.value = NULL;
+    view.mut = test_variants_fields_VariantFieldsBuf_mut(buf);
+    return view;
+}
+
+static inline test_variants_fields_VariantFieldsViewMut
+test_variants_fields_VariantFieldsMut_view_mut(test_variants_fields_VariantFieldsMut mut) {
+    test_variants_fields_VariantFieldsViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error test_variants_fields_VariantFieldsViewMut_set_three(
+    test_variants_fields_VariantFieldsViewMut view,
+    uint8_t value
+) {
+    return pp_view_mut_set_struct_field(
+        &test_variants_fields_VariantFields_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
+}
+
 extern const pp_type test_variants_fields_VariantMessage_type;
 
 static inline pp_error test_variants_fields_VariantMessage_encoded_len(
@@ -53926,6 +61744,30 @@ static inline pp_error test_variants_fields_VariantMessageBuf_clear_three(
     test_variants_fields_VariantMessageBuf *buf
 ) {
     return pp_buf_set_message_field(&test_variants_fields_VariantMessage_type, buf, 3, NULL);
+}
+
+static inline pp_error test_variants_fields_VariantMessageBuf_set_two_at(
+    test_variants_fields_VariantMessageBuf *buf,
+    size_t index,
+    const test_variants_shapes_Shape *value
+) {
+    return pp_buf_set_element(&test_variants_fields_VariantMessage_type, buf, 2, index, value);
+}
+
+static inline pp_error test_variants_fields_VariantMessageBuf_set_three_entry(
+    test_variants_fields_VariantMessageBuf *buf,
+    const test_variants_shapes_Shape *key,
+    const test_variants_shapes_Shape *value
+) {
+    return pp_buf_set_entry(&test_variants_fields_VariantMessage_type, buf, 3, key, value);
+}
+
+static inline pp_error test_variants_fields_VariantMessageBuf_remove_three_entry(
+    test_variants_fields_VariantMessageBuf *buf,
+    const test_variants_shapes_Shape *key,
+    bool *removed
+) {
+    return pp_buf_remove_entry(&test_variants_fields_VariantMessage_type, buf, 3, key, removed);
 }
 
 extern const pp_type test_variants_names_FunctionNames_type;

@@ -259,6 +259,36 @@ export class WideTypesBuf extends WideTypesMut {
   set optionalPreferencesByAccountName(value) {
     this.$setTail(1, 2, 2, mapStringNotificationPreferencesOfTheAccount, value, 0, 0);
   }
+
+  setPreferencesByPreferencesEntry(key, value) {
+    this.$editTail(
+      1,
+      2,
+      0,
+      pp.mapWithEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key, value),
+    );
+  }
+
+  removePreferencesByPreferencesEntry(key) {
+    return this.$editTail(
+      1,
+      2,
+      0,
+      pp.mapWithoutEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key),
+    );
+  }
+
+  setListsOfMapsOfPreferencesByNameAt(index, value) {
+    this.$editTail(1, 2, 1, pp.listWithElement(listMapStringNotificationPreferencesOfTheAccount, index, value));
+  }
+
+  setOptionalPreferencesByAccountNameEntry(key, value) {
+    this.$editTail(1, 2, 2, pp.mapWithEntry(mapStringNotificationPreferencesOfTheAccount, key, value), 0, 0);
+  }
+
+  removeOptionalPreferencesByAccountNameEntry(key) {
+    return this.$editTail(1, 2, 2, pp.mapWithoutEntry(mapStringNotificationPreferencesOfTheAccount, key), 0, 0);
+  }
 }
 
 /**
@@ -372,6 +402,20 @@ export class WideMessageBuf extends WideMessageRef {
 
   set preferencesByPreferences(value) {
     this.$set(1, mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, value);
+  }
+
+  setPreferencesByPreferencesEntry(key, value) {
+    this.$edit(
+      1,
+      pp.mapWithEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key, value),
+    );
+  }
+
+  removePreferencesByPreferencesEntry(key) {
+    return this.$edit(
+      1,
+      pp.mapWithoutEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key),
+    );
   }
 }
 

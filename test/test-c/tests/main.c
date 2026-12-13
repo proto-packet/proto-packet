@@ -14,6 +14,7 @@ int main(void) {
     support_run("services", service_tests, service_test_count);
     support_run("forms", form_tests, form_test_count);
     support_run("builders", builder_tests, builder_test_count);
+    support_run("elements", element_tests, element_test_count);
     int failures = support_failures();
     (void)printf("%d failed checks\n", failures);
     return failures == 0 ? 0 : 1;

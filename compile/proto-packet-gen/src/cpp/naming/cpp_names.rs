@@ -1,7 +1,7 @@
 use crate::cpp::CppGenerator;
 use crate::{escape, is_c_family_reserved, is_listed, mod_folder, snake_case};
 use proto_packet_tree::{
-    ModNameRef, ModPathRef, ServiceCall, WithCaseName, WithConfig, WithFieldName,
+    ModNameRef, ModPathRef, ServiceCall, TypeTag, WithCaseName, WithConfig, WithFieldName,
 };
 use std::path::PathBuf;
 
@@ -102,6 +102,46 @@ impl CppGenerator {
     /// - The name is the field name or the snake case of the case name, which isn't reserved.
     pub(crate) fn prefixed_ident(&self, prefix: &str, name: &str) -> String {
         format!("{prefix}_{}", snake_case(name))
+    }
+
+    /// Gets the names of the functions that set the elements of a field with the `name`.
+    ///
+    /// # Note
+    /// - A list or an array of the `type_tag` has an element setter, & a set or a map has a remover.
+    pub(crate) fn element_function_idents(&self, name: &str, type_tag: &TypeTag) -> Vec<String> {
+        match type_tag {
+            TypeTag::List { .. } | TypeTag::Array { .. } => {
+                vec![self.element_setter_ident(name, type_tag)]
+            }
+            TypeTag::Set { .. } | TypeTag::Map { .. } => vec![
+                self.element_setter_ident(name, type_tag),
+                self.element_remover_ident(name, type_tag),
+            ],
+            _ => Vec::default(),
+        }
+    }
+
+    /// Gets the name of the element setter of a field with the `name` & the `type_tag`.
+    ///
+    /// # Note
+    /// - The element setter of a list named `names` is `set_names_at`.
+    /// - The entry setter of a map named `names` is `set_names_entry`.
+    /// - The element adder of a set named `names` is `add_names_element`.
+    pub(crate) fn element_setter_ident(&self, name: &str, type_tag: &TypeTag) -> String {
+        match type_tag {
+            TypeTag::Set { .. } => format!("{}_element", self.prefixed_ident("add", name)),
+            TypeTag::Map { .. } => format!("{}_entry", self.prefixed_ident("set", name)),
+            _ => format!("{}_at", self.prefixed_ident("set", name)),
+        }
+    }
+
+    /// Gets the name of the remover of an element of the set or an entry of the map with the `name`.
+    pub(crate) fn element_remover_ident(&self, name: &str, type_tag: &TypeTag) -> String {
+        let suffix: &str = match type_tag {
+            TypeTag::Map { .. } => "entry",
+            _ => "element",
+        };
+        format!("{}_{suffix}", self.prefixed_ident("remove", name))
     }
 }
 

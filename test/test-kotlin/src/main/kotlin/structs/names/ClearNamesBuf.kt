@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [ClearNames]: its bytes, which its setters rewrite. */
-class ClearNamesBuf private constructor(private var bytes_: ByteArray) : ClearNamesView {
+class ClearNamesBuf private constructor(private var bytes_: ByteArray) :
+    ClearNamesView, ClearNamesViewMut {
     override val name: Byte
         get() = asRef().name
 
@@ -21,12 +22,12 @@ class ClearNamesBuf private constructor(private var bytes_: ByteArray) : ClearNa
     fun asRef(): ClearNamesRef = ClearNamesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `name` field. */
-    fun setName(name: Byte) {
+    override fun setName(name: Byte) {
         Structs.putByte(bytes_, 0, name.toInt())
     }
 
     /** Sets the `clearName` field. */
-    fun setClearName(clearName: Byte) {
+    override fun setClearName(clearName: Byte) {
         Structs.putByte(bytes_, 1, clearName.toInt())
     }
 

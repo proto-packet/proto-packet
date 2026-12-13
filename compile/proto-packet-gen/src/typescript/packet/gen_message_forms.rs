@@ -1,8 +1,9 @@
 use crate::Docs;
-use crate::typescript::packet::gen_forms::{ClassMode, FormProperty};
+use crate::typescript::packet::gen_element_setters::ElementField;
+use crate::typescript::packet::gen_forms::{ClassMode, FormMethod, FormProperty};
 use crate::typescript::packet::gen_message::Member;
 use crate::typescript::{FileContext, Form, FormsCode, ScriptCode, ScriptExpr};
-use proto_packet_tree::{Message, TypeTag, WithTypeTag};
+use proto_packet_tree::{Message, TypeTag, WithDeprecated, WithTypeTag};
 
 /// The names of the forms of a message.
 struct MessageForms {
@@ -46,8 +47,32 @@ impl FileContext<'_> {
             .iter()
             .map(|member: &Member| self.message_property(member))
             .collect();
+        let methods: Vec<FormMethod> = members
+            .iter()
+            .flat_map(|member: &Member| self.message_element_setters(member))
+            .collect();
         self.gen_forms_code(types, |code: &mut ScriptCode, mode: ClassMode| {
-            Self::gen_message_classes(code, mode, &forms, properties.as_slice());
+            Self::gen_message_classes(code, mode, &forms, properties.as_slice(), &methods);
+        })
+    }
+
+    /// Gets the element setters of the field of the `member`, which write the field anew.
+    ///
+    /// # Note
+    /// - An absent field has no elements, & a set or a map that is absent gets its first one.
+    fn message_element_setters(&mut self, member: &Member) -> Vec<FormMethod> {
+        let field: ElementField<'_> = ElementField {
+            name: member.name.as_str(),
+            type_tag: member.field.type_tag(),
+            is_optional: true,
+            is_deprecated: member.field.is_deprecated(),
+        };
+        let tag: String = member.tag.to_string();
+        self.edited_element_setters(&field, |edit: ScriptExpr| -> ScriptExpr {
+            ScriptExpr::Call(
+                "this.$edit".to_string(),
+                vec![ScriptExpr::text(tag.as_str()), edit],
+            )
         })
     }
 
@@ -77,12 +102,13 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Writes the ref & the buf of a message with the `forms` & the `properties` in the `mode`.
+    /// Writes the ref & the buf of a message with the `forms`, the `properties` & the `methods` in the `mode`.
     fn gen_message_classes(
         code: &mut ScriptCode,
         mode: ClassMode,
         forms: &MessageForms,
         properties: &[FormProperty],
+        methods: &[FormMethod],
     ) {
         let MessageForms { name, .. } = forms;
         code.doc(&[format!(
@@ -108,6 +134,10 @@ impl FileContext<'_> {
         for property in properties {
             code.blank();
             Self::gen_form_setter(code, mode, property);
+        }
+        for method in methods {
+            code.blank();
+            Self::gen_form_method(code, mode, method);
         }
         code.close("}");
     }

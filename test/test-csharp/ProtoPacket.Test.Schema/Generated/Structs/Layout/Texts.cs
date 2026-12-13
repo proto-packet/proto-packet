@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Texts : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::ProtoPacket.Test.Structs.Layout.ITextsView
+public sealed partial class Texts : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.Texts>, global::ProtoPacket.Test.Structs.Layout.ITextsView, global::ProtoPacket.Test.Structs.Layout.ITextsViewMut
 {
     /// <summary>
     /// The first entry.
@@ -421,7 +421,7 @@ public readonly struct TextsRef : global::ProtoPacket.Test.Structs.Layout.ITexts
 /// <summary>
 /// A buffer of an encoded <see cref="Texts"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TextsBuf : global::ProtoPacket.Test.Structs.Layout.ITextsView
+public sealed class TextsBuf : global::ProtoPacket.Test.Structs.Layout.ITextsView, global::ProtoPacket.Test.Structs.Layout.ITextsViewMut
 {
     private byte[] _bytes;
 
@@ -535,7 +535,7 @@ public sealed class TextsBuf : global::ProtoPacket.Test.Structs.Layout.ITextsVie
 /// <summary>
 /// A mutable ref of an encoded <see cref="Texts"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TextsMut
+public readonly struct TextsMut : global::ProtoPacket.Test.Structs.Layout.ITextsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -653,4 +653,11 @@ public interface ITextsView
     /// The third entry.
     /// </summary>
     string Three { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Texts"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITextsViewMut
+{
 }

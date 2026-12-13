@@ -99,13 +99,18 @@ impl CSharpGenerator {
         format!("I{type_ident}View")
     }
 
+    /// Gets the C# identifier of the mutable view of the struct with the C# `type_ident`.
+    pub(crate) fn view_mut_ident(&self, type_ident: &str) -> String {
+        format!("I{type_ident}ViewMut")
+    }
+
     /// Gets the C# identifiers of the types of the `type_dec`.
     ///
     /// # Note
     /// - A service has an interface, a dispatcher & a client. (ex: `IGreeter` & `GreeterClient`)
     /// - An enum has an enum & a codec. (ex: `Color` & `ColorCodec`)
     /// - A struct, a message or a variant also has its forms. (ex: `PointRef` & `IPointView`)
-    /// - Only a struct has a mutable ref.
+    /// - Only a struct has a mutable ref & a mutable view.
     pub(crate) fn type_dec_idents(&self, type_dec: &TypeDec) -> Vec<String> {
         let type_ident: &str = self.type_ident(type_dec);
         let mut idents: Vec<String> = match type_dec {
@@ -126,6 +131,7 @@ impl CSharpGenerator {
         }
         if matches!(type_dec, TypeDec::Struct(_)) {
             idents.push(self.mut_ident(type_ident));
+            idents.push(self.view_mut_ident(type_ident));
         }
         idents
     }

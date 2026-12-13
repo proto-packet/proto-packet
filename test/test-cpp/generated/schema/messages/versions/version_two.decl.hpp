@@ -166,6 +166,9 @@ public:
     /// Clears the `notes` field, so it is absent.
     void clear_notes();
 
+    /// Sets the element at the `index` of the `notes` field.
+    proto_packet::Error set_notes_at(std::size_t index, std::string_view value);
+
 private:
     friend class proto_packet::Result<VersionTwoBuf>;
 

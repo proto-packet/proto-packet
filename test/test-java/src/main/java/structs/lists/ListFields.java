@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -59,7 +60,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ListFields implements Packet, Comparable<ListFields>, ListFieldsView {
+public final class ListFields
+        implements Packet, Comparable<ListFields>, ListFieldsView, ListFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -144,6 +146,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, int value) {
+        this.one = Edits.withElement(this.one, index, value);
+    }
+
+    /**
      * A list of <code>bool</code> elements.
      *
      * @return the value
@@ -170,6 +183,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     public ListFields withTwo(BooleanList two) {
         this.setTwo(two);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, boolean value) {
+        this.two = Edits.withElement(this.two, index, value);
     }
 
     /**
@@ -202,6 +226,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, String value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * A list of fixed-size structs.
      *
      * @return the value
@@ -228,6 +263,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     public ListFields withFour(List<Point> four) {
         this.setFour(four);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, Point value) {
+        this.four = Edits.withElement(this.four, index, value);
     }
 
     /**
@@ -260,6 +306,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, SpecialTypes value) {
+        this.five = Edits.withElement(this.five, index, value);
+    }
+
+    /**
      * A list of lists.
      *
      * @return the value
@@ -286,6 +343,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     public ListFields withSix(List<ByteList> six) {
         this.setSix(six);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, ByteList value) {
+        this.six = Edits.withElement(this.six, index, value);
     }
 
     /**
@@ -344,6 +412,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     }
 
     /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, short value) {
+        this.seven = Edits.withElement(this.seven, index, value);
+    }
+
+    /**
      * A list of elements of no size.
      *
      * @return the value
@@ -370,6 +449,17 @@ public final class ListFields implements Packet, Comparable<ListFields>, ListFie
     public ListFields withEight(List<Empty> eight) {
         this.setEight(eight);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Empty value) {
+        this.eight = Edits.withElement(this.eight, index, value);
     }
 
     @Override

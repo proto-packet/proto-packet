@@ -51,6 +51,15 @@ public static class EncodedMessages
     }
 
     /// <summary>
+    /// Sets the field with the <paramref name="tag"/> to the <paramref name="encoded"/> value.
+    /// </summary>
+    /// <exception cref="PacketException">The message would be too large.</exception>
+    public static void SetEncoded(ref byte[] message, ushort tag, ReadOnlySpan<byte> encoded)
+    {
+        Replace(ref message, tag, encoded, true);
+    }
+
+    /// <summary>
     /// Removes the field with the <paramref name="tag"/>, if it is present.
     /// </summary>
     public static void Clear(ref byte[] message, ushort tag)

@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
@@ -15,11 +16,12 @@ import io.github.protopacket.codec.Views;
 import io.github.protopacket.types.ByteList;
 
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * A buf of a {@link ListFields}: its bytes, which its setters rewrite.
  */
-public final class ListFieldsBuf implements ListFieldsView {
+public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<ByteList> ONE_ENCODER = Lists.u8List(3);
     private static final Encoder<Map<? extends String, ? extends Byte>> THREE_ENCODER =
@@ -89,6 +91,18 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, byte value) {
+        Objects.checkIndex(index, 3);
+        Structs.putByte(this.bytes, 1 * index, value);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -96,6 +110,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     public void setTwo(ByteList two) {
         Writer writer = new Writer();
         Lists.U8_LIST.encode(two, writer);
+        this.bytes = Structs.setEntry(this.bytes, 3, 1, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, byte value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 3, 1, 0, this.bytes.length),
+                        Scalars.U8,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 3, 1, 0, writer);
     }
 
@@ -108,6 +140,45 @@ public final class ListFieldsBuf implements ListFieldsView {
         Writer writer = new Writer();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 3, 1, 1, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(String key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 3, 1, 1, this.bytes.length),
+                        Scalars.STRING,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 3, 1, 1, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(String key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 3, 1, 1, this.bytes.length),
+                        Scalars.STRING,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 3, 1, 1, writer);
+        return true;
     }
 
     /**

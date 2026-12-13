@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : HoursView {
+) : HoursView, HoursViewMut {
     override val opens: TimeOfDay
         get() = asRef().opens
 
@@ -45,14 +45,14 @@ private constructor(
     }
 
     /** Sets the `opens` field. */
-    fun setOpens(opens: TimeOfDay) {
+    override fun setOpens(opens: TimeOfDay) {
         val writer: Writer = Writer()
         writer.writeLong(opens.nanos)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `closes` field. */
-    fun setCloses(closes: TimeOfDay) {
+    override fun setCloses(closes: TimeOfDay) {
         val writer: Writer = Writer()
         writer.writeLong(closes.nanos)
         Structs.put(bytes_, start_ + 8, writer)

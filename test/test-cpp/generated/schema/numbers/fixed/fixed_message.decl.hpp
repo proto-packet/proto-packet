@@ -136,6 +136,12 @@ public:
     /// Clears the `three` field, so it is absent.
     void clear_three();
 
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(proto_packet::Fixed<10, 2> key, std::string_view value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(proto_packet::Fixed<10, 2> key);
+
 private:
     friend class proto_packet::Result<FixedMessageBuf>;
 

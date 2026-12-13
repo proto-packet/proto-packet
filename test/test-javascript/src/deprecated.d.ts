@@ -28,6 +28,12 @@ export interface OldPointView {
   readonly x: number;
 }
 
+/** The fields of {@link OldPoint}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface OldPointViewMut extends OldPointView {
+  /** The x coordinate. */
+  x: number;
+}
+
 /** A ref of an encoded {@link OldPoint}, which reads each field when it is got. */
 export declare class OldPointRef extends pp.PacketRef<OldPoint> implements OldPointView {
   protected get $type(): pp.Struct<OldPoint, OldPointRef>;
@@ -70,6 +76,13 @@ export declare const Holder: pp.Struct<Holder, HolderRef>;
 export interface HolderView {
   /** The point. */
   readonly point: OldPointView;
+}
+
+/** The fields of {@link Holder}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface HolderViewMut extends HolderView {
+  /** The point. */
+  get point(): OldPointView;
+  set point(value: OldPoint);
 }
 
 /** A ref of an encoded {@link Holder}, which reads each field when it is got. */
@@ -150,6 +163,19 @@ export interface SizesView {
   readonly oldNames: pp.ListView<string>;
 }
 
+/** The fields of {@link Sizes}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface SizesViewMut extends SizesView {
+  /** The width. */
+  width: number;
+
+  /**
+   * The old width. Use the width instead.
+   *
+   * @deprecated
+   */
+  oldWidth: number;
+}
+
 /** A ref of an encoded {@link Sizes}, which reads each field when it is got. */
 export declare class SizesRef extends pp.PacketRef<Sizes> implements SizesView {
   protected get $type(): pp.Struct<Sizes, SizesRef>;
@@ -188,6 +214,15 @@ export declare class SizesBuf extends SizesMut {
 
   get oldNames(): pp.ListView<string>;
   set oldNames(value: pp.Build<string[]>);
+
+  /**
+   * Sets the element at the `index` of the `oldNames` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   *
+   * @deprecated
+   */
+  setOldNamesAt(index: number, value: string): void;
 }
 
 /**
@@ -552,6 +587,12 @@ export declare const Keyword: pp.Struct<Keyword, KeywordRef>;
 export interface KeywordView {
   /** The field. */
   readonly deprecated: boolean;
+}
+
+/** The fields of {@link Keyword}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface KeywordViewMut extends KeywordView {
+  /** The field. */
+  deprecated: boolean;
 }
 
 /** A ref of an encoded {@link Keyword}, which reads each field when it is got. */

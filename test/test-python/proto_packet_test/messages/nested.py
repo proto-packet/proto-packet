@@ -249,6 +249,16 @@ class MessageFieldsView(typing.Protocol):
     def three(self) -> int: ...
 
 
+class MessageFieldsViewMut(MessageFieldsView, typing.Protocol):
+    """The fields of a `MessageFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def three(self) -> int: ...
+
+    @three.setter
+    def three(self, value: int) -> None: ...
+
+
 class MessageFieldsRef(pp.StructRef[MessageFields]):
     """The encoded bytes of a `MessageFields`, read in place."""
 

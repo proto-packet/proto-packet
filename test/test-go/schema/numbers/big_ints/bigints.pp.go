@@ -814,6 +814,138 @@ func (b *BigIntFieldsBuf) SetSix(v []protopacket.Entry[protopacket.BigInt, proto
 	return nil
 }
 
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *BigIntFieldsBuf) SetThreeAt(i int, v protopacket.BigInt) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 6, 2)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 5, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (b *BigIntFieldsBuf) SetFourAt(i int, v protopacket.BigInt) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 6, 3)
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 5, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// AddFiveElement adds the value to the field `five`, & gets if it is new.
+func (b *BigIntFieldsBuf) AddFiveElement(v protopacket.BigInt) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[1:], 6, 4)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.ReadBigInt, protopacket.CompareBigInt), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 5, 4, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveFiveElement removes the value from the field `five`, & gets if it was there.
+func (b *BigIntFieldsBuf) RemoveFiveElement(v protopacket.BigInt) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 6, 4)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, protopacket.SizeVariable, protopacket.ReadBigInt, protopacket.CompareBigInt), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 5, 4, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetSixEntry sets the value of the key of the field `six`.
+func (b *BigIntFieldsBuf) SetSixEntry(k protopacket.BigInt, v protopacket.BigInt) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.BigInt(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 6, 5)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBigInt, protopacket.ReadBigInt, protopacket.CompareBigInt), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 5, 5, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveSixEntry removes the key from the field `six`, & gets if it was there.
+func (b *BigIntFieldsBuf) RemoveSixEntry(k protopacket.BigInt) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 6, 5)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBigInt, protopacket.ReadBigInt, protopacket.CompareBigInt), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 5, 5, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // BigIntFieldsMut is a view of the encoded bytes of a [BigIntFields], which sets its fixed-size fields in place.
 type BigIntFieldsMut []byte
 
@@ -828,6 +960,20 @@ func NewBigIntFieldsMut(b []byte) (BigIntFieldsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m BigIntFieldsMut) Ref() BigIntFieldsRef {
 	return BigIntFieldsRef(m)
+}
+
+// BigIntFieldsViewMut sets the fixed-size fields of a [BigIntFields], of its buf or of its mut.
+type BigIntFieldsViewMut interface {
+}
+
+// BigIntFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func BigIntFieldsViewMutOf(v *BigIntFields) BigIntFieldsViewMut {
+	return nativeBigIntFields{v: v}
+}
+
+// nativeBigIntFields sets the fields of a [BigIntFields], as a [BigIntFieldsViewMut].
+type nativeBigIntFields struct {
+	v *BigIntFields
 }
 
 // BigIntFieldsBuilder has the fields of a [BigIntFields], to encode the struct without making one.
@@ -1531,6 +1677,75 @@ func (b *BigIntMessageBuf) SetThree(v protopacket.Option[[]protopacket.Entry[pro
 	}
 	b.b = set
 	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *BigIntMessageBuf) SetTwoAt(i int, v protopacket.BigInt) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 2)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *BigIntMessageBuf) SetThreeEntry(k protopacket.BigInt, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBigInt, protopacket.ReadString, protopacket.CompareBigInt), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *BigIntMessageBuf) RemoveThreeEntry(k protopacket.BigInt) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.BigInt(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBigInt, protopacket.ReadString, protopacket.CompareBigInt), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
 }
 
 // BigIntMessageBuilder has the fields of a [BigIntMessage], to encode the message without making one.

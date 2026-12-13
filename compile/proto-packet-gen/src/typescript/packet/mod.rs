@@ -1,4 +1,5 @@
 mod gen_client;
+mod gen_element_setters;
 mod gen_enum;
 mod gen_forms;
 mod gen_members;

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -43,7 +44,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class BoxedFields implements Packet, Comparable<BoxedFields>, BoxedFieldsView {
+public final class BoxedFields
+        implements Packet, Comparable<BoxedFields>, BoxedFieldsView, BoxedFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -191,6 +193,17 @@ public final class BoxedFields implements Packet, Comparable<BoxedFields>, Boxed
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, short value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * An optional boxed array field.
      *
      * @return the value, if it is present
@@ -243,6 +256,17 @@ public final class BoxedFields implements Packet, Comparable<BoxedFields>, Boxed
     public BoxedFields withoutFour() {
         this.clearFour();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFourAt(int index, String value) {
+        this.four = Edits.withElement(this.four, index, value);
     }
 
     /**

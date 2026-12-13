@@ -13,7 +13,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link FloatFields}: its bytes, which its setters rewrite.
  */
-public final class FloatFieldsBuf implements FloatFieldsView {
+public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut {
     private byte[] bytes;
 
     private FloatFieldsBuf(byte[] bytes) {

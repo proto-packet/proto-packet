@@ -7,10 +7,12 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Messages
+import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.UnknownField
@@ -65,6 +67,25 @@ class BoxedMessageBuf private constructor(private var bytes_: ByteArray) : Boxed
             TWO_ENCODER.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setTwoAt(index: Int, value: Byte) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 2),
+                Scalars.U8,
+                2,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 2, writer)
     }
 
     /**

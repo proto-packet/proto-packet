@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BoxedPointView {
+) : BoxedPointView, BoxedPointViewMut {
     override val point: PointRef
         get() = asRef().point
 
@@ -42,7 +42,7 @@ private constructor(
     }
 
     /** Sets the `point` field. */
-    fun setPoint(point: Source<Point>) {
+    override fun setPoint(point: Source<Point>) {
         val writer: Writer = Writer()
         point.encodeTo(writer)
         Structs.put(bytes_, start_, writer)

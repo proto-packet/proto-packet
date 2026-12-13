@@ -75,6 +75,20 @@ inline proto_packet::Error HoursBuf::set_closes(proto_packet::TimeOfDay value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 8, value);
 }
 
+inline proto_packet::Error HoursViewMut::set_opens(proto_packet::TimeOfDay value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::TimeOfDayCodec>(native_->opens, value);
+    }
+    return encoded_.set_opens(value);
+}
+
+inline proto_packet::Error HoursViewMut::set_closes(proto_packet::TimeOfDay value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::TimeOfDayCodec>(native_->closes, value);
+    }
+    return encoded_.set_closes(value);
+}
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {

@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : StructFieldsView {
+) : StructFieldsView, StructFieldsViewMut {
     override val one: PointRef
         get() = asRef().one
 
@@ -52,7 +52,7 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Source<Point>) {
+    override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
         one.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
@@ -63,7 +63,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Source<Point>?) {
+    override fun setTwo(two: Source<Point>?) {
         if (two == null) {
             Structs.clear(bytes_, start_ + 8, 8)
             Structs.setBit(bytes_, start_ + 16, 0, false)

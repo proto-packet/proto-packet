@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Messages
@@ -68,6 +69,23 @@ class BigIntMessageBuf private constructor(private var bytes_: ByteArray) : BigI
     }
 
     /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTwoAt(index: Int, value: BigInteger) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 2),
+                Scalars.BIG_INT,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 2, writer)
+    }
+
+    /**
      * Sets the `three` field.
      *
      * A `null` clears it.
@@ -80,6 +98,34 @@ class BigIntMessageBuf private constructor(private var bytes_: ByteArray) : BigI
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
+    }
+
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: BigInteger, value: String) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.BIG_INT,
+                Scalars.STRING,
+                key,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 3, writer)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: BigInteger): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.BIG_INT,
+                Scalars.STRING,
+                key,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 3, writer)
+        return true
     }
 
     /** Decodes the value. */

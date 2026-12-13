@@ -13,7 +13,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Weighted}: its bytes, which its setters rewrite.
  */
-public final class WeightedBuf implements WeightedView {
+public final class WeightedBuf implements WeightedView, WeightedViewMut {
     private byte[] bytes;
 
     private WeightedBuf(byte[] bytes) {

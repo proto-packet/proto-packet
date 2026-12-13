@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
@@ -25,7 +26,7 @@ import java.util.UUID;
 /**
  * A buf of a {@link KeyOrder}: its bytes, which its setters rewrite.
  */
-public final class KeyOrderBuf implements KeyOrderView {
+public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
     private byte[] bytes;
     private static final Encoder<Map<? extends Integer, ? extends Byte>> SIGNED_ENCODER =
             Encoders.map(Scalars.I32, Scalars.U8);
@@ -147,6 +148,45 @@ public final class KeyOrderBuf implements KeyOrderView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code signed}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSignedEntry(int key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 0, this.bytes.length),
+                        Scalars.I32,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 0, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code signed}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSignedEntry(int key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 0, this.bytes.length),
+                        Scalars.I32,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 0, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code chars}.
      *
      * @param chars the value
@@ -155,6 +195,45 @@ public final class KeyOrderBuf implements KeyOrderView {
         Writer writer = new Writer();
         CHARS_ENCODER.encode(chars, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 1, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code chars}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setCharsEntry(int key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 1, this.bytes.length),
+                        Scalars.CHAR,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 1, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code chars}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeCharsEntry(int key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 1, this.bytes.length),
+                        Scalars.CHAR,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 1, writer);
+        return true;
     }
 
     /**
@@ -169,6 +248,45 @@ public final class KeyOrderBuf implements KeyOrderView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code floats}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFloatsEntry(float key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 2, this.bytes.length),
+                        Scalars.F32,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 2, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code floats}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFloatsEntry(float key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 2, this.bytes.length),
+                        Scalars.F32,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 2, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code dates}.
      *
      * @param dates the value
@@ -177,6 +295,45 @@ public final class KeyOrderBuf implements KeyOrderView {
         Writer writer = new Writer();
         DATES_ENCODER.encode(dates, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 3, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code dates}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setDatesEntry(Date key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 3, this.bytes.length),
+                        Scalars.DATE,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 3, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code dates}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeDatesEntry(Date key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 3, this.bytes.length),
+                        Scalars.DATE,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 3, writer);
+        return true;
     }
 
     /**
@@ -191,6 +348,45 @@ public final class KeyOrderBuf implements KeyOrderView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code ids}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setIdsEntry(UUID key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 4, this.bytes.length),
+                        Scalars.UUID_CODEC,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 4, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code ids}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeIdsEntry(UUID key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 4, this.bytes.length),
+                        Scalars.UUID_CODEC,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 4, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code lists}.
      *
      * @param lists the value
@@ -199,6 +395,45 @@ public final class KeyOrderBuf implements KeyOrderView {
         Writer writer = new Writer();
         LISTS_ENCODER.encode(lists, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 5, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code lists}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setListsEntry(ByteList key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 5, this.bytes.length),
+                        Lists.U8_LIST,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 5, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code lists}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeListsEntry(ByteList key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 5, this.bytes.length),
+                        Lists.U8_LIST,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 5, writer);
+        return true;
     }
 
     /**
@@ -213,6 +448,45 @@ public final class KeyOrderBuf implements KeyOrderView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code arrays}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setArraysEntry(ShortList key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 6, this.bytes.length),
+                        Lists.u16List(2),
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 6, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code arrays}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeArraysEntry(ShortList key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 6, this.bytes.length),
+                        Lists.u16List(2),
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 6, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code maps}.
      *
      * @param maps the value
@@ -221,6 +495,45 @@ public final class KeyOrderBuf implements KeyOrderView {
         Writer writer = new Writer();
         MAPS_ENCODER.encode(maps, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 7, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code maps}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setMapsEntry(SortedMap<Byte, Byte> key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 7, this.bytes.length),
+                        Containers.map(Scalars.U8, Scalars.U8),
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 7, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code maps}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeMapsEntry(SortedMap<Byte, Byte> key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 7, this.bytes.length),
+                        Containers.map(Scalars.U8, Scalars.U8),
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 7, writer);
+        return true;
     }
 
     /**
@@ -235,6 +548,45 @@ public final class KeyOrderBuf implements KeyOrderView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code pairs}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setPairsEntry(Pair key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 8, this.bytes.length),
+                        Pair.CODEC,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 8, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code pairs}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removePairsEntry(Pair key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 8, this.bytes.length),
+                        Pair.CODEC,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 8, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code labeled}.
      *
      * @param labeled the value
@@ -243,6 +595,45 @@ public final class KeyOrderBuf implements KeyOrderView {
         Writer writer = new Writer();
         LABELED_ENCODER.encode(labeled, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 9, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code labeled}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setLabeledEntry(Labeled key, byte value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 9, this.bytes.length),
+                        Labeled.CODEC,
+                        Scalars.U8,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 9, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code labeled}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeLabeledEntry(Labeled key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 9, 9, this.bytes.length),
+                        Labeled.CODEC,
+                        Scalars.U8,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 0, 9, 9, writer);
+        return true;
     }
 
     /**

@@ -75,6 +75,20 @@ inline proto_packet::Error MovedBuf::set_y(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 4, value);
 }
 
+inline proto_packet::Error MovedViewMut::set_first(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->first, value);
+    }
+    return encoded_.set_first(value);
+}
+
+inline proto_packet::Error MovedViewMut::set_y(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->y, value);
+    }
+    return encoded_.set_y(value);
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {

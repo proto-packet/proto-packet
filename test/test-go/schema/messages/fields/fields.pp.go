@@ -2630,6 +2630,99 @@ func (b *ListFieldsBuf) SetThree(v protopacket.Option[map[string]uint8]) error {
 	return nil
 }
 
+// SetOneAt sets the element at the index of the field `one`.
+func (b *ListFieldsBuf) SetOneAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 1)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 3, 1, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *ListFieldsBuf) SetTwoAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 2)
+	edited, err := protopacket.ListWithElement(field, 1, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *ListFieldsBuf) SetThreeEntry(k string, v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *ListFieldsBuf) RemoveThreeEntry(k string) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // ListFieldsBuilder has the fields of a [ListFields], to encode the message without making one.
 //
 // A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)

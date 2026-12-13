@@ -1,7 +1,7 @@
 use crate::typescript::ScriptGenerator;
-use crate::{camel_case, escape};
+use crate::{camel_case, escape, is_byte};
 use proto_packet_tree::{
-    Service, TypeDec, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    Service, TypeDec, TypeTag, WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
 };
 
 impl ScriptGenerator {
@@ -68,10 +68,11 @@ impl ScriptGenerator {
     /// Gets the suffixes of the names of the forms of the `type_dec`.
     ///
     /// # Note
-    /// - A struct, a message or a variant has a view, a ref & a buf, & a struct a mut too.
+    /// - A struct, a message or a variant has a view, a ref & a buf.
+    /// - A struct has a mutable view & a mut too.
     pub(crate) const fn form_suffixes(type_dec: &TypeDec) -> &'static [&'static str] {
         match type_dec {
-            TypeDec::Struct(_) => &["View", "Ref", "Mut", "Buf"],
+            TypeDec::Struct(_) => &["View", "ViewMut", "Ref", "Mut", "Buf"],
             TypeDec::Message(_) | TypeDec::Variant(_) => &["View", "Ref", "Buf"],
             TypeDec::Enum(_) | TypeDec::Service(_) => &[],
         }
@@ -118,6 +119,36 @@ impl ScriptGenerator {
             name.as_str(),
             Self::RESERVED_FIELD_NAMES.contains(&name.as_str()),
         )
+    }
+
+    /// Gets the names in the code of the element setters of a field with the `field_name` & the `type_tag`.
+    ///
+    /// # Note
+    /// - The `field_name` is the name of the field in the code.
+    /// - A list or an array has an element setter, & a map an entry setter & an entry remover.
+    /// - A set has an element adder & an element remover.
+    /// - The element setter of a list named `names` is `setNamesAt`, & of a map `setNamesEntry`.
+    /// - The element adder of a set named `names` is `addNamesElement`.
+    /// - A list or an array of `u8` is bytes, which have no element setters.
+    pub(crate) fn element_setter_names(&self, field_name: &str, type_tag: &TypeTag) -> Vec<String> {
+        let mut chars: std::str::Chars<'_> = field_name.chars();
+        let pascal: String = match chars.next() {
+            Some(first) => format!("{}{}", first.to_ascii_uppercase(), chars.as_str()),
+            None => String::default(),
+        };
+        match type_tag {
+            TypeTag::List { base } | TypeTag::Array { base, .. } if !is_byte(base) => {
+                vec![format!("set{pascal}At")]
+            }
+            TypeTag::Set { .. } => vec![
+                format!("add{pascal}Element"),
+                format!("remove{pascal}Element"),
+            ],
+            TypeTag::Map { .. } => {
+                vec![format!("set{pascal}Entry"), format!("remove{pascal}Entry")]
+            }
+            _ => Vec::default(),
+        }
     }
 
     /// Gets the name in the code of the `case`, which is the name in the schema or its rename.

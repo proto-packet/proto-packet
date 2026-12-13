@@ -75,6 +75,20 @@ inline proto_packet::Error FloatFieldsBuf::set_two(double value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 4, value);
 }
 
+inline proto_packet::Error FloatFieldsViewMut::set_one(float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_two(double value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F64>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {

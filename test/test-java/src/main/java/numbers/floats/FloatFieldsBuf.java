@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -18,13 +19,14 @@ import io.github.protopacket.types.Float16;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * A buf of a {@link FloatFields}: its bytes, which its setters rewrite.
  */
-public final class FloatFieldsBuf implements FloatFieldsView {
+public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<Float16>> FIVE_ENCODER = Containers.list(Scalars.F16);
     private static final Encoder<List<Float128>> SIX_ENCODER = Containers.array(Scalars.F128, 2);
@@ -208,6 +210,24 @@ public final class FloatFieldsBuf implements FloatFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Float16 value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 0, this.bytes.length),
+                        Scalars.F16,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 0, writer);
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -216,6 +236,18 @@ public final class FloatFieldsBuf implements FloatFieldsView {
         Writer writer = new Writer();
         SIX_ENCODER.encode(six, writer);
         Structs.put(this.bytes, 36, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Float128 value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 36 + 16 * index, Scalars.F128, value);
     }
 
     /**
@@ -230,6 +262,46 @@ public final class FloatFieldsBuf implements FloatFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code seven}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addSevenElement(Float16 value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 1, this.bytes.length),
+                        Scalars.F16,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 1, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code seven}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeSevenElement(Float16 value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 1, this.bytes.length),
+                        Scalars.F16,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 1, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code eight}.
      *
      * @param eight the value
@@ -238,6 +310,45 @@ public final class FloatFieldsBuf implements FloatFieldsView {
         Writer writer = new Writer();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 2, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code eight}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setEightEntry(Float128 key, Float16 value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 2, this.bytes.length),
+                        Scalars.F128,
+                        Scalars.F16,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 2, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code eight}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeEightEntry(Float128 key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 2, this.bytes.length),
+                        Scalars.F128,
+                        Scalars.F16,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 2, writer);
+        return true;
     }
 
     /**
@@ -252,6 +363,24 @@ public final class FloatFieldsBuf implements FloatFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code nine}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setNineAt(int index, Halves value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 3, this.bytes.length),
+                        Halves.CODEC,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 3, writer);
+    }
+
+    /**
      * Sets {@code ten}.
      *
      * @param ten the value
@@ -259,6 +388,24 @@ public final class FloatFieldsBuf implements FloatFieldsView {
     public void setTen(List<? extends Source<Quads>> ten) {
         Writer writer = new Writer();
         TEN_ENCODER.encode(ten, writer);
+        this.bytes = Structs.setEntry(this.bytes, 69, 4, 4, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code ten}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTenAt(int index, Quads value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 69, 4, 4, this.bytes.length),
+                        Quads.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 4, writer);
     }
 

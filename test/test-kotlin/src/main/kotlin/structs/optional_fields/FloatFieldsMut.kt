@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : FloatFieldsView {
+) : FloatFieldsView, FloatFieldsViewMut {
     override val one: Float?
         get() = asRef().one
 
@@ -48,7 +48,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setOne(one: Float?) {
+    override fun setOne(one: Float?) {
         if (one == null) {
             Structs.clear(bytes_, start_, 4)
             Structs.setBit(bytes_, start_ + 12, 0, false)
@@ -63,7 +63,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Double?) {
+    override fun setTwo(two: Double?) {
         if (two == null) {
             Structs.clear(bytes_, start_ + 4, 8)
             Structs.setBit(bytes_, start_ + 12, 1, false)

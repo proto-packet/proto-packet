@@ -97,6 +97,36 @@ inline void FloatFieldsBuf::clear_two() {
     proto_packet::codec::clear_fixed(encoded_, 4, 8, 12, 2U);
 }
 
+inline proto_packet::Error FloatFieldsViewMut::set_one(float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline void FloatFieldsViewMut::clear_one() {
+    if (native_ != nullptr) {
+        native_->one.reset();
+        return;
+    }
+    encoded_.clear_one();
+}
+
+inline proto_packet::Error FloatFieldsViewMut::set_two(double value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F64>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void FloatFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {

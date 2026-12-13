@@ -1,0 +1,11 @@
+// error: G_TYPE_NAME_CONFLICT
+
+// A struct whose view mut has the name of another struct.
+struct Bad {
+    one: u8;
+}
+
+// A struct named like the view mut of a struct.
+struct BadViewMut {
+    one: u8;
+}

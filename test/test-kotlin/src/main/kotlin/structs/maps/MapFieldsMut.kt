@@ -24,7 +24,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : MapFieldsView {
+) : MapFieldsView, MapFieldsViewMut {
     override val one: Map<Int, Long>
         get() = asRef().one
 

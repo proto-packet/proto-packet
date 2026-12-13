@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -49,7 +50,7 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class Branch implements Packet, Comparable<Branch>, BranchView {
+public final class Branch implements Packet, Comparable<Branch>, BranchView, BranchViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -302,6 +303,17 @@ public final class Branch implements Packet, Comparable<Branch>, BranchView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code pair}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setPairAt(int index, Bud value) {
+        this.pair = Edits.withElement(this.pair, index, value);
+    }
+
+    /**
      * A list of structs of one or two levels.
      *
      * @return the value
@@ -331,6 +343,17 @@ public final class Branch implements Packet, Comparable<Branch>, BranchView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code buds}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setBudsAt(int index, Bud value) {
+        this.buds = Edits.withElement(this.buds, index, value);
+    }
+
+    /**
      * A map of structs of one or two levels.
      *
      * @return the value
@@ -357,6 +380,29 @@ public final class Branch implements Packet, Comparable<Branch>, BranchView {
     public Branch withLabels(Map<Byte, Bud> labels) {
         this.setLabels(labels);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code labels}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setLabelsEntry(byte key, Bud value) {
+        this.labels = Edits.withEntry(this.labels, key, value, Scalars.U8);
+    }
+
+    /**
+     * Removes the {@code key} from {@code labels}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeLabelsEntry(byte key) {
+        SortedMap<Byte, Bud> edited = Edits.withoutEntry(this.labels, key);
+        boolean isChanged = edited != this.labels;
+        this.labels = edited;
+        return isChanged;
     }
 
     /**

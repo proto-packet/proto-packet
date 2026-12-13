@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : KeyOrderView {
+) : KeyOrderView, KeyOrderViewMut {
     override val signed: Map<Int, Byte>
         get() = asRef().signed
 

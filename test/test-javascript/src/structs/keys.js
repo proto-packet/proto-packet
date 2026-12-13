@@ -508,4 +508,84 @@ export class KeyOrderBuf extends KeyOrderMut {
   set labeled(value) {
     this.$setTail(0, 9, 9, mapLabeledU8, value);
   }
+
+  setSignedEntry(key, value) {
+    this.$editTail(0, 9, 0, pp.mapWithEntry(mapI32U8, key, value));
+  }
+
+  removeSignedEntry(key) {
+    return this.$editTail(0, 9, 0, pp.mapWithoutEntry(mapI32U8, key));
+  }
+
+  setCharsEntry(key, value) {
+    this.$editTail(0, 9, 1, pp.mapWithEntry(mapCharU8, key, value));
+  }
+
+  removeCharsEntry(key) {
+    return this.$editTail(0, 9, 1, pp.mapWithoutEntry(mapCharU8, key));
+  }
+
+  setFloatsEntry(key, value) {
+    this.$editTail(0, 9, 2, pp.mapWithEntry(mapF32U8, key, value));
+  }
+
+  removeFloatsEntry(key) {
+    return this.$editTail(0, 9, 2, pp.mapWithoutEntry(mapF32U8, key));
+  }
+
+  setDatesEntry(key, value) {
+    this.$editTail(0, 9, 3, pp.mapWithEntry(mapDateU8, key, value));
+  }
+
+  removeDatesEntry(key) {
+    return this.$editTail(0, 9, 3, pp.mapWithoutEntry(mapDateU8, key));
+  }
+
+  setIdsEntry(key, value) {
+    this.$editTail(0, 9, 4, pp.mapWithEntry(mapUuidU8, key, value));
+  }
+
+  removeIdsEntry(key) {
+    return this.$editTail(0, 9, 4, pp.mapWithoutEntry(mapUuidU8, key));
+  }
+
+  setListsEntry(key, value) {
+    this.$editTail(0, 9, 5, pp.mapWithEntry(mapBytesU8, key, value));
+  }
+
+  removeListsEntry(key) {
+    return this.$editTail(0, 9, 5, pp.mapWithoutEntry(mapBytesU8, key));
+  }
+
+  setArraysEntry(key, value) {
+    this.$editTail(0, 9, 6, pp.mapWithEntry(mapArray2U16U8, key, value));
+  }
+
+  removeArraysEntry(key) {
+    return this.$editTail(0, 9, 6, pp.mapWithoutEntry(mapArray2U16U8, key));
+  }
+
+  setMapsEntry(key, value) {
+    this.$editTail(0, 9, 7, pp.mapWithEntry(mapMapU8U8U8, key, value));
+  }
+
+  removeMapsEntry(key) {
+    return this.$editTail(0, 9, 7, pp.mapWithoutEntry(mapMapU8U8U8, key));
+  }
+
+  setPairsEntry(key, value) {
+    this.$editTail(0, 9, 8, pp.mapWithEntry(mapPairU8, key, value));
+  }
+
+  removePairsEntry(key) {
+    return this.$editTail(0, 9, 8, pp.mapWithoutEntry(mapPairU8, key));
+  }
+
+  setLabeledEntry(key, value) {
+    this.$editTail(0, 9, 9, pp.mapWithEntry(mapLabeledU8, key, value));
+  }
+
+  removeLabeledEntry(key) {
+    return this.$editTail(0, 9, 9, pp.mapWithoutEntry(mapLabeledU8, key));
+  }
 }

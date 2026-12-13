@@ -59,6 +59,13 @@ inline proto_packet::Error LeafBuf::set_value(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
 }
 
+inline proto_packet::Error LeafViewMut::set_value(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);
+    }
+    return encoded_.set_value(value);
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Numbers.Fixed;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FixedFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Fixed.FixedFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Fixed.FixedFields>, global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView
+public sealed partial class FixedFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Fixed.FixedFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Fixed.FixedFields>, global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView, global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut
 {
     /// <summary>
     /// The most digits of an `i64`.
@@ -103,6 +103,41 @@ public sealed partial class FixedFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Eight => Eight;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => Nine;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Fixed.IPricesView> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Ten => Ten;
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetOne(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit2> value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetTwo(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit2> value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetThree(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>> value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetFour(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0> value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetFive(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>? value)
+    {
+        Five = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetSeven(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>[] value)
+    {
+        Seven = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetSevenAt(int index, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>> value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Seven, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -683,7 +718,7 @@ public readonly struct FixedFieldsRef : global::ProtoPacket.Test.Numbers.Fixed.I
 /// <summary>
 /// A buffer of an encoded <see cref="FixedFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FixedFieldsBuf : global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView
+public sealed class FixedFieldsBuf : global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView, global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -864,12 +899,92 @@ public sealed class FixedFieldsBuf : global::ProtoPacket.Test.Numbers.Fixed.IFix
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Numbers.Fixed.Prices>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Numbers.Fixed.Prices, global::ProtoPacket.Test.Numbers.Fixed.PricesCodec>>(ref _bytes, 89, 4, 3, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 89, 4, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 89, 4, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenAt(int index, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>> value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>>(new global::System.Span<byte>(_bytes, 56, 32), 2, index, value);
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>eight</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddEightElement(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0> value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 89, 4, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 89, 4, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>eight</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveEightElement(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0> value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 89, 4, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 89, 4, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNineEntry(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> key, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5> value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 89, 4, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 89, 4, 2, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>nine</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveNineEntry(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2> key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 89, 4, 2);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Codecs.Fixed64Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 89, 4, 2, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTenAt(int index, global::ProtoPacket.Test.Numbers.Fixed.Prices value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 89, 4, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Numbers.Fixed.Prices, global::ProtoPacket.Test.Numbers.Fixed.PricesCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 89, 4, 3, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="FixedFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct FixedFieldsMut
+public readonly struct FixedFieldsMut : global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -958,6 +1073,14 @@ public readonly struct FixedFieldsMut
     public void SetSeven(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>[] value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(56, 32), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenAt(int index, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>> value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>, global::ProtoPacket.Codecs.Fixed128Codec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>>(_bytes.Span.Slice(56, 32), 2, index, value);
     }
 }
 
@@ -1132,4 +1255,45 @@ public interface IFixedFieldsView
     /// A list of plain structs of decimals.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Fixed.IPricesView> Ten { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="FixedFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IFixedFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit2> value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit2> value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>> value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0> value);
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFive(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>? value);
+
+    /// <summary>
+    /// Sets the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSeven(global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSevenAt(int index, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>> value);
 }

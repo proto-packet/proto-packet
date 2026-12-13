@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : FlagHolderView {
+) : FlagHolderView, FlagHolderViewMut {
     override val first: Byte
         get() = asRef().first
 
@@ -48,19 +48,19 @@ private constructor(
     }
 
     /** Sets the `first` field. */
-    fun setFirst(first: Byte) {
+    override fun setFirst(first: Byte) {
         Structs.putByte(bytes_, start_, first.toInt())
     }
 
     /** Sets the `flags` field. */
-    fun setFlags(flags: Source<Flags>) {
+    override fun setFlags(flags: Source<Flags>) {
         val writer: Writer = Writer()
         flags.encodeTo(writer)
         Structs.put(bytes_, start_ + 1, writer)
     }
 
     /** Sets the `last` field. */
-    fun setLast(last: Boolean) {
+    override fun setLast(last: Boolean) {
         Structs.setBit(bytes_, start_ + 3, 0, last)
     }
 

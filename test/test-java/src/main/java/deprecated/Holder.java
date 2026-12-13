@@ -26,7 +26,7 @@ import java.util.Objects;
  * }</pre>
  */
 @SuppressWarnings("deprecation")
-public final class Holder implements Packet, Comparable<Holder>, HolderView {
+public final class Holder implements Packet, Comparable<Holder>, HolderView, HolderViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

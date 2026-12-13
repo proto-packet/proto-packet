@@ -30,7 +30,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Odds implements Packet, Comparable<Odds>, OddsView {
+public final class Odds implements Packet, Comparable<Odds>, OddsView, OddsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

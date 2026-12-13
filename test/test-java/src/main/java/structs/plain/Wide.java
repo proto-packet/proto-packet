@@ -27,7 +27,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Wide implements Packet, Comparable<Wide>, WideView {
+public final class Wide implements Packet, Comparable<Wide>, WideView, WideViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

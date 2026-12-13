@@ -305,6 +305,37 @@ func (m HoursMut) SetCloses(v protopacket.TimeOfDay) error {
 	return nil
 }
 
+// HoursViewMut sets the fixed-size fields of a [Hours], of its buf or of its mut.
+type HoursViewMut interface {
+	// SetOpens sets the field `opens`.
+	SetOpens(v protopacket.TimeOfDay) error
+
+	// SetCloses sets the field `closes`.
+	SetCloses(v protopacket.TimeOfDay) error
+}
+
+// HoursViewMutOf gets the view mut of the struct, which sets its fields.
+func HoursViewMutOf(v *Hours) HoursViewMut {
+	return nativeHours{v: v}
+}
+
+// nativeHours sets the fields of a [Hours], as a [HoursViewMut].
+type nativeHours struct {
+	v *Hours
+}
+
+// SetOpens sets the field `opens`.
+func (n nativeHours) SetOpens(v protopacket.TimeOfDay) error {
+	n.v.Opens = v
+	return nil
+}
+
+// SetCloses sets the field `closes`.
+func (n nativeHours) SetCloses(v protopacket.TimeOfDay) error {
+	n.v.Closes = v
+	return nil
+}
+
 // A struct with `timeofday` fields of each kind.
 //
 //	struct TimeOfDayFields {
@@ -836,6 +867,59 @@ func (b *TimeOfDayFieldsBuf) SetFive(v []Hours) error {
 	return nil
 }
 
+// SetFourAt sets the element at the index of the field `four`, in place.
+func (b *TimeOfDayFieldsBuf) SetFourAt(i int, v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 16, 2, 8, i, value)
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *TimeOfDayFieldsBuf) SetThreeAt(i int, v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[33:], 2, 0)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 33, 1, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (b *TimeOfDayFieldsBuf) SetFiveAt(i int, v Hours) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[33:], 2, 1)
+	edited, err := protopacket.ListWithElement(field, 16, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 33, 1, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // TimeOfDayFieldsMut is a view of the encoded bytes of a [TimeOfDayFields], which sets its fixed-size fields in place.
 type TimeOfDayFieldsMut []byte
 
@@ -892,6 +976,69 @@ func (m TimeOfDayFieldsMut) SetFour(v [2]protopacket.TimeOfDay) error {
 		return err
 	}
 	copy(m[16:32], value)
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`, in place.
+func (m TimeOfDayFieldsMut) SetFourAt(i int, v protopacket.TimeOfDay) error {
+	e := protopacket.FieldEncoder(nil)
+	e.TimeOfDay(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 16, 2, 8, i, value)
+}
+
+// TimeOfDayFieldsViewMut sets the fixed-size fields of a [TimeOfDayFields], of its buf or of its mut.
+type TimeOfDayFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.TimeOfDay) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[protopacket.TimeOfDay]) error
+
+	// SetFour sets the field `four`.
+	SetFour(v [2]protopacket.TimeOfDay) error
+
+	// SetFourAt sets the element at the index of the field `four`.
+	SetFourAt(i int, v protopacket.TimeOfDay) error
+}
+
+// TimeOfDayFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func TimeOfDayFieldsViewMutOf(v *TimeOfDayFields) TimeOfDayFieldsViewMut {
+	return nativeTimeOfDayFields{v: v}
+}
+
+// nativeTimeOfDayFields sets the fields of a [TimeOfDayFields], as a [TimeOfDayFieldsViewMut].
+type nativeTimeOfDayFields struct {
+	v *TimeOfDayFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeTimeOfDayFields) SetOne(v protopacket.TimeOfDay) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeTimeOfDayFields) SetTwo(v protopacket.Option[protopacket.TimeOfDay]) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeTimeOfDayFields) SetFour(v [2]protopacket.TimeOfDay) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (n nativeTimeOfDayFields) SetFourAt(i int, v protopacket.TimeOfDay) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Four[i] = v
 	return nil
 }
 

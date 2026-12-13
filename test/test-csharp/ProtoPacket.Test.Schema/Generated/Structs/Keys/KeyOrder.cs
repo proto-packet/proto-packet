@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Structs.Keys;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::ProtoPacket.Test.Structs.Keys.IKeyOrderView
+public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.KeyOrder>, global::ProtoPacket.Test.Structs.Keys.IKeyOrderView, global::ProtoPacket.Test.Structs.Keys.IKeyOrderViewMut
 {
     /// <summary>
     /// Signed integers, by number.
@@ -680,7 +680,7 @@ public readonly struct KeyOrderRef : global::ProtoPacket.Test.Structs.Keys.IKeyO
 /// <summary>
 /// A buffer of an encoded <see cref="KeyOrder"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class KeyOrderBuf : global::ProtoPacket.Test.Structs.Keys.IKeyOrderView
+public sealed class KeyOrderBuf : global::ProtoPacket.Test.Structs.Keys.IKeyOrderView, global::ProtoPacket.Test.Structs.Keys.IKeyOrderViewMut
 {
     private byte[] _bytes;
 
@@ -852,12 +852,252 @@ public sealed class KeyOrderBuf : global::ProtoPacket.Test.Structs.Keys.IKeyOrde
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Labeled, byte>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, byte, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, global::ProtoPacket.Codecs.U8Codec>>(ref _bytes, 0, 10, 9, value);
     }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>signed</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSignedEntry(int key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<int, global::ProtoPacket.Codecs.I32Codec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 0, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>signed</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveSignedEntry(int key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 0);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<int, global::ProtoPacket.Codecs.I32Codec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 0, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>chars</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetCharsEntry(global::System.Text.Rune key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 1, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>chars</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveCharsEntry(global::System.Text.Rune key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>floats</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFloatsEntry(float key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<float, global::ProtoPacket.Codecs.F32Codec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 2, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>floats</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveFloatsEntry(float key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 2);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<float, global::ProtoPacket.Codecs.F32Codec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 2, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>dates</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetDatesEntry(global::ProtoPacket.Date key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 3, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>dates</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveDatesEntry(global::ProtoPacket.Date key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 3);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Date, global::ProtoPacket.Codecs.DateCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 3, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>ids</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetIdsEntry(global::System.Guid key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 4);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 4, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>ids</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveIdsEntry(global::System.Guid key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 4);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 4, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>lists</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetListsEntry(byte[] key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 5);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<byte[], global::ProtoPacket.Codecs.BytesCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 5, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>lists</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveListsEntry(byte[] key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 5);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<byte[], global::ProtoPacket.Codecs.BytesCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 5, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>arrays</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetArraysEntry(ushort[] key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 6);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 6, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>arrays</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveArraysEntry(ushort[] key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 6);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<ushort[], global::ProtoPacket.Codecs.ArrayCodec<ushort, global::ProtoPacket.Codecs.U16Codec, global::ProtoPacket.Codecs.Digit2>, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 6, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>maps</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetMapsEntry(global::System.Collections.Generic.SortedDictionary<byte, byte> key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 7);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 7, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>maps</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveMapsEntry(global::System.Collections.Generic.SortedDictionary<byte, byte> key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 7);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.Codecs.MapCodec<byte, byte, global::ProtoPacket.Codecs.U8Codec, global::ProtoPacket.Codecs.U8Codec>, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 7, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>pairs</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPairsEntry(global::ProtoPacket.Test.Structs.Keys.Pair key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 8);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 8, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>pairs</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemovePairsEntry(global::ProtoPacket.Test.Structs.Keys.Pair key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 8);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 8, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>labeled</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLabeledEntry(global::ProtoPacket.Test.Structs.Keys.Labeled key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 9);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 9, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>labeled</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveLabeledEntry(global::ProtoPacket.Test.Structs.Keys.Labeled key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 10, 9);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 10, 9, encoded);
+        return true;
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="KeyOrder"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct KeyOrderMut
+public readonly struct KeyOrderMut : global::ProtoPacket.Test.Structs.Keys.IKeyOrderViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -1066,4 +1306,11 @@ public interface IKeyOrderView
     /// Structs with a message field.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> Labeled { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="KeyOrder"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IKeyOrderViewMut
+{
 }

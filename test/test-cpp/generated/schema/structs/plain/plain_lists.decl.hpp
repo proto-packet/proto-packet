@@ -165,6 +165,8 @@ public:
     PlainLists decode() const;
 
 private:
+    friend class PlainListsViewMut;
+
     friend class proto_packet::Result<PlainListsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -215,33 +217,63 @@ public:
     template <typename S>
     proto_packet::Error set_one(const S& value);
 
+    /// Sets the element at the `index` of the `one` field.
+    template <typename S>
+    proto_packet::Error set_one_at(std::size_t index, const S& value);
+
     /// Sets the `two` field.
     template <typename S>
     proto_packet::Error set_two(const S& value);
+
+    /// Sets the element at the `index` of the `two` field.
+    template <typename S>
+    proto_packet::Error set_two_at(std::size_t index, const S& value);
 
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Sets the element at the `index` of the `three` field.
+    template <typename S>
+    proto_packet::Error set_three_at(std::size_t index, const S& value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
+
+    /// Sets the element at the `index` of the `four` field.
+    template <typename S>
+    proto_packet::Error set_four_at(std::size_t index, const S& value);
 
     /// Sets the `five` field.
     template <typename S>
     proto_packet::Error set_five(const S& value);
 
+    /// Sets the element at the `index` of the `five` field.
+    template <typename S>
+    proto_packet::Error set_five_at(std::size_t index, const S& value);
+
     /// Sets the `six` field.
     template <typename S>
     proto_packet::Error set_six(const S& value);
+
+    /// Sets the element at the `index` of the `six` field.
+    template <typename S>
+    proto_packet::Error set_six_at(std::size_t index, const S& value);
 
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
 
+    /// Sets the element at the `index` of the `seven` field.
+    proto_packet::Error set_seven_at(std::size_t index, double value);
+
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
+
+    /// Sets the element at the `index` of the `eight` field.
+    proto_packet::Error set_eight_at(std::size_t index, char32_t value);
 
 private:
     friend class proto_packet::Result<PlainListsBuf>;
@@ -250,6 +282,27 @@ private:
     PlainListsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `PlainLists`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class PlainListsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    PlainListsViewMut(PlainLists& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    PlainListsViewMut(PlainListsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    PlainListsViewMut(PlainListsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] PlainLists* native_ = nullptr;
+    PlainListsMut encoded_;
 };
 
 /// The fields of a `PlainLists` to encode, whose values can be borrowed.

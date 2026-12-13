@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Structs
@@ -23,7 +24,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : TriangleView {
+) : TriangleView, TriangleViewMut {
     override val corners: List<VectorRef>
         get() = asRef().corners
 
@@ -47,14 +48,24 @@ private constructor(
     }
 
     /** Sets the `corners` field. */
-    fun setCorners(corners: List<Source<Vector>>) {
+    override fun setCorners(corners: List<Source<Vector>>) {
         val writer: Writer = Writer()
         CORNERS_ENCODER.encode(corners, writer)
         Structs.put(bytes_, start_, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `corners` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setCornersAt(index: Int, value: Vector) {
+        Objects.checkIndex(index, 3)
+        Edits.putElement(bytes_, start_ + 12 * index, Vector.CODEC, value)
+    }
+
     /** Sets the `normal` field. */
-    fun setNormal(normal: Source<Vector>) {
+    override fun setNormal(normal: Source<Vector>) {
         val writer: Writer = Writer()
         normal.encodeTo(writer)
         Structs.put(bytes_, start_ + 36, writer)

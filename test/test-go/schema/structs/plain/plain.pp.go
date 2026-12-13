@@ -361,6 +361,46 @@ func (m VectorMut) SetZ(v float32) error {
 	return nil
 }
 
+// VectorViewMut sets the fixed-size fields of a [Vector], of its buf or of its mut.
+type VectorViewMut interface {
+	// SetX sets the field `x`.
+	SetX(v float32) error
+
+	// SetY sets the field `y`.
+	SetY(v float32) error
+
+	// SetZ sets the field `z`.
+	SetZ(v float32) error
+}
+
+// VectorViewMutOf gets the view mut of the struct, which sets its fields.
+func VectorViewMutOf(v *Vector) VectorViewMut {
+	return nativeVector{v: v}
+}
+
+// nativeVector sets the fields of a [Vector], as a [VectorViewMut].
+type nativeVector struct {
+	v *Vector
+}
+
+// SetX sets the field `x`.
+func (n nativeVector) SetX(v float32) error {
+	n.v.X = v
+	return nil
+}
+
+// SetY sets the field `y`.
+func (n nativeVector) SetY(v float32) error {
+	n.v.Y = v
+	return nil
+}
+
+// SetZ sets the field `z`.
+func (n nativeVector) SetZ(v float32) error {
+	n.v.Z = v
+	return nil
+}
+
 // A struct of plain structs & an array of them.
 //
 //	struct Triangle {
@@ -648,6 +688,17 @@ func (b *TriangleBuf) SetNormal(v Vector) error {
 	return nil
 }
 
+// SetCornersAt sets the element at the index of the field `corners`, in place.
+func (b *TriangleBuf) SetCornersAt(i int, v Vector) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 0, 3, 12, i, value)
+}
+
 // TriangleMut is a view of the encoded bytes of a [Triangle], which sets its fixed-size fields in place.
 type TriangleMut []byte
 
@@ -687,6 +738,60 @@ func (m TriangleMut) SetNormal(v Vector) error {
 		return err
 	}
 	copy(m[36:48], value)
+	return nil
+}
+
+// SetCornersAt sets the element at the index of the field `corners`, in place.
+func (m TriangleMut) SetCornersAt(i int, v Vector) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 0, 3, 12, i, value)
+}
+
+// TriangleViewMut sets the fixed-size fields of a [Triangle], of its buf or of its mut.
+type TriangleViewMut interface {
+	// SetCorners sets the field `corners`.
+	SetCorners(v [3]Vector) error
+
+	// SetCornersAt sets the element at the index of the field `corners`.
+	SetCornersAt(i int, v Vector) error
+
+	// SetNormal sets the field `normal`.
+	SetNormal(v Vector) error
+}
+
+// TriangleViewMutOf gets the view mut of the struct, which sets its fields.
+func TriangleViewMutOf(v *Triangle) TriangleViewMut {
+	return nativeTriangle{v: v}
+}
+
+// nativeTriangle sets the fields of a [Triangle], as a [TriangleViewMut].
+type nativeTriangle struct {
+	v *Triangle
+}
+
+// SetCorners sets the field `corners`.
+func (n nativeTriangle) SetCorners(v [3]Vector) error {
+	n.v.Corners = v
+	return nil
+}
+
+// SetCornersAt sets the element at the index of the field `corners`.
+func (n nativeTriangle) SetCornersAt(i int, v Vector) error {
+	if i < 0 || i >= 3 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Corners[i] = v
+	return nil
+}
+
+// SetNormal sets the field `normal`.
+func (n nativeTriangle) SetNormal(v Vector) error {
+	n.v.Normal = v
 	return nil
 }
 
@@ -981,6 +1086,37 @@ func (m WeightedMut) SetWeight(v float32) error {
 		return err
 	}
 	copy(m[4:8], value)
+	return nil
+}
+
+// WeightedViewMut sets the fixed-size fields of a [Weighted], of its buf or of its mut.
+type WeightedViewMut interface {
+	// SetId sets the field `id`.
+	SetId(v uint32) error
+
+	// SetWeight sets the field `weight`.
+	SetWeight(v float32) error
+}
+
+// WeightedViewMutOf gets the view mut of the struct, which sets its fields.
+func WeightedViewMutOf(v *Weighted) WeightedViewMut {
+	return nativeWeighted{v: v}
+}
+
+// nativeWeighted sets the fields of a [Weighted], as a [WeightedViewMut].
+type nativeWeighted struct {
+	v *Weighted
+}
+
+// SetId sets the field `id`.
+func (n nativeWeighted) SetId(v uint32) error {
+	n.v.Id = v
+	return nil
+}
+
+// SetWeight sets the field `weight`.
+func (n nativeWeighted) SetWeight(v float32) error {
+	n.v.Weight = v
 	return nil
 }
 
@@ -1333,6 +1469,46 @@ func (m GlyphMut) SetId(v protopacket.UUID) error {
 	return nil
 }
 
+// GlyphViewMut sets the fixed-size fields of a [Glyph], of its buf or of its mut.
+type GlyphViewMut interface {
+	// SetCharacter sets the field `character`.
+	SetCharacter(v rune) error
+
+	// SetWidth sets the field `width`.
+	SetWidth(v float64) error
+
+	// SetId sets the field `id`.
+	SetId(v protopacket.UUID) error
+}
+
+// GlyphViewMutOf gets the view mut of the struct, which sets its fields.
+func GlyphViewMutOf(v *Glyph) GlyphViewMut {
+	return nativeGlyph{v: v}
+}
+
+// nativeGlyph sets the fields of a [Glyph], as a [GlyphViewMut].
+type nativeGlyph struct {
+	v *Glyph
+}
+
+// SetCharacter sets the field `character`.
+func (n nativeGlyph) SetCharacter(v rune) error {
+	n.v.Character = v
+	return nil
+}
+
+// SetWidth sets the field `width`.
+func (n nativeGlyph) SetWidth(v float64) error {
+	n.v.Width = v
+	return nil
+}
+
+// SetId sets the field `id`.
+func (n nativeGlyph) SetId(v protopacket.UUID) error {
+	n.v.Id = v
+	return nil
+}
+
 // A struct of only `char` fields, which is its bytes in memory.
 //
 //	struct Letters {
@@ -1629,6 +1805,37 @@ func (m LettersMut) SetSecond(v rune) error {
 		return err
 	}
 	copy(m[4:8], value)
+	return nil
+}
+
+// LettersViewMut sets the fixed-size fields of a [Letters], of its buf or of its mut.
+type LettersViewMut interface {
+	// SetFirst sets the field `first`.
+	SetFirst(v rune) error
+
+	// SetSecond sets the field `second`.
+	SetSecond(v rune) error
+}
+
+// LettersViewMutOf gets the view mut of the struct, which sets its fields.
+func LettersViewMutOf(v *Letters) LettersViewMut {
+	return nativeLetters{v: v}
+}
+
+// nativeLetters sets the fields of a [Letters], as a [LettersViewMut].
+type nativeLetters struct {
+	v *Letters
+}
+
+// SetFirst sets the field `first`.
+func (n nativeLetters) SetFirst(v rune) error {
+	n.v.First = v
+	return nil
+}
+
+// SetSecond sets the field `second`.
+func (n nativeLetters) SetSecond(v rune) error {
+	n.v.Second = v
 	return nil
 }
 
@@ -1931,6 +2138,37 @@ func (m WideMut) SetY(v float64) error {
 	return nil
 }
 
+// WideViewMut sets the fixed-size fields of a [Wide], of its buf or of its mut.
+type WideViewMut interface {
+	// SetX sets the field `x`.
+	SetX(v float64) error
+
+	// SetY sets the field `y`.
+	SetY(v float64) error
+}
+
+// WideViewMutOf gets the view mut of the struct, which sets its fields.
+func WideViewMutOf(v *Wide) WideViewMut {
+	return nativeWide{v: v}
+}
+
+// nativeWide sets the fields of a [Wide], as a [WideViewMut].
+type nativeWide struct {
+	v *Wide
+}
+
+// SetX sets the field `x`.
+func (n nativeWide) SetX(v float64) error {
+	n.v.X = v
+	return nil
+}
+
+// SetY sets the field `y`.
+func (n nativeWide) SetY(v float64) error {
+	n.v.Y = v
+	return nil
+}
+
 // A struct that isn't its bytes in memory, since a `u32` doesn't start at an odd byte.
 //
 //	struct Padded {
@@ -2217,6 +2455,37 @@ func (m PaddedMut) SetLarge(v uint32) error {
 		return err
 	}
 	copy(m[1:5], value)
+	return nil
+}
+
+// PaddedViewMut sets the fixed-size fields of a [Padded], of its buf or of its mut.
+type PaddedViewMut interface {
+	// SetSmall sets the field `small`.
+	SetSmall(v uint8) error
+
+	// SetLarge sets the field `large`.
+	SetLarge(v uint32) error
+}
+
+// PaddedViewMutOf gets the view mut of the struct, which sets its fields.
+func PaddedViewMutOf(v *Padded) PaddedViewMut {
+	return nativePadded{v: v}
+}
+
+// nativePadded sets the fields of a [Padded], as a [PaddedViewMut].
+type nativePadded struct {
+	v *Padded
+}
+
+// SetSmall sets the field `small`.
+func (n nativePadded) SetSmall(v uint8) error {
+	n.v.Small = v
+	return nil
+}
+
+// SetLarge sets the field `large`.
+func (n nativePadded) SetLarge(v uint32) error {
+	n.v.Large = v
 	return nil
 }
 
@@ -3071,6 +3340,174 @@ func (b *PlainListsBuf) SetEight(v []rune) error {
 	return nil
 }
 
+// SetOneAt sets the element at the index of the field `one`.
+func (b *PlainListsBuf) SetOneAt(i int, v nested.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 0)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *PlainListsBuf) SetTwoAt(i int, v Vector) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 1)
+	edited, err := protopacket.ListWithElement(field, 12, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *PlainListsBuf) SetThreeAt(i int, v Triangle) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 2)
+	edited, err := protopacket.ListWithElement(field, 48, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (b *PlainListsBuf) SetFourAt(i int, v Weighted) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 3)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (b *PlainListsBuf) SetFiveAt(i int, v Glyph) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 4)
+	edited, err := protopacket.ListWithElement(field, 28, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 4, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (b *PlainListsBuf) SetSixAt(i int, v Padded) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 5)
+	edited, err := protopacket.ListWithElement(field, 5, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 5, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSevenAt sets the element at the index of the field `seven`.
+func (b *PlainListsBuf) SetSevenAt(i int, v float64) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float64(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 6)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 6, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEightAt sets the element at the index of the field `eight`.
+func (b *PlainListsBuf) SetEightAt(i int, v rune) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Char(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[0:], 8, 7)
+	edited, err := protopacket.ListWithElement(field, 4, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 7, 7, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // PlainListsMut is a view of the encoded bytes of a [PlainLists], which sets its fixed-size fields in place.
 type PlainListsMut []byte
 
@@ -3085,6 +3522,20 @@ func NewPlainListsMut(b []byte) (PlainListsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m PlainListsMut) Ref() PlainListsRef {
 	return PlainListsRef(m)
+}
+
+// PlainListsViewMut sets the fixed-size fields of a [PlainLists], of its buf or of its mut.
+type PlainListsViewMut interface {
+}
+
+// PlainListsViewMutOf gets the view mut of the struct, which sets its fields.
+func PlainListsViewMutOf(v *PlainLists) PlainListsViewMut {
+	return nativePlainLists{v: v}
+}
+
+// nativePlainLists sets the fields of a [PlainLists], as a [PlainListsViewMut].
+type nativePlainLists struct {
+	v *PlainLists
 }
 
 // PlainListsBuilder has the fields of a [PlainLists], to encode the struct without making one.

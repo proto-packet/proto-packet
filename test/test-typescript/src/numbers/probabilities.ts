@@ -70,6 +70,15 @@ export interface OddsView {
   readonly loss: number;
 }
 
+/** The fields of {@link Odds}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface OddsViewMut extends OddsView {
+  /** The probability of a win. */
+  win: number;
+
+  /** The probability of a loss. */
+  loss: number;
+}
+
 /** A ref of an encoded {@link Odds}, which reads each field when it is got. */
 export class OddsRef extends pp.PacketRef<Odds> implements OddsView {
   protected override get $type(): pp.Struct<Odds, OddsRef> {
@@ -300,6 +309,25 @@ export interface ProbabilityFieldsView {
   readonly eight: pp.ListView<OddsView>;
 }
 
+/** The fields of {@link ProbabilityFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ProbabilityFieldsViewMut extends ProbabilityFieldsView {
+  /** A `p8` field. */
+  one: number;
+
+  /** A `p16` field. */
+  two: number;
+
+  /** A `p32` field. */
+  three: number;
+
+  /** An optional `p8` field. */
+  four?: number | undefined;
+
+  /** An array of `p16` values. */
+  get six(): pp.ListView<number>;
+  set six(value: number[]);
+}
+
 /** A ref of an encoded {@link ProbabilityFields}, which reads each field when it is got. */
 export class ProbabilityFieldsRef extends pp.PacketRef<ProbabilityFields> implements ProbabilityFieldsView {
   protected override get $type(): pp.Struct<ProbabilityFields, ProbabilityFieldsRef> {
@@ -388,6 +416,15 @@ export class ProbabilityFieldsMut extends ProbabilityFieldsRef {
   override set six(value: pp.Build<number[]>) {
     this.$setBytes(8, array3P16, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `six` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: number): void {
+    this.$setElement(8, array3P16, index, value);
+  }
 }
 
 /** A buf of an encoded {@link ProbabilityFields}, which owns its bytes & sets each field. */
@@ -419,6 +456,34 @@ export class ProbabilityFieldsBuf extends ProbabilityFieldsMut {
 
   override set eight(value: pp.Build<Odds[]>) {
     this.$setTail(15, 2, 2, listOdds, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: number): void {
+    this.$editTail(15, 2, 0, pp.listWithElement(listP32, index, value));
+  }
+
+  /** Sets the value of the `key` of the `seven` field. */
+  setSevenEntry(key: number, value: number): void {
+    this.$editTail(15, 2, 1, pp.mapWithEntry(mapP8P32, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  removeSevenEntry(key: number): boolean {
+    return this.$editTail(15, 2, 1, pp.mapWithoutEntry(mapP8P32, key));
+  }
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: pp.Build<Odds>): void {
+    this.$editTail(15, 2, 2, pp.listWithElement(listOdds, index, value));
   }
 }
 

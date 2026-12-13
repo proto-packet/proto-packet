@@ -1,8 +1,9 @@
-use crate::typescript::packet::gen_forms::{ClassMode, FormProperty};
+use crate::typescript::packet::gen_element_setters::ElementField;
+use crate::typescript::packet::gen_forms::{ClassMode, FormMethod, FormProperty};
 use crate::typescript::packet::gen_struct::Member;
 use crate::typescript::{FileContext, Form, FormsCode, ScriptCode, ScriptExpr};
 use crate::{Docs, FieldLayout, FieldPresence, StructLayout};
-use proto_packet_tree::{Struct, TypeTag};
+use proto_packet_tree::{Struct, TypeTag, WithDeprecated};
 
 /// The names of the forms of a struct.
 struct StructForms {
@@ -15,6 +16,9 @@ struct StructForms {
     /// The view. (ex: `PointView`)
     view: String,
 
+    /// The mutable view. (ex: `PointViewMut`)
+    view_mut: String,
+
     /// The ref. (ex: `PointRef`)
     reference: String,
 
@@ -25,16 +29,27 @@ struct StructForms {
     buf: String,
 }
 
+/// The element setters of the forms of a struct.
+#[derive(Default)]
+struct StructMethods {
+    /// The setters of the elements of the fixed-size arrays, which the mut has & the buf inherits.
+    mutable: Vec<FormMethod>,
+
+    /// The setters of the elements of the lists, the arrays, the sets & the maps of the tail.
+    buf: Vec<FormMethod>,
+}
+
 impl FileContext<'_> {
     //! Struct Forms
 
-    /// Generates the forms of the `structure` with the `name`: its view, its ref, its mut & its buf.
+    /// Generates the forms of the `structure` with the `name`: its views, its ref, its mut & its buf.
     ///
     /// # Note
     /// - The view is an interface of read-only fields, which the native value & the ref have.
+    /// - The mutable view is the view with setters of the fixed-size fields, which the native value & the mut have.
     /// - The ref reads each field from the bytes when it is got.
-    /// - The mut sets the fixed-size fields in place, in the bytes of the program.
-    /// - The buf owns its bytes, & sets the fields of the tail too, writing its bytes anew.
+    /// - The mut sets the fixed-size fields & the elements of their arrays in place, in the bytes of the program.
+    /// - The buf owns its bytes, & sets the fields of the tail & their elements too, writing its bytes anew.
     pub(crate) fn gen_struct_forms(&mut self, name: &str, structure: &Struct) -> FormsCode {
         let layout: StructLayout = StructLayout::new(self.layout(), structure);
         let members: Vec<Member<'_>> = self.struct_members(structure, &layout);
@@ -43,11 +58,16 @@ impl FileContext<'_> {
             name: name.to_string(),
             codec_type: format!("pp.Struct<{name}, {}>", form("Ref")),
             view: form("View"),
+            view_mut: form("ViewMut"),
             reference: form("Ref"),
             mutable: form("Mut"),
             buf: form("Buf"),
         };
-        let types: String = self.gen_struct_view(&forms, members.as_slice());
+        let types: String = format!(
+            "{}\n{}",
+            self.gen_struct_view(&forms, members.as_slice()),
+            self.gen_struct_view_mut(&forms, members.as_slice())
+        );
         let properties: Vec<(FormProperty, bool)> = members
             .iter()
             .map(|member: &Member| {
@@ -55,9 +75,108 @@ impl FileContext<'_> {
                 (self.struct_property(member, &layout), is_fixed)
             })
             .collect();
+        let methods: StructMethods = self.struct_methods(members.as_slice(), &layout);
         self.gen_forms_code(types, |code: &mut ScriptCode, mode: ClassMode| {
-            Self::gen_struct_classes(code, mode, &forms, properties.as_slice());
+            Self::gen_struct_classes(code, mode, &forms, properties.as_slice(), &methods);
         })
+    }
+
+    /// Generates the mutable view of a struct with the `forms` & the `members`.
+    ///
+    /// # Note
+    /// - It is the view, with each fixed-size field writable.
+    /// - A field whose view is its native value is a property, & another field a getter of its view & a setter.
+    /// - An optional field is an optional property of its view, since an accessor can't be optional.
+    fn gen_struct_view_mut(&mut self, forms: &StructForms, members: &[Member]) -> String {
+        let mut code: ScriptCode = ScriptCode::default();
+        code.doc(&[format!(
+            "The fields of {{@link {}}}, whose fixed-size fields its native value, its mut & its buf set.",
+            forms.name
+        )]);
+        let head: String = format!("export interface {} extends {}", forms.view_mut, forms.view);
+        let fixed: Vec<&Member> = members
+            .iter()
+            .filter(|member: &&Member| !matches!(member.layout, FieldLayout::Tail { .. }))
+            .collect();
+        if fixed.is_empty() {
+            code.line(format!("{head} {{}}"));
+            return code.into();
+        }
+        code.open(format!("{head} {{"));
+        for (index, member) in fixed.iter().enumerate() {
+            let doc: Vec<String> = ScriptCode::doc_lines(&Docs::of_member(member.field));
+            Self::gen_member_doc(&mut code, index, doc.as_slice());
+            let name: &str = member.name.as_str();
+            let view: String = self.form_type(member.type_tag, Form::View);
+            let native: String = self.native_type(member.type_tag);
+            if member.presence.is_optional() {
+                code.line(format!("{name}?: {view} | undefined;"));
+            } else if view == native {
+                code.line(format!("{name}: {view};"));
+            } else {
+                code.line(format!("get {name}(): {view};"));
+                code.line(format!("set {name}(value: {native});"));
+            }
+        }
+        code.close("}");
+        code.into()
+    }
+
+    /// Gets the element setters of a struct with the `members` & the `layout`.
+    ///
+    /// # Note
+    /// - An element of a fixed-size array is set in place by the mut, & so the buf too.
+    /// - An element of a field of the tail is set by the buf, by writing the field anew.
+    /// - A field of the tail that is absent when it is empty has none, since it has no presence bit.
+    fn struct_methods(&mut self, members: &[Member], layout: &StructLayout) -> StructMethods {
+        let mut methods: StructMethods = StructMethods::default();
+        for member in members {
+            let field: ElementField<'_> = ElementField {
+                name: member.name.as_str(),
+                type_tag: member.type_tag,
+                is_optional: member.presence.is_optional(),
+                is_deprecated: member.field.is_deprecated(),
+            };
+            let presence: Option<(usize, u8)> = match member.presence {
+                FieldPresence::Bit { offset, bit } => Some((offset, bit)),
+                FieldPresence::Required => None,
+                FieldPresence::Zero | FieldPresence::Empty => {
+                    if matches!(member.layout, FieldLayout::Tail { .. }) {
+                        continue;
+                    }
+                    None
+                }
+            };
+            match member.layout {
+                FieldLayout::Bytes { offset, .. } => {
+                    methods
+                        .mutable
+                        .extend(self.array_element_setter(&field, offset, presence));
+                }
+                FieldLayout::Bit { .. } => {}
+                FieldLayout::Tail { index, .. } => {
+                    let args: Vec<String> = vec![
+                        layout.ends_offset().to_string(),
+                        layout.ends_count().to_string(),
+                        index.to_string(),
+                    ];
+                    let presence: Vec<String> = presence
+                        .map(|(offset, bit): (usize, u8)| vec![offset.to_string(), bit.to_string()])
+                        .unwrap_or_default();
+                    let apply = |edit: ScriptExpr| -> ScriptExpr {
+                        let mut args: Vec<ScriptExpr> =
+                            args.iter().cloned().map(ScriptExpr::Text).collect();
+                        args.push(edit);
+                        args.extend(presence.iter().cloned().map(ScriptExpr::Text));
+                        ScriptExpr::Call("this.$editTail".to_string(), args)
+                    };
+                    methods
+                        .buf
+                        .extend(self.edited_element_setters(&field, apply));
+                }
+            }
+        }
+        methods
     }
 
     /// Generates the view of a struct with the `forms` & the `members`.
@@ -88,15 +207,17 @@ impl FileContext<'_> {
         code.into()
     }
 
-    /// Writes the ref, the mut & the buf of a struct with the `forms` & the `properties` in the `mode`.
+    /// Writes the ref, the mut & the buf of a struct with the `forms`, the `properties` & the `methods`.
     ///
     /// # Note
+    /// - The classes are written in the `mode`.
     /// - Each property is paired with whether its field is fixed-size, so the mut sets it.
     fn gen_struct_classes(
         code: &mut ScriptCode,
         mode: ClassMode,
         forms: &StructForms,
         properties: &[(FormProperty, bool)],
+        methods: &StructMethods,
     ) {
         let StructForms { name, .. } = forms;
         code.doc(&[format!(
@@ -123,14 +244,19 @@ impl FileContext<'_> {
             .collect();
         let extends: (&str, &str) = (reference, reference);
         let mutable: &str = forms.mutable.as_str();
-        Self::open_form_class(code, mode, mutable, extends, None, fixed.is_empty());
+        let is_empty: bool = fixed.is_empty() && methods.mutable.is_empty();
+        Self::open_form_class(code, mode, mutable, extends, None, is_empty);
         for (index, property) in fixed.iter().enumerate() {
             if index > 0 {
                 code.blank();
             }
             Self::gen_form_setter(code, mode, property);
         }
-        if !fixed.is_empty() {
+        for method in &methods.mutable {
+            code.blank();
+            Self::gen_form_method(code, mode, method);
+        }
+        if !is_empty {
             code.close("}");
         }
         code.blank();
@@ -145,6 +271,10 @@ impl FileContext<'_> {
                 code.blank();
                 Self::gen_form_setter(code, mode, property);
             }
+        }
+        for method in &methods.buf {
+            code.blank();
+            Self::gen_form_method(code, mode, method);
         }
         code.close("}");
     }

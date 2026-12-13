@@ -52,6 +52,12 @@ export interface AView {
   readonly one: number;
 }
 
+/** The fields of {@link A}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface AViewMut extends AView {
+  /** A field. */
+  one: number;
+}
+
 /** A ref of an encoded {@link A}, which reads each field when it is got. */
 export class ARef extends pp.PacketRef<A> implements AView {
   protected override get $type(): pp.Struct<A, ARef> {

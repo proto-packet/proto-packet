@@ -123,11 +123,17 @@ public:
     /// Clears the `one` field, so it is absent.
     void clear_one();
 
+    /// Sets the element at the `index` of the `one` field.
+    proto_packet::Error set_one_at(std::size_t index, std::uint8_t value);
+
     /// Sets the `two` field.
     proto_packet::Error set_two(proto_packet::Bytes value);
 
     /// Clears the `two` field, so it is absent.
     void clear_two();
+
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, std::uint8_t value);
 
     /// Sets the `three` field.
     template <typename S>
@@ -135,6 +141,12 @@ public:
 
     /// Clears the `three` field, so it is absent.
     void clear_three();
+
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(std::string_view key, std::uint8_t value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(std::string_view key);
 
 private:
     friend class proto_packet::Result<ListFieldsBuf>;

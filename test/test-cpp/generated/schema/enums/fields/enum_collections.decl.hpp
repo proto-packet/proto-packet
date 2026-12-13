@@ -118,6 +118,9 @@ public:
     template <typename S>
     proto_packet::Error set_two(const S& value);
 
+    /// Sets the element at the `index` of the `two` field, in place.
+    proto_packet::Error set_two_at(std::size_t index, ::enums::colors::Color value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
@@ -125,7 +128,12 @@ public:
     /// Clears the `four` field, so it is absent.
     void clear_four();
 
+    /// Sets the element at the `index` of the `four` field, in place.
+    proto_packet::Error set_four_at(std::size_t index, ::enums::colors::Level value);
+
 private:
+    friend class EnumCollectionsViewMut;
+
     friend class proto_packet::Result<EnumCollectionsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -176,13 +184,25 @@ public:
     template <typename S>
     proto_packet::Error set_one(const S& value);
 
+    /// Sets the element at the `index` of the `one` field.
+    proto_packet::Error set_one_at(std::size_t index, ::enums::colors::Color value);
+
     /// Sets the `two` field.
     template <typename S>
     proto_packet::Error set_two(const S& value);
 
+    /// Sets the element at the `index` of the `two` field, in place.
+    proto_packet::Error set_two_at(std::size_t index, ::enums::colors::Color value);
+
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
+
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(::enums::colors::Level key, ::enums::colors::Color value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(::enums::colors::Level key);
 
     /// Sets the `four` field.
     template <typename S>
@@ -191,6 +211,9 @@ public:
     /// Clears the `four` field, so it is absent.
     void clear_four();
 
+    /// Sets the element at the `index` of the `four` field, in place.
+    proto_packet::Error set_four_at(std::size_t index, ::enums::colors::Level value);
+
 private:
     friend class proto_packet::Result<EnumCollectionsBuf>;
 
@@ -198,6 +221,44 @@ private:
     EnumCollectionsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `EnumCollections`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class EnumCollectionsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    EnumCollectionsViewMut(EnumCollections& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    EnumCollectionsViewMut(EnumCollectionsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    EnumCollectionsViewMut(EnumCollectionsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Sets the element at the `index` of the `two` field, in place.
+    proto_packet::Error set_two_at(std::size_t index, ::enums::colors::Color value);
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the element at the `index` of the `four` field, in place.
+    proto_packet::Error set_four_at(std::size_t index, ::enums::colors::Level value);
+
+private:
+    EnumCollections* native_ = nullptr;
+    EnumCollectionsMut encoded_;
 };
 
 /// The fields of a `EnumCollections` to encode, whose values can be borrowed.

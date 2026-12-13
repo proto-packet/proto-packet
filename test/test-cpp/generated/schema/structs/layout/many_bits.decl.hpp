@@ -199,6 +199,8 @@ public:
     void clear_ten();
 
 private:
+    friend class ManyBitsViewMut;
+
     friend class proto_packet::Result<ManyBitsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -285,6 +287,60 @@ private:
     ManyBitsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `ManyBits`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ManyBitsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ManyBitsViewMut(ManyBits& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ManyBitsViewMut(ManyBitsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ManyBitsViewMut(ManyBitsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(bool value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(bool value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(bool value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(bool value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(bool value);
+
+    /// Sets the `six` field.
+    proto_packet::Error set_six(bool value);
+
+    /// Sets the `seven` field.
+    proto_packet::Error set_seven(bool value);
+
+    /// Sets the `eight` field.
+    proto_packet::Error set_eight(bool value);
+
+    /// Sets the `nine` field.
+    proto_packet::Error set_nine(bool value);
+
+    /// Sets the `ten` field.
+    proto_packet::Error set_ten(bool value);
+
+    /// Clears the `ten` field, so it is absent.
+    void clear_ten();
+
+private:
+    ManyBits* native_ = nullptr;
+    ManyBitsMut encoded_;
 };
 
 } // namespace structs::layout

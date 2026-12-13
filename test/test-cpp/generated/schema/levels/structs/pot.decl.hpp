@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_bud(const S& value);
 
 private:
+    friend class PotViewMut;
+
     friend class proto_packet::Result<PotMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -154,6 +156,10 @@ public:
     template <typename S>
     proto_packet::Error set_buds(const S& value);
 
+    /// Sets the element at the `index` of the `buds` field.
+    template <typename S>
+    proto_packet::Error set_buds_at(std::size_t index, const S& value);
+
 private:
     friend class proto_packet::Result<PotBuf>;
 
@@ -161,6 +167,31 @@ private:
     PotBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Pot`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class PotViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    PotViewMut(Pot& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    PotViewMut(PotMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    PotViewMut(PotBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `bud` field.
+    template <typename S>
+    proto_packet::Error set_bud(const S& value);
+
+private:
+    Pot* native_ = nullptr;
+    PotMut encoded_;
 };
 
 /// The fields of a `Pot` to encode, whose values can be borrowed.

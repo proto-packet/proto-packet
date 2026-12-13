@@ -65,7 +65,7 @@ impl CContext<'_> {
             }
         }
         let forms: &[&str] = match type_dec.type_dec {
-            TypeDec::Struct(_) => &["Ref", "Buf", "Mut"],
+            TypeDec::Struct(_) => &["Ref", "Buf", "Mut", "ViewMut"],
             TypeDec::Message(_) | TypeDec::Variant(_) => &["Ref", "Buf"],
             TypeDec::Enum(_) | TypeDec::Service(_) => &[],
         };

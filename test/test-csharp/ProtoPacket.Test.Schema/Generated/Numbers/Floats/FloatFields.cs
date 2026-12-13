@@ -41,7 +41,7 @@ namespace ProtoPacket.Test.Numbers.Floats;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Floats.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Floats.FloatFields>, global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView
+public sealed partial class FloatFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Floats.FloatFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Floats.FloatFields>, global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView, global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut
 {
     /// <summary>
     /// An `f16` field.
@@ -103,6 +103,36 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Float128, global::System.Half>> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Eight => Eight;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IHalvesView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Nine => Nine;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IQuadsView> global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView.Ten => Ten;
+
+    void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetOne(global::System.Half value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetTwo(global::ProtoPacket.Float128 value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetThree(global::System.Half? value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetFour(global::ProtoPacket.Float128? value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetSix(global::ProtoPacket.Float128[] value)
+    {
+        Six = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut.SetSixAt(int index, global::ProtoPacket.Float128 value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Six, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -688,7 +718,7 @@ public readonly struct FloatFieldsRef : global::ProtoPacket.Test.Numbers.Floats.
 /// <summary>
 /// A buffer of an encoded <see cref="FloatFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView
+public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsView, global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -878,12 +908,102 @@ public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Numbers.Floats.IFl
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Numbers.Floats.Quads>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Numbers.Floats.Quads, global::ProtoPacket.Test.Numbers.Floats.QuadsCodec>>(ref _bytes, 69, 5, 4, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, global::System.Half value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::System.Half, global::ProtoPacket.Codecs.F16Codec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Float128 value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>(new global::System.Span<byte>(_bytes, 36, 32), 2, index, value);
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>seven</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddSevenElement(global::System.Half value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::System.Half, global::ProtoPacket.Codecs.F16Codec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>seven</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveSevenElement(global::System.Half value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::System.Half, global::ProtoPacket.Codecs.F16Codec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightEntry(global::ProtoPacket.Float128 key, global::System.Half value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec, global::System.Half, global::ProtoPacket.Codecs.F16Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 2, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>eight</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveEightEntry(global::ProtoPacket.Float128 key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 2);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec, global::System.Half, global::ProtoPacket.Codecs.F16Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 2, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNineAt(int index, global::ProtoPacket.Test.Numbers.Floats.Halves value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Numbers.Floats.Halves, global::ProtoPacket.Test.Numbers.Floats.HalvesCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 3, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>ten</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTenAt(int index, global::ProtoPacket.Test.Numbers.Floats.Quads value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 69, 5, 4);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Numbers.Floats.Quads, global::ProtoPacket.Test.Numbers.Floats.QuadsCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 69, 5, 4, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="FloatFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct FloatFieldsMut
+public readonly struct FloatFieldsMut : global::ProtoPacket.Test.Numbers.Floats.IFloatFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -973,6 +1093,14 @@ public readonly struct FloatFieldsMut
     public void SetSix(global::ProtoPacket.Float128[] value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Float128[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(36, 32), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Float128 value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>(_bytes.Span.Slice(36, 32), 2, index, value);
     }
 }
 
@@ -1149,4 +1277,40 @@ public interface IFloatFieldsView
     /// A list of plain structs of `f128` values.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Floats.IQuadsView> Ten { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="FloatFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IFloatFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::System.Half value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Float128 value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(global::System.Half? value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Float128? value);
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSix(global::ProtoPacket.Float128[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSixAt(int index, global::ProtoPacket.Float128 value);
 }

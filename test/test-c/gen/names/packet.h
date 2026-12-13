@@ -246,6 +246,15 @@ typedef struct my_mod_ItemMut {
     size_t len;
 } my_mod_ItemMut;
 
+/** The fixed-size fields of a `my.mod.Item`, in its C value or in its mut alike. */
+typedef struct my_mod_ItemViewMut {
+    /** The C value, or `NULL` for the mut. */
+    my_mod_Item *value;
+
+    /** The mut, when there is no C value. */
+    my_mod_ItemMut mut;
+} my_mod_ItemViewMut;
+
 /** The valid encoded bytes of a `my_mod.Item`, read in place. */
 typedef struct my_mod_ModItemRef {
     const uint8_t *data;
@@ -265,6 +274,15 @@ typedef struct my_mod_ModItemMut {
     size_t len;
 } my_mod_ModItemMut;
 
+/** The fixed-size fields of a `my_mod.Item`, in its C value or in its mut alike. */
+typedef struct my_mod_ModItemViewMut {
+    /** The C value, or `NULL` for the mut. */
+    my_mod_ModItem *value;
+
+    /** The mut, when there is no C value. */
+    my_mod_ModItemMut mut;
+} my_mod_ModItemViewMut;
+
 /** The valid encoded bytes of a `names.Point`, read in place. */
 typedef struct names_Vec2Ref {
     const uint8_t *data;
@@ -283,6 +301,15 @@ typedef struct names_Vec2Mut {
     uint8_t *data;
     size_t len;
 } names_Vec2Mut;
+
+/** The fixed-size fields of a `names.Point`, in its C value or in its mut alike. */
+typedef struct names_Vec2ViewMut {
+    /** The C value, or `NULL` for the mut. */
+    names_Vec2 *value;
+
+    /** The mut, when there is no C value. */
+    names_Vec2Mut mut;
+} names_Vec2ViewMut;
 
 /** The valid encoded bytes of a `names.Labels`, read in place. */
 typedef struct names_LabelsRef {
@@ -328,6 +355,15 @@ typedef struct names_CamelMut {
     uint8_t *data;
     size_t len;
 } names_CamelMut;
+
+/** The fixed-size fields of a `names.Camel`, in its C value or in its mut alike. */
+typedef struct names_CamelViewMut {
+    /** The C value, or `NULL` for the mut. */
+    names_Camel *value;
+
+    /** The mut, when there is no C value. */
+    names_CamelMut mut;
+} names_CamelViewMut;
 
 /** The view of a `option<names.Point>`. */
 typedef struct Option_names_Vec2Ref {
@@ -523,6 +559,39 @@ static inline pp_error my_mod_ItemMut_set_value(my_mod_ItemMut mut, uint8_t valu
     return pp_mut_set_struct_field(&my_mod_Item_type, mut.data, mut.len, 0, &value);
 }
 
+static inline my_mod_ItemViewMut my_mod_Item_view_mut(my_mod_Item *value) {
+    my_mod_ItemViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline my_mod_ItemViewMut my_mod_ItemBuf_view_mut(my_mod_ItemBuf *buf) {
+    my_mod_ItemViewMut view;
+    view.value = NULL;
+    view.mut = my_mod_ItemBuf_mut(buf);
+    return view;
+}
+
+static inline my_mod_ItemViewMut my_mod_ItemMut_view_mut(my_mod_ItemMut mut) {
+    my_mod_ItemViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error my_mod_ItemViewMut_set_value(my_mod_ItemViewMut view, uint8_t value) {
+    return pp_view_mut_set_struct_field(
+        &my_mod_Item_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
 extern const pp_type my_mod_ModItem_type;
 
 static inline pp_error my_mod_ModItem_encoded_len(const my_mod_ModItem *value, size_t *len) {
@@ -709,6 +778,39 @@ static inline pp_error my_mod_ModItemMut_encode(
 
 static inline pp_error my_mod_ModItemMut_set_value(my_mod_ModItemMut mut, uint8_t value) {
     return pp_mut_set_struct_field(&my_mod_ModItem_type, mut.data, mut.len, 0, &value);
+}
+
+static inline my_mod_ModItemViewMut my_mod_ModItem_view_mut(my_mod_ModItem *value) {
+    my_mod_ModItemViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline my_mod_ModItemViewMut my_mod_ModItemBuf_view_mut(my_mod_ModItemBuf *buf) {
+    my_mod_ModItemViewMut view;
+    view.value = NULL;
+    view.mut = my_mod_ModItemBuf_mut(buf);
+    return view;
+}
+
+static inline my_mod_ModItemViewMut my_mod_ModItemMut_view_mut(my_mod_ModItemMut mut) {
+    my_mod_ModItemViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error my_mod_ModItemViewMut_set_value(my_mod_ModItemViewMut view, uint8_t value) {
+    return pp_view_mut_set_struct_field(
+        &my_mod_ModItem_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 extern const pp_type names_Vec2_type;
@@ -904,6 +1006,61 @@ static inline pp_error names_Vec2Mut_set_int_(names_Vec2Mut mut, int32_t value) 
 
 static inline pp_error names_Vec2Mut_set_errno_(names_Vec2Mut mut, uint8_t value) {
     return pp_mut_set_struct_field(&names_Vec2_type, mut.data, mut.len, 2, &value);
+}
+
+static inline names_Vec2ViewMut names_Vec2_view_mut(names_Vec2 *value) {
+    names_Vec2ViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline names_Vec2ViewMut names_Vec2Buf_view_mut(names_Vec2Buf *buf) {
+    names_Vec2ViewMut view;
+    view.value = NULL;
+    view.mut = names_Vec2Buf_mut(buf);
+    return view;
+}
+
+static inline names_Vec2ViewMut names_Vec2Mut_view_mut(names_Vec2Mut mut) {
+    names_Vec2ViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error names_Vec2ViewMut_set_first(names_Vec2ViewMut view, int32_t value) {
+    return pp_view_mut_set_struct_field(
+        &names_Vec2_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error names_Vec2ViewMut_set_int_(names_Vec2ViewMut view, int32_t value) {
+    return pp_view_mut_set_struct_field(
+        &names_Vec2_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error names_Vec2ViewMut_set_errno_(names_Vec2ViewMut view, uint8_t value) {
+    return pp_view_mut_set_struct_field(
+        &names_Vec2_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        2,
+        &value
+    );
 }
 
 extern const pp_type names_Labels_type;
@@ -1504,6 +1661,39 @@ static inline pp_error names_CamelMut_encode(
 
 static inline pp_error names_CamelMut_set_foo_bar(names_CamelMut mut, uint8_t value) {
     return pp_mut_set_struct_field(&names_Camel_type, mut.data, mut.len, 0, &value);
+}
+
+static inline names_CamelViewMut names_Camel_view_mut(names_Camel *value) {
+    names_CamelViewMut view;
+    view.value = value;
+    view.mut.data = NULL;
+    view.mut.len = 0;
+    return view;
+}
+
+static inline names_CamelViewMut names_CamelBuf_view_mut(names_CamelBuf *buf) {
+    names_CamelViewMut view;
+    view.value = NULL;
+    view.mut = names_CamelBuf_mut(buf);
+    return view;
+}
+
+static inline names_CamelViewMut names_CamelMut_view_mut(names_CamelMut mut) {
+    names_CamelViewMut view;
+    view.value = NULL;
+    view.mut = mut;
+    return view;
+}
+
+static inline pp_error names_CamelViewMut_set_foo_bar(names_CamelViewMut view, uint8_t value) {
+    return pp_view_mut_set_struct_field(
+        &names_Camel_type,
+        view.value,
+        view.mut.data,
+        view.mut.len,
+        0,
+        &value
+    );
 }
 
 /**

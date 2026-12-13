@@ -97,6 +97,8 @@ public:
     proto_packet::Error set_value(std::uint32_t value);
 
 private:
+    friend class NodeViewMut;
+
     friend class proto_packet::Result<NodeMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -160,6 +162,30 @@ private:
     NodeBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Node`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class NodeViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    NodeViewMut(Node& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    NodeViewMut(NodeMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    NodeViewMut(NodeBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    Node* native_ = nullptr;
+    NodeMut encoded_;
 };
 
 /// The fields of a `Node` to encode, whose values can be borrowed.

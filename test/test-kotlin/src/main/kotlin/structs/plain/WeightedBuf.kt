@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Weighted]: its bytes, which its setters rewrite. */
-class WeightedBuf private constructor(private var bytes_: ByteArray) : WeightedView {
+class WeightedBuf private constructor(private var bytes_: ByteArray) :
+    WeightedView, WeightedViewMut {
     override val id: Int
         get() = asRef().id
 
@@ -21,12 +22,12 @@ class WeightedBuf private constructor(private var bytes_: ByteArray) : WeightedV
     fun asRef(): WeightedRef = WeightedRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `id` field. */
-    fun setId(id: Int) {
+    override fun setId(id: Int) {
         Structs.putInt(bytes_, 0, id)
     }
 
     /** Sets the `weight` field. */
-    fun setWeight(weight: Float) {
+    override fun setWeight(weight: Float) {
         Structs.putFloat(bytes_, 4, weight)
     }
 

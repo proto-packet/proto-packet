@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : TextHolderView {
+) : TextHolderView, TextHolderViewMut {
     override val id: Byte
         get() = asRef().id
 
@@ -47,7 +47,7 @@ private constructor(
     }
 
     /** Sets the `id` field. */
-    fun setId(id: Byte) {
+    override fun setId(id: Byte) {
         Structs.putByte(bytes_, start_, id.toInt())
     }
 

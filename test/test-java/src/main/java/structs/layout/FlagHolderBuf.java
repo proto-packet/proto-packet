@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link FlagHolder}: its bytes, which its setters rewrite.
  */
-public final class FlagHolderBuf implements FlagHolderView {
+public final class FlagHolderBuf implements FlagHolderView, FlagHolderViewMut {
     private byte[] bytes;
 
     private FlagHolderBuf(byte[] bytes) {
@@ -82,6 +82,17 @@ public final class FlagHolderBuf implements FlagHolderView {
      * @param flags the value
      */
     public void setFlags(Source<Flags> flags) {
+        Writer writer = new Writer();
+        flags.encodeTo(writer);
+        Structs.put(this.bytes, 1, writer);
+    }
+
+    /**
+     * Sets {@code flags}.
+     *
+     * @param flags the value
+     */
+    public void setFlags(Flags flags) {
         Writer writer = new Writer();
         flags.encodeTo(writer);
         Structs.put(this.bytes, 1, writer);

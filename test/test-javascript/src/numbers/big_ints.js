@@ -222,6 +222,30 @@ export class BigIntFieldsBuf extends BigIntFieldsMut {
   set six(value) {
     this.$setTail(1, 5, 5, mapBigintBigint, value);
   }
+
+  setThreeAt(index, value) {
+    this.$editTail(1, 5, 2, pp.listWithElement(listBigint, index, value));
+  }
+
+  setFourAt(index, value) {
+    this.$editTail(1, 5, 3, pp.listWithElement(array2Bigint, index, value));
+  }
+
+  addFiveElement(value) {
+    return this.$editTail(1, 5, 4, pp.setWithElement(setBigint, value));
+  }
+
+  removeFiveElement(value) {
+    return this.$editTail(1, 5, 4, pp.setWithoutElement(setBigint, value));
+  }
+
+  setSixEntry(key, value) {
+    this.$editTail(1, 5, 5, pp.mapWithEntry(mapBigintBigint, key, value));
+  }
+
+  removeSixEntry(key) {
+    return this.$editTail(1, 5, 5, pp.mapWithoutEntry(mapBigintBigint, key));
+  }
 }
 
 /**
@@ -372,6 +396,18 @@ export class BigIntMessageBuf extends BigIntMessageRef {
 
   set three(value) {
     this.$set(3, mapBigintString, value);
+  }
+
+  setTwoAt(index, value) {
+    this.$edit(2, pp.listWithElement(listBigint, index, value));
+  }
+
+  setThreeEntry(key, value) {
+    this.$edit(3, pp.mapWithEntry(mapBigintString, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$edit(3, pp.mapWithoutEntry(mapBigintString, key));
   }
 }
 

@@ -42,6 +42,10 @@ inline proto_packet::Error LargeStructMut::set_large(std::span<const std::uint8_
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error LargeStructMut::set_large_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, index, value);
+}
+
 inline proto_packet::Result<LargeStructBuf> LargeStructBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::boxing::LargeStruct>, LargeStructBuf>(std::move(bytes));
 }
@@ -57,6 +61,24 @@ inline LargeStruct LargeStructBuf::decode() const {
 
 inline proto_packet::Error LargeStructBuf::set_large(std::span<const std::uint8_t, 4194304> value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, value);
+}
+
+inline proto_packet::Error LargeStructBuf::set_large_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, index, value);
+}
+
+inline proto_packet::Error LargeStructViewMut::set_large(std::span<const std::uint8_t, 4194304> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(native_->large, value);
+    }
+    return encoded_.set_large(value);
+}
+
+inline proto_packet::Error LargeStructViewMut::set_large_at(std::size_t index, std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(native_->large, index, value);
+    }
+    return encoded_.set_large_at(index, value);
 }
 
 } // namespace boxing

@@ -75,6 +75,20 @@ inline proto_packet::Error PricesBuf::set_high(proto_packet::Fixed<10, 2> value)
     return proto_packet::codec::set_fixed<proto_packet::codec::FixedCodec<10, 2>>(encoded_, 8, value);
 }
 
+inline proto_packet::Error PricesViewMut::set_low(proto_packet::Fixed<10, 2> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<10, 2>>(native_->low, value);
+    }
+    return encoded_.set_low(value);
+}
+
+inline proto_packet::Error PricesViewMut::set_high(proto_packet::Fixed<10, 2> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<10, 2>>(native_->high, value);
+    }
+    return encoded_.set_high(value);
+}
+
 } // namespace numbers::fixed
 
 namespace proto_packet::codec {

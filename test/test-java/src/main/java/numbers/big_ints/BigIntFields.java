@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -49,7 +50,8 @@ import java.util.SortedSet;
  * }
  * }</pre>
  */
-public final class BigIntFields implements Packet, Comparable<BigIntFields>, BigIntFieldsView {
+public final class BigIntFields
+        implements Packet, Comparable<BigIntFields>, BigIntFieldsView, BigIntFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -210,6 +212,17 @@ public final class BigIntFields implements Packet, Comparable<BigIntFields>, Big
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, BigInteger value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * An array of <code>bigint</code> values.
      *
      * @return the value
@@ -236,6 +249,17 @@ public final class BigIntFields implements Packet, Comparable<BigIntFields>, Big
     public BigIntFields withFour(List<BigInteger> four) {
         this.setFour(four);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, BigInteger value) {
+        this.four = Edits.withElement(this.four, index, value);
     }
 
     /**
@@ -268,6 +292,32 @@ public final class BigIntFields implements Packet, Comparable<BigIntFields>, Big
     }
 
     /**
+     * Adds the {@code value} to {@code five}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addFiveElement(BigInteger value) {
+        SortedSet<BigInteger> edited = Edits.withElement(this.five, value, Scalars.BIG_INT);
+        boolean isChanged = edited != this.five;
+        this.five = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code five}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeFiveElement(BigInteger value) {
+        SortedSet<BigInteger> edited = Edits.withoutElement(this.five, value);
+        boolean isChanged = edited != this.five;
+        this.five = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of <code>bigint</code> keys &amp; values.
      *
      * @return the value
@@ -294,6 +344,29 @@ public final class BigIntFields implements Packet, Comparable<BigIntFields>, Big
     public BigIntFields withSix(Map<BigInteger, BigInteger> six) {
         this.setSix(six);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code six}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSixEntry(BigInteger key, BigInteger value) {
+        this.six = Edits.withEntry(this.six, key, value, Scalars.BIG_INT);
+    }
+
+    /**
+     * Removes the {@code key} from {@code six}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSixEntry(BigInteger key) {
+        SortedMap<BigInteger, BigInteger> edited = Edits.withoutEntry(this.six, key);
+        boolean isChanged = edited != this.six;
+        this.six = edited;
+        return isChanged;
     }
 
     @Override

@@ -96,6 +96,8 @@ public:
     Sum decode() const;
 
 private:
+    friend class SumViewMut;
+
     friend class proto_packet::Result<SumMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -157,6 +159,27 @@ private:
     SumBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Sum`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class SumViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    SumViewMut(Sum& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    SumViewMut(SumMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    SumViewMut(SumBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] Sum* native_ = nullptr;
+    SumMut encoded_;
 };
 
 /// The fields of a `Sum` to encode, whose values can be borrowed.

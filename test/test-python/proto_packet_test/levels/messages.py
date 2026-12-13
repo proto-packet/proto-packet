@@ -153,6 +153,10 @@ class VineBuf(pp.MessageBuf[Vine, VineView], VineRef):
     def next(self, value: VineView | None) -> None:
         self._set(4, value)
 
+    def set_buds_at(self, index: int, value: _structs.BudView) -> None:
+        """Sets the element at the `index` of the `buds` field."""
+        self._set_element(3, index, value)
+
 
 class _Vine__Codec(pps.MessageCodec[Vine]):
     __slots__ = ()

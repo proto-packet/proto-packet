@@ -31,7 +31,8 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class SpecialTypes implements Packet, Comparable<SpecialTypes>, SpecialTypesView {
+public final class SpecialTypes
+        implements Packet, Comparable<SpecialTypes>, SpecialTypesView, SpecialTypesViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

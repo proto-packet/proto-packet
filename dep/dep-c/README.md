@@ -134,6 +134,8 @@ app_users_UserBuf buf;
 if (app_users_UserBuf_from_ref(ref, &buf) == PP_OK) {
     error = app_users_UserBuf_set_id(&buf, 8);
     error = app_users_UserBuf_clear_name(&buf);
+    bool added;
+    error = app_users_UserBuf_add_tags_element(&buf, (pp_string){"admin", 5}, &added);
     app_users_UserBuf_free(&buf);
 }
 ```
@@ -143,6 +145,7 @@ if (app_users_UserBuf_from_ref(ref, &buf) == PP_OK) {
 | `UserRef`        | `{ const uint8_t *data; size_t len; }`            | read, not owned             |
 | `UserBuf`        | `{ uint8_t *data; size_t len; size_t capacity; }` | owned, from `malloc`        |
 | `PointMut`       | `{ uint8_t *data; size_t len; }`                  | changed in place, not owned |
+| `PointViewMut`   | `{ Point *value; PointMut mut; }`                 | a C value's or a mut's      |
 
 Each form has `new` from bytes, which checks them like `decode` does, & `decode` & `encode`.
 
@@ -158,6 +161,15 @@ Each form has `new` from bytes, which checks them like `decode` does, & `decode`
   after it are moved. A message keeps the fields its type doesn't know.
 - A mut is only of a struct, with a `set_` for each field of a fixed size, & a `clear_` for each
   optional one, so its length never changes. A buf of a struct gets one with `mut`.
+- A view mut is only of a struct, with the setters of a mut, which change its C value or its mut
+  alike. It is made with `Point_view_mut`, `PointBuf_view_mut` or `PointMut_view_mut`.
+- A buf also changes one element of a field.
+  - `set_<field>_at` sets an element of a list or an array.
+  - `add_<field>_element` & `remove_<field>_element` add & remove an element of a set.
+  - `set_<field>_entry` & `remove_<field>_entry` set & remove an entry of a map.
+- A mut & a view mut have `set_<field>_at` for an array of a fixed size, set in place.
+- A set or a map keeps its order, & an absent one gets its first element. An index past the end,
+  or of an absent list or array, fails with `PP_ERROR_INDEX_OUT_OF_RANGE`.
 - A setter fails on a value that can't be encoded, & then leaves the bytes as they were.
 
 There is no builder type, since the C value is one: it points to the program's memory, & it is

@@ -1,6 +1,6 @@
 use crate::java::{
     CodecConstants, FieldGetters, Getter, JavaField, JavaFile, JavaGenerator, Locals, Primitive,
-    StoredField, ValueKind,
+    Rewrite, StoredField, ValueKind,
 };
 use crate::jvm::Form;
 use crate::{Docs, GenError};
@@ -82,6 +82,10 @@ impl JavaGenerator {
                     for function in self.gen_message_setters(file, &encoders, field) {
                         class.add_function(function);
                     }
+                    let rewrite: Rewrite = self.message_rewrite(file, field);
+                    for function in self.gen_element_setters(file, field, Some(&rewrite)) {
+                        class.add_function(function);
+                    }
                 }
                 self.add_buf_functions(file, type_dec, &mut class);
                 for constant in self.gen_codec_constants(&encoders) {
@@ -100,7 +104,7 @@ impl JavaGenerator {
                 )];
                 self.form_code(file, class, type_dec, &summary)
             }
-            Form::Mut => unreachable!("a message has no mut"),
+            Form::Mut | Form::ViewMut => unreachable!("a message has no mut"),
         };
         Ok(code)
     }
@@ -242,6 +246,19 @@ impl JavaGenerator {
             self.deprecate_if(setter, is_deprecated),
             self.deprecate_if(clear, is_deprecated),
         ]
+    }
+
+    /// Gets how a buf of a message writes the `field` again with one element changed.
+    fn message_rewrite(&self, file: &JavaFile, field: &StoredField) -> Rewrite {
+        let messages: String = file.rt("codec.Messages");
+        let writer: String = Locals::new(file).writer;
+        let tag_number: u16 = field.field.tag_number.expect("a message field");
+        Rewrite {
+            range: format!("{messages}.find(this.bytes, 0, this.bytes.length, {tag_number})"),
+            set: vec![format!(
+                "this.bytes = {messages}.setField(this.bytes, {tag_number}, {writer})"
+            )],
+        }
     }
 }
 

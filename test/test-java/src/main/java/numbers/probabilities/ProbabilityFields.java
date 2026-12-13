@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -56,7 +57,10 @@ import java.util.SortedMap;
  * }</pre>
  */
 public final class ProbabilityFields
-        implements Packet, Comparable<ProbabilityFields>, ProbabilityFieldsView {
+        implements Packet,
+                Comparable<ProbabilityFields>,
+                ProbabilityFieldsView,
+                ProbabilityFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -283,6 +287,17 @@ public final class ProbabilityFields
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Probability32 value) {
+        this.five = Edits.withElement(this.five, index, value);
+    }
+
+    /**
      * An array of <code>p16</code> values.
      *
      * @return the value
@@ -309,6 +324,17 @@ public final class ProbabilityFields
     public ProbabilityFields withSix(List<Probability16> six) {
         this.setSix(six);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Probability16 value) {
+        this.six = Edits.withElement(this.six, index, value);
     }
 
     /**
@@ -341,6 +367,29 @@ public final class ProbabilityFields
     }
 
     /**
+     * Sets the value of the {@code key} of {@code seven}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSevenEntry(Probability8 key, Probability32 value) {
+        this.seven = Edits.withEntry(this.seven, key, value, Scalars.P8);
+    }
+
+    /**
+     * Removes the {@code key} from {@code seven}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSevenEntry(Probability8 key) {
+        SortedMap<Probability8, Probability32> edited = Edits.withoutEntry(this.seven, key);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
+    }
+
+    /**
      * A list of plain structs of probabilities.
      *
      * @return the value
@@ -367,6 +416,17 @@ public final class ProbabilityFields
     public ProbabilityFields withEight(List<Odds> eight) {
         this.setEight(eight);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Odds value) {
+        this.eight = Edits.withElement(this.eight, index, value);
     }
 
     @Override

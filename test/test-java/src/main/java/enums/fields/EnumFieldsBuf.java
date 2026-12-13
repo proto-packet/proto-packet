@@ -17,7 +17,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link EnumFields}: its bytes, which its setters rewrite.
  */
-public final class EnumFieldsBuf implements EnumFieldsView {
+public final class EnumFieldsBuf implements EnumFieldsView, EnumFieldsViewMut {
     private byte[] bytes;
 
     private EnumFieldsBuf(byte[] bytes) {

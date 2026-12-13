@@ -8,9 +8,11 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.BooleanList
@@ -32,7 +34,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : ArrayFieldsView {
+) : ArrayFieldsView, ArrayFieldsViewMut {
     override val one: List<Float>
         get() = asRef().one
 
@@ -74,31 +76,71 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: FloatList) {
+    override fun setOne(one: FloatList) {
         val writer: Writer = Writer()
         ONE_ENCODER.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setOneAt(index: Int, value: Float) {
+        Objects.checkIndex(index, 3)
+        Structs.putFloat(bytes_, start_ + 4 * index, value)
+    }
+
     /** Sets the `two` field. */
-    fun setTwo(two: BooleanList) {
+    override fun setTwo(two: BooleanList) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
         Structs.put(bytes_, start_ + 12, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setTwoAt(index: Int, value: Boolean) {
+        Objects.checkIndex(index, 2)
+        Structs.setBit(bytes_, start_ + 12 + (index ushr 3), index and 7, value)
+    }
+
     /** Sets the `three` field. */
-    fun setThree(three: List<Source<Point>>) {
+    override fun setThree(three: List<Source<Point>>) {
         val writer: Writer = Writer()
         THREE_ENCODER.encode(three, writer)
         Structs.put(bytes_, start_ + 13, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setThreeAt(index: Int, value: Point) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 13 + 8 * index, Point.CODEC, value)
+    }
+
     /** Sets the `four` field. */
-    fun setFour(four: List<ByteList>) {
+    override fun setFour(four: List<ByteList>) {
         val writer: Writer = Writer()
         FOUR_ENCODER.encode(four, writer)
         Structs.put(bytes_, start_ + 29, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setFourAt(index: Int, value: ByteList) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 29 + 3 * index, Lists.u8List(3), value)
     }
 
     /**
@@ -106,7 +148,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFive(five: ShortList?) {
+    override fun setFive(five: ShortList?) {
         if (five == null) {
             Structs.clear(bytes_, start_ + 35, 8)
             Structs.setBit(bytes_, start_ + 43, 0, false)
@@ -116,6 +158,17 @@ private constructor(
             Structs.put(bytes_, start_ + 35, writer)
             Structs.setBit(bytes_, start_ + 43, 0, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `five` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setFiveAt(index: Int, value: Short) {
+        Edits.checkIndex(Read.bit(bytes_, start_ + 43, 0), index, 4)
+        Structs.putShort(bytes_, start_ + 35 + 2 * index, value.toInt())
     }
 
     companion object {

@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Int]: its bytes, which its setters rewrite. */
-class IntBuf private constructor(private var bytes_: ByteArray) : IntView {
+class IntBuf private constructor(private var bytes_: ByteArray) : IntView, IntViewMut {
     override val fun_: kotlin.Int
         get() = asRef().fun_
 
@@ -18,7 +18,7 @@ class IntBuf private constructor(private var bytes_: ByteArray) : IntView {
     fun asRef(): IntRef = IntRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `fun_` field. */
-    fun setFun_(fun_: kotlin.Int) {
+    override fun setFun_(fun_: kotlin.Int) {
         Structs.putInt(bytes_, 0, fun_)
     }
 

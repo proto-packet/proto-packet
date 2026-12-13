@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class LargeStruct : global::System.IEquatable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::System.IComparable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::ProtoPacket.Test.Boxing.ILargeStructView
+public sealed partial class LargeStruct : global::System.IEquatable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::System.IComparable<global::ProtoPacket.Test.Boxing.LargeStruct>, global::ProtoPacket.Test.Boxing.ILargeStructView, global::ProtoPacket.Test.Boxing.ILargeStructViewMut
 {
     /// <summary>
     /// An array of 4 MiB.
@@ -22,6 +22,16 @@ public sealed partial class LargeStruct : global::System.IEquatable<global::Prot
     public required byte[] Large { get; set; }
 
     global::System.ReadOnlyMemory<byte> global::ProtoPacket.Test.Boxing.ILargeStructView.Large => Large;
+
+    void global::ProtoPacket.Test.Boxing.ILargeStructViewMut.SetLarge(byte[] value)
+    {
+        Large = value;
+    }
+
+    void global::ProtoPacket.Test.Boxing.ILargeStructViewMut.SetLargeAt(int index, byte value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Large, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +351,7 @@ public readonly struct LargeStructRef : global::ProtoPacket.Test.Boxing.ILargeSt
 /// <summary>
 /// A buffer of an encoded <see cref="LargeStruct"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LargeStructBuf : global::ProtoPacket.Test.Boxing.ILargeStructView
+public sealed class LargeStructBuf : global::ProtoPacket.Test.Boxing.ILargeStructView, global::ProtoPacket.Test.Boxing.ILargeStructViewMut
 {
     private byte[] _bytes;
 
@@ -432,12 +442,20 @@ public sealed class LargeStructBuf : global::ProtoPacket.Test.Boxing.ILargeStruc
     {
         global::ProtoPacket.Codecs.Structs.SetValue<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(new global::System.Span<byte>(_bytes, 0, 4194304), value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLargeAt(int index, byte value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 4194304), 4194304, index, value);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="LargeStruct"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct LargeStructMut
+public readonly struct LargeStructMut : global::ProtoPacket.Test.Boxing.ILargeStructViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -477,6 +495,14 @@ public readonly struct LargeStructMut
     public void SetLarge(byte[] value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit4, global::ProtoPacket.Codecs.Digit1>, global::ProtoPacket.Codecs.Digit9>, global::ProtoPacket.Codecs.Digit4>, global::ProtoPacket.Codecs.Digit3>, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit4>>>(_bytes.Span.Slice(0, 4194304), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLargeAt(int index, byte value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 4194304), 4194304, index, value);
     }
 }
 
@@ -535,4 +561,20 @@ public interface ILargeStructView
     /// An array of 4 MiB.
     /// </summary>
     global::System.ReadOnlyMemory<byte> Large { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="LargeStruct"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ILargeStructViewMut
+{
+    /// <summary>
+    /// Sets the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLarge(byte[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLargeAt(int index, byte value);
 }

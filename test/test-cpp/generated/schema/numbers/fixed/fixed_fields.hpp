@@ -144,6 +144,10 @@ proto_packet::Error FixedFieldsMut::set_seven(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(encoded_, 56, value);
 }
 
+inline proto_packet::Error FixedFieldsMut::set_seven_at(std::size_t index, proto_packet::Fixed<30, 10> value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(encoded_, 56, index, value);
+}
+
 inline proto_packet::Result<FixedFieldsBuf> FixedFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::numbers::fixed::FixedFields>, FixedFieldsBuf>(std::move(bytes));
 }
@@ -186,9 +190,17 @@ proto_packet::Error FixedFieldsBuf::set_six(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::FixedCodec<10, 2>>>(encoded_, 89, 4, 0, value);
 }
 
+inline proto_packet::Error FixedFieldsBuf::set_six_at(std::size_t index, proto_packet::Fixed<10, 2> value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::FixedCodec<10, 2>>>(proto_packet::codec::TailField(encoded_, 89, 4, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error FixedFieldsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(encoded_, 56, value);
+}
+
+inline proto_packet::Error FixedFieldsBuf::set_seven_at(std::size_t index, proto_packet::Fixed<30, 10> value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(encoded_, 56, index, value);
 }
 
 template <typename S>
@@ -196,14 +208,93 @@ proto_packet::Error FixedFieldsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::SetCodec<proto_packet::codec::FixedCodec<5, 0>>>(encoded_, 89, 4, 1, value);
 }
 
+inline proto_packet::Result<bool> FixedFieldsBuf::add_eight_element(proto_packet::Fixed<5, 0> value) {
+    return proto_packet::codec::add_element<proto_packet::codec::SetCodec<proto_packet::codec::FixedCodec<5, 0>>>(proto_packet::codec::TailField(encoded_, 89, 4, 1), value);
+}
+
+inline proto_packet::Result<bool> FixedFieldsBuf::remove_eight_element(proto_packet::Fixed<5, 0> value) {
+    return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::FixedCodec<5, 0>>>(proto_packet::codec::TailField(encoded_, 89, 4, 1), value);
+}
+
 template <typename S>
 proto_packet::Error FixedFieldsBuf::set_nine(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>>>(encoded_, 89, 4, 2, value);
 }
 
+inline proto_packet::Error FixedFieldsBuf::set_nine_entry(proto_packet::Fixed<10, 2> key, proto_packet::Fixed<20, 5> value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>>>(proto_packet::codec::TailField(encoded_, 89, 4, 2), key, value);
+}
+
+inline proto_packet::Result<bool> FixedFieldsBuf::remove_nine_entry(proto_packet::Fixed<10, 2> key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>>>(proto_packet::codec::TailField(encoded_, 89, 4, 2), key);
+}
+
 template <typename S>
 proto_packet::Error FixedFieldsBuf::set_ten(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::numbers::fixed::Prices>>>(encoded_, 89, 4, 3, value);
+}
+
+template <typename S>
+proto_packet::Error FixedFieldsBuf::set_ten_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::fixed::Prices>>>(proto_packet::codec::TailField(encoded_, 89, 4, 3), index, value);
+}
+
+inline proto_packet::Error FixedFieldsViewMut::set_one(proto_packet::Fixed<18, 2> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<18, 2>>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error FixedFieldsViewMut::set_two(proto_packet::Fixed<19, 2> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<19, 2>>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error FixedFieldsViewMut::set_three(proto_packet::Fixed<38, 38> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<38, 38>>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error FixedFieldsViewMut::set_four(proto_packet::Fixed<1, 0> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<1, 0>>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline proto_packet::Error FixedFieldsViewMut::set_five(proto_packet::Fixed<10, 2> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<10, 2>>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
+inline void FixedFieldsViewMut::clear_five() {
+    if (native_ != nullptr) {
+        native_->five.reset();
+        return;
+    }
+    encoded_.clear_five();
+}
+
+template <typename S>
+proto_packet::Error FixedFieldsViewMut::set_seven(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(native_->seven, value);
+    }
+    return encoded_.set_seven(value);
+}
+
+inline proto_packet::Error FixedFieldsViewMut::set_seven_at(std::size_t index, proto_packet::Fixed<30, 10> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(native_->seven, index, value);
+    }
+    return encoded_.set_seven_at(index, value);
 }
 
 } // namespace numbers::fixed

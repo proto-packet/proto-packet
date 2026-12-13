@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -53,7 +54,8 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class PlainLists implements Packet, Comparable<PlainLists>, PlainListsView {
+public final class PlainLists
+        implements Packet, Comparable<PlainLists>, PlainListsView, PlainListsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -142,6 +144,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, Point value) {
+        this.one = Edits.withElement(this.one, index, value);
+    }
+
+    /**
      * A list of structs of only <code>f32</code> fields.
      *
      * @return the value
@@ -168,6 +181,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     public PlainLists withTwo(List<Vector> two) {
         this.setTwo(two);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Vector value) {
+        this.two = Edits.withElement(this.two, index, value);
     }
 
     /**
@@ -200,6 +224,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Triangle value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * A list of structs that are checked field by field.
      *
      * @return the value
@@ -226,6 +261,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     public PlainLists withFour(List<Weighted> four) {
         this.setFour(four);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, Weighted value) {
+        this.four = Edits.withElement(this.four, index, value);
     }
 
     /**
@@ -258,6 +304,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Glyph value) {
+        this.five = Edits.withElement(this.five, index, value);
+    }
+
+    /**
      * A list of structs with padding in memory.
      *
      * @return the value
@@ -284,6 +341,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     public PlainLists withSix(List<Padded> six) {
         this.setSix(six);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Padded value) {
+        this.six = Edits.withElement(this.six, index, value);
     }
 
     /**
@@ -316,6 +384,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     }
 
     /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, double value) {
+        this.seven = Edits.withElement(this.seven, index, value);
+    }
+
+    /**
      * A list of <code>char</code> values.
      *
      * @return the value
@@ -342,6 +421,17 @@ public final class PlainLists implements Packet, Comparable<PlainLists>, PlainLi
     public PlainLists withEight(IntList eight) {
         this.setEight(eight);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, int value) {
+        this.eight = Edits.withElement(this.eight, index, value);
     }
 
     @Override

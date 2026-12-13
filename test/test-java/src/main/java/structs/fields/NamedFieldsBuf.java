@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link NamedFields}: its bytes, which its setters rewrite.
  */
-public final class NamedFieldsBuf implements NamedFieldsView {
+public final class NamedFieldsBuf implements NamedFieldsView, NamedFieldsViewMut {
     private byte[] bytes;
 
     private NamedFieldsBuf(byte[] bytes) {

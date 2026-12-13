@@ -203,6 +203,76 @@ inline proto_packet::Error IntegerFieldsBuf::set_ten(proto_packet::i128 value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::I128>(encoded_, 46, value);
 }
 
+inline proto_packet::Error IntegerFieldsViewMut::set_one(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_two(std::uint16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U16>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_three(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_four(std::uint64_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U64>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_five(proto_packet::u128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U128>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_six(std::int8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I8>(native_->six, value);
+    }
+    return encoded_.set_six(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_seven(std::int16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I16>(native_->seven, value);
+    }
+    return encoded_.set_seven(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_eight(std::int32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I32>(native_->eight, value);
+    }
+    return encoded_.set_eight(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_nine(std::int64_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I64>(native_->nine, value);
+    }
+    return encoded_.set_nine(value);
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_ten(proto_packet::i128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I128>(native_->ten, value);
+    }
+    return encoded_.set_ten(value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {

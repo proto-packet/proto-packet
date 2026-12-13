@@ -25,7 +25,8 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class BoxedPoint implements Packet, Comparable<BoxedPoint>, BoxedPointView {
+public final class BoxedPoint
+        implements Packet, Comparable<BoxedPoint>, BoxedPointView, BoxedPointViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

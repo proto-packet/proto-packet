@@ -91,6 +91,8 @@ public:
     proto_packet::Error set_leaf(const S& value);
 
 private:
+    friend class TwigViewMut;
+
     friend class proto_packet::Result<TwigMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,31 @@ private:
     TwigBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Twig`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class TwigViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    TwigViewMut(Twig& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    TwigViewMut(TwigMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    TwigViewMut(TwigBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+private:
+    Twig* native_ = nullptr;
+    TwigMut encoded_;
 };
 
 } // namespace levels::structs

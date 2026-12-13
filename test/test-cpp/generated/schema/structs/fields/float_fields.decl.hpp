@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_two(double value);
 
 private:
+    friend class FloatFieldsViewMut;
+
     friend class proto_packet::Result<FloatFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     FloatFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `FloatFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class FloatFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    FloatFieldsViewMut(FloatFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    FloatFieldsViewMut(FloatFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    FloatFieldsViewMut(FloatFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(float value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(double value);
+
+private:
+    FloatFields* native_ = nullptr;
+    FloatFieldsMut encoded_;
 };
 
 } // namespace structs::fields

@@ -116,19 +116,6 @@ static void pp_set_presence(const pp_struct_field *field, uint8_t *data, size_t 
     *byte = (uint8_t)(present ? *byte | mask : *byte & ~mask);
 }
 
-/** Gets the type of a value of the `type` that is set, which is the value in it for a box. */
-static const pp_type *pp_unboxed(const pp_type *type) {
-    return type->kind == PP_KIND_BOX ? PP_INFO(pp_option_info, type)->base : type;
-}
-
-/** Gets the type of the value of the `field`, inside its option when it is optional. */
-static const pp_type *pp_field_base(const pp_struct_field *field) {
-    if (field->presence == PP_PRESENCE_REQUIRED) {
-        return pp_unboxed(field->type);
-    }
-    return PP_INFO(pp_option_info, field->type)->base;
-}
-
 /**
  * Sets the `field` of an entry of the tail of the struct in the `buf` to the `value`.
  *
@@ -438,4 +425,175 @@ pp_error pp_mut_set_struct_field(
     }
     pp_set_presence(field, data, len, value != NULL);
     return PP_OK;
+}
+
+/**
+ * Gets the array `field` in the header of the struct of the `type`.
+ *
+ * Gets `NULL` when the field isn't one, & sets the `error` of why.
+ */
+static const pp_struct_field *pp_header_array(const pp_type *type, size_t field, pp_error *error) {
+    *error = PP_ERROR_NULL;
+    if (type->kind != PP_KIND_STRUCT || field >= PP_INFO(pp_struct_info, type)->count) {
+        return NULL;
+    }
+    const pp_struct_field *array = &PP_INFO(pp_struct_info, type)->fields[field];
+    if (array->layout == PP_FIELD_TAIL) {
+        *error = PP_ERROR_TOO_LARGE;
+        return NULL;
+    }
+    return pp_field_base(array)->kind == PP_KIND_ARRAY ? array : NULL;
+}
+
+/** Checks the `index` of an element of the `array` type & its C `value`, & gets its `size`. */
+static pp_error pp_check_element(
+    const pp_type *array,
+    size_t index,
+    const void *value,
+    size_t *size
+) {
+    const pp_array_info *info = PP_INFO(pp_array_info, array);
+    if (index >= info->len) {
+        return PP_ERROR_INDEX_OUT_OF_RANGE;
+    }
+    if (value == NULL) {
+        return PP_ERROR_NULL;
+    }
+    return pp_value_len(info->element, value, PP_FIELD_LEVELS, size);
+}
+
+pp_error pp_mut_set_element(
+    const pp_type *type,
+    uint8_t *data,
+    size_t len,
+    size_t field,
+    size_t index,
+    const void *value
+) {
+    pp_error error;
+    const pp_struct_field *array = pp_header_array(type, field, &error);
+    if (array == NULL) {
+        return error;
+    }
+    if (len < PP_INFO(pp_struct_info, type)->header_size) {
+        return PP_ERROR_NULL;
+    }
+    bool is_absent = array->presence == PP_PRESENCE_BIT && data != NULL &&
+        !pp_bit(data, array->presence_offset, array->presence_bit);
+    if (is_absent) {
+        return PP_ERROR_INDEX_OUT_OF_RANGE;
+    }
+    const pp_type *base = pp_field_base(array);
+    size_t size = 0;
+    error = pp_check_element(base, index, value, &size);
+    if (error != PP_OK || data == NULL) {
+        return error;
+    }
+    const pp_type *element = PP_INFO(pp_array_info, base)->element;
+    if (element->kind == PP_KIND_BOOL) {
+        bool b;
+        memcpy(&b, value, sizeof b);
+        uint8_t mask = (uint8_t)(1U << (index % 8));
+        uint8_t *byte = data + array->place + index / 8;
+        *byte = (uint8_t)(b ? *byte | mask : *byte & ~mask);
+    } else if (size > 0) {
+        pp_write_value(element, value, PP_FIELD_LEVELS, data + array->place + index * size, size);
+    }
+    return PP_OK;
+}
+
+/* View Muts */
+
+pp_error pp_view_mut_set_struct_field(
+    const pp_type *type,
+    void *native,
+    uint8_t *data,
+    size_t len,
+    size_t index,
+    const void *value
+) {
+    if (native == NULL) {
+        return pp_mut_set_struct_field(type, data, len, index, value);
+    }
+    if (type->kind != PP_KIND_STRUCT || index >= PP_INFO(pp_struct_info, type)->count) {
+        return PP_ERROR_NULL;
+    }
+    const pp_struct_field *field = &PP_INFO(pp_struct_info, type)->fields[index];
+    if (field->layout == PP_FIELD_TAIL) {
+        return PP_ERROR_TOO_LARGE;
+    }
+    if (value == NULL && field->presence == PP_PRESENCE_REQUIRED) {
+        return PP_ERROR_NULL;
+    }
+    size_t size;
+    if (value != NULL) {
+        pp_error error = pp_value_len(pp_field_base(field), value, PP_FIELD_LEVELS, &size);
+        if (error != PP_OK) {
+            return error;
+        }
+    }
+    uint8_t *member = (uint8_t *)native + field->offset;
+    pp_kind kind = field->type->kind;
+    if (kind == PP_KIND_OPTION) {
+        const pp_option_info *option = PP_INFO(pp_option_info, field->type);
+        bool present = value != NULL;
+        memset(member, 0, field->type->size);
+        memcpy(member, &present, sizeof present);
+        if (present) {
+            memcpy(member + option->value_offset, value, option->base->size);
+        }
+    } else if (kind == PP_KIND_OPTION_BOX || kind == PP_KIND_BOX) {
+        memcpy(member, (const void *)&value, sizeof value);
+    } else if (value != NULL) {
+        memcpy(member, value, field->type->size);
+    }
+    return PP_OK;
+}
+
+/** Gets the elements of the array `field` of the `native` struct, or `NULL` when it is absent. */
+static uint8_t *pp_native_array(const pp_struct_field *field, void *native) {
+    uint8_t *member = (uint8_t *)native + field->offset;
+    switch (field->type->kind) {
+        case PP_KIND_OPTION: {
+            bool present;
+            memcpy(&present, member, sizeof present);
+            return present ? member + PP_INFO(pp_option_info, field->type)->value_offset : NULL;
+        }
+        case PP_KIND_OPTION_BOX:
+        case PP_KIND_BOX:
+            return pp_pointer_of(member);
+        default:
+            return member;
+    }
+}
+
+pp_error pp_view_mut_set_element(
+    const pp_type *type,
+    void *native,
+    uint8_t *data,
+    size_t len,
+    size_t field,
+    size_t index,
+    const void *value
+) {
+    if (native == NULL) {
+        return pp_mut_set_element(type, data, len, field, index, value);
+    }
+    pp_error error;
+    const pp_struct_field *array = pp_header_array(type, field, &error);
+    if (array == NULL) {
+        return error;
+    }
+    uint8_t *elements = pp_native_array(array, native);
+    if (elements == NULL) {
+        return PP_ERROR_INDEX_OUT_OF_RANGE;
+    }
+    const pp_type *base = pp_field_base(array);
+    size_t size;
+    error = pp_check_element(base, index, value, &size);
+    if (error == PP_OK) {
+        const pp_type *element = PP_INFO(pp_array_info, base)->element;
+        memcpy(elements + index * element->size, value, element->size);
+    }
+    return error;
 }

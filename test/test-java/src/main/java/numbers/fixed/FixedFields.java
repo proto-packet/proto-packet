@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Fixeds;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
@@ -61,7 +62,8 @@ import java.util.SortedSet;
  * }
  * }</pre>
  */
-public final class FixedFields implements Packet, Comparable<FixedFields>, FixedFieldsView {
+public final class FixedFields
+        implements Packet, Comparable<FixedFields>, FixedFieldsView, FixedFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -328,6 +330,17 @@ public final class FixedFields implements Packet, Comparable<FixedFields>, Fixed
     }
 
     /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, BigDecimal value) {
+        this.six = Edits.withElement(this.six, index, value);
+    }
+
+    /**
      * An array of decimals.
      *
      * @return the value
@@ -354,6 +367,17 @@ public final class FixedFields implements Packet, Comparable<FixedFields>, Fixed
     public FixedFields withSeven(List<BigDecimal> seven) {
         this.setSeven(seven);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, BigDecimal value) {
+        this.seven = Edits.withElement(this.seven, index, value);
     }
 
     /**
@@ -386,6 +410,32 @@ public final class FixedFields implements Packet, Comparable<FixedFields>, Fixed
     }
 
     /**
+     * Adds the {@code value} to {@code eight}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addEightElement(BigDecimal value) {
+        SortedSet<BigDecimal> edited = Edits.withElement(this.eight, value, Scalars.fixed(5, 0));
+        boolean isChanged = edited != this.eight;
+        this.eight = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code eight}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeEightElement(BigDecimal value) {
+        SortedSet<BigDecimal> edited = Edits.withoutElement(this.eight, value);
+        boolean isChanged = edited != this.eight;
+        this.eight = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of decimal keys &amp; values.
      *
      * @return the value
@@ -415,6 +465,29 @@ public final class FixedFields implements Packet, Comparable<FixedFields>, Fixed
     }
 
     /**
+     * Sets the value of the {@code key} of {@code nine}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setNineEntry(BigDecimal key, BigDecimal value) {
+        this.nine = Edits.withEntry(this.nine, key, value, Scalars.fixed(10, 2));
+    }
+
+    /**
+     * Removes the {@code key} from {@code nine}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeNineEntry(BigDecimal key) {
+        SortedMap<BigDecimal, BigDecimal> edited = Edits.withoutEntry(this.nine, key);
+        boolean isChanged = edited != this.nine;
+        this.nine = edited;
+        return isChanged;
+    }
+
+    /**
      * A list of plain structs of decimals.
      *
      * @return the value
@@ -441,6 +514,17 @@ public final class FixedFields implements Packet, Comparable<FixedFields>, Fixed
     public FixedFields withTen(List<Prices> ten) {
         this.setTen(ten);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code ten}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTenAt(int index, Prices value) {
+        this.ten = Edits.withElement(this.ten, index, value);
     }
 
     @Override

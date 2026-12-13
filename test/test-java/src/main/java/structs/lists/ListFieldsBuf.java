@@ -7,9 +7,11 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -31,7 +33,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link ListFields}: its bytes, which its setters rewrite.
  */
-public final class ListFieldsBuf implements ListFieldsView {
+public final class ListFieldsBuf implements ListFieldsView, ListFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<String>> THREE_ENCODER = Containers.list(Scalars.STRING);
     private static final Encoder<List<? extends Source<Point>>> FOUR_ENCODER =
@@ -136,6 +138,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, int value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 0, this.bytes.length),
+                        Scalars.U32,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 0, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -143,6 +163,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     public void setTwo(BooleanList two) {
         Writer writer = new Writer();
         Lists.BOOL_LIST.encode(two, writer);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, boolean value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 1, this.bytes.length),
+                        Scalars.BOOL,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
     }
 
@@ -158,6 +196,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, String value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 2, this.bytes.length),
+                        Scalars.STRING,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 2, writer);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -165,6 +221,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     public void setFour(List<? extends Source<Point>> four) {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 3, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, Point value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 3, this.bytes.length),
+                        Point.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 3, writer);
     }
 
@@ -180,6 +254,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, SpecialTypes value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 4, this.bytes.length),
+                        SpecialTypes.CODEC,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 4, writer);
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -187,6 +279,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     public void setSix(List<ByteList> six) {
         Writer writer = new Writer();
         SIX_ENCODER.encode(six, writer);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 5, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, ByteList value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 5, this.bytes.length),
+                        Lists.U8_LIST,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 5, writer);
     }
 
@@ -211,6 +321,27 @@ public final class ListFieldsBuf implements ListFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, short value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 0, 0)
+                                ? Structs.entry(this.bytes, 1, 7, 6, this.bytes.length)
+                                : -1,
+                        Scalars.U16,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 6, writer);
+        Structs.setBit(this.bytes, 0, 0, true);
+    }
+
+    /**
      * Sets {@code eight}.
      *
      * @param eight the value
@@ -218,6 +349,24 @@ public final class ListFieldsBuf implements ListFieldsView {
     public void setEight(List<? extends Source<Empty>> eight) {
         Writer writer = new Writer();
         EIGHT_ENCODER.encode(eight, writer);
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Empty value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 7, this.bytes.length),
+                        Empty.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
     }
 

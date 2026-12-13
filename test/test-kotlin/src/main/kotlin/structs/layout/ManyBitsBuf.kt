@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [ManyBits]: its bytes, which its setters rewrite. */
-class ManyBitsBuf private constructor(private var bytes_: ByteArray) : ManyBitsView {
+class ManyBitsBuf private constructor(private var bytes_: ByteArray) :
+    ManyBitsView, ManyBitsViewMut {
     override val one: Boolean
         get() = asRef().one
 
@@ -45,47 +46,47 @@ class ManyBitsBuf private constructor(private var bytes_: ByteArray) : ManyBitsV
     fun asRef(): ManyBitsRef = ManyBitsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Boolean) {
+    override fun setOne(one: Boolean) {
         Structs.setBit(bytes_, 0, 0, one)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Boolean) {
+    override fun setTwo(two: Boolean) {
         Structs.setBit(bytes_, 0, 1, two)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Boolean) {
+    override fun setThree(three: Boolean) {
         Structs.setBit(bytes_, 0, 2, three)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Boolean) {
+    override fun setFour(four: Boolean) {
         Structs.setBit(bytes_, 0, 3, four)
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Boolean) {
+    override fun setFive(five: Boolean) {
         Structs.setBit(bytes_, 0, 4, five)
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: Boolean) {
+    override fun setSix(six: Boolean) {
         Structs.setBit(bytes_, 0, 5, six)
     }
 
     /** Sets the `seven` field. */
-    fun setSeven(seven: Boolean) {
+    override fun setSeven(seven: Boolean) {
         Structs.setBit(bytes_, 0, 6, seven)
     }
 
     /** Sets the `eight` field. */
-    fun setEight(eight: Boolean) {
+    override fun setEight(eight: Boolean) {
         Structs.setBit(bytes_, 0, 7, eight)
     }
 
     /** Sets the `nine` field. */
-    fun setNine(nine: Boolean) {
+    override fun setNine(nine: Boolean) {
         Structs.setBit(bytes_, 1, 0, nine)
     }
 
@@ -94,7 +95,7 @@ class ManyBitsBuf private constructor(private var bytes_: ByteArray) : ManyBitsV
      *
      * A `null` clears it.
      */
-    fun setTen(ten: Boolean?) {
+    override fun setTen(ten: Boolean?) {
         if (ten == null) {
             Structs.setBit(bytes_, 1, 2, false)
             Structs.setBit(bytes_, 1, 1, false)

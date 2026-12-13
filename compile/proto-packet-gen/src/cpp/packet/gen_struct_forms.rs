@@ -12,7 +12,7 @@ impl CppGenerator {
     /// Gets the forms of the struct with the linked `name` & the `members`.
     ///
     /// # Note
-    /// - A struct has a ref, a mut & a buf, & a builder unless it is its own builder.
+    /// - A struct has a ref, a mut, a buf & a view mut, & a builder unless it is its own builder.
     /// - A mut sets the fields in the header, whose sizes can't change.
     pub(super) fn struct_forms(
         &self,
@@ -31,14 +31,24 @@ impl CppGenerator {
                 for setter in self.struct_setters(cx, member) {
                     mut_class.add_function(setter);
                 }
+                if let Some(setter) = self.header_element_setter(cx, member) {
+                    mut_class.add_function(setter);
+                }
             }
             for setter in self.struct_setters(cx, member) {
+                buf_class.add_function(setter);
+            }
+            if let Some(setter) = self.header_element_setter(cx, member) {
+                buf_class.add_function(setter);
+            }
+            for setter in self.tail_element_setters(cx, member) {
                 buf_class.add_function(setter);
             }
         }
         forms.add_class(ref_class);
         forms.add_class(mut_class);
         forms.add_class(buf_class);
+        forms.add_class(self.struct_view_mut(cx, &ty, members));
         if !cx.is_self_built(name) {
             forms.add_statement(self.struct_builder(cx, &ty, members));
         }
@@ -97,10 +107,7 @@ impl CppGenerator {
             member.field.type_tag()
         };
         let codec: &str = member.form_codec.as_str();
-        let presence: String = match member.presence {
-            FieldPresence::Bit { offset, bit } => format!(", {offset}, {}U", 1 << bit),
-            FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => String::new(),
-        };
+        let presence: String = self.presence_args(member.presence);
         let (set, clear): (String, String) = match member.layout {
             FieldLayout::Bytes { offset, size } => (
                 format!(
@@ -147,6 +154,16 @@ impl CppGenerator {
             );
         }
         setters
+    }
+
+    /// Gets the last arguments of a setter of a field with the `presence`: its presence bit, if any.
+    ///
+    /// (ex: `, 43, 1U`)
+    pub(super) fn presence_args(&self, presence: FieldPresence) -> String {
+        match presence {
+            FieldPresence::Bit { offset, bit } => format!(", {offset}, {}U", 1 << bit),
+            FieldPresence::Required | FieldPresence::Zero | FieldPresence::Empty => String::new(),
+        }
     }
 
     /// Gets the builder of the struct `ty` with the `members`.

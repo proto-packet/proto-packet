@@ -4,6 +4,8 @@
  * - The generated code imports it as `pp`.
  * - Each generated type is a type & a codec of the same name.
  * - Each generated struct, message & variant has its view, its ref & its buf, & each struct its mut too.
+ * - Each generated struct has a mutable view, whose fixed-size fields its native value, its mut & its buf set.
+ * - A buf sets an element of a list, an array, a set or a map with an edit, like `listWithElement`.
  * - Each generated service is an interface & a class that dispatches its calls, which `fetchHandler` serves.
  * - `authorizedFetchHandler` serves one with an authorizer, which gets the context of each call.
  * - Each generated service with calls has a client, which makes its calls through a `Transport`.
@@ -23,6 +25,14 @@ export {
 } from './client.ts';
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';
+export {
+  type Edit,
+  listWithElement,
+  mapWithEntry,
+  mapWithoutEntry,
+  setWithElement,
+  setWithoutElement,
+} from './edit.ts';
 export { PacketError, type Reason } from './error.ts';
 export { f16Round } from './float16.ts';
 export { Float128 } from './float128.ts';

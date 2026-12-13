@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Vector]: its bytes, which its setters rewrite. */
-class VectorBuf private constructor(private var bytes_: ByteArray) : VectorView {
+class VectorBuf private constructor(private var bytes_: ByteArray) : VectorView, VectorViewMut {
     override val x: Float
         get() = asRef().x
 
@@ -24,17 +24,17 @@ class VectorBuf private constructor(private var bytes_: ByteArray) : VectorView 
     fun asRef(): VectorRef = VectorRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    fun setX(x: Float) {
+    override fun setX(x: Float) {
         Structs.putFloat(bytes_, 0, x)
     }
 
     /** Sets the `y` field. */
-    fun setY(y: Float) {
+    override fun setY(y: Float) {
         Structs.putFloat(bytes_, 4, y)
     }
 
     /** Sets the `z` field. */
-    fun setZ(z: Float) {
+    override fun setZ(z: Float) {
         Structs.putFloat(bytes_, 8, z)
     }
 

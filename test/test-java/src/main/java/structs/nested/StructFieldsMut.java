@@ -20,7 +20,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class StructFieldsMut implements StructFieldsView {
+public final class StructFieldsMut implements StructFieldsView, StructFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -108,11 +108,34 @@ public final class StructFieldsMut implements StructFieldsView {
     }
 
     /**
+     * Sets {@code one}.
+     *
+     * @param one the value
+     */
+    public void setOne(Point one) {
+        Writer writer = new Writer();
+        one.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
      */
     public void setTwo(Source<Point> two) {
+        Writer writer = new Writer();
+        two.encodeTo(writer);
+        Structs.put(this.bytes, this.start + 8, writer);
+        Structs.setBit(this.bytes, this.start + 16, 0, true);
+    }
+
+    /**
+     * Sets {@code two}.
+     *
+     * @param two the value
+     */
+    public void setTwo(Point two) {
         Writer writer = new Writer();
         two.encodeTo(writer);
         Structs.put(this.bytes, this.start + 8, writer);

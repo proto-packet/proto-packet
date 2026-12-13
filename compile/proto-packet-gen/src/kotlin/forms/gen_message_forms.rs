@@ -1,6 +1,6 @@
 use crate::jvm::Form;
 use crate::kotlin::{
-    CodecConstants, FormNames, Getter, KotlinField, KotlinFile, KotlinGenerator, Locals,
+    CodecConstants, FormNames, Getter, KotlinField, KotlinFile, KotlinGenerator, Locals, Rewrite,
     StoredField,
 };
 use crate::{Docs, GenError};
@@ -84,6 +84,10 @@ impl KotlinGenerator {
                     self.gen_buf_class(file, type_dec, &names, &getters);
                 for field in &fields {
                     class.add_function(self.gen_message_setter(file, &names, field));
+                    let rewrite: Rewrite = self.message_rewrite(file, &names, field);
+                    for function in self.gen_element_setters(file, field, &rewrite) {
+                        class.add_function(function);
+                    }
                 }
                 self.add_buf_functions(file, type_dec, &names, &mut class);
                 for property in self.gen_codec_constants(&encoders) {
@@ -99,7 +103,7 @@ impl KotlinGenerator {
                 ];
                 self.form_code(file, class, type_dec, &summary, has_deprecated)
             }
-            Form::Mut => unreachable!("a message has no mut"),
+            Form::Mut | Form::ViewMut => unreachable!("a message has no mut"),
             Form::Builder => {
                 let class: Class = self.gen_message_builder(file, type_dec, &encoders, &fields);
                 let summary: Vec<String> = vec![format!(
@@ -231,6 +235,26 @@ impl KotlinGenerator {
             self.add_deprecated(file, &mut function);
         }
         function
+    }
+
+    /// Gets how a buf of a message writes the `field` again with one element changed.
+    fn message_rewrite(
+        &self,
+        file: &KotlinFile,
+        names: &FormNames,
+        field: &StoredField,
+    ) -> Rewrite {
+        let messages: String = file.rt("codec.Messages");
+        let bytes: &str = names.bytes.as_str();
+        let writer: String = Locals::new(file).writer;
+        let tag_number: u16 = field.field.tag_number.expect("a message field");
+        Rewrite {
+            bytes: bytes.to_string(),
+            range: format!("{messages}.find({bytes}, 0, {bytes}.size, {tag_number})"),
+            set: vec![format!(
+                "{bytes} = {messages}.setField({bytes}, {tag_number}, {writer})"
+            )],
+        }
     }
 }
 

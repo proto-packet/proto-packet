@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -60,7 +61,7 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderView {
+public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderView, KeyOrderViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -168,6 +169,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     }
 
     /**
+     * Sets the value of the {@code key} of {@code signed}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSignedEntry(int key, byte value) {
+        this.signed = Edits.withEntry(this.signed, key, value, Scalars.I32);
+    }
+
+    /**
+     * Removes the {@code key} from {@code signed}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSignedEntry(int key) {
+        SortedMap<Integer, Byte> edited = Edits.withoutEntry(this.signed, key);
+        boolean isChanged = edited != this.signed;
+        this.signed = edited;
+        return isChanged;
+    }
+
+    /**
      * Chars, by number.
      *
      * @return the value
@@ -194,6 +218,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     public KeyOrder withChars(Map<Integer, Byte> chars) {
         this.setChars(chars);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code chars}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setCharsEntry(int key, byte value) {
+        this.chars = Edits.withEntry(this.chars, key, value, Scalars.CHAR);
+    }
+
+    /**
+     * Removes the {@code key} from {@code chars}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeCharsEntry(int key) {
+        SortedMap<Integer, Byte> edited = Edits.withoutEntry(this.chars, key);
+        boolean isChanged = edited != this.chars;
+        this.chars = edited;
+        return isChanged;
     }
 
     /**
@@ -226,6 +273,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     }
 
     /**
+     * Sets the value of the {@code key} of {@code floats}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFloatsEntry(float key, byte value) {
+        this.floats = Edits.withEntry(this.floats, key, value, Scalars.F32);
+    }
+
+    /**
+     * Removes the {@code key} from {@code floats}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFloatsEntry(float key) {
+        SortedMap<Float, Byte> edited = Edits.withoutEntry(this.floats, key);
+        boolean isChanged = edited != this.floats;
+        this.floats = edited;
+        return isChanged;
+    }
+
+    /**
      * Dates, by number.
      *
      * @return the value
@@ -252,6 +322,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     public KeyOrder withDates(Map<Date, Byte> dates) {
         this.setDates(dates);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code dates}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setDatesEntry(Date key, byte value) {
+        this.dates = Edits.withEntry(this.dates, key, value, Scalars.DATE);
+    }
+
+    /**
+     * Removes the {@code key} from {@code dates}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeDatesEntry(Date key) {
+        SortedMap<Date, Byte> edited = Edits.withoutEntry(this.dates, key);
+        boolean isChanged = edited != this.dates;
+        this.dates = edited;
+        return isChanged;
     }
 
     /**
@@ -284,6 +377,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     }
 
     /**
+     * Sets the value of the {@code key} of {@code ids}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setIdsEntry(UUID key, byte value) {
+        this.ids = Edits.withEntry(this.ids, key, value, Scalars.UUID_CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code ids}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeIdsEntry(UUID key) {
+        SortedMap<UUID, Byte> edited = Edits.withoutEntry(this.ids, key);
+        boolean isChanged = edited != this.ids;
+        this.ids = edited;
+        return isChanged;
+    }
+
+    /**
      * Lists, by the elements, with a list after the lists it extends.
      *
      * @return the value
@@ -310,6 +426,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     public KeyOrder withLists(Map<ByteList, Byte> lists) {
         this.setLists(lists);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code lists}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setListsEntry(ByteList key, byte value) {
+        this.lists = Edits.withEntry(this.lists, key, value, Lists.U8_LIST);
+    }
+
+    /**
+     * Removes the {@code key} from {@code lists}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeListsEntry(ByteList key) {
+        SortedMap<ByteList, Byte> edited = Edits.withoutEntry(this.lists, key);
+        boolean isChanged = edited != this.lists;
+        this.lists = edited;
+        return isChanged;
     }
 
     /**
@@ -342,6 +481,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     }
 
     /**
+     * Sets the value of the {@code key} of {@code arrays}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setArraysEntry(ShortList key, byte value) {
+        this.arrays = Edits.withEntry(this.arrays, key, value, Lists.u16List(2));
+    }
+
+    /**
+     * Removes the {@code key} from {@code arrays}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeArraysEntry(ShortList key) {
+        SortedMap<ShortList, Byte> edited = Edits.withoutEntry(this.arrays, key);
+        boolean isChanged = edited != this.arrays;
+        this.arrays = edited;
+        return isChanged;
+    }
+
+    /**
      * Maps, by the entries, with a map after the maps it extends.
      *
      * @return the value
@@ -368,6 +530,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     public KeyOrder withMaps(Map<SortedMap<Byte, Byte>, Byte> maps) {
         this.setMaps(maps);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code maps}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setMapsEntry(SortedMap<Byte, Byte> key, byte value) {
+        this.maps = Edits.withEntry(this.maps, key, value, Containers.map(Scalars.U8, Scalars.U8));
+    }
+
+    /**
+     * Removes the {@code key} from {@code maps}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeMapsEntry(SortedMap<Byte, Byte> key) {
+        SortedMap<SortedMap<Byte, Byte>, Byte> edited = Edits.withoutEntry(this.maps, key);
+        boolean isChanged = edited != this.maps;
+        this.maps = edited;
+        return isChanged;
     }
 
     /**
@@ -400,6 +585,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     }
 
     /**
+     * Sets the value of the {@code key} of {@code pairs}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setPairsEntry(Pair key, byte value) {
+        this.pairs = Edits.withEntry(this.pairs, key, value, Pair.CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code pairs}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removePairsEntry(Pair key) {
+        SortedMap<Pair, Byte> edited = Edits.withoutEntry(this.pairs, key);
+        boolean isChanged = edited != this.pairs;
+        this.pairs = edited;
+        return isChanged;
+    }
+
+    /**
      * Structs with a message field.
      *
      * @return the value
@@ -426,6 +634,29 @@ public final class KeyOrder implements Packet, Comparable<KeyOrder>, KeyOrderVie
     public KeyOrder withLabeled(Map<Labeled, Byte> labeled) {
         this.setLabeled(labeled);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code labeled}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setLabeledEntry(Labeled key, byte value) {
+        this.labeled = Edits.withEntry(this.labeled, key, value, Labeled.CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code labeled}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeLabeledEntry(Labeled key) {
+        SortedMap<Labeled, Byte> edited = Edits.withoutEntry(this.labeled, key);
+        boolean isChanged = edited != this.labeled;
+        this.labeled = edited;
+        return isChanged;
     }
 
     @Override

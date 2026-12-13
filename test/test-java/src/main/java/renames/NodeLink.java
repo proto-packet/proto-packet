@@ -36,7 +36,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class NodeLink implements Packet, Comparable<NodeLink>, NodeLinkView {
+public final class NodeLink implements Packet, Comparable<NodeLink>, NodeLinkView, NodeLinkViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

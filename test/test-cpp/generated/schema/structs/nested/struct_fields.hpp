@@ -126,6 +126,30 @@ inline void StructFieldsBuf::clear_four() {
     proto_packet::codec::clear_entry(encoded_, 17, 2, 1, 16, 2U);
 }
 
+template <typename S>
+proto_packet::Error StructFieldsViewMut::set_one(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::structs::nested::Point>>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+template <typename S>
+proto_packet::Error StructFieldsViewMut::set_two(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::structs::nested::Point>>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void StructFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
 } // namespace structs::nested
 
 namespace proto_packet::codec {

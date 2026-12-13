@@ -23,6 +23,7 @@ add_executable(
     gen/names/packet.c
     gen/test/test.c
     tests/builders.c
+    tests/elements.c
     tests/enums.c
     tests/forms.c
     tests/json.c

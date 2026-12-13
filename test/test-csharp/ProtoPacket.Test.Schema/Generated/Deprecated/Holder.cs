@@ -15,7 +15,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Holder : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Holder>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Holder>, global::ProtoPacket.Test.Deprecated.IHolderView
+public sealed partial class Holder : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Holder>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Holder>, global::ProtoPacket.Test.Deprecated.IHolderView, global::ProtoPacket.Test.Deprecated.IHolderViewMut
 {
     /// <summary>
     /// The point.
@@ -23,6 +23,11 @@ public sealed partial class Holder : global::System.IEquatable<global::ProtoPack
     public required global::ProtoPacket.Test.Deprecated.OldPoint Point { get; set; }
 
     global::ProtoPacket.Test.Deprecated.IOldPointView global::ProtoPacket.Test.Deprecated.IHolderView.Point => Point;
+
+    void global::ProtoPacket.Test.Deprecated.IHolderViewMut.SetPoint(global::ProtoPacket.Test.Deprecated.OldPoint value)
+    {
+        Point = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -342,7 +347,7 @@ public readonly struct HolderRef : global::ProtoPacket.Test.Deprecated.IHolderVi
 /// <summary>
 /// A buffer of an encoded <see cref="Holder"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class HolderBuf : global::ProtoPacket.Test.Deprecated.IHolderView
+public sealed class HolderBuf : global::ProtoPacket.Test.Deprecated.IHolderView, global::ProtoPacket.Test.Deprecated.IHolderViewMut
 {
     private byte[] _bytes;
 
@@ -438,7 +443,7 @@ public sealed class HolderBuf : global::ProtoPacket.Test.Deprecated.IHolderView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Holder"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct HolderMut
+public readonly struct HolderMut : global::ProtoPacket.Test.Deprecated.IHolderViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -536,4 +541,15 @@ public interface IHolderView
     /// The point.
     /// </summary>
     global::ProtoPacket.Test.Deprecated.IOldPointView Point { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Holder"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IHolderViewMut
+{
+    /// <summary>
+    /// Sets the <c>point</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetPoint(global::ProtoPacket.Test.Deprecated.OldPoint value);
 }

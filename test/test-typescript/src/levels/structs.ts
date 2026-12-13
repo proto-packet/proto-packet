@@ -56,6 +56,12 @@ export interface LeafView {
   readonly value: number;
 }
 
+/** The fields of {@link Leaf}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface LeafViewMut extends LeafView {
+  /** The value. */
+  value: number;
+}
+
 /** A ref of an encoded {@link Leaf}, which reads each field when it is got. */
 export class LeafRef extends pp.PacketRef<Leaf> implements LeafView {
   protected override get $type(): pp.Struct<Leaf, LeafRef> {
@@ -136,6 +142,13 @@ export const Twig: pp.Struct<Twig, TwigRef> = pp.struct({
 export interface TwigView {
   /** The leaf. */
   readonly leaf: LeafView;
+}
+
+/** The fields of {@link Twig}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TwigViewMut extends TwigView {
+  /** The leaf. */
+  get leaf(): LeafView;
+  set leaf(value: Leaf);
 }
 
 /** A ref of an encoded {@link Twig}, which reads each field when it is got. */
@@ -231,6 +244,12 @@ export const Bud: pp.Struct<Bud, BudRef> = pp.struct({
 export interface BudView {
   /** The leaf. */
   readonly leaf?: LeafView | undefined;
+}
+
+/** The fields of {@link Bud}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BudViewMut extends BudView {
+  /** The leaf. */
+  leaf?: LeafView | undefined;
 }
 
 /** A ref of an encoded {@link Bud}, which reads each field when it is got. */
@@ -333,6 +352,13 @@ export interface PotView {
   readonly buds: pp.ListView<BudView>;
 }
 
+/** The fields of {@link Pot}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PotViewMut extends PotView {
+  /** A struct of one or two levels. */
+  get bud(): BudView;
+  set bud(value: Bud);
+}
+
 /** A ref of an encoded {@link Pot}, which reads each field when it is got. */
 export class PotRef extends pp.PacketRef<Pot> implements PotView {
   protected override get $type(): pp.Struct<Pot, PotRef> {
@@ -374,6 +400,15 @@ export class PotBuf extends PotMut {
 
   override set buds(value: pp.Build<Bud[]>) {
     this.$setTail(5, 0, 0, listBud, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `buds` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setBudsAt(index: number, value: pp.Build<Bud>): void {
+    this.$editTail(5, 0, 0, pp.listWithElement(listBud, index, value));
   }
 }
 
@@ -595,6 +630,21 @@ export interface BranchView {
   readonly next?: BranchView | undefined;
 }
 
+/** The fields of {@link Branch}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BranchViewMut extends BranchView {
+  /** A struct of one level, in the header. */
+  leaf?: LeafView | undefined;
+
+  /** A struct of two levels, in the header. */
+  twig?: TwigView | undefined;
+
+  /** A struct of one or two levels, in the header. */
+  bud?: BudView | undefined;
+
+  /** An array of structs of one or two levels, in the header. */
+  pair?: pp.ListView<BudView> | undefined;
+}
+
 /** A ref of an encoded {@link Branch}, which reads each field when it is got. */
 export class BranchRef extends pp.PacketRef<Branch> implements BranchView {
   protected override get $type(): pp.Struct<Branch, BranchRef> {
@@ -672,6 +722,16 @@ export class BranchMut extends BranchRef {
   override set pair(value: pp.Build<Bud[]> | undefined) {
     this.$setOption(13, array2Bud, value, 23, 3);
   }
+
+  /**
+   * Sets the element at the `index` of the `pair` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setPairAt(index: number, value: pp.Build<Bud>): void {
+    this.$setElement(13, array2Bud, index, value, 23, 3);
+  }
 }
 
 /** A buf of an encoded {@link Branch}, which owns its bytes & sets each field. */
@@ -703,5 +763,24 @@ export class BranchBuf extends BranchMut {
 
   override set next(value: pp.Build<Branch> | undefined) {
     this.$setTail(24, 2, 2, Branch, value, 23, 4);
+  }
+
+  /**
+   * Sets the element at the `index` of the `buds` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setBudsAt(index: number, value: pp.Build<Bud>): void {
+    this.$editTail(24, 2, 0, pp.listWithElement(listBud, index, value));
+  }
+
+  /** Sets the value of the `key` of the `labels` field. */
+  setLabelsEntry(key: number, value: pp.Build<Bud>): void {
+    this.$editTail(24, 2, 1, pp.mapWithEntry(mapU8Bud, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `labels` field, & gets if it was in the map. */
+  removeLabelsEntry(key: number): boolean {
+    return this.$editTail(24, 2, 1, pp.mapWithoutEntry(mapU8Bud, key));
   }
 }

@@ -35,7 +35,8 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class FunctionNames implements Packet, Comparable<FunctionNames>, FunctionNamesView {
+public final class FunctionNames
+        implements Packet, Comparable<FunctionNames>, FunctionNamesView, FunctionNamesViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

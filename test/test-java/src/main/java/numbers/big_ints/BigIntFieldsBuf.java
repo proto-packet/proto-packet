@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -23,7 +24,7 @@ import java.util.Set;
 /**
  * A buf of a {@link BigIntFields}: its bytes, which its setters rewrite.
  */
-public final class BigIntFieldsBuf implements BigIntFieldsView {
+public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<BigInteger>> THREE_ENCODER = Containers.list(Scalars.BIG_INT);
     private static final Encoder<List<BigInteger>> FOUR_ENCODER =
@@ -148,6 +149,24 @@ public final class BigIntFieldsBuf implements BigIntFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, BigInteger value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 5, 2, this.bytes.length),
+                        Scalars.BIG_INT,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 5, 2, writer);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -155,6 +174,25 @@ public final class BigIntFieldsBuf implements BigIntFieldsView {
     public void setFour(List<BigInteger> four) {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
+        this.bytes = Structs.setEntry(this.bytes, 1, 5, 3, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, BigInteger value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 5, 3, this.bytes.length),
+                        Scalars.BIG_INT,
+                        2,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 3, writer);
     }
 
@@ -170,6 +208,46 @@ public final class BigIntFieldsBuf implements BigIntFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code five}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addFiveElement(BigInteger value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 5, 4, this.bytes.length),
+                        Scalars.BIG_INT,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 5, 4, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code five}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeFiveElement(BigInteger value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 5, 4, this.bytes.length),
+                        Scalars.BIG_INT,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 5, 4, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -178,6 +256,45 @@ public final class BigIntFieldsBuf implements BigIntFieldsView {
         Writer writer = new Writer();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 5, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code six}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSixEntry(BigInteger key, BigInteger value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 5, 5, this.bytes.length),
+                        Scalars.BIG_INT,
+                        Scalars.BIG_INT,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 5, 5, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code six}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSixEntry(BigInteger key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 5, 5, this.bytes.length),
+                        Scalars.BIG_INT,
+                        Scalars.BIG_INT,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 5, 5, writer);
+        return true;
     }
 
     /**

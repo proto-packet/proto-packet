@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Fork>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Fork>, global::ProtoPacket.Test.Boxing.IForkView
+public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Fork>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Fork>, global::ProtoPacket.Test.Boxing.IForkView, global::ProtoPacket.Test.Boxing.IForkViewMut
 {
     /// <summary>
     /// The value.
@@ -31,6 +31,11 @@ public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket
 
     uint global::ProtoPacket.Test.Boxing.IForkView.Value => Value;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? global::ProtoPacket.Test.Boxing.IForkView.Branches => Branches;
+
+    void global::ProtoPacket.Test.Boxing.IForkViewMut.SetValue(uint value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -390,7 +395,7 @@ public readonly struct ForkRef : global::ProtoPacket.Test.Boxing.IForkView
 /// <summary>
 /// A buffer of an encoded <see cref="Fork"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ForkBuf : global::ProtoPacket.Test.Boxing.IForkView
+public sealed class ForkBuf : global::ProtoPacket.Test.Boxing.IForkView, global::ProtoPacket.Test.Boxing.IForkViewMut
 {
     private byte[] _bytes;
 
@@ -499,12 +504,23 @@ public sealed class ForkBuf : global::ProtoPacket.Test.Boxing.IForkView
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, false);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>branches</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBranchesAt(int index, global::ProtoPacket.Test.Boxing.Fork value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 5, 1, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<global::ProtoPacket.Test.Boxing.Fork, global::ProtoPacket.Test.Boxing.ForkCodec>(field, (_bytes[4] & 0x01) != 0 ? 2 : 0, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 5, 1, 0, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 4, 0, true);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="Fork"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ForkMut
+public readonly struct ForkMut : global::ProtoPacket.Test.Boxing.IForkViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -617,4 +633,15 @@ public interface IForkView
     /// The two branches.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? Branches { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Fork"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IForkViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(uint value);
 }

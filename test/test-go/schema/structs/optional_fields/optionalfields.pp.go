@@ -497,6 +497,46 @@ func (m GeneralFieldsMut) SetThree(v protopacket.Option[rune]) error {
 	return nil
 }
 
+// GeneralFieldsViewMut sets the fixed-size fields of a [GeneralFields], of its buf or of its mut.
+type GeneralFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Option[bool]) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[protopacket.UUID]) error
+
+	// SetThree sets the field `three`.
+	SetThree(v protopacket.Option[rune]) error
+}
+
+// GeneralFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func GeneralFieldsViewMutOf(v *GeneralFields) GeneralFieldsViewMut {
+	return nativeGeneralFields{v: v}
+}
+
+// nativeGeneralFields sets the fields of a [GeneralFields], as a [GeneralFieldsViewMut].
+type nativeGeneralFields struct {
+	v *GeneralFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeGeneralFields) SetOne(v protopacket.Option[bool]) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeGeneralFields) SetTwo(v protopacket.Option[protopacket.UUID]) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeGeneralFields) SetThree(v protopacket.Option[rune]) error {
+	n.v.Three = v
+	return nil
+}
+
 // A struct with optional integer fields.
 //
 //	struct IntegerFields {
@@ -1513,6 +1553,109 @@ func (m IntegerFieldsMut) SetTen(v protopacket.Option[protopacket.Int128]) error
 	return nil
 }
 
+// IntegerFieldsViewMut sets the fixed-size fields of a [IntegerFields], of its buf or of its mut.
+type IntegerFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Option[uint8]) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[uint16]) error
+
+	// SetThree sets the field `three`.
+	SetThree(v protopacket.Option[uint32]) error
+
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Option[uint64]) error
+
+	// SetFive sets the field `five`.
+	SetFive(v protopacket.Option[protopacket.Uint128]) error
+
+	// SetSix sets the field `six`.
+	SetSix(v protopacket.Option[int8]) error
+
+	// SetSeven sets the field `seven`.
+	SetSeven(v protopacket.Option[int16]) error
+
+	// SetEight sets the field `eight`.
+	SetEight(v protopacket.Option[int32]) error
+
+	// SetNine sets the field `nine`.
+	SetNine(v protopacket.Option[int64]) error
+
+	// SetTen sets the field `ten`.
+	SetTen(v protopacket.Option[protopacket.Int128]) error
+}
+
+// IntegerFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func IntegerFieldsViewMutOf(v *IntegerFields) IntegerFieldsViewMut {
+	return nativeIntegerFields{v: v}
+}
+
+// nativeIntegerFields sets the fields of a [IntegerFields], as a [IntegerFieldsViewMut].
+type nativeIntegerFields struct {
+	v *IntegerFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeIntegerFields) SetOne(v protopacket.Option[uint8]) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeIntegerFields) SetTwo(v protopacket.Option[uint16]) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeIntegerFields) SetThree(v protopacket.Option[uint32]) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeIntegerFields) SetFour(v protopacket.Option[uint64]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (n nativeIntegerFields) SetFive(v protopacket.Option[protopacket.Uint128]) error {
+	n.v.Five = v
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (n nativeIntegerFields) SetSix(v protopacket.Option[int8]) error {
+	n.v.Six = v
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (n nativeIntegerFields) SetSeven(v protopacket.Option[int16]) error {
+	n.v.Seven = v
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (n nativeIntegerFields) SetEight(v protopacket.Option[int32]) error {
+	n.v.Eight = v
+	return nil
+}
+
+// SetNine sets the field `nine`.
+func (n nativeIntegerFields) SetNine(v protopacket.Option[int64]) error {
+	n.v.Nine = v
+	return nil
+}
+
+// SetTen sets the field `ten`.
+func (n nativeIntegerFields) SetTen(v protopacket.Option[protopacket.Int128]) error {
+	n.v.Ten = v
+	return nil
+}
+
 // A struct with optional float fields.
 //
 //	struct FloatFields {
@@ -1877,6 +2020,37 @@ func (m FloatFieldsMut) SetTwo(v protopacket.Option[float64]) error {
 	}
 	copy(m[4:12], value)
 	protopacket.SetBit(m, 12, 1, v.Valid)
+	return nil
+}
+
+// FloatFieldsViewMut sets the fixed-size fields of a [FloatFields], of its buf or of its mut.
+type FloatFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Option[float32]) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[float64]) error
+}
+
+// FloatFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func FloatFieldsViewMutOf(v *FloatFields) FloatFieldsViewMut {
+	return nativeFloatFields{v: v}
+}
+
+// nativeFloatFields sets the fields of a [FloatFields], as a [FloatFieldsViewMut].
+type nativeFloatFields struct {
+	v *FloatFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeFloatFields) SetOne(v protopacket.Option[float32]) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeFloatFields) SetTwo(v protopacket.Option[float64]) error {
+	n.v.Two = v
 	return nil
 }
 
@@ -2485,6 +2659,64 @@ func (m TimeFieldsMut) SetFive(v protopacket.Option[protopacket.Duration]) error
 	return nil
 }
 
+// TimeFieldsViewMut sets the fixed-size fields of a [TimeFields], of its buf or of its mut.
+type TimeFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Option[protopacket.Nanotime]) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Option[protopacket.Microtime]) error
+
+	// SetThree sets the field `three`.
+	SetThree(v protopacket.Option[protopacket.Millitime]) error
+
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Option[protopacket.Date]) error
+
+	// SetFive sets the field `five`.
+	SetFive(v protopacket.Option[protopacket.Duration]) error
+}
+
+// TimeFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func TimeFieldsViewMutOf(v *TimeFields) TimeFieldsViewMut {
+	return nativeTimeFields{v: v}
+}
+
+// nativeTimeFields sets the fields of a [TimeFields], as a [TimeFieldsViewMut].
+type nativeTimeFields struct {
+	v *TimeFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeTimeFields) SetOne(v protopacket.Option[protopacket.Nanotime]) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeTimeFields) SetTwo(v protopacket.Option[protopacket.Microtime]) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeTimeFields) SetThree(v protopacket.Option[protopacket.Millitime]) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeTimeFields) SetFour(v protopacket.Option[protopacket.Date]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (n nativeTimeFields) SetFive(v protopacket.Option[protopacket.Duration]) error {
+	n.v.Five = v
+	return nil
+}
+
 // A struct with optional list fields.
 //
 //	struct ListFields {
@@ -2995,6 +3227,92 @@ func (b *ListFieldsBuf) SetThree(v protopacket.Option[map[string]uint8]) error {
 	return nil
 }
 
+// SetOneAt sets the element at the index of the field `one`, in place.
+func (b *ListFieldsBuf) SetOneAt(i int, v byte) error {
+	if !protopacket.GetBit(b.b[3], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 0, 3, 1, i, value)
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *ListFieldsBuf) SetTwoAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[4:], 2, 0)
+	edited, err := protopacket.ListWithElement(field, 1, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 4, 1, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 3, 1, true)
+	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *ListFieldsBuf) SetThreeEntry(k string, v uint8) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[4:], 2, 1)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 4, 1, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 3, 2, true)
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *ListFieldsBuf) RemoveThreeEntry(k string) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[4:], 2, 1)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, 1, protopacket.ReadString, protopacket.ReadUint8, protopacket.Compare[string]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 4, 1, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 3, 2, true)
+	return true, nil
+}
+
 // ListFieldsMut is a view of the encoded bytes of a [ListFields], which sets its fixed-size fields in place.
 type ListFieldsMut []byte
 
@@ -3025,6 +3343,54 @@ func (m ListFieldsMut) SetOne(v protopacket.Option[[3]byte]) error {
 	}
 	copy(m[0:3], value)
 	protopacket.SetBit(m, 3, 0, v.Valid)
+	return nil
+}
+
+// SetOneAt sets the element at the index of the field `one`, in place.
+func (m ListFieldsMut) SetOneAt(i int, v byte) error {
+	if !protopacket.GetBit(m[3], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 0, 3, 1, i, value)
+}
+
+// ListFieldsViewMut sets the fixed-size fields of a [ListFields], of its buf or of its mut.
+type ListFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Option[[3]byte]) error
+
+	// SetOneAt sets the element at the index of the field `one`.
+	SetOneAt(i int, v byte) error
+}
+
+// ListFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func ListFieldsViewMutOf(v *ListFields) ListFieldsViewMut {
+	return nativeListFields{v: v}
+}
+
+// nativeListFields sets the fields of a [ListFields], as a [ListFieldsViewMut].
+type nativeListFields struct {
+	v *ListFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeListFields) SetOne(v protopacket.Option[[3]byte]) error {
+	n.v.One = v
+	return nil
+}
+
+// SetOneAt sets the element at the index of the field `one`.
+func (n nativeListFields) SetOneAt(i int, v byte) error {
+	if !n.v.One.Valid || i < 0 || i >= 3 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.One.Value[i] = v
 	return nil
 }
 
@@ -3382,4 +3748,18 @@ func NewNamedFieldsMut(b []byte) (NamedFieldsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m NamedFieldsMut) Ref() NamedFieldsRef {
 	return NamedFieldsRef(m)
+}
+
+// NamedFieldsViewMut sets the fixed-size fields of a [NamedFields], of its buf or of its mut.
+type NamedFieldsViewMut interface {
+}
+
+// NamedFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func NamedFieldsViewMutOf(v *NamedFields) NamedFieldsViewMut {
+	return nativeNamedFields{v: v}
+}
+
+// nativeNamedFields sets the fields of a [NamedFields], as a [NamedFieldsViewMut].
+type nativeNamedFields struct {
+	v *NamedFields
 }

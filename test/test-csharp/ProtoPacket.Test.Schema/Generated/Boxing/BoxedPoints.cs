@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BoxedPoints : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::ProtoPacket.Test.Boxing.IBoxedPointsView
+public sealed partial class BoxedPoints : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedPoints>, global::ProtoPacket.Test.Boxing.IBoxedPointsView, global::ProtoPacket.Test.Boxing.IBoxedPointsViewMut
 {
     /// <summary>
     /// The points.
@@ -345,7 +345,7 @@ public readonly struct BoxedPointsRef : global::ProtoPacket.Test.Boxing.IBoxedPo
 /// <summary>
 /// A buffer of an encoded <see cref="BoxedPoints"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BoxedPointsBuf : global::ProtoPacket.Test.Boxing.IBoxedPointsView
+public sealed class BoxedPointsBuf : global::ProtoPacket.Test.Boxing.IBoxedPointsView, global::ProtoPacket.Test.Boxing.IBoxedPointsViewMut
 {
     private byte[] _bytes;
 
@@ -436,12 +436,22 @@ public sealed class BoxedPointsBuf : global::ProtoPacket.Test.Boxing.IBoxedPoint
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.BoxedPoint>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointCodec>>(ref _bytes, 0, 1, 0, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>points</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetPointsAt(int index, global::ProtoPacket.Test.Boxing.BoxedPoint value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 1, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Boxing.BoxedPoint, global::ProtoPacket.Test.Boxing.BoxedPointCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 1, 0, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="BoxedPoints"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BoxedPointsMut
+public readonly struct BoxedPointsMut : global::ProtoPacket.Test.Boxing.IBoxedPointsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -531,4 +541,11 @@ public interface IBoxedPointsView
     /// The points.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IBoxedPointView> Points { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="BoxedPoints"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBoxedPointsViewMut
+{
 }

@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : IntegerFieldsView {
+) : IntegerFieldsView, IntegerFieldsViewMut {
     override val one: Byte
         get() = asRef().one
 
@@ -69,54 +69,54 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Byte) {
+    override fun setOne(one: Byte) {
         Structs.putByte(bytes_, start_, one.toInt())
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Short) {
+    override fun setTwo(two: Short) {
         Structs.putShort(bytes_, start_ + 1, two.toInt())
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Int) {
+    override fun setThree(three: Int) {
         Structs.putInt(bytes_, start_ + 3, three)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Long) {
+    override fun setFour(four: Long) {
         Structs.putLong(bytes_, start_ + 7, four)
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Int128) {
+    override fun setFive(five: Int128) {
         val writer: Writer = Writer()
         writer.writeInt128(five)
         Structs.put(bytes_, start_ + 15, writer)
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: Byte) {
+    override fun setSix(six: Byte) {
         Structs.putByte(bytes_, start_ + 31, six.toInt())
     }
 
     /** Sets the `seven` field. */
-    fun setSeven(seven: Short) {
+    override fun setSeven(seven: Short) {
         Structs.putShort(bytes_, start_ + 32, seven.toInt())
     }
 
     /** Sets the `eight` field. */
-    fun setEight(eight: Int) {
+    override fun setEight(eight: Int) {
         Structs.putInt(bytes_, start_ + 34, eight)
     }
 
     /** Sets the `nine` field. */
-    fun setNine(nine: Long) {
+    override fun setNine(nine: Long) {
         Structs.putLong(bytes_, start_ + 38, nine)
     }
 
     /** Sets the `ten` field. */
-    fun setTen(ten: Int128) {
+    override fun setTen(ten: Int128) {
         val writer: Writer = Writer()
         writer.writeInt128(ten)
         Structs.put(bytes_, start_ + 46, writer)

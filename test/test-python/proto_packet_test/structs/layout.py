@@ -250,6 +250,70 @@ class ManyBitsView(typing.Protocol):
     def ten(self) -> bool | None: ...
 
 
+class ManyBitsViewMut(ManyBitsView, typing.Protocol):
+    """The fields of a `ManyBits` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> bool: ...
+
+    @one.setter
+    def one(self, value: bool) -> None: ...
+
+    @property
+    def two(self) -> bool: ...
+
+    @two.setter
+    def two(self, value: bool) -> None: ...
+
+    @property
+    def three(self) -> bool: ...
+
+    @three.setter
+    def three(self, value: bool) -> None: ...
+
+    @property
+    def four(self) -> bool: ...
+
+    @four.setter
+    def four(self, value: bool) -> None: ...
+
+    @property
+    def five(self) -> bool: ...
+
+    @five.setter
+    def five(self, value: bool) -> None: ...
+
+    @property
+    def six(self) -> bool: ...
+
+    @six.setter
+    def six(self, value: bool) -> None: ...
+
+    @property
+    def seven(self) -> bool: ...
+
+    @seven.setter
+    def seven(self, value: bool) -> None: ...
+
+    @property
+    def eight(self) -> bool: ...
+
+    @eight.setter
+    def eight(self, value: bool) -> None: ...
+
+    @property
+    def nine(self) -> bool: ...
+
+    @nine.setter
+    def nine(self, value: bool) -> None: ...
+
+    @property
+    def ten(self) -> bool | None: ...
+
+    @ten.setter
+    def ten(self, value: bool | None) -> None: ...
+
+
 class ManyBitsRef(pp.StructRef[ManyBits]):
     """The encoded bytes of a `ManyBits`, read in place."""
 
@@ -418,6 +482,22 @@ class FlagsView(typing.Protocol):
     def count(self) -> int | None: ...
 
 
+class FlagsViewMut(FlagsView, typing.Protocol):
+    """The fields of a `Flags` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def set(self) -> bool: ...
+
+    @set.setter
+    def set(self, value: bool) -> None: ...
+
+    @property
+    def count(self) -> int | None: ...
+
+    @count.setter
+    def count(self, value: int | None) -> None: ...
+
+
 class FlagsRef(pp.StructRef[Flags]):
     """The encoded bytes of a `Flags`, read in place."""
 
@@ -475,6 +555,28 @@ class FlagHolderView(typing.Protocol):
 
     @property
     def last(self) -> bool: ...
+
+
+class FlagHolderViewMut(FlagHolderView, typing.Protocol):
+    """The fields of a `FlagHolder` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def first(self) -> int: ...
+
+    @first.setter
+    def first(self, value: int) -> None: ...
+
+    @property
+    def flags(self) -> FlagsView: ...
+
+    @flags.setter
+    def flags(self, value: FlagsView) -> None: ...
+
+    @property
+    def last(self) -> bool: ...
+
+    @last.setter
+    def last(self, value: bool) -> None: ...
 
 
 class FlagHolderRef(pp.StructRef[FlagHolder]):
@@ -550,6 +652,10 @@ class TextsView(typing.Protocol):
     def three(self) -> str: ...
 
 
+class TextsViewMut(TextsView, typing.Protocol):
+    """The fields of a `Texts` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class TextsRef(pp.StructRef[Texts]):
     """The encoded bytes of a `Texts`, read in place."""
 
@@ -621,6 +727,16 @@ class TextHolderView(typing.Protocol):
 
     @property
     def note(self) -> str: ...
+
+
+class TextHolderViewMut(TextHolderView, typing.Protocol):
+    """The fields of a `TextHolder` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def id(self) -> int: ...
+
+    @id.setter
+    def id(self, value: int) -> None: ...
 
 
 class TextHolderRef(pp.StructRef[TextHolder]):
@@ -696,6 +812,32 @@ class OddArraysView(typing.Protocol):
     def last(self) -> bool: ...
 
 
+class OddArraysViewMut(OddArraysView, typing.Protocol):
+    """The fields of a `OddArrays` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def flags(self) -> pp.ListView[pp.ListView[bool]]: ...
+
+    @flags.setter
+    def flags(self, value: pp.ListView[pp.ListView[bool]]) -> None: ...
+
+    @property
+    def empties(self) -> pp.ListView[_empty.EmptyView]: ...
+
+    @empties.setter
+    def empties(self, value: pp.ListView[_empty.EmptyView]) -> None: ...
+
+    @property
+    def last(self) -> bool: ...
+
+    @last.setter
+    def last(self, value: bool) -> None: ...
+
+    def set_flags_at(self, index: int, value: pp.ListView[bool]) -> None: ...
+
+    def set_empties_at(self, index: int, value: _empty.EmptyView) -> None: ...
+
+
 class OddArraysRef(pp.StructRef[OddArrays]):
     """The encoded bytes of a `OddArrays`, read in place."""
 
@@ -748,6 +890,14 @@ class OddArraysMut(pp.StructMut[OddArrays], OddArraysRef):
     @last.setter
     def last(self, value: bool) -> None:
         self._set(2, value)
+
+    def set_flags_at(self, index: int, value: pp.ListView[bool]) -> None:
+        """Sets the element at the `index` of the `flags` field, in place."""
+        self._set_array_element(0, index, value)
+
+    def set_empties_at(self, index: int, value: _empty.EmptyView) -> None:
+        """Sets the element at the `index` of the `empties` field, in place."""
+        self._set_array_element(1, index, value)
 
 
 class OddArraysBuf(pp.StructBuf[OddArrays, OddArraysView], OddArraysMut):

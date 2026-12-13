@@ -208,6 +208,10 @@ export class TriangleMut extends TriangleRef {
   set normal(value) {
     this.$setBytes(36, Vector, value);
   }
+
+  setCornersAt(index, value) {
+    this.$setElement(0, array3Vector, index, value);
+  }
 }
 
 /** A buf of an encoded {@link Triangle}, which owns its bytes & sets each field. */
@@ -933,5 +937,37 @@ export class PlainListsBuf extends PlainListsMut {
 
   set eight(value) {
     this.$setTail(0, 7, 7, listChar, value);
+  }
+
+  setOneAt(index, value) {
+    this.$editTail(0, 7, 0, pp.listWithElement(listPoint, index, value));
+  }
+
+  setTwoAt(index, value) {
+    this.$editTail(0, 7, 1, pp.listWithElement(listVector, index, value));
+  }
+
+  setThreeAt(index, value) {
+    this.$editTail(0, 7, 2, pp.listWithElement(listTriangle, index, value));
+  }
+
+  setFourAt(index, value) {
+    this.$editTail(0, 7, 3, pp.listWithElement(listWeighted, index, value));
+  }
+
+  setFiveAt(index, value) {
+    this.$editTail(0, 7, 4, pp.listWithElement(listGlyph, index, value));
+  }
+
+  setSixAt(index, value) {
+    this.$editTail(0, 7, 5, pp.listWithElement(listPadded, index, value));
+  }
+
+  setSevenAt(index, value) {
+    this.$editTail(0, 7, 6, pp.listWithElement(listF64, index, value));
+  }
+
+  setEightAt(index, value) {
+    this.$editTail(0, 7, 7, pp.listWithElement(listChar, index, value));
   }
 }

@@ -116,6 +116,10 @@ proto_packet::Error OptionalValuesMut::set_eight(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, value);
 }
 
+inline proto_packet::Error OptionalValuesMut::set_eight_at(std::size_t index, std::optional<bool> value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, index, value);
+}
+
 inline proto_packet::Result<OptionalValuesBuf> OptionalValuesBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::optional_values::OptionalValues>, OptionalValuesBuf>(std::move(bytes));
 }
@@ -134,14 +138,30 @@ proto_packet::Error OptionalValuesBuf::set_one(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::U32>>>(encoded_, 7, 6, 0, value);
 }
 
+inline proto_packet::Error OptionalValuesBuf::set_one_at(std::size_t index, std::optional<std::uint32_t> value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::U32>>>(proto_packet::codec::TailField(encoded_, 7, 6, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error OptionalValuesBuf::set_two(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::String>, 3>>(encoded_, 7, 6, 1, value);
 }
 
+inline proto_packet::Error OptionalValuesBuf::set_two_at(std::size_t index, std::optional<std::string_view> value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::String>, 3>>(proto_packet::codec::TailField(encoded_, 7, 6, 1), index, value);
+}
+
 template <typename S>
 proto_packet::Error OptionalValuesBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(encoded_, 7, 6, 2, value);
+}
+
+inline proto_packet::Error OptionalValuesBuf::set_three_entry(std::optional<std::uint8_t> key, std::optional<std::string_view> value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(proto_packet::codec::TailField(encoded_, 7, 6, 2), key, value);
+}
+
+inline proto_packet::Result<bool> OptionalValuesBuf::remove_three_entry(std::optional<std::uint8_t> key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(proto_packet::codec::TailField(encoded_, 7, 6, 2), key);
 }
 
 inline proto_packet::Error OptionalValuesBuf::set_four(std::optional<std::uint8_t> value) {
@@ -165,14 +185,57 @@ proto_packet::Error OptionalValuesBuf::set_six(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>>>(encoded_, 7, 6, 4, value);
 }
 
+inline proto_packet::Error OptionalValuesBuf::set_six_at(std::size_t index, std::optional<::structs::optional_values::Color> value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>>>(proto_packet::codec::TailField(encoded_, 7, 6, 4), index, value);
+}
+
 template <typename S>
 proto_packet::Error OptionalValuesBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>>>(encoded_, 7, 6, 5, value);
 }
 
 template <typename S>
+proto_packet::Error OptionalValuesBuf::set_seven_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>>>(proto_packet::codec::TailField(encoded_, 7, 6, 5), index, value);
+}
+
+template <typename S>
 proto_packet::Error OptionalValuesBuf::set_eight(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, value);
+}
+
+inline proto_packet::Error OptionalValuesBuf::set_eight_at(std::size_t index, std::optional<bool> value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, index, value);
+}
+
+inline proto_packet::Error OptionalValuesViewMut::set_four(std::optional<std::uint8_t> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline void OptionalValuesViewMut::clear_four() {
+    if (native_ != nullptr) {
+        native_->four.reset();
+        return;
+    }
+    encoded_.clear_four();
+}
+
+template <typename S>
+proto_packet::Error OptionalValuesViewMut::set_eight(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(native_->eight, value);
+    }
+    return encoded_.set_eight(value);
+}
+
+inline proto_packet::Error OptionalValuesViewMut::set_eight_at(std::size_t index, std::optional<bool> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(native_->eight, index, value);
+    }
+    return encoded_.set_eight_at(index, value);
 }
 
 } // namespace structs::optional_values

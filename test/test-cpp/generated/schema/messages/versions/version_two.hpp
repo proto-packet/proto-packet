@@ -109,6 +109,10 @@ inline void VersionTwoBuf::clear_notes() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline proto_packet::Error VersionTwoBuf::set_notes_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 5), index, value);
+}
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {

@@ -107,6 +107,11 @@ inline void VineBuf::clear_buds() {
 }
 
 template <typename S>
+proto_packet::Error VineBuf::set_buds_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::MessageField(encoded_, 4), index, value);
+}
+
+template <typename S>
 proto_packet::Error VineBuf::set_next(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::messages::Vine>>>(encoded_, 5, value);
 }

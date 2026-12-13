@@ -76,6 +76,19 @@ proto_packet::Error PotBuf::set_buds(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 5, 1, 0, value);
 }
 
+template <typename S>
+proto_packet::Error PotBuf::set_buds_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::TailField(encoded_, 5, 1, 0), index, value);
+}
+
+template <typename S>
+proto_packet::Error PotViewMut::set_bud(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::levels::structs::Bud>>(native_->bud, value);
+    }
+    return encoded_.set_bud(value);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -21,7 +22,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link BitsetFields}: its bytes, which its setters rewrite.
  */
-public final class BitsetFieldsBuf implements BitsetFieldsView {
+public final class BitsetFieldsBuf implements BitsetFieldsView, BitsetFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<Bitset>> THREE_ENCODER = Containers.list(Scalars.BITSET);
     private static final Encoder<Map<? extends Bitset, ? extends Bitset>> FOUR_ENCODER =
@@ -132,6 +133,24 @@ public final class BitsetFieldsBuf implements BitsetFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Bitset value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 3, 2, this.bytes.length),
+                        Scalars.BITSET,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 3, 2, writer);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -140,6 +159,45 @@ public final class BitsetFieldsBuf implements BitsetFieldsView {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 3, 3, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code four}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFourEntry(Bitset key, Bitset value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 3, 3, this.bytes.length),
+                        Scalars.BITSET,
+                        Scalars.BITSET,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 3, 3, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code four}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFourEntry(Bitset key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 3, 3, this.bytes.length),
+                        Scalars.BITSET,
+                        Scalars.BITSET,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 3, 3, writer);
+        return true;
     }
 
     /**

@@ -141,7 +141,7 @@ impl GoFile<'_> {
     }
 
     /// Gets the Go type of an element of a list or an array, where a `u8` is a `byte`.
-    fn element_type(&self, base: &TypeTag) -> String {
+    pub(crate) fn element_type(&self, base: &TypeTag) -> String {
         match base {
             TypeTag::Integer(IntegerType::UnsignedInt8) => "byte".to_string(),
             _ => self.go_type(base),

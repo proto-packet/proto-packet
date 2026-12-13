@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Probability16
 
 /** A buf of a [Odds]: its bytes, which its setters rewrite. */
-class OddsBuf private constructor(private var bytes_: ByteArray) : OddsView {
+class OddsBuf private constructor(private var bytes_: ByteArray) : OddsView, OddsViewMut {
     override val win: Probability16
         get() = asRef().win
 
@@ -23,14 +23,14 @@ class OddsBuf private constructor(private var bytes_: ByteArray) : OddsView {
     fun asRef(): OddsRef = OddsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `win` field. */
-    fun setWin(win: Probability16) {
+    override fun setWin(win: Probability16) {
         val writer: Writer = Writer()
         Scalars.P16.encode(win, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `loss` field. */
-    fun setLoss(loss: Probability16) {
+    override fun setLoss(loss: Probability16) {
         val writer: Writer = Writer()
         Scalars.P16.encode(loss, writer)
         Structs.put(bytes_, 2, writer)

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.MessageReader;
 import io.github.protopacket.codec.Messages;
@@ -298,6 +299,17 @@ public final class Vine implements Packet, Comparable<Vine>, VineView {
     public Vine withoutBuds() {
         this.clearBuds();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code buds}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setBudsAt(int index, Bud value) {
+        this.buds = Edits.withElement(this.buds, index, value);
     }
 
     /**

@@ -63,6 +63,14 @@ proto_packet::Error TwigBuf::set_leaf(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value);
 }
 
+template <typename S>
+proto_packet::Error TwigViewMut::set_leaf(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::levels::structs::Leaf>>(native_->leaf, value);
+    }
+    return encoded_.set_leaf(value);
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {

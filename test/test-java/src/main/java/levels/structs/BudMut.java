@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class BudMut implements BudView {
+public final class BudMut implements BudView, BudViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -80,6 +80,18 @@ public final class BudMut implements BudView {
      * @param leaf the value
      */
     public void setLeaf(Source<Leaf> leaf) {
+        Writer writer = new Writer();
+        leaf.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+        Structs.setBit(this.bytes, this.start + 4, 0, true);
+    }
+
+    /**
+     * Sets {@code leaf}.
+     *
+     * @param leaf the value
+     */
+    public void setLeaf(Leaf leaf) {
         Writer writer = new Writer();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);

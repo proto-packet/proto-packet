@@ -1,8 +1,8 @@
 use crate::python::PythonGenerator;
 use crate::{escape, snake_case, upper_snake_case};
 use proto_packet_tree::{
-    ModNameRef, ModPathRef, Service, ServiceCall, Variant, VariantCase, WithCaseName, WithConfig,
-    WithFieldName, WithTypeName,
+    ModNameRef, ModPathRef, Service, ServiceCall, TypeTag, Variant, VariantCase, WithCaseName,
+    WithConfig, WithFieldName, WithTypeName,
 };
 
 impl PythonGenerator {
@@ -25,6 +25,29 @@ impl PythonGenerator {
         F: WithConfig + WithFieldName,
     {
         self.field_ident(Self::LANGUAGE.field_name(field), is_message)
+    }
+
+    /// Gets the names of the element setters of the `field` with the `type_tag`.
+    ///
+    /// # Note
+    /// - A list & an array have `set_<f>_at`, & a set has `add_<f>_element` & `remove_<f>_element`.
+    /// - A map has `set_<f>_entry` & `remove_<f>_entry`, & any other type has none.
+    pub(crate) fn element_setter_names<F>(&self, field: &F, type_tag: &TypeTag) -> Vec<String>
+    where
+        F: WithConfig + WithFieldName,
+    {
+        let name: String = snake_case(Self::LANGUAGE.field_name(field));
+        match type_tag {
+            TypeTag::List { .. } | TypeTag::Array { .. } => vec![format!("set_{name}_at")],
+            TypeTag::Set { .. } => vec![
+                format!("add_{name}_element"),
+                format!("remove_{name}_element"),
+            ],
+            TypeTag::Map { .. } => {
+                vec![format!("set_{name}_entry"), format!("remove_{name}_entry")]
+            }
+            _ => Vec::default(),
+        }
     }
 
     /// Gets the name of the member of the enum for the `case`. (ex: `DARK_RED`)

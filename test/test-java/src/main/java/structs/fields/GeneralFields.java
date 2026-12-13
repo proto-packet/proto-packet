@@ -37,7 +37,8 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class GeneralFields implements Packet, Comparable<GeneralFields>, GeneralFieldsView {
+public final class GeneralFields
+        implements Packet, Comparable<GeneralFields>, GeneralFieldsView, GeneralFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

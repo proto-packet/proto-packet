@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class PlainLists : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::ProtoPacket.Test.Structs.Plain.IPlainListsView
+public sealed partial class PlainLists : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.PlainLists>, global::ProtoPacket.Test.Structs.Plain.IPlainListsView, global::ProtoPacket.Test.Structs.Plain.IPlainListsViewMut
 {
     /// <summary>
     /// A list of structs of numbers that are always valid.
@@ -606,7 +606,7 @@ public readonly struct PlainListsRef : global::ProtoPacket.Test.Structs.Plain.IP
 /// <summary>
 /// A buffer of an encoded <see cref="PlainLists"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PlainListsBuf : global::ProtoPacket.Test.Structs.Plain.IPlainListsView
+public sealed class PlainListsBuf : global::ProtoPacket.Test.Structs.Plain.IPlainListsView, global::ProtoPacket.Test.Structs.Plain.IPlainListsViewMut
 {
     private byte[] _bytes;
 
@@ -760,12 +760,92 @@ public sealed class PlainListsBuf : global::ProtoPacket.Test.Structs.Plain.IPlai
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::System.Text.Rune>, global::ProtoPacket.Codecs.ListCodec<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>>(ref _bytes, 0, 8, 7, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, global::ProtoPacket.Test.Structs.Plain.Vector value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Plain.Vector, global::ProtoPacket.Test.Structs.Plain.VectorCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 1, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.Test.Structs.Plain.Triangle value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Plain.Triangle, global::ProtoPacket.Test.Structs.Plain.TriangleCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::ProtoPacket.Test.Structs.Plain.Weighted value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Plain.Weighted, global::ProtoPacket.Test.Structs.Plain.WeightedCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 3, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, global::ProtoPacket.Test.Structs.Plain.Glyph value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 4);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Plain.Glyph, global::ProtoPacket.Test.Structs.Plain.GlyphCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 4, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Test.Structs.Plain.Padded value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 5);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Plain.Padded, global::ProtoPacket.Test.Structs.Plain.PaddedCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 5, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenAt(int index, double value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 6);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<double, global::ProtoPacket.Codecs.F64Codec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 6, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightAt(int index, global::System.Text.Rune value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 0, 8, 7);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::System.Text.Rune, global::ProtoPacket.Codecs.CharCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 0, 8, 7, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="PlainLists"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PlainListsMut
+public readonly struct PlainListsMut : global::ProtoPacket.Test.Structs.Plain.IPlainListsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -948,4 +1028,11 @@ public interface IPlainListsView
     /// A list of `char` values.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::System.Text.Rune> Eight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="PlainLists"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPlainListsViewMut
+{
 }

@@ -6,14 +6,16 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Branch]: its bytes, which its setters rewrite. */
-class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView {
+class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView, BranchViewMut {
     override val leaf: LeafRef?
         get() = asRef().leaf
 
@@ -43,7 +45,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView 
      *
      * A `null` clears it.
      */
-    fun setLeaf(leaf: Source<Leaf>?) {
+    override fun setLeaf(leaf: Source<Leaf>?) {
         if (leaf == null) {
             Structs.clear(bytes_, 0, 4)
             Structs.setBit(bytes_, 23, 0, false)
@@ -60,7 +62,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView 
      *
      * A `null` clears it.
      */
-    fun setTwig(twig: Source<Twig>?) {
+    override fun setTwig(twig: Source<Twig>?) {
         if (twig == null) {
             Structs.clear(bytes_, 4, 4)
             Structs.setBit(bytes_, 23, 1, false)
@@ -77,7 +79,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView 
      *
      * A `null` clears it.
      */
-    fun setBud(bud: Source<Bud>?) {
+    override fun setBud(bud: Source<Bud>?) {
         if (bud == null) {
             Structs.clear(bytes_, 8, 5)
             Structs.setBit(bytes_, 23, 2, false)
@@ -94,7 +96,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView 
      *
      * A `null` clears it.
      */
-    fun setPair(pair: List<Source<Bud>>?) {
+    override fun setPair(pair: List<Source<Bud>>?) {
         if (pair == null) {
             Structs.clear(bytes_, 13, 10)
             Structs.setBit(bytes_, 23, 3, false)
@@ -106,10 +108,38 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView 
         }
     }
 
+    /**
+     * Sets the element at the `index` of the `pair` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setPairAt(index: Int, value: Bud) {
+        Edits.checkIndex(Read.bit(bytes_, 23, 3), index, 2)
+        Edits.putElement(bytes_, 13 + 5 * index, Bud.CODEC, value)
+    }
+
     /** Sets the `buds` field. */
     fun setBuds(buds: List<Source<Bud>>) {
         val writer: Writer = Writer()
         BUDS_ENCODER.encode(buds, writer)
+        bytes_ = Structs.setEntry(bytes_, 24, 2, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `buds` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setBudsAt(index: Int, value: Bud) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 24, 2, 0, bytes_.size),
+                Bud.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 24, 2, 0, writer)
     }
 
@@ -118,6 +148,34 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView 
         val writer: Writer = Writer()
         LABELS_ENCODER.encode(labels, writer)
         bytes_ = Structs.setEntry(bytes_, 24, 2, 1, writer)
+    }
+
+    /** Sets the value of the `key` of the `labels` field. */
+    fun setLabelsEntry(key: Byte, value: Bud) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 24, 2, 1, bytes_.size),
+                Scalars.U8,
+                Bud.CODEC,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 24, 2, 1, writer)
+    }
+
+    /** Removes the `key` from the `labels` field. Returns if it was in the map. */
+    fun removeLabelsEntry(key: Byte): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 24, 2, 1, bytes_.size),
+                Scalars.U8,
+                Bud.CODEC,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 24, 2, 1, writer)
+        return true
     }
 
     /**

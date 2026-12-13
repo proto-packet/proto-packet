@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Numbers.Probabilities;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ProbabilityFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields>, global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView
+public sealed partial class ProbabilityFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Probabilities.ProbabilityFields>, global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView, global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut
 {
     /// <summary>
     /// A `p8` field.
@@ -85,6 +85,36 @@ public sealed partial class ProbabilityFields : global::System.IEquatable<global
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Probability16> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Six => Six;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Probability8, global::ProtoPacket.Probability32>> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Probabilities.IOddsView> global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView.Eight => Eight;
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetOne(global::ProtoPacket.Probability8 value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetTwo(global::ProtoPacket.Probability16 value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetThree(global::ProtoPacket.Probability32 value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetFour(global::ProtoPacket.Probability8? value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetSix(global::ProtoPacket.Probability16[] value)
+    {
+        Six = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut.SetSixAt(int index, global::ProtoPacket.Probability16 value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Six, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -610,7 +640,7 @@ public readonly struct ProbabilityFieldsRef : global::ProtoPacket.Test.Numbers.P
 /// <summary>
 /// A buffer of an encoded <see cref="ProbabilityFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ProbabilityFieldsBuf : global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView
+public sealed class ProbabilityFieldsBuf : global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsView, global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -773,12 +803,64 @@ public sealed class ProbabilityFieldsBuf : global::ProtoPacket.Test.Numbers.Prob
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Numbers.Probabilities.Odds>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Numbers.Probabilities.Odds, global::ProtoPacket.Test.Numbers.Probabilities.OddsCodec>>(ref _bytes, 15, 3, 2, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, global::ProtoPacket.Probability32 value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 15, 3, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 15, 3, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Probability16 value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec>(new global::System.Span<byte>(_bytes, 8, 6), 3, index, value);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenEntry(global::ProtoPacket.Probability8 key, global::ProtoPacket.Probability32 value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 15, 3, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec, global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 15, 3, 1, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>seven</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveSevenEntry(global::ProtoPacket.Probability8 key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 15, 3, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Probability8, global::ProtoPacket.Codecs.P8Codec, global::ProtoPacket.Probability32, global::ProtoPacket.Codecs.P32Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 15, 3, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightAt(int index, global::ProtoPacket.Test.Numbers.Probabilities.Odds value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 15, 3, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Numbers.Probabilities.Odds, global::ProtoPacket.Test.Numbers.Probabilities.OddsCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 15, 3, 2, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="ProbabilityFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ProbabilityFieldsMut
+public readonly struct ProbabilityFieldsMut : global::ProtoPacket.Test.Numbers.Probabilities.IProbabilityFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -859,6 +941,14 @@ public readonly struct ProbabilityFieldsMut
     public void SetSix(global::ProtoPacket.Probability16[] value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Probability16[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec, global::ProtoPacket.Codecs.Digit3>>(_bytes.Span.Slice(8, 6), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Probability16 value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Probability16, global::ProtoPacket.Codecs.P16Codec>(_bytes.Span.Slice(8, 6), 3, index, value);
     }
 }
 
@@ -1008,4 +1098,40 @@ public interface IProbabilityFieldsView
     /// A list of plain structs of probabilities.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Probabilities.IOddsView> Eight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="ProbabilityFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IProbabilityFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.Probability8 value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Probability16 value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(global::ProtoPacket.Probability32 value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Probability8? value);
+
+    /// <summary>
+    /// Sets the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSix(global::ProtoPacket.Probability16[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSixAt(int index, global::ProtoPacket.Probability16 value);
 }

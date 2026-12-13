@@ -83,6 +83,16 @@ class VariantFieldsView(typing.Protocol):
     def three(self) -> int: ...
 
 
+class VariantFieldsViewMut(VariantFieldsView, typing.Protocol):
+    """The fields of a `VariantFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def three(self) -> int: ...
+
+    @three.setter
+    def three(self, value: int) -> None: ...
+
+
 class VariantFieldsRef(pp.StructRef[VariantFields]):
     """The encoded bytes of a `VariantFields`, read in place."""
 
@@ -212,6 +222,18 @@ class VariantMessageBuf(
     @three.setter
     def three(self, value: pp.MapView[_shapes.Shape, _shapes.ShapeView] | None) -> None:
         self._set(2, value)
+
+    def set_two_at(self, index: int, value: _shapes.ShapeView) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_entry(self, key: _shapes.Shape, value: _shapes.ShapeView) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: _shapes.Shape) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
 
 
 class _VariantFields__Codec(pps.StructCodec[VariantFields]):

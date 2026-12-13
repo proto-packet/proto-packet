@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Structs.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class NamedFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.NamedFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.NamedFields>, global::ProtoPacket.Test.Structs.Fields.INamedFieldsView
+public sealed partial class NamedFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.NamedFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.NamedFields>, global::ProtoPacket.Test.Structs.Fields.INamedFieldsView, global::ProtoPacket.Test.Structs.Fields.INamedFieldsViewMut
 {
     /// <summary>
     /// A same-file field.
@@ -345,7 +345,7 @@ public readonly struct NamedFieldsRef : global::ProtoPacket.Test.Structs.Fields.
 /// <summary>
 /// A buffer of an encoded <see cref="NamedFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class NamedFieldsBuf : global::ProtoPacket.Test.Structs.Fields.INamedFieldsView
+public sealed class NamedFieldsBuf : global::ProtoPacket.Test.Structs.Fields.INamedFieldsView, global::ProtoPacket.Test.Structs.Fields.INamedFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -441,7 +441,7 @@ public sealed class NamedFieldsBuf : global::ProtoPacket.Test.Structs.Fields.INa
 /// <summary>
 /// A mutable ref of an encoded <see cref="NamedFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct NamedFieldsMut
+public readonly struct NamedFieldsMut : global::ProtoPacket.Test.Structs.Fields.INamedFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -531,4 +531,11 @@ public interface INamedFieldsView
     /// A same-file field.
     /// </summary>
     global::ProtoPacket.Test.Structs.Fields.IGeneralFieldsView One { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="NamedFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface INamedFieldsViewMut
+{
 }

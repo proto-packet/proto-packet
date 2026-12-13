@@ -38,7 +38,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class EnumFields implements Packet, Comparable<EnumFields>, EnumFieldsView {
+public final class EnumFields
+        implements Packet, Comparable<EnumFields>, EnumFieldsView, EnumFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

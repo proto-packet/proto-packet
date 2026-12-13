@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Vector : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::ProtoPacket.Test.Structs.Plain.IVectorView
+public sealed partial class Vector : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Vector>, global::ProtoPacket.Test.Structs.Plain.IVectorView, global::ProtoPacket.Test.Structs.Plain.IVectorViewMut
 {
     /// <summary>
     /// The `x` coordinate.
@@ -40,6 +40,21 @@ public sealed partial class Vector : global::System.IEquatable<global::ProtoPack
     float global::ProtoPacket.Test.Structs.Plain.IVectorView.X => X;
     float global::ProtoPacket.Test.Structs.Plain.IVectorView.Y => Y;
     float global::ProtoPacket.Test.Structs.Plain.IVectorView.Z => Z;
+
+    void global::ProtoPacket.Test.Structs.Plain.IVectorViewMut.SetX(float value)
+    {
+        X = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IVectorViewMut.SetY(float value)
+    {
+        Y = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IVectorViewMut.SetZ(float value)
+    {
+        Z = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -413,7 +428,7 @@ public readonly struct VectorRef : global::ProtoPacket.Test.Structs.Plain.IVecto
 /// <summary>
 /// A buffer of an encoded <see cref="Vector"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class VectorBuf : global::ProtoPacket.Test.Structs.Plain.IVectorView
+public sealed class VectorBuf : global::ProtoPacket.Test.Structs.Plain.IVectorView, global::ProtoPacket.Test.Structs.Plain.IVectorViewMut
 {
     private byte[] _bytes;
 
@@ -527,7 +542,7 @@ public sealed class VectorBuf : global::ProtoPacket.Test.Structs.Plain.IVectorVi
 /// <summary>
 /// A mutable ref of an encoded <see cref="Vector"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct VectorMut
+public readonly struct VectorMut : global::ProtoPacket.Test.Structs.Plain.IVectorViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -665,4 +680,25 @@ public interface IVectorView
     /// The `z` coordinate.
     /// </summary>
     float Z { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Vector"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IVectorViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetX(float value);
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetY(float value);
+
+    /// <summary>
+    /// Sets the <c>z</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetZ(float value);
 }

@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::ProtoPacket.Test.Structs.Plain.IGlyphView
+public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Glyph>, global::ProtoPacket.Test.Structs.Plain.IGlyphView, global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut
 {
     /// <summary>
     /// The character.
@@ -40,6 +40,21 @@ public sealed partial class Glyph : global::System.IEquatable<global::ProtoPacke
     global::System.Text.Rune global::ProtoPacket.Test.Structs.Plain.IGlyphView.Character => Character;
     double global::ProtoPacket.Test.Structs.Plain.IGlyphView.Width => Width;
     global::System.Guid global::ProtoPacket.Test.Structs.Plain.IGlyphView.Id => Id;
+
+    void global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut.SetCharacter(global::System.Text.Rune value)
+    {
+        Character = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut.SetWidth(double value)
+    {
+        Width = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut.SetId(global::System.Guid value)
+    {
+        Id = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -413,7 +428,7 @@ public readonly struct GlyphRef : global::ProtoPacket.Test.Structs.Plain.IGlyphV
 /// <summary>
 /// A buffer of an encoded <see cref="Glyph"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class GlyphBuf : global::ProtoPacket.Test.Structs.Plain.IGlyphView
+public sealed class GlyphBuf : global::ProtoPacket.Test.Structs.Plain.IGlyphView, global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut
 {
     private byte[] _bytes;
 
@@ -527,7 +542,7 @@ public sealed class GlyphBuf : global::ProtoPacket.Test.Structs.Plain.IGlyphView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Glyph"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct GlyphMut
+public readonly struct GlyphMut : global::ProtoPacket.Test.Structs.Plain.IGlyphViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -665,4 +680,25 @@ public interface IGlyphView
     /// The id.
     /// </summary>
     global::System.Guid Id { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Glyph"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IGlyphViewMut
+{
+    /// <summary>
+    /// Sets the <c>character</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetCharacter(global::System.Text.Rune value);
+
+    /// <summary>
+    /// Sets the <c>width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetWidth(double value);
+
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetId(global::System.Guid value);
 }

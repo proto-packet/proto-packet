@@ -58,6 +58,11 @@ proto_packet::Error BoxedPointsBuf::set_points(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::boxing::BoxedPoint>>>(encoded_, 0, 1, 0, value);
 }
 
+template <typename S>
+proto_packet::Error BoxedPointsBuf::set_points_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::boxing::BoxedPoint>>>(proto_packet::codec::TailField(encoded_, 0, 1, 0), index, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {
