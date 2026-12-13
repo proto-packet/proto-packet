@@ -623,6 +623,16 @@ static pp_error test_messages_optional_fields_NamedFields_read(
     void *data
 );
 
+static pp_error test_messages_tags_EdgeTags_measure(const void *data, int levels, size_t *len);
+static uint8_t *test_messages_tags_EdgeTags_write(const void *data, uint8_t *p);
+static pp_error test_messages_tags_EdgeTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
 static pp_error test_messages_tags_UnorderedTags_measure(const void *data, int levels, size_t *len);
 static uint8_t *test_messages_tags_UnorderedTags_write(const void *data, uint8_t *p);
 static pp_error test_messages_tags_UnorderedTags_read(
@@ -9995,6 +10005,121 @@ const pp_type test_messages_optional_fields_NamedFields_type = {
     &test_messages_optional_fields_NamedFields_codec,
 };
 
+static pp_error test_messages_tags_EdgeTags_measure(const void *data, int levels, size_t *len) {
+    const test_messages_tags_EdgeTags *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&test_messages_tags_EdgeTags_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t high = 0;
+    size_t size = 0;
+    if (value->min.present) {
+        size += 4;
+        count++;
+    }
+    if (value->max.present) {
+        size += 4;
+        high++;
+    }
+    return pp_check_message_tags(count + high, high, size, len);
+}
+
+static uint8_t *test_messages_tags_EdgeTags_write(const void *data, uint8_t *p) {
+    const test_messages_tags_EdgeTags *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&test_messages_tags_EdgeTags_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->min.present);
+    size_t high = 0;
+    if (value->max.present) {
+        high++;
+    }
+    size_t count = pp_count_bits(bits) + high;
+    if (count == 0) {
+        return p;
+    }
+    uint8_t *q = pp_put_u64(pp_put_u16(p, (uint16_t)high), bits);
+    if (value->max.present) {
+        q = pp_put_u16(q, 65535);
+    }
+    uint8_t *ends = q;
+    q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->min.present) {
+        q = pp_put_u32(q, value->min.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->max.present) {
+        q = pp_put_u32(q, value->max.value);
+    }
+    return q;
+}
+
+static pp_error test_messages_tags_EdgeTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    test_messages_tags_EdgeTags scratch;
+    test_messages_tags_EdgeTags *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    size_t high = pp_read_u16(p);
+    uint64_t bits = pp_read_u64(p + 2);
+    if (high > 1 || (bits & ~(uint64_t)0x1) != 0) {
+        return pp_walk_read(&test_messages_tags_EdgeTags_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits) + high;
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    size_t ends_offset = 10 + 2 * high;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (n < ends_offset + first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if (high > 0 && pp_read_u16(p + 10) != 65535) {
+        return pp_walk_read(&test_messages_tags_EdgeTags_type, p, n, arena, levels, data);
+    }
+    const uint8_t *ends = p + ends_offset;
+    size_t ends_len = n - ends_offset;
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->min.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->min.value = pp_read_u32(entry.data);
+    }
+    if (high > 0) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->max.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->max.value = pp_read_u32(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec test_messages_tags_EdgeTags_codec = {
+    test_messages_tags_EdgeTags_measure,
+    test_messages_tags_EdgeTags_write,
+    test_messages_tags_EdgeTags_read,
+};
+
 static const pp_message_field test_messages_tags_EdgeTags_fields[] = {
     {"min", &test_Option_u32_type, offsetof(test_messages_tags_EdgeTags, min), 1},
     {"max", &test_Option_u32_type, offsetof(test_messages_tags_EdgeTags, max), 65535},
@@ -10014,7 +10139,7 @@ const pp_type test_messages_tags_EdgeTags_type = {
     PP_VARIABLE_SIZE,
     "messages.tags.EdgeTags",
     &test_messages_tags_EdgeTags_info,
-    NULL,
+    &test_messages_tags_EdgeTags_codec,
 };
 
 static pp_error test_messages_tags_UnorderedTags_measure(

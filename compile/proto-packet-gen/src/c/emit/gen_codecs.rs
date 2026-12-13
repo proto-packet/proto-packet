@@ -1,9 +1,12 @@
 use crate::c::{CContext, CGenerator, CMember, COptional, CType, CTypeDec, CValue};
 use crate::{FieldLayout, FieldPresence, StructLayout, message_tag_order, variant_tag_order};
-use proto_packet_tree::{MessageField, TypeDec};
+use proto_packet_tree::TypeDec;
 
 /// The statements of the body of a function, each with the levels it is in from the body.
 type CBody = Vec<(usize, String)>;
+
+/// A message field paired with its tag number.
+type CMessageField = (u16, COptional);
 
 /// A function of a codec.
 struct CCodecFunction {
@@ -59,18 +62,11 @@ impl CGenerator {
     //! The runtime calls it through the `pp_type` of the type.
 
     /// Checks if the `type_dec` has a codec.
-    ///
-    /// # Note
-    /// - A message with a tag past 64 has none, & the runtime walks its info.
     pub(crate) fn has_codec(type_dec: &CTypeDec<'_>) -> bool {
-        match type_dec.type_dec {
-            TypeDec::Struct(_) | TypeDec::Variant(_) => true,
-            TypeDec::Message(message) => message
-                .fields()
-                .iter()
-                .all(|field: &MessageField| field.tag_number().get() <= Self::MESSAGE_BIT_TAGS),
-            TypeDec::Enum(_) | TypeDec::Service(_) => false,
-        }
+        matches!(
+            type_dec.type_dec,
+            TypeDec::Struct(_) | TypeDec::Message(_) | TypeDec::Variant(_)
+        )
     }
 
     /// Writes the declarations of the functions of the codecs, so each can call any other.
@@ -541,7 +537,7 @@ impl CGenerator {
         };
         let name: &str = context.type_dec_name(type_dec);
         let members: Vec<CMember<'_>> = context.members(type_dec.type_dec);
-        let fields: Vec<(u16, COptional)> = message_tag_order(message)
+        let fields: Vec<CMessageField> = message_tag_order(message)
             .iter()
             .filter_map(|index: &usize| {
                 let member: &CMember<'_> = &members[*index];
@@ -557,11 +553,18 @@ impl CGenerator {
         ]
     }
 
+    /// Splits message `fields` in tag order into tags up to 64 and tags past 64.
+    fn split_message_fields(fields: &[CMessageField]) -> (&[CMessageField], &[CMessageField]) {
+        let split: usize =
+            fields.partition_point(|(tag, _): &CMessageField| *tag <= Self::MESSAGE_BIT_TAGS);
+        fields.split_at(split)
+    }
+
     /// Gets the body of the function that measures the message with the C `name`.
     ///
     /// # Note
     /// - A message with unknown fields is measured by the runtime, which keeps them in tag order.
-    fn message_measure(context: &CContext<'_>, name: &str, fields: &[(u16, COptional)]) -> CBody {
+    fn message_measure(context: &CContext<'_>, name: &str, fields: &[CMessageField]) -> CBody {
         let mut body: CBody = Self::measure_start(name);
         Self::push_block(
             &mut body,
@@ -571,19 +574,48 @@ impl CGenerator {
                 "return pp_walk_measure(&{name}_type, value, levels, len);"
             )],
         );
-        body.push((0, "size_t count = 0;".to_string()));
+        let (low_fields, high_fields): (&[CMessageField], &[CMessageField]) =
+            Self::split_message_fields(fields);
+        if high_fields.is_empty() {
+            body.push((0, "size_t count = 0;".to_string()));
+            body.push((0, "size_t size = 0;".to_string()));
+            for (_, value) in fields {
+                let mut lines: Vec<String> = value.value.measure(context, Some("size"));
+                lines.push("count++;".to_string());
+                Self::push_block(&mut body, 0, format!("if ({})", value.presence), lines);
+            }
+            body.push((0, "return pp_check_message(count, size, len);".to_string()));
+            return body;
+        }
+        if !low_fields.is_empty() {
+            body.push((0, "size_t count = 0;".to_string()));
+        }
+        body.push((0, "size_t high = 0;".to_string()));
         body.push((0, "size_t size = 0;".to_string()));
-        for (_, value) in fields {
+        for (_, value) in low_fields {
             let mut lines: Vec<String> = value.value.measure(context, Some("size"));
             lines.push("count++;".to_string());
             Self::push_block(&mut body, 0, format!("if ({})", value.presence), lines);
         }
-        body.push((0, "return pp_check_message(count, size, len);".to_string()));
+        for (_, value) in high_fields {
+            let mut lines: Vec<String> = value.value.measure(context, Some("size"));
+            lines.push("high++;".to_string());
+            Self::push_block(&mut body, 0, format!("if ({})", value.presence), lines);
+        }
+        let total: &str = if low_fields.is_empty() {
+            "high"
+        } else {
+            "count + high"
+        };
+        body.push((
+            0,
+            format!("return pp_check_message_tags({total}, high, size, len);"),
+        ));
         body
     }
 
     /// Gets the body of the function that writes the message with the C `name`.
-    fn message_write(context: &CContext<'_>, name: &str, fields: &[(u16, COptional)]) -> CBody {
+    fn message_write(context: &CContext<'_>, name: &str, fields: &[CMessageField]) -> CBody {
         let mut body: CBody = vec![(0, format!("const {name} *value = data;"))];
         Self::push_block(
             &mut body,
@@ -591,20 +623,62 @@ impl CGenerator {
             "if (value->unknown_fields.len > 0)".to_string(),
             vec![format!("return pp_walk_write(&{name}_type, value, p);")],
         );
-        body.push((0, "uint64_t bits = 0;".to_string()));
-        for (tag, value) in fields {
-            body.push((0, format!("bits |= pp_tag_bit({tag}, {});", value.presence)));
+        let (low_fields, high_fields): (&[CMessageField], &[CMessageField]) =
+            Self::split_message_fields(fields);
+        if high_fields.is_empty() {
+            body.push((0, "uint64_t bits = 0;".to_string()));
+            for (tag, value) in fields {
+                body.push((0, format!("bits |= pp_tag_bit({tag}, {});", value.presence)));
+            }
+            Self::push_fail(&mut body, "bits == 0", "p");
+            body.push((0, "size_t count = pp_count_bits(bits);".to_string()));
+            body.push((
+                0,
+                "uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);".to_string(),
+            ));
+            body.push((
+                0,
+                "uint8_t *q = ends + PP_END_SIZE * (count - 1);".to_string(),
+            ));
+        } else {
+            if !low_fields.is_empty() {
+                body.push((0, "uint64_t bits = 0;".to_string()));
+                for (tag, value) in low_fields {
+                    body.push((0, format!("bits |= pp_tag_bit({tag}, {});", value.presence)));
+                }
+            }
+            body.push((0, "size_t high = 0;".to_string()));
+            for (_, value) in high_fields {
+                Self::push_block(
+                    &mut body,
+                    0,
+                    format!("if ({})", value.presence),
+                    vec!["high++;".to_string()],
+                );
+            }
+            let count_expr: &str = if low_fields.is_empty() {
+                "high"
+            } else {
+                "pp_count_bits(bits) + high"
+            };
+            body.push((0, format!("size_t count = {count_expr};")));
+            Self::push_fail(&mut body, "count == 0", "p");
+            let bits_expr: &str = if low_fields.is_empty() { "0" } else { "bits" };
+            body.push((
+                0,
+                format!("uint8_t *q = pp_put_u64(pp_put_u16(p, (uint16_t)high), {bits_expr});"),
+            ));
+            for (tag, value) in high_fields {
+                Self::push_block(
+                    &mut body,
+                    0,
+                    format!("if ({})", value.presence),
+                    vec![format!("q = pp_put_u16(q, {tag});")],
+                );
+            }
+            body.push((0, "uint8_t *ends = q;".to_string()));
+            body.push((0, "q = ends + PP_END_SIZE * (count - 1);".to_string()));
         }
-        Self::push_fail(&mut body, "bits == 0", "p");
-        body.push((0, "size_t count = pp_count_bits(bits);".to_string()));
-        body.push((
-            0,
-            "uint8_t *ends = pp_put_u64(pp_put_u16(p, 0), bits);".to_string(),
-        ));
-        body.push((
-            0,
-            "uint8_t *q = ends + PP_END_SIZE * (count - 1);".to_string(),
-        ));
         if fields.len() > 1 {
             body.push((0, "size_t index = 0;".to_string()));
         }
@@ -624,29 +698,139 @@ impl CGenerator {
     /// # Note
     /// - A message with a field its type doesn't know is read by the runtime, which keeps it.
     /// - The bytes are checked in the order the runtime checks them, so the errors are the same.
-    fn message_read(context: &CContext<'_>, name: &str, fields: &[(u16, COptional)]) -> CBody {
+    fn message_read(context: &CContext<'_>, name: &str, fields: &[CMessageField]) -> CBody {
         let mut body: CBody = Self::read_start(name);
-        body.extend(Self::message_header_read(name, fields));
+        let (low_fields, high_fields): (&[CMessageField], &[CMessageField]) =
+            Self::split_message_fields(fields);
+        if high_fields.is_empty() {
+            body.extend(Self::message_header_read(name, fields));
+        } else {
+            body.extend(Self::message_header_read_high(
+                name,
+                low_fields,
+                high_fields,
+            ));
+        }
         if fields.len() > 1 {
             body.push((0, "size_t index = 0;".to_string()));
         }
         body.push((0, "pp_bytes entry;".to_string()));
-        for (position, (tag, value)) in fields.iter().enumerate() {
-            let index: &str = if fields.len() == 1 {
-                "0"
-            } else if position + 1 < fields.len() {
-                "index++"
-            } else {
-                "index"
-            };
-            let mut lines: Vec<String> = vec![format!(
-                "entry = pp_entry_at(ends, ends_len, count, first, {index});"
-            )];
-            lines.extend(value.mark.iter().cloned());
-            lines.extend(value.value.load(context, "entry.data", "entry.len", false));
+        for (position, (tag, value)) in low_fields.iter().enumerate() {
+            let index: &str = Self::message_entry_index(fields.len(), position);
+            let lines: Vec<String> = Self::message_field_read(context, value, index, false);
             Self::push_block(&mut body, 0, format!("if (pp_has_tag(bits, {tag}))"), lines);
         }
+        if high_fields.len() > 1 {
+            body.push((0, "hi = 0;".to_string()));
+        }
+        for (high_pos, (tag, value)) in high_fields.iter().enumerate() {
+            let position: usize = low_fields.len() + high_pos;
+            let index: &str = Self::message_entry_index(fields.len(), position);
+            let is_last_high: bool = high_pos + 1 == high_fields.len();
+            let advance_hi: bool = high_fields.len() > 1 && !is_last_high;
+            let lines: Vec<String> = Self::message_field_read(context, value, index, advance_hi);
+            if high_fields.len() == 1 && low_fields.is_empty() {
+                body.extend(lines.into_iter().map(|line: String| (0, line)));
+            } else if high_fields.len() == 1 {
+                Self::push_block(&mut body, 0, "if (high > 0)".to_string(), lines);
+            } else if !is_last_high {
+                let head: String = format!("if (hi < high && pp_read_u16(tags + 2 * hi) == {tag})");
+                Self::push_block(&mut body, 0, head, lines);
+            } else {
+                Self::push_block(&mut body, 0, "if (hi < high)".to_string(), lines);
+            }
+        }
         body.push((0, "return PP_OK;".to_string()));
+        body
+    }
+
+    /// Gets the index expression for a message entry at `position` out of `total` fields.
+    fn message_entry_index(total: usize, position: usize) -> &'static str {
+        if total == 1 {
+            "0"
+        } else if position + 1 < total {
+            "index++"
+        } else {
+            "index"
+        }
+    }
+
+    /// Gets the statements that read one present message field from its entry.
+    fn message_field_read(
+        context: &CContext<'_>,
+        value: &COptional,
+        index: &str,
+        advance_hi: bool,
+    ) -> Vec<String> {
+        let mut lines: Vec<String> = Vec::default();
+        if advance_hi {
+            lines.push("hi++;".to_string());
+        }
+        lines.push(format!(
+            "entry = pp_entry_at(ends, ends_len, count, first, {index});"
+        ));
+        lines.extend(value.mark.iter().cloned());
+        lines.extend(value.value.load(context, "entry.data", "entry.len", false));
+        lines
+    }
+
+    /// Gets the statements that check the header of a message with high tags.
+    fn message_header_read_high(
+        name: &str,
+        low_fields: &[CMessageField],
+        high_fields: &[CMessageField],
+    ) -> CBody {
+        let mut body: CBody = Vec::default();
+        Self::push_fail(&mut body, "n == 0", "PP_OK");
+        let header: usize = Self::MESSAGE_HEADER_SIZE;
+        Self::push_fail(&mut body, &format!("n < {header}"), "PP_ERROR_TOO_SHORT");
+        body.push((0, "size_t high = pp_read_u16(p);".to_string()));
+        let high_len: usize = high_fields.len();
+        let walk: String = format!("return pp_walk_read(&{name}_type, p, n, arena, levels, data);");
+        if low_fields.is_empty() {
+            let unknown: String = format!("high > {high_len} || pp_read_u64(p + 2) != 0");
+            Self::push_block(&mut body, 0, format!("if ({unknown})"), vec![walk.clone()]);
+            body.push((0, "size_t count = high;".to_string()));
+        } else {
+            body.push((0, "uint64_t bits = pp_read_u64(p + 2);".to_string()));
+            let known: u64 = low_fields
+                .iter()
+                .fold(0, |known: u64, (tag, _): &(u16, COptional)| {
+                    known | 1 << (tag - 1)
+                });
+            let unknown: String = if known == u64::MAX {
+                format!("high > {high_len}")
+            } else {
+                format!("high > {high_len} || (bits & ~(uint64_t)0x{known:X}) != 0")
+            };
+            Self::push_block(&mut body, 0, format!("if ({unknown})"), vec![walk.clone()]);
+            body.push((0, "size_t count = pp_count_bits(bits) + high;".to_string()));
+        }
+        Self::push_fail(&mut body, "count == 0", "PP_ERROR_INVALID_MESSAGE");
+        body.push((0, format!("size_t ends_offset = {header} + 2 * high;")));
+        body.push((0, "size_t first = PP_END_SIZE * (count - 1);".to_string()));
+        Self::push_fail(&mut body, "n < ends_offset + first", "PP_ERROR_TOO_SHORT");
+        if high_len == 1 {
+            let tag: u16 = high_fields[0].0;
+            let mismatch: String = if low_fields.is_empty() {
+                format!("pp_read_u16(p + {header}) != {tag}")
+            } else {
+                format!("high > 0 && pp_read_u16(p + {header}) != {tag}")
+            };
+            Self::push_block(&mut body, 0, format!("if ({mismatch})"), vec![walk]);
+        } else {
+            body.push((0, format!("const uint8_t *tags = p + {header};")));
+            body.push((0, "size_t hi = 0;".to_string()));
+            for (tag, _) in high_fields {
+                let head: String = format!("if (hi < high && pp_read_u16(tags + 2 * hi) == {tag})");
+                Self::push_block(&mut body, 0, head, vec!["hi++;".to_string()]);
+            }
+            Self::push_block(&mut body, 0, "if (hi != high)".to_string(), vec![walk]);
+        }
+        body.push((0, "const uint8_t *ends = p + ends_offset;".to_string()));
+        body.push((0, "size_t ends_len = n - ends_offset;".to_string()));
+        let check: &str = "PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));";
+        body.push((0, check.to_string()));
         body
     }
 
@@ -654,7 +838,7 @@ impl CGenerator {
     ///
     /// # Note
     /// - A message with a tag past the `fields` is read by the runtime.
-    fn message_header_read(name: &str, fields: &[(u16, COptional)]) -> CBody {
+    fn message_header_read(name: &str, fields: &[CMessageField]) -> CBody {
         let mut body: CBody = Vec::default();
         Self::push_fail(&mut body, "n == 0", "PP_OK");
         let header: usize = Self::MESSAGE_HEADER_SIZE;

@@ -5,6 +5,36 @@
 
 #include <stddef.h>
 
+static pp_error high_tags_SingleHigh_measure(const void *data, int levels, size_t *len);
+static uint8_t *high_tags_SingleHigh_write(const void *data, uint8_t *p);
+static pp_error high_tags_SingleHigh_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error high_tags_OnlyHighTags_measure(const void *data, int levels, size_t *len);
+static uint8_t *high_tags_OnlyHighTags_write(const void *data, uint8_t *p);
+static pp_error high_tags_OnlyHighTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
+static pp_error high_tags_MixedHighTags_measure(const void *data, int levels, size_t *len);
+static uint8_t *high_tags_MixedHighTags_write(const void *data, uint8_t *p);
+static pp_error high_tags_MixedHighTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+);
+
 static pp_error my_mod_Item_measure(const void *data, int levels, size_t *len);
 static uint8_t *my_mod_Item_write(const void *data, uint8_t *p);
 static pp_error my_mod_Item_read(
@@ -64,6 +94,501 @@ static pp_error names_Camel_read(
     int levels,
     void *data
 );
+
+static pp_error high_tags_SingleHigh_measure(const void *data, int levels, size_t *len) {
+    const high_tags_SingleHigh *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&high_tags_SingleHigh_type, value, levels, len);
+    }
+    size_t high = 0;
+    size_t size = 0;
+    if (value->first.present) {
+        size += 4;
+        high++;
+    }
+    return pp_check_message_tags(high, high, size, len);
+}
+
+static uint8_t *high_tags_SingleHigh_write(const void *data, uint8_t *p) {
+    const high_tags_SingleHigh *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&high_tags_SingleHigh_type, value, p);
+    }
+    size_t high = 0;
+    if (value->first.present) {
+        high++;
+    }
+    size_t count = high;
+    if (count == 0) {
+        return p;
+    }
+    uint8_t *q = pp_put_u64(pp_put_u16(p, (uint16_t)high), 0);
+    if (value->first.present) {
+        q = pp_put_u16(q, 65);
+    }
+    uint8_t *ends = q;
+    q = ends + PP_END_SIZE * (count - 1);
+    if (value->first.present) {
+        q = pp_put_u32(q, value->first.value);
+    }
+    return q;
+}
+
+static pp_error high_tags_SingleHigh_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    high_tags_SingleHigh scratch;
+    high_tags_SingleHigh *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    size_t high = pp_read_u16(p);
+    if (high > 1 || pp_read_u64(p + 2) != 0) {
+        return pp_walk_read(&high_tags_SingleHigh_type, p, n, arena, levels, data);
+    }
+    size_t count = high;
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    size_t ends_offset = 10 + 2 * high;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (n < ends_offset + first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    if (pp_read_u16(p + 10) != 65) {
+        return pp_walk_read(&high_tags_SingleHigh_type, p, n, arena, levels, data);
+    }
+    const uint8_t *ends = p + ends_offset;
+    size_t ends_len = n - ends_offset;
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    pp_bytes entry;
+    entry = pp_entry_at(ends, ends_len, count, first, 0);
+    value->first.present = true;
+    PP_TRY(pp_check_len(entry.len, 4));
+    value->first.value = pp_read_u32(entry.data);
+    return PP_OK;
+}
+
+static const pp_codec high_tags_SingleHigh_codec = {
+    high_tags_SingleHigh_measure,
+    high_tags_SingleHigh_write,
+    high_tags_SingleHigh_read,
+};
+
+static const pp_message_field high_tags_SingleHigh_fields[] = {
+    {"first", &Option_u32_type, offsetof(high_tags_SingleHigh, first), 65},
+};
+
+static const pp_message_info high_tags_SingleHigh_info = {
+    1,
+    high_tags_SingleHigh_fields,
+    NULL,
+    offsetof(high_tags_SingleHigh, unknown_fields),
+};
+
+const pp_type high_tags_SingleHigh_type = {
+    PP_KIND_MESSAGE,
+    sizeof(high_tags_SingleHigh),
+    _Alignof(high_tags_SingleHigh),
+    PP_VARIABLE_SIZE,
+    "high_tags.SingleHigh",
+    &high_tags_SingleHigh_info,
+    &high_tags_SingleHigh_codec,
+};
+
+static pp_error high_tags_OnlyHighTags_measure(const void *data, int levels, size_t *len) {
+    const high_tags_OnlyHighTags *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&high_tags_OnlyHighTags_type, value, levels, len);
+    }
+    size_t high = 0;
+    size_t size = 0;
+    if (value->first.present) {
+        size += 4;
+        high++;
+    }
+    if (value->second.present) {
+        PP_TRY(pp_check_string(value->second.value, &size));
+        high++;
+    }
+    if (value->last.present) {
+        size += 8;
+        high++;
+    }
+    return pp_check_message_tags(high, high, size, len);
+}
+
+static uint8_t *high_tags_OnlyHighTags_write(const void *data, uint8_t *p) {
+    const high_tags_OnlyHighTags *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&high_tags_OnlyHighTags_type, value, p);
+    }
+    size_t high = 0;
+    if (value->first.present) {
+        high++;
+    }
+    if (value->second.present) {
+        high++;
+    }
+    if (value->last.present) {
+        high++;
+    }
+    size_t count = high;
+    if (count == 0) {
+        return p;
+    }
+    uint8_t *q = pp_put_u64(pp_put_u16(p, (uint16_t)high), 0);
+    if (value->first.present) {
+        q = pp_put_u16(q, 65);
+    }
+    if (value->second.present) {
+        q = pp_put_u16(q, 100);
+    }
+    if (value->last.present) {
+        q = pp_put_u16(q, 65535);
+    }
+    uint8_t *ends = q;
+    q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->first.present) {
+        q = pp_put_u32(q, value->first.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->second.present) {
+        q = pp_put_string(q, value->second.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->last.present) {
+        q = pp_put_u64(q, value->last.value);
+    }
+    return q;
+}
+
+static pp_error high_tags_OnlyHighTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    high_tags_OnlyHighTags scratch;
+    high_tags_OnlyHighTags *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    size_t high = pp_read_u16(p);
+    if (high > 3 || pp_read_u64(p + 2) != 0) {
+        return pp_walk_read(&high_tags_OnlyHighTags_type, p, n, arena, levels, data);
+    }
+    size_t count = high;
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    size_t ends_offset = 10 + 2 * high;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (n < ends_offset + first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *tags = p + 10;
+    size_t hi = 0;
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 65) {
+        hi++;
+    }
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 100) {
+        hi++;
+    }
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 65535) {
+        hi++;
+    }
+    if (hi != high) {
+        return pp_walk_read(&high_tags_OnlyHighTags_type, p, n, arena, levels, data);
+    }
+    const uint8_t *ends = p + ends_offset;
+    size_t ends_len = n - ends_offset;
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    hi = 0;
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 65) {
+        hi++;
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->first.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->first.value = pp_read_u32(entry.data);
+    }
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 100) {
+        hi++;
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->second.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->second.value));
+    }
+    if (hi < high) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->last.present = true;
+        PP_TRY(pp_check_len(entry.len, 8));
+        value->last.value = pp_read_u64(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec high_tags_OnlyHighTags_codec = {
+    high_tags_OnlyHighTags_measure,
+    high_tags_OnlyHighTags_write,
+    high_tags_OnlyHighTags_read,
+};
+
+static const pp_message_field high_tags_OnlyHighTags_fields[] = {
+    {"first", &Option_u32_type, offsetof(high_tags_OnlyHighTags, first), 65},
+    {"second", &Option_string_type, offsetof(high_tags_OnlyHighTags, second), 100},
+    {"last", &Option_u64_type, offsetof(high_tags_OnlyHighTags, last), 65535},
+};
+
+static const pp_message_info high_tags_OnlyHighTags_info = {
+    3,
+    high_tags_OnlyHighTags_fields,
+    NULL,
+    offsetof(high_tags_OnlyHighTags, unknown_fields),
+};
+
+const pp_type high_tags_OnlyHighTags_type = {
+    PP_KIND_MESSAGE,
+    sizeof(high_tags_OnlyHighTags),
+    _Alignof(high_tags_OnlyHighTags),
+    PP_VARIABLE_SIZE,
+    "high_tags.OnlyHighTags",
+    &high_tags_OnlyHighTags_info,
+    &high_tags_OnlyHighTags_codec,
+};
+
+static pp_error high_tags_MixedHighTags_measure(const void *data, int levels, size_t *len) {
+    const high_tags_MixedHighTags *value = data;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_measure(&high_tags_MixedHighTags_type, value, levels, len);
+    }
+    size_t count = 0;
+    size_t high = 0;
+    size_t size = 0;
+    if (value->low.present) {
+        size += 4;
+        count++;
+    }
+    if (value->boundary.present) {
+        size += 1;
+        count++;
+    }
+    if (value->first_high.present) {
+        size += 4;
+        high++;
+    }
+    if (value->middle.present) {
+        PP_TRY(pp_check_string(value->middle.value, &size));
+        high++;
+    }
+    if (value->last_high.present) {
+        size += 4;
+        high++;
+    }
+    return pp_check_message_tags(count + high, high, size, len);
+}
+
+static uint8_t *high_tags_MixedHighTags_write(const void *data, uint8_t *p) {
+    const high_tags_MixedHighTags *value = data;
+    if (value->unknown_fields.len > 0) {
+        return pp_walk_write(&high_tags_MixedHighTags_type, value, p);
+    }
+    uint64_t bits = 0;
+    bits |= pp_tag_bit(1, value->low.present);
+    bits |= pp_tag_bit(64, value->boundary.present);
+    size_t high = 0;
+    if (value->first_high.present) {
+        high++;
+    }
+    if (value->middle.present) {
+        high++;
+    }
+    if (value->last_high.present) {
+        high++;
+    }
+    size_t count = pp_count_bits(bits) + high;
+    if (count == 0) {
+        return p;
+    }
+    uint8_t *q = pp_put_u64(pp_put_u16(p, (uint16_t)high), bits);
+    if (value->first_high.present) {
+        q = pp_put_u16(q, 65);
+    }
+    if (value->middle.present) {
+        q = pp_put_u16(q, 300);
+    }
+    if (value->last_high.present) {
+        q = pp_put_u16(q, 65535);
+    }
+    uint8_t *ends = q;
+    q = ends + PP_END_SIZE * (count - 1);
+    size_t index = 0;
+    if (value->low.present) {
+        q = pp_put_u32(q, value->low.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->boundary.present) {
+        q = pp_put_bool(q, value->boundary.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->first_high.present) {
+        q = pp_put_u32(q, value->first_high.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->middle.present) {
+        q = pp_put_string(q, value->middle.value);
+        pp_put_end(ends, index++, count, q);
+    }
+    if (value->last_high.present) {
+        q = pp_put_u32(q, value->last_high.value);
+    }
+    return q;
+}
+
+static pp_error high_tags_MixedHighTags_read(
+    const uint8_t *p,
+    size_t n,
+    pp_arena *arena,
+    int levels,
+    void *data
+) {
+    high_tags_MixedHighTags scratch;
+    high_tags_MixedHighTags *value = data != NULL ? data : &scratch;
+    if (levels <= 0) {
+        return PP_ERROR_NESTED_TOO_DEEP;
+    }
+    if (n == 0) {
+        return PP_OK;
+    }
+    if (n < 10) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    size_t high = pp_read_u16(p);
+    uint64_t bits = pp_read_u64(p + 2);
+    if (high > 3 || (bits & ~(uint64_t)0x8000000000000001) != 0) {
+        return pp_walk_read(&high_tags_MixedHighTags_type, p, n, arena, levels, data);
+    }
+    size_t count = pp_count_bits(bits) + high;
+    if (count == 0) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
+    size_t ends_offset = 10 + 2 * high;
+    size_t first = PP_END_SIZE * (count - 1);
+    if (n < ends_offset + first) {
+        return PP_ERROR_TOO_SHORT;
+    }
+    const uint8_t *tags = p + 10;
+    size_t hi = 0;
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 65) {
+        hi++;
+    }
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 300) {
+        hi++;
+    }
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 65535) {
+        hi++;
+    }
+    if (hi != high) {
+        return pp_walk_read(&high_tags_MixedHighTags_type, p, n, arena, levels, data);
+    }
+    const uint8_t *ends = p + ends_offset;
+    size_t ends_len = n - ends_offset;
+    PP_TRY(pp_check_ends(ends, ends_len, count - 1, first));
+    size_t index = 0;
+    pp_bytes entry;
+    if (pp_has_tag(bits, 1)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->low.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->low.value = pp_read_u32(entry.data);
+    }
+    if (pp_has_tag(bits, 64)) {
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->boundary.present = true;
+        PP_TRY(pp_check_len(entry.len, 1));
+        PP_TRY(pp_load_bool(entry.data, &value->boundary.value));
+    }
+    hi = 0;
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 65) {
+        hi++;
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->first_high.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->first_high.value = pp_read_u32(entry.data);
+    }
+    if (hi < high && pp_read_u16(tags + 2 * hi) == 300) {
+        hi++;
+        entry = pp_entry_at(ends, ends_len, count, first, index++);
+        value->middle.present = true;
+        PP_TRY(pp_load_string(entry.data, entry.len, arena, &value->middle.value));
+    }
+    if (hi < high) {
+        entry = pp_entry_at(ends, ends_len, count, first, index);
+        value->last_high.present = true;
+        PP_TRY(pp_check_len(entry.len, 4));
+        value->last_high.value = pp_read_u32(entry.data);
+    }
+    return PP_OK;
+}
+
+static const pp_codec high_tags_MixedHighTags_codec = {
+    high_tags_MixedHighTags_measure,
+    high_tags_MixedHighTags_write,
+    high_tags_MixedHighTags_read,
+};
+
+static const pp_message_field high_tags_MixedHighTags_fields[] = {
+    {"low", &Option_u32_type, offsetof(high_tags_MixedHighTags, low), 1},
+    {"boundary", &Option_bool_type, offsetof(high_tags_MixedHighTags, boundary), 64},
+    {"first_high", &Option_u32_type, offsetof(high_tags_MixedHighTags, first_high), 65},
+    {"middle", &Option_string_type, offsetof(high_tags_MixedHighTags, middle), 300},
+    {"last_high", &Option_u32_type, offsetof(high_tags_MixedHighTags, last_high), 65535},
+};
+
+static const pp_message_info high_tags_MixedHighTags_info = {
+    5,
+    high_tags_MixedHighTags_fields,
+    NULL,
+    offsetof(high_tags_MixedHighTags, unknown_fields),
+};
+
+const pp_type high_tags_MixedHighTags_type = {
+    PP_KIND_MESSAGE,
+    sizeof(high_tags_MixedHighTags),
+    _Alignof(high_tags_MixedHighTags),
+    PP_VARIABLE_SIZE,
+    "high_tags.MixedHighTags",
+    &high_tags_MixedHighTags_info,
+    &high_tags_MixedHighTags_codec,
+};
 
 static pp_error my_mod_Item_measure(const void *data, int levels, size_t *len) {
     (void)data;
@@ -625,6 +1150,22 @@ const pp_type names_Camel_type = {
     &names_Camel_codec,
 };
 
+static const pp_option_info Option_bool_info = {
+    &pp_bool_type,
+    offsetof(Option_bool, value),
+    offsetof(Option_bool, value),
+};
+
+const pp_type Option_bool_type = {
+    PP_KIND_OPTION,
+    sizeof(Option_bool),
+    _Alignof(Option_bool),
+    2,
+    "option<bool>",
+    &Option_bool_info,
+    NULL,
+};
+
 static const pp_option_info Option_names_Vec2_info = {
     &names_Vec2_type,
     offsetof(Option_names_Vec2, value),
@@ -654,6 +1195,38 @@ const pp_type Option_string_type = {
     PP_VARIABLE_SIZE,
     "option<string>",
     &Option_string_info,
+    NULL,
+};
+
+static const pp_option_info Option_u32_info = {
+    &pp_u32_type,
+    offsetof(Option_u32, value),
+    offsetof(Option_u32, value),
+};
+
+const pp_type Option_u32_type = {
+    PP_KIND_OPTION,
+    sizeof(Option_u32),
+    _Alignof(Option_u32),
+    5,
+    "option<u32>",
+    &Option_u32_info,
+    NULL,
+};
+
+static const pp_option_info Option_u64_info = {
+    &pp_u64_type,
+    offsetof(Option_u64, value),
+    offsetof(Option_u64, value),
+};
+
+const pp_type Option_u64_type = {
+    PP_KIND_OPTION,
+    sizeof(Option_u64),
+    _Alignof(Option_u64),
+    9,
+    "option<u64>",
+    &Option_u64_info,
     NULL,
 };
 
@@ -725,6 +1298,9 @@ const pp_service_info names_Lookup_info = {
 };
 
 const pp_type *const packet_types[] = {
+    &high_tags_SingleHigh_type,
+    &high_tags_OnlyHighTags_type,
+    &high_tags_MixedHighTags_type,
     &my_mod_Item_type,
     &my_mod_ModItem_type,
     &names_Vec2_type,
@@ -734,4 +1310,4 @@ const pp_type *const packet_types[] = {
     &names_Camel_type,
 };
 
-const size_t packet_type_count = 7;
+const size_t packet_type_count = 10;
