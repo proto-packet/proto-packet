@@ -165,7 +165,11 @@ unsafe impl proto_packet::io::Element for Leaf {
         super::LeafRef::validate(bytes)
     }
 
-    fn validate_elements(_bytes: &[u8]) -> Result<(), proto_packet::Error> {
+    #[inline]
+    fn validate_elements(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        if !bytes.len().is_multiple_of(4) {
+            return Err(proto_packet::Error::InvalidList);
+        }
         Ok(())
     }
 

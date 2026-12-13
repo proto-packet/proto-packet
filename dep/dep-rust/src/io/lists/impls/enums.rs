@@ -1,9 +1,10 @@
-/// Implements the source & the element of a generated enum, which is stored as its tag number.
+/// Implements the source and the element of a generated enum, which is stored as its tag number.
 ///
 /// # Note
 /// - The enum implements [Enum](crate::types::Enum), which gives its tag number.
 /// - The impls are in this macro, since a generic impl for every enum would conflict with others.
-/// - The functions name the ref & the view through the trait, since a case can be named `Ref`.
+/// - The functions name the ref and the view through the trait, since a case can be named `Ref`.
+#[doc(hidden)]
 #[macro_export]
 macro_rules! impl_enum_element {
     ($type:ty) => {

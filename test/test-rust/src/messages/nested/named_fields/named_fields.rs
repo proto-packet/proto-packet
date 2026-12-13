@@ -41,44 +41,35 @@ impl Ord for NamedFields {
                 proto_packet::support::field_len(message.five.as_deref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.one.as_ref(),
-                        other.one.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.two.as_ref(),
-                        other.two.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.three.as_ref(),
-                        other.three.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.four.as_ref(),
-                        other.four.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.five.as_deref(),
-                        other.five.as_deref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.one, &other.one)
-                    .then_with(|| Ord::cmp(&self.two, &other.two))
-                    .then_with(|| Ord::cmp(&self.three, &other.three))
-                    .then_with(|| Ord::cmp(&self.four, &other.four))
-                    .then_with(|| Ord::cmp(&self.five, &other.five))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.one.as_ref(), other.one.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(self.two.as_ref(), other.two.as_ref()),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.three.as_ref(),
+                    other.three.as_ref(),
+                ),
+                3 => {
+                    proto_packet::support::cmp_field_bytes(self.four.as_ref(), other.four.as_ref())
+                }
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.five.as_deref(),
+                    other.five.as_deref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.one, &other.one)
+                .then_with(|| Ord::cmp(&self.two, &other.two))
+                .then_with(|| Ord::cmp(&self.three, &other.three))
+                .then_with(|| Ord::cmp(&self.four, &other.four))
+                .then_with(|| Ord::cmp(&self.five, &other.five))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

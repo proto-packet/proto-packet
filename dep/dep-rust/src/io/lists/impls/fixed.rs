@@ -67,8 +67,12 @@ macro_rules! impl_fixed_element {
 
             #[inline]
             fn validate_elements(bytes: &[u8]) -> Result<(), Error> {
+                let (chunks, rest): (&[[u8; $size]], &[u8]) = bytes.as_chunks::<$size>();
+                if !rest.is_empty() {
+                    return Err(Error::InvalidList);
+                }
                 let mut is_valid: bool = true;
-                for value in bytes.as_chunks::<$size>().0 {
+                for value in chunks {
                     is_valid &= Self::is_valid_scaled(unsafe { $read(value, 0) });
                 }
                 if is_valid {

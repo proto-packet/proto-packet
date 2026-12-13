@@ -1,5 +1,5 @@
-use crate::io::{Element, EncodedEndList, ListRef, encode_to_vec};
-use crate::support::STACK_LEN;
+use crate::io::{Element, EncodedEndList, ListRef, MAX_NESTED_LEVELS, encode_to_vec};
+use crate::support::{STACK_LEN, elements_len_nested};
 use std::cmp::Ordering;
 
 /// Compares the values `a` & `b` by their encoded bytes.
@@ -48,15 +48,20 @@ where
     T: Element,
 {
     match T::SIZE {
-        Some(size) if size <= STACK_LEN => {
-            let mut a_bytes: [u8; STACK_LEN] = [0; STACK_LEN];
-            let mut b_bytes: [u8; STACK_LEN] = [0; STACK_LEN];
-            unsafe {
-                a.encode_source_unchecked(&mut a_bytes);
-                b.encode_source_unchecked(&mut b_bytes);
+        Some(size) if size <= STACK_LEN => match (a.source_len(), b.source_len()) {
+            (Ok(_), Ok(_)) => {
+                let mut a_bytes: [u8; STACK_LEN] = [0; STACK_LEN];
+                let mut b_bytes: [u8; STACK_LEN] = [0; STACK_LEN];
+                unsafe {
+                    a.encode_source_unchecked(&mut a_bytes);
+                    b.encode_source_unchecked(&mut b_bytes);
+                }
+                a_bytes[..size].cmp(&b_bytes[..size])
             }
-            a_bytes[..size].cmp(&b_bytes[..size])
-        }
+            (Ok(_), Err(_)) => Ordering::Less,
+            (Err(_), Ok(_)) => Ordering::Greater,
+            (Err(_), Err(_)) => a.cmp(b),
+        },
         _ => cmp_encoded(a, b).unwrap_or_else(|| a.cmp(b)),
     }
 }
@@ -89,35 +94,79 @@ where
     a.len().cmp(&b.len())
 }
 
-/// Compares the elements `a` & `b` of a variable size by their encoded bytes.
+/// Compares the elements `a` and `b` of a variable size by their encoded bytes.
 ///
-/// Returns `None` when an element can't be encoded.
+/// Returns `None` when neither can be encoded.
 ///
 /// # Note
-/// - The encoded bytes are the ends & then the elements, after the count when `is_counted`.
-/// - The elements of a list are counted, & no elements are no bytes.
-/// - The elements of an array aren't counted, & two arrays of a type have as many.
+/// - The encoded bytes are the ends and then the elements, after the count when `is_counted`.
+/// - The elements of a list are counted, and no elements are no bytes.
+/// - The elements of an array aren't counted, and two arrays of a type have as many.
+/// - A list or an array that can't be encoded comes after one that can.
 pub(crate) fn cmp_variable_bytes<T>(a: &[T], b: &[T], is_counted: bool) -> Option<Ordering>
 where
     T: Element,
 {
-    if is_counted {
-        let order: Ordering = cmp_counts::<T>(a.len(), b.len());
-        if order != Ordering::Equal || a.is_empty() {
-            return Some(order);
-        }
+    if is_counted && a.len() != b.len() {
+        let a_ok: bool = elements_len_nested::<T, _>(a.iter(), MAX_NESTED_LEVELS).is_ok();
+        let b_ok: bool = elements_len_nested::<T, _>(b.iter(), MAX_NESTED_LEVELS).is_ok();
+        return match (a_ok, b_ok) {
+            (true, true) => Some(cmp_counts::<T>(a.len(), b.len())),
+            (true, false) => Some(Ordering::Less),
+            (false, true) => Some(Ordering::Greater),
+            (false, false) => None,
+        };
     }
     debug_assert_eq!(a.len(), b.len());
-    match cmp_ends(a, b)? {
-        Ordering::Equal => Some(cmp_packed_bytes(a, b)),
-        order => Some(order),
+    if a.is_empty() {
+        return Some(Ordering::Equal);
+    }
+    let count_size: u64 = if is_counted {
+        ListRef::<T>::COUNT_SIZE as u64
+    } else {
+        0
+    };
+    let ends: usize = a.len() - 1;
+    let ends_size: u64 = (EncodedEndList::END_SIZE as u64).saturating_mul(ends as u64);
+    let (mut a_end, mut b_end): (u64, u64) = (ends_size, ends_size);
+    let fits_header: bool = count_size.saturating_add(ends_size) <= u64::from(u32::MAX);
+    let (mut a_ok, mut b_ok): (bool, bool) = (fits_header, fits_header);
+    let mut end_order: Ordering = Ordering::Equal;
+    for (index, (a_elem, b_elem)) in a.iter().zip(b).enumerate() {
+        if a_ok {
+            match a_elem.source_len() {
+                Ok(len) => {
+                    a_end = a_end.saturating_add(len as u64);
+                    a_ok = count_size.saturating_add(a_end) <= u64::from(u32::MAX);
+                }
+                Err(_) => a_ok = false,
+            }
+        }
+        if b_ok {
+            match b_elem.source_len() {
+                Ok(len) => {
+                    b_end = b_end.saturating_add(len as u64);
+                    b_ok = count_size.saturating_add(b_end) <= u64::from(u32::MAX);
+                }
+                Err(_) => b_ok = false,
+            }
+        }
+        if a_ok && b_ok && index < ends && end_order.is_eq() {
+            end_order = cmp_le_bytes(a_end, b_end, EncodedEndList::END_SIZE);
+        }
+    }
+    match (a_ok, b_ok) {
+        (true, true) => Some(end_order.then_with(|| cmp_packed_bytes(a, b))),
+        (true, false) => Some(Ordering::Less),
+        (false, true) => Some(Ordering::Greater),
+        (false, false) => None,
     }
 }
 
-/// Compares the counts `a` & `b` of two lists of the elements `T` by their encoded bytes.
+/// Compares the counts `a` and `b` of two lists of the elements `T` by their encoded bytes.
 ///
 /// # Note
-/// - A list without elements is no bytes, so it has no count & it is first.
+/// - A list without elements is no bytes, so it has no count and it is first.
 fn cmp_counts<T>(a: usize, b: usize) -> Ordering
 where
     T: Element,
@@ -126,27 +175,6 @@ where
         return a.min(1).cmp(&b.min(1));
     }
     cmp_le_bytes(a as u64, b as u64, ListRef::<T>::COUNT_SIZE)
-}
-
-/// Compares the ends of the variable-size elements `a` & `b`, which are as many, by their bytes.
-///
-/// Returns `None` when an element can't be encoded.
-fn cmp_ends<T>(a: &[T], b: &[T]) -> Option<Ordering>
-where
-    T: Element,
-{
-    let size: usize = EncodedEndList::END_SIZE;
-    let ends: usize = a.len().saturating_sub(1);
-    let (mut a_end, mut b_end): (u64, u64) = ((size * ends) as u64, (size * ends) as u64);
-    for (a, b) in a.iter().zip(b).take(ends) {
-        a_end += a.source_len().ok()? as u64;
-        b_end += b.source_len().ok()? as u64;
-        let order: Ordering = cmp_le_bytes(a_end, b_end, size);
-        if order != Ordering::Equal {
-            return Some(order);
-        }
-    }
-    Some(Ordering::Equal)
 }
 
 /// Compares the read elements `a` & `b` of the `T` type, in the order of the type.

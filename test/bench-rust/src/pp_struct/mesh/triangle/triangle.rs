@@ -250,7 +250,11 @@ unsafe impl proto_packet::io::Element for Triangle {
         super::TriangleRef::validate(bytes)
     }
 
+    #[inline]
     fn validate_elements(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        if !bytes.len().is_multiple_of(48) {
+            return Err(proto_packet::Error::InvalidList);
+        }
         <proto_packet::types::Float32 as proto_packet::io::Element>::validate_elements(bytes)
     }
 

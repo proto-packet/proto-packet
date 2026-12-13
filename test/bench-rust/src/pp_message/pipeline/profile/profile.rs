@@ -65,98 +65,87 @@ impl Ord for Profile {
                 proto_packet::support::field_len(message.active.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => {
-                        proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref())
-                    }
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.name.as_ref(),
-                        other.name.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.email.as_ref(),
-                        other.email.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.age.as_ref(),
-                        other.age.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.country.as_ref(),
-                        other.country.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.city.as_ref(),
-                        other.city.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.score.as_ref(),
-                        other.score.as_ref(),
-                    ),
-                    7 => proto_packet::support::cmp_field_bytes(
-                        self.level.as_ref(),
-                        other.level.as_ref(),
-                    ),
-                    8 => proto_packet::support::cmp_field_bytes(
-                        self.created.as_ref(),
-                        other.created.as_ref(),
-                    ),
-                    9 => proto_packet::support::cmp_field_bytes(
-                        self.updated.as_ref(),
-                        other.updated.as_ref(),
-                    ),
-                    10 => proto_packet::support::cmp_field_bytes(
-                        self.plan.as_ref(),
-                        other.plan.as_ref(),
-                    ),
-                    11 => proto_packet::support::cmp_field_bytes(
-                        self.visits.as_ref(),
-                        other.visits.as_ref(),
-                    ),
-                    12 => proto_packet::support::cmp_field_bytes(
-                        self.spent.as_ref(),
-                        other.spent.as_ref(),
-                    ),
-                    13 => proto_packet::support::cmp_field_bytes(
-                        self.referrer.as_ref(),
-                        other.referrer.as_ref(),
-                    ),
-                    14 => proto_packet::support::cmp_field_bytes(
-                        self.lang.as_ref(),
-                        other.lang.as_ref(),
-                    ),
-                    15 => proto_packet::support::cmp_field_bytes(
-                        self.active.as_ref(),
-                        other.active.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.id, &other.id)
-                    .then_with(|| Ord::cmp(&self.name, &other.name))
-                    .then_with(|| Ord::cmp(&self.email, &other.email))
-                    .then_with(|| Ord::cmp(&self.age, &other.age))
-                    .then_with(|| Ord::cmp(&self.country, &other.country))
-                    .then_with(|| Ord::cmp(&self.city, &other.city))
-                    .then_with(|| Ord::cmp(&self.score, &other.score))
-                    .then_with(|| Ord::cmp(&self.level, &other.level))
-                    .then_with(|| Ord::cmp(&self.created, &other.created))
-                    .then_with(|| Ord::cmp(&self.updated, &other.updated))
-                    .then_with(|| Ord::cmp(&self.plan, &other.plan))
-                    .then_with(|| Ord::cmp(&self.visits, &other.visits))
-                    .then_with(|| Ord::cmp(&self.spent, &other.spent))
-                    .then_with(|| Ord::cmp(&self.referrer, &other.referrer))
-                    .then_with(|| Ord::cmp(&self.lang, &other.lang))
-                    .then_with(|| Ord::cmp(&self.active, &other.active))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref()),
+                1 => {
+                    proto_packet::support::cmp_field_bytes(self.name.as_ref(), other.name.as_ref())
+                }
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.email.as_ref(),
+                    other.email.as_ref(),
+                ),
+                3 => proto_packet::support::cmp_field_bytes(self.age.as_ref(), other.age.as_ref()),
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.country.as_ref(),
+                    other.country.as_ref(),
+                ),
+                5 => {
+                    proto_packet::support::cmp_field_bytes(self.city.as_ref(), other.city.as_ref())
+                }
+                6 => proto_packet::support::cmp_field_bytes(
+                    self.score.as_ref(),
+                    other.score.as_ref(),
+                ),
+                7 => proto_packet::support::cmp_field_bytes(
+                    self.level.as_ref(),
+                    other.level.as_ref(),
+                ),
+                8 => proto_packet::support::cmp_field_bytes(
+                    self.created.as_ref(),
+                    other.created.as_ref(),
+                ),
+                9 => proto_packet::support::cmp_field_bytes(
+                    self.updated.as_ref(),
+                    other.updated.as_ref(),
+                ),
+                10 => {
+                    proto_packet::support::cmp_field_bytes(self.plan.as_ref(), other.plan.as_ref())
+                }
+                11 => proto_packet::support::cmp_field_bytes(
+                    self.visits.as_ref(),
+                    other.visits.as_ref(),
+                ),
+                12 => proto_packet::support::cmp_field_bytes(
+                    self.spent.as_ref(),
+                    other.spent.as_ref(),
+                ),
+                13 => proto_packet::support::cmp_field_bytes(
+                    self.referrer.as_ref(),
+                    other.referrer.as_ref(),
+                ),
+                14 => {
+                    proto_packet::support::cmp_field_bytes(self.lang.as_ref(), other.lang.as_ref())
+                }
+                15 => proto_packet::support::cmp_field_bytes(
+                    self.active.as_ref(),
+                    other.active.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.id, &other.id)
+                .then_with(|| Ord::cmp(&self.name, &other.name))
+                .then_with(|| Ord::cmp(&self.email, &other.email))
+                .then_with(|| Ord::cmp(&self.age, &other.age))
+                .then_with(|| Ord::cmp(&self.country, &other.country))
+                .then_with(|| Ord::cmp(&self.city, &other.city))
+                .then_with(|| Ord::cmp(&self.score, &other.score))
+                .then_with(|| Ord::cmp(&self.level, &other.level))
+                .then_with(|| Ord::cmp(&self.created, &other.created))
+                .then_with(|| Ord::cmp(&self.updated, &other.updated))
+                .then_with(|| Ord::cmp(&self.plan, &other.plan))
+                .then_with(|| Ord::cmp(&self.visits, &other.visits))
+                .then_with(|| Ord::cmp(&self.spent, &other.spent))
+                .then_with(|| Ord::cmp(&self.referrer, &other.referrer))
+                .then_with(|| Ord::cmp(&self.lang, &other.lang))
+                .then_with(|| Ord::cmp(&self.active, &other.active))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

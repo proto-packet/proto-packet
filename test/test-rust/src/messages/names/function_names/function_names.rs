@@ -56,59 +56,50 @@ impl Ord for FunctionNames {
                 proto_packet::support::field_len(message.into.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6, 7, 8],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.default.as_ref(),
-                        other.default.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.new.as_ref(),
-                        other.new.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.validate.as_ref(),
-                        other.validate.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.as_bytes.as_ref(),
-                        other.as_bytes.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.unknown_fields.as_ref(),
-                        other.unknown_fields.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.encode_to_vec.as_ref(),
-                        other.encode_to_vec.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.min.as_ref(),
-                        other.min.as_ref(),
-                    ),
-                    7 => proto_packet::support::cmp_field_bytes(
-                        self.into.as_ref(),
-                        other.into.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.default, &other.default)
-                    .then_with(|| Ord::cmp(&self.new, &other.new))
-                    .then_with(|| Ord::cmp(&self.validate, &other.validate))
-                    .then_with(|| Ord::cmp(&self.as_bytes, &other.as_bytes))
-                    .then_with(|| Ord::cmp(&self.unknown_fields, &other.unknown_fields))
-                    .then_with(|| Ord::cmp(&self.encode_to_vec, &other.encode_to_vec))
-                    .then_with(|| Ord::cmp(&self.min, &other.min))
-                    .then_with(|| Ord::cmp(&self.into, &other.into))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5, 6, 7, 8],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(
+                    self.default.as_ref(),
+                    other.default.as_ref(),
+                ),
+                1 => proto_packet::support::cmp_field_bytes(self.new.as_ref(), other.new.as_ref()),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.validate.as_ref(),
+                    other.validate.as_ref(),
+                ),
+                3 => proto_packet::support::cmp_field_bytes(
+                    self.as_bytes.as_ref(),
+                    other.as_bytes.as_ref(),
+                ),
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.unknown_fields.as_ref(),
+                    other.unknown_fields.as_ref(),
+                ),
+                5 => proto_packet::support::cmp_field_bytes(
+                    self.encode_to_vec.as_ref(),
+                    other.encode_to_vec.as_ref(),
+                ),
+                6 => proto_packet::support::cmp_field_bytes(self.min.as_ref(), other.min.as_ref()),
+                7 => {
+                    proto_packet::support::cmp_field_bytes(self.into.as_ref(), other.into.as_ref())
+                }
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.default, &other.default)
+                .then_with(|| Ord::cmp(&self.new, &other.new))
+                .then_with(|| Ord::cmp(&self.validate, &other.validate))
+                .then_with(|| Ord::cmp(&self.as_bytes, &other.as_bytes))
+                .then_with(|| Ord::cmp(&self.unknown_fields, &other.unknown_fields))
+                .then_with(|| Ord::cmp(&self.encode_to_vec, &other.encode_to_vec))
+                .then_with(|| Ord::cmp(&self.min, &other.min))
+                .then_with(|| Ord::cmp(&self.into, &other.into))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

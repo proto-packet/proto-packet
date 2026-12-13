@@ -26,29 +26,24 @@ impl Ord for Entry {
                 proto_packet::support::field_len(message.value.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.key.as_ref(),
-                        other.key.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.value.as_ref(),
-                        other.value.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.key, &other.key)
-                    .then_with(|| Ord::cmp(&self.value, &other.value))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.key.as_ref(), other.key.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(
+                    self.value.as_ref(),
+                    other.value.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.key, &other.key)
+                .then_with(|| Ord::cmp(&self.value, &other.value))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

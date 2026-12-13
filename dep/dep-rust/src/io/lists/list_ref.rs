@@ -1,6 +1,6 @@
 use crate::Error;
 use crate::io::{ArrayElements, BitsetRef, Element, ListIter};
-use crate::support::{check_len, decode_u32_unchecked, is_within_levels};
+use crate::support::{check_len, check_struct_len, decode_u32_unchecked, is_within_levels};
 use std::cmp::Ordering;
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
@@ -119,6 +119,7 @@ where
         if bytes.is_empty() {
             return Ok(None);
         }
+        check_struct_len(bytes.len())?;
         check_len(bytes, Self::COUNT_SIZE)?;
         let count: usize = unsafe { decode_u32_unchecked(bytes, 0) } as usize;
         if count == 0 {

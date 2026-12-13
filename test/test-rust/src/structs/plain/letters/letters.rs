@@ -192,7 +192,11 @@ unsafe impl proto_packet::io::Element for Letters {
         super::LettersRef::validate(bytes)
     }
 
+    #[inline]
     fn validate_elements(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        if !bytes.len().is_multiple_of(8) {
+            return Err(proto_packet::Error::InvalidList);
+        }
         <char as proto_packet::io::Element>::validate_elements(bytes)
     }
 

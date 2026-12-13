@@ -48,6 +48,9 @@ impl<'a> MessageValidator<'a> {
         }
         check_len(bytes, MessageRef::HIGH_TAGS_OFFSET)?;
         let high: usize = usize::from(unsafe { decode_u16_unchecked(bytes, 0) });
+        if high > usize::from(u16::MAX - MessageRef::BIT_TAGS) {
+            return Err(Error::InvalidMessage);
+        }
         validator.bits = unsafe { decode_u64_unchecked(bytes, MessageRef::BITS_OFFSET) };
         validator.low = validator.bits.count_ones() as usize;
         validator.count = validator.low + high;

@@ -26,7 +26,12 @@ where
 {
     let count: usize = elements.len();
     if T::Native::IS_BIT {
-        return Ok(BitsetRef::encoded_len_of(count));
+        let len: usize = BitsetRef::encoded_len_of(count);
+        return if len <= BitsetRef::MAX_BYTES {
+            Ok(len)
+        } else {
+            Err(Error::TooLarge)
+        };
     }
     let is_counted: bool = !is_within_levels(levels, T::Native::LEVELS);
     match ListRef::<T::Native>::PACKED_SIZE {

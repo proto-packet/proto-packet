@@ -106,7 +106,14 @@ where
     fn cmp_element_bytes(&self, other: &Self) -> Ordering {
         let order: Option<Ordering> = match T::SIZE {
             Some(_) if T::IS_BIT => None,
-            Some(size) if size > 0 => Some(cmp_packed_bytes(self, other)),
+            Some(size) if size > 0 => {
+                match (self.len().checked_mul(size), other.len().checked_mul(size)) {
+                    (Some(_), Some(_)) => Some(cmp_packed_bytes(self, other)),
+                    (Some(_), None) => Some(Ordering::Less),
+                    (None, Some(_)) => Some(Ordering::Greater),
+                    (None, None) => None,
+                }
+            }
             _ => cmp_variable_bytes(self, other, true),
         };
         order.unwrap_or_else(|| cmp_written_bytes(self, other))

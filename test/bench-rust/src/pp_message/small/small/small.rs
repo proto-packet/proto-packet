@@ -41,58 +41,49 @@ impl Ord for Small {
                 proto_packet::support::field_len(message.age.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6, 7, 8],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => {
-                        proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref())
-                    }
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.user_id.as_ref(),
-                        other.user_id.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.created.as_ref(),
-                        other.created.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.name.as_ref(),
-                        other.name.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.email.as_ref(),
-                        other.email.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.role.as_ref(),
-                        other.role.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.active.as_ref(),
-                        other.active.as_ref(),
-                    ),
-                    7 => proto_packet::support::cmp_field_bytes(
-                        self.age.as_ref(),
-                        other.age.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.id, &other.id)
-                    .then_with(|| Ord::cmp(&self.user_id, &other.user_id))
-                    .then_with(|| Ord::cmp(&self.created, &other.created))
-                    .then_with(|| Ord::cmp(&self.name, &other.name))
-                    .then_with(|| Ord::cmp(&self.email, &other.email))
-                    .then_with(|| Ord::cmp(&self.role, &other.role))
-                    .then_with(|| Ord::cmp(&self.active, &other.active))
-                    .then_with(|| Ord::cmp(&self.age, &other.age))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5, 6, 7, 8],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(self.id.as_ref(), other.id.as_ref()),
+                1 => proto_packet::support::cmp_field_bytes(
+                    self.user_id.as_ref(),
+                    other.user_id.as_ref(),
+                ),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.created.as_ref(),
+                    other.created.as_ref(),
+                ),
+                3 => {
+                    proto_packet::support::cmp_field_bytes(self.name.as_ref(), other.name.as_ref())
+                }
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.email.as_ref(),
+                    other.email.as_ref(),
+                ),
+                5 => {
+                    proto_packet::support::cmp_field_bytes(self.role.as_ref(), other.role.as_ref())
+                }
+                6 => proto_packet::support::cmp_field_bytes(
+                    self.active.as_ref(),
+                    other.active.as_ref(),
+                ),
+                7 => proto_packet::support::cmp_field_bytes(self.age.as_ref(), other.age.as_ref()),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.id, &other.id)
+                .then_with(|| Ord::cmp(&self.user_id, &other.user_id))
+                .then_with(|| Ord::cmp(&self.created, &other.created))
+                .then_with(|| Ord::cmp(&self.name, &other.name))
+                .then_with(|| Ord::cmp(&self.email, &other.email))
+                .then_with(|| Ord::cmp(&self.role, &other.role))
+                .then_with(|| Ord::cmp(&self.active, &other.active))
+                .then_with(|| Ord::cmp(&self.age, &other.age))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 

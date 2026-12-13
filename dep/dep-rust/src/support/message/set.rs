@@ -128,7 +128,12 @@ unsafe fn add_field_unchecked(
     let layout: Layout = Layout::new(bytes, count);
     let tag_size: usize = Layout::tag_size(tag);
     let added: usize = tag_size + MessageRef::END_SIZE;
-    let new_len: usize = check_struct_len(layout.len + added + value.len())?;
+    let new_len: usize = layout
+        .len
+        .checked_add(added)
+        .and_then(|len: usize| len.checked_add(value.len()))
+        .ok_or(Error::TooLarge)
+        .and_then(check_struct_len)?;
     let start: usize = layout.start(bytes, index);
     let at: usize = layout.ends + start;
 
@@ -149,7 +154,10 @@ unsafe fn add_field_unchecked(
 fn add_first_field(bytes: &mut Vec<u8>, tag: u16, value: &[u8]) -> Result<(), Error> {
     let is_bit: bool = MessageRef::is_bit_tag(tag);
     let high: u16 = u16::from(!is_bit);
-    let len: usize = check_struct_len(MessageRef::header_size(1, usize::from(high)) + value.len())?;
+    let len: usize = MessageRef::header_size(1, usize::from(high))
+        .checked_add(value.len())
+        .ok_or(Error::TooLarge)
+        .and_then(check_struct_len)?;
     reserve(bytes, len)?;
     bytes.extend_from_slice(&high.to_le_bytes());
     if is_bit {

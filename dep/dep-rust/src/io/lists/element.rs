@@ -102,7 +102,11 @@ pub unsafe trait Element: Source<Native = Self> + Ord + Sized + 'static {
         if let Some(size) = Self::SIZE
             && size > 0
         {
-            for element in bytes.chunks_exact(size) {
+            let chunks = bytes.chunks_exact(size);
+            if !chunks.remainder().is_empty() {
+                return Err(Error::InvalidList);
+            }
+            for element in chunks {
                 Self::validate_element(element)?;
             }
         }

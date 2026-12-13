@@ -163,7 +163,7 @@ self.value.as_slice()
     /// - A case without a value has no bytes to compare.
     fn gen_variant_ord(&self, context: &VariantContext) -> ImplBlock {
         let cmp_tags = |a: &str, b: &str| format!("{}::cmp_tags({a}, {b})", Self::SUPPORT);
-        let unrecognized: MatchCase = MatchCase::from(format!(
+        let encodable_unrecognized: MatchCase = MatchCase::from(format!(
             "({}, {})",
             self.unrecognized_pattern("a"),
             self.unrecognized_pattern("b")
@@ -172,7 +172,7 @@ self.value.as_slice()
             "{}.then_with(|| Ord::cmp(&a.value, &b.value))",
             cmp_tags("a.tag_number", "b.tag_number")
         ));
-        let value = |case: &VariantCaseContext| {
+        let encodable_value = |case: &VariantCaseContext| {
             let (a, b): (String, String) =
                 (self.case_pattern(case, "a"), self.case_pattern(case, "b"));
             MatchCase::from(format!("({a}, {b})")).with_literal(format!(
@@ -187,19 +187,65 @@ self.value.as_slice()
             MatchCase::from(format!("({pattern}, {pattern})"))
                 .with_literal(format!("{}::Equal", Self::ORDERING))
         };
-        let mut by_cases: MatchStatement =
-            self.variant_case_match(context, "(self, other)", Some(unrecognized), value, empty);
+        let mut by_bytes: MatchStatement = self.variant_case_match(
+            context,
+            "(self, other)",
+            Some(encodable_unrecognized),
+            encodable_value,
+            empty,
+        );
         if !context.is_without_cases() {
-            by_cases.add_match_case(
+            by_bytes.add_match_case(
                 MatchCase::from("_")
                     .with_literal(cmp_tags("self.tag_number()", "other.tag_number()")),
             );
         }
+
+        let unencodable_unrecognized: MatchCase = MatchCase::from(format!(
+            "({}, {})",
+            self.unrecognized_pattern("a"),
+            self.unrecognized_pattern("b")
+        ))
+        .with_literal(
+            "Ord::cmp(&a.tag_number, &b.tag_number).then_with(|| Ord::cmp(&a.value, &b.value))",
+        );
+        let unencodable_value = |case: &VariantCaseContext| {
+            let (a, b): (String, String) =
+                (self.case_pattern(case, "a"), self.case_pattern(case, "b"));
+            MatchCase::from(format!("({a}, {b})")).with_literal("Ord::cmp(a, b)")
+        };
+        let mut by_cases: MatchStatement = self.variant_case_match(
+            context,
+            "(self, other)",
+            Some(unencodable_unrecognized),
+            unencodable_value,
+            empty,
+        );
+        if !context.is_without_cases() {
+            by_cases.add_match_case(
+                MatchCase::from("_")
+                    .with_literal("Ord::cmp(&self.tag_number(), &other.tag_number())"),
+            );
+        }
+
+        let order: MatchStatement = MatchStatement::from(format!(
+            "({0}::Source::source_len(self).is_ok(), {0}::Source::source_len(other).is_ok())",
+            Self::IO
+        ))
+        .with_match_case(MatchCase::from("(true, true)").with_statement(by_bytes))
+        .with_match_case(
+            MatchCase::from("(true, false)").with_literal(format!("{}::Less", Self::ORDERING)),
+        )
+        .with_match_case(
+            MatchCase::from("(false, true)").with_literal(format!("{}::Greater", Self::ORDERING)),
+        )
+        .with_match_case(MatchCase::from("(false, false)").with_statement(by_cases));
+
         let signature: Signature = Signature::from("cmp")
             .with_receiver(Receiver::Borrowed)
             .with_param(Var::from(("other", "&Self")))
             .with_result(Self::ORDERING);
-        let cmp: Function = Function::from(signature).with_statement(by_cases);
+        let cmp: Function = Function::from(signature).with_statement(order);
         ImplBlock::from(self.form_ident(context, Form::Native))
             .with_for_trait("Ord")
             .with_function(cmp)

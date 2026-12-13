@@ -218,6 +218,7 @@ where
         Q: Lookup<K> + ?Sized,
     {
         let index: usize = key.index_in(self.keys())?;
+        debug_assert!(index < self.len());
         Some(unsafe { self.values().read_unchecked(index) })
     }
 

@@ -1,6 +1,7 @@
 use crate::io::MAX_NESTED_LEVELS;
 use serde::de::Error;
 use std::cell::Cell;
+use std::marker::PhantomData;
 
 thread_local! {
     /// The levels of the values that are being deserialized on the thread.
@@ -15,7 +16,7 @@ thread_local! {
 /// - A value read through serde has the levels a reader of its encoding allows.
 #[must_use]
 pub(crate) struct Level {
-    _private: (),
+    _not_send: PhantomData<*const ()>,
 }
 
 impl Level {
@@ -34,7 +35,9 @@ impl Level {
                 return Err(E::custom(crate::Error::NestedTooDeep));
             }
             levels.set(levels.get() + 1);
-            Ok(Self { _private: () })
+            Ok(Self {
+                _not_send: PhantomData,
+            })
         })
     }
 }

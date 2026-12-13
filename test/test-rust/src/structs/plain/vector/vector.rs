@@ -220,7 +220,11 @@ unsafe impl proto_packet::io::Element for Vector {
         super::VectorRef::validate(bytes)
     }
 
+    #[inline]
     fn validate_elements(bytes: &[u8]) -> Result<(), proto_packet::Error> {
+        if !bytes.len().is_multiple_of(12) {
+            return Err(proto_packet::Error::InvalidList);
+        }
         <proto_packet::types::Float32 as proto_packet::io::Element>::validate_elements(bytes)
     }
 

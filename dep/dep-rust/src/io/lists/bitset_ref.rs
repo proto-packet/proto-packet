@@ -19,6 +19,12 @@ pub struct BitsetRef<'a> {
 impl BitsetRef<'_> {
     //! Validation
 
+    /// The most bytes an encoded bitset can have so its bit count fits in `usize`.
+    pub(crate) const MAX_BYTES: usize = usize::MAX / 8;
+
+    /// The most bits a bitset can hold so its encoded length is at most [Self::MAX_BYTES].
+    pub(crate) const MAX_BITS: usize = Self::MAX_BYTES * 8 - 1;
+
     /// Validates the `bytes` of a bitset.
     ///
     /// # Errors
@@ -32,7 +38,7 @@ impl BitsetRef<'_> {
         if last == 0 || bytes == [1] {
             return Err(Error::InvalidBitPadding);
         }
-        if bytes.len() > usize::MAX / 8 {
+        if bytes.len() > Self::MAX_BYTES {
             return Err(Error::TooLarge);
         }
         Ok(())

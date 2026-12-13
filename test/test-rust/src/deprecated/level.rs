@@ -72,7 +72,7 @@ impl Level {
     }
 }
 
-impl proto_packet::types::Enum for Level {
+unsafe impl proto_packet::types::Enum for Level {
     fn from_tag_number(tag_number: std::num::NonZeroU16) -> Self {
         Self::from_tag_number(tag_number)
     }

@@ -433,13 +433,16 @@ impl<'a> MessageRef<'a> {
     /// - The `index` is the number of high tags of the type that are less than the `tag`.
     ///
     /// # Safety
-    /// The value of the field must be a valid `T`.
+    /// - The `tag` must not be 0.
+    /// - The value of the field must be a valid `T`.
     #[inline]
     #[must_use]
     pub unsafe fn read_unchecked<T>(&self, tag: u16, index: usize) -> Option<T::Ref<'a>>
     where
         T: Element,
     {
+        debug_assert!(tag != 0);
+
         self.field_branchless(tag, index)
             .map(|field: FieldRef<'a>| unsafe { field.read_unchecked::<T>() })
     }
@@ -450,13 +453,16 @@ impl<'a> MessageRef<'a> {
     /// - The `index` is the number of high tags of the type that are less than the `tag`.
     ///
     /// # Safety
-    /// The value of the field must be a valid `T`.
+    /// - The `tag` must not be 0.
+    /// - The value of the field must be a valid `T`.
     #[inline]
     #[must_use]
     pub unsafe fn decode_unchecked<T>(&self, tag: u16, index: usize) -> Option<T>
     where
         T: Element,
     {
+        debug_assert!(tag != 0);
+
         self.field_near(tag, index)
             .map(|field: FieldRef<'a>| unsafe { field.decode_unchecked::<T>() })
     }
@@ -467,13 +473,16 @@ impl<'a> MessageRef<'a> {
     /// - The `index` is the number of high tags of the type that are less than the `tag`.
     ///
     /// # Safety
-    /// The value of the field must be a valid `T`.
+    /// - The `tag` must not be 0.
+    /// - The value of the field must be a valid `T`.
     #[inline]
     #[must_use]
     pub unsafe fn decode_boxed_unchecked<T>(&self, tag: u16, index: usize) -> Option<Box<T>>
     where
         T: Element,
     {
+        debug_assert!(tag != 0);
+
         self.field_near(tag, index)
             .map(|field: FieldRef<'a>| unsafe { field.decode_boxed_unchecked::<T>() })
     }

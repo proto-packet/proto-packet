@@ -38,54 +38,50 @@ impl Ord for LogEntry {
                 proto_packet::support::field_len(message.user_agent.as_ref())?,
             ])
         };
-        match (lens(self), lens(other)) {
-            (Ok(a), Ok(b)) => proto_packet::support::cmp_messages(
-                &[1, 2, 3, 4, 5, 6, 7],
-                (&a, &self.unknown_fields_),
-                (&b, &other.unknown_fields_),
-                |index: usize| match index {
-                    0 => proto_packet::support::cmp_field_bytes(
-                        self.timestamp.as_ref(),
-                        other.timestamp.as_ref(),
-                    ),
-                    1 => proto_packet::support::cmp_field_bytes(
-                        self.address.as_ref(),
-                        other.address.as_ref(),
-                    ),
-                    2 => proto_packet::support::cmp_field_bytes(
-                        self.method.as_ref(),
-                        other.method.as_ref(),
-                    ),
-                    3 => proto_packet::support::cmp_field_bytes(
-                        self.path.as_ref(),
-                        other.path.as_ref(),
-                    ),
-                    4 => proto_packet::support::cmp_field_bytes(
-                        self.status.as_ref(),
-                        other.status.as_ref(),
-                    ),
-                    5 => proto_packet::support::cmp_field_bytes(
-                        self.size.as_ref(),
-                        other.size.as_ref(),
-                    ),
-                    6 => proto_packet::support::cmp_field_bytes(
-                        self.user_agent.as_ref(),
-                        other.user_agent.as_ref(),
-                    ),
-                    _ => std::cmp::Ordering::Equal,
-                },
-            ),
-            _ => proto_packet::support::cmp_encoded(self, other).unwrap_or_else(|| {
-                Ord::cmp(&self.timestamp, &other.timestamp)
-                    .then_with(|| Ord::cmp(&self.address, &other.address))
-                    .then_with(|| Ord::cmp(&self.method, &other.method))
-                    .then_with(|| Ord::cmp(&self.path, &other.path))
-                    .then_with(|| Ord::cmp(&self.status, &other.status))
-                    .then_with(|| Ord::cmp(&self.size, &other.size))
-                    .then_with(|| Ord::cmp(&self.user_agent, &other.user_agent))
-                    .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
-            }),
-        }
+        proto_packet::support::cmp_messages(
+            &[1, 2, 3, 4, 5, 6, 7],
+            (lens(self).ok().as_ref(), &self.unknown_fields_),
+            (lens(other).ok().as_ref(), &other.unknown_fields_),
+            |index: usize| match index {
+                0 => proto_packet::support::cmp_field_bytes(
+                    self.timestamp.as_ref(),
+                    other.timestamp.as_ref(),
+                ),
+                1 => proto_packet::support::cmp_field_bytes(
+                    self.address.as_ref(),
+                    other.address.as_ref(),
+                ),
+                2 => proto_packet::support::cmp_field_bytes(
+                    self.method.as_ref(),
+                    other.method.as_ref(),
+                ),
+                3 => {
+                    proto_packet::support::cmp_field_bytes(self.path.as_ref(), other.path.as_ref())
+                }
+                4 => proto_packet::support::cmp_field_bytes(
+                    self.status.as_ref(),
+                    other.status.as_ref(),
+                ),
+                5 => {
+                    proto_packet::support::cmp_field_bytes(self.size.as_ref(), other.size.as_ref())
+                }
+                6 => proto_packet::support::cmp_field_bytes(
+                    self.user_agent.as_ref(),
+                    other.user_agent.as_ref(),
+                ),
+                _ => std::cmp::Ordering::Equal,
+            },
+        )
+        .unwrap_or_else(|| {
+            Ord::cmp(&self.timestamp, &other.timestamp)
+                .then_with(|| Ord::cmp(&self.address, &other.address))
+                .then_with(|| Ord::cmp(&self.method, &other.method))
+                .then_with(|| Ord::cmp(&self.path, &other.path))
+                .then_with(|| Ord::cmp(&self.status, &other.status))
+                .then_with(|| Ord::cmp(&self.size, &other.size))
+                .then_with(|| Ord::cmp(&self.user_agent, &other.user_agent))
+                .then_with(|| Ord::cmp(&self.unknown_fields_, &other.unknown_fields_))
+        })
     }
 }
 
