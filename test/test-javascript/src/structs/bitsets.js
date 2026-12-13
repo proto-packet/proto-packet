@@ -169,6 +169,18 @@ export class BitsetFieldsBuf extends BitsetFieldsMut {
   set four(value) {
     this.$setTail(1, 3, 3, mapBitsetBitset, value);
   }
+
+  setThreeAt(index, value) {
+    this.$editTail(1, 3, 2, pp.listWithElement(listBitset, index, value));
+  }
+
+  setFourEntry(key, value) {
+    this.$editTail(1, 3, 3, pp.mapWithEntry(mapBitsetBitset, key, value));
+  }
+
+  removeFourEntry(key) {
+    return this.$editTail(1, 3, 3, pp.mapWithoutEntry(mapBitsetBitset, key));
+  }
 }
 
 /**

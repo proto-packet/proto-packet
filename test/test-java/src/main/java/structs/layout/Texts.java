@@ -32,7 +32,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Texts implements Packet, Comparable<Texts>, TextsView {
+public final class Texts implements Packet, Comparable<Texts>, TextsView, TextsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

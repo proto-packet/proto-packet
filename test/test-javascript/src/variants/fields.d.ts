@@ -45,6 +45,12 @@ export interface VariantFieldsView {
   readonly three: number;
 }
 
+/** The fields of {@link VariantFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface VariantFieldsViewMut extends VariantFieldsView {
+  /** A field after the variant fields. */
+  three: number;
+}
+
 /** A ref of an encoded {@link VariantFields}, which reads each field when it is got. */
 export declare class VariantFieldsRef extends pp.PacketRef<VariantFields> implements VariantFieldsView {
   protected get $type(): pp.Struct<VariantFields, VariantFieldsRef>;
@@ -152,4 +158,22 @@ export declare class VariantMessageBuf extends VariantMessageRef {
 
   get three(): pp.MapView<Shape, ShapeRef, ShapeRef> | undefined;
   set three(value: pp.Build<Map<Shape, Shape>> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setTwoAt(index: number, value: pp.Build<Shape>): void;
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: Shape, value: pp.Build<Shape>): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Shape): boolean;
 }

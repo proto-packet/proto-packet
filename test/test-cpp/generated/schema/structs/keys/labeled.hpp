@@ -74,6 +74,13 @@ inline proto_packet::Error LabeledBuf::set_number(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline proto_packet::Error LabeledViewMut::set_number(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->number, value);
+    }
+    return encoded_.set_number(value);
+}
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {

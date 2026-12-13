@@ -89,7 +89,7 @@ impl Getter {
             Form::Ref | Form::Buf | Form::Mut => {
                 self.ref_type = format!("{}{suffix}", generator.view_ref_type(file, type_tag));
             }
-            Form::Builder => {}
+            Form::Builder | Form::ViewMut => {}
         }
         self
     }
@@ -159,7 +159,7 @@ impl KotlinGenerator {
         for form in Form::of(type_dec) {
             let mut file: KotlinFile<'a> =
                 KotlinFile::new(context, package.clone(), form.name(type_name.as_str()));
-            if *form != Form::View {
+            if !matches!(form, Form::View | Form::ViewMut) {
                 file.add_nested(Self::COMPANION);
             }
             let code: String = match type_dec {
@@ -206,7 +206,7 @@ impl KotlinGenerator {
         form: Form,
     ) -> ValueKind {
         match form {
-            Form::View | Form::Ref => Self::NO_KIND,
+            Form::View | Form::Ref | Form::ViewMut => Self::NO_KIND,
             Form::Buf | Form::Mut | Form::Builder => {
                 self.builder_kind(file, encoders, hint, type_tag)
             }

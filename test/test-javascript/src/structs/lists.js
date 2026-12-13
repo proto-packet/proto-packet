@@ -279,6 +279,38 @@ export class ListFieldsBuf extends ListFieldsMut {
   set eight(value) {
     this.$setTail(1, 7, 7, listEmpty, value);
   }
+
+  setOneAt(index, value) {
+    this.$editTail(1, 7, 0, pp.listWithElement(listU32, index, value));
+  }
+
+  setTwoAt(index, value) {
+    this.$editTail(1, 7, 1, pp.listWithElement(listBool, index, value));
+  }
+
+  setThreeAt(index, value) {
+    this.$editTail(1, 7, 2, pp.listWithElement(listString, index, value));
+  }
+
+  setFourAt(index, value) {
+    this.$editTail(1, 7, 3, pp.listWithElement(listPoint, index, value));
+  }
+
+  setFiveAt(index, value) {
+    this.$editTail(1, 7, 4, pp.listWithElement(listSpecialTypes, index, value));
+  }
+
+  setSixAt(index, value) {
+    this.$editTail(1, 7, 5, pp.listWithElement(listBytes, index, value));
+  }
+
+  setSevenAt(index, value) {
+    this.$editTail(1, 7, 6, pp.listWithElement(listU16, index, value), 0, 0);
+  }
+
+  setEightAt(index, value) {
+    this.$editTail(1, 7, 7, pp.listWithElement(listEmpty, index, value));
+  }
 }
 
 /**
@@ -370,5 +402,9 @@ export class TreeBuf extends TreeMut {
 
   set children(value) {
     this.$setTail(4, 0, 0, listTree, value);
+  }
+
+  setChildrenAt(index, value) {
+    this.$editTail(4, 0, 0, pp.listWithElement(listTree, index, value));
   }
 }

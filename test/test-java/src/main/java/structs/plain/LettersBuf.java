@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Letters}: its bytes, which its setters rewrite.
  */
-public final class LettersBuf implements LettersView {
+public final class LettersBuf implements LettersView, LettersViewMut {
     private byte[] bytes;
 
     private LettersBuf(byte[] bytes) {

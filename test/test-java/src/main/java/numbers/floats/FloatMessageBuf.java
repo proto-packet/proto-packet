@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Messages;
 import io.github.protopacket.codec.Scalars;
@@ -149,6 +150,24 @@ public final class FloatMessageBuf implements FloatMessageView {
      */
     public void clearThree() {
         this.bytes = Messages.setField(this.bytes, 3, null);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Float128 value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 3),
+                        Scalars.F128,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 3, writer);
     }
 
     /**

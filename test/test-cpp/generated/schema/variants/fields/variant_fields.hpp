@@ -91,6 +91,13 @@ inline proto_packet::Error VariantFieldsBuf::set_three(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline proto_packet::Error VariantFieldsViewMut::set_three(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
 } // namespace variants::fields
 
 namespace proto_packet::codec {

@@ -1,6 +1,7 @@
 use crate::FieldLayout;
 use crate::python::{
-    FieldPlan, ModuleContext, ModuleSections, PyCode, PyType, PythonGenerator, StructPlan,
+    ElementField, ElementSet, FieldPlan, ModuleContext, ModuleSections, PyCode, PyType,
+    PythonGenerator, StructPlan,
 };
 use proto_packet_tree::{Message, MessageField, TypeDec, Variant, VariantCase, WithTypeTag};
 
@@ -23,10 +24,12 @@ struct FormField {
 impl PythonGenerator {
     //! Gen Forms
 
-    /// Adds the forms of the struct of the `plan` to the `sections`: `View`, `Ref`, `Mut` & `Buf`.
+    /// Adds the forms of the struct of the `plan` to the `sections`: `View`, `ViewMut`, `Ref`, `Mut`
+    /// & `Buf`.
     ///
     /// # Note
     /// - The `Mut` sets the fields in whole bytes & the bits, & the `Buf` sets the tail too.
+    /// - The `Mut` sets an element of an array in whole bytes, & the `Buf` of the tail too.
     pub(crate) fn gen_struct_forms(
         &self,
         context: &ModuleContext<'_>,
@@ -51,7 +54,21 @@ impl PythonGenerator {
                 matches!(plan.fields[field.index].layout, FieldLayout::Tail { .. })
             });
         let all: Vec<&FormField> = fields.iter().collect();
+        let arrays: Vec<ElementField<'_>> = self.struct_element_fields(plan, true);
+        let collections: Vec<ElementField<'_>> = self.struct_element_fields(plan, false);
         sections.forms.push(self.view_class(class, &all, type_dec));
+        sections.forms.push(self.form_class(
+            format!("{class}ViewMut"),
+            &[format!("{class}View"), "typing.Protocol".to_string()],
+            format!(
+                "The fields of a `{class}` that are set in place, which its `Mut` & its `Buf` set."
+            ),
+            type_dec,
+            |code: &mut PyCode| {
+                self.add_protocol_setters(code, &fixed);
+                self.add_element_setters(context, code, &arrays, ElementSet::Protocol);
+            },
+        ));
         sections.forms.push(self.form_class(
             format!("{class}Ref"),
             &[format!("pp.StructRef[{class}]")],
@@ -66,7 +83,10 @@ impl PythonGenerator {
                 "The encoded bytes of a `{class}` that can change, whose fixed-size fields are set."
             ),
             type_dec,
-            |code: &mut PyCode| self.add_setters(code, &fixed),
+            |code: &mut PyCode| {
+                self.add_setters(code, &fixed);
+                self.add_element_setters(context, code, &arrays, ElementSet::InPlace);
+            },
         ));
         sections.forms.push(self.form_class(
             format!("{class}Buf"),
@@ -76,7 +96,10 @@ impl PythonGenerator {
             ],
             format!("The owned encoded bytes of a `{class}`, whose fields are set."),
             type_dec,
-            |code: &mut PyCode| self.add_setters(code, &tail),
+            |code: &mut PyCode| {
+                self.add_setters(code, &tail);
+                self.add_element_setters(context, code, &collections, ElementSet::Rewritten);
+            },
         ));
     }
 
@@ -101,6 +124,7 @@ impl PythonGenerator {
             })
             .collect();
         let all: Vec<&FormField> = fields.iter().collect();
+        let collections: Vec<ElementField<'_>> = self.message_element_fields(message);
         sections.forms.push(self.view_class(&class, &all, type_dec));
         sections.forms.push(self.form_class(
             format!("{class}Ref"),
@@ -117,7 +141,10 @@ impl PythonGenerator {
             ],
             format!("The owned encoded bytes of a `{class}`, whose fields are set."),
             type_dec,
-            |code: &mut PyCode| self.add_setters(code, &all),
+            |code: &mut PyCode| {
+                self.add_setters(code, &all);
+                self.add_element_setters(context, code, &collections, ElementSet::Rewritten);
+            },
         ));
     }
 
@@ -219,12 +246,25 @@ impl PythonGenerator {
         )
     }
 
+    /// Adds the getter & the setter of each of the `fields` to the `code`, as members of a protocol.
+    fn add_protocol_setters(&self, code: &mut PyCode, fields: &[&FormField]) {
+        let none: PyType = PyType::name("None");
+        for field in fields {
+            code.blank();
+            code.line("@property");
+            code.method_header(field.attr.as_str(), None, &field.view_type, ": ...");
+            code.blank();
+            code.line(format!("@{}.setter", field.attr));
+            code.method_header(field.attr.as_str(), Some(&field.view_type), &none, ": ...");
+        }
+    }
+
     /// Gets the class of a form with the `name`, the `bases` & the `docs`, whose members the
     /// `body` adds.
     ///
     /// # Note
     /// - A form of a deprecated type is deprecated too.
-    /// - A form has no slots of its own, but a `View` is a protocol, which has no slots.
+    /// - A form has no slots of its own, but a `View` & a `ViewMut` are protocols, which have none.
     fn form_class<F>(
         &self,
         name: String,
@@ -240,7 +280,7 @@ impl PythonGenerator {
         code.class_header(name.as_str(), bases);
         code.indent();
         self.add_made_class_docs(&mut code, docs, type_dec);
-        if bases != ["typing.Protocol"] {
+        if !bases.iter().any(|base: &String| base == "typing.Protocol") {
             code.blank();
             code.line("__slots__ = ()");
         }

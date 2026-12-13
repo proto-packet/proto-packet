@@ -305,6 +305,37 @@ func (m HalvesMut) SetB(v protopacket.Float16) error {
 	return nil
 }
 
+// HalvesViewMut sets the fixed-size fields of a [Halves], of its buf or of its mut.
+type HalvesViewMut interface {
+	// SetA sets the field `a`.
+	SetA(v protopacket.Float16) error
+
+	// SetB sets the field `b`.
+	SetB(v protopacket.Float16) error
+}
+
+// HalvesViewMutOf gets the view mut of the struct, which sets its fields.
+func HalvesViewMutOf(v *Halves) HalvesViewMut {
+	return nativeHalves{v: v}
+}
+
+// nativeHalves sets the fields of a [Halves], as a [HalvesViewMut].
+type nativeHalves struct {
+	v *Halves
+}
+
+// SetA sets the field `a`.
+func (n nativeHalves) SetA(v protopacket.Float16) error {
+	n.v.A = v
+	return nil
+}
+
+// SetB sets the field `b`.
+func (n nativeHalves) SetB(v protopacket.Float16) error {
+	n.v.B = v
+	return nil
+}
+
 // A plain struct of `f128` values.
 //
 //	struct Quads {
@@ -601,6 +632,37 @@ func (m QuadsMut) SetB(v protopacket.Float128) error {
 		return err
 	}
 	copy(m[16:32], value)
+	return nil
+}
+
+// QuadsViewMut sets the fixed-size fields of a [Quads], of its buf or of its mut.
+type QuadsViewMut interface {
+	// SetA sets the field `a`.
+	SetA(v protopacket.Float128) error
+
+	// SetB sets the field `b`.
+	SetB(v protopacket.Float128) error
+}
+
+// QuadsViewMutOf gets the view mut of the struct, which sets its fields.
+func QuadsViewMutOf(v *Quads) QuadsViewMut {
+	return nativeQuads{v: v}
+}
+
+// nativeQuads sets the fields of a [Quads], as a [QuadsViewMut].
+type nativeQuads struct {
+	v *Quads
+}
+
+// SetA sets the field `a`.
+func (n nativeQuads) SetA(v protopacket.Float128) error {
+	n.v.A = v
+	return nil
+}
+
+// SetB sets the field `b`.
+func (n nativeQuads) SetB(v protopacket.Float128) error {
+	n.v.B = v
 	return nil
 }
 
@@ -1618,6 +1680,170 @@ func (b *FloatFieldsBuf) SetTen(v []Quads) error {
 	return nil
 }
 
+// SetSixAt sets the element at the index of the field `six`, in place.
+func (b *FloatFieldsBuf) SetSixAt(i int, v protopacket.Float128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 36, 2, 16, i, value)
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (b *FloatFieldsBuf) SetFiveAt(i int, v protopacket.Float16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[69:], 5, 0)
+	edited, err := protopacket.ListWithElement(field, 2, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// AddSevenElement adds the value to the field `seven`, & gets if it is new.
+func (b *FloatFieldsBuf) AddSevenElement(v protopacket.Float16) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Float16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[69:], 5, 1)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, 2, protopacket.ReadFloat16, protopacket.Float16.Compare), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveSevenElement removes the value from the field `seven`, & gets if it was there.
+func (b *FloatFieldsBuf) RemoveSevenElement(v protopacket.Float16) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Float16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[69:], 5, 1)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, 2, protopacket.ReadFloat16, protopacket.Float16.Compare), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetEightEntry sets the value of the key of the field `eight`.
+func (b *FloatFieldsBuf) SetEightEntry(k protopacket.Float128, v protopacket.Float16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float128(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Float16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[69:], 5, 2)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 16, 2, protopacket.ReadFloat128, protopacket.ReadFloat16, protopacket.Float128.Compare), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveEightEntry removes the key from the field `eight`, & gets if it was there.
+func (b *FloatFieldsBuf) RemoveEightEntry(k protopacket.Float128) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Float128(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[69:], 5, 2)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 16, 2, protopacket.ReadFloat128, protopacket.ReadFloat16, protopacket.Float128.Compare), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 2, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetNineAt sets the element at the index of the field `nine`.
+func (b *FloatFieldsBuf) SetNineAt(i int, v Halves) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[69:], 5, 3)
+	edited, err := protopacket.ListWithElement(field, 4, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTenAt sets the element at the index of the field `ten`.
+func (b *FloatFieldsBuf) SetTenAt(i int, v Quads) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[69:], 5, 4)
+	edited, err := protopacket.ListWithElement(field, 32, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 69, 4, 4, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // FloatFieldsMut is a view of the encoded bytes of a [FloatFields], which sets its fixed-size fields in place.
 type FloatFieldsMut []byte
 
@@ -1703,6 +1929,87 @@ func (m FloatFieldsMut) SetSix(v [2]protopacket.Float128) error {
 		return err
 	}
 	copy(m[36:68], value)
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`, in place.
+func (m FloatFieldsMut) SetSixAt(i int, v protopacket.Float128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 36, 2, 16, i, value)
+}
+
+// FloatFieldsViewMut sets the fixed-size fields of a [FloatFields], of its buf or of its mut.
+type FloatFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Float16) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Float128) error
+
+	// SetThree sets the field `three`.
+	SetThree(v protopacket.Option[protopacket.Float16]) error
+
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Option[protopacket.Float128]) error
+
+	// SetSix sets the field `six`.
+	SetSix(v [2]protopacket.Float128) error
+
+	// SetSixAt sets the element at the index of the field `six`.
+	SetSixAt(i int, v protopacket.Float128) error
+}
+
+// FloatFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func FloatFieldsViewMutOf(v *FloatFields) FloatFieldsViewMut {
+	return nativeFloatFields{v: v}
+}
+
+// nativeFloatFields sets the fields of a [FloatFields], as a [FloatFieldsViewMut].
+type nativeFloatFields struct {
+	v *FloatFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeFloatFields) SetOne(v protopacket.Float16) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeFloatFields) SetTwo(v protopacket.Float128) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeFloatFields) SetThree(v protopacket.Option[protopacket.Float16]) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeFloatFields) SetFour(v protopacket.Option[protopacket.Float128]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (n nativeFloatFields) SetSix(v [2]protopacket.Float128) error {
+	n.v.Six = v
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (n nativeFloatFields) SetSixAt(i int, v protopacket.Float128) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Six[i] = v
 	return nil
 }
 
@@ -2265,6 +2572,27 @@ func (b *FloatMessageBuf) SetThree(v protopacket.Option[[]protopacket.Float128])
 		return err
 	}
 	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *FloatMessageBuf) SetThreeAt(i int, v protopacket.Float128) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float128(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.ListWithElement(field, 16, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
 	if err != nil {
 		return err
 	}

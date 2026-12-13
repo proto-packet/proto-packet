@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Twig}: its bytes, which its setters rewrite.
  */
-public final class TwigBuf implements TwigView {
+public final class TwigBuf implements TwigView, TwigViewMut {
     private byte[] bytes;
 
     private TwigBuf(byte[] bytes) {
@@ -63,6 +63,17 @@ public final class TwigBuf implements TwigView {
      * @param leaf the value
      */
     public void setLeaf(Source<Leaf> leaf) {
+        Writer writer = new Writer();
+        leaf.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
+     * Sets {@code leaf}.
+     *
+     * @param leaf the value
+     */
+    public void setLeaf(Leaf leaf) {
         Writer writer = new Writer();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);

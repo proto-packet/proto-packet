@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : LettersView {
+) : LettersView, LettersViewMut {
     override val first: Int
         get() = asRef().first
 
@@ -44,12 +44,12 @@ private constructor(
     }
 
     /** Sets the `first` field. */
-    fun setFirst(first: Int) {
+    override fun setFirst(first: Int) {
         Structs.putChar(bytes_, start_, first)
     }
 
     /** Sets the `second` field. */
-    fun setSecond(second: Int) {
+    override fun setSecond(second: Int) {
         Structs.putChar(bytes_, start_ + 4, second)
     }
 

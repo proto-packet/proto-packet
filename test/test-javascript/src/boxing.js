@@ -281,6 +281,10 @@ export class BoxedFieldsMut extends BoxedFieldsRef {
   set five(value) {
     this.$setBytes(22, Color, value);
   }
+
+  setThreeAt(index, value) {
+    this.$setElement(16, array3U16, index, value);
+  }
 }
 
 /** A buf of an encoded {@link BoxedFields}, which owns its bytes & sets each field. */
@@ -296,6 +300,10 @@ export class BoxedFieldsBuf extends BoxedFieldsMut {
 
   set four(value) {
     this.$setTail(25, 0, 0, array2String, value, 24, 1);
+  }
+
+  setFourAt(index, value) {
+    this.$editTail(25, 0, 0, pp.listWithElement(array2String, index, value), 24, 1);
   }
 }
 
@@ -438,6 +446,10 @@ export class BoxedPointsBuf extends BoxedPointsMut {
 
   set points(value) {
     this.$setTail(0, 0, 0, listBoxedPoint, value);
+  }
+
+  setPointsAt(index, value) {
+    this.$editTail(0, 0, 0, pp.listWithElement(listBoxedPoint, index, value));
   }
 }
 
@@ -650,6 +662,10 @@ export class ForkBuf extends ForkMut {
 
   set branches(value) {
     this.$setTail(5, 0, 0, array2Fork, value, 4, 0);
+  }
+
+  setBranchesAt(index, value) {
+    this.$editTail(5, 0, 0, pp.listWithElement(array2Fork, index, value), 4, 0);
   }
 }
 

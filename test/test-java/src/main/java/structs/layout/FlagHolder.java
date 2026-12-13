@@ -31,7 +31,8 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class FlagHolder implements Packet, Comparable<FlagHolder>, FlagHolderView {
+public final class FlagHolder
+        implements Packet, Comparable<FlagHolder>, FlagHolderView, FlagHolderViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

@@ -69,7 +69,7 @@ function readList<T>(codec: Codec<T>, json: Json, levels: number): T[] {
  */
 function writeEnded<T>(
   w: Writer,
-  codec: Codec<T>,
+  codec: Writes<T>,
   count: number,
   values: Iterable<T>,
   levels: number,
@@ -135,11 +135,14 @@ function checkEnded<T>(
   }
 }
 
+/** How the values of a list or an array are written: their size, their kind & the write of each. */
+export type Writes<T> = Pick<Codec<T>, 'size' | 'kind' | 'write'>;
+
 /** The way the values of a list or an array are stored. */
 type Storage = 'bits' | 'packed' | 'none' | 'ended';
 
 /** Gets the way the values of the `codec` are stored in a list or an array. */
-function storage(codec: Codec<unknown>): Storage {
+function storage(codec: Writes<never>): Storage {
   if (codec.kind === 'bool') {
     return 'bits';
   }
@@ -150,7 +153,7 @@ function storage(codec: Codec<unknown>): Storage {
 }
 
 /** Writes the `count` of `values` of the `codec` as a list. */
-function writeList<T>(w: Writer, codec: Codec<T>, count: number, values: Iterable<T>, levels: number): void {
+export function writeList<T>(w: Writer, codec: Writes<T>, count: number, values: Iterable<T>, levels: number): void {
   if (count === 0) {
     return;
   }
@@ -169,7 +172,7 @@ function writeList<T>(w: Writer, codec: Codec<T>, count: number, values: Iterabl
 }
 
 /** Writes the `count` of `values` of the `codec` as an array. */
-function writeArray<T>(w: Writer, codec: Codec<T>, count: number, values: Iterable<T>, levels: number): void {
+export function writeArray<T>(w: Writer, codec: Writes<T>, count: number, values: Iterable<T>, levels: number): void {
   switch (storage(codec)) {
     case 'bits':
       writeBits(w, count, values as Iterable<boolean>, false);
@@ -205,7 +208,7 @@ function packedCount(start: number, end: number, size: number): number {
 }
 
 /** Gets the view of the list of the `codec` from the `start` to the `end`, whose bytes are checked. */
-function listView<V>(codec: Codec<unknown, V>, r: Reader, start: number, end: number): EncodedList<V> {
+export function listView<V>(codec: Codec<unknown, V>, r: Reader, start: number, end: number): EncodedList<V> {
   if (codec.kind === 'bool') {
     return new EncodedList<V>(r, undefined, start, end, 0, bitsetLength(r, start, end));
   }
@@ -219,7 +222,13 @@ function listView<V>(codec: Codec<unknown, V>, r: Reader, start: number, end: nu
 }
 
 /** Gets the view of the array of the `len` of the `codec` from the `start` to the `end`, whose bytes are checked. */
-function arrayView<V>(codec: Codec<unknown, V>, len: number, r: Reader, start: number, end: number): EncodedList<V> {
+export function arrayView<V>(
+  codec: Codec<unknown, V>,
+  len: number,
+  r: Reader,
+  start: number,
+  end: number,
+): EncodedList<V> {
   switch (storage(codec)) {
     case 'bits':
       return new EncodedList<V>(r, undefined, start, end, 0, len);
@@ -237,7 +246,7 @@ function arrayView<V>(codec: Codec<unknown, V>, len: number, r: Reader, start: n
  * - The values of a `bool` are a bitset.
  * - The values of a variable-size type, or of a type of no size, have their count & end list.
  */
-class ListCodec<T, V> implements Codec<T[], ListView<V>> {
+export class ListCodec<T, V> implements Codec<T[], ListView<V>> {
   readonly size: number = -1;
 
   /** The element, or the function that gets it. */
@@ -252,7 +261,7 @@ class ListCodec<T, V> implements Codec<T[], ListView<V>> {
   }
 
   /** Gets the codec of the elements. */
-  private get element(): Codec<T, V> {
+  get element(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
@@ -328,7 +337,7 @@ export function list<T, V>(elem: Elem<T, V>): Codec<T[], ListView<V>> {
  * - The values of a variable-size type have their end list.
  * - The values of a type with no size are no bytes.
  */
-class ArrayCodec<T, V> implements Codec<T[], ListView<V>> {
+export class ArrayCodec<T, V> implements Codec<T[], ListView<V>> {
   /** The length. */
   readonly len: number;
 
@@ -345,7 +354,7 @@ class ArrayCodec<T, V> implements Codec<T[], ListView<V>> {
   }
 
   /** Gets the codec of the elements. */
-  private get element(): Codec<T, V> {
+  get element(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
@@ -490,7 +499,7 @@ function* inOrder<T>(codec: Codec<T>, values: Iterable<T>, reason: 'InvalidSet' 
  *
  * - The values are written in their order, & two that are equal in it can't be written.
  */
-class SetCodec<T, V> implements Codec<Set<T>, SetView<T, V>> {
+export class SetCodec<T, V> implements Codec<Set<T>, SetView<T, V>> {
   readonly size: number = -1;
 
   /** The list of the values. */
@@ -509,7 +518,7 @@ class SetCodec<T, V> implements Codec<Set<T>, SetView<T, V>> {
   }
 
   /** Gets the codec of the elements. */
-  private get element(): Codec<T, V> {
+  get element(): Codec<T, V> {
     return (this.codec ??= resolve(this.elem));
   }
 
@@ -615,7 +624,7 @@ function* valuesOf<K, V>(entries: Iterable<[K, V]>): Generator<V> {
  * - The keys are written in their order, & two that are equal in it can't be written.
  * - The JSON is an object when the keys are text, & else a list of `[key, value]` entries.
  */
-class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, KV>> {
+export class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, KV>> {
   readonly size: number = -1;
 
   /** The key, or the function that gets it. */
@@ -638,7 +647,7 @@ class MapCodec<K, KV, V, VV> implements Codec<Map<K, V>, MapView<K, VV, KV>> {
   }
 
   /** Gets the codecs of the keys & the values. */
-  private get elements(): [Codec<K, KV>, Codec<V, VV>] {
+  get elements(): [Codec<K, KV>, Codec<V, VV>] {
     return (this.codecs ??= [resolve(this.keyElem), resolve(this.valueElem)]);
   }
 

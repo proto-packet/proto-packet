@@ -58,9 +58,15 @@ A struct, a message or a variant `Point` has forms of its encoding next to its c
 | `PointBuf`     | Its own bytes, which a setter changes in place or writes again around it.     |
 | `PointMut`     | A struct in the caller's array, with setters of its fixed-size fields.        |
 | `PointBuilder` | The fields as the program has them, encoded without making a `Point`.         |
+| `PointViewMut` | The setters of a struct's fixed-size fields, which its mut & its buf share.   |
 
 - A ref accepts exactly the bytes decoding accepts, without decoding them.
 - A nested value of a ref is its ref, & a list, a set or a map is a view that reads its elements.
+- In Java the struct itself is a `PointViewMut` too, & a value has the element setters of a buf.
+- A buf sets one element of a list or an array (ex: `setNamesAt(1, "b")`), & adds or removes one
+  element of a set or one entry of a map. (ex: `addTagsElement`, `setScoresEntry`)
+- An element in a struct's header is set in place, & any other element writes its field again.
+- An index past the last element or of an absent array throws an `IndexOutOfBoundsException`.
 - A getter of a variant gets a case (ex: `asCircle()`), & its builder has a factory of each case.
 - A builder takes a nested value as any of its forms, a `Source`, & a list or a map of the program
   mapped by a function. (ex: `Mapped.list(numbers, String::valueOf)`)

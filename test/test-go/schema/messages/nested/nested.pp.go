@@ -1146,3 +1146,25 @@ func (m MessageFieldsMut) SetThree(v uint32) error {
 	copy(m[0:4], value)
 	return nil
 }
+
+// MessageFieldsViewMut sets the fixed-size fields of a [MessageFields], of its buf or of its mut.
+type MessageFieldsViewMut interface {
+	// SetThree sets the field `three`.
+	SetThree(v uint32) error
+}
+
+// MessageFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func MessageFieldsViewMutOf(v *MessageFields) MessageFieldsViewMut {
+	return nativeMessageFields{v: v}
+}
+
+// nativeMessageFields sets the fields of a [MessageFields], as a [MessageFieldsViewMut].
+type nativeMessageFields struct {
+	v *MessageFields
+}
+
+// SetThree sets the field `three`.
+func (n nativeMessageFields) SetThree(v uint32) error {
+	n.v.Three = v
+	return nil
+}

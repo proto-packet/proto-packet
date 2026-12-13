@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Structs;
@@ -16,7 +17,7 @@ import java.util.List;
 /**
  * A buf of a {@link Pot}: its bytes, which its setters rewrite.
  */
-public final class PotBuf implements PotView {
+public final class PotBuf implements PotView, PotViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<Bud>>> BUDS_ENCODER =
             Encoders.list(Encoders.source(Bud.CODEC));
@@ -80,6 +81,17 @@ public final class PotBuf implements PotView {
     }
 
     /**
+     * Sets {@code bud}.
+     *
+     * @param bud the value
+     */
+    public void setBud(Bud bud) {
+        Writer writer = new Writer();
+        bud.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
      * Sets {@code buds}.
      *
      * @param buds the value
@@ -87,6 +99,24 @@ public final class PotBuf implements PotView {
     public void setBuds(List<? extends Source<Bud>> buds) {
         Writer writer = new Writer();
         BUDS_ENCODER.encode(buds, writer);
+        this.bytes = Structs.setEntry(this.bytes, 5, 0, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code buds}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setBudsAt(int index, Bud value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 5, 0, 0, this.bytes.length),
+                        Bud.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 5, 0, 0, writer);
     }
 

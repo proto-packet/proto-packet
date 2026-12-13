@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -30,7 +31,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Fork implements Packet, Comparable<Fork>, ForkView {
+public final class Fork implements Packet, Comparable<Fork>, ForkView, ForkViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -134,6 +135,17 @@ public final class Fork implements Packet, Comparable<Fork>, ForkView {
     public Fork withoutBranches() {
         this.clearBranches();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code branches}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setBranchesAt(int index, Fork value) {
+        this.branches = Edits.withElement(this.branches, index, value);
     }
 
     @Override

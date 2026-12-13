@@ -70,6 +70,12 @@ export interface SpecialTypesView {
   readonly two: string;
 }
 
+/** The fields of {@link SpecialTypes}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface SpecialTypesViewMut extends SpecialTypesView {
+  /** A `uuid` field. */
+  one: string;
+}
+
 /** A ref of an encoded {@link SpecialTypes}, which reads each field when it is got. */
 export class SpecialTypesRef extends pp.PacketRef<SpecialTypes> implements SpecialTypesView {
   protected override get $type(): pp.Struct<SpecialTypes, SpecialTypesRef> {

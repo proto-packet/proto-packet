@@ -6,8 +6,10 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 
@@ -17,7 +19,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link Fork}: its bytes, which its setters rewrite.
  */
-public final class ForkBuf implements ForkView {
+public final class ForkBuf implements ForkView, ForkViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<Fork>>> BRANCHES_ENCODER =
             Encoders.array(Encoders.source(Fork.CODEC), 2);
@@ -101,6 +103,28 @@ public final class ForkBuf implements ForkView {
     public void clearBranches() {
         this.bytes = Structs.setEntry(this.bytes, 5, 0, 0, null);
         Structs.setBit(this.bytes, 4, 0, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code branches}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setBranchesAt(int index, Fork value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 4, 0)
+                                ? Structs.entry(this.bytes, 5, 0, 0, this.bytes.length)
+                                : -1,
+                        Fork.CODEC,
+                        2,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 5, 0, 0, writer);
+        Structs.setBit(this.bytes, 4, 0, true);
     }
 
     /**

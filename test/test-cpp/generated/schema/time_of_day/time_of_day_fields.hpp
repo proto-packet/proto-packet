@@ -92,6 +92,10 @@ proto_packet::Error TimeOfDayFieldsMut::set_four(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_, 16, value);
 }
 
+inline proto_packet::Error TimeOfDayFieldsMut::set_four_at(std::size_t index, proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_, 16, index, value);
+}
+
 inline proto_packet::Result<TimeOfDayFieldsBuf> TimeOfDayFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::time_of_day::TimeOfDayFields>, TimeOfDayFieldsBuf>(std::move(bytes));
 }
@@ -122,14 +126,64 @@ proto_packet::Error TimeOfDayFieldsBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::TimeOfDayCodec>>(encoded_, 33, 2, 0, value);
 }
 
+inline proto_packet::Error TimeOfDayFieldsBuf::set_three_at(std::size_t index, proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::TimeOfDayCodec>>(proto_packet::codec::TailField(encoded_, 33, 2, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error TimeOfDayFieldsBuf::set_four(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_, 16, value);
 }
 
+inline proto_packet::Error TimeOfDayFieldsBuf::set_four_at(std::size_t index, proto_packet::TimeOfDay value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_, 16, index, value);
+}
+
 template <typename S>
 proto_packet::Error TimeOfDayFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(encoded_, 33, 2, 1, value);
+}
+
+template <typename S>
+proto_packet::Error TimeOfDayFieldsBuf::set_five_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(proto_packet::codec::TailField(encoded_, 33, 2, 1), index, value);
+}
+
+inline proto_packet::Error TimeOfDayFieldsViewMut::set_one(proto_packet::TimeOfDay value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::TimeOfDayCodec>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error TimeOfDayFieldsViewMut::set_two(proto_packet::TimeOfDay value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::TimeOfDayCodec>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void TimeOfDayFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
+template <typename S>
+proto_packet::Error TimeOfDayFieldsViewMut::set_four(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline proto_packet::Error TimeOfDayFieldsViewMut::set_four_at(std::size_t index, proto_packet::TimeOfDay value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(native_->four, index, value);
+    }
+    return encoded_.set_four_at(index, value);
 }
 
 } // namespace time_of_day

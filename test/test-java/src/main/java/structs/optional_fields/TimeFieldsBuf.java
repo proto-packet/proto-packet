@@ -19,7 +19,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link TimeFields}: its bytes, which its setters rewrite.
  */
-public final class TimeFieldsBuf implements TimeFieldsView {
+public final class TimeFieldsBuf implements TimeFieldsView, TimeFieldsViewMut {
     private byte[] bytes;
 
     private TimeFieldsBuf(byte[] bytes) {

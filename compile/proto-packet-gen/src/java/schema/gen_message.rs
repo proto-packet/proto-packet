@@ -89,6 +89,9 @@ impl JavaGenerator {
             for function in self.gen_field_functions(file, field, "message") {
                 class.add_function(function);
             }
+            for function in self.gen_element_setters(file, field, None) {
+                class.add_function(function);
+            }
         }
         class.add_function(self.gen_unknown_fields(file));
         class.add_function(self.gen_drop_unknown_fields(file));

@@ -110,6 +110,10 @@ class BitsetFieldsView(typing.Protocol):
     def four(self) -> pp.MapView[tuple[bool, ...], pp.ListView[bool]]: ...
 
 
+class BitsetFieldsViewMut(BitsetFieldsView, typing.Protocol):
+    """The fields of a `BitsetFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class BitsetFieldsRef(pp.StructRef[BitsetFields]):
     """The encoded bytes of a `BitsetFields`, read in place."""
 
@@ -182,6 +186,18 @@ class BitsetFieldsBuf(pp.StructBuf[BitsetFields, BitsetFieldsView], BitsetFields
     @four.setter
     def four(self, value: pp.MapView[tuple[bool, ...], pp.ListView[bool]]) -> None:
         self._set(3, value)
+
+    def set_three_at(self, index: int, value: pp.ListView[bool]) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
+
+    def set_four_entry(self, key: tuple[bool, ...], value: pp.ListView[bool]) -> None:
+        """Sets the value of the `key` of the `four` field."""
+        self._set_entry(3, key, value)
+
+    def remove_four_entry(self, key: tuple[bool, ...]) -> bool:
+        """Removes the `key` from the `four` field. Returns if it was in the map."""
+        return self._remove_entry(3, key)
 
 
 class BitsetMessageView(typing.Protocol):

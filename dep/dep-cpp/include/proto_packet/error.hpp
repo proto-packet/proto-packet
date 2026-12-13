@@ -93,6 +93,9 @@ enum class Error : std::uint8_t {
 
     /// A JSON enum or variant has a case it doesn't know, or a JSON variant hasn't one case.
     UnknownCase,
+
+    /// An index is past the last element of a list or an array, or the array is absent.
+    IndexOutOfRange,
 };
 
 /// Gets the message of the `error`. (ex: `invalid bit padding`)
@@ -154,6 +157,8 @@ constexpr std::string_view message(Error error) noexcept {
             return "a repeated key";
         case Error::UnknownCase:
             return "an unknown case";
+        case Error::IndexOutOfRange:
+            return "the index is past the last element";
     }
     return "unknown error";
 }

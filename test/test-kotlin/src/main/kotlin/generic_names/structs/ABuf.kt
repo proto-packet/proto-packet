@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [A]: its bytes, which its setters rewrite. */
-class ABuf private constructor(private var bytes_: ByteArray) : AView {
+class ABuf private constructor(private var bytes_: ByteArray) : AView, AViewMut {
     override val one: Byte
         get() = asRef().one
 
@@ -18,7 +18,7 @@ class ABuf private constructor(private var bytes_: ByteArray) : AView {
     fun asRef(): ARef = ARef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Byte) {
+    override fun setOne(one: Byte) {
         Structs.putByte(bytes_, 0, one.toInt())
     }
 

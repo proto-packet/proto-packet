@@ -40,6 +40,9 @@ export const Empty: pp.Struct<Empty, EmptyRef> = pp.struct({
 /** The read-only fields of {@link Empty}, which its native value & its forms have. */
 export interface EmptyView {}
 
+/** The fields of {@link Empty}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface EmptyViewMut extends EmptyView {}
+
 /** A ref of an encoded {@link Empty}, which reads each field when it is got. */
 export class EmptyRef extends pp.PacketRef<Empty> implements EmptyView {
   protected override get $type(): pp.Struct<Empty, EmptyRef> {

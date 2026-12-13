@@ -5,6 +5,7 @@
  * - Its bytes are checked when it is made, exactly as they are decoded, so its getters don't fail.
  * - A buf owns its bytes, & its setters write them: in place when the size doesn't change, & else anew.
  * - A mut is a ref of the program's bytes, whose setters write its fixed-size fields in place.
+ * - A buf sets an element of a list, an array, a set or a map by writing the field anew, with an edit.
  * - The bytes of a ref & of a mut are the program's, which must not change while it is used.
  *
  * @module
@@ -12,8 +13,11 @@
 
 import type { Build } from './build.ts';
 import type { Codec } from './codec.ts';
+import { ArrayCodec } from './collections.ts';
+import type { Edit } from './edit.ts';
 import { invalid, invalidValue } from './error.ts';
 import { MAX_LEVELS, Reader } from './reader.ts';
+import { bytes as scalarBytes } from './scalars.ts';
 import {
   bitCount,
   encode,
@@ -255,6 +259,65 @@ export abstract class PacketRef<T> {
     this.$replace(w.finish());
   }
 
+  /**
+   * Sets the element at the `index` of the fixed-size array of the `codec` at the `offset`, in place.
+   *
+   * - An optional array has its presence: the offset of its presence bit, & the `presenceIndex` of the bit.
+   * - An `index` past the last element fails with `IndexOutOfRange`, & so does any `index` of an absent array.
+   */
+  protected $setElement<V>(
+    offset: number,
+    codec: Codec<V[]>,
+    index: number,
+    value: Built<V>,
+    presence?: number,
+    presenceIndex?: number,
+  ): void {
+    if (!(codec instanceof ArrayCodec)) {
+      throw invalidValue('the codec of an array');
+    }
+    const absent: boolean = presence !== undefined && !this.$r.bit(this.$start + presence, presenceIndex!);
+    if (absent || !(Number.isInteger(index) && index >= 0 && index < codec.len)) {
+      throw invalid('IndexOutOfRange');
+    }
+    const element: Codec<V> = (codec as ArrayCodec<V, unknown>).element;
+    if (element.kind === 'bool') {
+      this.$setBit(offset + (index >> 3), index & 7, value as boolean);
+    } else {
+      this.$setBytes(offset + index * element.size, element, value);
+    }
+  }
+
+  /**
+   * Changes the entry at the `index` of the tail of a struct with the `edit`, & the bytes anew, & gets if it changed.
+   *
+   * - The end list is at the `ends` offset, & has the `count` of ends.
+   * - An optional field has its presence: the offset of its presence bit, & the `presenceIndex` of the bit.
+   * - An absent field is `undefined` to the `edit`, & a field it changes is present.
+   */
+  protected $editTail(
+    ends: number,
+    count: number,
+    index: number,
+    edit: Edit,
+    presence?: number,
+    presenceIndex?: number,
+  ): boolean {
+    const r: Reader = this.$r;
+    const endsAt: number = this.$start + ends;
+    let bytes: Uint8Array | undefined = undefined;
+    if (presence === undefined || r.bit(this.$start + presence, presenceIndex!)) {
+      const from: number = index === 0 ? endsAt + 4 * count : r.end(endsAt, index - 1);
+      bytes = r.bytes.subarray(from, index === count ? this.$end : r.end(endsAt, index));
+    }
+    const edited: Uint8Array | undefined = edit(bytes);
+    if (edited === undefined) {
+      return false;
+    }
+    this.$setTail(ends, count, index, scalarBytes, edited, presence, presenceIndex);
+    return true;
+  }
+
   /** Sets the `bit` of the byte of the `bytes` at the `offset` to the bit of the `value`. */
   private $writeBit(bytes: Uint8Array, offset: number, index: number, value: boolean): void {
     bytes[offset] = (bytes[offset]! & ~(1 << index)) | (bit(value) << index);
@@ -342,6 +405,20 @@ export abstract class MessageRef<T> extends PacketRef<T> {
     }
     mw.finish();
     this.$replace(w.finish());
+  }
+
+  /**
+   * Changes the field with the `tag` with the `edit`, & the bytes anew, & gets if it changed.
+   *
+   * - An absent field is `undefined` to the `edit`, & a field it changes is present.
+   */
+  protected $edit(tag: number, edit: Edit): boolean {
+    const edited: Uint8Array | undefined = edit(this.$get(tag, scalarBytes));
+    if (edited === undefined) {
+      return false;
+    }
+    this.$set(tag, scalarBytes, edited);
+    return true;
   }
 
   /** Gets the index of the field with the `tag`, or -1 when it is absent. */

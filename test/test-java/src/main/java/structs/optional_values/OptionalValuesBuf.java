@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -15,12 +16,13 @@ import io.github.protopacket.codec.Views;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A buf of a {@link OptionalValues}: its bytes, which its setters rewrite.
  */
-public final class OptionalValuesBuf implements OptionalValuesView {
+public final class OptionalValuesBuf implements OptionalValuesView, OptionalValuesViewMut {
     private byte[] bytes;
     private static final Encoder<List<Optional<Integer>>> ONE_ENCODER =
             Containers.list(Containers.option(Scalars.U32));
@@ -137,6 +139,24 @@ public final class OptionalValuesBuf implements OptionalValuesView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, Optional<Integer> value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 7, 5, 0, this.bytes.length),
+                        Containers.option(Scalars.U32),
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 7, 5, 0, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -144,6 +164,25 @@ public final class OptionalValuesBuf implements OptionalValuesView {
     public void setTwo(List<Optional<String>> two) {
         Writer writer = new Writer();
         TWO_ENCODER.encode(two, writer);
+        this.bytes = Structs.setEntry(this.bytes, 7, 5, 1, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Optional<String> value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 7, 5, 1, this.bytes.length),
+                        Containers.option(Scalars.STRING),
+                        3,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 1, writer);
     }
 
@@ -156,6 +195,45 @@ public final class OptionalValuesBuf implements OptionalValuesView {
         Writer writer = new Writer();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 2, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Optional<Byte> key, Optional<String> value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 7, 5, 2, this.bytes.length),
+                        Containers.option(Scalars.U8),
+                        Containers.option(Scalars.STRING),
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 7, 5, 2, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Optional<Byte> key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 7, 5, 2, this.bytes.length),
+                        Containers.option(Scalars.U8),
+                        Containers.option(Scalars.STRING),
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 7, 5, 2, writer);
+        return true;
     }
 
     /**
@@ -210,6 +288,24 @@ public final class OptionalValuesBuf implements OptionalValuesView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Optional<Color> value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 7, 5, 4, this.bytes.length),
+                        Containers.option(Color.CODEC),
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 7, 5, 4, writer);
+    }
+
+    /**
      * Sets {@code seven}.
      *
      * @param seven the value
@@ -217,6 +313,24 @@ public final class OptionalValuesBuf implements OptionalValuesView {
     public void setSeven(List<? extends Optional<? extends Source<Shape>>> seven) {
         Writer writer = new Writer();
         SEVEN_ENCODER.encode(seven, writer);
+        this.bytes = Structs.setEntry(this.bytes, 7, 5, 5, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, Optional<Shape> value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 7, 5, 5, this.bytes.length),
+                        Containers.option(Shape.CODEC),
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 5, writer);
     }
 
@@ -229,6 +343,18 @@ public final class OptionalValuesBuf implements OptionalValuesView {
         Writer writer = new Writer();
         EIGHT_ENCODER.encode(eight, writer);
         Structs.put(this.bytes, 2, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Optional<Boolean> value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 2 + 2 * index, Containers.option(Scalars.BOOL), value);
     }
 
     /**

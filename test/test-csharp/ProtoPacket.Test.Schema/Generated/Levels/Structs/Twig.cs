@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::ProtoPacket.Test.Levels.Structs.ITwigView
+public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Twig>, global::ProtoPacket.Test.Levels.Structs.ITwigView, global::ProtoPacket.Test.Levels.Structs.ITwigViewMut
 {
     /// <summary>
     /// The leaf.
@@ -22,6 +22,11 @@ public sealed partial class Twig : global::System.IEquatable<global::ProtoPacket
     public required global::ProtoPacket.Test.Levels.Structs.Leaf Leaf { get; set; }
 
     global::ProtoPacket.Test.Levels.Structs.ILeafView global::ProtoPacket.Test.Levels.Structs.ITwigView.Leaf => Leaf;
+
+    void global::ProtoPacket.Test.Levels.Structs.ITwigViewMut.SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value)
+    {
+        Leaf = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +346,7 @@ public readonly struct TwigRef : global::ProtoPacket.Test.Levels.Structs.ITwigVi
 /// <summary>
 /// A buffer of an encoded <see cref="Twig"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TwigBuf : global::ProtoPacket.Test.Levels.Structs.ITwigView
+public sealed class TwigBuf : global::ProtoPacket.Test.Levels.Structs.ITwigView, global::ProtoPacket.Test.Levels.Structs.ITwigViewMut
 {
     private byte[] _bytes;
 
@@ -437,7 +442,7 @@ public sealed class TwigBuf : global::ProtoPacket.Test.Levels.Structs.ITwigView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Twig"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TwigMut
+public readonly struct TwigMut : global::ProtoPacket.Test.Levels.Structs.ITwigViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -535,4 +540,15 @@ public interface ITwigView
     /// The leaf.
     /// </summary>
     global::ProtoPacket.Test.Levels.Structs.ILeafView Leaf { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Twig"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITwigViewMut
+{
+    /// <summary>
+    /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf value);
 }

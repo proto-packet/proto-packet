@@ -54,7 +54,8 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class IntegerFields implements Packet, Comparable<IntegerFields>, IntegerFieldsView {
+public final class IntegerFields
+        implements Packet, Comparable<IntegerFields>, IntegerFieldsView, IntegerFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

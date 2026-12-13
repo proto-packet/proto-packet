@@ -6,9 +6,11 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 import io.github.protopacket.types.DoubleList;
@@ -22,7 +24,7 @@ import java.util.List;
 /**
  * A buf of a {@link PlainLists}: its bytes, which its setters rewrite.
  */
-public final class PlainListsBuf implements PlainListsView {
+public final class PlainListsBuf implements PlainListsView, PlainListsViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<Point>>> ONE_ENCODER =
             Encoders.list(Encoders.source(Point.CODEC));
@@ -126,6 +128,24 @@ public final class PlainListsBuf implements PlainListsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, Point value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 0, this.bytes.length),
+                        Point.CODEC,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 0, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -133,6 +153,24 @@ public final class PlainListsBuf implements PlainListsView {
     public void setTwo(List<? extends Source<Vector>> two) {
         Writer writer = new Writer();
         TWO_ENCODER.encode(two, writer);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 1, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Vector value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 1, this.bytes.length),
+                        Vector.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 1, writer);
     }
 
@@ -148,6 +186,24 @@ public final class PlainListsBuf implements PlainListsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Triangle value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 2, this.bytes.length),
+                        Triangle.CODEC,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 2, writer);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -155,6 +211,24 @@ public final class PlainListsBuf implements PlainListsView {
     public void setFour(List<? extends Source<Weighted>> four) {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 3, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, Weighted value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 3, this.bytes.length),
+                        Weighted.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 3, writer);
     }
 
@@ -170,6 +244,24 @@ public final class PlainListsBuf implements PlainListsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Glyph value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 4, this.bytes.length),
+                        Glyph.CODEC,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 4, writer);
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -177,6 +269,24 @@ public final class PlainListsBuf implements PlainListsView {
     public void setSix(List<? extends Source<Padded>> six) {
         Writer writer = new Writer();
         SIX_ENCODER.encode(six, writer);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 5, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Padded value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 5, this.bytes.length),
+                        Padded.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 5, writer);
     }
 
@@ -192,6 +302,24 @@ public final class PlainListsBuf implements PlainListsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, double value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 6, this.bytes.length),
+                        Scalars.F64,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 6, writer);
+    }
+
+    /**
      * Sets {@code eight}.
      *
      * @param eight the value
@@ -199,6 +327,24 @@ public final class PlainListsBuf implements PlainListsView {
     public void setEight(IntList eight) {
         Writer writer = new Writer();
         Lists.CHAR_LIST.encode(eight, writer);
+        this.bytes = Structs.setEntry(this.bytes, 0, 7, 7, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, int value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 7, 7, this.bytes.length),
+                        Scalars.CHAR,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 0, 7, 7, writer);
     }
 

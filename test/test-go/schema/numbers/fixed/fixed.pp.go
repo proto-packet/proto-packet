@@ -305,6 +305,37 @@ func (m PricesMut) SetHigh(v protopacket.Fixed64[protopacket.D10, protopacket.D2
 	return nil
 }
 
+// PricesViewMut sets the fixed-size fields of a [Prices], of its buf or of its mut.
+type PricesViewMut interface {
+	// SetLow sets the field `low`.
+	SetLow(v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error
+
+	// SetHigh sets the field `high`.
+	SetHigh(v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error
+}
+
+// PricesViewMutOf gets the view mut of the struct, which sets its fields.
+func PricesViewMutOf(v *Prices) PricesViewMut {
+	return nativePrices{v: v}
+}
+
+// nativePrices sets the fields of a [Prices], as a [PricesViewMut].
+type nativePrices struct {
+	v *Prices
+}
+
+// SetLow sets the field `low`.
+func (n nativePrices) SetLow(v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error {
+	n.v.Low = v
+	return nil
+}
+
+// SetHigh sets the field `high`.
+func (n nativePrices) SetHigh(v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error {
+	n.v.High = v
+	return nil
+}
+
 // A struct with `fixed<P, S>` fields of each kind.
 //
 //	struct FixedFields {
@@ -1241,6 +1272,149 @@ func (b *FixedFieldsBuf) SetTen(v []Prices) error {
 	return nil
 }
 
+// SetSevenAt sets the element at the index of the field `seven`, in place.
+func (b *FixedFieldsBuf) SetSevenAt(i int, v protopacket.Fixed128[protopacket.D30, protopacket.D10]) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int128(v.Scaled())
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 56, 2, 16, i, value)
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (b *FixedFieldsBuf) SetSixAt(i int, v protopacket.Fixed64[protopacket.D10, protopacket.D2]) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(v.Scaled())
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[89:], 4, 0)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 89, 3, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// AddEightElement adds the value to the field `eight`, & gets if it is new.
+func (b *FixedFieldsBuf) AddEightElement(v protopacket.Fixed64[protopacket.D5, protopacket.D0]) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(v.Scaled())
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field := protopacket.Element(b.b[89:], 4, 1)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, 8, protopacket.ReadFixed64[protopacket.D5, protopacket.D0], protopacket.Fixed64[protopacket.D5, protopacket.D0].Compare), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 89, 3, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveEightElement removes the value from the field `eight`, & gets if it was there.
+func (b *FixedFieldsBuf) RemoveEightElement(v protopacket.Fixed64[protopacket.D5, protopacket.D0]) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(v.Scaled())
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[89:], 4, 1)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, 8, protopacket.ReadFixed64[protopacket.D5, protopacket.D0], protopacket.Fixed64[protopacket.D5, protopacket.D0].Compare), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 89, 3, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetNineEntry sets the value of the key of the field `nine`.
+func (b *FixedFieldsBuf) SetNineEntry(k protopacket.Fixed64[protopacket.D10, protopacket.D2], v protopacket.Fixed128[protopacket.D20, protopacket.D5]) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(k.Scaled())
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Int128(v.Scaled())
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[89:], 4, 2)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 8, 16, protopacket.ReadFixed64[protopacket.D10, protopacket.D2], protopacket.ReadFixed128[protopacket.D20, protopacket.D5], protopacket.Fixed64[protopacket.D10, protopacket.D2].Compare), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 89, 3, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveNineEntry removes the key from the field `nine`, & gets if it was there.
+func (b *FixedFieldsBuf) RemoveNineEntry(k protopacket.Fixed64[protopacket.D10, protopacket.D2]) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(k.Scaled())
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[89:], 4, 2)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 8, 16, protopacket.ReadFixed64[protopacket.D10, protopacket.D2], protopacket.ReadFixed128[protopacket.D20, protopacket.D5], protopacket.Fixed64[protopacket.D10, protopacket.D2].Compare), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 89, 3, 2, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetTenAt sets the element at the index of the field `ten`.
+func (b *FixedFieldsBuf) SetTenAt(i int, v Prices) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[89:], 4, 3)
+	edited, err := protopacket.ListWithElement(field, 16, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 89, 3, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // FixedFieldsMut is a view of the encoded bytes of a [FixedFields], which sets its fixed-size fields in place.
 type FixedFieldsMut []byte
 
@@ -1333,6 +1507,96 @@ func (m FixedFieldsMut) SetSeven(v [2]protopacket.Fixed128[protopacket.D30, prot
 		return err
 	}
 	copy(m[56:88], value)
+	return nil
+}
+
+// SetSevenAt sets the element at the index of the field `seven`, in place.
+func (m FixedFieldsMut) SetSevenAt(i int, v protopacket.Fixed128[protopacket.D30, protopacket.D10]) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int128(v.Scaled())
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 56, 2, 16, i, value)
+}
+
+// FixedFieldsViewMut sets the fixed-size fields of a [FixedFields], of its buf or of its mut.
+type FixedFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Fixed64[protopacket.D18, protopacket.D2]) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Fixed128[protopacket.D19, protopacket.D2]) error
+
+	// SetThree sets the field `three`.
+	SetThree(v protopacket.Fixed128[protopacket.D38, protopacket.D38]) error
+
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Fixed64[protopacket.D1, protopacket.D0]) error
+
+	// SetFive sets the field `five`.
+	SetFive(v protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]]) error
+
+	// SetSeven sets the field `seven`.
+	SetSeven(v [2]protopacket.Fixed128[protopacket.D30, protopacket.D10]) error
+
+	// SetSevenAt sets the element at the index of the field `seven`.
+	SetSevenAt(i int, v protopacket.Fixed128[protopacket.D30, protopacket.D10]) error
+}
+
+// FixedFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func FixedFieldsViewMutOf(v *FixedFields) FixedFieldsViewMut {
+	return nativeFixedFields{v: v}
+}
+
+// nativeFixedFields sets the fields of a [FixedFields], as a [FixedFieldsViewMut].
+type nativeFixedFields struct {
+	v *FixedFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeFixedFields) SetOne(v protopacket.Fixed64[protopacket.D18, protopacket.D2]) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeFixedFields) SetTwo(v protopacket.Fixed128[protopacket.D19, protopacket.D2]) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeFixedFields) SetThree(v protopacket.Fixed128[protopacket.D38, protopacket.D38]) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeFixedFields) SetFour(v protopacket.Fixed64[protopacket.D1, protopacket.D0]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (n nativeFixedFields) SetFive(v protopacket.Option[protopacket.Fixed64[protopacket.D10, protopacket.D2]]) error {
+	n.v.Five = v
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (n nativeFixedFields) SetSeven(v [2]protopacket.Fixed128[protopacket.D30, protopacket.D10]) error {
+	n.v.Seven = v
+	return nil
+}
+
+// SetSevenAt sets the element at the index of the field `seven`.
+func (n nativeFixedFields) SetSevenAt(i int, v protopacket.Fixed128[protopacket.D30, protopacket.D10]) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Seven[i] = v
 	return nil
 }
 
@@ -1972,6 +2236,54 @@ func (b *FixedMessageBuf) SetThree(v protopacket.Option[map[protopacket.Fixed64[
 	}
 	b.b = set
 	return nil
+}
+
+// SetThreeEntry sets the value of the key of the field `three`.
+func (b *FixedMessageBuf) SetThreeEntry(k protopacket.Fixed64[protopacket.D10, protopacket.D2], v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(k.Scaled())
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 8, protopacket.SizeVariable, protopacket.ReadFixed64[protopacket.D10, protopacket.D2], protopacket.ReadString, protopacket.Fixed64[protopacket.D10, protopacket.D2].Compare), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveThreeEntry removes the key from the field `three`, & gets if it was there.
+func (b *FixedMessageBuf) RemoveThreeEntry(k protopacket.Fixed64[protopacket.D10, protopacket.D2]) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Int64(k.Scaled())
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 8, protopacket.SizeVariable, protopacket.ReadFixed64[protopacket.D10, protopacket.D2], protopacket.ReadString, protopacket.Fixed64[protopacket.D10, protopacket.D2].Compare), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
 }
 
 // FixedMessageBuilder has the fields of a [FixedMessage], to encode the message without making one.

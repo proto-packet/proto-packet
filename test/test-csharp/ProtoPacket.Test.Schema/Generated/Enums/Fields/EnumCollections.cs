@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Enums.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class EnumCollections : global::System.IEquatable<global::ProtoPacket.Test.Enums.Fields.EnumCollections>, global::System.IComparable<global::ProtoPacket.Test.Enums.Fields.EnumCollections>, global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView
+public sealed partial class EnumCollections : global::System.IEquatable<global::ProtoPacket.Test.Enums.Fields.EnumCollections>, global::System.IComparable<global::ProtoPacket.Test.Enums.Fields.EnumCollections>, global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView, global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut
 {
     /// <summary>
     /// A list of enums.
@@ -49,6 +49,26 @@ public sealed partial class EnumCollections : global::System.IEquatable<global::
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Two => Two;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => Three;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Four => Four;
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut.SetTwo(global::ProtoPacket.Test.Enums.Colors.Color[] value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut.SetFour(global::ProtoPacket.Test.Enums.Colors.Level[]? value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut.SetTwoAt(int index, global::ProtoPacket.Test.Enums.Colors.Color value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Two, index, value);
+    }
+
+    void global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut.SetFourAt(int index, global::ProtoPacket.Test.Enums.Colors.Level value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Four, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -465,7 +485,7 @@ public readonly struct EnumCollectionsRef : global::ProtoPacket.Test.Enums.Field
 /// <summary>
 /// A buffer of an encoded <see cref="EnumCollections"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class EnumCollectionsBuf : global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView
+public sealed class EnumCollectionsBuf : global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView, global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut
 {
     private byte[] _bytes;
 
@@ -592,12 +612,62 @@ public sealed class EnumCollectionsBuf : global::ProtoPacket.Test.Enums.Fields.I
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 10, 0, false);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, global::ProtoPacket.Test.Enums.Colors.Color value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 11, 2, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 11, 2, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, global::ProtoPacket.Test.Enums.Colors.Color value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(new global::System.Span<byte>(_bytes, 0, 6), 3, index, value);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeEntry(global::ProtoPacket.Test.Enums.Colors.Level key, global::ProtoPacket.Test.Enums.Colors.Color value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 11, 2, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 11, 2, 1, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveThreeEntry(global::ProtoPacket.Test.Enums.Colors.Level key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 11, 2, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec, global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 11, 2, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::ProtoPacket.Test.Enums.Colors.Level value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>(new global::System.Span<byte>(_bytes, 6, 4), (_bytes[10] & 0x01) != 0 ? 2 : 0, index, value);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="EnumCollections"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct EnumCollectionsMut
+public readonly struct EnumCollectionsMut : global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -654,6 +724,22 @@ public readonly struct EnumCollectionsMut
             _bytes.Span.Slice(6, 4).Clear();
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 10, 0, false);
         }
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, global::ProtoPacket.Test.Enums.Colors.Color value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Enums.Colors.Color, global::ProtoPacket.Test.Enums.Colors.ColorCodec>(_bytes.Span.Slice(0, 6), 3, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::ProtoPacket.Test.Enums.Colors.Level value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.LevelCodec>(_bytes.Span.Slice(6, 4), (_bytes.Span[10] & 0x01) != 0 ? 2 : 0, index, value);
     }
 }
 
@@ -754,4 +840,30 @@ public interface IEnumCollectionsView
     /// An optional array of enums.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Level>? Four { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="EnumCollections"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IEnumCollectionsViewMut
+{
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Test.Enums.Colors.Color[] value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Test.Enums.Colors.Level[]? value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwoAt(int index, global::ProtoPacket.Test.Enums.Colors.Color value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFourAt(int index, global::ProtoPacket.Test.Enums.Colors.Level value);
 }

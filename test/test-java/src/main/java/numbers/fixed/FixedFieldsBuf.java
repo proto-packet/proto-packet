@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -17,13 +18,14 @@ import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * A buf of a {@link FixedFields}: its bytes, which its setters rewrite.
  */
-public final class FixedFieldsBuf implements FixedFieldsView {
+public final class FixedFieldsBuf implements FixedFieldsView, FixedFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<BigDecimal>> SIX_ENCODER =
             Containers.list(Scalars.fixed(10, 2));
@@ -204,6 +206,24 @@ public final class FixedFieldsBuf implements FixedFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, BigDecimal value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 89, 3, 0, this.bytes.length),
+                        Scalars.fixed(10, 2),
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 89, 3, 0, writer);
+    }
+
+    /**
      * Sets {@code seven}.
      *
      * @param seven the value
@@ -212,6 +232,18 @@ public final class FixedFieldsBuf implements FixedFieldsView {
         Writer writer = new Writer();
         SEVEN_ENCODER.encode(seven, writer);
         Structs.put(this.bytes, 56, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, BigDecimal value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 56 + 16 * index, Scalars.fixed(30, 10), value);
     }
 
     /**
@@ -226,6 +258,46 @@ public final class FixedFieldsBuf implements FixedFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code eight}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addEightElement(BigDecimal value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 89, 3, 1, this.bytes.length),
+                        Scalars.fixed(5, 0),
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 89, 3, 1, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code eight}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeEightElement(BigDecimal value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 89, 3, 1, this.bytes.length),
+                        Scalars.fixed(5, 0),
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 89, 3, 1, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code nine}.
      *
      * @param nine the value
@@ -237,6 +309,45 @@ public final class FixedFieldsBuf implements FixedFieldsView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code nine}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setNineEntry(BigDecimal key, BigDecimal value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 89, 3, 2, this.bytes.length),
+                        Scalars.fixed(10, 2),
+                        Scalars.fixed(20, 5),
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 89, 3, 2, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code nine}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeNineEntry(BigDecimal key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 89, 3, 2, this.bytes.length),
+                        Scalars.fixed(10, 2),
+                        Scalars.fixed(20, 5),
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 89, 3, 2, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code ten}.
      *
      * @param ten the value
@@ -244,6 +355,24 @@ public final class FixedFieldsBuf implements FixedFieldsView {
     public void setTen(List<? extends Source<Prices>> ten) {
         Writer writer = new Writer();
         TEN_ENCODER.encode(ten, writer);
+        this.bytes = Structs.setEntry(this.bytes, 89, 3, 3, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code ten}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTenAt(int index, Prices value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 89, 3, 3, this.bytes.length),
+                        Prices.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 89, 3, 3, writer);
     }
 

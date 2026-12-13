@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -15,12 +16,13 @@ import io.github.protopacket.codec.Views;
 import io.github.protopacket.types.TimeOfDay;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A buf of a {@link TimeOfDayFields}: its bytes, which its setters rewrite.
  */
-public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView {
+public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView, TimeOfDayFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<TimeOfDay>> THREE_ENCODER =
             Containers.list(Scalars.TIME_OF_DAY);
@@ -145,6 +147,24 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, TimeOfDay value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 33, 1, 0, this.bytes.length),
+                        Scalars.TIME_OF_DAY,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 33, 1, 0, writer);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -156,6 +176,18 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, TimeOfDay value) {
+        Objects.checkIndex(index, 2);
+        Structs.putLong(this.bytes, 16 + 8 * index, value.nanos());
+    }
+
+    /**
      * Sets {@code five}.
      *
      * @param five the value
@@ -163,6 +195,24 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView {
     public void setFive(List<? extends Source<Hours>> five) {
         Writer writer = new Writer();
         FIVE_ENCODER.encode(five, writer);
+        this.bytes = Structs.setEntry(this.bytes, 33, 1, 1, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Hours value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 33, 1, 1, this.bytes.length),
+                        Hours.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 33, 1, 1, writer);
     }
 

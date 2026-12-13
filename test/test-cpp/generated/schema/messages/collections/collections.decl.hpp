@@ -190,12 +190,18 @@ public:
     /// Clears the `one` field, so it is absent.
     void clear_one();
 
+    /// Sets the element at the `index` of the `one` field.
+    proto_packet::Error set_one_at(std::size_t index, std::uint32_t value);
+
     /// Sets the `two` field.
     template <typename S>
     proto_packet::Error set_two(const S& value);
 
     /// Clears the `two` field, so it is absent.
     void clear_two();
+
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, std::string_view value);
 
     /// Sets the `three` field.
     template <typename S>
@@ -204,12 +210,19 @@ public:
     /// Clears the `three` field, so it is absent.
     void clear_three();
 
+    /// Sets the element at the `index` of the `three` field.
+    template <typename S>
+    proto_packet::Error set_three_at(std::size_t index, const S& value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
 
     /// Clears the `four` field, so it is absent.
     void clear_four();
+
+    /// Sets the element at the `index` of the `four` field.
+    proto_packet::Error set_four_at(std::size_t index, std::uint16_t value);
 
     /// Sets the `five` field.
     template <typename S>
@@ -218,12 +231,18 @@ public:
     /// Clears the `five` field, so it is absent.
     void clear_five();
 
+    /// Sets the element at the `index` of the `five` field.
+    proto_packet::Error set_five_at(std::size_t index, bool value);
+
     /// Sets the `six` field.
     template <typename S>
     proto_packet::Error set_six(const S& value);
 
     /// Clears the `six` field, so it is absent.
     void clear_six();
+
+    /// Sets the element at the `index` of the `six` field.
+    proto_packet::Error set_six_at(std::size_t index, std::string_view value);
 
     /// Sets the `seven` field.
     template <typename S>
@@ -232,12 +251,26 @@ public:
     /// Clears the `seven` field, so it is absent.
     void clear_seven();
 
+    /// Sets the value of the `key` of the `seven` field.
+    proto_packet::Error set_seven_entry(std::string_view key, std::uint32_t value);
+
+    /// Removes the `key` from the `seven` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_seven_entry(std::string_view key);
+
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
 
     /// Clears the `eight` field, so it is absent.
     void clear_eight();
+
+    /// Sets the value of the `key` of the `eight` field.
+    template <typename K, typename S>
+    proto_packet::Error set_eight_entry(const K& key, const S& value);
+
+    /// Removes the `key` from the `eight` field. Gets if it was in the map.
+    template <typename K>
+    proto_packet::Result<bool> remove_eight_entry(const K& key);
 
     /// Sets the `nine` field.
     template <typename S>
@@ -246,12 +279,24 @@ public:
     /// Clears the `nine` field, so it is absent.
     void clear_nine();
 
+    /// Sets the element at the `index` of the `nine` field.
+    template <typename S>
+    proto_packet::Error set_nine_at(std::size_t index, const S& value);
+
     /// Sets the `ten` field.
     template <typename S>
     proto_packet::Error set_ten(const S& value);
 
     /// Clears the `ten` field, so it is absent.
     void clear_ten();
+
+    /// Adds the `value` to the `ten` field. Gets if it wasn't in the set.
+    template <typename S>
+    proto_packet::Result<bool> add_ten_element(const S& value);
+
+    /// Removes the `value` from the `ten` field. Gets if it was in the set.
+    template <typename S>
+    proto_packet::Result<bool> remove_ten_element(const S& value);
 
 private:
     friend class proto_packet::Result<CollectionsBuf>;

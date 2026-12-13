@@ -88,6 +88,8 @@ public:
     proto_packet::Error set_value(std::uint32_t value);
 
 private:
+    friend class LeafViewMut;
+
     friend class proto_packet::Result<LeafMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,30 @@ private:
     LeafBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Leaf`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class LeafViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    LeafViewMut(Leaf& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    LeafViewMut(LeafMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    LeafViewMut(LeafBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    Leaf* native_ = nullptr;
+    LeafMut encoded_;
 };
 
 } // namespace app::model::defaults

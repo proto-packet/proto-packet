@@ -290,4 +290,16 @@ export class VariantMessageBuf extends VariantMessageRef {
   set three(value) {
     this.$set(3, mapShapeShape, value);
   }
+
+  setTwoAt(index, value) {
+    this.$edit(2, pp.listWithElement(listShape, index, value));
+  }
+
+  setThreeEntry(key, value) {
+    this.$edit(3, pp.mapWithEntry(mapShapeShape, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$edit(3, pp.mapWithoutEntry(mapShapeShape, key));
+  }
 }

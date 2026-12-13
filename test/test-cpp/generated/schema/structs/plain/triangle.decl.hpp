@@ -99,11 +99,17 @@ public:
     template <typename S>
     proto_packet::Error set_corners(const S& value);
 
+    /// Sets the element at the `index` of the `corners` field, in place.
+    template <typename S>
+    proto_packet::Error set_corners_at(std::size_t index, const S& value);
+
     /// Sets the `normal` field.
     template <typename S>
     proto_packet::Error set_normal(const S& value);
 
 private:
+    friend class TriangleViewMut;
+
     friend class proto_packet::Result<TriangleMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -154,6 +160,10 @@ public:
     template <typename S>
     proto_packet::Error set_corners(const S& value);
 
+    /// Sets the element at the `index` of the `corners` field, in place.
+    template <typename S>
+    proto_packet::Error set_corners_at(std::size_t index, const S& value);
+
     /// Sets the `normal` field.
     template <typename S>
     proto_packet::Error set_normal(const S& value);
@@ -165,6 +175,39 @@ private:
     TriangleBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Triangle`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class TriangleViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    TriangleViewMut(Triangle& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    TriangleViewMut(TriangleMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    TriangleViewMut(TriangleBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `corners` field.
+    template <typename S>
+    proto_packet::Error set_corners(const S& value);
+
+    /// Sets the element at the `index` of the `corners` field, in place.
+    template <typename S>
+    proto_packet::Error set_corners_at(std::size_t index, const S& value);
+
+    /// Sets the `normal` field.
+    template <typename S>
+    proto_packet::Error set_normal(const S& value);
+
+private:
+    Triangle* native_ = nullptr;
+    TriangleMut encoded_;
 };
 
 } // namespace structs::plain

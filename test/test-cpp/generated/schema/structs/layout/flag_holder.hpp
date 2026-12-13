@@ -95,6 +95,28 @@ inline proto_packet::Error FlagHolderBuf::set_last(bool value) {
     return proto_packet::codec::set_bit(encoded_, 3, 1U, value);
 }
 
+inline proto_packet::Error FlagHolderViewMut::set_first(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->first, value);
+    }
+    return encoded_.set_first(value);
+}
+
+template <typename S>
+proto_packet::Error FlagHolderViewMut::set_flags(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::structs::layout::Flags>>(native_->flags, value);
+    }
+    return encoded_.set_flags(value);
+}
+
+inline proto_packet::Error FlagHolderViewMut::set_last(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->last, value);
+    }
+    return encoded_.set_last(value);
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {

@@ -11,7 +11,8 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Int128
 
 /** A buf of a [IntegerFields]: its bytes, which its setters rewrite. */
-class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : IntegerFieldsView {
+class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
+    IntegerFieldsView, IntegerFieldsViewMut {
     override val one: Byte?
         get() = asRef().one
 
@@ -50,7 +51,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setOne(one: Byte?) {
+    override fun setOne(one: Byte?) {
         if (one == null) {
             Structs.clear(bytes_, 0, 1)
             Structs.setBit(bytes_, 62, 0, false)
@@ -65,7 +66,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Short?) {
+    override fun setTwo(two: Short?) {
         if (two == null) {
             Structs.clear(bytes_, 1, 2)
             Structs.setBit(bytes_, 62, 1, false)
@@ -80,7 +81,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setThree(three: Int?) {
+    override fun setThree(three: Int?) {
         if (three == null) {
             Structs.clear(bytes_, 3, 4)
             Structs.setBit(bytes_, 62, 2, false)
@@ -95,7 +96,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setFour(four: Long?) {
+    override fun setFour(four: Long?) {
         if (four == null) {
             Structs.clear(bytes_, 7, 8)
             Structs.setBit(bytes_, 62, 3, false)
@@ -110,7 +111,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setFive(five: Int128?) {
+    override fun setFive(five: Int128?) {
         if (five == null) {
             Structs.clear(bytes_, 15, 16)
             Structs.setBit(bytes_, 62, 4, false)
@@ -127,7 +128,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setSix(six: Byte?) {
+    override fun setSix(six: Byte?) {
         if (six == null) {
             Structs.clear(bytes_, 31, 1)
             Structs.setBit(bytes_, 62, 5, false)
@@ -142,7 +143,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setSeven(seven: Short?) {
+    override fun setSeven(seven: Short?) {
         if (seven == null) {
             Structs.clear(bytes_, 32, 2)
             Structs.setBit(bytes_, 62, 6, false)
@@ -157,7 +158,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setEight(eight: Int?) {
+    override fun setEight(eight: Int?) {
         if (eight == null) {
             Structs.clear(bytes_, 34, 4)
             Structs.setBit(bytes_, 62, 7, false)
@@ -172,7 +173,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setNine(nine: Long?) {
+    override fun setNine(nine: Long?) {
         if (nine == null) {
             Structs.clear(bytes_, 38, 8)
             Structs.setBit(bytes_, 63, 0, false)
@@ -187,7 +188,7 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
      *
      * A `null` clears it.
      */
-    fun setTen(ten: Int128?) {
+    override fun setTen(ten: Int128?) {
         if (ten == null) {
             Structs.clear(bytes_, 46, 16)
             Structs.setBit(bytes_, 63, 1, false)

@@ -76,6 +76,8 @@ public:
     Empty decode() const;
 
 private:
+    friend class EmptyViewMut;
+
     friend class proto_packet::Result<EmptyMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,27 @@ private:
     EmptyBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Empty`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class EmptyViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    EmptyViewMut(Empty& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    EmptyViewMut(EmptyMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    EmptyViewMut(EmptyBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] Empty* native_ = nullptr;
+    EmptyMut encoded_;
 };
 
 } // namespace structs::empty

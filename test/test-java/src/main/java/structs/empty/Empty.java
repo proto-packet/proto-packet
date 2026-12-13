@@ -19,7 +19,7 @@ import io.github.protopacket.json.JsonWriter;
  * struct Empty {}
  * }</pre>
  */
-public final class Empty implements Packet, Comparable<Empty>, EmptyView {
+public final class Empty implements Packet, Comparable<Empty>, EmptyView, EmptyViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_b(proto_packet::Float16 value);
 
 private:
+    friend class HalvesViewMut;
+
     friend class proto_packet::Result<HalvesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     HalvesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Halves`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class HalvesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    HalvesViewMut(Halves& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    HalvesViewMut(HalvesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    HalvesViewMut(HalvesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `a` field.
+    proto_packet::Error set_a(proto_packet::Float16 value);
+
+    /// Sets the `b` field.
+    proto_packet::Error set_b(proto_packet::Float16 value);
+
+private:
+    Halves* native_ = nullptr;
+    HalvesMut encoded_;
 };
 
 } // namespace numbers::floats

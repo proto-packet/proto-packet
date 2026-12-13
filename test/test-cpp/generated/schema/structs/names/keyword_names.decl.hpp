@@ -88,6 +88,8 @@ public:
     proto_packet::Error set_option(std::uint8_t value);
 
 private:
+    friend class KeywordNamesViewMut;
+
     friend class proto_packet::Result<KeywordNamesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,30 @@ private:
     KeywordNamesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `KeywordNames`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class KeywordNamesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    KeywordNamesViewMut(KeywordNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    KeywordNamesViewMut(KeywordNamesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    KeywordNamesViewMut(KeywordNamesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `option` field.
+    proto_packet::Error set_option(std::uint8_t value);
+
+private:
+    KeywordNames* native_ = nullptr;
+    KeywordNamesMut encoded_;
 };
 
 } // namespace structs::names

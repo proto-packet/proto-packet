@@ -278,4 +278,68 @@ export class SetFieldsBuf extends SetFieldsMut {
   set eight(value) {
     this.$setTail(1, 7, 7, setBool, value);
   }
+
+  addOneElement(value) {
+    return this.$editTail(1, 7, 0, pp.setWithElement(setU32, value));
+  }
+
+  removeOneElement(value) {
+    return this.$editTail(1, 7, 0, pp.setWithoutElement(setU32, value));
+  }
+
+  addTwoElement(value) {
+    return this.$editTail(1, 7, 1, pp.setWithElement(setString, value));
+  }
+
+  removeTwoElement(value) {
+    return this.$editTail(1, 7, 1, pp.setWithoutElement(setString, value));
+  }
+
+  addThreeElement(value) {
+    return this.$editTail(1, 7, 2, pp.setWithElement(setPoint, value));
+  }
+
+  removeThreeElement(value) {
+    return this.$editTail(1, 7, 2, pp.setWithoutElement(setPoint, value));
+  }
+
+  addFourElement(value) {
+    return this.$editTail(1, 7, 3, pp.setWithElement(setBytes, value));
+  }
+
+  removeFourElement(value) {
+    return this.$editTail(1, 7, 3, pp.setWithoutElement(setBytes, value));
+  }
+
+  addFiveElement(value) {
+    return this.$editTail(1, 7, 4, pp.setWithElement(setSetU8, value));
+  }
+
+  removeFiveElement(value) {
+    return this.$editTail(1, 7, 4, pp.setWithoutElement(setSetU8, value));
+  }
+
+  addSixElement(value) {
+    return this.$editTail(1, 7, 5, pp.setWithElement(setUuid, value), 0, 0);
+  }
+
+  removeSixElement(value) {
+    return this.$editTail(1, 7, 5, pp.setWithoutElement(setUuid, value), 0, 0);
+  }
+
+  addSevenElement(value) {
+    return this.$editTail(1, 7, 6, pp.setWithElement(setEmpty, value));
+  }
+
+  removeSevenElement(value) {
+    return this.$editTail(1, 7, 6, pp.setWithoutElement(setEmpty, value));
+  }
+
+  addEightElement(value) {
+    return this.$editTail(1, 7, 7, pp.setWithElement(setBool, value));
+  }
+
+  removeEightElement(value) {
+    return this.$editTail(1, 7, 7, pp.setWithoutElement(setBool, value));
+  }
 }

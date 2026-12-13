@@ -32,7 +32,8 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class MessageFields implements Packet, Comparable<MessageFields>, MessageFieldsView {
+public final class MessageFields
+        implements Packet, Comparable<MessageFields>, MessageFieldsView, MessageFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

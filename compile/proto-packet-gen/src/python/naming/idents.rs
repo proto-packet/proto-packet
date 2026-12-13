@@ -71,7 +71,7 @@ impl PythonGenerator {
     pub(crate) const UNRECOGNIZED: &str = "Unrecognized";
 
     /// The forms of a struct, as the ends of the names of their classes. (ex: `PointRef`)
-    pub(crate) const STRUCT_FORMS: &[&str] = &["View", "Ref", "Mut", "Buf"];
+    pub(crate) const STRUCT_FORMS: &[&str] = &["View", "ViewMut", "Ref", "Mut", "Buf"];
 
     /// The forms of a message & a variant, as the ends of the names of their classes.
     pub(crate) const FORMS: &[&str] = &["View", "Ref", "Buf"];

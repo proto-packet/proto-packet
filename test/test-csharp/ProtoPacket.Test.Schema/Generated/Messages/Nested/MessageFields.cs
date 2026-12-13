@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Messages.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class MessageFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView
+public sealed partial class MessageFields : global::System.IEquatable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::System.IComparable<global::ProtoPacket.Test.Messages.Nested.MessageFields>, global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView, global::ProtoPacket.Test.Messages.Nested.IMessageFieldsViewMut
 {
     /// <summary>
     /// A message field.
@@ -40,6 +40,11 @@ public sealed partial class MessageFields : global::System.IEquatable<global::Pr
     global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.One => One;
     global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Two => Two;
     uint global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Three => Three;
+
+    void global::ProtoPacket.Test.Messages.Nested.IMessageFieldsViewMut.SetThree(uint value)
+    {
+        Three = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -429,7 +434,7 @@ public readonly struct MessageFieldsRef : global::ProtoPacket.Test.Messages.Nest
 /// <summary>
 /// A buffer of an encoded <see cref="MessageFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class MessageFieldsBuf : global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView
+public sealed class MessageFieldsBuf : global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView, global::ProtoPacket.Test.Messages.Nested.IMessageFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -552,7 +557,7 @@ public sealed class MessageFieldsBuf : global::ProtoPacket.Test.Messages.Nested.
 /// <summary>
 /// A mutable ref of an encoded <see cref="MessageFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct MessageFieldsMut
+public readonly struct MessageFieldsMut : global::ProtoPacket.Test.Messages.Nested.IMessageFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -680,4 +685,15 @@ public interface IMessageFieldsView
     /// A fixed-size field, after the message fields.
     /// </summary>
     uint Three { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="MessageFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IMessageFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(uint value);
 }

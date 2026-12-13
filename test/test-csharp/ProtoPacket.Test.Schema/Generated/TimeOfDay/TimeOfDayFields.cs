@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.TimeOfDay;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TimeOfDayFields : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView
+public sealed partial class TimeOfDayFields : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.TimeOfDayFields>, global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView, global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut
 {
     /// <summary>
     /// A `timeofday` field.
@@ -58,6 +58,26 @@ public sealed partial class TimeOfDayFields : global::System.IEquatable<global::
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Three => Three;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.TimeOfDay> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Four => Four;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView.Five => Five;
+
+    void global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut.SetOne(global::ProtoPacket.TimeOfDay value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut.SetTwo(global::ProtoPacket.TimeOfDay? value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut.SetFour(global::ProtoPacket.TimeOfDay[] value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut.SetFourAt(int index, global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Four, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -501,7 +521,7 @@ public readonly struct TimeOfDayFieldsRef : global::ProtoPacket.Test.TimeOfDay.I
 /// <summary>
 /// A buffer of an encoded <see cref="TimeOfDayFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TimeOfDayFieldsBuf : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView
+public sealed class TimeOfDayFieldsBuf : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsView, global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -637,12 +657,40 @@ public sealed class TimeOfDayFieldsBuf : global::ProtoPacket.Test.TimeOfDay.ITim
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.TimeOfDay.Hours>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>>(ref _bytes, 33, 2, 1, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.TimeOfDay value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 33, 2, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 33, 2, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(new global::System.Span<byte>(_bytes, 16, 16), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, global::ProtoPacket.Test.TimeOfDay.Hours value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 33, 2, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.TimeOfDay.Hours, global::ProtoPacket.Test.TimeOfDay.HoursCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 33, 2, 1, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="TimeOfDayFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TimeOfDayFieldsMut
+public readonly struct TimeOfDayFieldsMut : global::ProtoPacket.Test.TimeOfDay.ITimeOfDayFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -707,6 +755,14 @@ public readonly struct TimeOfDayFieldsMut
     public void SetFour(global::ProtoPacket.TimeOfDay[] value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.TimeOfDay[], global::ProtoPacket.Codecs.ArrayCodec<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(16, 16), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::ProtoPacket.TimeOfDay value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.TimeOfDay, global::ProtoPacket.Codecs.TimeOfDayCodec>(_bytes.Span.Slice(16, 16), 2, index, value);
     }
 }
 
@@ -819,4 +875,30 @@ public interface ITimeOfDayFieldsView
     /// A list of plain structs of times of day.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.TimeOfDay.IHoursView> Five { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="TimeOfDayFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITimeOfDayFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.TimeOfDay value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.TimeOfDay? value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.TimeOfDay[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFourAt(int index, global::ProtoPacket.TimeOfDay value);
 }

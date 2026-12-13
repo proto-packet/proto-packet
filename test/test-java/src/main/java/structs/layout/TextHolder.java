@@ -32,7 +32,8 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class TextHolder implements Packet, Comparable<TextHolder>, TextHolderView {
+public final class TextHolder
+        implements Packet, Comparable<TextHolder>, TextHolderView, TextHolderViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

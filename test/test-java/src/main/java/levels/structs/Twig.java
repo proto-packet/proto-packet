@@ -25,7 +25,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Twig implements Packet, Comparable<Twig>, TwigView {
+public final class Twig implements Packet, Comparable<Twig>, TwigView, TwigViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

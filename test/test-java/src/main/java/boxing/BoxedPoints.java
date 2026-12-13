@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -26,7 +27,8 @@ import java.util.List;
  * }
  * }</pre>
  */
-public final class BoxedPoints implements Packet, Comparable<BoxedPoints>, BoxedPointsView {
+public final class BoxedPoints
+        implements Packet, Comparable<BoxedPoints>, BoxedPointsView, BoxedPointsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -78,6 +80,17 @@ public final class BoxedPoints implements Packet, Comparable<BoxedPoints>, Boxed
     public BoxedPoints withPoints(List<BoxedPoint> points) {
         this.setPoints(points);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code points}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setPointsAt(int index, BoxedPoint value) {
+        this.points = Edits.withElement(this.points, index, value);
     }
 
     @Override

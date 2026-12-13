@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.GenericNames.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::System.IComparable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::ProtoPacket.Test.GenericNames.Structs.IAView
+public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::System.IComparable<global::ProtoPacket.Test.GenericNames.Structs.A>, global::ProtoPacket.Test.GenericNames.Structs.IAView, global::ProtoPacket.Test.GenericNames.Structs.IAViewMut
 {
     /// <summary>
     /// A field.
@@ -22,6 +22,11 @@ public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Te
     public required byte One { get; set; }
 
     byte global::ProtoPacket.Test.GenericNames.Structs.IAView.One => One;
+
+    void global::ProtoPacket.Test.GenericNames.Structs.IAViewMut.SetOne(byte value)
+    {
+        One = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +346,7 @@ public readonly struct ARef : global::ProtoPacket.Test.GenericNames.Structs.IAVi
 /// <summary>
 /// A buffer of an encoded <see cref="A"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ABuf : global::ProtoPacket.Test.GenericNames.Structs.IAView
+public sealed class ABuf : global::ProtoPacket.Test.GenericNames.Structs.IAView, global::ProtoPacket.Test.GenericNames.Structs.IAViewMut
 {
     private byte[] _bytes;
 
@@ -437,7 +442,7 @@ public sealed class ABuf : global::ProtoPacket.Test.GenericNames.Structs.IAView
 /// <summary>
 /// A mutable ref of an encoded <see cref="A"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct AMut
+public readonly struct AMut : global::ProtoPacket.Test.GenericNames.Structs.IAViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -535,4 +540,15 @@ public interface IAView
     /// A field.
     /// </summary>
     byte One { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="A"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IAViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(byte value);
 }

@@ -313,6 +313,156 @@ inline void IntegerFieldsBuf::clear_ten() {
     proto_packet::codec::clear_fixed(encoded_, 46, 16, 63, 2U);
 }
 
+inline proto_packet::Error IntegerFieldsViewMut::set_one(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline void IntegerFieldsViewMut::clear_one() {
+    if (native_ != nullptr) {
+        native_->one.reset();
+        return;
+    }
+    encoded_.clear_one();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_two(std::uint16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U16>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void IntegerFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_three(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline void IntegerFieldsViewMut::clear_three() {
+    if (native_ != nullptr) {
+        native_->three.reset();
+        return;
+    }
+    encoded_.clear_three();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_four(std::uint64_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U64>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline void IntegerFieldsViewMut::clear_four() {
+    if (native_ != nullptr) {
+        native_->four.reset();
+        return;
+    }
+    encoded_.clear_four();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_five(proto_packet::u128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U128>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
+inline void IntegerFieldsViewMut::clear_five() {
+    if (native_ != nullptr) {
+        native_->five.reset();
+        return;
+    }
+    encoded_.clear_five();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_six(std::int8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I8>(native_->six, value);
+    }
+    return encoded_.set_six(value);
+}
+
+inline void IntegerFieldsViewMut::clear_six() {
+    if (native_ != nullptr) {
+        native_->six.reset();
+        return;
+    }
+    encoded_.clear_six();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_seven(std::int16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I16>(native_->seven, value);
+    }
+    return encoded_.set_seven(value);
+}
+
+inline void IntegerFieldsViewMut::clear_seven() {
+    if (native_ != nullptr) {
+        native_->seven.reset();
+        return;
+    }
+    encoded_.clear_seven();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_eight(std::int32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I32>(native_->eight, value);
+    }
+    return encoded_.set_eight(value);
+}
+
+inline void IntegerFieldsViewMut::clear_eight() {
+    if (native_ != nullptr) {
+        native_->eight.reset();
+        return;
+    }
+    encoded_.clear_eight();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_nine(std::int64_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I64>(native_->nine, value);
+    }
+    return encoded_.set_nine(value);
+}
+
+inline void IntegerFieldsViewMut::clear_nine() {
+    if (native_ != nullptr) {
+        native_->nine.reset();
+        return;
+    }
+    encoded_.clear_nine();
+}
+
+inline proto_packet::Error IntegerFieldsViewMut::set_ten(proto_packet::i128 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::I128>(native_->ten, value);
+    }
+    return encoded_.set_ten(value);
+}
+
+inline void IntegerFieldsViewMut::clear_ten() {
+    if (native_ != nullptr) {
+        native_->ten.reset();
+        return;
+    }
+    encoded_.clear_ten();
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {

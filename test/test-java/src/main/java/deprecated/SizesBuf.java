@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
@@ -17,7 +18,7 @@ import java.util.List;
 /**
  * A buf of a {@link Sizes}: its bytes, which its setters rewrite.
  */
-public final class SizesBuf implements SizesView {
+public final class SizesBuf implements SizesView, SizesViewMut {
     private byte[] bytes;
     private static final Encoder<List<String>> OLD_NAMES_ENCODER = Containers.list(Scalars.STRING);
 
@@ -105,6 +106,26 @@ public final class SizesBuf implements SizesView {
     public void setOldNames(List<String> oldNames) {
         Writer writer = new Writer();
         OLD_NAMES_ENCODER.encode(oldNames, writer);
+        this.bytes = Structs.setEntry(this.bytes, 2, 0, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code old_names}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     * @deprecated The schema deprecates it.
+     */
+    @Deprecated
+    public void setOldNamesAt(int index, String value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 2, 0, 0, this.bytes.length),
+                        Scalars.STRING,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 2, 0, 0, writer);
     }
 

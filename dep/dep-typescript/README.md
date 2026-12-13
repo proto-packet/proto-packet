@@ -66,6 +66,25 @@ const buf: GreetRequestBuf = GreetRequestBuf.from(ref);
 buf.name = 'Ada';
 ```
 
+A `PointViewMut` is the interface of a struct whose fixed-size fields the native value, its mut & its buf set alike.
+Each field is set to its native value & read as its view, so one function changes any of them.
+
+```ts
+function move(point: PointViewMut): void {
+  point.x += 1;
+}
+```
+
+A buf sets one element of a list or an array, & adds or removes one element of a set or one entry of a map.
+A mut does the same for the arrays among its fixed-size fields, in place.
+Elements of `[]u8`, `[N]u8` & `bitset` aren't set alone, since the value of such a field is one native value.
+
+- `setItemsAt(index, value)` sets an element, & an index past the last one throws an `IndexOutOfRange` error.
+- `setLabelsEntry(key, value)` sets the value of a key, & `removeLabelsEntry(key)` gets if the key was there.
+- `addTagsElement(value)` gets if the value wasn't in the set, & `removeTagsElement(value)` gets if it was.
+- An absent list or array has no elements, so any index of it throws the error.
+- An absent set or map gets its first element, & the elements of a set & the keys of a map stay in order.
+
 There is no builder type: a native value is a builder, since it holds its strings, bytes & nested values as they are.
 Where it holds a list, a set or a map, it can hold `pp.mapList`, `pp.mapSet` or `pp.mapMap` of the program's elements.
 The elements of a mapped set & the keys of a mapped map must be in order, since they aren't sorted.

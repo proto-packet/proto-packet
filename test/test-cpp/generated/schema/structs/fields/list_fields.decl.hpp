@@ -105,7 +105,12 @@ public:
     /// Sets the `one` field.
     proto_packet::Error set_one(std::span<const std::uint8_t, 3> value);
 
+    /// Sets the element at the `index` of the `one` field, in place.
+    proto_packet::Error set_one_at(std::size_t index, std::uint8_t value);
+
 private:
+    friend class ListFieldsViewMut;
+
     friend class proto_packet::Result<ListFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -155,12 +160,24 @@ public:
     /// Sets the `one` field.
     proto_packet::Error set_one(std::span<const std::uint8_t, 3> value);
 
+    /// Sets the element at the `index` of the `one` field, in place.
+    proto_packet::Error set_one_at(std::size_t index, std::uint8_t value);
+
     /// Sets the `two` field.
     proto_packet::Error set_two(proto_packet::Bytes value);
+
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, std::uint8_t value);
 
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
+
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(std::string_view key, std::uint8_t value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(std::string_view key);
 
 private:
     friend class proto_packet::Result<ListFieldsBuf>;
@@ -169,6 +186,33 @@ private:
     ListFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `ListFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ListFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ListFieldsViewMut(ListFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ListFieldsViewMut(ListFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ListFieldsViewMut(ListFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::span<const std::uint8_t, 3> value);
+
+    /// Sets the element at the `index` of the `one` field, in place.
+    proto_packet::Error set_one_at(std::size_t index, std::uint8_t value);
+
+private:
+    ListFields* native_ = nullptr;
+    ListFieldsMut encoded_;
 };
 
 /// The fields of a `ListFields` to encode, whose values can be borrowed.

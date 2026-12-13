@@ -80,7 +80,7 @@ def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` & its `Buf`
     return abs(point.x) + abs(point.y)
 ```
 
-- A struct, a message & a variant has a `Ref`, a `Buf` & a `View`, & a struct also has a `Mut`.
+- A struct, a message & a variant has a `Ref`, a `Buf` & a `View`, & a struct also has a `Mut` & a `ViewMut`.
 - A `Ref` reads its bytes in place: `bytes` it is made from are kept, & other bytes copied once.
 - A field of a `Ref` is its value, but a nested struct, message or variant is its `Ref`.
 - Bytes are a `memoryview`, & a list, a set & a map is a `pp.ListRef`, `pp.SetRef` & `pp.MapRef`.
@@ -90,6 +90,30 @@ def norm(point: PointView) -> int:  # takes a `Point`, its `Ref` & its `Buf`
 - A field of a message is removed by setting it to `None`, & a variant `Buf` has `set_<case>(value)`.
 - A `Ref` got from a `Buf` or a `Mut` is of its bytes then, & isn't kept up to date once it is set.
 - A `View` is a `typing.Protocol` of the fields, & the `View` of a variant is the variant or its `Ref`.
+
+```python
+from schema.shapes import Polygon, PolygonBuf, PolygonMut, PolygonViewMut
+
+buf = PolygonBuf(Polygon(corners=(1, 2, 3), names=("a",), tags=frozenset()))
+buf.set_names_at(0, "b")  # writes the list again, with its other elements
+assert buf.add_tags_element("red")  # gets if it wasn't in the set
+
+
+def flip(polygon: PolygonViewMut) -> None:  # takes a `PolygonMut` & a `PolygonBuf`
+    polygon.set_corners_at(0, -1)  # sets an element of a fixed-size array in place
+```
+
+- A list or an array has `set_<f>_at(index, value)`, & a set has `add_<f>_element(value)`.
+- A set has `remove_<f>_element(value)`, & a map has `set_<f>_entry(key, value)` & `remove_<f>_entry(key)`.
+- An adder & a remover get if they changed the set or the map.
+- A `Mut` sets an element of a fixed-size array of the header in place, & so does a `Buf`.
+- A `Buf` writes a field of the tail or of a message again, with the element set.
+- An index past the last element raises `IndexError`, & a negative index is from the end.
+- An absent field has no elements, but an absent set or map gets its first element.
+- A set keeps the order of its elements, & a map the order of its keys.
+- A struct's `ViewMut` is a `typing.Protocol` of what its `Mut` & its `Buf` set in place.
+- It has the setters of the fixed-size fields & the element setters of the fixed-size arrays.
+- A native struct is frozen, so it has no element setters & isn't a `ViewMut`.
 
 A builder is any value with the fields of a type, which encodes without the native value:
 

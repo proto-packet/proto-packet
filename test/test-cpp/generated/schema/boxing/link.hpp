@@ -74,6 +74,13 @@ proto_packet::Error LinkBuf::set_rest(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Type<::boxing::Chain>>(encoded_, 4, 1, 0, value);
 }
 
+inline proto_packet::Error LinkViewMut::set_value(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);
+    }
+    return encoded_.set_value(value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

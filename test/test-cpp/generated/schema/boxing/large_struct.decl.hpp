@@ -87,7 +87,12 @@ public:
     /// Sets the `large` field.
     proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
 
+    /// Sets the element at the `index` of the `large` field, in place.
+    proto_packet::Error set_large_at(std::size_t index, std::uint8_t value);
+
 private:
+    friend class LargeStructViewMut;
+
     friend class proto_packet::Result<LargeStructMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -137,6 +142,9 @@ public:
     /// Sets the `large` field.
     proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
 
+    /// Sets the element at the `index` of the `large` field, in place.
+    proto_packet::Error set_large_at(std::size_t index, std::uint8_t value);
+
 private:
     friend class proto_packet::Result<LargeStructBuf>;
 
@@ -144,6 +152,33 @@ private:
     LargeStructBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `LargeStruct`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class LargeStructViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    LargeStructViewMut(LargeStruct& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    LargeStructViewMut(LargeStructMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    LargeStructViewMut(LargeStructBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `large` field.
+    proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
+
+    /// Sets the element at the `index` of the `large` field, in place.
+    proto_packet::Error set_large_at(std::size_t index, std::uint8_t value);
+
+private:
+    LargeStruct* native_ = nullptr;
+    LargeStructMut encoded_;
 };
 
 /// The fields of a `LargeStruct` to encode, whose values can be borrowed.

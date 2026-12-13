@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
@@ -79,6 +80,23 @@ class FloatMessageBuf private constructor(private var bytes_: ByteArray) : Float
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setThreeAt(index: Int, value: Float128) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Scalars.F128,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 3, writer)
     }
 
     /** Decodes the value. */

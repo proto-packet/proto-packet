@@ -25,7 +25,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : TimeFieldsView {
+) : TimeFieldsView, TimeFieldsViewMut {
     override val one: Nanotime
         get() = asRef().one
 
@@ -58,35 +58,35 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Nanotime) {
+    override fun setOne(one: Nanotime) {
         val writer: Writer = Writer()
         writer.writeLong(one.nanos)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Microtime) {
+    override fun setTwo(two: Microtime) {
         val writer: Writer = Writer()
         writer.writeLong(two.micros)
         Structs.put(bytes_, start_ + 8, writer)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Millitime) {
+    override fun setThree(three: Millitime) {
         val writer: Writer = Writer()
         writer.writeLong(three.millis)
         Structs.put(bytes_, start_ + 16, writer)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Date) {
+    override fun setFour(four: Date) {
         val writer: Writer = Writer()
         writer.writeInt(four.days)
         Structs.put(bytes_, start_ + 24, writer)
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Duration) {
+    override fun setFive(five: Duration) {
         val writer: Writer = Writer()
         writer.writeLong(five.nanos)
         Structs.put(bytes_, start_ + 28, writer)

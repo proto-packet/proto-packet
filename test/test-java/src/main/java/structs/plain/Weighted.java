@@ -27,7 +27,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Weighted implements Packet, Comparable<Weighted>, WeightedView {
+public final class Weighted implements Packet, Comparable<Weighted>, WeightedView, WeightedViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

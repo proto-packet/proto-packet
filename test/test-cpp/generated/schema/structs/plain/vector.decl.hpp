@@ -112,6 +112,8 @@ public:
     proto_packet::Error set_z(float value);
 
 private:
+    friend class VectorViewMut;
+
     friend class proto_packet::Result<VectorMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -174,6 +176,36 @@ private:
     VectorBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Vector`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class VectorViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    VectorViewMut(Vector& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    VectorViewMut(VectorMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    VectorViewMut(VectorBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(float value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(float value);
+
+    /// Sets the `z` field.
+    proto_packet::Error set_z(float value);
+
+private:
+    Vector* native_ = nullptr;
+    VectorMut encoded_;
 };
 
 } // namespace structs::plain

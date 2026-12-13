@@ -92,6 +92,10 @@ class MapFieldsView(typing.Protocol):
     def seven(self) -> pp.MapView[int, _empty.EmptyView]: ...
 
 
+class MapFieldsViewMut(MapFieldsView, typing.Protocol):
+    """The fields of a `MapFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class MapFieldsRef(pp.StructRef[MapFields]):
     """The encoded bytes of a `MapFields`, read in place."""
 
@@ -206,6 +210,64 @@ class MapFieldsBuf(pp.StructBuf[MapFields, MapFieldsView], MapFieldsMut):
     @seven.setter
     def seven(self, value: pp.MapView[int, _empty.EmptyView]) -> None:
         self._set(6, value)
+
+    def set_one_entry(self, key: int, value: int) -> None:
+        """Sets the value of the `key` of the `one` field."""
+        self._set_entry(0, key, value)
+
+    def remove_one_entry(self, key: int) -> bool:
+        """Removes the `key` from the `one` field. Returns if it was in the map."""
+        return self._remove_entry(0, key)
+
+    def set_two_entry(self, key: str, value: str) -> None:
+        """Sets the value of the `key` of the `two` field."""
+        self._set_entry(1, key, value)
+
+    def remove_two_entry(self, key: str) -> bool:
+        """Removes the `key` from the `two` field. Returns if it was in the map."""
+        return self._remove_entry(1, key)
+
+    def set_three_entry(
+        self, key: _nested.Point, value: _types.SpecialTypesView
+    ) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: _nested.Point) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
+
+    def set_four_entry(self, key: bytes, value: pp.ListView[str]) -> None:
+        """Sets the value of the `key` of the `four` field."""
+        self._set_entry(3, key, value)
+
+    def remove_four_entry(self, key: bytes) -> bool:
+        """Removes the `key` from the `four` field. Returns if it was in the map."""
+        return self._remove_entry(3, key)
+
+    def set_five_entry(self, key: int, value: pp.MapView[int, bool]) -> None:
+        """Sets the value of the `key` of the `five` field."""
+        self._set_entry(4, key, value)
+
+    def remove_five_entry(self, key: int) -> bool:
+        """Removes the `key` from the `five` field. Returns if it was in the map."""
+        return self._remove_entry(4, key)
+
+    def set_six_entry(self, key: uuid.UUID, value: pp.ListView[float]) -> None:
+        """Sets the value of the `key` of the `six` field."""
+        self._set_entry(5, key, value)
+
+    def remove_six_entry(self, key: uuid.UUID) -> bool:
+        """Removes the `key` from the `six` field. Returns if it was in the map."""
+        return self._remove_entry(5, key)
+
+    def set_seven_entry(self, key: int, value: _empty.EmptyView) -> None:
+        """Sets the value of the `key` of the `seven` field."""
+        self._set_entry(6, key, value)
+
+    def remove_seven_entry(self, key: int) -> bool:
+        """Removes the `key` from the `seven` field. Returns if it was in the map."""
+        return self._remove_entry(6, key)
 
 
 class _MapFields__Codec(pps.StructCodec[MapFields]):

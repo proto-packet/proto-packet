@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.MessageReader;
@@ -102,6 +103,17 @@ public final class LargeMessage implements Packet, Comparable<LargeMessage>, Lar
     public LargeMessage withoutLarge() {
         this.clearLarge();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code large}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setLargeAt(int index, byte value) {
+        this.large = Edits.withElement(this.large, index, value);
     }
 
     /**

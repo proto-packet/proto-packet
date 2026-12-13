@@ -25,7 +25,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Camel implements Packet, Comparable<Camel>, CamelView {
+public final class Camel implements Packet, Comparable<Camel>, CamelView, CamelViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

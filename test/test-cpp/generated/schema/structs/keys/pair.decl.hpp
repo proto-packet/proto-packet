@@ -103,6 +103,8 @@ public:
     proto_packet::Error set_second(std::uint16_t value);
 
 private:
+    friend class PairViewMut;
+
     friend class proto_packet::Result<PairMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -165,6 +167,36 @@ private:
     PairBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Pair`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class PairViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    PairViewMut(Pair& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    PairViewMut(PairMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    PairViewMut(PairBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(std::uint8_t value);
+
+    /// Clears the `first` field, so it is absent.
+    void clear_first();
+
+    /// Sets the `second` field.
+    proto_packet::Error set_second(std::uint16_t value);
+
+private:
+    Pair* native_ = nullptr;
+    PairMut encoded_;
 };
 
 } // namespace structs::keys

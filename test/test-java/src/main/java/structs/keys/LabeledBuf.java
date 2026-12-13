@@ -15,7 +15,7 @@ import messages.nested.LabelRef;
 /**
  * A buf of a {@link Labeled}: its bytes, which its setters rewrite.
  */
-public final class LabeledBuf implements LabeledView {
+public final class LabeledBuf implements LabeledView, LabeledViewMut {
     private byte[] bytes;
 
     private LabeledBuf(byte[] bytes) {

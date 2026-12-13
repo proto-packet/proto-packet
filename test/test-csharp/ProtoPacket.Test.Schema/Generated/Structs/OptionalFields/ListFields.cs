@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.OptionalFields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.ListFields>, global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView
+public sealed partial class ListFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalFields.ListFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalFields.ListFields>, global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView, global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut
 {
     /// <summary>
     /// An optional array field.
@@ -40,6 +40,16 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.One => One is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Two => Two is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => Three;
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut.SetOne(byte[]? value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut.SetOneAt(int index, byte value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(One, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -437,7 +447,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Structs.Optional
 /// <summary>
 /// A buffer of an encoded <see cref="ListFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView
+public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView, global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -573,12 +583,57 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFie
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 3, 2, false);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, byte value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<byte, global::ProtoPacket.Codecs.U8Codec>(new global::System.Span<byte>(_bytes, 0, 3), (_bytes[3] & 0x01) != 0 ? 3 : 0, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 4, 2, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<byte, global::ProtoPacket.Codecs.U8Codec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 4, 2, 0, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 3, 1, true);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeEntry(string key, byte value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 4, 2, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 4, 2, 1, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 3, 2, true);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveThreeEntry(string key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 4, 2, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 4, 2, 1, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 3, 2, true);
+        return true;
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="ListFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ListFieldsMut
+public readonly struct ListFieldsMut : global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -627,6 +682,14 @@ public readonly struct ListFieldsMut
             _bytes.Span.Slice(0, 3).Clear();
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 3, 0, false);
         }
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, byte value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<byte, global::ProtoPacket.Codecs.U8Codec>(_bytes.Span.Slice(0, 3), (_bytes.Span[3] & 0x01) != 0 ? 3 : 0, index, value);
     }
 }
 
@@ -717,4 +780,20 @@ public interface IListFieldsView
     /// An optional map field.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? Three { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="ListFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IListFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(byte[]? value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOneAt(int index, byte value);
 }

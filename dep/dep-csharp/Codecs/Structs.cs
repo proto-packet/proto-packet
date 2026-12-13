@@ -68,6 +68,30 @@ public static class Structs
     }
 
     /// <summary>
+    /// Gets the entry at the <paramref name="index"/> of the tail.
+    /// </summary>
+    /// <remarks>
+    /// The end list of the <paramref name="count"/> of entries is at the <paramref name="ends"/>.
+    /// </remarks>
+    public static ReadOnlySpan<byte> Entry(byte[] bytes, int ends, int count, int index)
+    {
+        return Ends.Value(bytes.AsSpan(ends), count, index);
+    }
+
+    /// <summary>
+    /// Sets the entry at the <paramref name="index"/> of the tail to the <paramref name="encoded"/> value.
+    /// </summary>
+    /// <remarks>
+    /// The end list of the <paramref name="count"/> of entries is at the <paramref name="ends"/>.
+    /// </remarks>
+    /// <exception cref="PacketException">The bytes would be too large.</exception>
+    public static void SetEncodedEntry(
+        ref byte[] bytes, int ends, int count, int index, ReadOnlySpan<byte> encoded)
+    {
+        Splice(ref bytes, ends, count, index, encoded);
+    }
+
+    /// <summary>
     /// Empties the entry at the <paramref name="index"/> of the tail, as an absent value is.
     /// </summary>
     /// <remarks>

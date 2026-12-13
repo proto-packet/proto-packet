@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FlagHolder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.FlagHolder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.FlagHolder>, global::ProtoPacket.Test.Structs.Layout.IFlagHolderView
+public sealed partial class FlagHolder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.FlagHolder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.FlagHolder>, global::ProtoPacket.Test.Structs.Layout.IFlagHolderView, global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut
 {
     /// <summary>
     /// A field before the struct.
@@ -40,6 +40,21 @@ public sealed partial class FlagHolder : global::System.IEquatable<global::Proto
     byte global::ProtoPacket.Test.Structs.Layout.IFlagHolderView.First => First;
     global::ProtoPacket.Test.Structs.Layout.IFlagsView global::ProtoPacket.Test.Structs.Layout.IFlagHolderView.Flags => Flags;
     bool global::ProtoPacket.Test.Structs.Layout.IFlagHolderView.Last => Last;
+
+    void global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut.SetFirst(byte value)
+    {
+        First = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut.SetFlags(global::ProtoPacket.Test.Structs.Layout.Flags value)
+    {
+        Flags = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut.SetLast(bool value)
+    {
+        Last = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -417,7 +432,7 @@ public readonly struct FlagHolderRef : global::ProtoPacket.Test.Structs.Layout.I
 /// <summary>
 /// A buffer of an encoded <see cref="FlagHolder"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FlagHolderBuf : global::ProtoPacket.Test.Structs.Layout.IFlagHolderView
+public sealed class FlagHolderBuf : global::ProtoPacket.Test.Structs.Layout.IFlagHolderView, global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut
 {
     private byte[] _bytes;
 
@@ -531,7 +546,7 @@ public sealed class FlagHolderBuf : global::ProtoPacket.Test.Structs.Layout.IFla
 /// <summary>
 /// A mutable ref of an encoded <see cref="FlagHolder"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct FlagHolderMut
+public readonly struct FlagHolderMut : global::ProtoPacket.Test.Structs.Layout.IFlagHolderViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -671,4 +686,25 @@ public interface IFlagHolderView
     /// A `bool` field, in the bits of this struct.
     /// </summary>
     bool Last { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="FlagHolder"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IFlagHolderViewMut
+{
+    /// <summary>
+    /// Sets the <c>first</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFirst(byte value);
+
+    /// <summary>
+    /// Sets the <c>flags</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFlags(global::ProtoPacket.Test.Structs.Layout.Flags value);
+
+    /// <summary>
+    /// Sets the <c>last</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLast(bool value);
 }

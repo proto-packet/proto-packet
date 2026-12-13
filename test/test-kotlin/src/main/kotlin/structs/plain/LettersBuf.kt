@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Letters]: its bytes, which its setters rewrite. */
-class LettersBuf private constructor(private var bytes_: ByteArray) : LettersView {
+class LettersBuf private constructor(private var bytes_: ByteArray) : LettersView, LettersViewMut {
     override val first: Int
         get() = asRef().first
 
@@ -21,12 +21,12 @@ class LettersBuf private constructor(private var bytes_: ByteArray) : LettersVie
     fun asRef(): LettersRef = LettersRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `first` field. */
-    fun setFirst(first: Int) {
+    override fun setFirst(first: Int) {
         Structs.putChar(bytes_, 0, first)
     }
 
     /** Sets the `second` field. */
-    fun setSecond(second: Int) {
+    override fun setSecond(second: Int) {
         Structs.putChar(bytes_, 4, second)
     }
 

@@ -30,7 +30,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Vector implements Packet, Comparable<Vector>, VectorView {
+public final class Vector implements Packet, Comparable<Vector>, VectorView, VectorViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

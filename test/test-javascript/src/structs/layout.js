@@ -843,6 +843,14 @@ export class OddArraysMut extends OddArraysRef {
   set last(value) {
     this.$setBit(2, 0, value);
   }
+
+  setFlagsAt(index, value) {
+    this.$setElement(0, array2Array3Bool, index, value);
+  }
+
+  setEmptiesAt(index, value) {
+    this.$setElement(2, array2Empty, index, value);
+  }
 }
 
 /** A buf of an encoded {@link OddArrays}, which owns its bytes & sets each field. */

@@ -6,13 +6,15 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Fork]: its bytes, which its setters rewrite. */
-class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView {
+class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView, ForkViewMut {
     override val value: Int
         get() = asRef().value
 
@@ -23,7 +25,7 @@ class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView {
     fun asRef(): ForkRef = ForkRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `value` field. */
-    fun setValue(value: Int) {
+    override fun setValue(value: Int) {
         Structs.putInt(bytes_, 0, value)
     }
 
@@ -42,6 +44,26 @@ class ForkBuf private constructor(private var bytes_: ByteArray) : ForkView {
             bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
             Structs.setBit(bytes_, 4, 0, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `branches` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setBranchesAt(index: Int, value: Fork) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                if (Read.bit(bytes_, 4, 0)) Structs.entry(bytes_, 5, 0, 0, bytes_.size) else -1L,
+                Fork.CODEC,
+                2,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
+        Structs.setBit(bytes_, 4, 0, true)
     }
 
     /** Decodes the value. */

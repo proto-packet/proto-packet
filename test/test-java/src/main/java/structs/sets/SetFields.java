@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -56,7 +57,8 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class SetFields implements Packet, Comparable<SetFields>, SetFieldsView {
+public final class SetFields
+        implements Packet, Comparable<SetFields>, SetFieldsView, SetFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -142,6 +144,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     }
 
     /**
+     * Adds the {@code value} to {@code one}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addOneElement(int value) {
+        SortedSet<Integer> edited = Edits.withElement(this.one, value, Scalars.U32);
+        boolean isChanged = edited != this.one;
+        this.one = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code one}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeOneElement(int value) {
+        SortedSet<Integer> edited = Edits.withoutElement(this.one, value);
+        boolean isChanged = edited != this.one;
+        this.one = edited;
+        return isChanged;
+    }
+
+    /**
      * A set of variable-size elements.
      *
      * @return the value
@@ -168,6 +196,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     public SetFields withTwo(Set<String> two) {
         this.setTwo(two);
         return this;
+    }
+
+    /**
+     * Adds the {@code value} to {@code two}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addTwoElement(String value) {
+        SortedSet<String> edited = Edits.withElement(this.two, value, Scalars.STRING);
+        boolean isChanged = edited != this.two;
+        this.two = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code two}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeTwoElement(String value) {
+        SortedSet<String> edited = Edits.withoutElement(this.two, value);
+        boolean isChanged = edited != this.two;
+        this.two = edited;
+        return isChanged;
     }
 
     /**
@@ -200,6 +254,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     }
 
     /**
+     * Adds the {@code value} to {@code three}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addThreeElement(Point value) {
+        SortedSet<Point> edited = Edits.withElement(this.three, value, Point.CODEC);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code three}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeThreeElement(Point value) {
+        SortedSet<Point> edited = Edits.withoutElement(this.three, value);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
+    }
+
+    /**
      * A set of lists.
      *
      * @return the value
@@ -229,6 +309,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     }
 
     /**
+     * Adds the {@code value} to {@code four}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addFourElement(ByteList value) {
+        SortedSet<ByteList> edited = Edits.withElement(this.four, value, Lists.U8_LIST);
+        boolean isChanged = edited != this.four;
+        this.four = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code four}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeFourElement(ByteList value) {
+        SortedSet<ByteList> edited = Edits.withoutElement(this.four, value);
+        boolean isChanged = edited != this.four;
+        this.four = edited;
+        return isChanged;
+    }
+
+    /**
      * A set of sets.
      *
      * @return the value
@@ -255,6 +361,33 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     public SetFields withFive(Set<SortedSet<Byte>> five) {
         this.setFive(five);
         return this;
+    }
+
+    /**
+     * Adds the {@code value} to {@code five}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addFiveElement(SortedSet<Byte> value) {
+        SortedSet<SortedSet<Byte>> edited =
+                Edits.withElement(this.five, value, Containers.set(Scalars.U8));
+        boolean isChanged = edited != this.five;
+        this.five = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code five}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeFiveElement(SortedSet<Byte> value) {
+        SortedSet<SortedSet<Byte>> edited = Edits.withoutElement(this.five, value);
+        boolean isChanged = edited != this.five;
+        this.five = edited;
+        return isChanged;
     }
 
     /**
@@ -313,6 +446,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     }
 
     /**
+     * Adds the {@code value} to {@code six}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addSixElement(UUID value) {
+        SortedSet<UUID> edited = Edits.withElement(this.six, value, Scalars.UUID_CODEC);
+        boolean isChanged = edited != this.six;
+        this.six = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code six}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeSixElement(UUID value) {
+        SortedSet<UUID> edited = Edits.withoutElement(this.six, value);
+        boolean isChanged = edited != this.six;
+        this.six = edited;
+        return isChanged;
+    }
+
+    /**
      * A set of elements of no size.
      *
      * @return the value
@@ -342,6 +501,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     }
 
     /**
+     * Adds the {@code value} to {@code seven}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addSevenElement(Empty value) {
+        SortedSet<Empty> edited = Edits.withElement(this.seven, value, Empty.CODEC);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code seven}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeSevenElement(Empty value) {
+        SortedSet<Empty> edited = Edits.withoutElement(this.seven, value);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
+    }
+
+    /**
      * A set of <code>bool</code> elements.
      *
      * @return the value
@@ -368,6 +553,32 @@ public final class SetFields implements Packet, Comparable<SetFields>, SetFields
     public SetFields withEight(Set<Boolean> eight) {
         this.setEight(eight);
         return this;
+    }
+
+    /**
+     * Adds the {@code value} to {@code eight}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addEightElement(boolean value) {
+        SortedSet<Boolean> edited = Edits.withElement(this.eight, value, Scalars.BOOL);
+        boolean isChanged = edited != this.eight;
+        this.eight = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code eight}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeEightElement(boolean value) {
+        SortedSet<Boolean> edited = Edits.withoutElement(this.eight, value);
+        boolean isChanged = edited != this.eight;
+        this.eight = edited;
+        return isChanged;
     }
 
     @Override

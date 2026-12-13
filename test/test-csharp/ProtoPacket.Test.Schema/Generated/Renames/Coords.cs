@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Coords : global::System.IEquatable<global::ProtoPacket.Test.Renames.Coords>, global::System.IComparable<global::ProtoPacket.Test.Renames.Coords>, global::ProtoPacket.Test.Renames.ICoordsView
+public sealed partial class Coords : global::System.IEquatable<global::ProtoPacket.Test.Renames.Coords>, global::System.IComparable<global::ProtoPacket.Test.Renames.Coords>, global::ProtoPacket.Test.Renames.ICoordsView, global::ProtoPacket.Test.Renames.ICoordsViewMut
 {
     /// <summary>
     /// A field renamed in Rust.
@@ -46,6 +46,21 @@ public sealed partial class Coords : global::System.IEquatable<global::ProtoPack
     uint global::ProtoPacket.Test.Renames.ICoordsView.X => X;
     uint global::ProtoPacket.Test.Renames.ICoordsView.Y => Y;
     uint global::ProtoPacket.Test.Renames.ICoordsView.SetY => SetY;
+
+    void global::ProtoPacket.Test.Renames.ICoordsViewMut.SetX(uint value)
+    {
+        X = value;
+    }
+
+    void global::ProtoPacket.Test.Renames.ICoordsViewMut.SetY(uint value)
+    {
+        Y = value;
+    }
+
+    void global::ProtoPacket.Test.Renames.ICoordsViewMut.SetSetY(uint value)
+    {
+        SetY = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -419,7 +434,7 @@ public readonly struct CoordsRef : global::ProtoPacket.Test.Renames.ICoordsView
 /// <summary>
 /// A buffer of an encoded <see cref="Coords"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class CoordsBuf : global::ProtoPacket.Test.Renames.ICoordsView
+public sealed class CoordsBuf : global::ProtoPacket.Test.Renames.ICoordsView, global::ProtoPacket.Test.Renames.ICoordsViewMut
 {
     private byte[] _bytes;
 
@@ -533,7 +548,7 @@ public sealed class CoordsBuf : global::ProtoPacket.Test.Renames.ICoordsView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Coords"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct CoordsMut
+public readonly struct CoordsMut : global::ProtoPacket.Test.Renames.ICoordsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -671,4 +686,25 @@ public interface ICoordsView
     /// A field named like the setter of `y`, renamed in Rust.
     /// </summary>
     uint SetY { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Coords"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ICoordsViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetX(uint value);
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetY(uint value);
+
+    /// <summary>
+    /// Sets the <c>set_y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSetY(uint value);
 }

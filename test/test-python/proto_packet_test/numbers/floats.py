@@ -206,6 +206,22 @@ class HalvesView(typing.Protocol):
     def b(self) -> float: ...
 
 
+class HalvesViewMut(HalvesView, typing.Protocol):
+    """The fields of a `Halves` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def a(self) -> float: ...
+
+    @a.setter
+    def a(self, value: float) -> None: ...
+
+    @property
+    def b(self) -> float: ...
+
+    @b.setter
+    def b(self, value: float) -> None: ...
+
+
 class HalvesRef(pp.StructRef[Halves]):
     """The encoded bytes of a `Halves`, read in place."""
 
@@ -260,6 +276,22 @@ class QuadsView(typing.Protocol):
 
     @property
     def b(self) -> pp.Float128: ...
+
+
+class QuadsViewMut(QuadsView, typing.Protocol):
+    """The fields of a `Quads` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def a(self) -> pp.Float128: ...
+
+    @a.setter
+    def a(self, value: pp.Float128) -> None: ...
+
+    @property
+    def b(self) -> pp.Float128: ...
+
+    @b.setter
+    def b(self, value: pp.Float128) -> None: ...
 
 
 class QuadsRef(pp.StructRef[Quads]):
@@ -340,6 +372,42 @@ class FloatFieldsView(typing.Protocol):
 
     @property
     def ten(self) -> pp.ListView[QuadsView]: ...
+
+
+class FloatFieldsViewMut(FloatFieldsView, typing.Protocol):
+    """The fields of a `FloatFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> float: ...
+
+    @one.setter
+    def one(self, value: float) -> None: ...
+
+    @property
+    def two(self) -> pp.Float128: ...
+
+    @two.setter
+    def two(self, value: pp.Float128) -> None: ...
+
+    @property
+    def three(self) -> float | None: ...
+
+    @three.setter
+    def three(self, value: float | None) -> None: ...
+
+    @property
+    def four(self) -> pp.Float128 | None: ...
+
+    @four.setter
+    def four(self, value: pp.Float128 | None) -> None: ...
+
+    @property
+    def six(self) -> pp.ListView[pp.Float128]: ...
+
+    @six.setter
+    def six(self, value: pp.ListView[pp.Float128]) -> None: ...
+
+    def set_six_at(self, index: int, value: pp.Float128) -> None: ...
 
 
 class FloatFieldsRef(pp.StructRef[FloatFields]):
@@ -448,6 +516,10 @@ class FloatFieldsMut(pp.StructMut[FloatFields], FloatFieldsRef):
     def six(self, value: pp.ListView[pp.Float128]) -> None:
         self._set(5, value)
 
+    def set_six_at(self, index: int, value: pp.Float128) -> None:
+        """Sets the element at the `index` of the `six` field, in place."""
+        self._set_array_element(5, index, value)
+
 
 class FloatFieldsBuf(pp.StructBuf[FloatFields, FloatFieldsView], FloatFieldsMut):
     """The owned encoded bytes of a `FloatFields`, whose fields are set."""
@@ -498,6 +570,34 @@ class FloatFieldsBuf(pp.StructBuf[FloatFields, FloatFieldsView], FloatFieldsMut)
     @ten.setter
     def ten(self, value: pp.ListView[QuadsView]) -> None:
         self._set(9, value)
+
+    def set_five_at(self, index: int, value: float) -> None:
+        """Sets the element at the `index` of the `five` field."""
+        self._set_element(4, index, value)
+
+    def add_seven_element(self, value: float) -> bool:
+        """Adds the `value` to the `seven` field. Returns if it wasn't in the set."""
+        return self._add_element(6, value)
+
+    def remove_seven_element(self, value: float) -> bool:
+        """Removes the `value` from the `seven` field. Returns if it was in the set."""
+        return self._remove_element(6, value)
+
+    def set_eight_entry(self, key: pp.Float128, value: float) -> None:
+        """Sets the value of the `key` of the `eight` field."""
+        self._set_entry(7, key, value)
+
+    def remove_eight_entry(self, key: pp.Float128) -> bool:
+        """Removes the `key` from the `eight` field. Returns if it was in the map."""
+        return self._remove_entry(7, key)
+
+    def set_nine_at(self, index: int, value: HalvesView) -> None:
+        """Sets the element at the `index` of the `nine` field."""
+        self._set_element(8, index, value)
+
+    def set_ten_at(self, index: int, value: QuadsView) -> None:
+        """Sets the element at the `index` of the `ten` field."""
+        self._set_element(9, index, value)
 
 
 class FloatMessageView(typing.Protocol):
@@ -565,6 +665,10 @@ class FloatMessageBuf(pp.MessageBuf[FloatMessage, FloatMessageView], FloatMessag
     @three.setter
     def three(self, value: pp.ListView[pp.Float128] | None) -> None:
         self._set(2, value)
+
+    def set_three_at(self, index: int, value: pp.Float128) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
 
 
 type FloatCaseView = FloatCase | FloatCaseRef

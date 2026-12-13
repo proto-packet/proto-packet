@@ -64,14 +64,19 @@ func (l ListRef[T]) At(index int) T {
 	if index < 0 || index >= l.n {
 		panic("protopacket: list index out of range")
 	}
+	return l.read(l.bytesAt(index))
+}
+
+// bytesAt gets the encoding of the element at the index, where a bit is a bool byte.
+func (l ListRef[T]) bytesAt(index int) []byte {
 	switch {
 	case l.size == SizeBit:
 		bit := l.b[index/8] >> (index % 8) & 1
-		return l.read(bitBytes[bit : bit+1 : bit+1])
+		return bitBytes[bit : bit+1 : bit+1]
 	case l.size >= 0:
-		return l.read(Slot(l.b, l.size, index))
+		return Slot(l.b, l.size, index)
 	default:
-		return l.read(Element(l.b, l.n, index))
+		return Element(l.b, l.n, index)
 	}
 }
 
@@ -138,7 +143,11 @@ func NewMapRef[K, V any](
 	compare func(a, b K) int,
 ) MapRef[K, V] {
 	if len(b) == 0 {
-		return MapRef[K, V]{keys: ListRef[K]{read: key}, values: ListRef[V]{read: value}, compare: compare}
+		return MapRef[K, V]{
+			keys:    ListRef[K]{size: keySize, read: key},
+			values:  ListRef[V]{size: valueSize, read: value},
+			compare: compare,
+		}
 	}
 	end := binary.LittleEndian.Uint32(b)
 	keys := NewListRef(b[4:end], keySize, key)

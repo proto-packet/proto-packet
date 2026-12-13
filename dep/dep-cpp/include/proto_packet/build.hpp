@@ -321,10 +321,21 @@ concept EncodedSource =
         { source.as_ref() } -> std::same_as<RefOf<C>>;
     });
 
+/// The checked encoding of a value, which is a source of it that is written as it is.
+///
+/// # Note
+/// - It is for the runtime, which writes a field again from the encodings of its elements.
+struct Encoded {
+    /// The encoded bytes.
+    Bytes bytes;
+};
+
 /// Gets the encoded bytes of the encoded `source` of a value of the codec `C`.
 template <typename C, typename S>
 Bytes source_bytes(const S& source) noexcept {
-    if constexpr (std::is_same_v<S, RefOf<C>>) {
+    if constexpr (std::is_same_v<S, Encoded>) {
+        return source.bytes;
+    } else if constexpr (std::is_same_v<S, RefOf<C>>) {
         return source.bytes();
     } else {
         return source.as_ref().bytes();
@@ -341,10 +352,14 @@ struct Sources;
 /// - A source is the value, its builder, its ref or a buf, & the sources of what it holds.
 /// - A ref or a buf is checked again only when it is nested, since it can be out of levels.
 /// - A ref or a buf of a type that doesn't take the levels only has its most levels checked.
+/// - An [Encoded] value was checked where it was read, so it isn't checked again.
 template <typename C, typename S>
 Error measure_source(const S& source, std::size_t& len, int levels = max_levels) {
     if constexpr (std::is_same_v<S, typename C::Value>) {
         return measure_value<C>(source, len, levels);
+    } else if constexpr (std::is_same_v<S, Encoded>) {
+        len += source.bytes.size();
+        return Error::None;
     } else if constexpr (EncodedSource<C, S>) {
         const Bytes bytes = source_bytes<C>(source);
         len += bytes.size();
@@ -366,7 +381,7 @@ template <typename C, typename S>
 std::uint8_t* write_source(const S& source, std::uint8_t* out) {
     if constexpr (std::is_same_v<S, typename C::Value>) {
         return C::write(source, out);
-    } else if constexpr (EncodedSource<C, S>) {
+    } else if constexpr (std::is_same_v<S, Encoded> || EncodedSource<C, S>) {
         const Bytes bytes = source_bytes<C>(source);
         if (!bytes.empty()) {
             std::memmove(out, bytes.data(), bytes.size());

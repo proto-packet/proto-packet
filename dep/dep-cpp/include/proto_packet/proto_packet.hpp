@@ -17,6 +17,7 @@
 #include <proto_packet/big_int.hpp>
 #include <proto_packet/build.hpp>
 #include <proto_packet/codec/collections.hpp>
+#include <proto_packet/codec/edit.hpp>
 #include <proto_packet/codec/forms.hpp>
 #include <proto_packet/codec/numbers.hpp>
 #include <proto_packet/codec/scalars.hpp>

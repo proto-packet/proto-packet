@@ -99,6 +99,8 @@ public:
     proto_packet::Error set_number(std::uint8_t value);
 
 private:
+    friend class LabeledViewMut;
+
     friend class proto_packet::Result<LabeledMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,30 @@ private:
     LabeledBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Labeled`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class LabeledViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    LabeledViewMut(Labeled& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    LabeledViewMut(LabeledMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    LabeledViewMut(LabeledBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `number` field.
+    proto_packet::Error set_number(std::uint8_t value);
+
+private:
+    Labeled* native_ = nullptr;
+    LabeledMut encoded_;
 };
 
 /// The fields of a `Labeled` to encode, whose values can be borrowed.

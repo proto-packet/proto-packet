@@ -10,6 +10,7 @@ add_library(
     src/client.c
     src/compare.c
     src/decode.c
+    src/edit.c
     src/encode.c
     src/error.c
     src/http.c

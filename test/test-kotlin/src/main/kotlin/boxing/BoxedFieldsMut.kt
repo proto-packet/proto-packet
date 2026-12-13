@@ -24,7 +24,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BoxedFieldsView {
+) : BoxedFieldsView, BoxedFieldsViewMut {
     override val one: PointRef
         get() = asRef().one
 
@@ -57,7 +57,7 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Source<Point>) {
+    override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
         one.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
@@ -68,7 +68,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Source<Point>?) {
+    override fun setTwo(two: Source<Point>?) {
         if (two == null) {
             Structs.clear(bytes_, start_ + 8, 8)
             Structs.setBit(bytes_, start_ + 24, 0, false)
@@ -81,14 +81,24 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: ShortList) {
+    override fun setThree(three: ShortList) {
         val writer: Writer = Writer()
         THREE_ENCODER.encode(three, writer)
         Structs.put(bytes_, start_ + 16, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setThreeAt(index: Int, value: Short) {
+        Objects.checkIndex(index, 3)
+        Structs.putShort(bytes_, start_ + 16 + 2 * index, value.toInt())
+    }
+
     /** Sets the `five` field. */
-    fun setFive(five: Color) {
+    override fun setFive(five: Color) {
         val writer: Writer = Writer()
         writer.writeShort(five.tagNumber())
         Structs.put(bytes_, start_ + 22, writer)

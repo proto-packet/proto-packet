@@ -122,6 +122,10 @@ class ListFieldsView(typing.Protocol):
     def eight(self) -> pp.ListView[_empty.EmptyView]: ...
 
 
+class ListFieldsViewMut(ListFieldsView, typing.Protocol):
+    """The fields of a `ListFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class ListFieldsRef(pp.StructRef[ListFields]):
     """The encoded bytes of a `ListFields`, read in place."""
 
@@ -251,6 +255,38 @@ class ListFieldsBuf(pp.StructBuf[ListFields, ListFieldsView], ListFieldsMut):
     def eight(self, value: pp.ListView[_empty.EmptyView]) -> None:
         self._set(7, value)
 
+    def set_one_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `one` field."""
+        self._set_element(0, index, value)
+
+    def set_two_at(self, index: int, value: bool) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
+
+    def set_four_at(self, index: int, value: _nested.PointView) -> None:
+        """Sets the element at the `index` of the `four` field."""
+        self._set_element(3, index, value)
+
+    def set_five_at(self, index: int, value: _types.SpecialTypesView) -> None:
+        """Sets the element at the `index` of the `five` field."""
+        self._set_element(4, index, value)
+
+    def set_six_at(self, index: int, value: bytes | memoryview) -> None:
+        """Sets the element at the `index` of the `six` field."""
+        self._set_element(5, index, value)
+
+    def set_seven_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `seven` field."""
+        self._set_element(6, index, value)
+
+    def set_eight_at(self, index: int, value: _empty.EmptyView) -> None:
+        """Sets the element at the `index` of the `eight` field."""
+        self._set_element(7, index, value)
+
 
 class TreeView(typing.Protocol):
     """The fields of a `Tree`, which any value that encodes as one has. (ex: its `Ref`)"""
@@ -260,6 +296,16 @@ class TreeView(typing.Protocol):
 
     @property
     def children(self) -> pp.ListView[TreeView]: ...
+
+
+class TreeViewMut(TreeView, typing.Protocol):
+    """The fields of a `Tree` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
 
 
 class TreeRef(pp.StructRef[Tree]):
@@ -306,6 +352,10 @@ class TreeBuf(pp.StructBuf[Tree, TreeView], TreeMut):
     @children.setter
     def children(self, value: pp.ListView[TreeView]) -> None:
         self._set(1, value)
+
+    def set_children_at(self, index: int, value: TreeView) -> None:
+        """Sets the element at the `index` of the `children` field."""
+        self._set_element(1, index, value)
 
 
 class _ListFields__Codec(pps.StructCodec[ListFields]):

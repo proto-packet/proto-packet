@@ -126,6 +126,34 @@ class EnumFieldsView(typing.Protocol):
     def four(self) -> _colors.Level | int: ...
 
 
+class EnumFieldsViewMut(EnumFieldsView, typing.Protocol):
+    """The fields of a `EnumFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> _colors.Color | int: ...
+
+    @one.setter
+    def one(self, value: _colors.Color | int) -> None: ...
+
+    @property
+    def two(self) -> _colors.Color | int | None: ...
+
+    @two.setter
+    def two(self, value: _colors.Color | int | None) -> None: ...
+
+    @property
+    def three(self) -> int: ...
+
+    @three.setter
+    def three(self, value: int) -> None: ...
+
+    @property
+    def four(self) -> _colors.Level | int: ...
+
+    @four.setter
+    def four(self, value: _colors.Level | int) -> None: ...
+
+
 class EnumFieldsRef(pp.StructRef[EnumFields]):
     """The encoded bytes of a `EnumFields`, read in place."""
 
@@ -216,6 +244,26 @@ class EnumCollectionsView(typing.Protocol):
     def four(self) -> pp.ListView[_colors.Level | int] | None: ...
 
 
+class EnumCollectionsViewMut(EnumCollectionsView, typing.Protocol):
+    """The fields of a `EnumCollections` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def two(self) -> pp.ListView[_colors.Color | int]: ...
+
+    @two.setter
+    def two(self, value: pp.ListView[_colors.Color | int]) -> None: ...
+
+    @property
+    def four(self) -> pp.ListView[_colors.Level | int] | None: ...
+
+    @four.setter
+    def four(self, value: pp.ListView[_colors.Level | int] | None) -> None: ...
+
+    def set_two_at(self, index: int, value: _colors.Color | int) -> None: ...
+
+    def set_four_at(self, index: int, value: _colors.Level | int) -> None: ...
+
+
 class EnumCollectionsRef(pp.StructRef[EnumCollections]):
     """The encoded bytes of a `EnumCollections`, read in place."""
 
@@ -265,6 +313,14 @@ class EnumCollectionsMut(pp.StructMut[EnumCollections], EnumCollectionsRef):
     def four(self, value: pp.ListView[_colors.Level | int] | None) -> None:
         self._set(3, value)
 
+    def set_two_at(self, index: int, value: _colors.Color | int) -> None:
+        """Sets the element at the `index` of the `two` field, in place."""
+        self._set_array_element(1, index, value)
+
+    def set_four_at(self, index: int, value: _colors.Level | int) -> None:
+        """Sets the element at the `index` of the `four` field, in place."""
+        self._set_array_element(3, index, value)
+
 
 class EnumCollectionsBuf(
     pp.StructBuf[EnumCollections, EnumCollectionsView], EnumCollectionsMut
@@ -292,6 +348,20 @@ class EnumCollectionsBuf(
         self, value: pp.MapView[_colors.Level | int, _colors.Color | int]
     ) -> None:
         self._set(2, value)
+
+    def set_one_at(self, index: int, value: _colors.Color | int) -> None:
+        """Sets the element at the `index` of the `one` field."""
+        self._set_element(0, index, value)
+
+    def set_three_entry(
+        self, key: _colors.Level | int, value: _colors.Color | int
+    ) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: _colors.Level | int) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
 
 
 class EnumMessageView(typing.Protocol):
@@ -361,6 +431,20 @@ class EnumMessageBuf(pp.MessageBuf[EnumMessage, EnumMessageView], EnumMessageRef
         self, value: pp.MapView[_colors.Color | int, _colors.Level | int] | None
     ) -> None:
         self._set(2, value)
+
+    def set_two_at(self, index: int, value: _colors.Color | int) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_entry(
+        self, key: _colors.Color | int, value: _colors.Level | int
+    ) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: _colors.Color | int) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
 
 
 class _EnumFields__Codec(pps.StructCodec[EnumFields]):

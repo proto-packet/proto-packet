@@ -1,8 +1,9 @@
 use crate::go::{GoFile, GoGenerator, GoNames};
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, EnumCase, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
-    TypeDec, TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
+    CaseNameRef, EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall,
+    StructField, TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName, WithCaseName,
+    WithFieldName, WithTypeName, WithTypeTag,
 };
 
 /// A name a type makes in its package, with the case that makes it if a case does.
@@ -27,21 +28,42 @@ impl GoGenerator {
     }
 
     /// Checks that the fields, the cases or the calls of the `type_dec` don't make the same name.
+    ///
+    /// # Note
+    /// - No two fields of a struct or a message make the same setter of a buf either.
     fn check_member_names(errors: NameErrors<'_>, type_dec: &TypeDec) -> Result<(), GenError> {
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         match type_dec {
-            TypeDec::Struct(structure) => errors.check_fields(
-                type_name,
-                structure.fields().iter().map(|field: &StructField| {
-                    (field.field_name(), GoNames.struct_field_name(field))
-                }),
-            ),
-            TypeDec::Message(message) => errors.check_fields(
-                type_name,
-                message.fields().iter().map(|field: &MessageField| {
-                    (field.field_name(), GoNames.message_field_name(field))
-                }),
-            ),
+            TypeDec::Struct(structure) => {
+                errors.check_fields(
+                    type_name,
+                    structure.fields().iter().map(|field: &StructField| {
+                        (field.field_name(), GoNames.struct_field_name(field))
+                    }),
+                )?;
+                errors.check_fields(
+                    type_name,
+                    structure.fields().iter().flat_map(|field: &StructField| {
+                        let name: String = GoNames.struct_field_name(field);
+                        Self::setter_names(field, name.as_str(), field.base_type_tag())
+                    }),
+                )
+            }
+            TypeDec::Message(message) => {
+                errors.check_fields(
+                    type_name,
+                    message.fields().iter().map(|field: &MessageField| {
+                        (field.field_name(), GoNames.message_field_name(field))
+                    }),
+                )?;
+                errors.check_fields(
+                    type_name,
+                    message.fields().iter().flat_map(|field: &MessageField| {
+                        let name: String = GoNames.message_field_name(field);
+                        Self::setter_names(field, name.as_str(), field.type_tag())
+                    }),
+                )
+            }
             TypeDec::Enum(enumeration) => errors.check_cases(
                 type_name,
                 enumeration
@@ -67,6 +89,25 @@ impl GoGenerator {
                     .map(|call: &ServiceCall| (call.call_name(), GoNames.call_name(call))),
             ),
         }
+    }
+
+    /// Gets the setters of a buf that the `field` with the Go `name` & the `type_tag` makes.
+    ///
+    /// # Note
+    /// - A setter of a field can be named like an element setter of another. (ex: `SetXAt`)
+    fn setter_names<'a, F>(
+        field: &'a F,
+        name: &str,
+        type_tag: &TypeTag,
+    ) -> Vec<(FieldNameRef<'a>, String)>
+    where
+        F: WithFieldName,
+    {
+        GoNames
+            .setter_names(name, type_tag)
+            .into_iter()
+            .map(|setter: String| (field.field_name(), setter))
+            .collect()
     }
 
     /// Checks that the types of the `schema_file` don't make the same name in its package.

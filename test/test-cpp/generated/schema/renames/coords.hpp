@@ -91,6 +91,27 @@ inline proto_packet::Error CoordsBuf::set_set_y(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 8, value);
 }
 
+inline proto_packet::Error CoordsViewMut::set_x(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->x, value);
+    }
+    return encoded_.set_x(value);
+}
+
+inline proto_packet::Error CoordsViewMut::set_y(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->y, value);
+    }
+    return encoded_.set_y(value);
+}
+
+inline proto_packet::Error CoordsViewMut::set_set_y(std::uint32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->set_y, value);
+    }
+    return encoded_.set_set_y(value);
+}
+
 } // namespace renames
 
 namespace proto_packet::codec {

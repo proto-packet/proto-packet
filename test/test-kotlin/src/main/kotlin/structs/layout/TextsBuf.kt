@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Texts]: its bytes, which its setters rewrite. */
-class TextsBuf private constructor(private var bytes_: ByteArray) : TextsView {
+class TextsBuf private constructor(private var bytes_: ByteArray) : TextsView, TextsViewMut {
     override val one: String
         get() = asRef().one
 

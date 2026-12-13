@@ -618,6 +618,40 @@ public sealed class VariantMessageBuf : global::ProtoPacket.Test.Variants.Fields
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, global::ProtoPacket.Test.Variants.Shapes.Shape value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeEntry(global::ProtoPacket.Test.Variants.Shapes.Shape key, global::ProtoPacket.Test.Variants.Shapes.Shape value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec, global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(field.Span, key, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveThreeEntry(global::ProtoPacket.Test.Variants.Shapes.Shape key)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec, global::ProtoPacket.Test.Variants.Shapes.Shape, global::ProtoPacket.Test.Variants.Shapes.ShapeCodec>(field.Span, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+        return true;
+    }
 }
 
 /// <summary>

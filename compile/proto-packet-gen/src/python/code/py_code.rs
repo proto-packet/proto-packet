@@ -266,26 +266,49 @@ impl PyCode {
         returns: &PyType,
         suffix: &str,
     ) {
-        let params: String = match value {
-            Some(value) => format!("self, value: {}", value.flat()),
-            None => "self".to_string(),
-        };
+        let params: Vec<(&str, &PyType)> = value
+            .map(|value: &PyType| ("value", value))
+            .into_iter()
+            .collect();
+        self.method_header_params(name, &params, returns, suffix);
+    }
+
+    /// Adds the header of the method with the `name` & the `params`, which returns the `returns`
+    /// type.
+    ///
+    /// # Note
+    /// - The method has `self`, & then each of the `params` with its name & its type.
+    /// - The header is split like the one of [Self::method_header].
+    pub(crate) fn method_header_params(
+        &mut self,
+        name: &str,
+        params: &[(&str, &PyType)],
+        returns: &PyType,
+        suffix: &str,
+    ) {
+        let mut flat: Vec<String> = vec!["self".to_string()];
+        for (param, param_type) in params {
+            flat.push(format!("{param}: {}", param_type.flat()));
+        }
+        let flat: String = flat.join(", ");
         let returns_flat: String = format!(") -> {}{suffix}", returns.flat());
-        if self.fits(format!("def {name}({params}{returns_flat}").as_str()) {
-            self.line(format!("def {name}({params}{returns_flat}"));
+        if self.fits(format!("def {name}({flat}{returns_flat}").as_str()) {
+            self.line(format!("def {name}({flat}{returns_flat}"));
             return;
         }
         self.line(format!("def {name}("));
         self.indent();
-        match value {
-            Some(value) if !self.fits(params.as_str()) || !self.fits_outside(&returns_flat) => {
-                self.line("self,");
-                for line in value.param_lines(self.width(), "value: ") {
+        if params.is_empty() {
+            self.line("self,");
+        } else if !self.fits(flat.as_str()) || !self.fits_outside(&returns_flat) {
+            self.line("self,");
+            for (param, param_type) in params {
+                for line in param_type.param_lines(self.width(), format!("{param}: ").as_str()) {
                     self.line(line);
                 }
             }
-            Some(_) => self.line(params),
-            None => self.line("self,"),
+        } else {
+            self.line(flat);
         }
         self.dedent();
         for line in returns.wrapped(self.width(), ") -> ", suffix) {

@@ -118,6 +118,42 @@ inline proto_packet::Error EnumFieldsBuf::set_four(::enums::colors::Level value)
     return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Level>>(encoded_, 5, value);
 }
 
+inline proto_packet::Error EnumFieldsViewMut::set_one(::enums::colors::Color value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Enum<::enums::colors::Color>>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error EnumFieldsViewMut::set_two(::enums::colors::Color value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Enum<::enums::colors::Color>>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void EnumFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
+inline proto_packet::Error EnumFieldsViewMut::set_three(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error EnumFieldsViewMut::set_four(::enums::colors::Level value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Enum<::enums::colors::Level>>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {

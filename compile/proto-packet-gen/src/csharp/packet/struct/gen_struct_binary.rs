@@ -339,7 +339,7 @@ impl CSharpGenerator {
     }
 
     /// Gets the C# condition that the `bit` of the byte at the `offset` of the C# `bytes` is 1.
-    pub(super) fn byte_bit(&self, bytes: &str, offset: usize, bit: u8) -> String {
+    pub(crate) fn byte_bit(&self, bytes: &str, offset: usize, bit: u8) -> String {
         let mask: u8 = 1 << bit;
         format!("({bytes}[{offset}] & 0x{mask:02X}) != 0")
     }

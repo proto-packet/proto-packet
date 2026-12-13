@@ -18,7 +18,7 @@ import java.util.Objects;
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
 @SuppressWarnings("deprecation")
-public final class HolderMut implements HolderView {
+public final class HolderMut implements HolderView, HolderViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -75,6 +75,17 @@ public final class HolderMut implements HolderView {
      * @param point the value
      */
     public void setPoint(Source<OldPoint> point) {
+        Writer writer = new Writer();
+        point.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
+     * Sets {@code point}.
+     *
+     * @param point the value
+     */
+    public void setPoint(OldPoint point) {
         Writer writer = new Writer();
         point.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);

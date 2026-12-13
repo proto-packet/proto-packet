@@ -237,6 +237,28 @@ class GeneralFieldsView(typing.Protocol):
     def four(self) -> str: ...
 
 
+class GeneralFieldsViewMut(GeneralFieldsView, typing.Protocol):
+    """The fields of a `GeneralFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> bool: ...
+
+    @one.setter
+    def one(self, value: bool) -> None: ...
+
+    @property
+    def two(self) -> uuid.UUID: ...
+
+    @two.setter
+    def two(self, value: uuid.UUID) -> None: ...
+
+    @property
+    def three(self) -> str: ...
+
+    @three.setter
+    def three(self, value: str) -> None: ...
+
+
 class GeneralFieldsRef(pp.StructRef[GeneralFields]):
     """The encoded bytes of a `GeneralFields`, read in place."""
 
@@ -345,6 +367,70 @@ class IntegerFieldsView(typing.Protocol):
 
     @property
     def ten(self) -> int: ...
+
+
+class IntegerFieldsViewMut(IntegerFieldsView, typing.Protocol):
+    """The fields of a `IntegerFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> int: ...
+
+    @one.setter
+    def one(self, value: int) -> None: ...
+
+    @property
+    def two(self) -> int: ...
+
+    @two.setter
+    def two(self, value: int) -> None: ...
+
+    @property
+    def three(self) -> int: ...
+
+    @three.setter
+    def three(self, value: int) -> None: ...
+
+    @property
+    def four(self) -> int: ...
+
+    @four.setter
+    def four(self, value: int) -> None: ...
+
+    @property
+    def five(self) -> int: ...
+
+    @five.setter
+    def five(self, value: int) -> None: ...
+
+    @property
+    def six(self) -> int: ...
+
+    @six.setter
+    def six(self, value: int) -> None: ...
+
+    @property
+    def seven(self) -> int: ...
+
+    @seven.setter
+    def seven(self, value: int) -> None: ...
+
+    @property
+    def eight(self) -> int: ...
+
+    @eight.setter
+    def eight(self, value: int) -> None: ...
+
+    @property
+    def nine(self) -> int: ...
+
+    @nine.setter
+    def nine(self, value: int) -> None: ...
+
+    @property
+    def ten(self) -> int: ...
+
+    @ten.setter
+    def ten(self, value: int) -> None: ...
 
 
 class IntegerFieldsRef(pp.StructRef[IntegerFields]):
@@ -517,6 +603,22 @@ class FloatFieldsView(typing.Protocol):
     def two(self) -> float: ...
 
 
+class FloatFieldsViewMut(FloatFieldsView, typing.Protocol):
+    """The fields of a `FloatFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> float: ...
+
+    @one.setter
+    def one(self, value: float) -> None: ...
+
+    @property
+    def two(self) -> float: ...
+
+    @two.setter
+    def two(self, value: float) -> None: ...
+
+
 class FloatFieldsRef(pp.StructRef[FloatFields]):
     """The encoded bytes of a `FloatFields`, read in place."""
 
@@ -580,6 +682,40 @@ class TimeFieldsView(typing.Protocol):
 
     @property
     def five(self) -> pp.Duration: ...
+
+
+class TimeFieldsViewMut(TimeFieldsView, typing.Protocol):
+    """The fields of a `TimeFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> pp.Nanotime: ...
+
+    @one.setter
+    def one(self, value: pp.Nanotime) -> None: ...
+
+    @property
+    def two(self) -> pp.Microtime: ...
+
+    @two.setter
+    def two(self, value: pp.Microtime) -> None: ...
+
+    @property
+    def three(self) -> pp.Millitime: ...
+
+    @three.setter
+    def three(self, value: pp.Millitime) -> None: ...
+
+    @property
+    def four(self) -> pp.Date: ...
+
+    @four.setter
+    def four(self, value: pp.Date) -> None: ...
+
+    @property
+    def five(self) -> pp.Duration: ...
+
+    @five.setter
+    def five(self, value: pp.Duration) -> None: ...
 
 
 class TimeFieldsRef(pp.StructRef[TimeFields]):
@@ -683,6 +819,18 @@ class ListFieldsView(typing.Protocol):
     def three(self) -> pp.MapView[str, int]: ...
 
 
+class ListFieldsViewMut(ListFieldsView, typing.Protocol):
+    """The fields of a `ListFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> bytes | memoryview: ...
+
+    @one.setter
+    def one(self, value: bytes | memoryview) -> None: ...
+
+    def set_one_at(self, index: int, value: int) -> None: ...
+
+
 class ListFieldsRef(pp.StructRef[ListFields]):
     """The encoded bytes of a `ListFields`, read in place."""
 
@@ -718,6 +866,10 @@ class ListFieldsMut(pp.StructMut[ListFields], ListFieldsRef):
     def one(self, value: bytes | memoryview) -> None:
         self._set(0, value)
 
+    def set_one_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `one` field, in place."""
+        self._set_array_element(0, index, value)
+
 
 class ListFieldsBuf(pp.StructBuf[ListFields, ListFieldsView], ListFieldsMut):
     """The owned encoded bytes of a `ListFields`, whose fields are set."""
@@ -742,12 +894,28 @@ class ListFieldsBuf(pp.StructBuf[ListFields, ListFieldsView], ListFieldsMut):
     def three(self, value: pp.MapView[str, int]) -> None:
         self._set(2, value)
 
+    def set_two_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_entry(self, key: str, value: int) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: str) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
+
 
 class NamedFieldsView(typing.Protocol):
     """The fields of a `NamedFields`, which any value that encodes as one has. (ex: its `Ref`)"""
 
     @property
     def one(self) -> GeneralFieldsView: ...
+
+
+class NamedFieldsViewMut(NamedFieldsView, typing.Protocol):
+    """The fields of a `NamedFields` that are set in place, which its `Mut` & its `Buf` set."""
 
 
 class NamedFieldsRef(pp.StructRef[NamedFields]):

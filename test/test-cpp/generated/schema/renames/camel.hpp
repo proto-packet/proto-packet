@@ -59,6 +59,13 @@ inline proto_packet::Error CamelBuf::set_foo_bar(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline proto_packet::Error CamelViewMut::set_foo_bar(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->fooBar, value);
+    }
+    return encoded_.set_foo_bar(value);
+}
+
 } // namespace renames
 
 namespace proto_packet::codec {

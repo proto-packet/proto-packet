@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link MessageFields}: its bytes, which its setters rewrite.
  */
-public final class MessageFieldsBuf implements MessageFieldsView {
+public final class MessageFieldsBuf implements MessageFieldsView, MessageFieldsViewMut {
     private byte[] bytes;
 
     private MessageFieldsBuf(byte[] bytes) {

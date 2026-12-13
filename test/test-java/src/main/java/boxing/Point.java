@@ -26,7 +26,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Point implements Packet, Comparable<Point>, PointView {
+public final class Point implements Packet, Comparable<Point>, PointView, PointViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

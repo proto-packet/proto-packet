@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_y(double value);
 
 private:
+    friend class WideViewMut;
+
     friend class proto_packet::Result<WideMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     WideBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Wide`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class WideViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    WideViewMut(Wide& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    WideViewMut(WideMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    WideViewMut(WideBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(double value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(double value);
+
+private:
+    Wide* native_ = nullptr;
+    WideMut encoded_;
 };
 
 } // namespace structs::plain

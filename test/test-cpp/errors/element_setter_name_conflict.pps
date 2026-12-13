@@ -1,0 +1,8 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field whose setter is the element setter of another field.
+struct Bad {
+    names: []u8;
+
+    names_at: u8;
+}

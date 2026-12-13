@@ -102,6 +102,8 @@ public:
     proto_packet::Error set_node(const S& value);
 
 private:
+    friend class NodeLinkViewMut;
+
     friend class proto_packet::Result<NodeLinkMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,31 @@ private:
     NodeLinkBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `NodeLink`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class NodeLinkViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    NodeLinkViewMut(NodeLink& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    NodeLinkViewMut(NodeLinkMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    NodeLinkViewMut(NodeLinkBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `node` field.
+    template <typename S>
+    proto_packet::Error set_node(const S& value);
+
+private:
+    NodeLink* native_ = nullptr;
+    NodeLinkMut encoded_;
 };
 
 } // namespace renames

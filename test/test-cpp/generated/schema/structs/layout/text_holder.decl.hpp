@@ -108,6 +108,8 @@ public:
     proto_packet::Error set_id(std::uint8_t value);
 
 private:
+    friend class TextHolderViewMut;
+
     friend class proto_packet::Result<TextHolderMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -171,6 +173,30 @@ private:
     TextHolderBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `TextHolder`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class TextHolderViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    TextHolderViewMut(TextHolder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    TextHolderViewMut(TextHolderMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    TextHolderViewMut(TextHolderBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `id` field.
+    proto_packet::Error set_id(std::uint8_t value);
+
+private:
+    TextHolder* native_ = nullptr;
+    TextHolderMut encoded_;
 };
 
 /// The fields of a `TextHolder` to encode, whose values can be borrowed.

@@ -7,9 +7,11 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -29,7 +31,7 @@ import java.util.UUID;
 /**
  * A buf of a {@link SetFields}: its bytes, which its setters rewrite.
  */
-public final class SetFieldsBuf implements SetFieldsView {
+public final class SetFieldsBuf implements SetFieldsView, SetFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<Collection<? extends Integer>> ONE_ENCODER =
             Encoders.set(Scalars.U32);
@@ -142,6 +144,46 @@ public final class SetFieldsBuf implements SetFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code one}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addOneElement(int value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 0, this.bytes.length),
+                        Scalars.U32,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 0, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code one}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeOneElement(int value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 0, this.bytes.length),
+                        Scalars.U32,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 0, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -150,6 +192,46 @@ public final class SetFieldsBuf implements SetFieldsView {
         Writer writer = new Writer();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
+    }
+
+    /**
+     * Adds the {@code value} to {@code two}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addTwoElement(String value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 1, this.bytes.length),
+                        Scalars.STRING,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code two}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeTwoElement(String value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 1, this.bytes.length),
+                        Scalars.STRING,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 1, writer);
+        return true;
     }
 
     /**
@@ -164,6 +246,46 @@ public final class SetFieldsBuf implements SetFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code three}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addThreeElement(Point value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 2, this.bytes.length),
+                        Point.CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 2, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code three}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeThreeElement(Point value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 2, this.bytes.length),
+                        Point.CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 2, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -175,6 +297,46 @@ public final class SetFieldsBuf implements SetFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code four}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addFourElement(ByteList value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 3, this.bytes.length),
+                        Lists.U8_LIST,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 3, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code four}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeFourElement(ByteList value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 3, this.bytes.length),
+                        Lists.U8_LIST,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 3, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code five}.
      *
      * @param five the value
@@ -183,6 +345,46 @@ public final class SetFieldsBuf implements SetFieldsView {
         Writer writer = new Writer();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 4, writer);
+    }
+
+    /**
+     * Adds the {@code value} to {@code five}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addFiveElement(SortedSet<Byte> value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 4, this.bytes.length),
+                        Containers.set(Scalars.U8),
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 4, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code five}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeFiveElement(SortedSet<Byte> value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 4, this.bytes.length),
+                        Containers.set(Scalars.U8),
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 4, writer);
+        return true;
     }
 
     /**
@@ -206,6 +408,52 @@ public final class SetFieldsBuf implements SetFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code six}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addSixElement(UUID value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 0, 0)
+                                ? Structs.entry(this.bytes, 1, 7, 5, this.bytes.length)
+                                : -1,
+                        Scalars.UUID_CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 5, writer);
+        Structs.setBit(this.bytes, 0, 0, true);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code six}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeSixElement(UUID value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 0, 0)
+                                ? Structs.entry(this.bytes, 1, 7, 5, this.bytes.length)
+                                : -1,
+                        Scalars.UUID_CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 5, writer);
+        Structs.setBit(this.bytes, 0, 0, true);
+        return true;
+    }
+
+    /**
      * Sets {@code seven}.
      *
      * @param seven the value
@@ -217,6 +465,46 @@ public final class SetFieldsBuf implements SetFieldsView {
     }
 
     /**
+     * Adds the {@code value} to {@code seven}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addSevenElement(Empty value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 6, this.bytes.length),
+                        Empty.CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 6, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code seven}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeSevenElement(Empty value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 6, this.bytes.length),
+                        Empty.CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 6, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code eight}.
      *
      * @param eight the value
@@ -225,6 +513,46 @@ public final class SetFieldsBuf implements SetFieldsView {
         Writer writer = new Writer();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
+    }
+
+    /**
+     * Adds the {@code value} to {@code eight}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addEightElement(boolean value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 7, this.bytes.length),
+                        Scalars.BOOL,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code eight}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeEightElement(boolean value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 7, 7, this.bytes.length),
+                        Scalars.BOOL,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 7, 7, writer);
+        return true;
     }
 
     /**

@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: kotlin.Int,
     private val end_: kotlin.Int,
-) : Vec3View {
+) : Vec3View, Vec3ViewMut {
     override val first: kotlin.Int
         get() = asRef().first
 
@@ -51,22 +51,22 @@ private constructor(
     }
 
     /** Sets the `first` field. */
-    fun setFirst(first: kotlin.Int) {
+    override fun setFirst(first: kotlin.Int) {
         Structs.putInt(bytes_, start_, first)
     }
 
     /** Sets the `when_` field. */
-    fun setWhen_(when_: kotlin.Int) {
+    override fun setWhen_(when_: kotlin.Int) {
         Structs.putInt(bytes_, start_ + 4, when_)
     }
 
     /** Sets the `copy_` field. */
-    fun setCopy_(copy_: kotlin.Int) {
+    override fun setCopy_(copy_: kotlin.Int) {
         Structs.putInt(bytes_, start_ + 8, copy_)
     }
 
     /** Sets the `count` field. */
-    fun setCount(count: Source<Int>) {
+    override fun setCount(count: Source<Int>) {
         val writer: Writer = Writer()
         count.encodeTo(writer)
         Structs.put(bytes_, start_ + 12, writer)

@@ -103,6 +103,8 @@ public:
     void clear_count();
 
 private:
+    friend class FlagsViewMut;
+
     friend class proto_packet::Result<FlagsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -165,6 +167,36 @@ private:
     FlagsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Flags`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class FlagsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    FlagsViewMut(Flags& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    FlagsViewMut(FlagsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    FlagsViewMut(FlagsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `set` field.
+    proto_packet::Error set_set(bool value);
+
+    /// Sets the `count` field.
+    proto_packet::Error set_count(std::uint8_t value);
+
+    /// Clears the `count` field, so it is absent.
+    void clear_count();
+
+private:
+    Flags* native_ = nullptr;
+    FlagsMut encoded_;
 };
 
 } // namespace structs::layout

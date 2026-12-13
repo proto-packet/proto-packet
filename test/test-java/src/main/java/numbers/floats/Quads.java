@@ -30,7 +30,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Quads implements Packet, Comparable<Quads>, QuadsView {
+public final class Quads implements Packet, Comparable<Quads>, QuadsView, QuadsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

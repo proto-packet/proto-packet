@@ -742,6 +742,16 @@ public sealed class VineBuf : global::ProtoPacket.Test.Levels.Messages.IVineView
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>buds</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBudsAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 4, encoded);
+    }
 }
 
 /// <summary>

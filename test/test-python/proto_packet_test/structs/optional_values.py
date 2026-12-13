@@ -190,6 +190,24 @@ class OptionalValuesView(typing.Protocol):
     def eight(self) -> pp.ListView[bool | None]: ...
 
 
+class OptionalValuesViewMut(OptionalValuesView, typing.Protocol):
+    """The fields of a `OptionalValues` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def four(self) -> pp.Some[int | None] | None: ...
+
+    @four.setter
+    def four(self, value: pp.Some[int | None] | None) -> None: ...
+
+    @property
+    def eight(self) -> pp.ListView[bool | None]: ...
+
+    @eight.setter
+    def eight(self, value: pp.ListView[bool | None]) -> None: ...
+
+    def set_eight_at(self, index: int, value: bool | None) -> None: ...
+
+
 class OptionalValuesRef(pp.StructRef[OptionalValues]):
     """The encoded bytes of a `OptionalValues`, read in place."""
 
@@ -259,6 +277,10 @@ class OptionalValuesMut(pp.StructMut[OptionalValues], OptionalValuesRef):
     def eight(self, value: pp.ListView[bool | None]) -> None:
         self._set(7, value)
 
+    def set_eight_at(self, index: int, value: bool | None) -> None:
+        """Sets the element at the `index` of the `eight` field, in place."""
+        self._set_array_element(7, index, value)
+
 
 class OptionalValuesBuf(
     pp.StructBuf[OptionalValues, OptionalValuesView], OptionalValuesMut
@@ -320,6 +342,30 @@ class OptionalValuesBuf(
     @seven.setter
     def seven(self, value: pp.ListView[ShapeView | None]) -> None:
         self._set(6, value)
+
+    def set_one_at(self, index: int, value: int | None) -> None:
+        """Sets the element at the `index` of the `one` field."""
+        self._set_element(0, index, value)
+
+    def set_two_at(self, index: int, value: str | None) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_entry(self, key: int | None, value: str | None) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: int | None) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
+
+    def set_six_at(self, index: int, value: Color | int | None) -> None:
+        """Sets the element at the `index` of the `six` field."""
+        self._set_element(5, index, value)
+
+    def set_seven_at(self, index: int, value: ShapeView | None) -> None:
+        """Sets the element at the `index` of the `seven` field."""
+        self._set_element(6, index, value)
 
 
 class _OptionalValues__Codec(pps.StructCodec[OptionalValues]):

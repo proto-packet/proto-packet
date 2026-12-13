@@ -137,6 +137,22 @@ class PairView(typing.Protocol):
     def second(self) -> int: ...
 
 
+class PairViewMut(PairView, typing.Protocol):
+    """The fields of a `Pair` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def first(self) -> int | None: ...
+
+    @first.setter
+    def first(self, value: int | None) -> None: ...
+
+    @property
+    def second(self) -> int: ...
+
+    @second.setter
+    def second(self, value: int) -> None: ...
+
+
 class PairRef(pp.StructRef[Pair]):
     """The encoded bytes of a `Pair`, read in place."""
 
@@ -191,6 +207,16 @@ class LabeledView(typing.Protocol):
 
     @property
     def number(self) -> int: ...
+
+
+class LabeledViewMut(LabeledView, typing.Protocol):
+    """The fields of a `Labeled` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def number(self) -> int: ...
+
+    @number.setter
+    def number(self, value: int) -> None: ...
 
 
 class LabeledRef(pp.StructRef[Labeled]):
@@ -271,6 +297,10 @@ class KeyOrderView(typing.Protocol):
 
     @property
     def labeled(self) -> pp.MapView[Labeled, int]: ...
+
+
+class KeyOrderViewMut(KeyOrderView, typing.Protocol):
+    """The fields of a `KeyOrder` that are set in place, which its `Mut` & its `Buf` set."""
 
 
 class KeyOrderRef(pp.StructRef[KeyOrder]):
@@ -429,6 +459,86 @@ class KeyOrderBuf(pp.StructBuf[KeyOrder, KeyOrderView], KeyOrderMut):
     @labeled.setter
     def labeled(self, value: pp.MapView[Labeled, int]) -> None:
         self._set(9, value)
+
+    def set_signed_entry(self, key: int, value: int) -> None:
+        """Sets the value of the `key` of the `signed` field."""
+        self._set_entry(0, key, value)
+
+    def remove_signed_entry(self, key: int) -> bool:
+        """Removes the `key` from the `signed` field. Returns if it was in the map."""
+        return self._remove_entry(0, key)
+
+    def set_chars_entry(self, key: str, value: int) -> None:
+        """Sets the value of the `key` of the `chars` field."""
+        self._set_entry(1, key, value)
+
+    def remove_chars_entry(self, key: str) -> bool:
+        """Removes the `key` from the `chars` field. Returns if it was in the map."""
+        return self._remove_entry(1, key)
+
+    def set_floats_entry(self, key: float, value: int) -> None:
+        """Sets the value of the `key` of the `floats` field."""
+        self._set_entry(2, key, value)
+
+    def remove_floats_entry(self, key: float) -> bool:
+        """Removes the `key` from the `floats` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
+
+    def set_dates_entry(self, key: pp.Date, value: int) -> None:
+        """Sets the value of the `key` of the `dates` field."""
+        self._set_entry(3, key, value)
+
+    def remove_dates_entry(self, key: pp.Date) -> bool:
+        """Removes the `key` from the `dates` field. Returns if it was in the map."""
+        return self._remove_entry(3, key)
+
+    def set_ids_entry(self, key: uuid.UUID, value: int) -> None:
+        """Sets the value of the `key` of the `ids` field."""
+        self._set_entry(4, key, value)
+
+    def remove_ids_entry(self, key: uuid.UUID) -> bool:
+        """Removes the `key` from the `ids` field. Returns if it was in the map."""
+        return self._remove_entry(4, key)
+
+    def set_lists_entry(self, key: bytes, value: int) -> None:
+        """Sets the value of the `key` of the `lists` field."""
+        self._set_entry(5, key, value)
+
+    def remove_lists_entry(self, key: bytes) -> bool:
+        """Removes the `key` from the `lists` field. Returns if it was in the map."""
+        return self._remove_entry(5, key)
+
+    def set_arrays_entry(self, key: tuple[int, ...], value: int) -> None:
+        """Sets the value of the `key` of the `arrays` field."""
+        self._set_entry(6, key, value)
+
+    def remove_arrays_entry(self, key: tuple[int, ...]) -> bool:
+        """Removes the `key` from the `arrays` field. Returns if it was in the map."""
+        return self._remove_entry(6, key)
+
+    def set_maps_entry(self, key: pp.FrozenMap[int, int], value: int) -> None:
+        """Sets the value of the `key` of the `maps` field."""
+        self._set_entry(7, key, value)
+
+    def remove_maps_entry(self, key: pp.FrozenMap[int, int]) -> bool:
+        """Removes the `key` from the `maps` field. Returns if it was in the map."""
+        return self._remove_entry(7, key)
+
+    def set_pairs_entry(self, key: Pair, value: int) -> None:
+        """Sets the value of the `key` of the `pairs` field."""
+        self._set_entry(8, key, value)
+
+    def remove_pairs_entry(self, key: Pair) -> bool:
+        """Removes the `key` from the `pairs` field. Returns if it was in the map."""
+        return self._remove_entry(8, key)
+
+    def set_labeled_entry(self, key: Labeled, value: int) -> None:
+        """Sets the value of the `key` of the `labeled` field."""
+        self._set_entry(9, key, value)
+
+    def remove_labeled_entry(self, key: Labeled) -> bool:
+        """Removes the `key` from the `labeled` field. Returns if it was in the map."""
+        return self._remove_entry(9, key)
 
 
 class _Pair__Codec(pps.StructCodec[Pair]):

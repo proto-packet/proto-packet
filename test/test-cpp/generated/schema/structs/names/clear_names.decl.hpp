@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_clear_name(std::uint8_t value);
 
 private:
+    friend class ClearNamesViewMut;
+
     friend class proto_packet::Result<ClearNamesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     ClearNamesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `ClearNames`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ClearNamesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ClearNamesViewMut(ClearNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ClearNamesViewMut(ClearNamesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ClearNamesViewMut(ClearNamesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `name` field.
+    proto_packet::Error set_name(std::uint8_t value);
+
+    /// Sets the `clear_name` field.
+    proto_packet::Error set_clear_name(std::uint8_t value);
+
+private:
+    ClearNames* native_ = nullptr;
+    ClearNamesMut encoded_;
 };
 
 } // namespace structs::names

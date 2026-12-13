@@ -618,6 +618,50 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Messages.Fields.ILi
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, byte value)
+    {
+        bool isPresent = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<byte, global::ProtoPacket.Codecs.U8Codec>(field.Span, isPresent ? 3 : 0, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 1, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, byte value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<byte, global::ProtoPacket.Codecs.U8Codec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeEntry(string key, byte value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field.Span, key, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveThreeEntry(string key)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<string, global::ProtoPacket.Codecs.StringCodec, byte, global::ProtoPacket.Codecs.U8Codec>(field.Span, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+        return true;
+    }
 }
 
 /// <summary>

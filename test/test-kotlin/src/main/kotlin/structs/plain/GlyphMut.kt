@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : GlyphView {
+) : GlyphView, GlyphViewMut {
     override val character: Int
         get() = asRef().character
 
@@ -48,17 +48,17 @@ private constructor(
     }
 
     /** Sets the `character` field. */
-    fun setCharacter(character: Int) {
+    override fun setCharacter(character: Int) {
         Structs.putChar(bytes_, start_, character)
     }
 
     /** Sets the `width` field. */
-    fun setWidth(width: Double) {
+    override fun setWidth(width: Double) {
         Structs.putDouble(bytes_, start_ + 4, width)
     }
 
     /** Sets the `id` field. */
-    fun setId(id: UUID) {
+    override fun setId(id: UUID) {
         val writer: Writer = Writer()
         writer.writeUuid(id)
         Structs.put(bytes_, start_ + 12, writer)

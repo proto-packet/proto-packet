@@ -30,7 +30,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Halves implements Packet, Comparable<Halves>, HalvesView {
+public final class Halves implements Packet, Comparable<Halves>, HalvesView, HalvesViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

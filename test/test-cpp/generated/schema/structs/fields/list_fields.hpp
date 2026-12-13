@@ -58,6 +58,10 @@ inline proto_packet::Error ListFieldsMut::set_one(std::span<const std::uint8_t, 
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error ListFieldsMut::set_one_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 0, index, value);
+}
+
 inline proto_packet::Result<ListFieldsBuf> ListFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::structs::fields::ListFields>, ListFieldsBuf>(std::move(bytes));
 }
@@ -75,13 +79,43 @@ inline proto_packet::Error ListFieldsBuf::set_one(std::span<const std::uint8_t, 
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error ListFieldsBuf::set_one_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(encoded_, 0, index, value);
+}
+
 inline proto_packet::Error ListFieldsBuf::set_two(proto_packet::Bytes value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::U8>>(encoded_, 3, 2, 0, value);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_two_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 3, 2, 0), index, value);
 }
 
 template <typename S>
 proto_packet::Error ListFieldsBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(encoded_, 3, 2, 1, value);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_three_entry(std::string_view key, std::uint8_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 3, 2, 1), key, value);
+}
+
+inline proto_packet::Result<bool> ListFieldsBuf::remove_three_entry(std::string_view key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 3, 2, 1), key);
+}
+
+inline proto_packet::Error ListFieldsViewMut::set_one(std::span<const std::uint8_t, 3> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error ListFieldsViewMut::set_one_at(std::size_t index, std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(native_->one, index, value);
+    }
+    return encoded_.set_one_at(index, value);
 }
 
 } // namespace structs::fields

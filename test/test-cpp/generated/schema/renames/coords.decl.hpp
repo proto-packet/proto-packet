@@ -118,6 +118,8 @@ public:
     proto_packet::Error set_set_y(std::uint32_t value);
 
 private:
+    friend class CoordsViewMut;
+
     friend class proto_packet::Result<CoordsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -180,6 +182,36 @@ private:
     CoordsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Coords`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class CoordsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    CoordsViewMut(Coords& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    CoordsViewMut(CoordsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    CoordsViewMut(CoordsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `x` field.
+    proto_packet::Error set_x(std::uint32_t value);
+
+    /// Sets the `y` field.
+    proto_packet::Error set_y(std::uint32_t value);
+
+    /// Sets the `set_y` field.
+    proto_packet::Error set_set_y(std::uint32_t value);
+
+private:
+    Coords* native_ = nullptr;
+    CoordsMut encoded_;
 };
 
 } // namespace renames

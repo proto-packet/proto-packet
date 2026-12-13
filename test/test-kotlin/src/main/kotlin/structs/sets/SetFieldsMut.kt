@@ -23,7 +23,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : SetFieldsView {
+) : SetFieldsView, SetFieldsViewMut {
     override val one: Set<Int>
         get() = asRef().one
 

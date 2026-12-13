@@ -54,6 +54,21 @@ export interface EnumFieldsView {
   readonly four: Level;
 }
 
+/** The fields of {@link EnumFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface EnumFieldsViewMut extends EnumFieldsView {
+  /** An enum field. */
+  one: Color;
+
+  /** An optional enum field. */
+  two?: Color | undefined;
+
+  /** A field after the enum fields. */
+  three: number;
+
+  /** A boxed enum field of a type named with its mod path. */
+  four: Level;
+}
+
 /** A ref of an encoded {@link EnumFields}, which reads each field when it is got. */
 export declare class EnumFieldsRef extends pp.PacketRef<EnumFields> implements EnumFieldsView {
   protected get $type(): pp.Struct<EnumFields, EnumFieldsRef>;
@@ -143,6 +158,16 @@ export interface EnumCollectionsView {
   readonly four?: pp.ListView<Level> | undefined;
 }
 
+/** The fields of {@link EnumCollections}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface EnumCollectionsViewMut extends EnumCollectionsView {
+  /** An array of enums. */
+  get two(): pp.ListView<Color>;
+  set two(value: Color[]);
+
+  /** An optional array of enums. */
+  four?: pp.ListView<Level> | undefined;
+}
+
 /** A ref of an encoded {@link EnumCollections}, which reads each field when it is got. */
 export declare class EnumCollectionsRef extends pp.PacketRef<EnumCollections> implements EnumCollectionsView {
   protected get $type(): pp.Struct<EnumCollections, EnumCollectionsRef>;
@@ -167,6 +192,21 @@ export declare class EnumCollectionsMut extends EnumCollectionsRef {
 
   get four(): pp.ListView<Level> | undefined;
   set four(value: pp.Build<Level[]> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `two` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: Color): void;
+
+  /**
+   * Sets the element at the `index` of the `four` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFourAt(index: number, value: Level): void;
 }
 
 /** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
@@ -179,6 +219,19 @@ export declare class EnumCollectionsBuf extends EnumCollectionsMut {
 
   get three(): pp.MapView<Level, Color>;
   set three(value: pp.Build<Map<Level, Color>>);
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: Color): void;
+
+  /** Sets the value of the `key` of the `three` field. */
+  setThreeEntry(key: Level, value: Color): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Level): boolean;
 }
 
 /**
@@ -256,4 +309,22 @@ export declare class EnumMessageBuf extends EnumMessageRef {
 
   get three(): pp.MapView<Color, Level> | undefined;
   set three(value: pp.Build<Map<Color, Level>> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setTwoAt(index: number, value: Color): void;
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: Color, value: Level): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Color): boolean;
 }

@@ -604,6 +604,75 @@ func (b *BitsetFieldsBuf) SetFour(v map[protopacket.Bitset]protopacket.Bitset) e
 	return nil
 }
 
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *BitsetFieldsBuf) SetThreeAt(i int, v protopacket.Bitset) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bitset(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 4, 2)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFourEntry sets the value of the key of the field `four`.
+func (b *BitsetFieldsBuf) SetFourEntry(k protopacket.Bitset, v protopacket.Bitset) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bitset(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Bitset(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 4, 3)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBitset, protopacket.ReadBitset, protopacket.Bitset.Compare), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveFourEntry removes the key from the field `four`, & gets if it was there.
+func (b *BitsetFieldsBuf) RemoveFourEntry(k protopacket.Bitset) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Bitset(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[1:], 4, 3)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, protopacket.ReadBitset, protopacket.ReadBitset, protopacket.Bitset.Compare), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 3, 3, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // BitsetFieldsMut is a view of the encoded bytes of a [BitsetFields], which sets its fixed-size fields in place.
 type BitsetFieldsMut []byte
 
@@ -618,6 +687,20 @@ func NewBitsetFieldsMut(b []byte) (BitsetFieldsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m BitsetFieldsMut) Ref() BitsetFieldsRef {
 	return BitsetFieldsRef(m)
+}
+
+// BitsetFieldsViewMut sets the fixed-size fields of a [BitsetFields], of its buf or of its mut.
+type BitsetFieldsViewMut interface {
+}
+
+// BitsetFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func BitsetFieldsViewMutOf(v *BitsetFields) BitsetFieldsViewMut {
+	return nativeBitsetFields{v: v}
+}
+
+// nativeBitsetFields sets the fields of a [BitsetFields], as a [BitsetFieldsViewMut].
+type nativeBitsetFields struct {
+	v *BitsetFields
 }
 
 // BitsetFieldsBuilder has the fields of a [BitsetFields], to encode the struct without making one.

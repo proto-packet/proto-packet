@@ -15,7 +15,7 @@ import java.util.UUID;
 /**
  * A buf of a {@link Glyph}: its bytes, which its setters rewrite.
  */
-public final class GlyphBuf implements GlyphView {
+public final class GlyphBuf implements GlyphView, GlyphViewMut {
     private byte[] bytes;
 
     private GlyphBuf(byte[] bytes) {

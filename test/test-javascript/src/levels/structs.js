@@ -316,6 +316,10 @@ export class PotBuf extends PotMut {
   set buds(value) {
     this.$setTail(5, 0, 0, listBud, value);
   }
+
+  setBudsAt(index, value) {
+    this.$editTail(5, 0, 0, pp.listWithElement(listBud, index, value));
+  }
 }
 
 /**
@@ -558,6 +562,10 @@ export class BranchMut extends BranchRef {
   set pair(value) {
     this.$setOption(13, array2Bud, value, 23, 3);
   }
+
+  setPairAt(index, value) {
+    this.$setElement(13, array2Bud, index, value, 23, 3);
+  }
 }
 
 /** A buf of an encoded {@link Branch}, which owns its bytes & sets each field. */
@@ -589,5 +597,17 @@ export class BranchBuf extends BranchMut {
 
   set next(value) {
     this.$setTail(24, 2, 2, Branch, value, 23, 4);
+  }
+
+  setBudsAt(index, value) {
+    this.$editTail(24, 2, 0, pp.listWithElement(listBud, index, value));
+  }
+
+  setLabelsEntry(key, value) {
+    this.$editTail(24, 2, 1, pp.mapWithEntry(mapU8Bud, key, value));
+  }
+
+  removeLabelsEntry(key) {
+    return this.$editTail(24, 2, 1, pp.mapWithoutEntry(mapU8Bud, key));
   }
 }

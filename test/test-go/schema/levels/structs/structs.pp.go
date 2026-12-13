@@ -245,6 +245,28 @@ func (m LeafMut) SetValue(v uint32) error {
 	return nil
 }
 
+// LeafViewMut sets the fixed-size fields of a [Leaf], of its buf or of its mut.
+type LeafViewMut interface {
+	// SetValue sets the field `value`.
+	SetValue(v uint32) error
+}
+
+// LeafViewMutOf gets the view mut of the struct, which sets its fields.
+func LeafViewMutOf(v *Leaf) LeafViewMut {
+	return nativeLeaf{v: v}
+}
+
+// nativeLeaf sets the fields of a [Leaf], as a [LeafViewMut].
+type nativeLeaf struct {
+	v *Leaf
+}
+
+// SetValue sets the field `value`.
+func (n nativeLeaf) SetValue(v uint32) error {
+	n.v.Value = v
+	return nil
+}
+
 // A struct whose values all have two levels.
 //
 //	struct Twig {
@@ -486,6 +508,28 @@ func (m TwigMut) SetLeaf(v Leaf) error {
 		return err
 	}
 	copy(m[0:4], value)
+	return nil
+}
+
+// TwigViewMut sets the fixed-size fields of a [Twig], of its buf or of its mut.
+type TwigViewMut interface {
+	// SetLeaf sets the field `leaf`.
+	SetLeaf(v Leaf) error
+}
+
+// TwigViewMutOf gets the view mut of the struct, which sets its fields.
+func TwigViewMutOf(v *Twig) TwigViewMut {
+	return nativeTwig{v: v}
+}
+
+// nativeTwig sets the fields of a [Twig], as a [TwigViewMut].
+type nativeTwig struct {
+	v *Twig
+}
+
+// SetLeaf sets the field `leaf`.
+func (n nativeTwig) SetLeaf(v Leaf) error {
+	n.v.Leaf = v
 	return nil
 }
 
@@ -769,6 +813,28 @@ func (m BudMut) SetLeaf(v protopacket.Option[Leaf]) error {
 	}
 	copy(m[0:4], value)
 	protopacket.SetBit(m, 4, 0, v.Valid)
+	return nil
+}
+
+// BudViewMut sets the fixed-size fields of a [Bud], of its buf or of its mut.
+type BudViewMut interface {
+	// SetLeaf sets the field `leaf`.
+	SetLeaf(v protopacket.Option[Leaf]) error
+}
+
+// BudViewMutOf gets the view mut of the struct, which sets its fields.
+func BudViewMutOf(v *Bud) BudViewMut {
+	return nativeBud{v: v}
+}
+
+// nativeBud sets the fields of a [Bud], as a [BudViewMut].
+type nativeBud struct {
+	v *Bud
+}
+
+// SetLeaf sets the field `leaf`.
+func (n nativeBud) SetLeaf(v protopacket.Option[Leaf]) error {
+	n.v.Leaf = v
 	return nil
 }
 
@@ -1074,6 +1140,27 @@ func (b *PotBuf) SetBuds(v []Bud) error {
 	return nil
 }
 
+// SetBudsAt sets the element at the index of the field `buds`.
+func (b *PotBuf) SetBudsAt(i int, v Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[5:]
+	edited, err := protopacket.ListWithElement(field, 5, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 5, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // PotMut is a view of the encoded bytes of a [Pot], which sets its fixed-size fields in place.
 type PotMut []byte
 
@@ -1099,6 +1186,28 @@ func (m PotMut) SetBud(v Bud) error {
 		return err
 	}
 	copy(m[0:5], value)
+	return nil
+}
+
+// PotViewMut sets the fixed-size fields of a [Pot], of its buf or of its mut.
+type PotViewMut interface {
+	// SetBud sets the field `bud`.
+	SetBud(v Bud) error
+}
+
+// PotViewMutOf gets the view mut of the struct, which sets its fields.
+func PotViewMutOf(v *Pot) PotViewMut {
+	return nativePot{v: v}
+}
+
+// nativePot sets the fields of a [Pot], as a [PotViewMut].
+type nativePot struct {
+	v *Pot
+}
+
+// SetBud sets the field `bud`.
+func (n nativePot) SetBud(v Bud) error {
+	n.v.Bud = v
 	return nil
 }
 
@@ -1947,6 +2056,89 @@ func (b *BranchBuf) SetNext(v *Branch) error {
 	return nil
 }
 
+// SetPairAt sets the element at the index of the field `pair`, in place.
+func (b *BranchBuf) SetPairAt(i int, v Bud) error {
+	if !protopacket.GetBit(b.b[23], 3) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 13, 2, 5, i, value)
+}
+
+// SetBudsAt sets the element at the index of the field `buds`.
+func (b *BranchBuf) SetBudsAt(i int, v Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[24:], 3, 0)
+	edited, err := protopacket.ListWithElement(field, 5, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 24, 2, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLabelsEntry sets the value of the key of the field `labels`.
+func (b *BranchBuf) SetLabelsEntry(k uint8, v Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[24:], 3, 1)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 1, 5, protopacket.ReadUint8, protopacket.ReadRef[BudRef], protopacket.Compare[uint8]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 24, 2, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveLabelsEntry removes the key from the field `labels`, & gets if it was there.
+func (b *BranchBuf) RemoveLabelsEntry(k uint8) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[24:], 3, 1)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 1, 5, protopacket.ReadUint8, protopacket.ReadRef[BudRef], protopacket.Compare[uint8]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 24, 2, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // BranchMut is a view of the encoded bytes of a [Branch], which sets its fixed-size fields in place.
 type BranchMut []byte
 
@@ -2030,6 +2222,81 @@ func (m BranchMut) SetPair(v protopacket.Option[[2]Bud]) error {
 	}
 	copy(m[13:23], value)
 	protopacket.SetBit(m, 23, 3, v.Valid)
+	return nil
+}
+
+// SetPairAt sets the element at the index of the field `pair`, in place.
+func (m BranchMut) SetPairAt(i int, v Bud) error {
+	if !protopacket.GetBit(m[23], 3) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 13, 2, 5, i, value)
+}
+
+// BranchViewMut sets the fixed-size fields of a [Branch], of its buf or of its mut.
+type BranchViewMut interface {
+	// SetLeaf sets the field `leaf`.
+	SetLeaf(v protopacket.Option[Leaf]) error
+
+	// SetTwig sets the field `twig`.
+	SetTwig(v protopacket.Option[Twig]) error
+
+	// SetBud sets the field `bud`.
+	SetBud(v protopacket.Option[Bud]) error
+
+	// SetPair sets the field `pair`.
+	SetPair(v protopacket.Option[[2]Bud]) error
+
+	// SetPairAt sets the element at the index of the field `pair`.
+	SetPairAt(i int, v Bud) error
+}
+
+// BranchViewMutOf gets the view mut of the struct, which sets its fields.
+func BranchViewMutOf(v *Branch) BranchViewMut {
+	return nativeBranch{v: v}
+}
+
+// nativeBranch sets the fields of a [Branch], as a [BranchViewMut].
+type nativeBranch struct {
+	v *Branch
+}
+
+// SetLeaf sets the field `leaf`.
+func (n nativeBranch) SetLeaf(v protopacket.Option[Leaf]) error {
+	n.v.Leaf = v
+	return nil
+}
+
+// SetTwig sets the field `twig`.
+func (n nativeBranch) SetTwig(v protopacket.Option[Twig]) error {
+	n.v.Twig = v
+	return nil
+}
+
+// SetBud sets the field `bud`.
+func (n nativeBranch) SetBud(v protopacket.Option[Bud]) error {
+	n.v.Bud = v
+	return nil
+}
+
+// SetPair sets the field `pair`.
+func (n nativeBranch) SetPair(v protopacket.Option[[2]Bud]) error {
+	n.v.Pair = v
+	return nil
+}
+
+// SetPairAt sets the element at the index of the field `pair`.
+func (n nativeBranch) SetPairAt(i int, v Bud) error {
+	if !n.v.Pair.Valid || i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Pair.Value[i] = v
 	return nil
 }
 

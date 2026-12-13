@@ -8,13 +8,14 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Sizes]: its bytes, which its setters rewrite. */
 @Suppress("DEPRECATION")
-class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView {
+class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView, SizesViewMut {
     override val width: Byte
         get() = asRef().width
 
@@ -30,13 +31,13 @@ class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView {
     fun asRef(): SizesRef = SizesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `width` field. */
-    fun setWidth(width: Byte) {
+    override fun setWidth(width: Byte) {
         Structs.putByte(bytes_, 0, width.toInt())
     }
 
     /** Sets the `oldWidth` field. */
     @Deprecated("Deprecated in the schema.")
-    fun setOldWidth(oldWidth: Byte) {
+    override fun setOldWidth(oldWidth: Byte) {
         Structs.putByte(bytes_, 1, oldWidth.toInt())
     }
 
@@ -45,6 +46,24 @@ class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView {
     fun setOldNames(oldNames: List<String>) {
         val writer: Writer = Writer()
         OLD_NAMES_ENCODER.encode(oldNames, writer)
+        bytes_ = Structs.setEntry(bytes_, 2, 0, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `oldNames` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    @Deprecated("Deprecated in the schema.")
+    fun setOldNamesAt(index: Int, value: String) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 2, 0, 0, bytes_.size),
+                Scalars.STRING,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 2, 0, 0, writer)
     }
 

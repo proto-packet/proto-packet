@@ -99,6 +99,8 @@ public:
     proto_packet::Error set_value(std::uint32_t value);
 
 private:
+    friend class LinkViewMut;
+
     friend class proto_packet::Result<LinkMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,30 @@ private:
     LinkBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Link`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class LinkViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    LinkViewMut(Link& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    LinkViewMut(LinkMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    LinkViewMut(LinkBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    Link* native_ = nullptr;
+    LinkMut encoded_;
 };
 
 /// The fields of a `Link` to encode, whose values can be borrowed.

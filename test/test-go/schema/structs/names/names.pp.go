@@ -445,6 +445,64 @@ func (m FunctionNamesMut) SetInto(v uint8) error {
 	return nil
 }
 
+// FunctionNamesViewMut sets the fixed-size fields of a [FunctionNames], of its buf or of its mut.
+type FunctionNamesViewMut interface {
+	// SetNew sets the field `new`.
+	SetNew(v uint8) error
+
+	// SetDecode sets the field `decode`.
+	SetDecode(v uint8) error
+
+	// SetAsBytes sets the field `as_bytes`.
+	SetAsBytes(v uint8) error
+
+	// SetMin sets the field `min`.
+	SetMin(v uint8) error
+
+	// SetInto sets the field `into`.
+	SetInto(v uint8) error
+}
+
+// FunctionNamesViewMutOf gets the view mut of the struct, which sets its fields.
+func FunctionNamesViewMutOf(v *FunctionNames) FunctionNamesViewMut {
+	return nativeFunctionNames{v: v}
+}
+
+// nativeFunctionNames sets the fields of a [FunctionNames], as a [FunctionNamesViewMut].
+type nativeFunctionNames struct {
+	v *FunctionNames
+}
+
+// SetNew sets the field `new`.
+func (n nativeFunctionNames) SetNew(v uint8) error {
+	n.v.New = v
+	return nil
+}
+
+// SetDecode sets the field `decode`.
+func (n nativeFunctionNames) SetDecode(v uint8) error {
+	n.v.Decode = v
+	return nil
+}
+
+// SetAsBytes sets the field `as_bytes`.
+func (n nativeFunctionNames) SetAsBytes(v uint8) error {
+	n.v.AsBytes = v
+	return nil
+}
+
+// SetMin sets the field `min`.
+func (n nativeFunctionNames) SetMin(v uint8) error {
+	n.v.Min = v
+	return nil
+}
+
+// SetInto sets the field `into`.
+func (n nativeFunctionNames) SetInto(v uint8) error {
+	n.v.Into = v
+	return nil
+}
+
 // A struct with a field named like the keyword of an option.
 //
 //	struct KeywordNames {
@@ -681,6 +739,28 @@ func (m KeywordNamesMut) SetOption(v uint8) error {
 		return err
 	}
 	copy(m[0:1], value)
+	return nil
+}
+
+// KeywordNamesViewMut sets the fixed-size fields of a [KeywordNames], of its buf or of its mut.
+type KeywordNamesViewMut interface {
+	// SetOption sets the field `option`.
+	SetOption(v uint8) error
+}
+
+// KeywordNamesViewMutOf gets the view mut of the struct, which sets its fields.
+func KeywordNamesViewMutOf(v *KeywordNames) KeywordNamesViewMut {
+	return nativeKeywordNames{v: v}
+}
+
+// nativeKeywordNames sets the fields of a [KeywordNames], as a [KeywordNamesViewMut].
+type nativeKeywordNames struct {
+	v *KeywordNames
+}
+
+// SetOption sets the field `option`.
+func (n nativeKeywordNames) SetOption(v uint8) error {
+	n.v.Option = v
 	return nil
 }
 
@@ -970,5 +1050,36 @@ func (m ClearNamesMut) SetClearName(v uint8) error {
 		return err
 	}
 	copy(m[1:2], value)
+	return nil
+}
+
+// ClearNamesViewMut sets the fixed-size fields of a [ClearNames], of its buf or of its mut.
+type ClearNamesViewMut interface {
+	// SetName sets the field `name`.
+	SetName(v uint8) error
+
+	// SetClearName sets the field `clear_name`.
+	SetClearName(v uint8) error
+}
+
+// ClearNamesViewMutOf gets the view mut of the struct, which sets its fields.
+func ClearNamesViewMutOf(v *ClearNames) ClearNamesViewMut {
+	return nativeClearNames{v: v}
+}
+
+// nativeClearNames sets the fields of a [ClearNames], as a [ClearNamesViewMut].
+type nativeClearNames struct {
+	v *ClearNames
+}
+
+// SetName sets the field `name`.
+func (n nativeClearNames) SetName(v uint8) error {
+	n.v.Name = v
+	return nil
+}
+
+// SetClearName sets the field `clear_name`.
+func (n nativeClearNames) SetClearName(v uint8) error {
+	n.v.ClearName = v
 	return nil
 }

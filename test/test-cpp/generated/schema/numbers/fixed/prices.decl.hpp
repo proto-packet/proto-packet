@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_high(proto_packet::Fixed<10, 2> value);
 
 private:
+    friend class PricesViewMut;
+
     friend class proto_packet::Result<PricesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     PricesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Prices`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class PricesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    PricesViewMut(Prices& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    PricesViewMut(PricesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    PricesViewMut(PricesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `low` field.
+    proto_packet::Error set_low(proto_packet::Fixed<10, 2> value);
+
+    /// Sets the `high` field.
+    proto_packet::Error set_high(proto_packet::Fixed<10, 2> value);
+
+private:
+    Prices* native_ = nullptr;
+    PricesMut encoded_;
 };
 
 } // namespace numbers::fixed

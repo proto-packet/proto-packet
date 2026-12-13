@@ -6,8 +6,10 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -19,7 +21,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link Branch}: its bytes, which its setters rewrite.
  */
-public final class BranchBuf implements BranchView {
+public final class BranchBuf implements BranchView, BranchViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<Bud>>> PAIR_ENCODER =
             Encoders.array(Encoders.source(Bud.CODEC), 2);
@@ -138,6 +140,18 @@ public final class BranchBuf implements BranchView {
     }
 
     /**
+     * Sets {@code leaf}.
+     *
+     * @param leaf the value
+     */
+    public void setLeaf(Leaf leaf) {
+        Writer writer = new Writer();
+        leaf.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+        Structs.setBit(this.bytes, 23, 0, true);
+    }
+
+    /**
      * Clears {@code leaf}.
      */
     public void clearLeaf() {
@@ -151,6 +165,18 @@ public final class BranchBuf implements BranchView {
      * @param twig the value
      */
     public void setTwig(Source<Twig> twig) {
+        Writer writer = new Writer();
+        twig.encodeTo(writer);
+        Structs.put(this.bytes, 4, writer);
+        Structs.setBit(this.bytes, 23, 1, true);
+    }
+
+    /**
+     * Sets {@code twig}.
+     *
+     * @param twig the value
+     */
+    public void setTwig(Twig twig) {
         Writer writer = new Writer();
         twig.encodeTo(writer);
         Structs.put(this.bytes, 4, writer);
@@ -178,6 +204,18 @@ public final class BranchBuf implements BranchView {
     }
 
     /**
+     * Sets {@code bud}.
+     *
+     * @param bud the value
+     */
+    public void setBud(Bud bud) {
+        Writer writer = new Writer();
+        bud.encodeTo(writer);
+        Structs.put(this.bytes, 8, writer);
+        Structs.setBit(this.bytes, 23, 2, true);
+    }
+
+    /**
      * Clears {@code bud}.
      */
     public void clearBud() {
@@ -190,7 +228,7 @@ public final class BranchBuf implements BranchView {
      *
      * @param pair the value
      */
-    public void setPair(List<? extends Source<Bud>> pair) {
+    public void setPair(List<Bud> pair) {
         Writer writer = new Writer();
         PAIR_ENCODER.encode(pair, writer);
         Structs.put(this.bytes, 13, writer);
@@ -206,6 +244,18 @@ public final class BranchBuf implements BranchView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code pair}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setPairAt(int index, Bud value) {
+        Edits.checkIndex(Read.bit(this.bytes, 23, 3), index, 2);
+        Edits.putElement(this.bytes, 13 + 5 * index, Bud.CODEC, value);
+    }
+
+    /**
      * Sets {@code buds}.
      *
      * @param buds the value
@@ -213,6 +263,24 @@ public final class BranchBuf implements BranchView {
     public void setBuds(List<? extends Source<Bud>> buds) {
         Writer writer = new Writer();
         BUDS_ENCODER.encode(buds, writer);
+        this.bytes = Structs.setEntry(this.bytes, 24, 2, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code buds}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setBudsAt(int index, Bud value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 24, 2, 0, this.bytes.length),
+                        Bud.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 24, 2, 0, writer);
     }
 
@@ -225,6 +293,45 @@ public final class BranchBuf implements BranchView {
         Writer writer = new Writer();
         LABELS_ENCODER.encode(labels, writer);
         this.bytes = Structs.setEntry(this.bytes, 24, 2, 1, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code labels}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setLabelsEntry(byte key, Bud value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 24, 2, 1, this.bytes.length),
+                        Scalars.U8,
+                        Bud.CODEC,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 24, 2, 1, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code labels}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeLabelsEntry(byte key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 24, 2, 1, this.bytes.length),
+                        Scalars.U8,
+                        Bud.CODEC,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 24, 2, 1, writer);
+        return true;
     }
 
     /**

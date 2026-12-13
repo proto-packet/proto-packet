@@ -204,6 +204,9 @@ export interface MapFieldsView {
   readonly seven: pp.MapView<number, EmptyView>;
 }
 
+/** The fields of {@link MapFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface MapFieldsViewMut extends MapFieldsView {}
+
 /** A ref of an encoded {@link MapFields}, which reads each field when it is got. */
 export class MapFieldsRef extends pp.PacketRef<MapFields> implements MapFieldsView {
   protected override get $type(): pp.Struct<MapFields, MapFieldsRef> {
@@ -312,5 +315,79 @@ export class MapFieldsBuf extends MapFieldsMut {
 
   override set seven(value: pp.Build<Map<number, Empty>>) {
     this.$setTail(1, 6, 6, mapU32Empty, value);
+  }
+
+  /** Sets the value of the `key` of the `one` field. */
+  setOneEntry(key: number, value: bigint): void {
+    this.$editTail(1, 6, 0, pp.mapWithEntry(mapU32U64, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `one` field, & gets if it was in the map. */
+  removeOneEntry(key: number): boolean {
+    return this.$editTail(1, 6, 0, pp.mapWithoutEntry(mapU32U64, key));
+  }
+
+  /** Sets the value of the `key` of the `two` field. */
+  setTwoEntry(key: string, value: string): void {
+    this.$editTail(1, 6, 1, pp.mapWithEntry(mapStringString, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `two` field, & gets if it was in the map. */
+  removeTwoEntry(key: string): boolean {
+    return this.$editTail(1, 6, 1, pp.mapWithoutEntry(mapStringString, key));
+  }
+
+  /** Sets the value of the `key` of the `three` field. */
+  setThreeEntry(key: Point, value: pp.Build<SpecialTypes>): void {
+    this.$editTail(1, 6, 2, pp.mapWithEntry(mapPointSpecialTypes, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Point): boolean {
+    return this.$editTail(1, 6, 2, pp.mapWithoutEntry(mapPointSpecialTypes, key));
+  }
+
+  /** Sets the value of the `key` of the `four` field. */
+  setFourEntry(key: Uint8Array, value: pp.Build<string[]>): void {
+    this.$editTail(1, 6, 3, pp.mapWithEntry(mapBytesListString, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `four` field, & gets if it was in the map. */
+  removeFourEntry(key: Uint8Array): boolean {
+    return this.$editTail(1, 6, 3, pp.mapWithoutEntry(mapBytesListString, key));
+  }
+
+  /** Sets the value of the `key` of the `five` field. */
+  setFiveEntry(key: number, value: pp.Build<Map<number, boolean>>): void {
+    this.$editTail(1, 6, 4, pp.mapWithEntry(mapU8MapU8Bool, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `five` field, & gets if it was in the map. */
+  removeFiveEntry(key: number): boolean {
+    return this.$editTail(1, 6, 4, pp.mapWithoutEntry(mapU8MapU8Bool, key));
+  }
+
+  /**
+   * Sets the value of the `key` of the `six` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setSixEntry(key: string, value: pp.Build<number[]>): void {
+    this.$editTail(1, 6, 5, pp.mapWithEntry(mapUuidArray2F32, key, value), 0, 0);
+  }
+
+  /** Removes the entry of the `key` from the `six` field, & gets if it was in the map. */
+  removeSixEntry(key: string): boolean {
+    return this.$editTail(1, 6, 5, pp.mapWithoutEntry(mapUuidArray2F32, key), 0, 0);
+  }
+
+  /** Sets the value of the `key` of the `seven` field. */
+  setSevenEntry(key: number, value: pp.Build<Empty>): void {
+    this.$editTail(1, 6, 6, pp.mapWithEntry(mapU32Empty, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  removeSevenEntry(key: number): boolean {
+    return this.$editTail(1, 6, 6, pp.mapWithoutEntry(mapU32Empty, key));
   }
 }

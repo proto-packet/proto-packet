@@ -126,6 +126,8 @@ public:
     void clear_two();
 
 private:
+    friend class StructFieldsViewMut;
+
     friend class proto_packet::Result<StructFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -201,6 +203,38 @@ private:
     StructFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `StructFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class StructFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    StructFieldsViewMut(StructFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    StructFieldsViewMut(StructFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    StructFieldsViewMut(StructFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+private:
+    StructFields* native_ = nullptr;
+    StructFieldsMut encoded_;
 };
 
 /// The fields of a `StructFields` to encode, whose values can be borrowed.

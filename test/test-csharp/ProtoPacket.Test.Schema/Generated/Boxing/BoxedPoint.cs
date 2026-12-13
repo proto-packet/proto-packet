@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BoxedPoint : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedPoint>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedPoint>, global::ProtoPacket.Test.Boxing.IBoxedPointView
+public sealed partial class BoxedPoint : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedPoint>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedPoint>, global::ProtoPacket.Test.Boxing.IBoxedPointView, global::ProtoPacket.Test.Boxing.IBoxedPointViewMut
 {
     /// <summary>
     /// The boxed point.
@@ -22,6 +22,11 @@ public sealed partial class BoxedPoint : global::System.IEquatable<global::Proto
     public required global::ProtoPacket.Test.Boxing.Point Point { get; set; }
 
     global::ProtoPacket.Test.Boxing.IPointView global::ProtoPacket.Test.Boxing.IBoxedPointView.Point => Point;
+
+    void global::ProtoPacket.Test.Boxing.IBoxedPointViewMut.SetPoint(global::ProtoPacket.Test.Boxing.Point value)
+    {
+        Point = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +346,7 @@ public readonly struct BoxedPointRef : global::ProtoPacket.Test.Boxing.IBoxedPoi
 /// <summary>
 /// A buffer of an encoded <see cref="BoxedPoint"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BoxedPointBuf : global::ProtoPacket.Test.Boxing.IBoxedPointView
+public sealed class BoxedPointBuf : global::ProtoPacket.Test.Boxing.IBoxedPointView, global::ProtoPacket.Test.Boxing.IBoxedPointViewMut
 {
     private byte[] _bytes;
 
@@ -437,7 +442,7 @@ public sealed class BoxedPointBuf : global::ProtoPacket.Test.Boxing.IBoxedPointV
 /// <summary>
 /// A mutable ref of an encoded <see cref="BoxedPoint"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BoxedPointMut
+public readonly struct BoxedPointMut : global::ProtoPacket.Test.Boxing.IBoxedPointViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -535,4 +540,15 @@ public interface IBoxedPointView
     /// The boxed point.
     /// </summary>
     global::ProtoPacket.Test.Boxing.IPointView Point { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="BoxedPoint"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBoxedPointViewMut
+{
+    /// <summary>
+    /// Sets the <c>point</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetPoint(global::ProtoPacket.Test.Boxing.Point value);
 }

@@ -63,6 +63,14 @@ proto_packet::Error NodeLinkBuf::set_node(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::renames::Node>>(encoded_, 0, value);
 }
 
+template <typename S>
+proto_packet::Error NodeLinkViewMut::set_node(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::renames::Node>>(native_->node, value);
+    }
+    return encoded_.set_node(value);
+}
+
 } // namespace renames
 
 namespace proto_packet::codec {

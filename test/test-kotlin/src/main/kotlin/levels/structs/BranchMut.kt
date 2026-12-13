@@ -6,8 +6,10 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import java.util.Objects
@@ -23,7 +25,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BranchView {
+) : BranchView, BranchViewMut {
     override val leaf: LeafRef?
         get() = asRef().leaf
 
@@ -66,7 +68,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setLeaf(leaf: Source<Leaf>?) {
+    override fun setLeaf(leaf: Source<Leaf>?) {
         if (leaf == null) {
             Structs.clear(bytes_, start_, 4)
             Structs.setBit(bytes_, start_ + 23, 0, false)
@@ -83,7 +85,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwig(twig: Source<Twig>?) {
+    override fun setTwig(twig: Source<Twig>?) {
         if (twig == null) {
             Structs.clear(bytes_, start_ + 4, 4)
             Structs.setBit(bytes_, start_ + 23, 1, false)
@@ -100,7 +102,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setBud(bud: Source<Bud>?) {
+    override fun setBud(bud: Source<Bud>?) {
         if (bud == null) {
             Structs.clear(bytes_, start_ + 8, 5)
             Structs.setBit(bytes_, start_ + 23, 2, false)
@@ -117,7 +119,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setPair(pair: List<Source<Bud>>?) {
+    override fun setPair(pair: List<Source<Bud>>?) {
         if (pair == null) {
             Structs.clear(bytes_, start_ + 13, 10)
             Structs.setBit(bytes_, start_ + 23, 3, false)
@@ -127,6 +129,17 @@ private constructor(
             Structs.put(bytes_, start_ + 13, writer)
             Structs.setBit(bytes_, start_ + 23, 3, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `pair` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setPairAt(index: Int, value: Bud) {
+        Edits.checkIndex(Read.bit(bytes_, start_ + 23, 3), index, 2)
+        Edits.putElement(bytes_, start_ + 13 + 5 * index, Bud.CODEC, value)
     }
 
     companion object {

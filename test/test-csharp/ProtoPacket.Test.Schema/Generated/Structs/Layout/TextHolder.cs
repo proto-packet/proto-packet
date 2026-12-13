@@ -20,7 +20,7 @@ namespace ProtoPacket.Test.Structs.Layout;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TextHolder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.TextHolder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.TextHolder>, global::ProtoPacket.Test.Structs.Layout.ITextHolderView
+public sealed partial class TextHolder : global::System.IEquatable<global::ProtoPacket.Test.Structs.Layout.TextHolder>, global::System.IComparable<global::ProtoPacket.Test.Structs.Layout.TextHolder>, global::ProtoPacket.Test.Structs.Layout.ITextHolderView, global::ProtoPacket.Test.Structs.Layout.ITextHolderViewMut
 {
     /// <summary>
     /// A fixed-size field.
@@ -40,6 +40,11 @@ public sealed partial class TextHolder : global::System.IEquatable<global::Proto
     byte global::ProtoPacket.Test.Structs.Layout.ITextHolderView.Id => Id;
     global::ProtoPacket.Test.Structs.Layout.ITextsView global::ProtoPacket.Test.Structs.Layout.ITextHolderView.Texts => Texts;
     string global::ProtoPacket.Test.Structs.Layout.ITextHolderView.Note => Note;
+
+    void global::ProtoPacket.Test.Structs.Layout.ITextHolderViewMut.SetId(byte value)
+    {
+        Id = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -420,7 +425,7 @@ public readonly struct TextHolderRef : global::ProtoPacket.Test.Structs.Layout.I
 /// <summary>
 /// A buffer of an encoded <see cref="TextHolder"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TextHolderBuf : global::ProtoPacket.Test.Structs.Layout.ITextHolderView
+public sealed class TextHolderBuf : global::ProtoPacket.Test.Structs.Layout.ITextHolderView, global::ProtoPacket.Test.Structs.Layout.ITextHolderViewMut
 {
     private byte[] _bytes;
 
@@ -534,7 +539,7 @@ public sealed class TextHolderBuf : global::ProtoPacket.Test.Structs.Layout.ITex
 /// <summary>
 /// A mutable ref of an encoded <see cref="TextHolder"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TextHolderMut
+public readonly struct TextHolderMut : global::ProtoPacket.Test.Structs.Layout.ITextHolderViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -659,4 +664,15 @@ public interface ITextHolderView
     /// An entry after the struct.
     /// </summary>
     string Note { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="TextHolder"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITextHolderViewMut
+{
+    /// <summary>
+    /// Sets the <c>id</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetId(byte value);
 }

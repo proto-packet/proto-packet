@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Float16
 
 /** A buf of a [Halves]: its bytes, which its setters rewrite. */
-class HalvesBuf private constructor(private var bytes_: ByteArray) : HalvesView {
+class HalvesBuf private constructor(private var bytes_: ByteArray) : HalvesView, HalvesViewMut {
     override val a: Float16
         get() = asRef().a
 
@@ -23,14 +23,14 @@ class HalvesBuf private constructor(private var bytes_: ByteArray) : HalvesView 
     fun asRef(): HalvesRef = HalvesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `a` field. */
-    fun setA(a: Float16) {
+    override fun setA(a: Float16) {
         val writer: Writer = Writer()
         Scalars.F16.encode(a, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `b` field. */
-    fun setB(b: Float16) {
+    override fun setB(b: Float16) {
         val writer: Writer = Writer()
         Scalars.F16.encode(b, writer)
         Structs.put(bytes_, 2, writer)

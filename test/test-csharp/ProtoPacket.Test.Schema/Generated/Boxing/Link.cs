@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Link : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Link>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Link>, global::ProtoPacket.Test.Boxing.ILinkView
+public sealed partial class Link : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Link>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Link>, global::ProtoPacket.Test.Boxing.ILinkView, global::ProtoPacket.Test.Boxing.ILinkViewMut
 {
     /// <summary>
     /// The value.
@@ -31,6 +31,11 @@ public sealed partial class Link : global::System.IEquatable<global::ProtoPacket
 
     uint global::ProtoPacket.Test.Boxing.ILinkView.Value => Value;
     global::ProtoPacket.Test.Boxing.IChainView global::ProtoPacket.Test.Boxing.ILinkView.Rest => Rest;
+
+    void global::ProtoPacket.Test.Boxing.ILinkViewMut.SetValue(uint value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +386,7 @@ public readonly struct LinkRef : global::ProtoPacket.Test.Boxing.ILinkView
 /// <summary>
 /// A buffer of an encoded <see cref="Link"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class LinkBuf : global::ProtoPacket.Test.Boxing.ILinkView
+public sealed class LinkBuf : global::ProtoPacket.Test.Boxing.ILinkView, global::ProtoPacket.Test.Boxing.ILinkViewMut
 {
     private byte[] _bytes;
 
@@ -486,7 +491,7 @@ public sealed class LinkBuf : global::ProtoPacket.Test.Boxing.ILinkView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Link"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct LinkMut
+public readonly struct LinkMut : global::ProtoPacket.Test.Boxing.ILinkViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -596,4 +601,15 @@ public interface ILinkView
     /// The rest of the chain.
     /// </summary>
     global::ProtoPacket.Test.Boxing.IChainView Rest { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Link"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ILinkViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(uint value);
 }

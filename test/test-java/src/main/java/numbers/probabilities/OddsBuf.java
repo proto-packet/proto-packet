@@ -14,7 +14,7 @@ import io.github.protopacket.types.Probability16;
 /**
  * A buf of a {@link Odds}: its bytes, which its setters rewrite.
  */
-public final class OddsBuf implements OddsView {
+public final class OddsBuf implements OddsView, OddsViewMut {
     private byte[] bytes;
 
     private OddsBuf(byte[] bytes) {

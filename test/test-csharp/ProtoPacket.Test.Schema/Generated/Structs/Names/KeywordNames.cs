@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Structs.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class KeywordNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::ProtoPacket.Test.Structs.Names.IKeywordNamesView
+public sealed partial class KeywordNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.KeywordNames>, global::ProtoPacket.Test.Structs.Names.IKeywordNamesView, global::ProtoPacket.Test.Structs.Names.IKeywordNamesViewMut
 {
     /// <summary>
     /// A field named like the keyword of an option.
@@ -22,6 +22,11 @@ public sealed partial class KeywordNames : global::System.IEquatable<global::Pro
     public required byte Option { get; set; }
 
     byte global::ProtoPacket.Test.Structs.Names.IKeywordNamesView.Option => Option;
+
+    void global::ProtoPacket.Test.Structs.Names.IKeywordNamesViewMut.SetOption(byte value)
+    {
+        Option = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +346,7 @@ public readonly struct KeywordNamesRef : global::ProtoPacket.Test.Structs.Names.
 /// <summary>
 /// A buffer of an encoded <see cref="KeywordNames"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class KeywordNamesBuf : global::ProtoPacket.Test.Structs.Names.IKeywordNamesView
+public sealed class KeywordNamesBuf : global::ProtoPacket.Test.Structs.Names.IKeywordNamesView, global::ProtoPacket.Test.Structs.Names.IKeywordNamesViewMut
 {
     private byte[] _bytes;
 
@@ -437,7 +442,7 @@ public sealed class KeywordNamesBuf : global::ProtoPacket.Test.Structs.Names.IKe
 /// <summary>
 /// A mutable ref of an encoded <see cref="KeywordNames"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct KeywordNamesMut
+public readonly struct KeywordNamesMut : global::ProtoPacket.Test.Structs.Names.IKeywordNamesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -535,4 +540,15 @@ public interface IKeywordNamesView
     /// A field named like the keyword of an option.
     /// </summary>
     byte Option { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="KeywordNames"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IKeywordNamesViewMut
+{
+    /// <summary>
+    /// Sets the <c>option</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOption(byte value);
 }

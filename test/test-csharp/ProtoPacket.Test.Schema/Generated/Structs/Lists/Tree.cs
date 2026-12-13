@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Lists;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::System.IComparable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::ProtoPacket.Test.Structs.Lists.ITreeView
+public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::System.IComparable<global::ProtoPacket.Test.Structs.Lists.Tree>, global::ProtoPacket.Test.Structs.Lists.ITreeView, global::ProtoPacket.Test.Structs.Lists.ITreeViewMut
 {
     /// <summary>
     /// The value.
@@ -31,6 +31,11 @@ public sealed partial class Tree : global::System.IEquatable<global::ProtoPacket
 
     uint global::ProtoPacket.Test.Structs.Lists.ITreeView.Value => Value;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> global::ProtoPacket.Test.Structs.Lists.ITreeView.Children => Children;
+
+    void global::ProtoPacket.Test.Structs.Lists.ITreeViewMut.SetValue(uint value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +386,7 @@ public readonly struct TreeRef : global::ProtoPacket.Test.Structs.Lists.ITreeVie
 /// <summary>
 /// A buffer of an encoded <see cref="Tree"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TreeBuf : global::ProtoPacket.Test.Structs.Lists.ITreeView
+public sealed class TreeBuf : global::ProtoPacket.Test.Structs.Lists.ITreeView, global::ProtoPacket.Test.Structs.Lists.ITreeViewMut
 {
     private byte[] _bytes;
 
@@ -481,12 +486,22 @@ public sealed class TreeBuf : global::ProtoPacket.Test.Structs.Lists.ITreeView
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Structs.Lists.Tree>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>>(ref _bytes, 4, 1, 0, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>children</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetChildrenAt(int index, global::ProtoPacket.Test.Structs.Lists.Tree value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 4, 1, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.Lists.Tree, global::ProtoPacket.Test.Structs.Lists.TreeCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 4, 1, 0, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="Tree"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TreeMut
+public readonly struct TreeMut : global::ProtoPacket.Test.Structs.Lists.ITreeViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -596,4 +611,15 @@ public interface ITreeView
     /// The child trees.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Lists.ITreeView> Children { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Tree"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITreeViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(uint value);
 }

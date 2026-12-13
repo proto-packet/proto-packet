@@ -14,7 +14,7 @@ import io.github.protopacket.types.Float16;
 /**
  * A buf of a {@link Halves}: its bytes, which its setters rewrite.
  */
-public final class HalvesBuf implements HalvesView {
+public final class HalvesBuf implements HalvesView, HalvesViewMut {
     private byte[] bytes;
 
     private HalvesBuf(byte[] bytes) {

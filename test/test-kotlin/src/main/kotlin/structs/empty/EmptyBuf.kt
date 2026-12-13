@@ -9,7 +9,7 @@ import io.github.protopacket.Writer
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Empty]: its bytes, which its setters rewrite. */
-class EmptyBuf private constructor(private var bytes_: ByteArray) : EmptyView {
+class EmptyBuf private constructor(private var bytes_: ByteArray) : EmptyView, EmptyViewMut {
     /** Gets a ref of the bytes, which sees the setters that don't resize them. */
     fun asRef(): EmptyRef = EmptyRef.VIEWER.view(bytes_, 0, bytes_.size)
 

@@ -108,6 +108,8 @@ public:
     proto_packet::Error set_three(std::uint8_t value);
 
 private:
+    friend class VariantFieldsViewMut;
+
     friend class proto_packet::Result<VariantFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -175,6 +177,30 @@ private:
     VariantFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `VariantFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class VariantFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    VariantFieldsViewMut(VariantFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    VariantFieldsViewMut(VariantFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    VariantFieldsViewMut(VariantFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint8_t value);
+
+private:
+    VariantFields* native_ = nullptr;
+    VariantFieldsMut encoded_;
 };
 
 /// The fields of a `VariantFields` to encode, whose values can be borrowed.

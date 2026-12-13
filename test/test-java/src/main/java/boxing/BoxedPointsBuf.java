@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Structs;
@@ -16,7 +17,7 @@ import java.util.List;
 /**
  * A buf of a {@link BoxedPoints}: its bytes, which its setters rewrite.
  */
-public final class BoxedPointsBuf implements BoxedPointsView {
+public final class BoxedPointsBuf implements BoxedPointsView, BoxedPointsViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<BoxedPoint>>> POINTS_ENCODER =
             Encoders.list(Encoders.source(BoxedPoint.CODEC));
@@ -71,6 +72,24 @@ public final class BoxedPointsBuf implements BoxedPointsView {
     public void setPoints(List<? extends Source<BoxedPoint>> points) {
         Writer writer = new Writer();
         POINTS_ENCODER.encode(points, writer);
+        this.bytes = Structs.setEntry(this.bytes, 0, 0, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code points}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setPointsAt(int index, BoxedPoint value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 0, 0, 0, this.bytes.length),
+                        BoxedPoint.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 0, 0, 0, writer);
     }
 

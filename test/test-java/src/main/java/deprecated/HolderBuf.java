@@ -13,7 +13,7 @@ import io.github.protopacket.codec.Views;
  * A buf of a {@link Holder}: its bytes, which its setters rewrite.
  */
 @SuppressWarnings("deprecation")
-public final class HolderBuf implements HolderView {
+public final class HolderBuf implements HolderView, HolderViewMut {
     private byte[] bytes;
 
     private HolderBuf(byte[] bytes) {
@@ -64,6 +64,17 @@ public final class HolderBuf implements HolderView {
      * @param point the value
      */
     public void setPoint(Source<OldPoint> point) {
+        Writer writer = new Writer();
+        point.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
+     * Sets {@code point}.
+     *
+     * @param point the value
+     */
+    public void setPoint(OldPoint point) {
         Writer writer = new Writer();
         point.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);

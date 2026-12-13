@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Leaf}: its bytes, which its setters rewrite.
  */
-public final class LeafBuf implements LeafView {
+public final class LeafBuf implements LeafView, LeafViewMut {
     private byte[] bytes;
 
     private LeafBuf(byte[] bytes) {

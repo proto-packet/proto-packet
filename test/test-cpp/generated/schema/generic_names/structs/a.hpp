@@ -59,6 +59,13 @@ inline proto_packet::Error ABuf::set_one(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline proto_packet::Error AViewMut::set_one(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
 } // namespace generic_names::structs
 
 namespace proto_packet::codec {

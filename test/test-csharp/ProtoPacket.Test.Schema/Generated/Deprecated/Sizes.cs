@@ -21,7 +21,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Sizes>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Sizes>, global::ProtoPacket.Test.Deprecated.ISizesView
+public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.Sizes>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.Sizes>, global::ProtoPacket.Test.Deprecated.ISizesView, global::ProtoPacket.Test.Deprecated.ISizesViewMut
 {
     /// <summary>
     /// The width.
@@ -43,6 +43,16 @@ public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacke
     byte global::ProtoPacket.Test.Deprecated.ISizesView.Width => Width;
     byte global::ProtoPacket.Test.Deprecated.ISizesView.OldWidth => OldWidth;
     global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Deprecated.ISizesView.OldNames => OldNames;
+
+    void global::ProtoPacket.Test.Deprecated.ISizesViewMut.SetWidth(byte value)
+    {
+        Width = value;
+    }
+
+    void global::ProtoPacket.Test.Deprecated.ISizesViewMut.SetOldWidth(byte value)
+    {
+        OldWidth = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -424,7 +434,7 @@ public readonly struct SizesRef : global::ProtoPacket.Test.Deprecated.ISizesView
 /// <summary>
 /// A buffer of an encoded <see cref="Sizes"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class SizesBuf : global::ProtoPacket.Test.Deprecated.ISizesView
+public sealed class SizesBuf : global::ProtoPacket.Test.Deprecated.ISizesView, global::ProtoPacket.Test.Deprecated.ISizesViewMut
 {
     private byte[] _bytes;
 
@@ -535,12 +545,23 @@ public sealed class SizesBuf : global::ProtoPacket.Test.Deprecated.ISizesView
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<string>, global::ProtoPacket.Codecs.ListCodec<string, global::ProtoPacket.Codecs.StringCodec>>(ref _bytes, 2, 1, 0, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>old_names</c> field to the <paramref name="value"/>.
+    /// </summary>
+    [global::System.Obsolete("The schema deprecates it.")]
+    public void SetOldNamesAt(int index, string value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 2, 1, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<string, global::ProtoPacket.Codecs.StringCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 2, 1, 0, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="Sizes"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct SizesMut
+public readonly struct SizesMut : global::ProtoPacket.Test.Deprecated.ISizesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -677,4 +698,21 @@ public interface ISizesView
     /// </summary>
     [global::System.Obsolete("The schema deprecates it.")]
     global::System.Collections.Generic.IReadOnlyList<string> OldNames { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Sizes"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ISizesViewMut
+{
+    /// <summary>
+    /// Sets the <c>width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetWidth(byte value);
+
+    /// <summary>
+    /// Sets the <c>old_width</c> field to the <paramref name="value"/>.
+    /// </summary>
+    [global::System.Obsolete("The schema deprecates it.")]
+    void SetOldWidth(byte value);
 }

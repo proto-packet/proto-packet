@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -18,12 +19,13 @@ import io.github.protopacket.types.Probability8;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A buf of a {@link ProbabilityFields}: its bytes, which its setters rewrite.
  */
-public final class ProbabilityFieldsBuf implements ProbabilityFieldsView {
+public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, ProbabilityFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<List<Probability32>> FIVE_ENCODER = Containers.list(Scalars.P32);
     private static final Encoder<List<Probability16>> SIX_ENCODER =
@@ -180,6 +182,24 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Probability32 value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 15, 2, 0, this.bytes.length),
+                        Scalars.P32,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 15, 2, 0, writer);
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -188,6 +208,18 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView {
         Writer writer = new Writer();
         SIX_ENCODER.encode(six, writer);
         Structs.put(this.bytes, 8, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Probability16 value) {
+        Objects.checkIndex(index, 3);
+        Edits.putElement(this.bytes, 8 + 2 * index, Scalars.P16, value);
     }
 
     /**
@@ -202,6 +234,45 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code seven}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSevenEntry(Probability8 key, Probability32 value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 15, 2, 1, this.bytes.length),
+                        Scalars.P8,
+                        Scalars.P32,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 15, 2, 1, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code seven}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSevenEntry(Probability8 key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 15, 2, 1, this.bytes.length),
+                        Scalars.P8,
+                        Scalars.P32,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 15, 2, 1, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code eight}.
      *
      * @param eight the value
@@ -209,6 +280,24 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView {
     public void setEight(List<? extends Source<Odds>> eight) {
         Writer writer = new Writer();
         EIGHT_ENCODER.encode(eight, writer);
+        this.bytes = Structs.setEntry(this.bytes, 15, 2, 2, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code eight}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEightAt(int index, Odds value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Structs.entry(this.bytes, 15, 2, 2, this.bytes.length),
+                        Odds.CODEC,
+                        index,
+                        value);
         this.bytes = Structs.setEntry(this.bytes, 15, 2, 2, writer);
     }
 

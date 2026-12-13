@@ -8,7 +8,7 @@ use proto_packet_tree::{Message, Struct, Variant, WithTypeName};
 impl GoFile<'_> {
     //! Forms
 
-    /// Writes the forms of the `structure`: its ref, its buf, its mut & its builder.
+    /// Writes the forms of the `structure`: its ref, its buf, its mut, its view mut & its builder.
     ///
     /// # Note
     /// - A struct whose builder would be the struct itself has none.
@@ -22,6 +22,7 @@ impl GoFile<'_> {
         let (_, fields, names) = encoded;
         self.gen_struct_ref(code, type_name, encoded);
         self.gen_struct_bufs(code, type_name, fields, names);
+        self.gen_struct_view_mut(code, type_name, (fields, names));
         if self.has_builder(structure.type_name()) {
             self.gen_struct_builder(code, type_name, encoded);
         }

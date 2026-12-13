@@ -218,6 +218,9 @@ export interface SetFieldsView {
   readonly eight: pp.SetView<boolean>;
 }
 
+/** The fields of {@link SetFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface SetFieldsViewMut extends SetFieldsView {}
+
 /** A ref of an encoded {@link SetFields}, which reads each field when it is got. */
 export class SetFieldsRef extends pp.PacketRef<SetFields> implements SetFieldsView {
   protected override get $type(): pp.Struct<SetFields, SetFieldsRef> {
@@ -339,5 +342,89 @@ export class SetFieldsBuf extends SetFieldsMut {
 
   override set eight(value: pp.Build<Set<boolean>>) {
     this.$setTail(1, 7, 7, setBool, value);
+  }
+
+  /** Adds the `value` to the `one` field, & gets if it wasn't in the set. */
+  addOneElement(value: number): boolean {
+    return this.$editTail(1, 7, 0, pp.setWithElement(setU32, value));
+  }
+
+  /** Removes the `value` from the `one` field, & gets if it was in the set. */
+  removeOneElement(value: number): boolean {
+    return this.$editTail(1, 7, 0, pp.setWithoutElement(setU32, value));
+  }
+
+  /** Adds the `value` to the `two` field, & gets if it wasn't in the set. */
+  addTwoElement(value: string): boolean {
+    return this.$editTail(1, 7, 1, pp.setWithElement(setString, value));
+  }
+
+  /** Removes the `value` from the `two` field, & gets if it was in the set. */
+  removeTwoElement(value: string): boolean {
+    return this.$editTail(1, 7, 1, pp.setWithoutElement(setString, value));
+  }
+
+  /** Adds the `value` to the `three` field, & gets if it wasn't in the set. */
+  addThreeElement(value: Point): boolean {
+    return this.$editTail(1, 7, 2, pp.setWithElement(setPoint, value));
+  }
+
+  /** Removes the `value` from the `three` field, & gets if it was in the set. */
+  removeThreeElement(value: Point): boolean {
+    return this.$editTail(1, 7, 2, pp.setWithoutElement(setPoint, value));
+  }
+
+  /** Adds the `value` to the `four` field, & gets if it wasn't in the set. */
+  addFourElement(value: Uint8Array): boolean {
+    return this.$editTail(1, 7, 3, pp.setWithElement(setBytes, value));
+  }
+
+  /** Removes the `value` from the `four` field, & gets if it was in the set. */
+  removeFourElement(value: Uint8Array): boolean {
+    return this.$editTail(1, 7, 3, pp.setWithoutElement(setBytes, value));
+  }
+
+  /** Adds the `value` to the `five` field, & gets if it wasn't in the set. */
+  addFiveElement(value: Set<number>): boolean {
+    return this.$editTail(1, 7, 4, pp.setWithElement(setSetU8, value));
+  }
+
+  /** Removes the `value` from the `five` field, & gets if it was in the set. */
+  removeFiveElement(value: Set<number>): boolean {
+    return this.$editTail(1, 7, 4, pp.setWithoutElement(setSetU8, value));
+  }
+
+  /**
+   * Adds the `value` to the `six` field, & gets if it wasn't in the set.
+   *
+   * - An absent field gets its first element.
+   */
+  addSixElement(value: string): boolean {
+    return this.$editTail(1, 7, 5, pp.setWithElement(setUuid, value), 0, 0);
+  }
+
+  /** Removes the `value` from the `six` field, & gets if it was in the set. */
+  removeSixElement(value: string): boolean {
+    return this.$editTail(1, 7, 5, pp.setWithoutElement(setUuid, value), 0, 0);
+  }
+
+  /** Adds the `value` to the `seven` field, & gets if it wasn't in the set. */
+  addSevenElement(value: Empty): boolean {
+    return this.$editTail(1, 7, 6, pp.setWithElement(setEmpty, value));
+  }
+
+  /** Removes the `value` from the `seven` field, & gets if it was in the set. */
+  removeSevenElement(value: Empty): boolean {
+    return this.$editTail(1, 7, 6, pp.setWithoutElement(setEmpty, value));
+  }
+
+  /** Adds the `value` to the `eight` field, & gets if it wasn't in the set. */
+  addEightElement(value: boolean): boolean {
+    return this.$editTail(1, 7, 7, pp.setWithElement(setBool, value));
+  }
+
+  /** Removes the `value` from the `eight` field, & gets if it was in the set. */
+  removeEightElement(value: boolean): boolean {
+    return this.$editTail(1, 7, 7, pp.setWithoutElement(setBool, value));
   }
 }

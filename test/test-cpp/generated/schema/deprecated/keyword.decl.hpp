@@ -88,6 +88,8 @@ public:
     proto_packet::Error set_deprecated(bool value);
 
 private:
+    friend class KeywordViewMut;
+
     friend class proto_packet::Result<KeywordMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,30 @@ private:
     KeywordBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Keyword`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class KeywordViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    KeywordViewMut(Keyword& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    KeywordViewMut(KeywordMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    KeywordViewMut(KeywordBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `deprecated` field.
+    proto_packet::Error set_deprecated(bool value);
+
+private:
+    Keyword* native_ = nullptr;
+    KeywordMut encoded_;
 };
 
 } // namespace deprecated

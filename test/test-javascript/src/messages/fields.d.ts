@@ -520,6 +520,16 @@ export declare class ListFieldsBuf extends ListFieldsRef {
 
   get three(): pp.MapView<string, number> | undefined;
   set three(value: pp.Build<Map<string, number>> | undefined);
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: string, value: number): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: string): boolean;
 }
 
 /**

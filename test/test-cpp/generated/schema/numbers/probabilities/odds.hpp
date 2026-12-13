@@ -75,6 +75,20 @@ inline proto_packet::Error OddsBuf::set_loss(proto_packet::Probability16 value) 
     return proto_packet::codec::set_fixed<proto_packet::codec::P16>(encoded_, 2, value);
 }
 
+inline proto_packet::Error OddsViewMut::set_win(proto_packet::Probability16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::P16>(native_->win, value);
+    }
+    return encoded_.set_win(value);
+}
+
+inline proto_packet::Error OddsViewMut::set_loss(proto_packet::Probability16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::P16>(native_->loss, value);
+    }
+    return encoded_.set_loss(value);
+}
+
 } // namespace numbers::probabilities
 
 namespace proto_packet::codec {

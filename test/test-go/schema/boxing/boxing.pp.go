@@ -360,6 +360,37 @@ func (m PointMut) SetY(v int32) error {
 	return nil
 }
 
+// PointViewMut sets the fixed-size fields of a [Point], of its buf or of its mut.
+type PointViewMut interface {
+	// SetX sets the field `x`.
+	SetX(v int32) error
+
+	// SetY sets the field `y`.
+	SetY(v int32) error
+}
+
+// PointViewMutOf gets the view mut of the struct, which sets its fields.
+func PointViewMutOf(v *Point) PointViewMut {
+	return nativePoint{v: v}
+}
+
+// nativePoint sets the fields of a [Point], as a [PointViewMut].
+type nativePoint struct {
+	v *Point
+}
+
+// SetX sets the field `x`.
+func (n nativePoint) SetX(v int32) error {
+	n.v.X = v
+	return nil
+}
+
+// SetY sets the field `y`.
+func (n nativePoint) SetY(v int32) error {
+	n.v.Y = v
+	return nil
+}
+
 // A struct with boxed fields.
 //
 //	struct BoxedFields {
@@ -886,6 +917,41 @@ func (b *BoxedFieldsBuf) SetFive(v Color) error {
 	return nil
 }
 
+// SetThreeAt sets the element at the index of the field `three`, in place.
+func (b *BoxedFieldsBuf) SetThreeAt(i int, v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 16, 3, 2, i, value)
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (b *BoxedFieldsBuf) SetFourAt(i int, v string) error {
+	if !protopacket.GetBit(b.b[24], 1) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[25:]
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 25, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // BoxedFieldsMut is a view of the encoded bytes of a [BoxedFields], which sets its fixed-size fields in place.
 type BoxedFieldsMut []byte
 
@@ -954,6 +1020,79 @@ func (m BoxedFieldsMut) SetFive(v Color) error {
 		return err
 	}
 	copy(m[22:24], value)
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`, in place.
+func (m BoxedFieldsMut) SetThreeAt(i int, v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 16, 3, 2, i, value)
+}
+
+// BoxedFieldsViewMut sets the fixed-size fields of a [BoxedFields], of its buf or of its mut.
+type BoxedFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v *Point) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v *Point) error
+
+	// SetThree sets the field `three`.
+	SetThree(v *[3]uint16) error
+
+	// SetThreeAt sets the element at the index of the field `three`.
+	SetThreeAt(i int, v uint16) error
+
+	// SetFive sets the field `five`.
+	SetFive(v Color) error
+}
+
+// BoxedFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func BoxedFieldsViewMutOf(v *BoxedFields) BoxedFieldsViewMut {
+	return nativeBoxedFields{v: v}
+}
+
+// nativeBoxedFields sets the fields of a [BoxedFields], as a [BoxedFieldsViewMut].
+type nativeBoxedFields struct {
+	v *BoxedFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeBoxedFields) SetOne(v *Point) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeBoxedFields) SetTwo(v *Point) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeBoxedFields) SetThree(v *[3]uint16) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (n nativeBoxedFields) SetThreeAt(i int, v uint16) error {
+	if i < 0 || i >= 3 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Three = protopacket.OrZero(n.v.Three)
+	n.v.Three[i] = v
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (n nativeBoxedFields) SetFive(v Color) error {
+	n.v.Five = v
 	return nil
 }
 
@@ -1203,6 +1342,28 @@ func (m BoxedPointMut) SetPoint(v *Point) error {
 		return err
 	}
 	copy(m[0:8], value)
+	return nil
+}
+
+// BoxedPointViewMut sets the fixed-size fields of a [BoxedPoint], of its buf or of its mut.
+type BoxedPointViewMut interface {
+	// SetPoint sets the field `point`.
+	SetPoint(v *Point) error
+}
+
+// BoxedPointViewMutOf gets the view mut of the struct, which sets its fields.
+func BoxedPointViewMutOf(v *BoxedPoint) BoxedPointViewMut {
+	return nativeBoxedPoint{v: v}
+}
+
+// nativeBoxedPoint sets the fields of a [BoxedPoint], as a [BoxedPointViewMut].
+type nativeBoxedPoint struct {
+	v *BoxedPoint
+}
+
+// SetPoint sets the field `point`.
+func (n nativeBoxedPoint) SetPoint(v *Point) error {
+	n.v.Point = v
 	return nil
 }
 
@@ -1465,6 +1626,27 @@ func (b *BoxedPointsBuf) SetPoints(v []BoxedPoint) error {
 	return nil
 }
 
+// SetPointsAt sets the element at the index of the field `points`.
+func (b *BoxedPointsBuf) SetPointsAt(i int, v BoxedPoint) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[0:]
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 0, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // BoxedPointsMut is a view of the encoded bytes of a [BoxedPoints], which sets its fixed-size fields in place.
 type BoxedPointsMut []byte
 
@@ -1479,6 +1661,20 @@ func NewBoxedPointsMut(b []byte) (BoxedPointsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m BoxedPointsMut) Ref() BoxedPointsRef {
 	return BoxedPointsRef(m)
+}
+
+// BoxedPointsViewMut sets the fixed-size fields of a [BoxedPoints], of its buf or of its mut.
+type BoxedPointsViewMut interface {
+}
+
+// BoxedPointsViewMutOf gets the view mut of the struct, which sets its fields.
+func BoxedPointsViewMutOf(v *BoxedPoints) BoxedPointsViewMut {
+	return nativeBoxedPoints{v: v}
+}
+
+// nativeBoxedPoints sets the fields of a [BoxedPoints], as a [BoxedPointsViewMut].
+type nativeBoxedPoints struct {
+	v *BoxedPoints
 }
 
 // BoxedPointsBuilder has the fields of a [BoxedPoints], to encode the struct without making one.
@@ -1839,6 +2035,28 @@ func (m NodeMut) SetValue(v uint32) error {
 	return nil
 }
 
+// NodeViewMut sets the fixed-size fields of a [Node], of its buf or of its mut.
+type NodeViewMut interface {
+	// SetValue sets the field `value`.
+	SetValue(v uint32) error
+}
+
+// NodeViewMutOf gets the view mut of the struct, which sets its fields.
+func NodeViewMutOf(v *Node) NodeViewMut {
+	return nativeNode{v: v}
+}
+
+// nativeNode sets the fields of a [Node], as a [NodeViewMut].
+type nativeNode struct {
+	v *Node
+}
+
+// SetValue sets the field `value`.
+func (n nativeNode) SetValue(v uint32) error {
+	n.v.Value = v
+	return nil
+}
+
 // A struct that holds an array of itself.
 //
 //	struct Fork {
@@ -2176,6 +2394,30 @@ func (b *ForkBuf) SetBranches(v *[2]Fork) error {
 	return nil
 }
 
+// SetBranchesAt sets the element at the index of the field `branches`.
+func (b *ForkBuf) SetBranchesAt(i int, v Fork) error {
+	if !protopacket.GetBit(b.b[4], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[5:]
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 5, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // ForkMut is a view of the encoded bytes of a [Fork], which sets its fixed-size fields in place.
 type ForkMut []byte
 
@@ -2201,6 +2443,28 @@ func (m ForkMut) SetValue(v uint32) error {
 		return err
 	}
 	copy(m[0:4], value)
+	return nil
+}
+
+// ForkViewMut sets the fixed-size fields of a [Fork], of its buf or of its mut.
+type ForkViewMut interface {
+	// SetValue sets the field `value`.
+	SetValue(v uint32) error
+}
+
+// ForkViewMutOf gets the view mut of the struct, which sets its fields.
+func ForkViewMutOf(v *Fork) ForkViewMut {
+	return nativeFork{v: v}
+}
+
+// nativeFork sets the fields of a [Fork], as a [ForkViewMut].
+type nativeFork struct {
+	v *Fork
+}
+
+// SetValue sets the field `value`.
+func (n nativeFork) SetValue(v uint32) error {
+	n.v.Value = v
 	return nil
 }
 
@@ -2617,6 +2881,30 @@ func (b *BoxedMessageBuf) SetThree(v protopacket.Option[*Point]) error {
 		return err
 	}
 	set, err := protopacket.SetField(b.b, 3, value, v.Valid)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *BoxedMessageBuf) SetTwoAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 2)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 2, 1, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, edited, true)
 	if err != nil {
 		return err
 	}
@@ -4404,6 +4692,17 @@ func (b *LargeStructBuf) SetLarge(v *[4194304]byte) error {
 	return nil
 }
 
+// SetLargeAt sets the element at the index of the field `large`, in place.
+func (b *LargeStructBuf) SetLargeAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 0, 4194304, 1, i, value)
+}
+
 // LargeStructMut is a view of the encoded bytes of a [LargeStruct], which sets its fixed-size fields in place.
 type LargeStructMut []byte
 
@@ -4429,6 +4728,52 @@ func (m LargeStructMut) SetLarge(v *[4194304]byte) error {
 		return err
 	}
 	copy(m[0:4194304], value)
+	return nil
+}
+
+// SetLargeAt sets the element at the index of the field `large`, in place.
+func (m LargeStructMut) SetLargeAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 0, 4194304, 1, i, value)
+}
+
+// LargeStructViewMut sets the fixed-size fields of a [LargeStruct], of its buf or of its mut.
+type LargeStructViewMut interface {
+	// SetLarge sets the field `large`.
+	SetLarge(v *[4194304]byte) error
+
+	// SetLargeAt sets the element at the index of the field `large`.
+	SetLargeAt(i int, v byte) error
+}
+
+// LargeStructViewMutOf gets the view mut of the struct, which sets its fields.
+func LargeStructViewMutOf(v *LargeStruct) LargeStructViewMut {
+	return nativeLargeStruct{v: v}
+}
+
+// nativeLargeStruct sets the fields of a [LargeStruct], as a [LargeStructViewMut].
+type nativeLargeStruct struct {
+	v *LargeStruct
+}
+
+// SetLarge sets the field `large`.
+func (n nativeLargeStruct) SetLarge(v *[4194304]byte) error {
+	n.v.Large = v
+	return nil
+}
+
+// SetLargeAt sets the element at the index of the field `large`.
+func (n nativeLargeStruct) SetLargeAt(i int, v byte) error {
+	if i < 0 || i >= 4194304 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Large = protopacket.OrZero(n.v.Large)
+	n.v.Large[i] = v
 	return nil
 }
 
@@ -4689,6 +5034,30 @@ func (b *LargeMessageBuf) SetLarge(v *[4194304]byte) error {
 		return err
 	}
 	set, err := protopacket.SetField(b.b, 1, value, v != nil)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetLargeAt sets the element at the index of the field `large`.
+func (b *LargeMessageBuf) SetLargeAt(i int, v byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 1)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 4194304, 1, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, edited, true)
 	if err != nil {
 		return err
 	}
@@ -5602,5 +5971,27 @@ func (m LinkMut) SetValue(v uint32) error {
 		return err
 	}
 	copy(m[0:4], value)
+	return nil
+}
+
+// LinkViewMut sets the fixed-size fields of a [Link], of its buf or of its mut.
+type LinkViewMut interface {
+	// SetValue sets the field `value`.
+	SetValue(v uint32) error
+}
+
+// LinkViewMutOf gets the view mut of the struct, which sets its fields.
+func LinkViewMutOf(v *Link) LinkViewMut {
+	return nativeLink{v: v}
+}
+
+// nativeLink sets the fields of a [Link], as a [LinkViewMut].
+type nativeLink struct {
+	v *Link
+}
+
+// SetValue sets the field `value`.
+func (n nativeLink) SetValue(v uint32) error {
+	n.v.Value = v
 	return nil
 }

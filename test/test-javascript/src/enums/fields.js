@@ -297,6 +297,14 @@ export class EnumCollectionsMut extends EnumCollectionsRef {
   set four(value) {
     this.$setOption(6, array2Level, value, 10, 0);
   }
+
+  setTwoAt(index, value) {
+    this.$setElement(0, array3Color, index, value);
+  }
+
+  setFourAt(index, value) {
+    this.$setElement(6, array2Level, index, value, 10, 0);
+  }
 }
 
 /** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
@@ -320,6 +328,18 @@ export class EnumCollectionsBuf extends EnumCollectionsMut {
 
   set three(value) {
     this.$setTail(11, 1, 1, mapLevelColor, value);
+  }
+
+  setOneAt(index, value) {
+    this.$editTail(11, 1, 0, pp.listWithElement(listColor, index, value));
+  }
+
+  setThreeEntry(key, value) {
+    this.$editTail(11, 1, 1, pp.mapWithEntry(mapLevelColor, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$editTail(11, 1, 1, pp.mapWithoutEntry(mapLevelColor, key));
   }
 }
 
@@ -471,5 +491,17 @@ export class EnumMessageBuf extends EnumMessageRef {
 
   set three(value) {
     this.$set(3, mapColorLevel, value);
+  }
+
+  setTwoAt(index, value) {
+    this.$edit(2, pp.listWithElement(listColor, index, value));
+  }
+
+  setThreeEntry(key, value) {
+    this.$edit(3, pp.mapWithEntry(mapColorLevel, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$edit(3, pp.mapWithoutEntry(mapColorLevel, key));
   }
 }

@@ -902,6 +902,175 @@ func (b *ListFieldsBuf) SetEight(v []empty.Empty) error {
 	return nil
 }
 
+// SetOneAt sets the element at the index of the field `one`.
+func (b *ListFieldsBuf) SetOneAt(i int, v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 0)
+	edited, err := protopacket.ListWithElement(field, 4, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *ListFieldsBuf) SetTwoAt(i int, v bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bool(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 1)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeBit, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *ListFieldsBuf) SetThreeAt(i int, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 2)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (b *ListFieldsBuf) SetFourAt(i int, v nested.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 3)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 3, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (b *ListFieldsBuf) SetFiveAt(i int, v types.SpecialTypes) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 4)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 4, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (b *ListFieldsBuf) SetSixAt(i int, v []byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 5)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 5, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSevenAt sets the element at the index of the field `seven`.
+func (b *ListFieldsBuf) SetSevenAt(i int, v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 6)
+	edited, err := protopacket.ListWithElement(field, 2, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 6, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	protopacket.SetBit(b.b, 0, 0, true)
+	return nil
+}
+
+// SetEightAt sets the element at the index of the field `eight`.
+func (b *ListFieldsBuf) SetEightAt(i int, v empty.Empty) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[1:], 8, 7)
+	edited, err := protopacket.ListWithElement(field, 0, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 1, 7, 7, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // ListFieldsMut is a view of the encoded bytes of a [ListFields], which sets its fixed-size fields in place.
 type ListFieldsMut []byte
 
@@ -916,6 +1085,20 @@ func NewListFieldsMut(b []byte) (ListFieldsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m ListFieldsMut) Ref() ListFieldsRef {
 	return ListFieldsRef(m)
+}
+
+// ListFieldsViewMut sets the fixed-size fields of a [ListFields], of its buf or of its mut.
+type ListFieldsViewMut interface {
+}
+
+// ListFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func ListFieldsViewMutOf(v *ListFields) ListFieldsViewMut {
+	return nativeListFields{v: v}
+}
+
+// nativeListFields sets the fields of a [ListFields], as a [ListFieldsViewMut].
+type nativeListFields struct {
+	v *ListFields
 }
 
 // ListFieldsBuilder has the fields of a [ListFields], to encode the struct without making one.
@@ -1378,6 +1561,27 @@ func (b *TreeBuf) SetChildren(v []Tree) error {
 	return nil
 }
 
+// SetChildrenAt sets the element at the index of the field `children`.
+func (b *TreeBuf) SetChildrenAt(i int, v Tree) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := b.b[4:]
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 4, 0, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // TreeMut is a view of the encoded bytes of a [Tree], which sets its fixed-size fields in place.
 type TreeMut []byte
 
@@ -1403,6 +1607,28 @@ func (m TreeMut) SetValue(v uint32) error {
 		return err
 	}
 	copy(m[0:4], value)
+	return nil
+}
+
+// TreeViewMut sets the fixed-size fields of a [Tree], of its buf or of its mut.
+type TreeViewMut interface {
+	// SetValue sets the field `value`.
+	SetValue(v uint32) error
+}
+
+// TreeViewMutOf gets the view mut of the struct, which sets its fields.
+func TreeViewMutOf(v *Tree) TreeViewMut {
+	return nativeTree{v: v}
+}
+
+// nativeTree sets the fields of a [Tree], as a [TreeViewMut].
+type nativeTree struct {
+	v *Tree
+}
+
+// SetValue sets the field `value`.
+func (n nativeTree) SetValue(v uint32) error {
+	n.v.Value = v
 	return nil
 }
 

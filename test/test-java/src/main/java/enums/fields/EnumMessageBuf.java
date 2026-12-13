@@ -10,6 +10,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Messages;
@@ -138,6 +139,24 @@ public final class EnumMessageBuf implements EnumMessageView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Color value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 2),
+                        Color.CODEC,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 2, writer);
+    }
+
+    /**
      * Sets {@code three}.
      *
      * @param three the value
@@ -153,6 +172,45 @@ public final class EnumMessageBuf implements EnumMessageView {
      */
     public void clearThree() {
         this.bytes = Messages.setField(this.bytes, 3, null);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Color key, Level value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 3),
+                        Color.CODEC,
+                        Level.CODEC,
+                        key,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 3, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Color key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 3),
+                        Color.CODEC,
+                        Level.CODEC,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Messages.setField(this.bytes, 3, writer);
+        return true;
     }
 
     /**

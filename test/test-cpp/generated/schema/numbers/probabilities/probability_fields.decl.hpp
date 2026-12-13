@@ -168,7 +168,12 @@ public:
     template <typename S>
     proto_packet::Error set_six(const S& value);
 
+    /// Sets the element at the `index` of the `six` field, in place.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Probability16 value);
+
 private:
+    friend class ProbabilityFieldsViewMut;
+
     friend class proto_packet::Result<ProbabilityFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -234,17 +239,33 @@ public:
     template <typename S>
     proto_packet::Error set_five(const S& value);
 
+    /// Sets the element at the `index` of the `five` field.
+    proto_packet::Error set_five_at(std::size_t index, proto_packet::Probability32 value);
+
     /// Sets the `six` field.
     template <typename S>
     proto_packet::Error set_six(const S& value);
+
+    /// Sets the element at the `index` of the `six` field, in place.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Probability16 value);
 
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
 
+    /// Sets the value of the `key` of the `seven` field.
+    proto_packet::Error set_seven_entry(proto_packet::Probability8 key, proto_packet::Probability32 value);
+
+    /// Removes the `key` from the `seven` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_seven_entry(proto_packet::Probability8 key);
+
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
+
+    /// Sets the element at the `index` of the `eight` field.
+    template <typename S>
+    proto_packet::Error set_eight_at(std::size_t index, const S& value);
 
 private:
     friend class proto_packet::Result<ProbabilityFieldsBuf>;
@@ -253,6 +274,49 @@ private:
     ProbabilityFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `ProbabilityFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ProbabilityFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ProbabilityFieldsViewMut(ProbabilityFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ProbabilityFieldsViewMut(ProbabilityFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ProbabilityFieldsViewMut(ProbabilityFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Probability8 value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Probability16 value);
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(proto_packet::Probability32 value);
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(proto_packet::Probability8 value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `six` field.
+    template <typename S>
+    proto_packet::Error set_six(const S& value);
+
+    /// Sets the element at the `index` of the `six` field, in place.
+    proto_packet::Error set_six_at(std::size_t index, proto_packet::Probability16 value);
+
+private:
+    ProbabilityFields* native_ = nullptr;
+    ProbabilityFieldsMut encoded_;
 };
 
 /// The fields of a `ProbabilityFields` to encode, whose values can be borrowed.

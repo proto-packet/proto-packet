@@ -119,6 +119,8 @@ public:
     [[deprecated]] proto_packet::Error set_old_width(std::uint8_t value);
 
 private:
+    friend class SizesViewMut;
+
     friend class proto_packet::Result<SizesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -175,6 +177,9 @@ public:
     template <typename S>
     [[deprecated]] proto_packet::Error set_old_names(const S& value);
 
+    /// Sets the element at the `index` of the `old_names` field.
+    [[deprecated]] proto_packet::Error set_old_names_at(std::size_t index, std::string_view value);
+
 private:
     friend class proto_packet::Result<SizesBuf>;
 
@@ -182,6 +187,33 @@ private:
     SizesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Sizes`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class SizesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    SizesViewMut(Sizes& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    SizesViewMut(SizesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    SizesViewMut(SizesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `width` field.
+    proto_packet::Error set_width(std::uint8_t value);
+
+    /// Sets the `old_width` field.
+    [[deprecated]] proto_packet::Error set_old_width(std::uint8_t value);
+
+private:
+    Sizes* native_ = nullptr;
+    SizesMut encoded_;
 };
 
 /// The fields of a `Sizes` to encode, whose values can be borrowed.

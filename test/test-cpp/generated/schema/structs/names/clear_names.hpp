@@ -75,6 +75,20 @@ inline proto_packet::Error ClearNamesBuf::set_clear_name(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
 }
 
+inline proto_packet::Error ClearNamesViewMut::set_name(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->name, value);
+    }
+    return encoded_.set_name(value);
+}
+
+inline proto_packet::Error ClearNamesViewMut::set_clear_name(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->clear_name, value);
+    }
+    return encoded_.set_clear_name(value);
+}
+
 } // namespace structs::names
 
 namespace proto_packet::codec {

@@ -35,6 +35,15 @@ export interface OddsView {
   readonly loss: number;
 }
 
+/** The fields of {@link Odds}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface OddsViewMut extends OddsView {
+  /** The probability of a win. */
+  win: number;
+
+  /** The probability of a loss. */
+  loss: number;
+}
+
 /** A ref of an encoded {@link Odds}, which reads each field when it is got. */
 export declare class OddsRef extends pp.PacketRef<Odds> implements OddsView {
   protected get $type(): pp.Struct<Odds, OddsRef>;
@@ -148,6 +157,25 @@ export interface ProbabilityFieldsView {
   readonly eight: pp.ListView<OddsView>;
 }
 
+/** The fields of {@link ProbabilityFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ProbabilityFieldsViewMut extends ProbabilityFieldsView {
+  /** A `p8` field. */
+  one: number;
+
+  /** A `p16` field. */
+  two: number;
+
+  /** A `p32` field. */
+  three: number;
+
+  /** An optional `p8` field. */
+  four?: number | undefined;
+
+  /** An array of `p16` values. */
+  get six(): pp.ListView<number>;
+  set six(value: number[]);
+}
+
 /** A ref of an encoded {@link ProbabilityFields}, which reads each field when it is got. */
 export declare class ProbabilityFieldsRef extends pp.PacketRef<ProbabilityFields> implements ProbabilityFieldsView {
   protected get $type(): pp.Struct<ProbabilityFields, ProbabilityFieldsRef>;
@@ -193,6 +221,13 @@ export declare class ProbabilityFieldsMut extends ProbabilityFieldsRef {
 
   get six(): pp.ListView<number>;
   set six(value: pp.Build<number[]>);
+
+  /**
+   * Sets the element at the `index` of the `six` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: number): void;
 }
 
 /** A buf of an encoded {@link ProbabilityFields}, which owns its bytes & sets each field. */
@@ -208,6 +243,26 @@ export declare class ProbabilityFieldsBuf extends ProbabilityFieldsMut {
 
   get eight(): pp.ListView<OddsRef>;
   set eight(value: pp.Build<Odds[]>);
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: number): void;
+
+  /** Sets the value of the `key` of the `seven` field. */
+  setSevenEntry(key: number, value: number): void;
+
+  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  removeSevenEntry(key: number): boolean;
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: pp.Build<Odds>): void;
 }
 
 /**

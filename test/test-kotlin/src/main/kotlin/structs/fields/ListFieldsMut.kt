@@ -23,7 +23,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : ListFieldsView {
+) : ListFieldsView, ListFieldsViewMut {
     override val one: ByteList
         get() = asRef().one
 
@@ -50,10 +50,20 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: ByteList) {
+    override fun setOne(one: ByteList) {
         val writer: Writer = Writer()
         ONE_ENCODER.encode(one, writer)
         Structs.put(bytes_, start_, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setOneAt(index: Int, value: Byte) {
+        Objects.checkIndex(index, 3)
+        Structs.putByte(bytes_, start_ + 1 * index, value.toInt())
     }
 
     companion object {

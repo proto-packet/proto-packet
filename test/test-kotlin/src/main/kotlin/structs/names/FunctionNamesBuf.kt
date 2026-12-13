@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [FunctionNames]: its bytes, which its setters rewrite. */
-class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : FunctionNamesView {
+class FunctionNamesBuf private constructor(private var bytes_: ByteArray) :
+    FunctionNamesView, FunctionNamesViewMut {
     override val new: Byte
         get() = asRef().new
 
@@ -30,27 +31,27 @@ class FunctionNamesBuf private constructor(private var bytes_: ByteArray) : Func
     fun asRef(): FunctionNamesRef = FunctionNamesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `new` field. */
-    fun setNew(new: Byte) {
+    override fun setNew(new: Byte) {
         Structs.putByte(bytes_, 0, new.toInt())
     }
 
     /** Sets the `decode` field. */
-    fun setDecode(decode: Byte) {
+    override fun setDecode(decode: Byte) {
         Structs.putByte(bytes_, 1, decode.toInt())
     }
 
     /** Sets the `asBytes` field. */
-    fun setAsBytes(asBytes: Byte) {
+    override fun setAsBytes(asBytes: Byte) {
         Structs.putByte(bytes_, 2, asBytes.toInt())
     }
 
     /** Sets the `min` field. */
-    fun setMin(min: Byte) {
+    override fun setMin(min: Byte) {
         Structs.putByte(bytes_, 3, min.toInt())
     }
 
     /** Sets the `into` field. */
-    fun setInto(into: Byte) {
+    override fun setInto(into: Byte) {
         Structs.putByte(bytes_, 4, into.toInt())
     }
 

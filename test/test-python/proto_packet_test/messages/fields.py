@@ -723,6 +723,22 @@ class ListFieldsBuf(pp.MessageBuf[ListFields, ListFieldsView], ListFieldsRef):
     def three(self, value: pp.MapView[str, int] | None) -> None:
         self._set(2, value)
 
+    def set_one_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `one` field."""
+        self._set_element(0, index, value)
+
+    def set_two_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_entry(self, key: str, value: int) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: str) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
+
 
 class NamedFieldsView(typing.Protocol):
     """The fields of a `NamedFields`, which any value that encodes as one has. (ex: its `Ref`)"""

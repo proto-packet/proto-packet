@@ -71,6 +71,13 @@ inline proto_packet::Error SpecialTypesBuf::set_two(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 16, 1, 0, value);
 }
 
+inline proto_packet::Error SpecialTypesViewMut::set_one(proto_packet::Uuid value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::UuidCodec>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
 } // namespace structs::types
 
 namespace proto_packet::codec {

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -27,7 +28,7 @@ import java.util.Set;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class FixedFieldsMut implements FixedFieldsView {
+public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -211,6 +212,18 @@ public final class FixedFieldsMut implements FixedFieldsView {
         Writer writer = new Writer();
         SEVEN_ENCODER.encode(seven, writer);
         Structs.put(this.bytes, this.start + 56, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code seven}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSevenAt(int index, BigDecimal value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, this.start + 56 + 16 * index, Scalars.fixed(30, 10), value);
     }
 
     /**

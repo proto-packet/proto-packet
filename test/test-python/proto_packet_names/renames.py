@@ -219,6 +219,22 @@ class PointView(typing.Protocol):
     def y(self) -> int: ...
 
 
+class PointViewMut(PointView, typing.Protocol):
+    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def first(self) -> int: ...
+
+    @first.setter
+    def first(self, value: int) -> None: ...
+
+    @property
+    def y(self) -> int: ...
+
+    @y.setter
+    def y(self, value: int) -> None: ...
+
+
 class PointRef(pp.StructRef[Point]):
     """The encoded bytes of a `Point`, read in place."""
 

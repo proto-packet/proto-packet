@@ -1,4 +1,4 @@
-use crate::csharp::packet::forms::FormNames;
+use crate::csharp::packet::forms::{FieldRewrite, FormNames};
 use crate::csharp::{CSharpContext, CSharpField, CSharpGenerator, ValueForm, ViewSource};
 use code_gen::csharp::{
     Access, Class, Field, Function, IfStatement, Modifier, Property, Struct, WithAccess,
@@ -10,7 +10,7 @@ impl CSharpGenerator {
     //! Constants
 
     /// The runtime functions of the fields of an encoded message.
-    const ENCODED_MESSAGES: &str = "global::ProtoPacket.Codecs.EncodedMessages";
+    pub(crate) const ENCODED_MESSAGES: &str = "global::ProtoPacket.Codecs.EncodedMessages";
 }
 
 impl CSharpGenerator {
@@ -68,6 +68,14 @@ impl CSharpGenerator {
         let mut result: Class = self.buf_class(names, false);
         for field in fields {
             result.add_function(self.message_setter(context, field));
+        }
+        for field in fields {
+            let rewrite: FieldRewrite = FieldRewrite::Message {
+                tag: field.tag_number(),
+            };
+            for setter in self.rewritten_element_setters(context, field, rewrite) {
+                result.add_function(setter);
+            }
         }
         for property in
             self.field_view_properties(context, names, fields, ViewSource::Ref, "AsRef().")

@@ -56,6 +56,10 @@ inline void LargeMessageBuf::clear_large() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline proto_packet::Error LargeMessageBuf::set_large_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(proto_packet::codec::MessageField(encoded_, 1), index, value);
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
@@ -16,7 +17,8 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Bitset
 
 /** A buf of a [BitsetFields]: its bytes, which its setters rewrite. */
-class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) : BitsetFieldsView {
+class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) :
+    BitsetFieldsView, BitsetFieldsViewMut {
     override val one: Bitset
         get() = asRef().one
 
@@ -63,11 +65,56 @@ class BitsetFieldsBuf private constructor(private var bytes_: ByteArray) : Bitse
         bytes_ = Structs.setEntry(bytes_, 1, 3, 2, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setThreeAt(index: Int, value: Bitset) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 1, 3, 2, bytes_.size),
+                Scalars.BITSET,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 3, 2, writer)
+    }
+
     /** Sets the `four` field. */
     fun setFour(four: Map<out Bitset, Bitset>) {
         val writer: Writer = Writer()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 3, 3, writer)
+    }
+
+    /** Sets the value of the `key` of the `four` field. */
+    fun setFourEntry(key: Bitset, value: Bitset) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 3, 3, bytes_.size),
+                Scalars.BITSET,
+                Scalars.BITSET,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 3, 3, writer)
+    }
+
+    /** Removes the `key` from the `four` field. Returns if it was in the map. */
+    fun removeFourEntry(key: Bitset): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 3, 3, bytes_.size),
+                Scalars.BITSET,
+                Scalars.BITSET,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 3, 3, writer)
+        return true
     }
 
     /** Decodes the value. */

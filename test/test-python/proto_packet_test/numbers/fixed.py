@@ -185,6 +185,22 @@ class PricesView(typing.Protocol):
     def high(self) -> decimal.Decimal: ...
 
 
+class PricesViewMut(PricesView, typing.Protocol):
+    """The fields of a `Prices` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def low(self) -> decimal.Decimal: ...
+
+    @low.setter
+    def low(self, value: decimal.Decimal) -> None: ...
+
+    @property
+    def high(self) -> decimal.Decimal: ...
+
+    @high.setter
+    def high(self, value: decimal.Decimal) -> None: ...
+
+
 class PricesRef(pp.StructRef[Prices]):
     """The encoded bytes of a `Prices`, read in place."""
 
@@ -263,6 +279,48 @@ class FixedFieldsView(typing.Protocol):
 
     @property
     def ten(self) -> pp.ListView[PricesView]: ...
+
+
+class FixedFieldsViewMut(FixedFieldsView, typing.Protocol):
+    """The fields of a `FixedFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> decimal.Decimal: ...
+
+    @one.setter
+    def one(self, value: decimal.Decimal) -> None: ...
+
+    @property
+    def two(self) -> decimal.Decimal: ...
+
+    @two.setter
+    def two(self, value: decimal.Decimal) -> None: ...
+
+    @property
+    def three(self) -> decimal.Decimal: ...
+
+    @three.setter
+    def three(self, value: decimal.Decimal) -> None: ...
+
+    @property
+    def four(self) -> decimal.Decimal: ...
+
+    @four.setter
+    def four(self, value: decimal.Decimal) -> None: ...
+
+    @property
+    def five(self) -> decimal.Decimal | None: ...
+
+    @five.setter
+    def five(self, value: decimal.Decimal | None) -> None: ...
+
+    @property
+    def seven(self) -> pp.ListView[decimal.Decimal]: ...
+
+    @seven.setter
+    def seven(self, value: pp.ListView[decimal.Decimal]) -> None: ...
+
+    def set_seven_at(self, index: int, value: decimal.Decimal) -> None: ...
 
 
 class FixedFieldsRef(pp.StructRef[FixedFields]):
@@ -380,6 +438,10 @@ class FixedFieldsMut(pp.StructMut[FixedFields], FixedFieldsRef):
     def seven(self, value: pp.ListView[decimal.Decimal]) -> None:
         self._set(6, value)
 
+    def set_seven_at(self, index: int, value: decimal.Decimal) -> None:
+        """Sets the element at the `index` of the `seven` field, in place."""
+        self._set_array_element(6, index, value)
+
 
 class FixedFieldsBuf(pp.StructBuf[FixedFields, FixedFieldsView], FixedFieldsMut):
     """The owned encoded bytes of a `FixedFields`, whose fields are set."""
@@ -421,6 +483,30 @@ class FixedFieldsBuf(pp.StructBuf[FixedFields, FixedFieldsView], FixedFieldsMut)
     @ten.setter
     def ten(self, value: pp.ListView[PricesView]) -> None:
         self._set(9, value)
+
+    def set_six_at(self, index: int, value: decimal.Decimal) -> None:
+        """Sets the element at the `index` of the `six` field."""
+        self._set_element(5, index, value)
+
+    def add_eight_element(self, value: decimal.Decimal) -> bool:
+        """Adds the `value` to the `eight` field. Returns if it wasn't in the set."""
+        return self._add_element(7, value)
+
+    def remove_eight_element(self, value: decimal.Decimal) -> bool:
+        """Removes the `value` from the `eight` field. Returns if it was in the set."""
+        return self._remove_element(7, value)
+
+    def set_nine_entry(self, key: decimal.Decimal, value: decimal.Decimal) -> None:
+        """Sets the value of the `key` of the `nine` field."""
+        self._set_entry(8, key, value)
+
+    def remove_nine_entry(self, key: decimal.Decimal) -> bool:
+        """Removes the `key` from the `nine` field. Returns if it was in the map."""
+        return self._remove_entry(8, key)
+
+    def set_ten_at(self, index: int, value: PricesView) -> None:
+        """Sets the element at the `index` of the `ten` field."""
+        self._set_element(9, index, value)
 
 
 class FixedMessageView(typing.Protocol):
@@ -488,6 +574,14 @@ class FixedMessageBuf(pp.MessageBuf[FixedMessage, FixedMessageView], FixedMessag
     @three.setter
     def three(self, value: pp.MapView[decimal.Decimal, str] | None) -> None:
         self._set(2, value)
+
+    def set_three_entry(self, key: decimal.Decimal, value: str) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: decimal.Decimal) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
 
 
 type FixedCaseView = FixedCase | FixedCaseRef

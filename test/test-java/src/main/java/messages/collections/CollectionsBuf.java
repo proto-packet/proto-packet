@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
@@ -205,6 +206,24 @@ public final class CollectionsBuf implements CollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code one}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setOneAt(int index, int value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 1),
+                        Scalars.U32,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 1, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -220,6 +239,24 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void clearTwo() {
         this.bytes = Messages.setField(this.bytes, 2, null);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, String value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 2),
+                        Scalars.STRING,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 2, writer);
     }
 
     /**
@@ -241,6 +278,24 @@ public final class CollectionsBuf implements CollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Entry value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 3),
+                        Entry.CODEC,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 3, writer);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -256,6 +311,25 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void clearFour() {
         this.bytes = Messages.setField(this.bytes, 4, null);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFourAt(int index, short value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 4),
+                        Scalars.U16,
+                        3,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 4, writer);
     }
 
     /**
@@ -277,6 +351,25 @@ public final class CollectionsBuf implements CollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFiveAt(int index, boolean value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 5),
+                        Scalars.BOOL,
+                        10,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 5, writer);
+    }
+
+    /**
      * Sets {@code six}.
      *
      * @param six the value
@@ -292,6 +385,25 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void clearSix() {
         this.bytes = Messages.setField(this.bytes, 6, null);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setSixAt(int index, String value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 6),
+                        Scalars.STRING,
+                        2,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 6, writer);
     }
 
     /**
@@ -313,6 +425,45 @@ public final class CollectionsBuf implements CollectionsView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code seven}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSevenEntry(String key, int value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 7),
+                        Scalars.STRING,
+                        Scalars.U32,
+                        key,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 7, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code seven}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSevenEntry(String key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 7),
+                        Scalars.STRING,
+                        Scalars.U32,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Messages.setField(this.bytes, 7, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code eight}.
      *
      * @param eight the value
@@ -328,6 +479,45 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void clearEight() {
         this.bytes = Messages.setField(this.bytes, 8, null);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code eight}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setEightEntry(Entry key, Entry value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 8),
+                        Entry.CODEC,
+                        Entry.CODEC,
+                        key,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 8, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code eight}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeEightEntry(Entry key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 8),
+                        Entry.CODEC,
+                        Entry.CODEC,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Messages.setField(this.bytes, 8, writer);
+        return true;
     }
 
     /**
@@ -349,6 +539,25 @@ public final class CollectionsBuf implements CollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code nine}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setNineAt(int index, Entry value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 9),
+                        Entry.CODEC,
+                        2,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 9, writer);
+    }
+
+    /**
      * Sets {@code ten}.
      *
      * @param ten the value
@@ -364,6 +573,46 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void clearTen() {
         this.bytes = Messages.setField(this.bytes, 10, null);
+    }
+
+    /**
+     * Adds the {@code value} to {@code ten}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addTenElement(Entry value) {
+        Writer writer =
+                Edits.setWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 10),
+                        Entry.CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Messages.setField(this.bytes, 10, writer);
+        return true;
+    }
+
+    /**
+     * Removes the {@code value} from {@code ten}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeTenElement(Entry value) {
+        Writer writer =
+                Edits.setWithoutElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 10),
+                        Entry.CODEC,
+                        value);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Messages.setField(this.bytes, 10, writer);
+        return true;
     }
 
     /**

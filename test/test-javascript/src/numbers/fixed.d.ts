@@ -35,6 +35,15 @@ export interface PricesView {
   readonly high: bigint;
 }
 
+/** The fields of {@link Prices}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PricesViewMut extends PricesView {
+  /** The lowest price. */
+  low: bigint;
+
+  /** The highest price. */
+  high: bigint;
+}
+
 /** A ref of an encoded {@link Prices}, which reads each field when it is got. */
 export declare class PricesRef extends pp.PacketRef<Prices> implements PricesView {
   protected get $type(): pp.Struct<Prices, PricesRef>;
@@ -166,6 +175,28 @@ export interface FixedFieldsView {
   readonly ten: pp.ListView<PricesView>;
 }
 
+/** The fields of {@link FixedFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FixedFieldsViewMut extends FixedFieldsView {
+  /** The most digits of an `i64`. */
+  one: bigint;
+
+  /** The fewest digits of an `i128`. */
+  two: bigint;
+
+  /** The most digits, all after the point. */
+  three: bigint;
+
+  /** The fewest digits. */
+  four: bigint;
+
+  /** An optional decimal. */
+  five?: bigint | undefined;
+
+  /** An array of decimals. */
+  get seven(): pp.ListView<bigint>;
+  set seven(value: bigint[]);
+}
+
 /** A ref of an encoded {@link FixedFields}, which reads each field when it is got. */
 export declare class FixedFieldsRef extends pp.PacketRef<FixedFields> implements FixedFieldsView {
   protected get $type(): pp.Struct<FixedFields, FixedFieldsRef>;
@@ -220,6 +251,13 @@ export declare class FixedFieldsMut extends FixedFieldsRef {
 
   get seven(): pp.ListView<bigint>;
   set seven(value: pp.Build<bigint[]>);
+
+  /**
+   * Sets the element at the `index` of the `seven` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: bigint): void;
 }
 
 /** A buf of an encoded {@link FixedFields}, which owns its bytes & sets each field. */
@@ -238,6 +276,32 @@ export declare class FixedFieldsBuf extends FixedFieldsMut {
 
   get ten(): pp.ListView<PricesRef>;
   set ten(value: pp.Build<Prices[]>);
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: bigint): void;
+
+  /** Adds the `value` to the `eight` field, & gets if it wasn't in the set. */
+  addEightElement(value: bigint): boolean;
+
+  /** Removes the `value` from the `eight` field, & gets if it was in the set. */
+  removeEightElement(value: bigint): boolean;
+
+  /** Sets the value of the `key` of the `nine` field. */
+  setNineEntry(key: bigint, value: bigint): void;
+
+  /** Removes the entry of the `key` from the `nine` field, & gets if it was in the map. */
+  removeNineEntry(key: bigint): boolean;
+
+  /**
+   * Sets the element at the `index` of the `ten` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTenAt(index: number, value: pp.Build<Prices>): void;
 }
 
 /**
@@ -315,6 +379,16 @@ export declare class FixedMessageBuf extends FixedMessageRef {
 
   get three(): pp.MapView<bigint, string> | undefined;
   set three(value: pp.Build<Map<bigint, string>> | undefined);
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: bigint, value: string): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: bigint): boolean;
 }
 
 /**

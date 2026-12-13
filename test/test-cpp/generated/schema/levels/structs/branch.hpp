@@ -141,6 +141,11 @@ inline void BranchMut::clear_pair() {
     proto_packet::codec::clear_fixed(encoded_, 13, 10, 23, 8U);
 }
 
+template <typename S>
+proto_packet::Error BranchMut::set_pair_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(encoded_, 13, index, value, 23, 8U);
+}
+
 inline proto_packet::Result<BranchBuf> BranchBuf::from_bytes(std::vector<std::uint8_t> bytes) {
     return proto_packet::codec::checked_buf<proto_packet::codec::Type<::levels::structs::Branch>, BranchBuf>(std::move(bytes));
 }
@@ -191,13 +196,32 @@ inline void BranchBuf::clear_pair() {
 }
 
 template <typename S>
+proto_packet::Error BranchBuf::set_pair_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(encoded_, 13, index, value, 23, 8U);
+}
+
+template <typename S>
 proto_packet::Error BranchBuf::set_buds(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 24, 3, 0, value);
 }
 
 template <typename S>
+proto_packet::Error BranchBuf::set_buds_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::TailField(encoded_, 24, 3, 0), index, value);
+}
+
+template <typename S>
 proto_packet::Error BranchBuf::set_labels(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_, 24, 3, 1, value);
+}
+
+template <typename S>
+proto_packet::Error BranchBuf::set_labels_entry(std::uint8_t key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::TailField(encoded_, 24, 3, 1), key, value);
+}
+
+inline proto_packet::Result<bool> BranchBuf::remove_labels_entry(std::uint8_t key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::TailField(encoded_, 24, 3, 1), key);
 }
 
 template <typename S>
@@ -207,6 +231,78 @@ proto_packet::Error BranchBuf::set_next(const S& value) {
 
 inline void BranchBuf::clear_next() {
     proto_packet::codec::clear_entry(encoded_, 24, 3, 2, 23, 16U);
+}
+
+template <typename S>
+proto_packet::Error BranchViewMut::set_leaf(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::levels::structs::Leaf>>(native_->leaf, value);
+    }
+    return encoded_.set_leaf(value);
+}
+
+inline void BranchViewMut::clear_leaf() {
+    if (native_ != nullptr) {
+        native_->leaf.reset();
+        return;
+    }
+    encoded_.clear_leaf();
+}
+
+template <typename S>
+proto_packet::Error BranchViewMut::set_twig(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::levels::structs::Twig>>(native_->twig, value);
+    }
+    return encoded_.set_twig(value);
+}
+
+inline void BranchViewMut::clear_twig() {
+    if (native_ != nullptr) {
+        native_->twig.reset();
+        return;
+    }
+    encoded_.clear_twig();
+}
+
+template <typename S>
+proto_packet::Error BranchViewMut::set_bud(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::levels::structs::Bud>>(native_->bud, value);
+    }
+    return encoded_.set_bud(value);
+}
+
+inline void BranchViewMut::clear_bud() {
+    if (native_ != nullptr) {
+        native_->bud.reset();
+        return;
+    }
+    encoded_.clear_bud();
+}
+
+template <typename S>
+proto_packet::Error BranchViewMut::set_pair(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(native_->pair, value);
+    }
+    return encoded_.set_pair(value);
+}
+
+inline void BranchViewMut::clear_pair() {
+    if (native_ != nullptr) {
+        native_->pair.reset();
+        return;
+    }
+    encoded_.clear_pair();
+}
+
+template <typename S>
+proto_packet::Error BranchViewMut::set_pair_at(std::size_t index, const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>(native_->pair, index, value);
+    }
+    return encoded_.set_pair_at(index, value);
 }
 
 } // namespace levels::structs

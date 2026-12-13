@@ -83,6 +83,9 @@ export interface MapFieldsView {
   readonly seven: pp.MapView<number, EmptyView>;
 }
 
+/** The fields of {@link MapFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface MapFieldsViewMut extends MapFieldsView {}
+
 /** A ref of an encoded {@link MapFields}, which reads each field when it is got. */
 export declare class MapFieldsRef extends pp.PacketRef<MapFields> implements MapFieldsView {
   protected get $type(): pp.Struct<MapFields, MapFieldsRef>;
@@ -137,4 +140,50 @@ export declare class MapFieldsBuf extends MapFieldsMut {
 
   get seven(): pp.MapView<number, EmptyRef>;
   set seven(value: pp.Build<Map<number, Empty>>);
+
+  /** Sets the value of the `key` of the `one` field. */
+  setOneEntry(key: number, value: bigint): void;
+
+  /** Removes the entry of the `key` from the `one` field, & gets if it was in the map. */
+  removeOneEntry(key: number): boolean;
+
+  /** Sets the value of the `key` of the `two` field. */
+  setTwoEntry(key: string, value: string): void;
+
+  /** Removes the entry of the `key` from the `two` field, & gets if it was in the map. */
+  removeTwoEntry(key: string): boolean;
+
+  /** Sets the value of the `key` of the `three` field. */
+  setThreeEntry(key: Point, value: pp.Build<SpecialTypes>): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Point): boolean;
+
+  /** Sets the value of the `key` of the `four` field. */
+  setFourEntry(key: Uint8Array, value: pp.Build<string[]>): void;
+
+  /** Removes the entry of the `key` from the `four` field, & gets if it was in the map. */
+  removeFourEntry(key: Uint8Array): boolean;
+
+  /** Sets the value of the `key` of the `five` field. */
+  setFiveEntry(key: number, value: pp.Build<Map<number, boolean>>): void;
+
+  /** Removes the entry of the `key` from the `five` field, & gets if it was in the map. */
+  removeFiveEntry(key: number): boolean;
+
+  /**
+   * Sets the value of the `key` of the `six` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setSixEntry(key: string, value: pp.Build<number[]>): void;
+
+  /** Removes the entry of the `key` from the `six` field, & gets if it was in the map. */
+  removeSixEntry(key: string): boolean;
+
+  /** Sets the value of the `key` of the `seven` field. */
+  setSevenEntry(key: number, value: pp.Build<Empty>): void;
+
+  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  removeSevenEntry(key: number): boolean;
 }

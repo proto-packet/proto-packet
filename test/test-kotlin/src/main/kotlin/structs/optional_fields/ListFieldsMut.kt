@@ -6,7 +6,9 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
@@ -23,7 +25,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : ListFieldsView {
+) : ListFieldsView, ListFieldsViewMut {
     override val one: ByteList?
         get() = asRef().one
 
@@ -54,7 +56,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setOne(one: ByteList?) {
+    override fun setOne(one: ByteList?) {
         if (one == null) {
             Structs.clear(bytes_, start_, 3)
             Structs.setBit(bytes_, start_ + 3, 0, false)
@@ -64,6 +66,17 @@ private constructor(
             Structs.put(bytes_, start_, writer)
             Structs.setBit(bytes_, start_ + 3, 0, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setOneAt(index: Int, value: Byte) {
+        Edits.checkIndex(Read.bit(bytes_, start_ + 3, 0), index, 3)
+        Structs.putByte(bytes_, start_ + 1 * index, value.toInt())
     }
 
     companion object {

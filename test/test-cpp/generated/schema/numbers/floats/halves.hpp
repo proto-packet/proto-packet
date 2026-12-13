@@ -75,6 +75,20 @@ inline proto_packet::Error HalvesBuf::set_b(proto_packet::Float16 value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F16>(encoded_, 2, value);
 }
 
+inline proto_packet::Error HalvesViewMut::set_a(proto_packet::Float16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F16>(native_->a, value);
+    }
+    return encoded_.set_a(value);
+}
+
+inline proto_packet::Error HalvesViewMut::set_b(proto_packet::Float16 value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::F16>(native_->b, value);
+    }
+    return encoded_.set_b(value);
+}
+
 } // namespace numbers::floats
 
 namespace proto_packet::codec {

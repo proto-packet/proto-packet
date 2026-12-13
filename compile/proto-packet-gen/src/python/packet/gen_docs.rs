@@ -25,8 +25,16 @@ impl PythonGenerator {
     where
         E: WithDeprecated,
     {
+        self.add_made_docs(code, line, element.is_deprecated());
+    }
+
+    /// Adds the docstring of the `line`, of a member a type makes besides its own.
+    ///
+    /// # Note
+    /// - It is deprecated if `is_deprecated`. (ex: an element setter of a deprecated field)
+    pub(crate) fn add_made_docs(&self, code: &mut PyCode, line: String, is_deprecated: bool) {
         let mut lines: Vec<String> = vec![line];
-        if element.is_deprecated() {
+        if is_deprecated {
             lines.push(String::default());
             lines.push(Self::DEPRECATED.to_string());
         }

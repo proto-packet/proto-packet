@@ -340,6 +340,58 @@ class CollectionsBuf(pp.MessageBuf[Collections, CollectionsView], CollectionsRef
     def ten(self, value: pp.SetView[Entry] | None) -> None:
         self._set(9, value)
 
+    def set_one_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `one` field."""
+        self._set_element(0, index, value)
+
+    def set_two_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_at(self, index: int, value: EntryView) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
+
+    def set_four_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `four` field."""
+        self._set_element(3, index, value)
+
+    def set_five_at(self, index: int, value: bool) -> None:
+        """Sets the element at the `index` of the `five` field."""
+        self._set_element(4, index, value)
+
+    def set_six_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `six` field."""
+        self._set_element(5, index, value)
+
+    def set_seven_entry(self, key: str, value: int) -> None:
+        """Sets the value of the `key` of the `seven` field."""
+        self._set_entry(6, key, value)
+
+    def remove_seven_entry(self, key: str) -> bool:
+        """Removes the `key` from the `seven` field. Returns if it was in the map."""
+        return self._remove_entry(6, key)
+
+    def set_eight_entry(self, key: Entry, value: EntryView) -> None:
+        """Sets the value of the `key` of the `eight` field."""
+        self._set_entry(7, key, value)
+
+    def remove_eight_entry(self, key: Entry) -> bool:
+        """Removes the `key` from the `eight` field. Returns if it was in the map."""
+        return self._remove_entry(7, key)
+
+    def set_nine_at(self, index: int, value: EntryView) -> None:
+        """Sets the element at the `index` of the `nine` field."""
+        self._set_element(8, index, value)
+
+    def add_ten_element(self, value: Entry) -> bool:
+        """Adds the `value` to the `ten` field. Returns if it wasn't in the set."""
+        return self._add_element(9, value)
+
+    def remove_ten_element(self, value: Entry) -> bool:
+        """Removes the `value` from the `ten` field. Returns if it was in the set."""
+        return self._remove_element(9, value)
+
 
 class _Entry__Codec(pps.MessageCodec[Entry]):
     __slots__ = ()

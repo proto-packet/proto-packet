@@ -88,6 +88,8 @@ public:
     proto_packet::Error set_one(std::uint8_t value);
 
 private:
+    friend class AViewMut;
+
     friend class proto_packet::Result<AMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,30 @@ private:
     ABuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `A`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class AViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    AViewMut(A& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    AViewMut(AMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    AViewMut(ABuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::uint8_t value);
+
+private:
+    A* native_ = nullptr;
+    AMut encoded_;
 };
 
 } // namespace generic_names::structs

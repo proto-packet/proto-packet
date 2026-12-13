@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 
 /** A buf of a [Holder]: its bytes, which its setters rewrite. */
 @Suppress("DEPRECATION")
-class HolderBuf private constructor(private var bytes_: ByteArray) : HolderView {
+class HolderBuf private constructor(private var bytes_: ByteArray) : HolderView, HolderViewMut {
     override val point: OldPointRef
         get() = asRef().point
 
@@ -19,7 +19,7 @@ class HolderBuf private constructor(private var bytes_: ByteArray) : HolderView 
     fun asRef(): HolderRef = HolderRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `point` field. */
-    fun setPoint(point: Source<OldPoint>) {
+    override fun setPoint(point: Source<OldPoint>) {
         val writer: Writer = Writer()
         point.encodeTo(writer)
         Structs.put(bytes_, 0, writer)

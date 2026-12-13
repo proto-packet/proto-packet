@@ -52,6 +52,12 @@ export interface NodeView {
   readonly value: number;
 }
 
+/** The fields of {@link Node}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface NodeViewMut extends NodeView {
+  /** The value. */
+  value: number;
+}
+
 /** A ref of an encoded {@link Node}, which reads each field when it is got. */
 export class NodeRef extends pp.PacketRef<Node> implements NodeView {
   protected override get $type(): pp.Struct<Node, NodeRef> {
@@ -143,6 +149,13 @@ export const NodeLink: pp.Struct<NodeLink, NodeLinkRef> = pp.struct({
 export interface NodeLinkView {
   /** The node. */
   readonly node: NodeView;
+}
+
+/** The fields of {@link NodeLink}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface NodeLinkViewMut extends NodeLinkView {
+  /** The node. */
+  get node(): NodeView;
+  set node(value: Node);
 }
 
 /** A ref of an encoded {@link NodeLink}, which reads each field when it is got. */
@@ -260,6 +273,18 @@ export interface CoordsView {
 
   /** A field named like the setter of `y`, renamed in Rust. */
   readonly setY: number;
+}
+
+/** The fields of {@link Coords}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface CoordsViewMut extends CoordsView {
+  /** A field renamed in Rust. */
+  x: number;
+
+  /** A field whose setter another field has the name of. */
+  y: number;
+
+  /** A field named like the setter of `y`, renamed in Rust. */
+  setY: number;
 }
 
 /** A ref of an encoded {@link Coords}, which reads each field when it is got. */
@@ -739,6 +764,12 @@ export const Camel: pp.Struct<Camel, CamelRef> = pp.struct({
 export interface CamelView {
   /** A field renamed to snake case. */
   readonly fooBar: number;
+}
+
+/** The fields of {@link Camel}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface CamelViewMut extends CamelView {
+  /** A field renamed to snake case. */
+  fooBar: number;
 }
 
 /** A ref of an encoded {@link Camel}, which reads each field when it is got. */

@@ -15,7 +15,7 @@ import io.github.protopacket.codec.Views;
  * @deprecated The schema deprecates it.
  */
 @Deprecated
-public final class OldPointBuf implements OldPointView {
+public final class OldPointBuf implements OldPointView, OldPointViewMut {
     private byte[] bytes;
 
     private OldPointBuf(byte[] bytes) {

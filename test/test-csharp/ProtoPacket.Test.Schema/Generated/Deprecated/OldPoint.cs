@@ -16,7 +16,7 @@ namespace ProtoPacket.Test.Deprecated;
 /// </code>
 /// </summary>
 [global::System.Obsolete("The schema deprecates it.")]
-public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::ProtoPacket.Test.Deprecated.IOldPointView
+public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::System.IComparable<global::ProtoPacket.Test.Deprecated.OldPoint>, global::ProtoPacket.Test.Deprecated.IOldPointView, global::ProtoPacket.Test.Deprecated.IOldPointViewMut
 {
     /// <summary>
     /// The x coordinate.
@@ -24,6 +24,11 @@ public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPa
     public required byte X { get; set; }
 
     byte global::ProtoPacket.Test.Deprecated.IOldPointView.X => X;
+
+    void global::ProtoPacket.Test.Deprecated.IOldPointViewMut.SetX(byte value)
+    {
+        X = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -346,7 +351,7 @@ public readonly struct OldPointRef : global::ProtoPacket.Test.Deprecated.IOldPoi
 /// A buffer of an encoded <see cref="OldPoint"/>, whose values are set in its bytes.
 /// </summary>
 [global::System.Obsolete("The schema deprecates it.")]
-public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointView
+public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointView, global::ProtoPacket.Test.Deprecated.IOldPointViewMut
 {
     private byte[] _bytes;
 
@@ -443,7 +448,7 @@ public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointV
 /// A mutable ref of an encoded <see cref="OldPoint"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
 [global::System.Obsolete("The schema deprecates it.")]
-public readonly struct OldPointMut
+public readonly struct OldPointMut : global::ProtoPacket.Test.Deprecated.IOldPointViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -543,4 +548,16 @@ public interface IOldPointView
     /// The x coordinate.
     /// </summary>
     byte X { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="OldPoint"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+[global::System.Obsolete("The schema deprecates it.")]
+public interface IOldPointViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetX(byte value);
 }

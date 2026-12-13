@@ -59,6 +59,13 @@ inline proto_packet::Error KeywordBuf::set_deprecated(bool value) {
     return proto_packet::codec::set_bit(encoded_, 0, 1U, value);
 }
 
+inline proto_packet::Error KeywordViewMut::set_deprecated(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->deprecated, value);
+    }
+    return encoded_.set_deprecated(value);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {

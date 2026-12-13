@@ -29,7 +29,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Node implements Packet, Comparable<Node>, NodeView {
+public final class Node implements Packet, Comparable<Node>, NodeView, NodeViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

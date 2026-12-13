@@ -835,6 +835,132 @@ func (b *ArrayFieldsBuf) SetEight(v protopacket.Option[[2][]byte]) error {
 	return nil
 }
 
+// SetOneAt sets the element at the index of the field `one`, in place.
+func (b *ArrayFieldsBuf) SetOneAt(i int, v float32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 0, 3, 4, i, value)
+}
+
+// SetTwoAt sets the element at the index of the field `two`, in place.
+func (b *ArrayFieldsBuf) SetTwoAt(i int, v bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bool(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 12, 2, protopacket.SizeBit, i, value)
+}
+
+// SetThreeAt sets the element at the index of the field `three`, in place.
+func (b *ArrayFieldsBuf) SetThreeAt(i int, v nested.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 13, 2, 8, i, value)
+}
+
+// SetFourAt sets the element at the index of the field `four`, in place.
+func (b *ArrayFieldsBuf) SetFourAt(i int, v [3]byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v[:])
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 29, 2, 3, i, value)
+}
+
+// SetFiveAt sets the element at the index of the field `five`, in place.
+func (b *ArrayFieldsBuf) SetFiveAt(i int, v uint16) error {
+	if !protopacket.GetBit(b.b[43], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 35, 4, 2, i, value)
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (b *ArrayFieldsBuf) SetSixAt(i int, v [2]uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	for i0 := range v {
+		e.Uint32(v[i0])
+	}
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[44:], 3, 0)
+	edited, err := protopacket.ListWithElement(field, 8, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 44, 2, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSevenAt sets the element at the index of the field `seven`.
+func (b *ArrayFieldsBuf) SetSevenAt(i int, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[44:], 3, 1)
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 44, 2, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetEightAt sets the element at the index of the field `eight`.
+func (b *ArrayFieldsBuf) SetEightAt(i int, v []byte) error {
+	if !protopacket.GetBit(b.b[43], 1) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[44:], 3, 2)
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 44, 2, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // ArrayFieldsMut is a view of the encoded bytes of a [ArrayFields], which sets its fixed-size fields in place.
 type ArrayFieldsMut []byte
 
@@ -921,6 +1047,182 @@ func (m ArrayFieldsMut) SetFive(v protopacket.Option[[4]uint16]) error {
 	}
 	copy(m[35:43], value)
 	protopacket.SetBit(m, 43, 0, v.Valid)
+	return nil
+}
+
+// SetOneAt sets the element at the index of the field `one`, in place.
+func (m ArrayFieldsMut) SetOneAt(i int, v float32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Float32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 0, 3, 4, i, value)
+}
+
+// SetTwoAt sets the element at the index of the field `two`, in place.
+func (m ArrayFieldsMut) SetTwoAt(i int, v bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bool(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 12, 2, protopacket.SizeBit, i, value)
+}
+
+// SetThreeAt sets the element at the index of the field `three`, in place.
+func (m ArrayFieldsMut) SetThreeAt(i int, v nested.Point) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 13, 2, 8, i, value)
+}
+
+// SetFourAt sets the element at the index of the field `four`, in place.
+func (m ArrayFieldsMut) SetFourAt(i int, v [3]byte) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bytes(v[:])
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 29, 2, 3, i, value)
+}
+
+// SetFiveAt sets the element at the index of the field `five`, in place.
+func (m ArrayFieldsMut) SetFiveAt(i int, v uint16) error {
+	if !protopacket.GetBit(m[43], 0) {
+		return protopacket.ErrIndexOutOfRange
+	}
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 35, 4, 2, i, value)
+}
+
+// ArrayFieldsViewMut sets the fixed-size fields of a [ArrayFields], of its buf or of its mut.
+type ArrayFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v [3]float32) error
+
+	// SetOneAt sets the element at the index of the field `one`.
+	SetOneAt(i int, v float32) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v [2]bool) error
+
+	// SetTwoAt sets the element at the index of the field `two`.
+	SetTwoAt(i int, v bool) error
+
+	// SetThree sets the field `three`.
+	SetThree(v [2]nested.Point) error
+
+	// SetThreeAt sets the element at the index of the field `three`.
+	SetThreeAt(i int, v nested.Point) error
+
+	// SetFour sets the field `four`.
+	SetFour(v [2][3]byte) error
+
+	// SetFourAt sets the element at the index of the field `four`.
+	SetFourAt(i int, v [3]byte) error
+
+	// SetFive sets the field `five`.
+	SetFive(v protopacket.Option[[4]uint16]) error
+
+	// SetFiveAt sets the element at the index of the field `five`.
+	SetFiveAt(i int, v uint16) error
+}
+
+// ArrayFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func ArrayFieldsViewMutOf(v *ArrayFields) ArrayFieldsViewMut {
+	return nativeArrayFields{v: v}
+}
+
+// nativeArrayFields sets the fields of a [ArrayFields], as a [ArrayFieldsViewMut].
+type nativeArrayFields struct {
+	v *ArrayFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeArrayFields) SetOne(v [3]float32) error {
+	n.v.One = v
+	return nil
+}
+
+// SetOneAt sets the element at the index of the field `one`.
+func (n nativeArrayFields) SetOneAt(i int, v float32) error {
+	if i < 0 || i >= 3 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.One[i] = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeArrayFields) SetTwo(v [2]bool) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (n nativeArrayFields) SetTwoAt(i int, v bool) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Two[i] = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeArrayFields) SetThree(v [2]nested.Point) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (n nativeArrayFields) SetThreeAt(i int, v nested.Point) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Three[i] = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeArrayFields) SetFour(v [2][3]byte) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (n nativeArrayFields) SetFourAt(i int, v [3]byte) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Four[i] = v
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (n nativeArrayFields) SetFive(v protopacket.Option[[4]uint16]) error {
+	n.v.Five = v
+	return nil
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (n nativeArrayFields) SetFiveAt(i int, v uint16) error {
+	if !n.v.Five.Valid || i < 0 || i >= 4 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Five.Value[i] = v
 	return nil
 }
 

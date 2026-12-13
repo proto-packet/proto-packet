@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : GeneralFieldsView {
+) : GeneralFieldsView, GeneralFieldsViewMut {
     override val one: Boolean
         get() = asRef().one
 
@@ -51,19 +51,19 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Boolean) {
+    override fun setOne(one: Boolean) {
         Structs.setBit(bytes_, start_ + 20, 0, one)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: UUID) {
+    override fun setTwo(two: UUID) {
         val writer: Writer = Writer()
         writer.writeUuid(two)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Int) {
+    override fun setThree(three: Int) {
         Structs.putChar(bytes_, start_ + 16, three)
     }
 

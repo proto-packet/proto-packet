@@ -165,6 +165,10 @@ public:
     /// Clears the `buds` field, so it is absent.
     void clear_buds();
 
+    /// Sets the element at the `index` of the `buds` field.
+    template <typename S>
+    proto_packet::Error set_buds_at(std::size_t index, const S& value);
+
     /// Sets the `next` field.
     template <typename S>
     proto_packet::Error set_next(const S& value);

@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Structs.Nested;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class StructFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::ProtoPacket.Test.Structs.Nested.IStructFieldsView
+public sealed partial class StructFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Nested.StructFields>, global::ProtoPacket.Test.Structs.Nested.IStructFieldsView, global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut
 {
     /// <summary>
     /// A fixed-size struct field.
@@ -49,6 +49,16 @@ public sealed partial class StructFields : global::System.IEquatable<global::Pro
     global::ProtoPacket.Test.Structs.Nested.IPointView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Two => Two;
     global::ProtoPacket.Test.Structs.Types.ISpecialTypesView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Three => Three;
     global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Four => Four;
+
+    void global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut.SetOne(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut.SetTwo(global::ProtoPacket.Test.Structs.Nested.Point? value)
+    {
+        Two = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -469,7 +479,7 @@ public readonly struct StructFieldsRef : global::ProtoPacket.Test.Structs.Nested
 /// <summary>
 /// A buffer of an encoded <see cref="StructFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class StructFieldsBuf : global::ProtoPacket.Test.Structs.Nested.IStructFieldsView
+public sealed class StructFieldsBuf : global::ProtoPacket.Test.Structs.Nested.IStructFieldsView, global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -610,7 +620,7 @@ public sealed class StructFieldsBuf : global::ProtoPacket.Test.Structs.Nested.IS
 /// <summary>
 /// A mutable ref of an encoded <see cref="StructFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct StructFieldsMut
+public readonly struct StructFieldsMut : global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -768,4 +778,20 @@ public interface IStructFieldsView
     /// An optional variable-size struct field of a type named with its mod path.
     /// </summary>
     global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? Four { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="StructFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IStructFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.Test.Structs.Nested.Point value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Test.Structs.Nested.Point? value);
 }

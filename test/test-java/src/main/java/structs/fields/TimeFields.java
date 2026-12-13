@@ -40,7 +40,8 @@ import io.github.protopacket.types.Nanotime;
  * }
  * }</pre>
  */
-public final class TimeFields implements Packet, Comparable<TimeFields>, TimeFieldsView {
+public final class TimeFields
+        implements Packet, Comparable<TimeFields>, TimeFieldsView, TimeFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

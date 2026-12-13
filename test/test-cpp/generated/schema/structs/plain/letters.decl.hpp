@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_second(char32_t value);
 
 private:
+    friend class LettersViewMut;
+
     friend class proto_packet::Result<LettersMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     LettersBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Letters`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class LettersViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    LettersViewMut(Letters& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    LettersViewMut(LettersMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    LettersViewMut(LettersBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `first` field.
+    proto_packet::Error set_first(char32_t value);
+
+    /// Sets the `second` field.
+    proto_packet::Error set_second(char32_t value);
+
+private:
+    Letters* native_ = nullptr;
+    LettersMut encoded_;
 };
 
 } // namespace structs::plain

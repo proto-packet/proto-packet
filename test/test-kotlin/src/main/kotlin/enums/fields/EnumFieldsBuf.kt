@@ -12,7 +12,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [EnumFields]: its bytes, which its setters rewrite. */
-class EnumFieldsBuf private constructor(private var bytes_: ByteArray) : EnumFieldsView {
+class EnumFieldsBuf private constructor(private var bytes_: ByteArray) :
+    EnumFieldsView, EnumFieldsViewMut {
     override val one: Color
         get() = asRef().one
 
@@ -29,7 +30,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) : EnumFie
     fun asRef(): EnumFieldsRef = EnumFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Color) {
+    override fun setOne(one: Color) {
         val writer: Writer = Writer()
         writer.writeShort(one.tagNumber())
         Structs.put(bytes_, 0, writer)
@@ -40,7 +41,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) : EnumFie
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Color?) {
+    override fun setTwo(two: Color?) {
         if (two == null) {
             Structs.putShort(bytes_, 2, 0)
         } else {
@@ -51,12 +52,12 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) : EnumFie
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Byte) {
+    override fun setThree(three: Byte) {
         Structs.putByte(bytes_, 4, three.toInt())
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Level) {
+    override fun setFour(four: Level) {
         val writer: Writer = Writer()
         writer.writeShort(four.tagNumber())
         Structs.put(bytes_, 5, writer)

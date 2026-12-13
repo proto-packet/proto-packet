@@ -29,7 +29,7 @@ namespace ProtoPacket.Test.Numbers.BigInts;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BigIntFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.BigInts.BigIntFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.BigInts.BigIntFields>, global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView
+public sealed partial class BigIntFields : global::System.IEquatable<global::ProtoPacket.Test.Numbers.BigInts.BigIntFields>, global::System.IComparable<global::ProtoPacket.Test.Numbers.BigInts.BigIntFields>, global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView, global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsViewMut
 {
     /// <summary>
     /// A `bigint` field.
@@ -541,7 +541,7 @@ public readonly struct BigIntFieldsRef : global::ProtoPacket.Test.Numbers.BigInt
 /// <summary>
 /// A buffer of an encoded <see cref="BigIntFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BigIntFieldsBuf : global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView
+public sealed class BigIntFieldsBuf : global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView, global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -686,12 +686,84 @@ public sealed class BigIntFieldsBuf : global::ProtoPacket.Test.Numbers.BigInts.I
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>, global::ProtoPacket.Codecs.MapCodec<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec, global::ProtoPacket.Codecs.BigIntCodec>>(ref _bytes, 1, 6, 5, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::System.Numerics.BigInteger value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 6, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 6, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, global::System.Numerics.BigInteger value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 6, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(field, 2, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 6, 3, encoded);
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>five</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddFiveElement(global::System.Numerics.BigInteger value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 6, 4);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 6, 4, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>five</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveFiveElement(global::System.Numerics.BigInteger value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 6, 4);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 6, 4, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixEntry(global::System.Numerics.BigInteger key, global::System.Numerics.BigInteger value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 6, 5);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 6, 5, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>six</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveSixEntry(global::System.Numerics.BigInteger key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 6, 5);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec, global::System.Numerics.BigInteger, global::ProtoPacket.Codecs.BigIntCodec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 6, 5, encoded);
+        return true;
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="BigIntFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BigIntFieldsMut
+public readonly struct BigIntFieldsMut : global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -851,4 +923,11 @@ public interface IBigIntFieldsView
     /// A map of `bigint` keys &amp; values.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>> Six { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="BigIntFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBigIntFieldsViewMut
+{
 }

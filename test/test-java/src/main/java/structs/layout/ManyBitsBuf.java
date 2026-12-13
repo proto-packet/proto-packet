@@ -14,7 +14,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link ManyBits}: its bytes, which its setters rewrite.
  */
-public final class ManyBitsBuf implements ManyBitsView {
+public final class ManyBitsBuf implements ManyBitsView, ManyBitsViewMut {
     private byte[] bytes;
 
     private ManyBitsBuf(byte[] bytes) {

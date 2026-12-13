@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Plain;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Padded : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::ProtoPacket.Test.Structs.Plain.IPaddedView
+public sealed partial class Padded : global::System.IEquatable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::System.IComparable<global::ProtoPacket.Test.Structs.Plain.Padded>, global::ProtoPacket.Test.Structs.Plain.IPaddedView, global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut
 {
     /// <summary>
     /// The small field.
@@ -31,6 +31,16 @@ public sealed partial class Padded : global::System.IEquatable<global::ProtoPack
 
     byte global::ProtoPacket.Test.Structs.Plain.IPaddedView.Small => Small;
     uint global::ProtoPacket.Test.Structs.Plain.IPaddedView.Large => Large;
+
+    void global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut.SetSmall(byte value)
+    {
+        Small = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut.SetLarge(uint value)
+    {
+        Large = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct PaddedRef : global::ProtoPacket.Test.Structs.Plain.IPadde
 /// <summary>
 /// A buffer of an encoded <see cref="Padded"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PaddedBuf : global::ProtoPacket.Test.Structs.Plain.IPaddedView
+public sealed class PaddedBuf : global::ProtoPacket.Test.Structs.Plain.IPaddedView, global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class PaddedBuf : global::ProtoPacket.Test.Structs.Plain.IPaddedVi
 /// <summary>
 /// A mutable ref of an encoded <see cref="Padded"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PaddedMut
+public readonly struct PaddedMut : global::ProtoPacket.Test.Structs.Plain.IPaddedViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IPaddedView
     /// The large field.
     /// </summary>
     uint Large { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Padded"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPaddedViewMut
+{
+    /// <summary>
+    /// Sets the <c>small</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSmall(byte value);
+
+    /// <summary>
+    /// Sets the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLarge(uint value);
 }

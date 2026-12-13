@@ -23,7 +23,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Leaf implements Packet, Comparable<Leaf>, LeafView {
+public final class Leaf implements Packet, Comparable<Leaf>, LeafView, LeafViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

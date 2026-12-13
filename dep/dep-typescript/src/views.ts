@@ -127,6 +127,11 @@ export class EncodedList<V> implements ListView<V> {
     return this.codec.read(this.r, this.startOf(index), this.endOf(index), MAX_LEVELS);
   }
 
+  /** Gets the encoding of the element at the `index`, which is in the list & isn't a bit, as a view of its bytes. */
+  encoded(index: number): Uint8Array {
+    return this.r.bytes.subarray(this.startOf(index), this.endOf(index));
+  }
+
   /** Gets the offset of the element at the `index`, which is in the list. */
   private startOf(index: number): number {
     if (this.size >= 0) {
@@ -144,8 +149,12 @@ export class EncodedList<V> implements ListView<V> {
   }
 }
 
-/** Gets the index of the `value` in the `list`, which is in order, or -1 when it isn't there. */
-function search<T>(list: EncodedList<unknown>, codec: Codec<T>, value: T): number {
+/**
+ * Gets the index of the `value` in the `list`, which is in order.
+ *
+ * - A `value` that isn't there gets `-1 - index`, where the `index` is where it would go.
+ */
+export function search<T>(list: EncodedList<unknown>, codec: Codec<T>, value: T): number {
   let low: number = 0;
   let high: number = list.length;
   while (low < high) {
@@ -160,7 +169,7 @@ function search<T>(list: EncodedList<unknown>, codec: Codec<T>, value: T): numbe
       high = mid;
     }
   }
-  return -1;
+  return -1 - low;
 }
 
 /** A view of an encoded set. */

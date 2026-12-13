@@ -11,7 +11,7 @@ namespace ProtoPacket.Test.Structs.Empty_;
 /// struct Empty {}
 /// </code>
 /// </summary>
-public sealed partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.IComparable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Test.Structs.Empty_.IEmptyView
+public sealed partial class Empty : global::System.IEquatable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.IComparable<global::ProtoPacket.Test.Structs.Empty_.Empty>, global::ProtoPacket.Test.Structs.Empty_.IEmptyView, global::ProtoPacket.Test.Structs.Empty_.IEmptyViewMut
 {
     /// <summary>
     /// Encodes the value.
@@ -301,7 +301,7 @@ public readonly struct EmptyRef : global::ProtoPacket.Test.Structs.Empty_.IEmpty
 /// <summary>
 /// A buffer of an encoded <see cref="Empty"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class EmptyBuf : global::ProtoPacket.Test.Structs.Empty_.IEmptyView
+public sealed class EmptyBuf : global::ProtoPacket.Test.Structs.Empty_.IEmptyView, global::ProtoPacket.Test.Structs.Empty_.IEmptyViewMut
 {
     private byte[] _bytes;
 
@@ -387,7 +387,7 @@ public sealed class EmptyBuf : global::ProtoPacket.Test.Structs.Empty_.IEmptyVie
 /// <summary>
 /// A mutable ref of an encoded <see cref="Empty"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct EmptyMut
+public readonly struct EmptyMut : global::ProtoPacket.Test.Structs.Empty_.IEmptyViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -463,5 +463,12 @@ public readonly struct EmptyBuilder : global::ProtoPacket.Codecs.IEncoder<global
 /// The read access to a <see cref="Empty"/>, which its native value, its ref and its buffer have.
 /// </summary>
 public interface IEmptyView
+{
+}
+
+/// <summary>
+/// The fields of a <see cref="Empty"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IEmptyViewMut
 {
 }

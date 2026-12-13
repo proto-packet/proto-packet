@@ -28,7 +28,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class Flags implements Packet, Comparable<Flags>, FlagsView {
+public final class Flags implements Packet, Comparable<Flags>, FlagsView, FlagsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

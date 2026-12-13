@@ -15,7 +15,8 @@ import io.github.protopacket.types.Millitime
 import io.github.protopacket.types.Nanotime
 
 /** A buf of a [TimeFields]: its bytes, which its setters rewrite. */
-class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFieldsView {
+class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
+    TimeFieldsView, TimeFieldsViewMut {
     override val one: Nanotime?
         get() = asRef().one
 
@@ -39,7 +40,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
      *
      * A `null` clears it.
      */
-    fun setOne(one: Nanotime?) {
+    override fun setOne(one: Nanotime?) {
         if (one == null) {
             Structs.clear(bytes_, 0, 8)
             Structs.setBit(bytes_, 36, 0, false)
@@ -56,7 +57,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Microtime?) {
+    override fun setTwo(two: Microtime?) {
         if (two == null) {
             Structs.clear(bytes_, 8, 8)
             Structs.setBit(bytes_, 36, 1, false)
@@ -73,7 +74,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
      *
      * A `null` clears it.
      */
-    fun setThree(three: Millitime?) {
+    override fun setThree(three: Millitime?) {
         if (three == null) {
             Structs.clear(bytes_, 16, 8)
             Structs.setBit(bytes_, 36, 2, false)
@@ -90,7 +91,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
      *
      * A `null` clears it.
      */
-    fun setFour(four: Date?) {
+    override fun setFour(four: Date?) {
         if (four == null) {
             Structs.clear(bytes_, 24, 4)
             Structs.setBit(bytes_, 36, 3, false)
@@ -107,7 +108,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
      *
      * A `null` clears it.
      */
-    fun setFive(five: Duration?) {
+    override fun setFive(five: Duration?) {
         if (five == null) {
             Structs.clear(bytes_, 28, 8)
             Structs.setBit(bytes_, 36, 4, false)

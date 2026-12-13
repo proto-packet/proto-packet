@@ -52,7 +52,7 @@ import java.util.Optional;
  * }
  * }</pre>
  */
-public final class ManyBits implements Packet, Comparable<ManyBits>, ManyBitsView {
+public final class ManyBits implements Packet, Comparable<ManyBits>, ManyBitsView, ManyBitsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

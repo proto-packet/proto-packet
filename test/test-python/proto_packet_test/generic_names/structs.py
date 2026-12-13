@@ -33,6 +33,16 @@ class AView(typing.Protocol):
     def one(self) -> int: ...
 
 
+class AViewMut(AView, typing.Protocol):
+    """The fields of a `A` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> int: ...
+
+    @one.setter
+    def one(self, value: int) -> None: ...
+
+
 class ARef(pp.StructRef[A]):
     """The encoded bytes of a `A`, read in place."""
 

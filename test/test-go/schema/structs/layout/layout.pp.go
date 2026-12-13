@@ -594,6 +594,109 @@ func (m ManyBitsMut) SetTen(v protopacket.Option[bool]) error {
 	return nil
 }
 
+// ManyBitsViewMut sets the fixed-size fields of a [ManyBits], of its buf or of its mut.
+type ManyBitsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v bool) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v bool) error
+
+	// SetThree sets the field `three`.
+	SetThree(v bool) error
+
+	// SetFour sets the field `four`.
+	SetFour(v bool) error
+
+	// SetFive sets the field `five`.
+	SetFive(v bool) error
+
+	// SetSix sets the field `six`.
+	SetSix(v bool) error
+
+	// SetSeven sets the field `seven`.
+	SetSeven(v bool) error
+
+	// SetEight sets the field `eight`.
+	SetEight(v bool) error
+
+	// SetNine sets the field `nine`.
+	SetNine(v bool) error
+
+	// SetTen sets the field `ten`.
+	SetTen(v protopacket.Option[bool]) error
+}
+
+// ManyBitsViewMutOf gets the view mut of the struct, which sets its fields.
+func ManyBitsViewMutOf(v *ManyBits) ManyBitsViewMut {
+	return nativeManyBits{v: v}
+}
+
+// nativeManyBits sets the fields of a [ManyBits], as a [ManyBitsViewMut].
+type nativeManyBits struct {
+	v *ManyBits
+}
+
+// SetOne sets the field `one`.
+func (n nativeManyBits) SetOne(v bool) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeManyBits) SetTwo(v bool) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeManyBits) SetThree(v bool) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeManyBits) SetFour(v bool) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetFive sets the field `five`.
+func (n nativeManyBits) SetFive(v bool) error {
+	n.v.Five = v
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (n nativeManyBits) SetSix(v bool) error {
+	n.v.Six = v
+	return nil
+}
+
+// SetSeven sets the field `seven`.
+func (n nativeManyBits) SetSeven(v bool) error {
+	n.v.Seven = v
+	return nil
+}
+
+// SetEight sets the field `eight`.
+func (n nativeManyBits) SetEight(v bool) error {
+	n.v.Eight = v
+	return nil
+}
+
+// SetNine sets the field `nine`.
+func (n nativeManyBits) SetNine(v bool) error {
+	n.v.Nine = v
+	return nil
+}
+
+// SetTen sets the field `ten`.
+func (n nativeManyBits) SetTen(v protopacket.Option[bool]) error {
+	n.v.Ten = v
+	return nil
+}
+
 // A fixed-size struct with bits of its own, & a presence bit.
 //
 //	struct Flags {
@@ -906,6 +1009,37 @@ func (m FlagsMut) SetCount(v protopacket.Option[uint8]) error {
 	}
 	copy(m[0:1], value)
 	protopacket.SetBit(m, 1, 1, v.Valid)
+	return nil
+}
+
+// FlagsViewMut sets the fixed-size fields of a [Flags], of its buf or of its mut.
+type FlagsViewMut interface {
+	// SetSet sets the field `set`.
+	SetSet(v bool) error
+
+	// SetCount sets the field `count`.
+	SetCount(v protopacket.Option[uint8]) error
+}
+
+// FlagsViewMutOf gets the view mut of the struct, which sets its fields.
+func FlagsViewMutOf(v *Flags) FlagsViewMut {
+	return nativeFlags{v: v}
+}
+
+// nativeFlags sets the fields of a [Flags], as a [FlagsViewMut].
+type nativeFlags struct {
+	v *Flags
+}
+
+// SetSet sets the field `set`.
+func (n nativeFlags) SetSet(v bool) error {
+	n.v.Set = v
+	return nil
+}
+
+// SetCount sets the field `count`.
+func (n nativeFlags) SetCount(v protopacket.Option[uint8]) error {
+	n.v.Count = v
 	return nil
 }
 
@@ -1247,6 +1381,46 @@ func (m FlagHolderMut) SetLast(v bool) error {
 	return nil
 }
 
+// FlagHolderViewMut sets the fixed-size fields of a [FlagHolder], of its buf or of its mut.
+type FlagHolderViewMut interface {
+	// SetFirst sets the field `first`.
+	SetFirst(v uint8) error
+
+	// SetFlags sets the field `flags`.
+	SetFlags(v Flags) error
+
+	// SetLast sets the field `last`.
+	SetLast(v bool) error
+}
+
+// FlagHolderViewMutOf gets the view mut of the struct, which sets its fields.
+func FlagHolderViewMutOf(v *FlagHolder) FlagHolderViewMut {
+	return nativeFlagHolder{v: v}
+}
+
+// nativeFlagHolder sets the fields of a [FlagHolder], as a [FlagHolderViewMut].
+type nativeFlagHolder struct {
+	v *FlagHolder
+}
+
+// SetFirst sets the field `first`.
+func (n nativeFlagHolder) SetFirst(v uint8) error {
+	n.v.First = v
+	return nil
+}
+
+// SetFlags sets the field `flags`.
+func (n nativeFlagHolder) SetFlags(v Flags) error {
+	n.v.Flags = v
+	return nil
+}
+
+// SetLast sets the field `last`.
+func (n nativeFlagHolder) SetLast(v bool) error {
+	n.v.Last = v
+	return nil
+}
+
 // A struct with three entries in its tail.
 //
 //	struct Texts {
@@ -1580,6 +1754,20 @@ func NewTextsMut(b []byte) (TextsMut, error) {
 // Ref gets a read-only view of the bytes.
 func (m TextsMut) Ref() TextsRef {
 	return TextsRef(m)
+}
+
+// TextsViewMut sets the fixed-size fields of a [Texts], of its buf or of its mut.
+type TextsViewMut interface {
+}
+
+// TextsViewMutOf gets the view mut of the struct, which sets its fields.
+func TextsViewMutOf(v *Texts) TextsViewMut {
+	return nativeTexts{v: v}
+}
+
+// nativeTexts sets the fields of a [Texts], as a [TextsViewMut].
+type nativeTexts struct {
+	v *Texts
 }
 
 // A struct that holds a struct with ends in its tail.
@@ -1916,6 +2104,28 @@ func (m TextHolderMut) SetId(v uint8) error {
 		return err
 	}
 	copy(m[0:1], value)
+	return nil
+}
+
+// TextHolderViewMut sets the fixed-size fields of a [TextHolder], of its buf or of its mut.
+type TextHolderViewMut interface {
+	// SetId sets the field `id`.
+	SetId(v uint8) error
+}
+
+// TextHolderViewMutOf gets the view mut of the struct, which sets its fields.
+func TextHolderViewMutOf(v *TextHolder) TextHolderViewMut {
+	return nativeTextHolder{v: v}
+}
+
+// nativeTextHolder sets the fields of a [TextHolder], as a [TextHolderViewMut].
+type nativeTextHolder struct {
+	v *TextHolder
+}
+
+// SetId sets the field `id`.
+func (n nativeTextHolder) SetId(v uint8) error {
+	n.v.Id = v
 	return nil
 }
 
@@ -2276,6 +2486,28 @@ func (b *OddArraysBuf) SetLast(v bool) error {
 	return nil
 }
 
+// SetFlagsAt sets the element at the index of the field `flags`, in place.
+func (b *OddArraysBuf) SetFlagsAt(i int, v [3]bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BitArray(v[:])
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 0, 2, 1, i, value)
+}
+
+// SetEmptiesAt sets the element at the index of the field `empties`, in place.
+func (b *OddArraysBuf) SetEmptiesAt(i int, v empty.Empty) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 2, 2, 0, i, value)
+}
+
 // OddArraysMut is a view of the encoded bytes of a [OddArrays], which sets its fixed-size fields in place.
 type OddArraysMut []byte
 
@@ -2323,5 +2555,91 @@ func (m OddArraysMut) SetEmpties(v [2]empty.Empty) error {
 // SetLast sets the field `last`.
 func (m OddArraysMut) SetLast(v bool) error {
 	protopacket.SetBit(m, 2, 0, v)
+	return nil
+}
+
+// SetFlagsAt sets the element at the index of the field `flags`, in place.
+func (m OddArraysMut) SetFlagsAt(i int, v [3]bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.BitArray(v[:])
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 0, 2, 1, i, value)
+}
+
+// SetEmptiesAt sets the element at the index of the field `empties`, in place.
+func (m OddArraysMut) SetEmptiesAt(i int, v empty.Empty) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 2, 2, 0, i, value)
+}
+
+// OddArraysViewMut sets the fixed-size fields of a [OddArrays], of its buf or of its mut.
+type OddArraysViewMut interface {
+	// SetFlags sets the field `flags`.
+	SetFlags(v [2][3]bool) error
+
+	// SetFlagsAt sets the element at the index of the field `flags`.
+	SetFlagsAt(i int, v [3]bool) error
+
+	// SetEmpties sets the field `empties`.
+	SetEmpties(v [2]empty.Empty) error
+
+	// SetEmptiesAt sets the element at the index of the field `empties`.
+	SetEmptiesAt(i int, v empty.Empty) error
+
+	// SetLast sets the field `last`.
+	SetLast(v bool) error
+}
+
+// OddArraysViewMutOf gets the view mut of the struct, which sets its fields.
+func OddArraysViewMutOf(v *OddArrays) OddArraysViewMut {
+	return nativeOddArrays{v: v}
+}
+
+// nativeOddArrays sets the fields of a [OddArrays], as a [OddArraysViewMut].
+type nativeOddArrays struct {
+	v *OddArrays
+}
+
+// SetFlags sets the field `flags`.
+func (n nativeOddArrays) SetFlags(v [2][3]bool) error {
+	n.v.Flags = v
+	return nil
+}
+
+// SetFlagsAt sets the element at the index of the field `flags`.
+func (n nativeOddArrays) SetFlagsAt(i int, v [3]bool) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Flags[i] = v
+	return nil
+}
+
+// SetEmpties sets the field `empties`.
+func (n nativeOddArrays) SetEmpties(v [2]empty.Empty) error {
+	n.v.Empties = v
+	return nil
+}
+
+// SetEmptiesAt sets the element at the index of the field `empties`.
+func (n nativeOddArrays) SetEmptiesAt(i int, v empty.Empty) error {
+	if i < 0 || i >= 2 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Empties[i] = v
+	return nil
+}
+
+// SetLast sets the field `last`.
+func (n nativeOddArrays) SetLast(v bool) error {
+	n.v.Last = v
 	return nil
 }

@@ -27,7 +27,7 @@ import java.util.UUID;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class KeyOrderMut implements KeyOrderView {
+public final class KeyOrderMut implements KeyOrderView, KeyOrderViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

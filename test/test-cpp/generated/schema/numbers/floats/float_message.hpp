@@ -83,6 +83,10 @@ inline void FloatMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
 }
 
+inline proto_packet::Error FloatMessageBuf::set_three_at(std::size_t index, proto_packet::Float128 value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::F128>>(proto_packet::codec::MessageField(encoded_, 3), index, value);
+}
+
 } // namespace numbers::floats
 
 namespace proto_packet::codec {

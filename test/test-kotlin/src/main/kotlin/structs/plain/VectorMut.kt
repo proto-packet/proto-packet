@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : VectorView {
+) : VectorView, VectorViewMut {
     override val x: Float
         get() = asRef().x
 
@@ -47,17 +47,17 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    fun setX(x: Float) {
+    override fun setX(x: Float) {
         Structs.putFloat(bytes_, start_, x)
     }
 
     /** Sets the `y` field. */
-    fun setY(y: Float) {
+    override fun setY(y: Float) {
         Structs.putFloat(bytes_, start_ + 4, y)
     }
 
     /** Sets the `z` field. */
-    fun setZ(z: Float) {
+    override fun setZ(z: Float) {
         Structs.putFloat(bytes_, start_ + 8, z)
     }
 

@@ -86,6 +86,28 @@ inline proto_packet::Error PairBuf::set_second(std::uint16_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U16>(encoded_, 1, value);
 }
 
+inline proto_packet::Error PairViewMut::set_first(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->first, value);
+    }
+    return encoded_.set_first(value);
+}
+
+inline void PairViewMut::clear_first() {
+    if (native_ != nullptr) {
+        native_->first.reset();
+        return;
+    }
+    encoded_.clear_first();
+}
+
+inline proto_packet::Error PairViewMut::set_second(std::uint16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U16>(native_->second, value);
+    }
+    return encoded_.set_second(value);
+}
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {

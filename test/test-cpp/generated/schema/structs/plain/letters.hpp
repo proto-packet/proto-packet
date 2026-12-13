@@ -75,6 +75,20 @@ inline proto_packet::Error LettersBuf::set_second(char32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 4, value);
 }
 
+inline proto_packet::Error LettersViewMut::set_first(char32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->first, value);
+    }
+    return encoded_.set_first(value);
+}
+
+inline proto_packet::Error LettersViewMut::set_second(char32_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->second, value);
+    }
+    return encoded_.set_second(value);
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {

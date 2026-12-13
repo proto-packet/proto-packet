@@ -61,6 +61,7 @@ A struct, a message or a variant `Point` has forms that read & write its bytes w
 | `PointBuf`       | Owns its bytes, with a setter for each field or case. (ex: `PointBufOf(&point)`)   |
 | `PointMut`       | A `[]byte` of a struct, with a setter for each field of a fixed size.              |
 | `PointBuilder`   | A struct of the sources of the fields, for a type with collections to map.         |
+| `PointViewMut`   | An interface of a struct's fixed-size setters, which its mut & its buf satisfy.    |
 
 - A getter of a struct, a message or a variant gets its ref, & a getter of a list, a set or a map
   gets a `protopacket.ListRef`, `SetRef` or `MapRef`, which reads an element when it is got.
@@ -69,11 +70,17 @@ A struct, a message or a variant `Point` has forms that read & write its bytes w
 - A `PointRef(b)` conversion doesn't check the bytes, so it is only for bytes already checked.
 - A setter of a buf rewrites the bytes after the field when its size changes, & a setter of a mut
   is only for a field of a fixed size, so the bytes never move.
+- A buf sets an element of a list or an array with `SetStepsAt(i, v)`, an entry of a map with
+  `SetScoresEntry(k, v)` & `RemoveScoresEntry(k)`, & an element of a set with `AddTagsElement(v)`
+  & `RemoveTagsElement(v)`. A mut has `SetStepsAt` for an array of a fixed size.
+- An index past the last element, or of an absent array, fails with `protopacket.ErrIndexOutOfRange`.
+  An absent map or set gets its first entry, & a remover gets if the entry was there.
+- `PointViewMutOf(&point)` gets the view mut of a native value. A native struct has no setters of
+  its own, since a method on it could clash with a field.
 - A builder holds `protopacket.Elements` & `Entries`, so a list of the program is mapped when it is
   written, with `protopacket.MapList`, `MapEntries`, `MapOption` or `MapPointer`.
 - A type with nothing to map, & a case of a variant without a builder, is its own builder.
 - A map of a builder is in any order, & is sorted when it is written.
-- There is no view of a native value, since a method on a native struct could clash with a field.
 
 ## Services
 

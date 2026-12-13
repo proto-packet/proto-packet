@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Point}: its bytes, which its setters rewrite.
  */
-public final class PointBuf implements PointView {
+public final class PointBuf implements PointView, PointViewMut {
     private byte[] bytes;
 
     private PointBuf(byte[] bytes) {

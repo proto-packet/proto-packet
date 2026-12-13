@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Messages
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Views
@@ -113,6 +114,23 @@ class VersionTwoBuf private constructor(private var bytes_: ByteArray) : Version
             NOTES_ENCODER.encode(notes, writer)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `notes` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setNotesAt(index: Int, value: String) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 5),
+                Scalars.STRING,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 5, writer)
     }
 
     /** Decodes the value. */

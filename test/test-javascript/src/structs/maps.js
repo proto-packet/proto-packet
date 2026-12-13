@@ -258,4 +258,60 @@ export class MapFieldsBuf extends MapFieldsMut {
   set seven(value) {
     this.$setTail(1, 6, 6, mapU32Empty, value);
   }
+
+  setOneEntry(key, value) {
+    this.$editTail(1, 6, 0, pp.mapWithEntry(mapU32U64, key, value));
+  }
+
+  removeOneEntry(key) {
+    return this.$editTail(1, 6, 0, pp.mapWithoutEntry(mapU32U64, key));
+  }
+
+  setTwoEntry(key, value) {
+    this.$editTail(1, 6, 1, pp.mapWithEntry(mapStringString, key, value));
+  }
+
+  removeTwoEntry(key) {
+    return this.$editTail(1, 6, 1, pp.mapWithoutEntry(mapStringString, key));
+  }
+
+  setThreeEntry(key, value) {
+    this.$editTail(1, 6, 2, pp.mapWithEntry(mapPointSpecialTypes, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$editTail(1, 6, 2, pp.mapWithoutEntry(mapPointSpecialTypes, key));
+  }
+
+  setFourEntry(key, value) {
+    this.$editTail(1, 6, 3, pp.mapWithEntry(mapBytesListString, key, value));
+  }
+
+  removeFourEntry(key) {
+    return this.$editTail(1, 6, 3, pp.mapWithoutEntry(mapBytesListString, key));
+  }
+
+  setFiveEntry(key, value) {
+    this.$editTail(1, 6, 4, pp.mapWithEntry(mapU8MapU8Bool, key, value));
+  }
+
+  removeFiveEntry(key) {
+    return this.$editTail(1, 6, 4, pp.mapWithoutEntry(mapU8MapU8Bool, key));
+  }
+
+  setSixEntry(key, value) {
+    this.$editTail(1, 6, 5, pp.mapWithEntry(mapUuidArray2F32, key, value), 0, 0);
+  }
+
+  removeSixEntry(key) {
+    return this.$editTail(1, 6, 5, pp.mapWithoutEntry(mapUuidArray2F32, key), 0, 0);
+  }
+
+  setSevenEntry(key, value) {
+    this.$editTail(1, 6, 6, pp.mapWithEntry(mapU32Empty, key, value));
+  }
+
+  removeSevenEntry(key) {
+    return this.$editTail(1, 6, 6, pp.mapWithoutEntry(mapU32Empty, key));
+  }
 }

@@ -23,7 +23,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : LargeStructView {
+) : LargeStructView, LargeStructViewMut {
     override val large: ByteList
         get() = asRef().large
 
@@ -44,10 +44,20 @@ private constructor(
     }
 
     /** Sets the `large` field. */
-    fun setLarge(large: ByteList) {
+    override fun setLarge(large: ByteList) {
         val writer: Writer = Writer()
         LARGE_ENCODER.encode(large, writer)
         Structs.put(bytes_, start_, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `large` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setLargeAt(index: Int, value: Byte) {
+        Objects.checkIndex(index, 4194304)
+        Structs.putByte(bytes_, start_ + 1 * index, value.toInt())
     }
 
     companion object {

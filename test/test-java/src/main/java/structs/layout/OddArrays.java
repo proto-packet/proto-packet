@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -36,7 +37,8 @@ import java.util.List;
  * }
  * }</pre>
  */
-public final class OddArrays implements Packet, Comparable<OddArrays>, OddArraysView {
+public final class OddArrays
+        implements Packet, Comparable<OddArrays>, OddArraysView, OddArraysViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -95,6 +97,17 @@ public final class OddArrays implements Packet, Comparable<OddArrays>, OddArrays
     }
 
     /**
+     * Sets the element at the {@code index} of {@code flags}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFlagsAt(int index, BooleanList value) {
+        this.flags = Edits.withElement(this.flags, index, value);
+    }
+
+    /**
      * An array of elements of no size, which is no bytes.
      *
      * @return the value
@@ -121,6 +134,17 @@ public final class OddArrays implements Packet, Comparable<OddArrays>, OddArrays
     public OddArrays withEmpties(List<Empty> empties) {
         this.setEmpties(empties);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code empties}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEmptiesAt(int index, Empty value) {
+        this.empties = Edits.withElement(this.empties, index, value);
     }
 
     /**

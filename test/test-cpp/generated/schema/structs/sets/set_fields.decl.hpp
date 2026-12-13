@@ -162,6 +162,8 @@ public:
     SetFields decode() const;
 
 private:
+    friend class SetFieldsViewMut;
+
     friend class proto_packet::Result<SetFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -212,21 +214,55 @@ public:
     template <typename S>
     proto_packet::Error set_one(const S& value);
 
+    /// Adds the `value` to the `one` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_one_element(std::uint32_t value);
+
+    /// Removes the `value` from the `one` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_one_element(std::uint32_t value);
+
     /// Sets the `two` field.
     template <typename S>
     proto_packet::Error set_two(const S& value);
+
+    /// Adds the `value` to the `two` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_two_element(std::string_view value);
+
+    /// Removes the `value` from the `two` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_two_element(std::string_view value);
 
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Adds the `value` to the `three` field. Gets if it wasn't in the set.
+    template <typename S>
+    proto_packet::Result<bool> add_three_element(const S& value);
+
+    /// Removes the `value` from the `three` field. Gets if it was in the set.
+    template <typename S>
+    proto_packet::Result<bool> remove_three_element(const S& value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
 
+    /// Adds the `value` to the `four` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_four_element(proto_packet::Bytes value);
+
+    /// Removes the `value` from the `four` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_four_element(proto_packet::Bytes value);
+
     /// Sets the `five` field.
     template <typename S>
     proto_packet::Error set_five(const S& value);
+
+    /// Adds the `value` to the `five` field. Gets if it wasn't in the set.
+    template <typename S>
+    proto_packet::Result<bool> add_five_element(const S& value);
+
+    /// Removes the `value` from the `five` field. Gets if it was in the set.
+    template <typename S>
+    proto_packet::Result<bool> remove_five_element(const S& value);
 
     /// Sets the `six` field.
     template <typename S>
@@ -235,13 +271,33 @@ public:
     /// Clears the `six` field, so it is absent.
     void clear_six();
 
+    /// Adds the `value` to the `six` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_six_element(proto_packet::Uuid value);
+
+    /// Removes the `value` from the `six` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_six_element(proto_packet::Uuid value);
+
     /// Sets the `seven` field.
     template <typename S>
     proto_packet::Error set_seven(const S& value);
 
+    /// Adds the `value` to the `seven` field. Gets if it wasn't in the set.
+    template <typename S>
+    proto_packet::Result<bool> add_seven_element(const S& value);
+
+    /// Removes the `value` from the `seven` field. Gets if it was in the set.
+    template <typename S>
+    proto_packet::Result<bool> remove_seven_element(const S& value);
+
     /// Sets the `eight` field.
     template <typename S>
     proto_packet::Error set_eight(const S& value);
+
+    /// Adds the `value` to the `eight` field. Gets if it wasn't in the set.
+    proto_packet::Result<bool> add_eight_element(bool value);
+
+    /// Removes the `value` from the `eight` field. Gets if it was in the set.
+    proto_packet::Result<bool> remove_eight_element(bool value);
 
 private:
     friend class proto_packet::Result<SetFieldsBuf>;
@@ -250,6 +306,27 @@ private:
     SetFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `SetFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class SetFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    SetFieldsViewMut(SetFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    SetFieldsViewMut(SetFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    SetFieldsViewMut(SetFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] SetFields* native_ = nullptr;
+    SetFieldsMut encoded_;
 };
 
 /// The fields of a `SetFields` to encode, whose values can be borrowed.

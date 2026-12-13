@@ -140,7 +140,8 @@ impl CGenerator {
     //! Forms
     //!
     //! A ref reads the valid encoded bytes of a value in place, a buf owns them & sets its fields,
-    //! & a mut sets the fixed-size fields of a struct in the bytes it borrows.
+    //! & a mut sets the fixed-size fields of a struct in the bytes it borrows. A view mut sets them
+    //! in a C value or in a mut alike.
 
     /// Writes the C structs of the forms of each struct, message & variant.
     pub(crate) fn write_form_types(&self, context: &CContext<'_>, code: &mut String) {
@@ -160,6 +161,7 @@ impl CGenerator {
                     "The valid encoded bytes of a `{text}`, whose fixed-size fields are set in place."
                 );
                 self.write_form_struct(&format!("{name}Mut"), &mut_doc, false, code);
+                self.write_view_mut_struct(name, &text, code);
             }
         }
     }
@@ -242,21 +244,21 @@ impl CGenerator {
         match type_dec.type_dec {
             TypeDec::Struct(structure) => {
                 let layout: StructLayout = StructLayout::new(context.layout(), structure);
+                let layouts: &[FieldLayout] = layout.fields();
                 functions.extend(Self::struct_getters(context, name, &members, &layout));
                 functions.extend(Self::buf_functions(name, true));
                 functions.extend(Self::struct_setters(context, name, &members, None));
+                functions.extend(Self::buf_element_setters(context, name, &members, true));
                 functions.extend(Self::mut_functions(name));
-                functions.extend(Self::struct_setters(
-                    context,
-                    name,
-                    &members,
-                    Some(layout.fields()),
-                ));
+                functions.extend(Self::struct_setters(context, name, &members, Some(layouts)));
+                functions.extend(Self::mut_element_setters(context, name, &members, layouts));
+                functions.extend(Self::view_mut_functions(context, name, &members, layouts));
             }
             TypeDec::Message(_) => {
                 functions.extend(Self::message_getters(context, name, &members));
                 functions.extend(Self::buf_functions(name, false));
                 functions.extend(Self::message_setters(context, name, &members));
+                functions.extend(Self::buf_element_setters(context, name, &members, false));
             }
             TypeDec::Variant(_) => {
                 functions.extend(Self::variant_getters(context, name, &members));
@@ -327,7 +329,7 @@ impl CGenerator {
     }
 
     /// Gets the arguments of a call of the runtime: the `pp_type` of the C `name` & the `rest`.
-    fn args(name: &str, rest: &[&str]) -> Vec<String> {
+    pub(crate) fn args(name: &str, rest: &[&str]) -> Vec<String> {
         let mut args: Vec<String> = vec![format!("&{name}_type")];
         args.extend(rest.iter().map(|arg: &&str| arg.to_string()));
         args
@@ -619,30 +621,39 @@ impl CGenerator {
     }
 
     /// Gets the C type of the value an optional `c_type` holds, or `None` when it isn't optional.
-    fn option_base(c_type: &CType) -> Option<&CType> {
+    pub(crate) fn option_base(c_type: &CType) -> Option<&CType> {
         match c_type {
             CType::Option(base) | CType::OptionBox(base) => Some(base),
             _ => None,
         }
     }
 
-    /// Gets the setter of the field of the `member` of a buf or a mut, & its clearer when the field
-    /// is optional.
+    /// Gets the parameter of the value of a setter of a field of the `c_type`, & its argument.
     ///
     /// # Note
+    /// - An optional field is set by the value it holds.
+    pub(crate) fn setter_value(context: &CContext<'_>, c_type: &CType) -> (String, String) {
+        let base: &CType = Self::option_base(c_type).unwrap_or(c_type);
+        Self::value_param(context, base, "value")
+    }
+
+    /// Gets the setter of the field of the `member` of a form, & its clearer when the field of the
+    /// `c_type` is optional.
+    ///
+    /// # Note
+    /// - The `value` is the parameter of the value & its argument.
     /// - The `call` is the runtime & its arguments before the value, which is `NULL` to clear.
-    fn setters(
-        context: &CContext<'_>,
+    pub(crate) fn setters(
         form: &str,
         member: &CMember<'_>,
         c_type: &CType,
+        value: (String, String),
         call: (&str, Vec<String>),
     ) -> Vec<CInline> {
         let (runtime, args): (&str, Vec<String>) = call;
         let first: String = form.to_string();
         let owner: &str = form.split_once(' ').map_or(form, |(owner, _)| owner);
-        let base: &CType = Self::option_base(c_type).unwrap_or(c_type);
-        let (param, arg): (String, String) = Self::value_param(context, base, "value");
+        let (param, arg): (String, String) = value;
         let mut set_args: Vec<String> = args.clone();
         set_args.push(arg);
         let mut functions: Vec<CInline> = vec![CInline::call(
@@ -681,13 +692,7 @@ impl CGenerator {
             let Some(c_type) = &member.c_type else {
                 continue;
             };
-            let is_tail = |layouts: &[FieldLayout]| -> bool {
-                !matches!(
-                    layouts.get(index),
-                    Some(FieldLayout::Bytes { .. } | FieldLayout::Bit { .. })
-                )
-            };
-            if layouts.is_some_and(is_tail) {
+            if layouts.is_some_and(|layouts: &[FieldLayout]| !Self::is_header(layouts, index)) {
                 continue;
             }
             let index: String = index.to_string();
@@ -707,7 +712,8 @@ impl CGenerator {
                     ),
                 ),
             };
-            functions.extend(Self::setters(context, &form, member, c_type, call));
+            let value: (String, String) = Self::setter_value(context, c_type);
+            functions.extend(Self::setters(&form, member, c_type, value, call));
         }
         functions
     }
@@ -723,10 +729,10 @@ impl CGenerator {
             if let Some(c_type) = &member.c_type {
                 let args: Vec<String> = Self::args(name, &["buf", &member.tag.to_string()]);
                 functions.extend(Self::setters(
-                    context,
                     &format!("{name}Buf *buf"),
                     member,
                     c_type,
+                    Self::setter_value(context, c_type),
                     ("pp_buf_set_message_field", args),
                 ));
             }

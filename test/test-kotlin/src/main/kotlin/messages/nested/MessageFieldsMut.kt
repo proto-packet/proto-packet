@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : MessageFieldsView {
+) : MessageFieldsView, MessageFieldsViewMut {
     override val one: LabelRef
         get() = asRef().one
 
@@ -47,7 +47,7 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Int) {
+    override fun setThree(three: Int) {
         Structs.putInt(bytes_, start_, three)
     }
 

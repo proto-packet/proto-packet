@@ -295,6 +295,37 @@ func (m OddsMut) SetLoss(v protopacket.Probability16) error {
 	return nil
 }
 
+// OddsViewMut sets the fixed-size fields of a [Odds], of its buf or of its mut.
+type OddsViewMut interface {
+	// SetWin sets the field `win`.
+	SetWin(v protopacket.Probability16) error
+
+	// SetLoss sets the field `loss`.
+	SetLoss(v protopacket.Probability16) error
+}
+
+// OddsViewMutOf gets the view mut of the struct, which sets its fields.
+func OddsViewMutOf(v *Odds) OddsViewMut {
+	return nativeOdds{v: v}
+}
+
+// nativeOdds sets the fields of a [Odds], as a [OddsViewMut].
+type nativeOdds struct {
+	v *Odds
+}
+
+// SetWin sets the field `win`.
+func (n nativeOdds) SetWin(v protopacket.Probability16) error {
+	n.v.Win = v
+	return nil
+}
+
+// SetLoss sets the field `loss`.
+func (n nativeOdds) SetLoss(v protopacket.Probability16) error {
+	n.v.Loss = v
+	return nil
+}
+
 // A struct with probability fields of each kind.
 //
 //	struct ProbabilityFields {
@@ -1038,6 +1069,107 @@ func (b *ProbabilityFieldsBuf) SetEight(v []Odds) error {
 	return nil
 }
 
+// SetSixAt sets the element at the index of the field `six`, in place.
+func (b *ProbabilityFieldsBuf) SetSixAt(i int, v protopacket.Probability16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(b.b, 8, 3, 2, i, value)
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (b *ProbabilityFieldsBuf) SetFiveAt(i int, v protopacket.Probability32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(uint32(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[15:], 3, 0)
+	edited, err := protopacket.ListWithElement(field, 4, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 15, 2, 0, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSevenEntry sets the value of the key of the field `seven`.
+func (b *ProbabilityFieldsBuf) SetSevenEntry(k protopacket.Probability8, v protopacket.Probability32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(uint8(k))
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Uint32(uint32(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[15:], 3, 1)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, 1, 4, protopacket.ReadProbability8, protopacket.ReadProbability32, protopacket.Compare[protopacket.Probability8]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 15, 2, 1, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveSevenEntry removes the key from the field `seven`, & gets if it was there.
+func (b *ProbabilityFieldsBuf) RemoveSevenEntry(k protopacket.Probability8) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint8(uint8(k))
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field := protopacket.Element(b.b[15:], 3, 1)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, 1, 4, protopacket.ReadProbability8, protopacket.ReadProbability32, protopacket.Compare[protopacket.Probability8]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetTail(b.b, 15, 2, 1, edited)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetEightAt sets the element at the index of the field `eight`.
+func (b *ProbabilityFieldsBuf) SetEightAt(i int, v Odds) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field := protopacket.Element(b.b[15:], 3, 2)
+	edited, err := protopacket.ListWithElement(field, 4, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetTail(b.b, 15, 2, 2, edited)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // ProbabilityFieldsMut is a view of the encoded bytes of a [ProbabilityFields], which sets its fixed-size fields in place.
 type ProbabilityFieldsMut []byte
 
@@ -1118,6 +1250,87 @@ func (m ProbabilityFieldsMut) SetSix(v [3]protopacket.Probability16) error {
 		return err
 	}
 	copy(m[8:14], value)
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`, in place.
+func (m ProbabilityFieldsMut) SetSixAt(i int, v protopacket.Probability16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(uint16(v))
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	return protopacket.SetArrayElement(m, 8, 3, 2, i, value)
+}
+
+// ProbabilityFieldsViewMut sets the fixed-size fields of a [ProbabilityFields], of its buf or of its mut.
+type ProbabilityFieldsViewMut interface {
+	// SetOne sets the field `one`.
+	SetOne(v protopacket.Probability8) error
+
+	// SetTwo sets the field `two`.
+	SetTwo(v protopacket.Probability16) error
+
+	// SetThree sets the field `three`.
+	SetThree(v protopacket.Probability32) error
+
+	// SetFour sets the field `four`.
+	SetFour(v protopacket.Option[protopacket.Probability8]) error
+
+	// SetSix sets the field `six`.
+	SetSix(v [3]protopacket.Probability16) error
+
+	// SetSixAt sets the element at the index of the field `six`.
+	SetSixAt(i int, v protopacket.Probability16) error
+}
+
+// ProbabilityFieldsViewMutOf gets the view mut of the struct, which sets its fields.
+func ProbabilityFieldsViewMutOf(v *ProbabilityFields) ProbabilityFieldsViewMut {
+	return nativeProbabilityFields{v: v}
+}
+
+// nativeProbabilityFields sets the fields of a [ProbabilityFields], as a [ProbabilityFieldsViewMut].
+type nativeProbabilityFields struct {
+	v *ProbabilityFields
+}
+
+// SetOne sets the field `one`.
+func (n nativeProbabilityFields) SetOne(v protopacket.Probability8) error {
+	n.v.One = v
+	return nil
+}
+
+// SetTwo sets the field `two`.
+func (n nativeProbabilityFields) SetTwo(v protopacket.Probability16) error {
+	n.v.Two = v
+	return nil
+}
+
+// SetThree sets the field `three`.
+func (n nativeProbabilityFields) SetThree(v protopacket.Probability32) error {
+	n.v.Three = v
+	return nil
+}
+
+// SetFour sets the field `four`.
+func (n nativeProbabilityFields) SetFour(v protopacket.Option[protopacket.Probability8]) error {
+	n.v.Four = v
+	return nil
+}
+
+// SetSix sets the field `six`.
+func (n nativeProbabilityFields) SetSix(v [3]protopacket.Probability16) error {
+	n.v.Six = v
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (n nativeProbabilityFields) SetSixAt(i int, v protopacket.Probability16) error {
+	if i < 0 || i >= 3 {
+		return protopacket.ErrIndexOutOfRange
+	}
+	n.v.Six[i] = v
 	return nil
 }
 

@@ -111,14 +111,40 @@ proto_packet::Error MapFieldsBuf::set_one(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(encoded_, 1, 7, 0, value);
 }
 
+inline proto_packet::Error MapFieldsBuf::set_one_entry(std::uint32_t key, std::uint64_t value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(proto_packet::codec::TailField(encoded_, 1, 7, 0), key, value);
+}
+
+inline proto_packet::Result<bool> MapFieldsBuf::remove_one_entry(std::uint32_t key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(proto_packet::codec::TailField(encoded_, 1, 7, 0), key);
+}
+
 template <typename S>
 proto_packet::Error MapFieldsBuf::set_two(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(encoded_, 1, 7, 1, value);
 }
 
+inline proto_packet::Error MapFieldsBuf::set_two_entry(std::string_view key, std::string_view value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 1, 7, 1), key, value);
+}
+
+inline proto_packet::Result<bool> MapFieldsBuf::remove_two_entry(std::string_view key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 1, 7, 1), key);
+}
+
 template <typename S>
 proto_packet::Error MapFieldsBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_, 1, 7, 2, value);
+}
+
+template <typename K, typename S>
+proto_packet::Error MapFieldsBuf::set_three_entry(const K& key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(proto_packet::codec::TailField(encoded_, 1, 7, 2), key, value);
+}
+
+template <typename K>
+proto_packet::Result<bool> MapFieldsBuf::remove_three_entry(const K& key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(proto_packet::codec::TailField(encoded_, 1, 7, 2), key);
 }
 
 template <typename S>
@@ -127,8 +153,26 @@ proto_packet::Error MapFieldsBuf::set_four(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error MapFieldsBuf::set_four_entry(proto_packet::Bytes key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>>>(proto_packet::codec::TailField(encoded_, 1, 7, 3), key, value);
+}
+
+inline proto_packet::Result<bool> MapFieldsBuf::remove_four_entry(proto_packet::Bytes key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>>>(proto_packet::codec::TailField(encoded_, 1, 7, 3), key);
+}
+
+template <typename S>
 proto_packet::Error MapFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(encoded_, 1, 7, 4, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_five_entry(std::uint8_t key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(proto_packet::codec::TailField(encoded_, 1, 7, 4), key, value);
+}
+
+inline proto_packet::Result<bool> MapFieldsBuf::remove_five_entry(std::uint8_t key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(proto_packet::codec::TailField(encoded_, 1, 7, 4), key);
 }
 
 template <typename S>
@@ -141,8 +185,26 @@ inline void MapFieldsBuf::clear_six() {
 }
 
 template <typename S>
+proto_packet::Error MapFieldsBuf::set_six_entry(proto_packet::Uuid key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>>(proto_packet::codec::TailField(encoded_, 1, 7, 5, 0, 1U), key, value);
+}
+
+inline proto_packet::Result<bool> MapFieldsBuf::remove_six_entry(proto_packet::Uuid key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>>(proto_packet::codec::TailField(encoded_, 1, 7, 5, 0, 1U), key);
+}
+
+template <typename S>
 proto_packet::Error MapFieldsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_, 1, 7, 6, value);
+}
+
+template <typename S>
+proto_packet::Error MapFieldsBuf::set_seven_entry(std::uint32_t key, const S& value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 7, 6), key, value);
+}
+
+inline proto_packet::Result<bool> MapFieldsBuf::remove_seven_entry(std::uint32_t key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 7, 6), key);
 }
 
 } // namespace structs::maps

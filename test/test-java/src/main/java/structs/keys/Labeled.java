@@ -30,7 +30,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Labeled implements Packet, Comparable<Labeled>, LabeledView {
+public final class Labeled implements Packet, Comparable<Labeled>, LabeledView, LabeledViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

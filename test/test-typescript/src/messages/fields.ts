@@ -1261,6 +1261,20 @@ export class ListFieldsBuf extends ListFieldsRef {
   override set three(value: pp.Build<Map<string, number>> | undefined) {
     this.$set(3, mapStringU8, value);
   }
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: string, value: number): void {
+    this.$edit(3, pp.mapWithEntry(mapStringU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: string): boolean {
+    return this.$edit(3, pp.mapWithoutEntry(mapStringU8, key));
+  }
 }
 
 /**

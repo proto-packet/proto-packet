@@ -17,7 +17,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link StructFields}: its bytes, which its setters rewrite.
  */
-public final class StructFieldsBuf implements StructFieldsView {
+public final class StructFieldsBuf implements StructFieldsView, StructFieldsViewMut {
     private byte[] bytes;
 
     private StructFieldsBuf(byte[] bytes) {
@@ -99,11 +99,34 @@ public final class StructFieldsBuf implements StructFieldsView {
     }
 
     /**
+     * Sets {@code one}.
+     *
+     * @param one the value
+     */
+    public void setOne(Point one) {
+        Writer writer = new Writer();
+        one.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
      */
     public void setTwo(Source<Point> two) {
+        Writer writer = new Writer();
+        two.encodeTo(writer);
+        Structs.put(this.bytes, 8, writer);
+        Structs.setBit(this.bytes, 16, 0, true);
+    }
+
+    /**
+     * Sets {@code two}.
+     *
+     * @param two the value
+     */
+    public void setTwo(Point two) {
         Writer writer = new Writer();
         two.encodeTo(writer);
         Structs.put(this.bytes, 8, writer);

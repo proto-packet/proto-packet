@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
@@ -16,10 +17,11 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Probability16
 import io.github.protopacket.types.Probability32
 import io.github.protopacket.types.Probability8
+import java.util.Objects
 
 /** A buf of a [ProbabilityFields]: its bytes, which its setters rewrite. */
 class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
-    ProbabilityFieldsView {
+    ProbabilityFieldsView, ProbabilityFieldsViewMut {
     override val one: Probability8
         get() = asRef().one
 
@@ -48,21 +50,21 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     fun asRef(): ProbabilityFieldsRef = ProbabilityFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Probability8) {
+    override fun setOne(one: Probability8) {
         val writer: Writer = Writer()
         Scalars.P8.encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Probability16) {
+    override fun setTwo(two: Probability16) {
         val writer: Writer = Writer()
         Scalars.P16.encode(two, writer)
         Structs.put(bytes_, 1, writer)
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Probability32) {
+    override fun setThree(three: Probability32) {
         val writer: Writer = Writer()
         Scalars.P32.encode(three, writer)
         Structs.put(bytes_, 3, writer)
@@ -73,7 +75,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
      *
      * A `null` clears it.
      */
-    fun setFour(four: Probability8?) {
+    override fun setFour(four: Probability8?) {
         if (four == null) {
             Structs.clear(bytes_, 7, 1)
             Structs.setBit(bytes_, 14, 0, false)
@@ -92,11 +94,38 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
         bytes_ = Structs.setEntry(bytes_, 15, 2, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `five` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setFiveAt(index: Int, value: Probability32) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 15, 2, 0, bytes_.size),
+                Scalars.P32,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 15, 2, 0, writer)
+    }
+
     /** Sets the `six` field. */
-    fun setSix(six: List<Probability16>) {
+    override fun setSix(six: List<Probability16>) {
         val writer: Writer = Writer()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, 8, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setSixAt(index: Int, value: Probability16) {
+        Objects.checkIndex(index, 3)
+        Edits.putElement(bytes_, 8 + 2 * index, Scalars.P16, value)
     }
 
     /** Sets the `seven` field. */
@@ -106,10 +135,55 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
         bytes_ = Structs.setEntry(bytes_, 15, 2, 1, writer)
     }
 
+    /** Sets the value of the `key` of the `seven` field. */
+    fun setSevenEntry(key: Probability8, value: Probability32) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 15, 2, 1, bytes_.size),
+                Scalars.P8,
+                Scalars.P32,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 15, 2, 1, writer)
+    }
+
+    /** Removes the `key` from the `seven` field. Returns if it was in the map. */
+    fun removeSevenEntry(key: Probability8): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 15, 2, 1, bytes_.size),
+                Scalars.P8,
+                Scalars.P32,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 15, 2, 1, writer)
+        return true
+    }
+
     /** Sets the `eight` field. */
     fun setEight(eight: List<Source<Odds>>) {
         val writer: Writer = Writer()
         EIGHT_ENCODER.encode(eight, writer)
+        bytes_ = Structs.setEntry(bytes_, 15, 2, 2, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `eight` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setEightAt(index: Int, value: Odds) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 15, 2, 2, bytes_.size),
+                Odds.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 15, 2, 2, writer)
     }
 

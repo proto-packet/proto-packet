@@ -20,6 +20,14 @@ impl Slot {
         }
     }
 
+    /// Gets the expression that is true when the value is absent.
+    pub(crate) fn absent(&self) -> String {
+        match self {
+            Self::Option(place) => format!("!{place}.Valid"),
+            Self::Pointer(place) => format!("{place} == nil"),
+        }
+    }
+
     /// Gets the place of the value, which is only there when it is present.
     pub(crate) fn value(&self) -> String {
         match self {

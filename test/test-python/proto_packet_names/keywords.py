@@ -406,6 +406,40 @@ class KeywordsView(typing.Protocol):
     def global_(self) -> int: ...
 
 
+class KeywordsViewMut(KeywordsView, typing.Protocol):
+    """The fields of a `Keywords` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def lambda_(self) -> int: ...
+
+    @lambda_.setter
+    def lambda_(self, value: int) -> None: ...
+
+    @property
+    def encode_(self) -> int: ...
+
+    @encode_.setter
+    def encode_(self, value: int) -> None: ...
+
+    @property
+    def int_(self) -> int: ...
+
+    @int_.setter
+    def int_(self, value: int) -> None: ...
+
+    @property
+    def pp_(self) -> bool: ...
+
+    @pp_.setter
+    def pp_(self, value: bool) -> None: ...
+
+    @property
+    def global_(self) -> int: ...
+
+    @global_.setter
+    def global_(self, value: int) -> None: ...
+
+
 class KeywordsRef(pp.StructRef[Keywords]):
     """The encoded bytes of a `Keywords`, read in place."""
 
@@ -594,6 +628,16 @@ class CView(typing.Protocol):
 
     @property
     def value(self) -> int: ...
+
+
+class CViewMut(CView, typing.Protocol):
+    """The fields of a `C` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
 
 
 class CRef(pp.StructRef[C]):

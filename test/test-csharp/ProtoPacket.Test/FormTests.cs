@@ -222,10 +222,14 @@ public class FormTests
     /// <summary>
     /// Checks if the <paramref name="method"/> of a buffer is the setter of a field.
     /// </summary>
+    /// <remarks>
+    /// A setter of an element or an entry has a parameter more.
+    /// </remarks>
     private static bool IsSetter(MethodInfo method)
     {
         return method.DeclaringType == method.ReflectedType
-            && method.Name.StartsWith("Set", StringComparison.Ordinal);
+            && method.Name.StartsWith("Set", StringComparison.Ordinal)
+            && method.GetParameters().Length == 1;
     }
 
     /// <summary>

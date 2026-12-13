@@ -133,6 +133,9 @@ export interface BitsetFieldsView {
   readonly four: pp.MapView<boolean[], pp.ListView<boolean>, pp.ListView<boolean>>;
 }
 
+/** The fields of {@link BitsetFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BitsetFieldsViewMut extends BitsetFieldsView {}
+
 /** A ref of an encoded {@link BitsetFields}, which reads each field when it is got. */
 export class BitsetFieldsRef extends pp.PacketRef<BitsetFields> implements BitsetFieldsView {
   protected override get $type(): pp.Struct<BitsetFields, BitsetFieldsRef> {
@@ -202,6 +205,25 @@ export class BitsetFieldsBuf extends BitsetFieldsMut {
 
   override set four(value: pp.Build<Map<boolean[], boolean[]>>) {
     this.$setTail(1, 3, 3, mapBitsetBitset, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: pp.Build<boolean[]>): void {
+    this.$editTail(1, 3, 2, pp.listWithElement(listBitset, index, value));
+  }
+
+  /** Sets the value of the `key` of the `four` field. */
+  setFourEntry(key: boolean[], value: pp.Build<boolean[]>): void {
+    this.$editTail(1, 3, 3, pp.mapWithEntry(mapBitsetBitset, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `four` field, & gets if it was in the map. */
+  removeFourEntry(key: boolean[]): boolean {
+    return this.$editTail(1, 3, 3, pp.mapWithoutEntry(mapBitsetBitset, key));
   }
 }
 

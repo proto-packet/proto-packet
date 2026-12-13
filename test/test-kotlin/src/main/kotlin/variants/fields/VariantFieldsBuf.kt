@@ -12,7 +12,8 @@ import variants.shapes.Shape
 import variants.shapes.ShapeRef
 
 /** A buf of a [VariantFields]: its bytes, which its setters rewrite. */
-class VariantFieldsBuf private constructor(private var bytes_: ByteArray) : VariantFieldsView {
+class VariantFieldsBuf private constructor(private var bytes_: ByteArray) :
+    VariantFieldsView, VariantFieldsViewMut {
     override val one: ShapeRef
         get() = asRef().one
 
@@ -48,7 +49,7 @@ class VariantFieldsBuf private constructor(private var bytes_: ByteArray) : Vari
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Byte) {
+    override fun setThree(three: Byte) {
         Structs.putByte(bytes_, 0, three.toInt())
     }
 

@@ -24,7 +24,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class TimeOfDayFieldsMut implements TimeOfDayFieldsView {
+public final class TimeOfDayFieldsMut implements TimeOfDayFieldsView, TimeOfDayFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -152,6 +152,18 @@ public final class TimeOfDayFieldsMut implements TimeOfDayFieldsView {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, this.start + 16, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFourAt(int index, TimeOfDay value) {
+        Objects.checkIndex(index, 2);
+        Structs.putLong(this.bytes, this.start + 16 + 8 * index, value.nanos());
     }
 
     /**

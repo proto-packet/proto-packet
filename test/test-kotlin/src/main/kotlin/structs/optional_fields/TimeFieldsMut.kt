@@ -25,7 +25,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : TimeFieldsView {
+) : TimeFieldsView, TimeFieldsViewMut {
     override val one: Nanotime?
         get() = asRef().one
 
@@ -62,7 +62,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setOne(one: Nanotime?) {
+    override fun setOne(one: Nanotime?) {
         if (one == null) {
             Structs.clear(bytes_, start_, 8)
             Structs.setBit(bytes_, start_ + 36, 0, false)
@@ -79,7 +79,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Microtime?) {
+    override fun setTwo(two: Microtime?) {
         if (two == null) {
             Structs.clear(bytes_, start_ + 8, 8)
             Structs.setBit(bytes_, start_ + 36, 1, false)
@@ -96,7 +96,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setThree(three: Millitime?) {
+    override fun setThree(three: Millitime?) {
         if (three == null) {
             Structs.clear(bytes_, start_ + 16, 8)
             Structs.setBit(bytes_, start_ + 36, 2, false)
@@ -113,7 +113,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFour(four: Date?) {
+    override fun setFour(four: Date?) {
         if (four == null) {
             Structs.clear(bytes_, start_ + 24, 4)
             Structs.setBit(bytes_, start_ + 36, 3, false)
@@ -130,7 +130,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFive(five: Duration?) {
+    override fun setFive(five: Duration?) {
         if (five == null) {
             Structs.clear(bytes_, start_ + 28, 8)
             Structs.setBit(bytes_, start_ + 36, 4, false)

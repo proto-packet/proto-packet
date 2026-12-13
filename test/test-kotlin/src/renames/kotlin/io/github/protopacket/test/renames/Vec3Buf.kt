@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Vec3]: its bytes, which its setters rewrite. */
-class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View {
+class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View, Vec3ViewMut {
     override val first: kotlin.Int
         get() = asRef().first
 
@@ -27,22 +27,22 @@ class Vec3Buf private constructor(private var bytes_: ByteArray) : Vec3View {
     fun asRef(): Vec3Ref = Vec3Ref.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `first` field. */
-    fun setFirst(first: kotlin.Int) {
+    override fun setFirst(first: kotlin.Int) {
         Structs.putInt(bytes_, 0, first)
     }
 
     /** Sets the `when_` field. */
-    fun setWhen_(when_: kotlin.Int) {
+    override fun setWhen_(when_: kotlin.Int) {
         Structs.putInt(bytes_, 4, when_)
     }
 
     /** Sets the `copy_` field. */
-    fun setCopy_(copy_: kotlin.Int) {
+    override fun setCopy_(copy_: kotlin.Int) {
         Structs.putInt(bytes_, 8, copy_)
     }
 
     /** Sets the `count` field. */
-    fun setCount(count: Source<Int>) {
+    override fun setCount(count: Source<Int>) {
         val writer: Writer = Writer()
         count.encodeTo(writer)
         Structs.put(bytes_, 12, writer)

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -62,7 +63,8 @@ import java.util.SortedSet;
  * }
  * }</pre>
  */
-public final class FloatFields implements Packet, Comparable<FloatFields>, FloatFieldsView {
+public final class FloatFields
+        implements Packet, Comparable<FloatFields>, FloatFieldsView, FloatFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -322,6 +324,17 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     }
 
     /**
+     * Sets the element at the {@code index} of {@code five}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFiveAt(int index, Float16 value) {
+        this.five = Edits.withElement(this.five, index, value);
+    }
+
+    /**
      * An array of <code>f128</code> values.
      *
      * @return the value
@@ -348,6 +361,17 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     public FloatFields withSix(List<Float128> six) {
         this.setSix(six);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Float128 value) {
+        this.six = Edits.withElement(this.six, index, value);
     }
 
     /**
@@ -380,6 +404,32 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     }
 
     /**
+     * Adds the {@code value} to {@code seven}.
+     *
+     * @param value the element
+     * @return whether it wasn't in the set
+     */
+    public boolean addSevenElement(Float16 value) {
+        SortedSet<Float16> edited = Edits.withElement(this.seven, value, Scalars.F16);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
+    }
+
+    /**
+     * Removes the {@code value} from {@code seven}.
+     *
+     * @param value the element
+     * @return whether it was in the set
+     */
+    public boolean removeSevenElement(Float16 value) {
+        SortedSet<Float16> edited = Edits.withoutElement(this.seven, value);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of <code>f128</code> keys &amp; <code>f16</code> values.
      *
      * @return the value
@@ -406,6 +456,29 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     public FloatFields withEight(Map<Float128, Float16> eight) {
         this.setEight(eight);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code eight}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setEightEntry(Float128 key, Float16 value) {
+        this.eight = Edits.withEntry(this.eight, key, value, Scalars.F128);
+    }
+
+    /**
+     * Removes the {@code key} from {@code eight}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeEightEntry(Float128 key) {
+        SortedMap<Float128, Float16> edited = Edits.withoutEntry(this.eight, key);
+        boolean isChanged = edited != this.eight;
+        this.eight = edited;
+        return isChanged;
     }
 
     /**
@@ -438,6 +511,17 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     }
 
     /**
+     * Sets the element at the {@code index} of {@code nine}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setNineAt(int index, Halves value) {
+        this.nine = Edits.withElement(this.nine, index, value);
+    }
+
+    /**
      * A list of plain structs of <code>f128</code> values.
      *
      * @return the value
@@ -464,6 +548,17 @@ public final class FloatFields implements Packet, Comparable<FloatFields>, Float
     public FloatFields withTen(List<Quads> ten) {
         this.setTen(ten);
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code ten}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTenAt(int index, Quads value) {
+        this.ten = Edits.withElement(this.ten, index, value);
     }
 
     @Override

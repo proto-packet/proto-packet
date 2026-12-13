@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : IntegerFieldsView {
+) : IntegerFieldsView, IntegerFieldsViewMut {
     override val one: Byte?
         get() = asRef().one
 
@@ -73,7 +73,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setOne(one: Byte?) {
+    override fun setOne(one: Byte?) {
         if (one == null) {
             Structs.clear(bytes_, start_, 1)
             Structs.setBit(bytes_, start_ + 62, 0, false)
@@ -88,7 +88,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Short?) {
+    override fun setTwo(two: Short?) {
         if (two == null) {
             Structs.clear(bytes_, start_ + 1, 2)
             Structs.setBit(bytes_, start_ + 62, 1, false)
@@ -103,7 +103,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setThree(three: Int?) {
+    override fun setThree(three: Int?) {
         if (three == null) {
             Structs.clear(bytes_, start_ + 3, 4)
             Structs.setBit(bytes_, start_ + 62, 2, false)
@@ -118,7 +118,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFour(four: Long?) {
+    override fun setFour(four: Long?) {
         if (four == null) {
             Structs.clear(bytes_, start_ + 7, 8)
             Structs.setBit(bytes_, start_ + 62, 3, false)
@@ -133,7 +133,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFive(five: Int128?) {
+    override fun setFive(five: Int128?) {
         if (five == null) {
             Structs.clear(bytes_, start_ + 15, 16)
             Structs.setBit(bytes_, start_ + 62, 4, false)
@@ -150,7 +150,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setSix(six: Byte?) {
+    override fun setSix(six: Byte?) {
         if (six == null) {
             Structs.clear(bytes_, start_ + 31, 1)
             Structs.setBit(bytes_, start_ + 62, 5, false)
@@ -165,7 +165,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setSeven(seven: Short?) {
+    override fun setSeven(seven: Short?) {
         if (seven == null) {
             Structs.clear(bytes_, start_ + 32, 2)
             Structs.setBit(bytes_, start_ + 62, 6, false)
@@ -180,7 +180,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setEight(eight: Int?) {
+    override fun setEight(eight: Int?) {
         if (eight == null) {
             Structs.clear(bytes_, start_ + 34, 4)
             Structs.setBit(bytes_, start_ + 62, 7, false)
@@ -195,7 +195,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setNine(nine: Long?) {
+    override fun setNine(nine: Long?) {
         if (nine == null) {
             Structs.clear(bytes_, start_ + 38, 8)
             Structs.setBit(bytes_, start_ + 63, 0, false)
@@ -210,7 +210,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTen(ten: Int128?) {
+    override fun setTen(ten: Int128?) {
         if (ten == null) {
             Structs.clear(bytes_, start_ + 46, 16)
             Structs.setBit(bytes_, start_ + 63, 1, false)

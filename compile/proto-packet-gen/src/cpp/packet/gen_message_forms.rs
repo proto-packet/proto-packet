@@ -13,6 +13,7 @@ impl CppGenerator {
     /// # Note
     /// - A message has a ref, a buf & a builder.
     /// - A buf writes the bytes again when a field is added, removed or changes its size.
+    /// - A buf sets the elements of its lists, arrays, sets & maps.
     pub(super) fn message_forms(
         &self,
         cx: &ProjectContext,
@@ -51,6 +52,9 @@ impl CppGenerator {
                         member.tag
                     )));
             buf_class.add_function(clear);
+            for setter in self.message_element_setters(cx, member) {
+                buf_class.add_function(setter);
+            }
         }
         ref_class.add_function(
             FormFunction::new("proto_packet::UnknownFieldsRef", Self::UNKNOWN_FIELDS)

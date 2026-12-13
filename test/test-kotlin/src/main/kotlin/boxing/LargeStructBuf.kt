@@ -11,9 +11,11 @@ import io.github.protopacket.codec.Lists
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
+import java.util.Objects
 
 /** A buf of a [LargeStruct]: its bytes, which its setters rewrite. */
-class LargeStructBuf private constructor(private var bytes_: ByteArray) : LargeStructView {
+class LargeStructBuf private constructor(private var bytes_: ByteArray) :
+    LargeStructView, LargeStructViewMut {
     override val large: ByteList
         get() = asRef().large
 
@@ -21,10 +23,20 @@ class LargeStructBuf private constructor(private var bytes_: ByteArray) : LargeS
     fun asRef(): LargeStructRef = LargeStructRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `large` field. */
-    fun setLarge(large: ByteList) {
+    override fun setLarge(large: ByteList) {
         val writer: Writer = Writer()
         LARGE_ENCODER.encode(large, writer)
         Structs.put(bytes_, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `large` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setLargeAt(index: Int, value: Byte) {
+        Objects.checkIndex(index, 4194304)
+        Structs.putByte(bytes_, 1 * index, value.toInt())
     }
 
     /** Decodes the value. */

@@ -246,6 +246,28 @@ func (m NodeMut) SetValue(v uint8) error {
 	return nil
 }
 
+// NodeViewMut sets the fixed-size fields of a [Node], of its buf or of its mut.
+type NodeViewMut interface {
+	// SetValue sets the field `value`.
+	SetValue(v uint8) error
+}
+
+// NodeViewMutOf gets the view mut of the struct, which sets its fields.
+func NodeViewMutOf(v *Node) NodeViewMut {
+	return nativeNode{v: v}
+}
+
+// nativeNode sets the fields of a [Node], as a [NodeViewMut].
+type nativeNode struct {
+	v *Node
+}
+
+// SetValue sets the field `value`.
+func (n nativeNode) SetValue(v uint8) error {
+	n.v.Value = v
+	return nil
+}
+
 // A struct that has the name of the `Ref` form of `Node`, renamed in every language.
 //
 //	struct NodeRef {
@@ -498,6 +520,28 @@ func (m NodeLinkMut) SetNode(v Node) error {
 		return err
 	}
 	copy(m[0:1], value)
+	return nil
+}
+
+// NodeLinkViewMut sets the fixed-size fields of a [NodeLink], of its buf or of its mut.
+type NodeLinkViewMut interface {
+	// SetNode sets the field `node`.
+	SetNode(v Node) error
+}
+
+// NodeLinkViewMutOf gets the view mut of the struct, which sets its fields.
+func NodeLinkViewMutOf(v *NodeLink) NodeLinkViewMut {
+	return nativeNodeLink{v: v}
+}
+
+// nativeNodeLink sets the fields of a [NodeLink], as a [NodeLinkViewMut].
+type nativeNodeLink struct {
+	v *NodeLink
+}
+
+// SetNode sets the field `node`.
+func (n nativeNodeLink) SetNode(v Node) error {
+	n.v.Node = v
 	return nil
 }
 
@@ -843,6 +887,46 @@ func (m CoordsMut) SetSetY(v uint32) error {
 		return err
 	}
 	copy(m[8:12], value)
+	return nil
+}
+
+// CoordsViewMut sets the fixed-size fields of a [Coords], of its buf or of its mut.
+type CoordsViewMut interface {
+	// SetX sets the field `x`.
+	SetX(v uint32) error
+
+	// SetY sets the field `y`.
+	SetY(v uint32) error
+
+	// SetSetY sets the field `set_y`.
+	SetSetY(v uint32) error
+}
+
+// CoordsViewMutOf gets the view mut of the struct, which sets its fields.
+func CoordsViewMutOf(v *Coords) CoordsViewMut {
+	return nativeCoords{v: v}
+}
+
+// nativeCoords sets the fields of a [Coords], as a [CoordsViewMut].
+type nativeCoords struct {
+	v *Coords
+}
+
+// SetX sets the field `x`.
+func (n nativeCoords) SetX(v uint32) error {
+	n.v.X = v
+	return nil
+}
+
+// SetY sets the field `y`.
+func (n nativeCoords) SetY(v uint32) error {
+	n.v.Y = v
+	return nil
+}
+
+// SetSetY sets the field `set_y`.
+func (n nativeCoords) SetSetY(v uint32) error {
+	n.v.SetY = v
 	return nil
 }
 
@@ -1965,5 +2049,27 @@ func (m CamelMut) SetFooBar(v uint8) error {
 		return err
 	}
 	copy(m[0:1], value)
+	return nil
+}
+
+// CamelViewMut sets the fixed-size fields of a [Camel], of its buf or of its mut.
+type CamelViewMut interface {
+	// SetFooBar sets the field `fooBar`.
+	SetFooBar(v uint8) error
+}
+
+// CamelViewMutOf gets the view mut of the struct, which sets its fields.
+func CamelViewMutOf(v *Camel) CamelViewMut {
+	return nativeCamel{v: v}
+}
+
+// nativeCamel sets the fields of a [Camel], as a [CamelViewMut].
+type nativeCamel struct {
+	v *Camel
+}
+
+// SetFooBar sets the field `fooBar`.
+func (n nativeCamel) SetFooBar(v uint8) error {
+	n.v.FooBar = v
 	return nil
 }

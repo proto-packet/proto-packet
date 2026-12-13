@@ -6,13 +6,15 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [BoxedPoints]: its bytes, which its setters rewrite. */
-class BoxedPointsBuf private constructor(private var bytes_: ByteArray) : BoxedPointsView {
+class BoxedPointsBuf private constructor(private var bytes_: ByteArray) :
+    BoxedPointsView, BoxedPointsViewMut {
     override val points: List<BoxedPointRef>
         get() = asRef().points
 
@@ -23,6 +25,23 @@ class BoxedPointsBuf private constructor(private var bytes_: ByteArray) : BoxedP
     fun setPoints(points: List<Source<BoxedPoint>>) {
         val writer: Writer = Writer()
         POINTS_ENCODER.encode(points, writer)
+        bytes_ = Structs.setEntry(bytes_, 0, 0, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `points` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setPointsAt(index: Int, value: BoxedPoint) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 0, 0, bytes_.size),
+                BoxedPoint.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 0, 0, 0, writer)
     }
 

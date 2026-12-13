@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Padded]: its bytes, which its setters rewrite. */
-class PaddedBuf private constructor(private var bytes_: ByteArray) : PaddedView {
+class PaddedBuf private constructor(private var bytes_: ByteArray) : PaddedView, PaddedViewMut {
     override val small: Byte
         get() = asRef().small
 
@@ -21,12 +21,12 @@ class PaddedBuf private constructor(private var bytes_: ByteArray) : PaddedView 
     fun asRef(): PaddedRef = PaddedRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `small` field. */
-    fun setSmall(small: Byte) {
+    override fun setSmall(small: Byte) {
         Structs.putByte(bytes_, 0, small.toInt())
     }
 
     /** Sets the `large` field. */
-    fun setLarge(large: Int) {
+    override fun setLarge(large: Int) {
         Structs.putInt(bytes_, 1, large)
     }
 

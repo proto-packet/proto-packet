@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BitsetFieldsView {
+) : BitsetFieldsView, BitsetFieldsViewMut {
     override val one: Bitset
         get() = asRef().one
 

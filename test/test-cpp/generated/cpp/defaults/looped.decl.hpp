@@ -87,6 +87,8 @@ public:
     Looped decode() const;
 
 private:
+    friend class LoopedViewMut;
+
     friend class proto_packet::Result<LoopedMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -144,6 +146,27 @@ private:
     LoopedBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Looped`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class LoopedViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    LoopedViewMut(Looped& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    LoopedViewMut(LoopedMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    LoopedViewMut(LoopedBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+private:
+    [[maybe_unused]] Looped* native_ = nullptr;
+    LoopedMut encoded_;
 };
 
 /// The fields of a `Looped` to encode, whose values can be borrowed.

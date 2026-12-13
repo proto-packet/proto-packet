@@ -1052,6 +1052,152 @@ public sealed class CollectionsBuf : global::ProtoPacket.Test.Messages.Collectio
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 10);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, uint value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<uint, global::ProtoPacket.Codecs.U32Codec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 1, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, string value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 2, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<string, global::ProtoPacket.Codecs.StringCodec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, ushort value)
+    {
+        bool isPresent = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 4, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<ushort, global::ProtoPacket.Codecs.U16Codec>(field.Span, isPresent ? 3 : 0, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 4, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, bool value)
+    {
+        bool isPresent = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<bool, global::ProtoPacket.Codecs.BoolCodec>(field.Span, isPresent ? 10 : 0, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 5, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, string value)
+    {
+        bool isPresent = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 6, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<string, global::ProtoPacket.Codecs.StringCodec>(field.Span, isPresent ? 2 : 0, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 6, encoded);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenEntry(string key, uint value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 7, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>(field.Span, key, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 7, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>seven</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveSevenEntry(string key)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 7, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<string, global::ProtoPacket.Codecs.StringCodec, uint, global::ProtoPacket.Codecs.U32Codec>(field.Span, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 7, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightEntry(global::ProtoPacket.Test.Messages.Collections_.Entry key, global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 8, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(field.Span, key, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 8, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>eight</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveEightEntry(global::ProtoPacket.Test.Messages.Collections_.Entry key)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 8, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec, global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(field.Span, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 8, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>nine</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNineAt(int index, global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        bool isPresent = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 9, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(field.Span, isPresent ? 2 : 0, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 9, encoded);
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>ten</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddTenElement(global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 10, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(field.Span, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 10, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>ten</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveTenElement(global::ProtoPacket.Test.Messages.Collections_.Entry value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 10, out global::System.ReadOnlyMemory<byte> field);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.EntryCodec>(field.Span, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 10, encoded);
+        return true;
+    }
 }
 
 /// <summary>

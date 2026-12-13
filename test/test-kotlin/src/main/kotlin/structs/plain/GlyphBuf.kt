@@ -11,7 +11,7 @@ import io.github.protopacket.codec.Views
 import java.util.UUID
 
 /** A buf of a [Glyph]: its bytes, which its setters rewrite. */
-class GlyphBuf private constructor(private var bytes_: ByteArray) : GlyphView {
+class GlyphBuf private constructor(private var bytes_: ByteArray) : GlyphView, GlyphViewMut {
     override val character: Int
         get() = asRef().character
 
@@ -25,17 +25,17 @@ class GlyphBuf private constructor(private var bytes_: ByteArray) : GlyphView {
     fun asRef(): GlyphRef = GlyphRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `character` field. */
-    fun setCharacter(character: Int) {
+    override fun setCharacter(character: Int) {
         Structs.putChar(bytes_, 0, character)
     }
 
     /** Sets the `width` field. */
-    fun setWidth(width: Double) {
+    override fun setWidth(width: Double) {
         Structs.putDouble(bytes_, 4, width)
     }
 
     /** Sets the `id` field. */
-    fun setId(id: UUID) {
+    override fun setId(id: UUID) {
         val writer: Writer = Writer()
         writer.writeUuid(id)
         Structs.put(bytes_, 12, writer)

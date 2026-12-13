@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [FloatFields]: its bytes, which its setters rewrite. */
-class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatFieldsView {
+class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
+    FloatFieldsView, FloatFieldsViewMut {
     override val one: Float
         get() = asRef().one
 
@@ -21,12 +22,12 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
     fun asRef(): FloatFieldsRef = FloatFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Float) {
+    override fun setOne(one: Float) {
         Structs.putFloat(bytes_, 0, one)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Double) {
+    override fun setTwo(two: Double) {
         Structs.putDouble(bytes_, 4, two)
     }
 

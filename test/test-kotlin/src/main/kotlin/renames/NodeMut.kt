@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : NodeView {
+) : NodeView, NodeViewMut {
     override val value: Byte
         get() = asRef().value
 
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `value` field. */
-    fun setValue(value: Byte) {
+    override fun setValue(value: Byte) {
         Structs.putByte(bytes_, start_, value.toInt())
     }
 

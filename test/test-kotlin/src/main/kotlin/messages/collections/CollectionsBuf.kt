@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
@@ -77,6 +78,23 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
     }
 
     /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setOneAt(index: Int, value: Int) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 1),
+                Scalars.U32,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 1, writer)
+    }
+
+    /**
      * Sets the `two` field.
      *
      * A `null` clears it.
@@ -89,6 +107,23 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             TWO_ENCODER.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTwoAt(index: Int, value: String) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 2),
+                Scalars.STRING,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 2, writer)
     }
 
     /**
@@ -107,6 +142,23 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
     }
 
     /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setThreeAt(index: Int, value: Entry) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 3),
+                Entry.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 3, writer)
+    }
+
+    /**
      * Sets the `four` field.
      *
      * A `null` clears it.
@@ -119,6 +171,25 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             FOUR_ENCODER.encode(four, writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setFourAt(index: Int, value: Short) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 4),
+                Scalars.U16,
+                3,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 4, writer)
     }
 
     /**
@@ -137,6 +208,25 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
     }
 
     /**
+     * Sets the element at the `index` of the `five` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setFiveAt(index: Int, value: Boolean) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 5),
+                Scalars.BOOL,
+                10,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 5, writer)
+    }
+
+    /**
      * Sets the `six` field.
      *
      * A `null` clears it.
@@ -149,6 +239,25 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             SIX_ENCODER.encode(six, writer)
             bytes_ = Messages.setField(bytes_, 6, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setSixAt(index: Int, value: String) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 6),
+                Scalars.STRING,
+                2,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 6, writer)
     }
 
     /**
@@ -166,6 +275,34 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
         }
     }
 
+    /** Sets the value of the `key` of the `seven` field. */
+    fun setSevenEntry(key: String, value: Int) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 7),
+                Scalars.STRING,
+                Scalars.U32,
+                key,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 7, writer)
+    }
+
+    /** Removes the `key` from the `seven` field. Returns if it was in the map. */
+    fun removeSevenEntry(key: String): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 7),
+                Scalars.STRING,
+                Scalars.U32,
+                key,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 7, writer)
+        return true
+    }
+
     /**
      * Sets the `eight` field.
      *
@@ -179,6 +316,34 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             EIGHT_ENCODER.encode(eight, writer)
             bytes_ = Messages.setField(bytes_, 8, writer)
         }
+    }
+
+    /** Sets the value of the `key` of the `eight` field. */
+    fun setEightEntry(key: Entry, value: Entry) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 8),
+                Entry.CODEC,
+                Entry.CODEC,
+                key,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 8, writer)
+    }
+
+    /** Removes the `key` from the `eight` field. Returns if it was in the map. */
+    fun removeEightEntry(key: Entry): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 8),
+                Entry.CODEC,
+                Entry.CODEC,
+                key,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 8, writer)
+        return true
     }
 
     /**
@@ -197,6 +362,25 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
     }
 
     /**
+     * Sets the element at the `index` of the `nine` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setNineAt(index: Int, value: Entry) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 9),
+                Entry.CODEC,
+                2,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 9, writer)
+    }
+
+    /**
      * Sets the `ten` field.
      *
      * A `null` clears it.
@@ -209,6 +393,32 @@ class CollectionsBuf private constructor(private var bytes_: ByteArray) : Collec
             TEN_ENCODER.encode(ten, writer)
             bytes_ = Messages.setField(bytes_, 10, writer)
         }
+    }
+
+    /** Adds the `value` to the `ten` field. Returns if it wasn't in the set. */
+    fun addTenElement(value: Entry): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 10),
+                Entry.CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 10, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `ten` field. Returns if it was in the set. */
+    fun removeTenElement(value: Entry): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 10),
+                Entry.CODEC,
+                value,
+            ) ?: return false
+        bytes_ = Messages.setField(bytes_, 10, writer)
+        return true
     }
 
     /** Decodes the value. */

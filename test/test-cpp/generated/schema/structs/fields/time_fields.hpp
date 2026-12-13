@@ -123,6 +123,41 @@ inline proto_packet::Error TimeFieldsBuf::set_five(proto_packet::Duration value)
     return proto_packet::codec::set_fixed<proto_packet::codec::DurationCodec>(encoded_, 28, value);
 }
 
+inline proto_packet::Error TimeFieldsViewMut::set_one(proto_packet::Nanotime value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::NanotimeCodec>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_two(proto_packet::Microtime value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::MicrotimeCodec>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_three(proto_packet::Millitime value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::MillitimeCodec>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_four(proto_packet::Date value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::DateCodec>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_five(proto_packet::Duration value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::DurationCodec>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {

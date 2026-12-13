@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.MessageReader;
 import io.github.protopacket.codec.Messages;
@@ -222,6 +223,17 @@ public final class FloatMessage implements Packet, Comparable<FloatMessage>, Flo
     public FloatMessage withoutThree() {
         this.clearThree();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Float128 value) {
+        this.three = Edits.withElement(this.three, index, value);
     }
 
     /**

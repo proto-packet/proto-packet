@@ -90,6 +90,28 @@ export interface ArrayFieldsView {
   readonly eight?: pp.ListView<Uint8Array> | undefined;
 }
 
+/** The fields of {@link ArrayFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ArrayFieldsViewMut extends ArrayFieldsView {
+  /** An array of fixed-size elements. */
+  get one(): pp.ListView<number>;
+  set one(value: number[]);
+
+  /** An array of `bool` elements. */
+  get two(): pp.ListView<boolean>;
+  set two(value: boolean[]);
+
+  /** An array of structs. */
+  get three(): pp.ListView<PointView>;
+  set three(value: Point[]);
+
+  /** An array of arrays. */
+  get four(): pp.ListView<Uint8Array>;
+  set four(value: Uint8Array[]);
+
+  /** An optional array. */
+  five?: pp.ListView<number> | undefined;
+}
+
 /** A ref of an encoded {@link ArrayFields}, which reads each field when it is got. */
 export declare class ArrayFieldsRef extends pp.PacketRef<ArrayFields> implements ArrayFieldsView {
   protected get $type(): pp.Struct<ArrayFields, ArrayFieldsRef>;
@@ -135,6 +157,42 @@ export declare class ArrayFieldsMut extends ArrayFieldsRef {
 
   get five(): pp.ListView<number> | undefined;
   set five(value: pp.Build<number[]> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `one` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: number): void;
+
+  /**
+   * Sets the element at the `index` of the `two` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: boolean): void;
+
+  /**
+   * Sets the element at the `index` of the `three` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: pp.Build<Point>): void;
+
+  /**
+   * Sets the element at the `index` of the `four` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: Uint8Array): void;
+
+  /**
+   * Sets the element at the `index` of the `five` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFiveAt(index: number, value: number): void;
 }
 
 /** A buf of an encoded {@link ArrayFields}, which owns its bytes & sets each field. */
@@ -150,4 +208,26 @@ export declare class ArrayFieldsBuf extends ArrayFieldsMut {
 
   get eight(): pp.ListView<Uint8Array> | undefined;
   set eight(value: pp.Build<Uint8Array[]> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: pp.Build<number[]>): void;
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: string): void;
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setEightAt(index: number, value: Uint8Array): void;
 }

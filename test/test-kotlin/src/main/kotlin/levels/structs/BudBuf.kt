@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Bud]: its bytes, which its setters rewrite. */
-class BudBuf private constructor(private var bytes_: ByteArray) : BudView {
+class BudBuf private constructor(private var bytes_: ByteArray) : BudView, BudViewMut {
     override val leaf: LeafRef?
         get() = asRef().leaf
 
@@ -22,7 +22,7 @@ class BudBuf private constructor(private var bytes_: ByteArray) : BudView {
      *
      * A `null` clears it.
      */
-    fun setLeaf(leaf: Source<Leaf>?) {
+    override fun setLeaf(leaf: Source<Leaf>?) {
         if (leaf == null) {
             Structs.clear(bytes_, 0, 4)
             Structs.setBit(bytes_, 4, 0, false)

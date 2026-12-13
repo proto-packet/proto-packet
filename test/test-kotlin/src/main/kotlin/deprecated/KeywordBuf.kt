@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Keyword]: its bytes, which its setters rewrite. */
-class KeywordBuf private constructor(private var bytes_: ByteArray) : KeywordView {
+class KeywordBuf private constructor(private var bytes_: ByteArray) : KeywordView, KeywordViewMut {
     override val deprecated_: Boolean
         get() = asRef().deprecated_
 
@@ -18,7 +18,7 @@ class KeywordBuf private constructor(private var bytes_: ByteArray) : KeywordVie
     fun asRef(): KeywordRef = KeywordRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `deprecated_` field. */
-    fun setDeprecated_(deprecated_: Boolean) {
+    override fun setDeprecated_(deprecated_: Boolean) {
         Structs.setBit(bytes_, 0, 0, deprecated_)
     }
 

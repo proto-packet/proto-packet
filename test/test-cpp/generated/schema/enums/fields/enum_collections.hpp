@@ -73,6 +73,10 @@ proto_packet::Error EnumCollectionsMut::set_two(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error EnumCollectionsMut::set_two_at(std::size_t index, ::enums::colors::Color value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_, 0, index, value);
+}
+
 template <typename S>
 proto_packet::Error EnumCollectionsMut::set_four(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_, 6, value, 10, 1U);
@@ -80,6 +84,10 @@ proto_packet::Error EnumCollectionsMut::set_four(const S& value) {
 
 inline void EnumCollectionsMut::clear_four() {
     proto_packet::codec::clear_fixed(encoded_, 6, 4, 10, 1U);
+}
+
+inline proto_packet::Error EnumCollectionsMut::set_four_at(std::size_t index, ::enums::colors::Level value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_, 6, index, value, 10, 1U);
 }
 
 inline proto_packet::Result<EnumCollectionsBuf> EnumCollectionsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
@@ -100,14 +108,30 @@ proto_packet::Error EnumCollectionsBuf::set_one(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_, 11, 2, 0, value);
 }
 
+inline proto_packet::Error EnumCollectionsBuf::set_one_at(std::size_t index, ::enums::colors::Color value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(proto_packet::codec::TailField(encoded_, 11, 2, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error EnumCollectionsBuf::set_two(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error EnumCollectionsBuf::set_two_at(std::size_t index, ::enums::colors::Color value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_, 0, index, value);
+}
+
 template <typename S>
 proto_packet::Error EnumCollectionsBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_, 11, 2, 1, value);
+}
+
+inline proto_packet::Error EnumCollectionsBuf::set_three_entry(::enums::colors::Level key, ::enums::colors::Color value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(proto_packet::codec::TailField(encoded_, 11, 2, 1), key, value);
+}
+
+inline proto_packet::Result<bool> EnumCollectionsBuf::remove_three_entry(::enums::colors::Level key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(proto_packet::codec::TailField(encoded_, 11, 2, 1), key);
 }
 
 template <typename S>
@@ -117,6 +141,48 @@ proto_packet::Error EnumCollectionsBuf::set_four(const S& value) {
 
 inline void EnumCollectionsBuf::clear_four() {
     proto_packet::codec::clear_fixed(encoded_, 6, 4, 10, 1U);
+}
+
+inline proto_packet::Error EnumCollectionsBuf::set_four_at(std::size_t index, ::enums::colors::Level value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_, 6, index, value, 10, 1U);
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsViewMut::set_two(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error EnumCollectionsViewMut::set_two_at(std::size_t index, ::enums::colors::Color value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(native_->two, index, value);
+    }
+    return encoded_.set_two_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error EnumCollectionsViewMut::set_four(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline void EnumCollectionsViewMut::clear_four() {
+    if (native_ != nullptr) {
+        native_->four.reset();
+        return;
+    }
+    encoded_.clear_four();
+}
+
+inline proto_packet::Error EnumCollectionsViewMut::set_four_at(std::size_t index, ::enums::colors::Level value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(native_->four, index, value);
+    }
+    return encoded_.set_four_at(index, value);
 }
 
 } // namespace enums::fields

@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Scalars;
@@ -28,7 +29,7 @@ import java.util.Set;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class FloatFieldsMut implements FloatFieldsView {
+public final class FloatFieldsMut implements FloatFieldsView, FloatFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -215,6 +216,18 @@ public final class FloatFieldsMut implements FloatFieldsView {
         Writer writer = new Writer();
         SIX_ENCODER.encode(six, writer);
         Structs.put(this.bytes, this.start + 36, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code six}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setSixAt(int index, Float128 value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, this.start + 36 + 16 * index, Scalars.F128, value);
     }
 
     /**

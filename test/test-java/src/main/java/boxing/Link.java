@@ -28,7 +28,7 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class Link implements Packet, Comparable<Link>, LinkView {
+public final class Link implements Packet, Comparable<Link>, LinkView, LinkViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

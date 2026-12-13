@@ -39,6 +39,15 @@ export interface Vec3View {
   readonly setY: number;
 }
 
+/** The fields of {@link Vec3}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface Vec3ViewMut extends Vec3View {
+  /** A field renamed in JavaScript. */
+  first: number;
+
+  /** A field in snake case. */
+  setY: number;
+}
+
 /** A ref of an encoded {@link Vec3}, which reads each field when it is got. */
 export declare class Vec3Ref extends pp.PacketRef<Vec3> implements Vec3View {
   protected get $type(): pp.Struct<Vec3, Vec3Ref>;
@@ -96,6 +105,15 @@ export interface MapView {
 
   /** A field named like the constructor of every object. */
   readonly constructor_: number;
+}
+
+/** The fields of {@link Map_}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface MapViewMut extends MapView {
+  /** A field named like a member of every object. */
+  toString_: number;
+
+  /** A field named like the constructor of every object. */
+  constructor_: number;
 }
 
 /** A ref of an encoded {@link Map_}, which reads each field when it is got. */
@@ -372,6 +390,12 @@ export declare const C: pp.Struct<C, CRef>;
 export interface CView {
   /** A field. */
   readonly value: number;
+}
+
+/** The fields of {@link C}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface CViewMut extends CView {
+  /** A field. */
+  value: number;
 }
 
 /** A ref of an encoded {@link C}, which reads each field when it is got. */

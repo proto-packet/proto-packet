@@ -62,8 +62,18 @@ proto_packet::Error OddArraysMut::set_flags(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error OddArraysMut::set_flags_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(encoded_, 0, index, value);
+}
+
+template <typename S>
 proto_packet::Error OddArraysMut::set_empties(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_, 2, value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysMut::set_empties_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_, 2, index, value);
 }
 
 inline proto_packet::Error OddArraysMut::set_last(bool value) {
@@ -89,12 +99,61 @@ proto_packet::Error OddArraysBuf::set_flags(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error OddArraysBuf::set_flags_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(encoded_, 0, index, value);
+}
+
+template <typename S>
 proto_packet::Error OddArraysBuf::set_empties(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_, 2, value);
 }
 
+template <typename S>
+proto_packet::Error OddArraysBuf::set_empties_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_, 2, index, value);
+}
+
 inline proto_packet::Error OddArraysBuf::set_last(bool value) {
     return proto_packet::codec::set_bit(encoded_, 2, 1U, value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysViewMut::set_flags(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(native_->flags, value);
+    }
+    return encoded_.set_flags(value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysViewMut::set_flags_at(std::size_t index, const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(native_->flags, index, value);
+    }
+    return encoded_.set_flags_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysViewMut::set_empties(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(native_->empties, value);
+    }
+    return encoded_.set_empties(value);
+}
+
+template <typename S>
+proto_packet::Error OddArraysViewMut::set_empties_at(std::size_t index, const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(native_->empties, index, value);
+    }
+    return encoded_.set_empties_at(index, value);
+}
+
+inline proto_packet::Error OddArraysViewMut::set_last(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->last, value);
+    }
+    return encoded_.set_last(value);
 }
 
 } // namespace structs::layout

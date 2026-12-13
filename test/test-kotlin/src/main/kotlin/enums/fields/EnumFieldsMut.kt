@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : EnumFieldsView {
+) : EnumFieldsView, EnumFieldsViewMut {
     override val one: Color
         get() = asRef().one
 
@@ -52,7 +52,7 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Color) {
+    override fun setOne(one: Color) {
         val writer: Writer = Writer()
         writer.writeShort(one.tagNumber())
         Structs.put(bytes_, start_, writer)
@@ -63,7 +63,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Color?) {
+    override fun setTwo(two: Color?) {
         if (two == null) {
             Structs.putShort(bytes_, start_ + 2, 0)
         } else {
@@ -74,12 +74,12 @@ private constructor(
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Byte) {
+    override fun setThree(three: Byte) {
         Structs.putByte(bytes_, start_ + 4, three.toInt())
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Level) {
+    override fun setFour(four: Level) {
         val writer: Writer = Writer()
         writer.writeShort(four.tagNumber())
         Structs.put(bytes_, start_ + 5, writer)

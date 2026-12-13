@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Wide]: its bytes, which its setters rewrite. */
-class WideBuf private constructor(private var bytes_: ByteArray) : WideView {
+class WideBuf private constructor(private var bytes_: ByteArray) : WideView, WideViewMut {
     override val x: Double
         get() = asRef().x
 
@@ -21,12 +21,12 @@ class WideBuf private constructor(private var bytes_: ByteArray) : WideView {
     fun asRef(): WideRef = WideRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `x` field. */
-    fun setX(x: Double) {
+    override fun setX(x: Double) {
         Structs.putDouble(bytes_, 0, x)
     }
 
     /** Sets the `y` field. */
-    fun setY(y: Double) {
+    override fun setY(y: Double) {
         Structs.putDouble(bytes_, 8, y)
     }
 

@@ -9,8 +9,10 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 
@@ -25,7 +27,7 @@ import java.util.Optional;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class EnumCollectionsMut implements EnumCollectionsView {
+public final class EnumCollectionsMut implements EnumCollectionsView, EnumCollectionsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -113,6 +115,18 @@ public final class EnumCollectionsMut implements EnumCollectionsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Color value) {
+        Objects.checkIndex(index, 3);
+        Edits.putElement(this.bytes, this.start + 2 * index, Color.CODEC, value);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -130,6 +144,18 @@ public final class EnumCollectionsMut implements EnumCollectionsView {
     public void clearFour() {
         Structs.clear(this.bytes, this.start + 6, 4);
         Structs.setBit(this.bytes, this.start + 10, 0, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFourAt(int index, Level value) {
+        Edits.checkIndex(Read.bit(this.bytes, this.start + 10, 0), index, 2);
+        Edits.putElement(this.bytes, this.start + 6 + 2 * index, Level.CODEC, value);
     }
 
     /**

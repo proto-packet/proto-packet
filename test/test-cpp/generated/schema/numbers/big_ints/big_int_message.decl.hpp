@@ -130,12 +130,21 @@ public:
     /// Clears the `two` field, so it is absent.
     void clear_two();
 
+    /// Sets the element at the `index` of the `two` field.
+    proto_packet::Error set_two_at(std::size_t index, proto_packet::BigIntRef value);
+
     /// Sets the `three` field.
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
     /// Clears the `three` field, so it is absent.
     void clear_three();
+
+    /// Sets the value of the `key` of the `three` field.
+    proto_packet::Error set_three_entry(proto_packet::BigIntRef key, std::string_view value);
+
+    /// Removes the `key` from the `three` field. Gets if it was in the map.
+    proto_packet::Result<bool> remove_three_entry(proto_packet::BigIntRef key);
 
 private:
     friend class proto_packet::Result<BigIntMessageBuf>;

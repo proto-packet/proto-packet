@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Floats;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.MessageReader;
@@ -375,6 +376,17 @@ public final class VersionTwo implements Packet, Comparable<VersionTwo>, Version
     public VersionTwo withoutNotes() {
         this.clearNotes();
         return this;
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code notes}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setNotesAt(int index, String value) {
+        this.notes = Edits.withElement(this.notes, index, value);
     }
 
     /**

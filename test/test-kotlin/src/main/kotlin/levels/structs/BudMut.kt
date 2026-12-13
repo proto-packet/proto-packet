@@ -21,7 +21,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BudView {
+) : BudView, BudViewMut {
     override val leaf: LeafRef?
         get() = asRef().leaf
 
@@ -46,7 +46,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setLeaf(leaf: Source<Leaf>?) {
+    override fun setLeaf(leaf: Source<Leaf>?) {
         if (leaf == null) {
             Structs.clear(bytes_, start_, 4)
             Structs.setBit(bytes_, start_ + 4, 0, false)

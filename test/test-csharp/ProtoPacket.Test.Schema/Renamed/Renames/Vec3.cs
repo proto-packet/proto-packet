@@ -28,7 +28,7 @@ namespace ProtoPacket.Renamed.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Vec3>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Vec3>, global::ProtoPacket.Renamed.Renames.IVec3View
+public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket.Renamed.Renames.Vec3>, global::System.IComparable<global::ProtoPacket.Renamed.Renames.Vec3>, global::ProtoPacket.Renamed.Renames.IVec3View, global::ProtoPacket.Renamed.Renames.IVec3ViewMut
 {
     /// <summary>
     /// A field renamed in C#.
@@ -48,6 +48,21 @@ public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket
     uint global::ProtoPacket.Renamed.Renames.IVec3View.First => First;
     uint global::ProtoPacket.Renamed.Renames.IVec3View.ToJson_ => ToJson_;
     byte global::ProtoPacket.Renamed.Renames.IVec3View.FooBar => FooBar;
+
+    void global::ProtoPacket.Renamed.Renames.IVec3ViewMut.SetFirst(uint value)
+    {
+        First = value;
+    }
+
+    void global::ProtoPacket.Renamed.Renames.IVec3ViewMut.SetToJson_(uint value)
+    {
+        ToJson_ = value;
+    }
+
+    void global::ProtoPacket.Renamed.Renames.IVec3ViewMut.SetFooBar(byte value)
+    {
+        FooBar = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -421,7 +436,7 @@ public readonly struct Vec3Ref : global::ProtoPacket.Renamed.Renames.IVec3View
 /// <summary>
 /// A buffer of an encoded <see cref="Vec3"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class Vec3Buf : global::ProtoPacket.Renamed.Renames.IVec3View
+public sealed class Vec3Buf : global::ProtoPacket.Renamed.Renames.IVec3View, global::ProtoPacket.Renamed.Renames.IVec3ViewMut
 {
     private byte[] _bytes;
 
@@ -535,7 +550,7 @@ public sealed class Vec3Buf : global::ProtoPacket.Renamed.Renames.IVec3View
 /// <summary>
 /// A mutable ref of an encoded <see cref="Vec3"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct Vec3Mut
+public readonly struct Vec3Mut : global::ProtoPacket.Renamed.Renames.IVec3ViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -673,4 +688,25 @@ public interface IVec3View
     /// A field with a mixed-case name, renamed to snake case in C#.
     /// </summary>
     byte FooBar { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Vec3"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IVec3ViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFirst(uint value);
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetToJson_(uint value);
+
+    /// <summary>
+    /// Sets the <c>fooBar</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFooBar(byte value);
 }

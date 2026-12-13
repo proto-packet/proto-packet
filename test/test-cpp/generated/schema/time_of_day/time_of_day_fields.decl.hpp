@@ -135,7 +135,12 @@ public:
     template <typename S>
     proto_packet::Error set_four(const S& value);
 
+    /// Sets the element at the `index` of the `four` field, in place.
+    proto_packet::Error set_four_at(std::size_t index, proto_packet::TimeOfDay value);
+
 private:
+    friend class TimeOfDayFieldsViewMut;
+
     friend class proto_packet::Result<TimeOfDayFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -195,13 +200,23 @@ public:
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Sets the element at the `index` of the `three` field.
+    proto_packet::Error set_three_at(std::size_t index, proto_packet::TimeOfDay value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
 
+    /// Sets the element at the `index` of the `four` field, in place.
+    proto_packet::Error set_four_at(std::size_t index, proto_packet::TimeOfDay value);
+
     /// Sets the `five` field.
     template <typename S>
     proto_packet::Error set_five(const S& value);
+
+    /// Sets the element at the `index` of the `five` field.
+    template <typename S>
+    proto_packet::Error set_five_at(std::size_t index, const S& value);
 
 private:
     friend class proto_packet::Result<TimeOfDayFieldsBuf>;
@@ -210,6 +225,43 @@ private:
     TimeOfDayFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `TimeOfDayFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class TimeOfDayFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    TimeOfDayFieldsViewMut(TimeOfDayFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    TimeOfDayFieldsViewMut(TimeOfDayFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    TimeOfDayFieldsViewMut(TimeOfDayFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::TimeOfDay value);
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::TimeOfDay value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `four` field.
+    template <typename S>
+    proto_packet::Error set_four(const S& value);
+
+    /// Sets the element at the `index` of the `four` field, in place.
+    proto_packet::Error set_four_at(std::size_t index, proto_packet::TimeOfDay value);
+
+private:
+    TimeOfDayFields* native_ = nullptr;
+    TimeOfDayFieldsMut encoded_;
 };
 
 /// The fields of a `TimeOfDayFields` to encode, whose values can be borrowed.

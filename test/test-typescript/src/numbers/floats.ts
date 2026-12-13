@@ -75,6 +75,15 @@ export interface HalvesView {
   readonly b: number;
 }
 
+/** The fields of {@link Halves}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface HalvesViewMut extends HalvesView {
+  /** The first value. */
+  a: number;
+
+  /** The second value. */
+  b: number;
+}
+
 /** A ref of an encoded {@link Halves}, which reads each field when it is got. */
 export class HalvesRef extends pp.PacketRef<Halves> implements HalvesView {
   protected override get $type(): pp.Struct<Halves, HalvesRef> {
@@ -182,6 +191,15 @@ export interface QuadsView {
 
   /** The second value. */
   readonly b: pp.Float128;
+}
+
+/** The fields of {@link Quads}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface QuadsViewMut extends QuadsView {
+  /** The first value. */
+  a: pp.Float128;
+
+  /** The second value. */
+  b: pp.Float128;
 }
 
 /** A ref of an encoded {@link Quads}, which reads each field when it is got. */
@@ -469,6 +487,25 @@ export interface FloatFieldsView {
   readonly ten: pp.ListView<QuadsView>;
 }
 
+/** The fields of {@link FloatFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FloatFieldsViewMut extends FloatFieldsView {
+  /** An `f16` field. */
+  one: number;
+
+  /** An `f128` field. */
+  two: pp.Float128;
+
+  /** An optional `f16` field. */
+  three?: number | undefined;
+
+  /** An optional `f128` field. */
+  four?: pp.Float128 | undefined;
+
+  /** An array of `f128` values. */
+  get six(): pp.ListView<pp.Float128>;
+  set six(value: pp.Float128[]);
+}
+
 /** A ref of an encoded {@link FloatFields}, which reads each field when it is got. */
 export class FloatFieldsRef extends pp.PacketRef<FloatFields> implements FloatFieldsView {
   protected override get $type(): pp.Struct<FloatFields, FloatFieldsRef> {
@@ -567,6 +604,15 @@ export class FloatFieldsMut extends FloatFieldsRef {
   override set six(value: pp.Build<pp.Float128[]>) {
     this.$setBytes(36, array2F128, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `six` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: pp.Float128): void {
+    this.$setElement(36, array2F128, index, value);
+  }
 }
 
 /** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
@@ -614,6 +660,53 @@ export class FloatFieldsBuf extends FloatFieldsMut {
 
   override set ten(value: pp.Build<Quads[]>) {
     this.$setTail(69, 4, 4, listQuads, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: number): void {
+    this.$editTail(69, 4, 0, pp.listWithElement(listF16, index, value));
+  }
+
+  /** Adds the `value` to the `seven` field, & gets if it wasn't in the set. */
+  addSevenElement(value: number): boolean {
+    return this.$editTail(69, 4, 1, pp.setWithElement(setF16, value));
+  }
+
+  /** Removes the `value` from the `seven` field, & gets if it was in the set. */
+  removeSevenElement(value: number): boolean {
+    return this.$editTail(69, 4, 1, pp.setWithoutElement(setF16, value));
+  }
+
+  /** Sets the value of the `key` of the `eight` field. */
+  setEightEntry(key: pp.Float128, value: number): void {
+    this.$editTail(69, 4, 2, pp.mapWithEntry(mapF128F16, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `eight` field, & gets if it was in the map. */
+  removeEightEntry(key: pp.Float128): boolean {
+    return this.$editTail(69, 4, 2, pp.mapWithoutEntry(mapF128F16, key));
+  }
+
+  /**
+   * Sets the element at the `index` of the `nine` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setNineAt(index: number, value: pp.Build<Halves>): void {
+    this.$editTail(69, 4, 3, pp.listWithElement(listHalves, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `ten` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTenAt(index: number, value: pp.Build<Quads>): void {
+    this.$editTail(69, 4, 4, pp.listWithElement(listQuads, index, value));
   }
 }
 
@@ -798,6 +891,16 @@ export class FloatMessageBuf extends FloatMessageRef {
 
   override set three(value: pp.Build<pp.Float128[]> | undefined) {
     this.$set(3, listF128, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setThreeAt(index: number, value: pp.Float128): void {
+    this.$edit(3, pp.listWithElement(listF128, index, value));
   }
 }
 

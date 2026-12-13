@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Scalars
@@ -15,9 +16,11 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Float128
 import io.github.protopacket.types.Float16
+import java.util.Objects
 
 /** A buf of a [FloatFields]: its bytes, which its setters rewrite. */
-class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatFieldsView {
+class FloatFieldsBuf private constructor(private var bytes_: ByteArray) :
+    FloatFieldsView, FloatFieldsViewMut {
     override val one: Float16
         get() = asRef().one
 
@@ -52,14 +55,14 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
     fun asRef(): FloatFieldsRef = FloatFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Float16) {
+    override fun setOne(one: Float16) {
         val writer: Writer = Writer()
         Scalars.F16.encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Float128) {
+    override fun setTwo(two: Float128) {
         val writer: Writer = Writer()
         Scalars.F128.encode(two, writer)
         Structs.put(bytes_, 2, writer)
@@ -70,7 +73,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
      *
      * A `null` clears it.
      */
-    fun setThree(three: Float16?) {
+    override fun setThree(three: Float16?) {
         if (three == null) {
             Structs.clear(bytes_, 18, 2)
             Structs.setBit(bytes_, 68, 0, false)
@@ -87,7 +90,7 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
      *
      * A `null` clears it.
      */
-    fun setFour(four: Float128?) {
+    override fun setFour(four: Float128?) {
         if (four == null) {
             Structs.clear(bytes_, 20, 16)
             Structs.setBit(bytes_, 68, 1, false)
@@ -106,11 +109,38 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
         bytes_ = Structs.setEntry(bytes_, 69, 4, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `five` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setFiveAt(index: Int, value: Float16) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 0, bytes_.size),
+                Scalars.F16,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 0, writer)
+    }
+
     /** Sets the `six` field. */
-    fun setSix(six: List<Float128>) {
+    override fun setSix(six: List<Float128>) {
         val writer: Writer = Writer()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, 36, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setSixAt(index: Int, value: Float128) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, 36 + 16 * index, Scalars.F128, value)
     }
 
     /** Sets the `seven` field. */
@@ -120,11 +150,65 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
         bytes_ = Structs.setEntry(bytes_, 69, 4, 1, writer)
     }
 
+    /** Adds the `value` to the `seven` field. Returns if it wasn't in the set. */
+    fun addSevenElement(value: Float16): Boolean {
+        val writer: Writer =
+            Edits.setWithElement(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 1, bytes_.size),
+                Scalars.F16,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 1, writer)
+        return true
+    }
+
+    /** Removes the `value` from the `seven` field. Returns if it was in the set. */
+    fun removeSevenElement(value: Float16): Boolean {
+        val writer: Writer =
+            Edits.setWithoutElement(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 1, bytes_.size),
+                Scalars.F16,
+                value,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 1, writer)
+        return true
+    }
+
     /** Sets the `eight` field. */
     fun setEight(eight: Map<out Float128, Float16>) {
         val writer: Writer = Writer()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 69, 4, 2, writer)
+    }
+
+    /** Sets the value of the `key` of the `eight` field. */
+    fun setEightEntry(key: Float128, value: Float16) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 2, bytes_.size),
+                Scalars.F128,
+                Scalars.F16,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 2, writer)
+    }
+
+    /** Removes the `key` from the `eight` field. Returns if it was in the map. */
+    fun removeEightEntry(key: Float128): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 2, bytes_.size),
+                Scalars.F128,
+                Scalars.F16,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 2, writer)
+        return true
     }
 
     /** Sets the `nine` field. */
@@ -134,10 +218,44 @@ class FloatFieldsBuf private constructor(private var bytes_: ByteArray) : FloatF
         bytes_ = Structs.setEntry(bytes_, 69, 4, 3, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `nine` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setNineAt(index: Int, value: Halves) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 3, bytes_.size),
+                Halves.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 3, writer)
+    }
+
     /** Sets the `ten` field. */
     fun setTen(ten: List<Source<Quads>>) {
         val writer: Writer = Writer()
         TEN_ENCODER.encode(ten, writer)
+        bytes_ = Structs.setEntry(bytes_, 69, 4, 4, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `ten` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTenAt(index: Int, value: Quads) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 69, 4, 4, bytes_.size),
+                Quads.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 69, 4, 4, writer)
     }
 

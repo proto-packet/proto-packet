@@ -12,10 +12,12 @@ import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 import io.github.protopacket.types.ByteList;
 
+import java.util.Objects;
+
 /**
  * A buf of a {@link LargeStruct}: its bytes, which its setters rewrite.
  */
-public final class LargeStructBuf implements LargeStructView {
+public final class LargeStructBuf implements LargeStructView, LargeStructViewMut {
     private byte[] bytes;
     private static final Encoder<ByteList> LARGE_ENCODER = Lists.u8List(4194304);
 
@@ -70,6 +72,18 @@ public final class LargeStructBuf implements LargeStructView {
         Writer writer = new Writer();
         LARGE_ENCODER.encode(large, writer);
         Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code large}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setLargeAt(int index, byte value) {
+        Objects.checkIndex(index, 4194304);
+        Structs.putByte(this.bytes, 1 * index, value);
     }
 
     /**

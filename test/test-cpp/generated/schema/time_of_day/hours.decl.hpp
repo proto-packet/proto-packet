@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_closes(proto_packet::TimeOfDay value);
 
 private:
+    friend class HoursViewMut;
+
     friend class proto_packet::Result<HoursMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     HoursBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Hours`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class HoursViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    HoursViewMut(Hours& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    HoursViewMut(HoursMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    HoursViewMut(HoursBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `opens` field.
+    proto_packet::Error set_opens(proto_packet::TimeOfDay value);
+
+    /// Sets the `closes` field.
+    proto_packet::Error set_closes(proto_packet::TimeOfDay value);
+
+private:
+    Hours* native_ = nullptr;
+    HoursMut encoded_;
 };
 
 } // namespace time_of_day

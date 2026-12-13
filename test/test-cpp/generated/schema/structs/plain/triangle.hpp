@@ -54,6 +54,11 @@ proto_packet::Error TriangleMut::set_corners(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error TriangleMut::set_corners_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(encoded_, 0, index, value);
+}
+
+template <typename S>
 proto_packet::Error TriangleMut::set_normal(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_, 36, value);
 }
@@ -77,8 +82,37 @@ proto_packet::Error TriangleBuf::set_corners(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error TriangleBuf::set_corners_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(encoded_, 0, index, value);
+}
+
+template <typename S>
 proto_packet::Error TriangleBuf::set_normal(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_, 36, value);
+}
+
+template <typename S>
+proto_packet::Error TriangleViewMut::set_corners(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(native_->corners, value);
+    }
+    return encoded_.set_corners(value);
+}
+
+template <typename S>
+proto_packet::Error TriangleViewMut::set_corners_at(std::size_t index, const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(native_->corners, index, value);
+    }
+    return encoded_.set_corners_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error TriangleViewMut::set_normal(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::structs::plain::Vector>>(native_->normal, value);
+    }
+    return encoded_.set_normal(value);
 }
 
 } // namespace structs::plain

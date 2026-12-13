@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : HalvesView {
+) : HalvesView, HalvesViewMut {
     override val a: Float16
         get() = asRef().a
 
@@ -46,14 +46,14 @@ private constructor(
     }
 
     /** Sets the `a` field. */
-    fun setA(a: Float16) {
+    override fun setA(a: Float16) {
         val writer: Writer = Writer()
         Scalars.F16.encode(a, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `b` field. */
-    fun setB(b: Float16) {
+    override fun setB(b: Float16) {
         val writer: Writer = Writer()
         Scalars.F16.encode(b, writer)
         Structs.put(bytes_, start_ + 2, writer)

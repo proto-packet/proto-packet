@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
@@ -18,11 +19,12 @@ import structs.empty.Empty;
 import structs.empty.EmptyRef;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * A buf of a {@link OddArrays}: its bytes, which its setters rewrite.
  */
-public final class OddArraysBuf implements OddArraysView {
+public final class OddArraysBuf implements OddArraysView, OddArraysViewMut {
     private byte[] bytes;
     private static final Encoder<List<BooleanList>> FLAGS_ENCODER =
             Containers.array(Lists.boolList(3), 2);
@@ -93,14 +95,38 @@ public final class OddArraysBuf implements OddArraysView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code flags}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFlagsAt(int index, BooleanList value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 1 * index, Lists.boolList(3), value);
+    }
+
+    /**
      * Sets {@code empties}.
      *
      * @param empties the value
      */
-    public void setEmpties(List<? extends Source<Empty>> empties) {
+    public void setEmpties(List<Empty> empties) {
         Writer writer = new Writer();
         EMPTIES_ENCODER.encode(empties, writer);
         Structs.put(this.bytes, 2, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code empties}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEmptiesAt(int index, Empty value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, 2 + 0 * index, Empty.CODEC, value);
     }
 
     /**

@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : WideView {
+) : WideView, WideViewMut {
     override val x: Double
         get() = asRef().x
 
@@ -44,12 +44,12 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    fun setX(x: Double) {
+    override fun setX(x: Double) {
         Structs.putDouble(bytes_, start_, x)
     }
 
     /** Sets the `y` field. */
-    fun setY(y: Double) {
+    override fun setY(y: Double) {
         Structs.putDouble(bytes_, start_ + 8, y)
     }
 

@@ -19,7 +19,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class LargeStructMut implements LargeStructView {
+public final class LargeStructMut implements LargeStructView, LargeStructViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -80,6 +80,18 @@ public final class LargeStructMut implements LargeStructView {
         Writer writer = new Writer();
         LARGE_ENCODER.encode(large, writer);
         Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code large}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setLargeAt(int index, byte value) {
+        Objects.checkIndex(index, 4194304);
+        Structs.putByte(this.bytes, this.start + 1 * index, value);
     }
 
     /**

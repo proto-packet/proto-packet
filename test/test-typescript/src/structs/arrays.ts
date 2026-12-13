@@ -215,6 +215,28 @@ export interface ArrayFieldsView {
   readonly eight?: pp.ListView<Uint8Array> | undefined;
 }
 
+/** The fields of {@link ArrayFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ArrayFieldsViewMut extends ArrayFieldsView {
+  /** An array of fixed-size elements. */
+  get one(): pp.ListView<number>;
+  set one(value: number[]);
+
+  /** An array of `bool` elements. */
+  get two(): pp.ListView<boolean>;
+  set two(value: boolean[]);
+
+  /** An array of structs. */
+  get three(): pp.ListView<PointView>;
+  set three(value: Point[]);
+
+  /** An array of arrays. */
+  get four(): pp.ListView<Uint8Array>;
+  set four(value: Uint8Array[]);
+
+  /** An optional array. */
+  five?: pp.ListView<number> | undefined;
+}
+
 /** A ref of an encoded {@link ArrayFields}, which reads each field when it is got. */
 export class ArrayFieldsRef extends pp.PacketRef<ArrayFields> implements ArrayFieldsView {
   protected override get $type(): pp.Struct<ArrayFields, ArrayFieldsRef> {
@@ -305,6 +327,52 @@ export class ArrayFieldsMut extends ArrayFieldsRef {
   override set five(value: pp.Build<number[]> | undefined) {
     this.$setOption(35, array4U16, value, 43, 0);
   }
+
+  /**
+   * Sets the element at the `index` of the `one` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: number): void {
+    this.$setElement(0, array3F32, index, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `two` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: boolean): void {
+    this.$setElement(12, array2Bool, index, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `three` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: pp.Build<Point>): void {
+    this.$setElement(13, array2Point, index, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `four` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: Uint8Array): void {
+    this.$setElement(29, array2Array3U8, index, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `five` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFiveAt(index: number, value: number): void {
+    this.$setElement(35, array4U16, index, value, 43, 0);
+  }
 }
 
 /** A buf of an encoded {@link ArrayFields}, which owns its bytes & sets each field. */
@@ -336,5 +404,33 @@ export class ArrayFieldsBuf extends ArrayFieldsMut {
 
   override set eight(value: pp.Build<Uint8Array[]> | undefined) {
     this.$setTail(44, 2, 2, array2Bytes, value, 43, 1);
+  }
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: pp.Build<number[]>): void {
+    this.$editTail(44, 2, 0, pp.listWithElement(listArray2U32, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: string): void {
+    this.$editTail(44, 2, 1, pp.listWithElement(array2String, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setEightAt(index: number, value: Uint8Array): void {
+    this.$editTail(44, 2, 2, pp.listWithElement(array2Bytes, index, value), 43, 1);
   }
 }

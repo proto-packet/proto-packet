@@ -195,3 +195,17 @@ func NewEmptyMut(b []byte) (EmptyMut, error) {
 func (m EmptyMut) Ref() EmptyRef {
 	return EmptyRef(m)
 }
+
+// EmptyViewMut sets the fixed-size fields of a [Empty], of its buf or of its mut.
+type EmptyViewMut interface {
+}
+
+// EmptyViewMutOf gets the view mut of the struct, which sets its fields.
+func EmptyViewMutOf(v *Empty) EmptyViewMut {
+	return nativeEmpty{v: v}
+}
+
+// nativeEmpty sets the fields of a [Empty], as a [EmptyViewMut].
+type nativeEmpty struct {
+	v *Empty
+}

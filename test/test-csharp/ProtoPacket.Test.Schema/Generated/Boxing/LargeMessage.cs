@@ -494,6 +494,16 @@ public sealed class LargeMessageBuf : global::ProtoPacket.Test.Boxing.ILargeMess
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 1);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>large</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetLargeAt(int index, byte value)
+    {
+        bool isPresent = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 1, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<byte, global::ProtoPacket.Codecs.U8Codec>(field.Span, isPresent ? 4194304 : 0, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 1, encoded);
+    }
 }
 
 /// <summary>

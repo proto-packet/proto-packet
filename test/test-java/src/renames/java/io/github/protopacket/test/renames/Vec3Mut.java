@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class Vec3Mut implements Vec3View {
+public final class Vec3Mut implements Vec3View, Vec3ViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

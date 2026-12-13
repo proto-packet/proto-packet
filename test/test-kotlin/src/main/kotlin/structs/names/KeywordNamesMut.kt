@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : KeywordNamesView {
+) : KeywordNamesView, KeywordNamesViewMut {
     override val option: Byte
         get() = asRef().option
 
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `option` field. */
-    fun setOption(option: Byte) {
+    override fun setOption(option: Byte) {
         Structs.putByte(bytes_, start_, option.toInt())
     }
 

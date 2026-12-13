@@ -71,6 +71,9 @@ export interface BigIntFieldsView {
   readonly six: pp.MapView<bigint, bigint>;
 }
 
+/** The fields of {@link BigIntFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface BigIntFieldsViewMut extends BigIntFieldsView {}
+
 /** A ref of an encoded {@link BigIntFields}, which reads each field when it is got. */
 export declare class BigIntFieldsRef extends pp.PacketRef<BigIntFields> implements BigIntFieldsView {
   protected get $type(): pp.Struct<BigIntFields, BigIntFieldsRef>;
@@ -119,6 +122,32 @@ export declare class BigIntFieldsBuf extends BigIntFieldsMut {
 
   get six(): pp.MapView<bigint, bigint>;
   set six(value: pp.Build<Map<bigint, bigint>>);
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: bigint): void;
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: bigint): void;
+
+  /** Adds the `value` to the `five` field, & gets if it wasn't in the set. */
+  addFiveElement(value: bigint): boolean;
+
+  /** Removes the `value` from the `five` field, & gets if it was in the set. */
+  removeFiveElement(value: bigint): boolean;
+
+  /** Sets the value of the `key` of the `six` field. */
+  setSixEntry(key: bigint, value: bigint): void;
+
+  /** Removes the entry of the `key` from the `six` field, & gets if it was in the map. */
+  removeSixEntry(key: bigint): boolean;
 }
 
 /**
@@ -196,6 +225,24 @@ export declare class BigIntMessageBuf extends BigIntMessageRef {
 
   get three(): pp.MapView<bigint, string> | undefined;
   set three(value: pp.Build<Map<bigint, string>> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setTwoAt(index: number, value: bigint): void;
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: bigint, value: string): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: bigint): boolean;
 }
 
 /**

@@ -107,9 +107,17 @@ proto_packet::Error ArrayFieldsMut::set_one(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error ArrayFieldsMut::set_one_at(std::size_t index, float value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_, 0, index, value);
+}
+
 template <typename S>
 proto_packet::Error ArrayFieldsMut::set_two(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_, 12, value);
+}
+
+inline proto_packet::Error ArrayFieldsMut::set_two_at(std::size_t index, bool value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_, 12, index, value);
 }
 
 template <typename S>
@@ -118,8 +126,17 @@ proto_packet::Error ArrayFieldsMut::set_three(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error ArrayFieldsMut::set_three_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(encoded_, 13, index, value);
+}
+
+template <typename S>
 proto_packet::Error ArrayFieldsMut::set_four(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_, 29, value);
+}
+
+inline proto_packet::Error ArrayFieldsMut::set_four_at(std::size_t index, std::span<const std::uint8_t, 3> value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_, 29, index, value);
 }
 
 template <typename S>
@@ -129,6 +146,10 @@ proto_packet::Error ArrayFieldsMut::set_five(const S& value) {
 
 inline void ArrayFieldsMut::clear_five() {
     proto_packet::codec::clear_fixed(encoded_, 35, 8, 43, 1U);
+}
+
+inline proto_packet::Error ArrayFieldsMut::set_five_at(std::size_t index, std::uint16_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(encoded_, 35, index, value, 43, 1U);
 }
 
 inline proto_packet::Result<ArrayFieldsBuf> ArrayFieldsBuf::from_bytes(std::vector<std::uint8_t> bytes) {
@@ -149,9 +170,17 @@ proto_packet::Error ArrayFieldsBuf::set_one(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_, 0, value);
 }
 
+inline proto_packet::Error ArrayFieldsBuf::set_one_at(std::size_t index, float value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_, 0, index, value);
+}
+
 template <typename S>
 proto_packet::Error ArrayFieldsBuf::set_two(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_, 12, value);
+}
+
+inline proto_packet::Error ArrayFieldsBuf::set_two_at(std::size_t index, bool value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_, 12, index, value);
 }
 
 template <typename S>
@@ -160,8 +189,17 @@ proto_packet::Error ArrayFieldsBuf::set_three(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_three_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(encoded_, 13, index, value);
+}
+
+template <typename S>
 proto_packet::Error ArrayFieldsBuf::set_four(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_, 29, value);
+}
+
+inline proto_packet::Error ArrayFieldsBuf::set_four_at(std::size_t index, std::span<const std::uint8_t, 3> value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_, 29, index, value);
 }
 
 template <typename S>
@@ -173,14 +211,27 @@ inline void ArrayFieldsBuf::clear_five() {
     proto_packet::codec::clear_fixed(encoded_, 35, 8, 43, 1U);
 }
 
+inline proto_packet::Error ArrayFieldsBuf::set_five_at(std::size_t index, std::uint16_t value) {
+    return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(encoded_, 35, index, value, 43, 1U);
+}
+
 template <typename S>
 proto_packet::Error ArrayFieldsBuf::set_six(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Array<proto_packet::codec::U32, 2>>>(encoded_, 44, 3, 0, value);
 }
 
 template <typename S>
+proto_packet::Error ArrayFieldsBuf::set_six_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Array<proto_packet::codec::U32, 2>>>(proto_packet::codec::TailField(encoded_, 44, 3, 0), index, value);
+}
+
+template <typename S>
 proto_packet::Error ArrayFieldsBuf::set_seven(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Array<proto_packet::codec::String, 2>>(encoded_, 44, 3, 1, value);
+}
+
+inline proto_packet::Error ArrayFieldsBuf::set_seven_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::String, 2>>(proto_packet::codec::TailField(encoded_, 44, 3, 1), index, value);
 }
 
 template <typename S>
@@ -190,6 +241,94 @@ proto_packet::Error ArrayFieldsBuf::set_eight(const S& value) {
 
 inline void ArrayFieldsBuf::clear_eight() {
     proto_packet::codec::clear_entry(encoded_, 44, 3, 2, 43, 2U);
+}
+
+inline proto_packet::Error ArrayFieldsBuf::set_eight_at(std::size_t index, proto_packet::Bytes value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::List<proto_packet::codec::U8>, 2>>(proto_packet::codec::TailField(encoded_, 44, 3, 2, 43, 2U), index, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsViewMut::set_one(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error ArrayFieldsViewMut::set_one_at(std::size_t index, float value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(native_->one, index, value);
+    }
+    return encoded_.set_one_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsViewMut::set_two(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error ArrayFieldsViewMut::set_two_at(std::size_t index, bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(native_->two, index, value);
+    }
+    return encoded_.set_two_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsViewMut::set_three(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsViewMut::set_three_at(std::size_t index, const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(native_->three, index, value);
+    }
+    return encoded_.set_three_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsViewMut::set_four(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline proto_packet::Error ArrayFieldsViewMut::set_four_at(std::size_t index, std::span<const std::uint8_t, 3> value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(native_->four, index, value);
+    }
+    return encoded_.set_four_at(index, value);
+}
+
+template <typename S>
+proto_packet::Error ArrayFieldsViewMut::set_five(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
+inline void ArrayFieldsViewMut::clear_five() {
+    if (native_ != nullptr) {
+        native_->five.reset();
+        return;
+    }
+    encoded_.clear_five();
+}
+
+inline proto_packet::Error ArrayFieldsViewMut::set_five_at(std::size_t index, std::uint16_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::set_native_element<proto_packet::codec::Array<proto_packet::codec::U16, 4>>(native_->five, index, value);
+    }
+    return encoded_.set_five_at(index, value);
 }
 
 } // namespace structs::arrays

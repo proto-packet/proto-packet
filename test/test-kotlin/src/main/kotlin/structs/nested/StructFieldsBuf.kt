@@ -12,7 +12,8 @@ import structs.types.SpecialTypes
 import structs.types.SpecialTypesRef
 
 /** A buf of a [StructFields]: its bytes, which its setters rewrite. */
-class StructFieldsBuf private constructor(private var bytes_: ByteArray) : StructFieldsView {
+class StructFieldsBuf private constructor(private var bytes_: ByteArray) :
+    StructFieldsView, StructFieldsViewMut {
     override val one: PointRef
         get() = asRef().one
 
@@ -29,7 +30,7 @@ class StructFieldsBuf private constructor(private var bytes_: ByteArray) : Struc
     fun asRef(): StructFieldsRef = StructFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Source<Point>) {
+    override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
         one.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
@@ -40,7 +41,7 @@ class StructFieldsBuf private constructor(private var bytes_: ByteArray) : Struc
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Source<Point>?) {
+    override fun setTwo(two: Source<Point>?) {
         if (two == null) {
             Structs.clear(bytes_, 8, 8)
             Structs.setBit(bytes_, 16, 0, false)

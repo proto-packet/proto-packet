@@ -29,7 +29,8 @@ impl CSharpGenerator {
         let mut class: Class = self
             .packet_class(type_path, type_ident)
             .with_modifier(Modifier::Sealed)
-            .with_base_type(names.view_path());
+            .with_base_type(names.view_path())
+            .with_base_type(names.view_mut_path());
         let is_deprecated: bool = type_dec.is_deprecated();
         self.add_docs(&mut class, &Docs::of_type(type_dec), None);
         self.add_obsolete(&mut class, is_deprecated);
@@ -40,14 +41,18 @@ impl CSharpGenerator {
         {
             class.add_property(property);
         }
-        self.add_class_members(&mut class, type_path, names.codec_path());
         let layout: StructLayout = StructLayout::new(context.layout(), structure);
+        for function in self.native_view_mut(context, &names, &fields, &layout) {
+            class.add_function(function);
+        }
+        self.add_class_members(&mut class, type_path, names.codec_path());
         let codec: Struct = self.gen_struct_codec(context, &fields, &layout, &names);
         let ref_struct: Struct = self.gen_struct_ref(context, &names, &fields, &layout);
         let buf: Class = self.gen_struct_buf(context, &names, &fields, &layout);
         let mut_struct: Struct = self.gen_struct_mut(context, &names, &fields, &layout);
         let builder: Struct = self.gen_struct_builder(context, &names, &fields, &layout);
         let view: Interface = self.gen_fields_view(context, &names, &fields);
+        let view_mut: Interface = self.gen_struct_view_mut(context, &names, &fields, &layout);
         vec![
             class.to_code(),
             self.with_obsolete(codec, is_deprecated).to_code(),
@@ -56,6 +61,7 @@ impl CSharpGenerator {
             self.with_obsolete(mut_struct, is_deprecated).to_code(),
             self.with_obsolete(builder, is_deprecated).to_code(),
             self.with_obsolete(view, is_deprecated).to_code(),
+            self.with_obsolete(view_mut, is_deprecated).to_code(),
         ]
     }
 

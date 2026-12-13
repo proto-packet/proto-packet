@@ -27,7 +27,7 @@ import io.github.protopacket.types.TimeOfDay;
  * }
  * }</pre>
  */
-public final class Hours implements Packet, Comparable<Hours>, HoursView {
+public final class Hours implements Packet, Comparable<Hours>, HoursView, HoursViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

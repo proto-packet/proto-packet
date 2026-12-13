@@ -11,7 +11,8 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Int128
 
 /** A buf of a [IntegerFields]: its bytes, which its setters rewrite. */
-class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : IntegerFieldsView {
+class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) :
+    IntegerFieldsView, IntegerFieldsViewMut {
     override val one: Byte
         get() = asRef().one
 
@@ -46,54 +47,54 @@ class IntegerFieldsBuf private constructor(private var bytes_: ByteArray) : Inte
     fun asRef(): IntegerFieldsRef = IntegerFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Byte) {
+    override fun setOne(one: Byte) {
         Structs.putByte(bytes_, 0, one.toInt())
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Short) {
+    override fun setTwo(two: Short) {
         Structs.putShort(bytes_, 1, two.toInt())
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Int) {
+    override fun setThree(three: Int) {
         Structs.putInt(bytes_, 3, three)
     }
 
     /** Sets the `four` field. */
-    fun setFour(four: Long) {
+    override fun setFour(four: Long) {
         Structs.putLong(bytes_, 7, four)
     }
 
     /** Sets the `five` field. */
-    fun setFive(five: Int128) {
+    override fun setFive(five: Int128) {
         val writer: Writer = Writer()
         writer.writeInt128(five)
         Structs.put(bytes_, 15, writer)
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: Byte) {
+    override fun setSix(six: Byte) {
         Structs.putByte(bytes_, 31, six.toInt())
     }
 
     /** Sets the `seven` field. */
-    fun setSeven(seven: Short) {
+    override fun setSeven(seven: Short) {
         Structs.putShort(bytes_, 32, seven.toInt())
     }
 
     /** Sets the `eight` field. */
-    fun setEight(eight: Int) {
+    override fun setEight(eight: Int) {
         Structs.putInt(bytes_, 34, eight)
     }
 
     /** Sets the `nine` field. */
-    fun setNine(nine: Long) {
+    override fun setNine(nine: Long) {
         Structs.putLong(bytes_, 38, nine)
     }
 
     /** Sets the `ten` field. */
-    fun setTen(ten: Int128) {
+    override fun setTen(ten: Int128) {
         val writer: Writer = Writer()
         writer.writeInt128(ten)
         Structs.put(bytes_, 46, writer)

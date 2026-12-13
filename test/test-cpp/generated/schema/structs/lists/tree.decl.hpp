@@ -97,6 +97,8 @@ public:
     proto_packet::Error set_value(std::uint32_t value);
 
 private:
+    friend class TreeViewMut;
+
     friend class proto_packet::Result<TreeMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -150,6 +152,10 @@ public:
     template <typename S>
     proto_packet::Error set_children(const S& value);
 
+    /// Sets the element at the `index` of the `children` field.
+    template <typename S>
+    proto_packet::Error set_children_at(std::size_t index, const S& value);
+
 private:
     friend class proto_packet::Result<TreeBuf>;
 
@@ -157,6 +163,30 @@ private:
     TreeBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Tree`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class TreeViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    TreeViewMut(Tree& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    TreeViewMut(TreeMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    TreeViewMut(TreeBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    Tree* native_ = nullptr;
+    TreeMut encoded_;
 };
 
 /// The fields of a `Tree` to encode, whose values can be borrowed.

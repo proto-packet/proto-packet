@@ -7,9 +7,11 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
@@ -26,12 +28,13 @@ import structs.types.SpecialTypesRef;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
 import java.util.UUID;
 
 /**
  * A buf of a {@link MapFields}: its bytes, which its setters rewrite.
  */
-public final class MapFieldsBuf implements MapFieldsView {
+public final class MapFieldsBuf implements MapFieldsView, MapFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<Map<? extends Integer, ? extends Long>> ONE_ENCODER =
             Encoders.map(Scalars.U32, Scalars.U64);
@@ -138,6 +141,45 @@ public final class MapFieldsBuf implements MapFieldsView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code one}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setOneEntry(int key, long value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 0, this.bytes.length),
+                        Scalars.U32,
+                        Scalars.U64,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 0, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code one}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeOneEntry(int key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 0, this.bytes.length),
+                        Scalars.U32,
+                        Scalars.U64,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 0, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
@@ -146,6 +188,45 @@ public final class MapFieldsBuf implements MapFieldsView {
         Writer writer = new Writer();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 1, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code two}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setTwoEntry(String key, String value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 1, this.bytes.length),
+                        Scalars.STRING,
+                        Scalars.STRING,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 1, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code two}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeTwoEntry(String key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 1, this.bytes.length),
+                        Scalars.STRING,
+                        Scalars.STRING,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 1, writer);
+        return true;
     }
 
     /**
@@ -160,6 +241,45 @@ public final class MapFieldsBuf implements MapFieldsView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Point key, SpecialTypes value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 2, this.bytes.length),
+                        Point.CODEC,
+                        SpecialTypes.CODEC,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 2, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Point key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 2, this.bytes.length),
+                        Point.CODEC,
+                        SpecialTypes.CODEC,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 2, writer);
+        return true;
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -168,6 +288,45 @@ public final class MapFieldsBuf implements MapFieldsView {
         Writer writer = new Writer();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 3, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code four}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFourEntry(ByteList key, List<String> value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 3, this.bytes.length),
+                        Lists.U8_LIST,
+                        Containers.list(Scalars.STRING),
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 3, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code four}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFourEntry(ByteList key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 3, this.bytes.length),
+                        Lists.U8_LIST,
+                        Containers.list(Scalars.STRING),
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 3, writer);
+        return true;
     }
 
     /**
@@ -180,6 +339,45 @@ public final class MapFieldsBuf implements MapFieldsView {
         Writer writer = new Writer();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 4, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code five}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFiveEntry(byte key, SortedMap<Byte, Boolean> value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 4, this.bytes.length),
+                        Scalars.U8,
+                        Containers.map(Scalars.U8, Scalars.BOOL),
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 4, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code five}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFiveEntry(byte key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 4, this.bytes.length),
+                        Scalars.U8,
+                        Containers.map(Scalars.U8, Scalars.BOOL),
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 4, writer);
+        return true;
     }
 
     /**
@@ -203,6 +401,51 @@ public final class MapFieldsBuf implements MapFieldsView {
     }
 
     /**
+     * Sets the value of the {@code key} of {@code six}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSixEntry(UUID key, FloatList value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Read.bit(this.bytes, 0, 0)
+                                ? Structs.entry(this.bytes, 1, 6, 5, this.bytes.length)
+                                : -1,
+                        Scalars.UUID_CODEC,
+                        Lists.f32List(2),
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 5, writer);
+        Structs.setBit(this.bytes, 0, 0, true);
+    }
+
+    /**
+     * Removes the {@code key} from {@code six}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSixEntry(UUID key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Read.bit(this.bytes, 0, 0)
+                                ? Structs.entry(this.bytes, 1, 6, 5, this.bytes.length)
+                                : -1,
+                        Scalars.UUID_CODEC,
+                        Lists.f32List(2),
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 5, writer);
+        Structs.setBit(this.bytes, 0, 0, true);
+        return true;
+    }
+
+    /**
      * Sets {@code seven}.
      *
      * @param seven the value
@@ -211,6 +454,45 @@ public final class MapFieldsBuf implements MapFieldsView {
         Writer writer = new Writer();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 6, 6, writer);
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code seven}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSevenEntry(int key, Empty value) {
+        Writer writer =
+                Edits.mapWithEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 6, this.bytes.length),
+                        Scalars.U32,
+                        Empty.CODEC,
+                        key,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 6, writer);
+    }
+
+    /**
+     * Removes the {@code key} from {@code seven}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSevenEntry(int key) {
+        Writer writer =
+                Edits.mapWithoutEntry(
+                        this.bytes,
+                        Structs.entry(this.bytes, 1, 6, 6, this.bytes.length),
+                        Scalars.U32,
+                        Empty.CODEC,
+                        key);
+        if (writer == null) {
+            return false;
+        }
+        this.bytes = Structs.setEntry(this.bytes, 1, 6, 6, writer);
+        return true;
     }
 
     /**

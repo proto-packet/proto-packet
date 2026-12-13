@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Lists;
@@ -26,7 +27,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class OddArraysMut implements OddArraysView {
+public final class OddArraysMut implements OddArraysView, OddArraysViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -103,14 +104,38 @@ public final class OddArraysMut implements OddArraysView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code flags}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setFlagsAt(int index, BooleanList value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, this.start + 1 * index, Lists.boolList(3), value);
+    }
+
+    /**
      * Sets {@code empties}.
      *
      * @param empties the value
      */
-    public void setEmpties(List<? extends Source<Empty>> empties) {
+    public void setEmpties(List<Empty> empties) {
         Writer writer = new Writer();
         EMPTIES_ENCODER.encode(empties, writer);
         Structs.put(this.bytes, this.start + 2, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code empties}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setEmptiesAt(int index, Empty value) {
+        Objects.checkIndex(index, 2);
+        Edits.putElement(this.bytes, this.start + 2 + 0 * index, Empty.CODEC, value);
     }
 
     /**

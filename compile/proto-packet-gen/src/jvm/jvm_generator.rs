@@ -18,6 +18,9 @@ pub(crate) enum Form {
 
     /// The interface of the getters, which the value, its ref & its buf share.
     View,
+
+    /// The interface of the setters of the fixed-size fields of a struct, which its forms share.
+    ViewMut,
 }
 
 impl Form {
@@ -26,7 +29,14 @@ impl Form {
     /// Gets the forms of the `type_dec`.
     pub(crate) fn of(type_dec: &TypeDec) -> &'static [Self] {
         match type_dec {
-            TypeDec::Struct(_) => &[Self::Ref, Self::Buf, Self::Mut, Self::Builder, Self::View],
+            TypeDec::Struct(_) => &[
+                Self::Ref,
+                Self::Buf,
+                Self::Mut,
+                Self::Builder,
+                Self::View,
+                Self::ViewMut,
+            ],
             TypeDec::Message(_) | TypeDec::Variant(_) => {
                 &[Self::Ref, Self::Buf, Self::Builder, Self::View]
             }
@@ -42,6 +52,7 @@ impl Form {
             Self::Mut => "Mut",
             Self::Builder => "Builder",
             Self::View => "View",
+            Self::ViewMut => "ViewMut",
         };
         format!("{type_name}{suffix}")
     }

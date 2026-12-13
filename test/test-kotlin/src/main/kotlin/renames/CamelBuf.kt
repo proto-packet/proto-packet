@@ -10,7 +10,7 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Camel]: its bytes, which its setters rewrite. */
-class CamelBuf private constructor(private var bytes_: ByteArray) : CamelView {
+class CamelBuf private constructor(private var bytes_: ByteArray) : CamelView, CamelViewMut {
     override val fooBar: Byte
         get() = asRef().fooBar
 
@@ -18,7 +18,7 @@ class CamelBuf private constructor(private var bytes_: ByteArray) : CamelView {
     fun asRef(): CamelRef = CamelRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `fooBar` field. */
-    fun setFooBar(fooBar: Byte) {
+    override fun setFooBar(fooBar: Byte) {
         Structs.putByte(bytes_, 0, fooBar.toInt())
     }
 

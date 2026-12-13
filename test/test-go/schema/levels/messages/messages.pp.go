@@ -547,6 +547,27 @@ func (b *VineBuf) SetNext(v *Vine) error {
 	return nil
 }
 
+// SetBudsAt sets the element at the index of the field `buds`.
+func (b *VineBuf) SetBudsAt(i int, v structs.Bud) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 4)
+	edited, err := protopacket.ListWithElement(field, 5, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // VineBuilder has the fields of a [Vine], to encode the message without making one.
 //
 // A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)

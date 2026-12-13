@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Named;
 import io.github.protopacket.codec.Read;
@@ -41,7 +42,8 @@ import java.util.SortedMap;
  * }
  * }</pre>
  */
-public final class BitsetFields implements Packet, Comparable<BitsetFields>, BitsetFieldsView {
+public final class BitsetFields
+        implements Packet, Comparable<BitsetFields>, BitsetFieldsView, BitsetFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -189,6 +191,17 @@ public final class BitsetFields implements Packet, Comparable<BitsetFields>, Bit
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, Bitset value) {
+        this.three = Edits.withElement(this.three, index, value);
+    }
+
+    /**
      * A map of bitset keys &amp; values.
      *
      * @return the value
@@ -215,6 +228,29 @@ public final class BitsetFields implements Packet, Comparable<BitsetFields>, Bit
     public BitsetFields withFour(Map<Bitset, Bitset> four) {
         this.setFour(four);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code four}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFourEntry(Bitset key, Bitset value) {
+        this.four = Edits.withEntry(this.four, key, value, Scalars.BITSET);
+    }
+
+    /**
+     * Removes the {@code key} from {@code four}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFourEntry(Bitset key) {
+        SortedMap<Bitset, Bitset> edited = Edits.withoutEntry(this.four, key);
+        boolean isChanged = edited != this.four;
+        this.four = edited;
+        return isChanged;
     }
 
     @Override

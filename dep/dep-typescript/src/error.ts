@@ -4,6 +4,7 @@
  * - The reasons of the bytes are the ones of the Rust runtime.
  * - `InvalidValue` is a native value that isn't of its type. (ex: `1.5` for a `u8`)
  * - `InvalidJson` is JSON text that isn't valid, or isn't a value of the type.
+ * - `IndexOutOfRange` is an index past the last element of a list or an array, or of an absent array.
  */
 export type Reason =
   | 'TooShort'
@@ -27,7 +28,8 @@ export type Reason =
   | 'InvalidVariant'
   | 'NestedTooDeep'
   | 'InvalidValue'
-  | 'InvalidJson';
+  | 'InvalidJson'
+  | 'IndexOutOfRange';
 
 /** An error encoding, decoding or reading a value from JSON, with its reason. */
 export class PacketError extends Error {
@@ -96,4 +98,5 @@ const MESSAGES: Record<Reason, string> = {
   NestedTooDeep: 'too many nested levels',
   InvalidValue: 'invalid value',
   InvalidJson: 'invalid JSON',
+  IndexOutOfRange: 'the index is past the last element',
 };

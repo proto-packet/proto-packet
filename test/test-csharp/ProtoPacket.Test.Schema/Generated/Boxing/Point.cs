@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Point : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Point>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Point>, global::ProtoPacket.Test.Boxing.IPointView
+public sealed partial class Point : global::System.IEquatable<global::ProtoPacket.Test.Boxing.Point>, global::System.IComparable<global::ProtoPacket.Test.Boxing.Point>, global::ProtoPacket.Test.Boxing.IPointView, global::ProtoPacket.Test.Boxing.IPointViewMut
 {
     /// <summary>
     /// The x coordinate.
@@ -31,6 +31,16 @@ public sealed partial class Point : global::System.IEquatable<global::ProtoPacke
 
     int global::ProtoPacket.Test.Boxing.IPointView.X => X;
     int global::ProtoPacket.Test.Boxing.IPointView.Y => Y;
+
+    void global::ProtoPacket.Test.Boxing.IPointViewMut.SetX(int value)
+    {
+        X = value;
+    }
+
+    void global::ProtoPacket.Test.Boxing.IPointViewMut.SetY(int value)
+    {
+        Y = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct PointRef : global::ProtoPacket.Test.Boxing.IPointView
 /// <summary>
 /// A buffer of an encoded <see cref="Point"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PointBuf : global::ProtoPacket.Test.Boxing.IPointView
+public sealed class PointBuf : global::ProtoPacket.Test.Boxing.IPointView, global::ProtoPacket.Test.Boxing.IPointViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class PointBuf : global::ProtoPacket.Test.Boxing.IPointView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Point"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PointMut
+public readonly struct PointMut : global::ProtoPacket.Test.Boxing.IPointViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IPointView
     /// The y coordinate.
     /// </summary>
     int Y { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Point"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPointViewMut
+{
+    /// <summary>
+    /// Sets the <c>x</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetX(int value);
+
+    /// <summary>
+    /// Sets the <c>y</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetY(int value);
 }

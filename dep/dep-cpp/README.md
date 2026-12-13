@@ -99,6 +99,7 @@ A struct, a message & a variant `T` also have forms that work on its encoded byt
 | `TRef`     | A view of the bytes, with a getter for each field that reads it when it is called.    |
 | `TBuf`     | The bytes it owns, with a setter for each field that writes the bytes again.          |
 | `TMut`     | A view of the bytes of a struct, with a setter for each fixed-size field, in place.   |
+| `TViewMut` | A struct, its mut or its buf, with the setters of the mut, so one function sets each. |
 | `TBuilder` | The sources of the fields, which are encoded without making a `T`.                    |
 
 - A ref, a buf & a mut check their bytes like decoding: `from_bytes` fails like `proto_packet::decode`.
@@ -134,6 +135,31 @@ A builder holds a list, a set & a map as a `proto_packet::build::List`, `Set` & 
 - The keys of a map & the elements of a set are in the order of the format, which is checked.
 
 A builder holds a boxed builder with a `std::reference_wrapper`, so a builder can hold itself.
+
+A buf & a mut set one element of a collection field, without decoding the others.
+
+| Field | Setters                                                                                |
+|-------|----------------------------------------------------------------------------------------|
+| list  | `set_x_at(index, value)` sets the element at the index.                                |
+| array | `set_x_at(index, value)` sets the element at the index, in place in the header.        |
+| set   | `add_x_element(value)` & `remove_x_element(value)` get if the set changed.             |
+| map   | `set_x_entry(key, value)` sets a value, & `remove_x_entry(key)` gets if it was there.  |
+
+- An index past the last element, or of an absent list or array, fails with `Error::IndexOutOfRange`.
+- The elements of a set & the keys of a map stay in the order of the format.
+- An absent set or map gets its first element, & a value that can't be encoded is never in it.
+- A mut & a view mut set the elements of the arrays in the header, & a buf sets those of every field.
+
+```cpp
+proto_packet::Result<ShapesBuf> buf = ShapesBuf::from(shapes);
+const proto_packet::Error error = buf->set_sizes_at(2, 9);
+const proto_packet::Result<bool> added = buf->add_tags_element("new");
+
+// a function of a view mut sets a `Point`, its mut or its buf
+proto_packet::Error move_right(PointViewMut point) {
+    return point.set_x(10);
+}
+```
 
 ## Services
 

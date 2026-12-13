@@ -15,7 +15,7 @@ import java.util.UUID;
 /**
  * A buf of a {@link GeneralFields}: its bytes, which its setters rewrite.
  */
-public final class GeneralFieldsBuf implements GeneralFieldsView {
+public final class GeneralFieldsBuf implements GeneralFieldsView, GeneralFieldsViewMut {
     private byte[] bytes;
 
     private GeneralFieldsBuf(byte[] bytes) {

@@ -151,6 +151,8 @@ public:
     void clear_five();
 
 private:
+    friend class TimeFieldsViewMut;
+
     friend class proto_packet::Result<TimeFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -234,6 +236,57 @@ private:
     TimeFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `TimeFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class TimeFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    TimeFieldsViewMut(TimeFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    TimeFieldsViewMut(TimeFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    TimeFieldsViewMut(TimeFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(proto_packet::Nanotime value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(proto_packet::Microtime value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(proto_packet::Millitime value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(proto_packet::Date value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(proto_packet::Duration value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+private:
+    TimeFields* native_ = nullptr;
+    TimeFieldsMut encoded_;
 };
 
 } // namespace structs::optional_fields

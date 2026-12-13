@@ -23,7 +23,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class A implements Packet, Comparable<A>, AView {
+public final class A implements Packet, Comparable<A>, AView, AViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

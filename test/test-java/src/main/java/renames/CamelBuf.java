@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Camel}: its bytes, which its setters rewrite.
  */
-public final class CamelBuf implements CamelView {
+public final class CamelBuf implements CamelView, CamelViewMut {
     private byte[] bytes;
 
     private CamelBuf(byte[] bytes) {

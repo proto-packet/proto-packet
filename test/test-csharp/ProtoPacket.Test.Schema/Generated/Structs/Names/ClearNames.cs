@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ClearNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::ProtoPacket.Test.Structs.Names.IClearNamesView
+public sealed partial class ClearNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.ClearNames>, global::ProtoPacket.Test.Structs.Names.IClearNamesView, global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut
 {
     /// <summary>
     /// A field without a clear function, since it isn't optional.
@@ -31,6 +31,16 @@ public sealed partial class ClearNames : global::System.IEquatable<global::Proto
 
     byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.Name => Name;
     byte global::ProtoPacket.Test.Structs.Names.IClearNamesView.ClearName => ClearName;
+
+    void global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut.SetName(byte value)
+    {
+        Name = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut.SetClearName(byte value)
+    {
+        ClearName = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct ClearNamesRef : global::ProtoPacket.Test.Structs.Names.IC
 /// <summary>
 /// A buffer of an encoded <see cref="ClearNames"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ClearNamesBuf : global::ProtoPacket.Test.Structs.Names.IClearNamesView
+public sealed class ClearNamesBuf : global::ProtoPacket.Test.Structs.Names.IClearNamesView, global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class ClearNamesBuf : global::ProtoPacket.Test.Structs.Names.IClea
 /// <summary>
 /// A mutable ref of an encoded <see cref="ClearNames"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ClearNamesMut
+public readonly struct ClearNamesMut : global::ProtoPacket.Test.Structs.Names.IClearNamesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IClearNamesView
     /// A field named like the clear function of `name`.
     /// </summary>
     byte ClearName { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="ClearNames"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IClearNamesViewMut
+{
+    /// <summary>
+    /// Sets the <c>name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetName(byte value);
+
+    /// <summary>
+    /// Sets the <c>clear_name</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetClearName(byte value);
 }

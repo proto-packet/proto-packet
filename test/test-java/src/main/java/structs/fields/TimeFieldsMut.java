@@ -21,7 +21,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class TimeFieldsMut implements TimeFieldsView {
+public final class TimeFieldsMut implements TimeFieldsView, TimeFieldsViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

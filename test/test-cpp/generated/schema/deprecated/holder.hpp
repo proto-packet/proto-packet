@@ -65,6 +65,14 @@ proto_packet::Error HolderBuf::set_point(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::deprecated::OldPoint>>(encoded_, 0, value);
 }
 
+template <typename S>
+proto_packet::Error HolderViewMut::set_point(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::deprecated::OldPoint>>(native_->point, value);
+    }
+    return encoded_.set_point(value);
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {

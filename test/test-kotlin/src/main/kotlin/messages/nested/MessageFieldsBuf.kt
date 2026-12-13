@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [MessageFields]: its bytes, which its setters rewrite. */
-class MessageFieldsBuf private constructor(private var bytes_: ByteArray) : MessageFieldsView {
+class MessageFieldsBuf private constructor(private var bytes_: ByteArray) :
+    MessageFieldsView, MessageFieldsViewMut {
     override val one: LabelRef
         get() = asRef().one
 
@@ -48,7 +49,7 @@ class MessageFieldsBuf private constructor(private var bytes_: ByteArray) : Mess
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: Int) {
+    override fun setThree(three: Int) {
         Structs.putInt(bytes_, 0, three)
     }
 

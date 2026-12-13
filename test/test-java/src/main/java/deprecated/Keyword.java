@@ -23,7 +23,7 @@ import io.github.protopacket.json.JsonWriter;
  * }
  * }</pre>
  */
-public final class Keyword implements Packet, Comparable<Keyword>, KeywordView {
+public final class Keyword implements Packet, Comparable<Keyword>, KeywordView, KeywordViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Structs.Names;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::ProtoPacket.Test.Structs.Names.IFunctionNamesView
+public sealed partial class FunctionNames : global::System.IEquatable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::System.IComparable<global::ProtoPacket.Test.Structs.Names.FunctionNames>, global::ProtoPacket.Test.Structs.Names.IFunctionNamesView, global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut
 {
     /// <summary>
     /// A field named like a constructor.
@@ -58,6 +58,31 @@ public sealed partial class FunctionNames : global::System.IEquatable<global::Pr
     byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.AsBytes => AsBytes;
     byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Min => Min;
     byte global::ProtoPacket.Test.Structs.Names.IFunctionNamesView.Into => Into;
+
+    void global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.SetNew(byte value)
+    {
+        New = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.SetDecode_(byte value)
+    {
+        Decode_ = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.SetAsBytes(byte value)
+    {
+        AsBytes = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.SetMin(byte value)
+    {
+        Min = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut.SetInto(byte value)
+    {
+        Into = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -485,7 +510,7 @@ public readonly struct FunctionNamesRef : global::ProtoPacket.Test.Structs.Names
 /// <summary>
 /// A buffer of an encoded <see cref="FunctionNames"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Structs.Names.IFunctionNamesView
+public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Structs.Names.IFunctionNamesView, global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut
 {
     private byte[] _bytes;
 
@@ -617,7 +642,7 @@ public sealed class FunctionNamesBuf : global::ProtoPacket.Test.Structs.Names.IF
 /// <summary>
 /// A mutable ref of an encoded <see cref="FunctionNames"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct FunctionNamesMut
+public readonly struct FunctionNamesMut : global::ProtoPacket.Test.Structs.Names.IFunctionNamesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -795,4 +820,35 @@ public interface IFunctionNamesView
     /// A field named like the function that converts a value.
     /// </summary>
     byte Into { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="FunctionNames"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IFunctionNamesViewMut
+{
+    /// <summary>
+    /// Sets the <c>new</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetNew(byte value);
+
+    /// <summary>
+    /// Sets the <c>decode</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetDecode_(byte value);
+
+    /// <summary>
+    /// Sets the <c>as_bytes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetAsBytes(byte value);
+
+    /// <summary>
+    /// Sets the <c>min</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetMin(byte value);
+
+    /// <summary>
+    /// Sets the <c>into</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetInto(byte value);
 }

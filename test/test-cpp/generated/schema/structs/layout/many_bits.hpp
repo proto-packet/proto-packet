@@ -214,6 +214,84 @@ inline void ManyBitsBuf::clear_ten() {
     proto_packet::codec::clear_bit(encoded_, 1, 4U, 1, 2U);
 }
 
+inline proto_packet::Error ManyBitsViewMut::set_one(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_two(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_three(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_four(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_five(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_six(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->six, value);
+    }
+    return encoded_.set_six(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_seven(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->seven, value);
+    }
+    return encoded_.set_seven(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_eight(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->eight, value);
+    }
+    return encoded_.set_eight(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_nine(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->nine, value);
+    }
+    return encoded_.set_nine(value);
+}
+
+inline proto_packet::Error ManyBitsViewMut::set_ten(bool value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->ten, value);
+    }
+    return encoded_.set_ten(value);
+}
+
+inline void ManyBitsViewMut::clear_ten() {
+    if (native_ != nullptr) {
+        native_->ten.reset();
+        return;
+    }
+    encoded_.clear_ten();
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {

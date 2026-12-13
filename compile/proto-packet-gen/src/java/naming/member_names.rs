@@ -78,7 +78,47 @@ impl JavaField<'_> {
         }
         functions.extend(self.raw_getter());
         functions.extend(self.or_default());
+        functions.extend(self.element_functions());
         functions
+    }
+}
+
+impl JavaField<'_> {
+    //! Element Functions
+
+    /// Gets the name of the setter of an element of a list or an array. (ex: `setNamesAt`)
+    pub(crate) fn at_setter(&self) -> String {
+        format!("set{}At", self.upper)
+    }
+
+    /// Gets the name of the adder of an element of a set. (ex: `addNamesElement`)
+    pub(crate) fn element_adder(&self) -> String {
+        format!("add{}Element", self.upper)
+    }
+
+    /// Gets the name of the remover of an element of a set. (ex: `removeNamesElement`)
+    pub(crate) fn element_remover(&self) -> String {
+        format!("remove{}Element", self.upper)
+    }
+
+    /// Gets the name of the setter of an entry of a map. (ex: `setScoresEntry`)
+    pub(crate) fn entry_setter(&self) -> String {
+        format!("set{}Entry", self.upper)
+    }
+
+    /// Gets the name of the remover of an entry of a map. (ex: `removeScoresEntry`)
+    pub(crate) fn entry_remover(&self) -> String {
+        format!("remove{}Entry", self.upper)
+    }
+
+    /// Gets the names of the functions that change one element of a list, an array, a set or a map.
+    pub(crate) fn element_functions(&self) -> Vec<String> {
+        match self.type_tag {
+            TypeTag::List { .. } | TypeTag::Array { .. } => vec![self.at_setter()],
+            TypeTag::Set { .. } => vec![self.element_adder(), self.element_remover()],
+            TypeTag::Map { .. } => vec![self.entry_setter(), self.entry_remover()],
+            _ => Vec::default(),
+        }
     }
 }
 

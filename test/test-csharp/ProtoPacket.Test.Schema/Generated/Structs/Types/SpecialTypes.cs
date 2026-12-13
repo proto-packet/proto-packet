@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Types;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class SpecialTypes : global::System.IEquatable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::System.IComparable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView
+public sealed partial class SpecialTypes : global::System.IEquatable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::System.IComparable<global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesViewMut
 {
     /// <summary>
     /// A `uuid` field.
@@ -31,6 +31,11 @@ public sealed partial class SpecialTypes : global::System.IEquatable<global::Pro
 
     global::System.Guid global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.One => One;
     string global::ProtoPacket.Test.Structs.Types.ISpecialTypesView.Two => Two;
+
+    void global::ProtoPacket.Test.Structs.Types.ISpecialTypesViewMut.SetOne(global::System.Guid value)
+    {
+        One = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +386,7 @@ public readonly struct SpecialTypesRef : global::ProtoPacket.Test.Structs.Types.
 /// <summary>
 /// A buffer of an encoded <see cref="SpecialTypes"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class SpecialTypesBuf : global::ProtoPacket.Test.Structs.Types.ISpecialTypesView
+public sealed class SpecialTypesBuf : global::ProtoPacket.Test.Structs.Types.ISpecialTypesView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesViewMut
 {
     private byte[] _bytes;
 
@@ -486,7 +491,7 @@ public sealed class SpecialTypesBuf : global::ProtoPacket.Test.Structs.Types.ISp
 /// <summary>
 /// A mutable ref of an encoded <see cref="SpecialTypes"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct SpecialTypesMut
+public readonly struct SpecialTypesMut : global::ProtoPacket.Test.Structs.Types.ISpecialTypesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -596,4 +601,15 @@ public interface ISpecialTypesView
     /// A `string` field.
     /// </summary>
     string Two { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="SpecialTypes"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ISpecialTypesViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::System.Guid value);
 }

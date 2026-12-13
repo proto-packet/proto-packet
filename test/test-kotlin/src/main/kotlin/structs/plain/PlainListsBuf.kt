@@ -6,9 +6,11 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.DoubleList
@@ -17,7 +19,8 @@ import structs.nested.Point
 import structs.nested.PointRef
 
 /** A buf of a [PlainLists]: its bytes, which its setters rewrite. */
-class PlainListsBuf private constructor(private var bytes_: ByteArray) : PlainListsView {
+class PlainListsBuf private constructor(private var bytes_: ByteArray) :
+    PlainListsView, PlainListsViewMut {
     override val one: List<PointRef>
         get() = asRef().one
 
@@ -52,10 +55,44 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) : PlainLi
         bytes_ = Structs.setEntry(bytes_, 0, 7, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setOneAt(index: Int, value: Point) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 0, bytes_.size),
+                Point.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 0, writer)
+    }
+
     /** Sets the `two` field. */
     fun setTwo(two: List<Source<Vector>>) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 1, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTwoAt(index: Int, value: Vector) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 1, bytes_.size),
+                Vector.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 0, 7, 1, writer)
     }
 
@@ -66,10 +103,44 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) : PlainLi
         bytes_ = Structs.setEntry(bytes_, 0, 7, 2, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setThreeAt(index: Int, value: Triangle) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 2, bytes_.size),
+                Triangle.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 2, writer)
+    }
+
     /** Sets the `four` field. */
     fun setFour(four: List<Source<Weighted>>) {
         val writer: Writer = Writer()
         FOUR_ENCODER.encode(four, writer)
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 3, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setFourAt(index: Int, value: Weighted) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 3, bytes_.size),
+                Weighted.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 0, 7, 3, writer)
     }
 
@@ -80,10 +151,44 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) : PlainLi
         bytes_ = Structs.setEntry(bytes_, 0, 7, 4, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `five` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setFiveAt(index: Int, value: Glyph) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 4, bytes_.size),
+                Glyph.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 4, writer)
+    }
+
     /** Sets the `six` field. */
     fun setSix(six: List<Source<Padded>>) {
         val writer: Writer = Writer()
         SIX_ENCODER.encode(six, writer)
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 5, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setSixAt(index: Int, value: Padded) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 5, bytes_.size),
+                Padded.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 0, 7, 5, writer)
     }
 
@@ -94,10 +199,44 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) : PlainLi
         bytes_ = Structs.setEntry(bytes_, 0, 7, 6, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `seven` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setSevenAt(index: Int, value: Double) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 6, bytes_.size),
+                Scalars.F64,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 6, writer)
+    }
+
     /** Sets the `eight` field. */
     fun setEight(eight: IntList) {
         val writer: Writer = Writer()
         Lists.CHAR_LIST.encode(eight, writer)
+        bytes_ = Structs.setEntry(bytes_, 0, 7, 7, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `eight` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setEightAt(index: Int, value: Int) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 0, 7, 7, bytes_.size),
+                Scalars.CHAR,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 0, 7, 7, writer)
     }
 

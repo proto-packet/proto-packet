@@ -23,7 +23,7 @@ namespace ProtoPacket.Test.Structs.Bitsets;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BitsetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView
+public sealed partial class BitsetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Bitsets.BitsetFields>, global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView, global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsViewMut
 {
     /// <summary>
     /// A bitset field.
@@ -467,7 +467,7 @@ public readonly struct BitsetFieldsRef : global::ProtoPacket.Test.Structs.Bitset
 /// <summary>
 /// A buffer of an encoded <see cref="BitsetFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BitsetFieldsBuf : global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView
+public sealed class BitsetFieldsBuf : global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView, global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -594,12 +594,46 @@ public sealed class BitsetFieldsBuf : global::ProtoPacket.Test.Structs.Bitsets.I
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>, global::ProtoPacket.Codecs.MapCodec<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Codecs.BitsetCodec>>(ref _bytes, 1, 4, 3, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.Bitset value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 4, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 4, 2, encoded);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourEntry(global::ProtoPacket.Bitset key, global::ProtoPacket.Bitset value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 4, 3);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 4, 3, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>four</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveFourEntry(global::ProtoPacket.Bitset key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 4, 3);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec, global::ProtoPacket.Bitset, global::ProtoPacket.Codecs.BitsetCodec>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 4, 3, encoded);
+        return true;
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="BitsetFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BitsetFieldsMut
+public readonly struct BitsetFieldsMut : global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -733,4 +767,11 @@ public interface IBitsetFieldsView
     /// A map of bitset keys &amp; values.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> Four { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="BitsetFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBitsetFieldsViewMut
+{
 }

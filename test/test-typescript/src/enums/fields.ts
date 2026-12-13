@@ -125,6 +125,21 @@ export interface EnumFieldsView {
   readonly four: Level;
 }
 
+/** The fields of {@link EnumFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface EnumFieldsViewMut extends EnumFieldsView {
+  /** An enum field. */
+  one: Color;
+
+  /** An optional enum field. */
+  two?: Color | undefined;
+
+  /** A field after the enum fields. */
+  three: number;
+
+  /** A boxed enum field of a type named with its mod path. */
+  four: Level;
+}
+
 /** A ref of an encoded {@link EnumFields}, which reads each field when it is got. */
 export class EnumFieldsRef extends pp.PacketRef<EnumFields> implements EnumFieldsView {
   protected override get $type(): pp.Struct<EnumFields, EnumFieldsRef> {
@@ -321,6 +336,16 @@ export interface EnumCollectionsView {
   readonly four?: pp.ListView<Level> | undefined;
 }
 
+/** The fields of {@link EnumCollections}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface EnumCollectionsViewMut extends EnumCollectionsView {
+  /** An array of enums. */
+  get two(): pp.ListView<Color>;
+  set two(value: Color[]);
+
+  /** An optional array of enums. */
+  four?: pp.ListView<Level> | undefined;
+}
+
 /** A ref of an encoded {@link EnumCollections}, which reads each field when it is got. */
 export class EnumCollectionsRef extends pp.PacketRef<EnumCollections> implements EnumCollectionsView {
   protected override get $type(): pp.Struct<EnumCollections, EnumCollectionsRef> {
@@ -365,6 +390,25 @@ export class EnumCollectionsMut extends EnumCollectionsRef {
   override set four(value: pp.Build<Level[]> | undefined) {
     this.$setOption(6, array2Level, value, 10, 0);
   }
+
+  /**
+   * Sets the element at the `index` of the `two` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: Color): void {
+    this.$setElement(0, array3Color, index, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `four` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFourAt(index: number, value: Level): void {
+    this.$setElement(6, array2Level, index, value, 10, 0);
+  }
 }
 
 /** A buf of an encoded {@link EnumCollections}, which owns its bytes & sets each field. */
@@ -388,6 +432,25 @@ export class EnumCollectionsBuf extends EnumCollectionsMut {
 
   override set three(value: pp.Build<Map<Level, Color>>) {
     this.$setTail(11, 1, 1, mapLevelColor, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: Color): void {
+    this.$editTail(11, 1, 0, pp.listWithElement(listColor, index, value));
+  }
+
+  /** Sets the value of the `key` of the `three` field. */
+  setThreeEntry(key: Level, value: Color): void {
+    this.$editTail(11, 1, 1, pp.mapWithEntry(mapLevelColor, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Level): boolean {
+    return this.$editTail(11, 1, 1, pp.mapWithoutEntry(mapLevelColor, key));
   }
 }
 
@@ -572,5 +635,29 @@ export class EnumMessageBuf extends EnumMessageRef {
 
   override set three(value: pp.Build<Map<Color, Level>> | undefined) {
     this.$set(3, mapColorLevel, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setTwoAt(index: number, value: Color): void {
+    this.$edit(2, pp.listWithElement(listColor, index, value));
+  }
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: Color, value: Level): void {
+    this.$edit(3, pp.mapWithEntry(mapColorLevel, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: Color): boolean {
+    return this.$edit(3, pp.mapWithoutEntry(mapColorLevel, key));
   }
 }

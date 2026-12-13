@@ -742,6 +742,16 @@ public sealed class VersionTwoBuf : global::ProtoPacket.Test.Messages.Versions.I
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 5);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>notes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetNotesAt(int index, string value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 5, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<string, global::ProtoPacket.Codecs.StringCodec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 5, encoded);
+    }
 }
 
 /// <summary>

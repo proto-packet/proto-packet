@@ -201,6 +201,12 @@ export interface MessageFieldsView {
   readonly three: number;
 }
 
+/** The fields of {@link MessageFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface MessageFieldsViewMut extends MessageFieldsView {
+  /** A fixed-size field, after the message fields. */
+  three: number;
+}
+
 /** A ref of an encoded {@link MessageFields}, which reads each field when it is got. */
 export declare class MessageFieldsRef extends pp.PacketRef<MessageFields> implements MessageFieldsView {
   protected get $type(): pp.Struct<MessageFields, MessageFieldsRef>;

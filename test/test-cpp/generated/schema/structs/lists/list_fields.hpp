@@ -119,14 +119,26 @@ proto_packet::Error ListFieldsBuf::set_one(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::U32>>(encoded_, 1, 8, 0, value);
 }
 
+inline proto_packet::Error ListFieldsBuf::set_one_at(std::size_t index, std::uint32_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::U32>>(proto_packet::codec::TailField(encoded_, 1, 8, 0), index, value);
+}
+
 template <typename S>
 proto_packet::Error ListFieldsBuf::set_two(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Bool>>(encoded_, 1, 8, 1, value);
 }
 
+inline proto_packet::Error ListFieldsBuf::set_two_at(std::size_t index, bool value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Bool>>(proto_packet::codec::TailField(encoded_, 1, 8, 1), index, value);
+}
+
 template <typename S>
 proto_packet::Error ListFieldsBuf::set_three(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::String>>(encoded_, 1, 8, 2, value);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_three_at(std::size_t index, std::string_view value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 1, 8, 2), index, value);
 }
 
 template <typename S>
@@ -135,13 +147,27 @@ proto_packet::Error ListFieldsBuf::set_four(const S& value) {
 }
 
 template <typename S>
+proto_packet::Error ListFieldsBuf::set_four_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(proto_packet::codec::TailField(encoded_, 1, 8, 3), index, value);
+}
+
+template <typename S>
 proto_packet::Error ListFieldsBuf::set_five(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_, 1, 8, 4, value);
 }
 
 template <typename S>
+proto_packet::Error ListFieldsBuf::set_five_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(proto_packet::codec::TailField(encoded_, 1, 8, 4), index, value);
+}
+
+template <typename S>
 proto_packet::Error ListFieldsBuf::set_six(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::List<proto_packet::codec::U8>>>(encoded_, 1, 8, 5, value);
+}
+
+inline proto_packet::Error ListFieldsBuf::set_six_at(std::size_t index, proto_packet::Bytes value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::List<proto_packet::codec::U8>>>(proto_packet::codec::TailField(encoded_, 1, 8, 5), index, value);
 }
 
 template <typename S>
@@ -153,9 +179,18 @@ inline void ListFieldsBuf::clear_seven() {
     proto_packet::codec::clear_entry(encoded_, 1, 8, 6, 0, 1U);
 }
 
+inline proto_packet::Error ListFieldsBuf::set_seven_at(std::size_t index, std::uint16_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::U16>>(proto_packet::codec::TailField(encoded_, 1, 8, 6, 0, 1U), index, value);
+}
+
 template <typename S>
 proto_packet::Error ListFieldsBuf::set_eight(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::List<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_, 1, 8, 7, value);
+}
+
+template <typename S>
+proto_packet::Error ListFieldsBuf::set_eight_at(std::size_t index, const S& value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 8, 7), index, value);
 }
 
 } // namespace structs::lists

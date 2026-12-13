@@ -77,6 +77,10 @@ inline void BoxedMessageBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline proto_packet::Error BoxedMessageBuf::set_two_at(std::size_t index, std::uint8_t value) {
+    return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 2>>>(proto_packet::codec::MessageField(encoded_, 2), index, value);
+}
+
 template <typename S>
 proto_packet::Error BoxedMessageBuf::set_three(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(encoded_, 3, value);

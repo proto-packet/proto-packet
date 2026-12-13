@@ -476,6 +476,22 @@ class PointView(typing.Protocol):
     def y(self) -> int: ...
 
 
+class PointViewMut(PointView, typing.Protocol):
+    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def x(self) -> int: ...
+
+    @x.setter
+    def x(self, value: int) -> None: ...
+
+    @property
+    def y(self) -> int: ...
+
+    @y.setter
+    def y(self, value: int) -> None: ...
+
+
 class PointRef(pp.StructRef[Point]):
     """The encoded bytes of a `Point`, read in place."""
 
@@ -539,6 +555,36 @@ class BoxedFieldsView(typing.Protocol):
 
     @property
     def five(self) -> Color | int: ...
+
+
+class BoxedFieldsViewMut(BoxedFieldsView, typing.Protocol):
+    """The fields of a `BoxedFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> PointView: ...
+
+    @one.setter
+    def one(self, value: PointView) -> None: ...
+
+    @property
+    def two(self) -> PointView | None: ...
+
+    @two.setter
+    def two(self, value: PointView | None) -> None: ...
+
+    @property
+    def three(self) -> pp.ListView[int]: ...
+
+    @three.setter
+    def three(self, value: pp.ListView[int]) -> None: ...
+
+    @property
+    def five(self) -> Color | int: ...
+
+    @five.setter
+    def five(self, value: Color | int) -> None: ...
+
+    def set_three_at(self, index: int, value: int) -> None: ...
 
 
 class BoxedFieldsRef(pp.StructRef[BoxedFields]):
@@ -613,6 +659,10 @@ class BoxedFieldsMut(pp.StructMut[BoxedFields], BoxedFieldsRef):
     def five(self, value: Color | int) -> None:
         self._set(4, value)
 
+    def set_three_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `three` field, in place."""
+        self._set_array_element(2, index, value)
+
 
 class BoxedFieldsBuf(pp.StructBuf[BoxedFields, BoxedFieldsView], BoxedFieldsMut):
     """The owned encoded bytes of a `BoxedFields`, whose fields are set."""
@@ -628,12 +678,26 @@ class BoxedFieldsBuf(pp.StructBuf[BoxedFields, BoxedFieldsView], BoxedFieldsMut)
     def four(self, value: pp.ListView[str] | None) -> None:
         self._set(3, value)
 
+    def set_four_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `four` field."""
+        self._set_element(3, index, value)
+
 
 class BoxedPointView(typing.Protocol):
     """The fields of a `BoxedPoint`, which any value that encodes as one has. (ex: its `Ref`)"""
 
     @property
     def point(self) -> PointView: ...
+
+
+class BoxedPointViewMut(BoxedPointView, typing.Protocol):
+    """The fields of a `BoxedPoint` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def point(self) -> PointView: ...
+
+    @point.setter
+    def point(self, value: PointView) -> None: ...
 
 
 class BoxedPointRef(pp.StructRef[BoxedPoint]):
@@ -675,6 +739,10 @@ class BoxedPointsView(typing.Protocol):
     def points(self) -> pp.ListView[BoxedPointView]: ...
 
 
+class BoxedPointsViewMut(BoxedPointsView, typing.Protocol):
+    """The fields of a `BoxedPoints` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class BoxedPointsRef(pp.StructRef[BoxedPoints]):
     """The encoded bytes of a `BoxedPoints`, read in place."""
 
@@ -706,6 +774,10 @@ class BoxedPointsBuf(pp.StructBuf[BoxedPoints, BoxedPointsView], BoxedPointsMut)
     def points(self, value: pp.ListView[BoxedPointView]) -> None:
         self._set(0, value)
 
+    def set_points_at(self, index: int, value: BoxedPointView) -> None:
+        """Sets the element at the `index` of the `points` field."""
+        self._set_element(0, index, value)
+
 
 class NodeView(typing.Protocol):
     """The fields of a `Node`, which any value that encodes as one has. (ex: its `Ref`)"""
@@ -715,6 +787,16 @@ class NodeView(typing.Protocol):
 
     @property
     def next(self) -> NodeView | None: ...
+
+
+class NodeViewMut(NodeView, typing.Protocol):
+    """The fields of a `Node` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
 
 
 class NodeRef(pp.StructRef[Node]):
@@ -773,6 +855,16 @@ class ForkView(typing.Protocol):
     def branches(self) -> pp.ListView[ForkView] | None: ...
 
 
+class ForkViewMut(ForkView, typing.Protocol):
+    """The fields of a `Fork` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
+
+
 class ForkRef(pp.StructRef[Fork]):
     """The encoded bytes of a `Fork`, read in place."""
 
@@ -817,6 +909,10 @@ class ForkBuf(pp.StructBuf[Fork, ForkView], ForkMut):
     @branches.setter
     def branches(self, value: pp.ListView[ForkView] | None) -> None:
         self._set(1, value)
+
+    def set_branches_at(self, index: int, value: ForkView) -> None:
+        """Sets the element at the `index` of the `branches` field."""
+        self._set_element(1, index, value)
 
 
 class BoxedMessageView(typing.Protocol):
@@ -884,6 +980,10 @@ class BoxedMessageBuf(pp.MessageBuf[BoxedMessage, BoxedMessageView], BoxedMessag
     @three.setter
     def three(self, value: pp.Some[PointView | None] | None) -> None:
         self._set(2, value)
+
+    def set_two_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
 
 
 class TreeView(typing.Protocol):
@@ -1041,6 +1141,18 @@ class LargeStructView(typing.Protocol):
     def large(self) -> bytes | memoryview: ...
 
 
+class LargeStructViewMut(LargeStructView, typing.Protocol):
+    """The fields of a `LargeStruct` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def large(self) -> bytes | memoryview: ...
+
+    @large.setter
+    def large(self, value: bytes | memoryview) -> None: ...
+
+    def set_large_at(self, index: int, value: int) -> None: ...
+
+
 class LargeStructRef(pp.StructRef[LargeStruct]):
     """The encoded bytes of a `LargeStruct`, read in place."""
 
@@ -1065,6 +1177,10 @@ class LargeStructMut(pp.StructMut[LargeStruct], LargeStructRef):
     @large.setter
     def large(self, value: bytes | memoryview) -> None:
         self._set(0, value)
+
+    def set_large_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `large` field, in place."""
+        self._set_array_element(0, index, value)
 
 
 class LargeStructBuf(pp.StructBuf[LargeStruct, LargeStructView], LargeStructMut):
@@ -1104,6 +1220,10 @@ class LargeMessageBuf(pp.MessageBuf[LargeMessage, LargeMessageView], LargeMessag
     @large.setter
     def large(self, value: bytes | memoryview | None) -> None:
         self._set(0, value)
+
+    def set_large_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `large` field."""
+        self._set_element(0, index, value)
 
 
 type LargeVariantView = LargeVariant | LargeVariantRef
@@ -1163,6 +1283,16 @@ class LinkView(typing.Protocol):
 
     @property
     def rest(self) -> ChainView: ...
+
+
+class LinkViewMut(LinkView, typing.Protocol):
+    """The fields of a `Link` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
 
 
 class LinkRef(pp.StructRef[Link]):

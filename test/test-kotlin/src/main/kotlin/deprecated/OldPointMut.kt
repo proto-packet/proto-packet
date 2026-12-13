@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : OldPointView {
+) : OldPointView, OldPointViewMut {
     override val x: Byte
         get() = asRef().x
 
@@ -43,7 +43,7 @@ private constructor(
     }
 
     /** Sets the `x` field. */
-    fun setX(x: Byte) {
+    override fun setX(x: Byte) {
         Structs.putByte(bytes_, start_, x.toInt())
     }
 

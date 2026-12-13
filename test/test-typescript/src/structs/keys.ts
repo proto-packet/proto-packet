@@ -91,6 +91,15 @@ export interface PairView {
   readonly second: number;
 }
 
+/** The fields of {@link Pair}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PairViewMut extends PairView {
+  /** The optional field. */
+  first?: number | undefined;
+
+  /** The field after it. */
+  second: number;
+}
+
 /** A ref of an encoded {@link Pair}, which reads each field when it is got. */
 export class PairRef extends pp.PacketRef<Pair> implements PairView {
   protected override get $type(): pp.Struct<Pair, PairRef> {
@@ -201,6 +210,12 @@ export interface LabeledView {
 
   /** The field in the header, which comes first in the bytes. */
   readonly number: number;
+}
+
+/** The fields of {@link Labeled}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface LabeledViewMut extends LabeledView {
+  /** The field in the header, which comes first in the bytes. */
+  number: number;
 }
 
 /** A ref of an encoded {@link Labeled}, which reads each field when it is got. */
@@ -478,6 +493,9 @@ export interface KeyOrderView {
   readonly labeled: pp.MapView<Labeled, number, LabeledView>;
 }
 
+/** The fields of {@link KeyOrder}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface KeyOrderViewMut extends KeyOrderView {}
+
 /** A ref of an encoded {@link KeyOrder}, which reads each field when it is got. */
 export class KeyOrderRef extends pp.PacketRef<KeyOrder> implements KeyOrderView {
   protected override get $type(): pp.Struct<KeyOrder, KeyOrderRef> {
@@ -623,5 +641,105 @@ export class KeyOrderBuf extends KeyOrderMut {
 
   override set labeled(value: pp.Build<Map<Labeled, number>>) {
     this.$setTail(0, 9, 9, mapLabeledU8, value);
+  }
+
+  /** Sets the value of the `key` of the `signed` field. */
+  setSignedEntry(key: number, value: number): void {
+    this.$editTail(0, 9, 0, pp.mapWithEntry(mapI32U8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `signed` field, & gets if it was in the map. */
+  removeSignedEntry(key: number): boolean {
+    return this.$editTail(0, 9, 0, pp.mapWithoutEntry(mapI32U8, key));
+  }
+
+  /** Sets the value of the `key` of the `chars` field. */
+  setCharsEntry(key: string, value: number): void {
+    this.$editTail(0, 9, 1, pp.mapWithEntry(mapCharU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `chars` field, & gets if it was in the map. */
+  removeCharsEntry(key: string): boolean {
+    return this.$editTail(0, 9, 1, pp.mapWithoutEntry(mapCharU8, key));
+  }
+
+  /** Sets the value of the `key` of the `floats` field. */
+  setFloatsEntry(key: number, value: number): void {
+    this.$editTail(0, 9, 2, pp.mapWithEntry(mapF32U8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `floats` field, & gets if it was in the map. */
+  removeFloatsEntry(key: number): boolean {
+    return this.$editTail(0, 9, 2, pp.mapWithoutEntry(mapF32U8, key));
+  }
+
+  /** Sets the value of the `key` of the `dates` field. */
+  setDatesEntry(key: number, value: number): void {
+    this.$editTail(0, 9, 3, pp.mapWithEntry(mapDateU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `dates` field, & gets if it was in the map. */
+  removeDatesEntry(key: number): boolean {
+    return this.$editTail(0, 9, 3, pp.mapWithoutEntry(mapDateU8, key));
+  }
+
+  /** Sets the value of the `key` of the `ids` field. */
+  setIdsEntry(key: string, value: number): void {
+    this.$editTail(0, 9, 4, pp.mapWithEntry(mapUuidU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `ids` field, & gets if it was in the map. */
+  removeIdsEntry(key: string): boolean {
+    return this.$editTail(0, 9, 4, pp.mapWithoutEntry(mapUuidU8, key));
+  }
+
+  /** Sets the value of the `key` of the `lists` field. */
+  setListsEntry(key: Uint8Array, value: number): void {
+    this.$editTail(0, 9, 5, pp.mapWithEntry(mapBytesU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `lists` field, & gets if it was in the map. */
+  removeListsEntry(key: Uint8Array): boolean {
+    return this.$editTail(0, 9, 5, pp.mapWithoutEntry(mapBytesU8, key));
+  }
+
+  /** Sets the value of the `key` of the `arrays` field. */
+  setArraysEntry(key: number[], value: number): void {
+    this.$editTail(0, 9, 6, pp.mapWithEntry(mapArray2U16U8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `arrays` field, & gets if it was in the map. */
+  removeArraysEntry(key: number[]): boolean {
+    return this.$editTail(0, 9, 6, pp.mapWithoutEntry(mapArray2U16U8, key));
+  }
+
+  /** Sets the value of the `key` of the `maps` field. */
+  setMapsEntry(key: Map<number, number>, value: number): void {
+    this.$editTail(0, 9, 7, pp.mapWithEntry(mapMapU8U8U8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `maps` field, & gets if it was in the map. */
+  removeMapsEntry(key: Map<number, number>): boolean {
+    return this.$editTail(0, 9, 7, pp.mapWithoutEntry(mapMapU8U8U8, key));
+  }
+
+  /** Sets the value of the `key` of the `pairs` field. */
+  setPairsEntry(key: Pair, value: number): void {
+    this.$editTail(0, 9, 8, pp.mapWithEntry(mapPairU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `pairs` field, & gets if it was in the map. */
+  removePairsEntry(key: Pair): boolean {
+    return this.$editTail(0, 9, 8, pp.mapWithoutEntry(mapPairU8, key));
+  }
+
+  /** Sets the value of the `key` of the `labeled` field. */
+  setLabeledEntry(key: Labeled, value: number): void {
+    this.$editTail(0, 9, 9, pp.mapWithEntry(mapLabeledU8, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `labeled` field, & gets if it was in the map. */
+  removeLabeledEntry(key: Labeled): boolean {
+    return this.$editTail(0, 9, 9, pp.mapWithoutEntry(mapLabeledU8, key));
   }
 }

@@ -139,10 +139,15 @@ public:
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Sets the element at the `index` of the `three` field, in place.
+    proto_packet::Error set_three_at(std::size_t index, std::uint16_t value);
+
     /// Sets the `five` field.
     proto_packet::Error set_five(::boxing::Color value);
 
 private:
+    friend class BoxedFieldsViewMut;
+
     friend class proto_packet::Result<BoxedFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -204,12 +209,18 @@ public:
     template <typename S>
     proto_packet::Error set_three(const S& value);
 
+    /// Sets the element at the `index` of the `three` field, in place.
+    proto_packet::Error set_three_at(std::size_t index, std::uint16_t value);
+
     /// Sets the `four` field.
     template <typename S>
     proto_packet::Error set_four(const S& value);
 
     /// Clears the `four` field, so it is absent.
     void clear_four();
+
+    /// Sets the element at the `index` of the `four` field.
+    proto_packet::Error set_four_at(std::size_t index, std::string_view value);
 
     /// Sets the `five` field.
     proto_packet::Error set_five(::boxing::Color value);
@@ -221,6 +232,48 @@ private:
     BoxedFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `BoxedFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class BoxedFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    BoxedFieldsViewMut(BoxedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    BoxedFieldsViewMut(BoxedFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    BoxedFieldsViewMut(BoxedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    template <typename S>
+    proto_packet::Error set_one(const S& value);
+
+    /// Sets the `two` field.
+    template <typename S>
+    proto_packet::Error set_two(const S& value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    template <typename S>
+    proto_packet::Error set_three(const S& value);
+
+    /// Sets the element at the `index` of the `three` field, in place.
+    proto_packet::Error set_three_at(std::size_t index, std::uint16_t value);
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(::boxing::Color value);
+
+private:
+    BoxedFields* native_ = nullptr;
+    BoxedFieldsMut encoded_;
 };
 
 /// The fields of a `BoxedFields` to encode, whose values can be borrowed.

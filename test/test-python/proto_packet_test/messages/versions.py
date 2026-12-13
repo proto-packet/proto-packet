@@ -225,6 +225,10 @@ class VersionTwoBuf(pp.MessageBuf[VersionTwo, VersionTwoView], VersionTwoRef):
     def notes(self, value: pp.ListView[str] | None) -> None:
         self._set(4, value)
 
+    def set_notes_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `notes` field."""
+        self._set_element(4, index, value)
+
 
 class _VersionOne__Codec(pps.MessageCodec[VersionOne]):
     __slots__ = ()

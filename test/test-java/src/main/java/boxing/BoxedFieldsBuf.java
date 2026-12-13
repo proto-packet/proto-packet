@@ -7,20 +7,23 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Lists;
+import io.github.protopacket.codec.Read;
 import io.github.protopacket.codec.Scalars;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 import io.github.protopacket.types.ShortList;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * A buf of a {@link BoxedFields}: its bytes, which its setters rewrite.
  */
-public final class BoxedFieldsBuf implements BoxedFieldsView {
+public final class BoxedFieldsBuf implements BoxedFieldsView, BoxedFieldsViewMut {
     private byte[] bytes;
     private static final Encoder<ShortList> THREE_ENCODER = Lists.u16List(3);
     private static final Encoder<List<String>> FOUR_ENCODER = Containers.array(Scalars.STRING, 2);
@@ -109,11 +112,34 @@ public final class BoxedFieldsBuf implements BoxedFieldsView {
     }
 
     /**
+     * Sets {@code one}.
+     *
+     * @param one the value
+     */
+    public void setOne(Point one) {
+        Writer writer = new Writer();
+        one.encodeTo(writer);
+        Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
      * Sets {@code two}.
      *
      * @param two the value
      */
     public void setTwo(Source<Point> two) {
+        Writer writer = new Writer();
+        two.encodeTo(writer);
+        Structs.put(this.bytes, 8, writer);
+        Structs.setBit(this.bytes, 24, 0, true);
+    }
+
+    /**
+     * Sets {@code two}.
+     *
+     * @param two the value
+     */
+    public void setTwo(Point two) {
         Writer writer = new Writer();
         two.encodeTo(writer);
         Structs.put(this.bytes, 8, writer);
@@ -140,6 +166,18 @@ public final class BoxedFieldsBuf implements BoxedFieldsView {
     }
 
     /**
+     * Sets the element at the {@code index} of {@code three}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setThreeAt(int index, short value) {
+        Objects.checkIndex(index, 3);
+        Structs.putShort(this.bytes, 16 + 2 * index, value);
+    }
+
+    /**
      * Sets {@code four}.
      *
      * @param four the value
@@ -157,6 +195,28 @@ public final class BoxedFieldsBuf implements BoxedFieldsView {
     public void clearFour() {
         this.bytes = Structs.setEntry(this.bytes, 25, 0, 0, null);
         Structs.setBit(this.bytes, 24, 1, false);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code four}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element, or the field is absent
+     */
+    public void setFourAt(int index, String value) {
+        Writer writer =
+                Edits.arrayWithElement(
+                        this.bytes,
+                        Read.bit(this.bytes, 24, 1)
+                                ? Structs.entry(this.bytes, 25, 0, 0, this.bytes.length)
+                                : -1,
+                        Scalars.STRING,
+                        2,
+                        index,
+                        value);
+        this.bytes = Structs.setEntry(this.bytes, 25, 0, 0, writer);
+        Structs.setBit(this.bytes, 24, 1, true);
     }
 
     /**

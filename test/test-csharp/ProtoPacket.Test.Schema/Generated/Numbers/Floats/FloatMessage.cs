@@ -618,6 +618,16 @@ public sealed class FloatMessageBuf : global::ProtoPacket.Test.Numbers.Floats.IF
             global::ProtoPacket.Codecs.EncodedMessages.Clear(ref _bytes, 3);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.Float128 value)
+    {
+        _ = global::ProtoPacket.Codecs.EncodedMessages.TryGet(_bytes, 3, out global::System.ReadOnlyMemory<byte> field);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Float128, global::ProtoPacket.Codecs.F128Codec>(field.Span, index, value);
+        global::ProtoPacket.Codecs.EncodedMessages.SetEncoded(ref _bytes, 3, encoded);
+    }
 }
 
 /// <summary>

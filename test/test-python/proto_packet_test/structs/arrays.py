@@ -98,6 +98,50 @@ class ArrayFieldsView(typing.Protocol):
     def eight(self) -> pp.ListView[bytes | memoryview] | None: ...
 
 
+class ArrayFieldsViewMut(ArrayFieldsView, typing.Protocol):
+    """The fields of a `ArrayFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> pp.ListView[float]: ...
+
+    @one.setter
+    def one(self, value: pp.ListView[float]) -> None: ...
+
+    @property
+    def two(self) -> pp.ListView[bool]: ...
+
+    @two.setter
+    def two(self, value: pp.ListView[bool]) -> None: ...
+
+    @property
+    def three(self) -> pp.ListView[_nested.PointView]: ...
+
+    @three.setter
+    def three(self, value: pp.ListView[_nested.PointView]) -> None: ...
+
+    @property
+    def four(self) -> pp.ListView[bytes | memoryview]: ...
+
+    @four.setter
+    def four(self, value: pp.ListView[bytes | memoryview]) -> None: ...
+
+    @property
+    def five(self) -> pp.ListView[int] | None: ...
+
+    @five.setter
+    def five(self, value: pp.ListView[int] | None) -> None: ...
+
+    def set_one_at(self, index: int, value: float) -> None: ...
+
+    def set_two_at(self, index: int, value: bool) -> None: ...
+
+    def set_three_at(self, index: int, value: _nested.PointView) -> None: ...
+
+    def set_four_at(self, index: int, value: bytes | memoryview) -> None: ...
+
+    def set_five_at(self, index: int, value: int) -> None: ...
+
+
 class ArrayFieldsRef(pp.StructRef[ArrayFields]):
     """The encoded bytes of a `ArrayFields`, read in place."""
 
@@ -194,6 +238,26 @@ class ArrayFieldsMut(pp.StructMut[ArrayFields], ArrayFieldsRef):
     def five(self, value: pp.ListView[int] | None) -> None:
         self._set(4, value)
 
+    def set_one_at(self, index: int, value: float) -> None:
+        """Sets the element at the `index` of the `one` field, in place."""
+        self._set_array_element(0, index, value)
+
+    def set_two_at(self, index: int, value: bool) -> None:
+        """Sets the element at the `index` of the `two` field, in place."""
+        self._set_array_element(1, index, value)
+
+    def set_three_at(self, index: int, value: _nested.PointView) -> None:
+        """Sets the element at the `index` of the `three` field, in place."""
+        self._set_array_element(2, index, value)
+
+    def set_four_at(self, index: int, value: bytes | memoryview) -> None:
+        """Sets the element at the `index` of the `four` field, in place."""
+        self._set_array_element(3, index, value)
+
+    def set_five_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `five` field, in place."""
+        self._set_array_element(4, index, value)
+
 
 class ArrayFieldsBuf(pp.StructBuf[ArrayFields, ArrayFieldsView], ArrayFieldsMut):
     """The owned encoded bytes of a `ArrayFields`, whose fields are set."""
@@ -226,6 +290,18 @@ class ArrayFieldsBuf(pp.StructBuf[ArrayFields, ArrayFieldsView], ArrayFieldsMut)
     @eight.setter
     def eight(self, value: pp.ListView[bytes | memoryview] | None) -> None:
         self._set(7, value)
+
+    def set_six_at(self, index: int, value: pp.ListView[int]) -> None:
+        """Sets the element at the `index` of the `six` field."""
+        self._set_element(5, index, value)
+
+    def set_seven_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `seven` field."""
+        self._set_element(6, index, value)
+
+    def set_eight_at(self, index: int, value: bytes | memoryview) -> None:
+        """Sets the element at the `index` of the `eight` field."""
+        self._set_element(7, index, value)
 
 
 class _ArrayFields__Codec(pps.StructCodec[ArrayFields]):

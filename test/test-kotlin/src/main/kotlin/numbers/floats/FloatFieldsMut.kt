@@ -7,6 +7,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
@@ -25,7 +26,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : FloatFieldsView {
+) : FloatFieldsView, FloatFieldsViewMut {
     override val one: Float16
         get() = asRef().one
 
@@ -73,14 +74,14 @@ private constructor(
     }
 
     /** Sets the `one` field. */
-    fun setOne(one: Float16) {
+    override fun setOne(one: Float16) {
         val writer: Writer = Writer()
         Scalars.F16.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
 
     /** Sets the `two` field. */
-    fun setTwo(two: Float128) {
+    override fun setTwo(two: Float128) {
         val writer: Writer = Writer()
         Scalars.F128.encode(two, writer)
         Structs.put(bytes_, start_ + 2, writer)
@@ -91,7 +92,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setThree(three: Float16?) {
+    override fun setThree(three: Float16?) {
         if (three == null) {
             Structs.clear(bytes_, start_ + 18, 2)
             Structs.setBit(bytes_, start_ + 68, 0, false)
@@ -108,7 +109,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFour(four: Float128?) {
+    override fun setFour(four: Float128?) {
         if (four == null) {
             Structs.clear(bytes_, start_ + 20, 16)
             Structs.setBit(bytes_, start_ + 68, 1, false)
@@ -121,10 +122,20 @@ private constructor(
     }
 
     /** Sets the `six` field. */
-    fun setSix(six: List<Float128>) {
+    override fun setSix(six: List<Float128>) {
         val writer: Writer = Writer()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, start_ + 36, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `six` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setSixAt(index: Int, value: Float128) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 36 + 16 * index, Scalars.F128, value)
     }
 
     companion object {

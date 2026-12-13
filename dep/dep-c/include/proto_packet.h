@@ -5,6 +5,7 @@
  * - The generated code has a `pp_type` for each type, & typed functions that call these ones.
  * - A decoded value, or one read from JSON, points into the `pp_arena` it was read with.
  * - A ref reads valid encoded bytes in place, a buf owns & changes them, & a mut changes a struct's.
+ * - A view mut changes the fixed-size fields of a struct's C value or of its mut alike.
  * - A service is a C struct of the functions of its calls, with a `pp_service_info` of them.
  * - A client of a service makes each call through a `pp_transport`.
  */
@@ -101,6 +102,9 @@ typedef enum pp_error {
 
     /** A value nests more than `PP_MAX_NESTED_LEVELS` levels. */
     PP_ERROR_NESTED_TOO_DEEP,
+
+    /** An index is past the last element, or the array it is of is absent. */
+    PP_ERROR_INDEX_OUT_OF_RANGE,
 
     /** A pointer to write is `NULL` where a value is needed. (ex: a box that isn't optional) */
     PP_ERROR_NULL,
@@ -1091,6 +1095,82 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
  */
 pp_error pp_buf_set_variant_case(const pp_type *type, void *buf, uint16_t tag, const void *value);
 
+/* Elements */
+
+/**
+ * Sets the element `index` of the list or the array `field` of the `type` in the `buf`.
+ *
+ * - The `field` is the index of a field of a struct, or the tag of a field of a message.
+ * - The `value` is the C value of the element.
+ * - An element of an array in the header of a struct is set in place, like `pp_mut_set_element`.
+ * - Any other element is set by writing the field again, with its other elements as they were.
+ * - Fails with `PP_ERROR_INDEX_OUT_OF_RANGE` past the last element, or when the field is absent.
+ * - The buf is left as it was when this fails.
+ */
+pp_error pp_buf_set_element(
+    const pp_type *type,
+    void *buf,
+    size_t field,
+    size_t index,
+    const void *value
+);
+
+/**
+ * Adds the `value` to the set `field` of the `type` in the `buf`, in the order of the set.
+ *
+ * - The `added` is set to whether the value wasn't in the set, & can be `NULL`.
+ * - An absent set gets its first element, & is then present.
+ */
+pp_error pp_buf_add_element(
+    const pp_type *type,
+    void *buf,
+    size_t field,
+    const void *value,
+    bool *added
+);
+
+/**
+ * Removes the `value` from the set `field` of the `type` in the `buf`.
+ *
+ * - The `removed` is set to whether the value was in the set, & can be `NULL`.
+ * - A value that can't be encoded isn't in the set, & a set that is left empty stays present.
+ */
+pp_error pp_buf_remove_element(
+    const pp_type *type,
+    void *buf,
+    size_t field,
+    const void *value,
+    bool *removed
+);
+
+/**
+ * Sets the value of the `key` of the map `field` of the `type` in the `buf`.
+ *
+ * - A key that isn't in the map is added in the order of the keys.
+ * - An absent map gets its first entry, & is then present.
+ */
+pp_error pp_buf_set_entry(
+    const pp_type *type,
+    void *buf,
+    size_t field,
+    const void *key,
+    const void *value
+);
+
+/**
+ * Removes the entry of the `key` from the map `field` of the `type` in the `buf`.
+ *
+ * - The `removed` is set to whether the key was in the map, & can be `NULL`.
+ * - A key that can't be encoded isn't in the map, & a map that is left empty stays present.
+ */
+pp_error pp_buf_remove_entry(
+    const pp_type *type,
+    void *buf,
+    size_t field,
+    const void *key,
+    bool *removed
+);
+
 /* Muts */
 
 /**
@@ -1112,6 +1192,57 @@ pp_error pp_mut_set_struct_field(
     const pp_type *type,
     uint8_t *data,
     size_t len,
+    size_t index,
+    const void *value
+);
+
+/**
+ * Sets the element `index` of the array `field` in the header of the valid encoded struct.
+ *
+ * - The `value` is the C value of the element, which is written in place.
+ * - Fails with `PP_ERROR_INDEX_OUT_OF_RANGE` past the last element, or when the array is absent.
+ * - A field in the tail fails with `PP_ERROR_TOO_LARGE`.
+ */
+pp_error pp_mut_set_element(
+    const pp_type *type,
+    uint8_t *data,
+    size_t len,
+    size_t field,
+    size_t index,
+    const void *value
+);
+
+/* View Muts */
+
+/**
+ * Sets the fixed-size field `index` of the struct of the `type` in its C value or in its bytes.
+ *
+ * - A view mut is a C struct `{ T *value; TMut mut; }` of a C value, or of a mut when it is `NULL`.
+ * - The `native` C value is set when it isn't `NULL`, & else the `len` bytes at the `data`.
+ * - The `value` is like the one of `pp_mut_set_struct_field`, & is checked the same for both.
+ * - A boxed field of the C value gets the pointer `value`, which must outlive it.
+ * - A field of a variable size fails with `PP_ERROR_TOO_LARGE`.
+ */
+pp_error pp_view_mut_set_struct_field(
+    const pp_type *type,
+    void *native,
+    uint8_t *data,
+    size_t len,
+    size_t index,
+    const void *value
+);
+
+/**
+ * Sets the element `index` of the array `field` of the struct in its C value or in its bytes.
+ *
+ * It is `pp_mut_set_element` for the bytes, & fails the same for the C value.
+ */
+pp_error pp_view_mut_set_element(
+    const pp_type *type,
+    void *native,
+    uint8_t *data,
+    size_t len,
+    size_t field,
     size_t index,
     const void *value
 );

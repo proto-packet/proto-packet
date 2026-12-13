@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Numbers.Probabilities;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Odds : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Probabilities.Odds>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Probabilities.Odds>, global::ProtoPacket.Test.Numbers.Probabilities.IOddsView
+public sealed partial class Odds : global::System.IEquatable<global::ProtoPacket.Test.Numbers.Probabilities.Odds>, global::System.IComparable<global::ProtoPacket.Test.Numbers.Probabilities.Odds>, global::ProtoPacket.Test.Numbers.Probabilities.IOddsView, global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut
 {
     /// <summary>
     /// The probability of a win.
@@ -31,6 +31,16 @@ public sealed partial class Odds : global::System.IEquatable<global::ProtoPacket
 
     global::ProtoPacket.Probability16 global::ProtoPacket.Test.Numbers.Probabilities.IOddsView.Win => Win;
     global::ProtoPacket.Probability16 global::ProtoPacket.Test.Numbers.Probabilities.IOddsView.Loss => Loss;
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut.SetWin(global::ProtoPacket.Probability16 value)
+    {
+        Win = value;
+    }
+
+    void global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut.SetLoss(global::ProtoPacket.Probability16 value)
+    {
+        Loss = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct OddsRef : global::ProtoPacket.Test.Numbers.Probabilities.
 /// <summary>
 /// A buffer of an encoded <see cref="Odds"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class OddsBuf : global::ProtoPacket.Test.Numbers.Probabilities.IOddsView
+public sealed class OddsBuf : global::ProtoPacket.Test.Numbers.Probabilities.IOddsView, global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class OddsBuf : global::ProtoPacket.Test.Numbers.Probabilities.IOd
 /// <summary>
 /// A mutable ref of an encoded <see cref="Odds"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct OddsMut
+public readonly struct OddsMut : global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IOddsView
     /// The probability of a loss.
     /// </summary>
     global::ProtoPacket.Probability16 Loss { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Odds"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IOddsViewMut
+{
+    /// <summary>
+    /// Sets the <c>win</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetWin(global::ProtoPacket.Probability16 value);
+
+    /// <summary>
+    /// Sets the <c>loss</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetLoss(global::ProtoPacket.Probability16 value);
 }

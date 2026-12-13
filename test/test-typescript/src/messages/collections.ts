@@ -612,4 +612,116 @@ export class CollectionsBuf extends CollectionsRef {
   override set ten(value: pp.Build<Set<Entry>> | undefined) {
     this.$set(10, setEntry, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setOneAt(index: number, value: number): void {
+    this.$edit(1, pp.listWithElement(listU32, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setTwoAt(index: number, value: string): void {
+    this.$edit(2, pp.listWithElement(listString, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setThreeAt(index: number, value: pp.Build<Entry>): void {
+    this.$edit(3, pp.listWithElement(listEntry, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFourAt(index: number, value: number): void {
+    this.$edit(4, pp.listWithElement(array3U16, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setFiveAt(index: number, value: boolean): void {
+    this.$edit(5, pp.listWithElement(array10Bool, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setSixAt(index: number, value: string): void {
+    this.$edit(6, pp.listWithElement(array2String, index, value));
+  }
+
+  /**
+   * Sets the value of the `key` of the `seven` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setSevenEntry(key: string, value: number): void {
+    this.$edit(7, pp.mapWithEntry(mapStringU32, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `seven` field, & gets if it was in the map. */
+  removeSevenEntry(key: string): boolean {
+    return this.$edit(7, pp.mapWithoutEntry(mapStringU32, key));
+  }
+
+  /**
+   * Sets the value of the `key` of the `eight` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setEightEntry(key: Entry, value: pp.Build<Entry>): void {
+    this.$edit(8, pp.mapWithEntry(mapEntryEntry, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `eight` field, & gets if it was in the map. */
+  removeEightEntry(key: Entry): boolean {
+    return this.$edit(8, pp.mapWithoutEntry(mapEntryEntry, key));
+  }
+
+  /**
+   * Sets the element at the `index` of the `nine` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setNineAt(index: number, value: pp.Build<Entry>): void {
+    this.$edit(9, pp.listWithElement(array2Entry, index, value));
+  }
+
+  /**
+   * Adds the `value` to the `ten` field, & gets if it wasn't in the set.
+   *
+   * - An absent field gets its first element.
+   */
+  addTenElement(value: Entry): boolean {
+    return this.$edit(10, pp.setWithElement(setEntry, value));
+  }
+
+  /** Removes the `value` from the `ten` field, & gets if it was in the set. */
+  removeTenElement(value: Entry): boolean {
+    return this.$edit(10, pp.setWithoutElement(setEntry, value));
+  }
 }

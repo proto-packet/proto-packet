@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 /**
  * A buf of a {@link Prices}: its bytes, which its setters rewrite.
  */
-public final class PricesBuf implements PricesView {
+public final class PricesBuf implements PricesView, PricesViewMut {
     private byte[] bytes;
 
     private PricesBuf(byte[] bytes) {

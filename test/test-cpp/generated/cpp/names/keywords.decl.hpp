@@ -124,6 +124,8 @@ public:
     proto_packet::Error set_assert(std::uint8_t value);
 
 private:
+    friend class KeywordsViewMut;
+
     friend class proto_packet::Result<KeywordsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -189,6 +191,39 @@ private:
     KeywordsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Keywords`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class KeywordsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    KeywordsViewMut(Keywords& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    KeywordsViewMut(KeywordsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    KeywordsViewMut(KeywordsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `class` field.
+    proto_packet::Error set_class(std::uint8_t value);
+
+    /// Sets the `int` field.
+    proto_packet::Error set_int(std::uint8_t value);
+
+    /// Sets the `std` field.
+    proto_packet::Error set_std(std::uint8_t value);
+
+    /// Sets the `assert` field.
+    proto_packet::Error set_assert(std::uint8_t value);
+
+private:
+    Keywords* native_ = nullptr;
+    KeywordsMut encoded_;
 };
 
 } // namespace app::model::names

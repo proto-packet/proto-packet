@@ -504,4 +504,56 @@ export class CollectionsBuf extends CollectionsRef {
   set ten(value) {
     this.$set(10, setEntry, value);
   }
+
+  setOneAt(index, value) {
+    this.$edit(1, pp.listWithElement(listU32, index, value));
+  }
+
+  setTwoAt(index, value) {
+    this.$edit(2, pp.listWithElement(listString, index, value));
+  }
+
+  setThreeAt(index, value) {
+    this.$edit(3, pp.listWithElement(listEntry, index, value));
+  }
+
+  setFourAt(index, value) {
+    this.$edit(4, pp.listWithElement(array3U16, index, value));
+  }
+
+  setFiveAt(index, value) {
+    this.$edit(5, pp.listWithElement(array10Bool, index, value));
+  }
+
+  setSixAt(index, value) {
+    this.$edit(6, pp.listWithElement(array2String, index, value));
+  }
+
+  setSevenEntry(key, value) {
+    this.$edit(7, pp.mapWithEntry(mapStringU32, key, value));
+  }
+
+  removeSevenEntry(key) {
+    return this.$edit(7, pp.mapWithoutEntry(mapStringU32, key));
+  }
+
+  setEightEntry(key, value) {
+    this.$edit(8, pp.mapWithEntry(mapEntryEntry, key, value));
+  }
+
+  removeEightEntry(key) {
+    return this.$edit(8, pp.mapWithoutEntry(mapEntryEntry, key));
+  }
+
+  setNineAt(index, value) {
+    this.$edit(9, pp.listWithElement(array2Entry, index, value));
+  }
+
+  addTenElement(value) {
+    return this.$edit(10, pp.setWithElement(setEntry, value));
+  }
+
+  removeTenElement(value) {
+    return this.$edit(10, pp.setWithoutElement(setEntry, value));
+  }
 }

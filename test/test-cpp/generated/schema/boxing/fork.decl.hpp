@@ -97,6 +97,8 @@ public:
     proto_packet::Error set_value(std::uint32_t value);
 
 private:
+    friend class ForkViewMut;
+
     friend class proto_packet::Result<ForkMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -153,6 +155,10 @@ public:
     /// Clears the `branches` field, so it is absent.
     void clear_branches();
 
+    /// Sets the element at the `index` of the `branches` field.
+    template <typename S>
+    proto_packet::Error set_branches_at(std::size_t index, const S& value);
+
 private:
     friend class proto_packet::Result<ForkBuf>;
 
@@ -160,6 +166,30 @@ private:
     ForkBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Fork`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class ForkViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    ForkViewMut(Fork& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    ForkViewMut(ForkMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    ForkViewMut(ForkBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `value` field.
+    proto_packet::Error set_value(std::uint32_t value);
+
+private:
+    Fork* native_ = nullptr;
+    ForkMut encoded_;
 };
 
 /// The fields of a `Fork` to encode, whose values can be borrowed.

@@ -451,6 +451,10 @@ export class FloatFieldsMut extends FloatFieldsRef {
   set six(value) {
     this.$setBytes(36, array2F128, value);
   }
+
+  setSixAt(index, value) {
+    this.$setElement(36, array2F128, index, value);
+  }
 }
 
 /** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
@@ -498,6 +502,34 @@ export class FloatFieldsBuf extends FloatFieldsMut {
 
   set ten(value) {
     this.$setTail(69, 4, 4, listQuads, value);
+  }
+
+  setFiveAt(index, value) {
+    this.$editTail(69, 4, 0, pp.listWithElement(listF16, index, value));
+  }
+
+  addSevenElement(value) {
+    return this.$editTail(69, 4, 1, pp.setWithElement(setF16, value));
+  }
+
+  removeSevenElement(value) {
+    return this.$editTail(69, 4, 1, pp.setWithoutElement(setF16, value));
+  }
+
+  setEightEntry(key, value) {
+    this.$editTail(69, 4, 2, pp.mapWithEntry(mapF128F16, key, value));
+  }
+
+  removeEightEntry(key) {
+    return this.$editTail(69, 4, 2, pp.mapWithoutEntry(mapF128F16, key));
+  }
+
+  setNineAt(index, value) {
+    this.$editTail(69, 4, 3, pp.listWithElement(listHalves, index, value));
+  }
+
+  setTenAt(index, value) {
+    this.$editTail(69, 4, 4, pp.listWithElement(listQuads, index, value));
   }
 }
 
@@ -649,6 +681,10 @@ export class FloatMessageBuf extends FloatMessageRef {
 
   set three(value) {
     this.$set(3, listF128, value);
+  }
+
+  setThreeAt(index, value) {
+    this.$edit(3, pp.listWithElement(listF128, index, value));
   }
 }
 

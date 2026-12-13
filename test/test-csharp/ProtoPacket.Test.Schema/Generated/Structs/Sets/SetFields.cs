@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Sets;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class SetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::ProtoPacket.Test.Structs.Sets.ISetFieldsView
+public sealed partial class SetFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Sets.SetFields>, global::ProtoPacket.Test.Structs.Sets.ISetFieldsView, global::ProtoPacket.Test.Structs.Sets.ISetFieldsViewMut
 {
     /// <summary>
     /// A set of fixed-size elements.
@@ -615,7 +615,7 @@ public readonly struct SetFieldsRef : global::ProtoPacket.Test.Structs.Sets.ISet
 /// <summary>
 /// A buffer of an encoded <see cref="SetFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class SetFieldsBuf : global::ProtoPacket.Test.Structs.Sets.ISetFieldsView
+public sealed class SetFieldsBuf : global::ProtoPacket.Test.Structs.Sets.ISetFieldsView, global::ProtoPacket.Test.Structs.Sets.ISetFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -778,12 +778,238 @@ public sealed class SetFieldsBuf : global::ProtoPacket.Test.Structs.Sets.ISetFie
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.SortedSet<bool>, global::ProtoPacket.Codecs.SetCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>(ref _bytes, 1, 8, 7, value);
     }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>one</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddOneElement(uint value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 0);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<uint, global::ProtoPacket.Codecs.U32Codec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 0, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>one</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveOneElement(uint value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 0);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<uint, global::ProtoPacket.Codecs.U32Codec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 0, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>two</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddTwoElement(string value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<string, global::ProtoPacket.Codecs.StringCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>two</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveTwoElement(string value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 1);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<string, global::ProtoPacket.Codecs.StringCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 1, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>three</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddThreeElement(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 2);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 2, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveThreeElement(global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 2);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 2, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>four</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddFourElement(byte[] value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 3);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<byte[], global::ProtoPacket.Codecs.BytesCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 3, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>four</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveFourElement(byte[] value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 3);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<byte[], global::ProtoPacket.Codecs.BytesCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 3, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>five</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddFiveElement(global::System.Collections.Generic.SortedSet<byte> value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 4);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 4, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>five</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveFiveElement(global::System.Collections.Generic.SortedSet<byte> value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 4);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::System.Collections.Generic.SortedSet<byte>, global::ProtoPacket.Codecs.SetCodec<byte, global::ProtoPacket.Codecs.U8Codec>>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 4, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>six</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddSixElement(global::System.Guid value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 5);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 5, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>six</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveSixElement(global::System.Guid value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 5);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::System.Guid, global::ProtoPacket.Codecs.UuidCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 5, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 0, 0, true);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>seven</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddSevenElement(global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 6);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 6, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>seven</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveSevenElement(global::ProtoPacket.Test.Structs.Empty_.Empty value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 6);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 6, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Adds the <paramref name="value"/> to the <c>eight</c> field. Returns <c>false</c> if it is in the set.
+    /// </summary>
+    public bool AddEightElement(bool value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 7);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWith<bool, global::ProtoPacket.Codecs.BoolCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 7, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="value"/> from the <c>eight</c> field. Returns <c>false</c> if it isn't in the set.
+    /// </summary>
+    public bool RemoveEightElement(bool value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 1, 8, 7);
+        if (global::ProtoPacket.Codecs.ElementSetters.SetWithout<bool, global::ProtoPacket.Codecs.BoolCodec>(field, value) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 1, 8, 7, encoded);
+        return true;
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="SetFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct SetFieldsMut
+public readonly struct SetFieldsMut : global::ProtoPacket.Test.Structs.Sets.ISetFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -969,4 +1195,11 @@ public interface ISetFieldsView
     /// A set of `bool` elements.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyCollection<bool> Eight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="SetFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ISetFieldsViewMut
+{
 }

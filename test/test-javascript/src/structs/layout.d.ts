@@ -108,6 +108,39 @@ export interface ManyBitsView {
   readonly ten?: boolean | undefined;
 }
 
+/** The fields of {@link ManyBits}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ManyBitsViewMut extends ManyBitsView {
+  /** The first `bool` field. */
+  one: boolean;
+
+  /** The second `bool` field. */
+  two: boolean;
+
+  /** The third `bool` field. */
+  three: boolean;
+
+  /** The fourth `bool` field. */
+  four: boolean;
+
+  /** The fifth `bool` field. */
+  five: boolean;
+
+  /** The sixth `bool` field. */
+  six: boolean;
+
+  /** The seventh `bool` field. */
+  seven: boolean;
+
+  /** The eighth `bool` field. */
+  eight: boolean;
+
+  /** The ninth `bool` field, the first bit of the second byte. */
+  nine: boolean;
+
+  /** An optional `bool` field, with its presence bit & its value bit. */
+  ten?: boolean | undefined;
+}
+
 /** A ref of an encoded {@link ManyBits}, which reads each field when it is got. */
 export declare class ManyBitsRef extends pp.PacketRef<ManyBits> implements ManyBitsView {
   protected get $type(): pp.Struct<ManyBits, ManyBitsRef>;
@@ -215,6 +248,15 @@ export interface FlagsView {
   readonly count?: number | undefined;
 }
 
+/** The fields of {@link Flags}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FlagsViewMut extends FlagsView {
+  /** A `bool` field. */
+  set: boolean;
+
+  /** An optional field, which keeps the struct fixed-size. */
+  count?: number | undefined;
+}
+
 /** A ref of an encoded {@link Flags}, which reads each field when it is got. */
 export declare class FlagsRef extends pp.PacketRef<Flags> implements FlagsView {
   protected get $type(): pp.Struct<Flags, FlagsRef>;
@@ -281,6 +323,19 @@ export interface FlagHolderView {
 
   /** A `bool` field, in the bits of this struct. */
   readonly last: boolean;
+}
+
+/** The fields of {@link FlagHolder}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FlagHolderViewMut extends FlagHolderView {
+  /** A field before the struct. */
+  first: number;
+
+  /** The struct, with its own bits inside it. */
+  get flags(): FlagsView;
+  set flags(value: Flags);
+
+  /** A `bool` field, in the bits of this struct. */
+  last: boolean;
 }
 
 /** A ref of an encoded {@link FlagHolder}, which reads each field when it is got. */
@@ -357,6 +412,9 @@ export interface TextsView {
   readonly three: string;
 }
 
+/** The fields of {@link Texts}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TextsViewMut extends TextsView {}
+
 /** A ref of an encoded {@link Texts}, which reads each field when it is got. */
 export declare class TextsRef extends pp.PacketRef<Texts> implements TextsView {
   protected get $type(): pp.Struct<Texts, TextsRef>;
@@ -429,6 +487,12 @@ export interface TextHolderView {
 
   /** An entry after the struct. */
   readonly note: string;
+}
+
+/** The fields of {@link TextHolder}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TextHolderViewMut extends TextHolderView {
+  /** A fixed-size field. */
+  id: number;
 }
 
 /** A ref of an encoded {@link TextHolder}, which reads each field when it is got. */
@@ -505,6 +569,20 @@ export interface OddArraysView {
   readonly last: boolean;
 }
 
+/** The fields of {@link OddArrays}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface OddArraysViewMut extends OddArraysView {
+  /** An array of arrays of `bool`, which is a byte for each inner array. */
+  get flags(): pp.ListView<pp.ListView<boolean>>;
+  set flags(value: boolean[][]);
+
+  /** An array of elements of no size, which is no bytes. */
+  get empties(): pp.ListView<EmptyView>;
+  set empties(value: Empty[]);
+
+  /** A `bool` field, in the bits of the struct. */
+  last: boolean;
+}
+
 /** A ref of an encoded {@link OddArrays}, which reads each field when it is got. */
 export declare class OddArraysRef extends pp.PacketRef<OddArrays> implements OddArraysView {
   protected get $type(): pp.Struct<OddArrays, OddArraysRef>;
@@ -529,6 +607,20 @@ export declare class OddArraysMut extends OddArraysRef {
 
   get last(): boolean;
   set last(value: boolean);
+
+  /**
+   * Sets the element at the `index` of the `flags` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFlagsAt(index: number, value: pp.Build<boolean[]>): void;
+
+  /**
+   * Sets the element at the `index` of the `empties` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEmptiesAt(index: number, value: pp.Build<Empty>): void;
 }
 
 /** A buf of an encoded {@link OddArrays}, which owns its bytes & sets each field. */

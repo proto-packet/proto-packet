@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Levels.Structs;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::ProtoPacket.Test.Levels.Structs.IPotView
+public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::System.IComparable<global::ProtoPacket.Test.Levels.Structs.Pot>, global::ProtoPacket.Test.Levels.Structs.IPotView, global::ProtoPacket.Test.Levels.Structs.IPotViewMut
 {
     /// <summary>
     /// A struct of one or two levels.
@@ -31,6 +31,11 @@ public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.
 
     global::ProtoPacket.Test.Levels.Structs.IBudView global::ProtoPacket.Test.Levels.Structs.IPotView.Bud => Bud;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IPotView.Buds => Buds;
+
+    void global::ProtoPacket.Test.Levels.Structs.IPotViewMut.SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        Bud = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -381,7 +386,7 @@ public readonly struct PotRef : global::ProtoPacket.Test.Levels.Structs.IPotView
 /// <summary>
 /// A buffer of an encoded <see cref="Pot"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PotBuf : global::ProtoPacket.Test.Levels.Structs.IPotView
+public sealed class PotBuf : global::ProtoPacket.Test.Levels.Structs.IPotView, global::ProtoPacket.Test.Levels.Structs.IPotViewMut
 {
     private byte[] _bytes;
 
@@ -481,12 +486,22 @@ public sealed class PotBuf : global::ProtoPacket.Test.Levels.Structs.IPotView
     {
         global::ProtoPacket.Codecs.Structs.SetEntry<global::System.Collections.Generic.List<global::ProtoPacket.Test.Levels.Structs.Bud>, global::ProtoPacket.Codecs.ListCodec<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>>(ref _bytes, 5, 1, 0, value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>buds</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetBudsAt(int index, global::ProtoPacket.Test.Levels.Structs.Bud value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 5, 1, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Levels.Structs.Bud, global::ProtoPacket.Test.Levels.Structs.BudCodec>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 5, 1, 0, encoded);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="Pot"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PotMut
+public readonly struct PotMut : global::ProtoPacket.Test.Levels.Structs.IPotViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -596,4 +611,15 @@ public interface IPotView
     /// A list of structs of one or two levels.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> Buds { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Pot"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPotViewMut
+{
+    /// <summary>
+    /// Sets the <c>bud</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value);
 }

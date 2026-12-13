@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Floats;
 import io.github.protopacket.codec.Messages;
@@ -219,6 +220,24 @@ public final class VersionTwoBuf implements VersionTwoView {
      */
     public void clearNotes() {
         this.bytes = Messages.setField(this.bytes, 5, null);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code notes}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setNotesAt(int index, String value) {
+        Writer writer =
+                Edits.listWithElement(
+                        this.bytes,
+                        Messages.find(this.bytes, 0, this.bytes.length, 5),
+                        Scalars.STRING,
+                        index,
+                        value);
+        this.bytes = Messages.setField(this.bytes, 5, writer);
     }
 
     /**

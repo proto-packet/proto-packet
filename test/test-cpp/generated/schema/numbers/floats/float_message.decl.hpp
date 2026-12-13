@@ -136,6 +136,9 @@ public:
     /// Clears the `three` field, so it is absent.
     void clear_three();
 
+    /// Sets the element at the `index` of the `three` field.
+    proto_packet::Error set_three_at(std::size_t index, proto_packet::Float128 value);
+
 private:
     friend class proto_packet::Result<FloatMessageBuf>;
 

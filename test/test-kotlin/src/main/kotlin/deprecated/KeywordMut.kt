@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : KeywordView {
+) : KeywordView, KeywordViewMut {
     override val deprecated_: Boolean
         get() = asRef().deprecated_
 
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `deprecated_` field. */
-    fun setDeprecated_(deprecated_: Boolean) {
+    override fun setDeprecated_(deprecated_: Boolean) {
         Structs.setBit(bytes_, start_, 0, deprecated_)
     }
 

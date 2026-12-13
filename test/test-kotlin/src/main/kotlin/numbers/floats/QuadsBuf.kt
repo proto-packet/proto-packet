@@ -12,7 +12,7 @@ import io.github.protopacket.codec.Views
 import io.github.protopacket.types.Float128
 
 /** A buf of a [Quads]: its bytes, which its setters rewrite. */
-class QuadsBuf private constructor(private var bytes_: ByteArray) : QuadsView {
+class QuadsBuf private constructor(private var bytes_: ByteArray) : QuadsView, QuadsViewMut {
     override val a: Float128
         get() = asRef().a
 
@@ -23,14 +23,14 @@ class QuadsBuf private constructor(private var bytes_: ByteArray) : QuadsView {
     fun asRef(): QuadsRef = QuadsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `a` field. */
-    fun setA(a: Float128) {
+    override fun setA(a: Float128) {
         val writer: Writer = Writer()
         Scalars.F128.encode(a, writer)
         Structs.put(bytes_, 0, writer)
     }
 
     /** Sets the `b` field. */
-    fun setB(b: Float128) {
+    override fun setB(b: Float128) {
         val writer: Writer = Writer()
         Scalars.F128.encode(b, writer)
         Structs.put(bytes_, 16, writer)

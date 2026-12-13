@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Boxing;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class BoxedFields : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::ProtoPacket.Test.Boxing.IBoxedFieldsView
+public sealed partial class BoxedFields : global::System.IEquatable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::System.IComparable<global::ProtoPacket.Test.Boxing.BoxedFields>, global::ProtoPacket.Test.Boxing.IBoxedFieldsView, global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut
 {
     /// <summary>
     /// A boxed struct field.
@@ -58,6 +58,31 @@ public sealed partial class BoxedFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyList<ushort> global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Three => Three;
     global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Four => Four;
     global::ProtoPacket.Test.Boxing.Color global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Five => Five;
+
+    void global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.SetOne(global::ProtoPacket.Test.Boxing.Point value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.SetTwo(global::ProtoPacket.Test.Boxing.Point? value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.SetThree(ushort[] value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.SetFive(global::ProtoPacket.Test.Boxing.Color value)
+    {
+        Five = value;
+    }
+
+    void global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.SetThreeAt(int index, ushort value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Three, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -502,7 +527,7 @@ public readonly struct BoxedFieldsRef : global::ProtoPacket.Test.Boxing.IBoxedFi
 /// <summary>
 /// A buffer of an encoded <see cref="BoxedFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class BoxedFieldsBuf : global::ProtoPacket.Test.Boxing.IBoxedFieldsView
+public sealed class BoxedFieldsBuf : global::ProtoPacket.Test.Boxing.IBoxedFieldsView, global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -647,12 +672,31 @@ public sealed class BoxedFieldsBuf : global::ProtoPacket.Test.Boxing.IBoxedField
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>(new global::System.Span<byte>(_bytes, 22, 2), value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, ushort value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<ushort, global::ProtoPacket.Codecs.U16Codec>(new global::System.Span<byte>(_bytes, 16, 6), 3, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, string value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 25, 1, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<string, global::ProtoPacket.Codecs.StringCodec>(field, (_bytes[24] & 0x02) != 0 ? 2 : 0, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 25, 1, 0, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 24, 1, true);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="BoxedFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct BoxedFieldsMut
+public readonly struct BoxedFieldsMut : global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -725,6 +769,14 @@ public readonly struct BoxedFieldsMut
     public void SetFive(global::ProtoPacket.Test.Boxing.Color value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<global::ProtoPacket.Test.Boxing.Color, global::ProtoPacket.Test.Boxing.ColorCodec>(_bytes.Span.Slice(22, 2), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, ushort value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<ushort, global::ProtoPacket.Codecs.U16Codec>(_bytes.Span.Slice(16, 6), 3, index, value);
     }
 }
 
@@ -835,4 +887,35 @@ public interface IBoxedFieldsView
     /// A boxed enum field.
     /// </summary>
     global::ProtoPacket.Test.Boxing.Color Five { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="BoxedFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IBoxedFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.Test.Boxing.Point value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Test.Boxing.Point? value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(ushort[] value);
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFive(global::ProtoPacket.Test.Boxing.Color value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThreeAt(int index, ushort value);
 }

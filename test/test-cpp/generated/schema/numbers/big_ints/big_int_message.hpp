@@ -75,6 +75,10 @@ inline void BigIntMessageBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline proto_packet::Error BigIntMessageBuf::set_two_at(std::size_t index, proto_packet::BigIntRef value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>(proto_packet::codec::MessageField(encoded_, 2), index, value);
+}
+
 template <typename S>
 proto_packet::Error BigIntMessageBuf::set_three(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>(encoded_, 3, value);
@@ -82,6 +86,14 @@ proto_packet::Error BigIntMessageBuf::set_three(const S& value) {
 
 inline void BigIntMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error BigIntMessageBuf::set_three_entry(proto_packet::BigIntRef key, std::string_view value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key, value);
+}
+
+inline proto_packet::Result<bool> BigIntMessageBuf::remove_three_entry(proto_packet::BigIntRef key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
 } // namespace numbers::big_ints

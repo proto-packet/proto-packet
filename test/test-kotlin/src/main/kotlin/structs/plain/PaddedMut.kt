@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : PaddedView {
+) : PaddedView, PaddedViewMut {
     override val small: Byte
         get() = asRef().small
 
@@ -44,12 +44,12 @@ private constructor(
     }
 
     /** Sets the `small` field. */
-    fun setSmall(small: Byte) {
+    override fun setSmall(small: Byte) {
         Structs.putByte(bytes_, start_, small.toInt())
     }
 
     /** Sets the `large` field. */
-    fun setLarge(large: Int) {
+    override fun setLarge(large: Int) {
         Structs.putInt(bytes_, start_ + 1, large)
     }
 

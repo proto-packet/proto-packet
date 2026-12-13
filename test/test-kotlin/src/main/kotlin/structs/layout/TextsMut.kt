@@ -19,7 +19,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : TextsView {
+) : TextsView, TextsViewMut {
     override val one: String
         get() = asRef().one
 

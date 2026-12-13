@@ -306,6 +306,10 @@ export class ProbabilityFieldsMut extends ProbabilityFieldsRef {
   set six(value) {
     this.$setBytes(8, array3P16, value);
   }
+
+  setSixAt(index, value) {
+    this.$setElement(8, array3P16, index, value);
+  }
 }
 
 /** A buf of an encoded {@link ProbabilityFields}, which owns its bytes & sets each field. */
@@ -337,6 +341,22 @@ export class ProbabilityFieldsBuf extends ProbabilityFieldsMut {
 
   set eight(value) {
     this.$setTail(15, 2, 2, listOdds, value);
+  }
+
+  setFiveAt(index, value) {
+    this.$editTail(15, 2, 0, pp.listWithElement(listP32, index, value));
+  }
+
+  setSevenEntry(key, value) {
+    this.$editTail(15, 2, 1, pp.mapWithEntry(mapP8P32, key, value));
+  }
+
+  removeSevenEntry(key) {
+    return this.$editTail(15, 2, 1, pp.mapWithoutEntry(mapP8P32, key));
+  }
+
+  setEightAt(index, value) {
+    this.$editTail(15, 2, 2, pp.listWithElement(listOdds, index, value));
   }
 }
 

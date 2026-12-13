@@ -53,6 +53,18 @@ export interface GeneralFieldsView {
   readonly four?: string | undefined;
 }
 
+/** The fields of {@link GeneralFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface GeneralFieldsViewMut extends GeneralFieldsView {
+  /** An optional `bool` field. */
+  one?: boolean | undefined;
+
+  /** An optional `uuid` field. */
+  two?: string | undefined;
+
+  /** An optional `char` field. */
+  three?: string | undefined;
+}
+
 /** A ref of an encoded {@link GeneralFields}, which reads each field when it is got. */
 export declare class GeneralFieldsRef extends pp.PacketRef<GeneralFields> implements GeneralFieldsView {
   protected get $type(): pp.Struct<GeneralFields, GeneralFieldsRef>;
@@ -196,6 +208,39 @@ export interface IntegerFieldsView {
   readonly ten?: bigint | undefined;
 }
 
+/** The fields of {@link IntegerFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface IntegerFieldsViewMut extends IntegerFieldsView {
+  /** An optional `u8` field. */
+  one?: number | undefined;
+
+  /** An optional `u16` field. */
+  two?: number | undefined;
+
+  /** An optional `u32` field. */
+  three?: number | undefined;
+
+  /** An optional `u64` field. */
+  four?: bigint | undefined;
+
+  /** An optional `u128` field. */
+  five?: bigint | undefined;
+
+  /** An optional `i8` field. */
+  six?: number | undefined;
+
+  /** An optional `i16` field. */
+  seven?: number | undefined;
+
+  /** An optional `i32` field. */
+  eight?: number | undefined;
+
+  /** An optional `i64` field. */
+  nine?: bigint | undefined;
+
+  /** An optional `i128` field. */
+  ten?: bigint | undefined;
+}
+
 /** A ref of an encoded {@link IntegerFields}, which reads each field when it is got. */
 export declare class IntegerFieldsRef extends pp.PacketRef<IntegerFields> implements IntegerFieldsView {
   protected get $type(): pp.Struct<IntegerFields, IntegerFieldsRef>;
@@ -303,6 +348,15 @@ export interface FloatFieldsView {
   readonly two?: number | undefined;
 }
 
+/** The fields of {@link FloatFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FloatFieldsViewMut extends FloatFieldsView {
+  /** An optional `f32` field. */
+  one?: number | undefined;
+
+  /** An optional `f64` field. */
+  two?: number | undefined;
+}
+
 /** A ref of an encoded {@link FloatFields}, which reads each field when it is got. */
 export declare class FloatFieldsRef extends pp.PacketRef<FloatFields> implements FloatFieldsView {
   protected get $type(): pp.Struct<FloatFields, FloatFieldsRef>;
@@ -387,6 +441,24 @@ export interface TimeFieldsView {
 
   /** An optional `duration` field. */
   readonly five?: bigint | undefined;
+}
+
+/** The fields of {@link TimeFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TimeFieldsViewMut extends TimeFieldsView {
+  /** An optional `nanotime` field. */
+  one?: bigint | undefined;
+
+  /** An optional `microtime` field. */
+  two?: bigint | undefined;
+
+  /** An optional `millitime` field. */
+  three?: bigint | undefined;
+
+  /** An optional `date` field. */
+  four?: number | undefined;
+
+  /** An optional `duration` field. */
+  five?: bigint | undefined;
 }
 
 /** A ref of an encoded {@link TimeFields}, which reads each field when it is got. */
@@ -475,6 +547,12 @@ export interface ListFieldsView {
   readonly three?: pp.MapView<string, number> | undefined;
 }
 
+/** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ListFieldsViewMut extends ListFieldsView {
+  /** An optional array field. */
+  one?: Uint8Array | undefined;
+}
+
 /** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
 export declare class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {
   protected get $type(): pp.Struct<ListFields, ListFieldsRef>;
@@ -505,6 +583,16 @@ export declare class ListFieldsBuf extends ListFieldsMut {
 
   get three(): pp.MapView<string, number> | undefined;
   set three(value: pp.Build<Map<string, number>> | undefined);
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: string, value: number): void;
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: string): boolean;
 }
 
 /**
@@ -530,6 +618,9 @@ export interface NamedFieldsView {
   /** An optional same-file field. */
   readonly one?: GeneralFieldsView | undefined;
 }
+
+/** The fields of {@link NamedFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface NamedFieldsViewMut extends NamedFieldsView {}
 
 /** A ref of an encoded {@link NamedFields}, which reads each field when it is got. */
 export declare class NamedFieldsRef extends pp.PacketRef<NamedFields> implements NamedFieldsView {

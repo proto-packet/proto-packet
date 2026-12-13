@@ -8,6 +8,7 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
@@ -29,7 +30,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : OddArraysView {
+) : OddArraysView, OddArraysViewMut {
     override val flags: List<List<Boolean>>
         get() = asRef().flags
 
@@ -56,21 +57,41 @@ private constructor(
     }
 
     /** Sets the `flags` field. */
-    fun setFlags(flags: List<BooleanList>) {
+    override fun setFlags(flags: List<BooleanList>) {
         val writer: Writer = Writer()
         FLAGS_ENCODER.encode(flags, writer)
         Structs.put(bytes_, start_, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `flags` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setFlagsAt(index: Int, value: BooleanList) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 1 * index, Lists.boolList(3), value)
+    }
+
     /** Sets the `empties` field. */
-    fun setEmpties(empties: List<Source<Empty>>) {
+    override fun setEmpties(empties: List<Source<Empty>>) {
         val writer: Writer = Writer()
         EMPTIES_ENCODER.encode(empties, writer)
         Structs.put(bytes_, start_ + 2, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `empties` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setEmptiesAt(index: Int, value: Empty) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 2 + 0 * index, Empty.CODEC, value)
+    }
+
     /** Sets the `last` field. */
-    fun setLast(last: Boolean) {
+    override fun setLast(last: Boolean) {
         Structs.setBit(bytes_, start_ + 2, 0, last)
     }
 

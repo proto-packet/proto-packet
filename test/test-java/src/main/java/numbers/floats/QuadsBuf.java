@@ -14,7 +14,7 @@ import io.github.protopacket.types.Float128;
 /**
  * A buf of a {@link Quads}: its bytes, which its setters rewrite.
  */
-public final class QuadsBuf implements QuadsView {
+public final class QuadsBuf implements QuadsView, QuadsViewMut {
     private byte[] bytes;
 
     private QuadsBuf(byte[] bytes) {

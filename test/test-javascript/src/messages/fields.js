@@ -1033,6 +1033,14 @@ export class ListFieldsBuf extends ListFieldsRef {
   set three(value) {
     this.$set(3, mapStringU8, value);
   }
+
+  setThreeEntry(key, value) {
+    this.$edit(3, pp.mapWithEntry(mapStringU8, key, value));
+  }
+
+  removeThreeEntry(key) {
+    return this.$edit(3, pp.mapWithoutEntry(mapStringU8, key));
+  }
 }
 
 /**

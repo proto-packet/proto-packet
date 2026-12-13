@@ -108,6 +108,8 @@ public:
     proto_packet::Error set_three(std::uint32_t value);
 
 private:
+    friend class MessageFieldsViewMut;
+
     friend class proto_packet::Result<MessageFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -175,6 +177,30 @@ private:
     MessageFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `MessageFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class MessageFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    MessageFieldsViewMut(MessageFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    MessageFieldsViewMut(MessageFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    MessageFieldsViewMut(MessageFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint32_t value);
+
+private:
+    MessageFields* native_ = nullptr;
+    MessageFieldsMut encoded_;
 };
 
 /// The fields of a `MessageFields` to encode, whose values can be borrowed.

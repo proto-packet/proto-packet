@@ -6,17 +6,19 @@ import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.Source;
 import io.github.protopacket.Writer;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Encoder;
 import io.github.protopacket.codec.Encoders;
 import io.github.protopacket.codec.Structs;
 import io.github.protopacket.codec.Views;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * A buf of a {@link Triangle}: its bytes, which its setters rewrite.
  */
-public final class TriangleBuf implements TriangleView {
+public final class TriangleBuf implements TriangleView, TriangleViewMut {
     private byte[] bytes;
     private static final Encoder<List<? extends Source<Vector>>> CORNERS_ENCODER =
             Encoders.array(Encoders.source(Vector.CODEC), 3);
@@ -73,10 +75,22 @@ public final class TriangleBuf implements TriangleView {
      *
      * @param corners the value
      */
-    public void setCorners(List<? extends Source<Vector>> corners) {
+    public void setCorners(List<Vector> corners) {
         Writer writer = new Writer();
         CORNERS_ENCODER.encode(corners, writer);
         Structs.put(this.bytes, 0, writer);
+    }
+
+    /**
+     * Sets the element at the {@code index} of {@code corners}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setCornersAt(int index, Vector value) {
+        Objects.checkIndex(index, 3);
+        Edits.putElement(this.bytes, 12 * index, Vector.CODEC, value);
     }
 
     /**
@@ -85,6 +99,17 @@ public final class TriangleBuf implements TriangleView {
      * @param normal the value
      */
     public void setNormal(Source<Vector> normal) {
+        Writer writer = new Writer();
+        normal.encodeTo(writer);
+        Structs.put(this.bytes, 36, writer);
+    }
+
+    /**
+     * Sets {@code normal}.
+     *
+     * @param normal the value
+     */
+    public void setNormal(Vector normal) {
         Writer writer = new Writer();
         normal.encodeTo(writer);
         Structs.put(this.bytes, 36, writer);

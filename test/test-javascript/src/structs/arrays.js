@@ -243,6 +243,26 @@ export class ArrayFieldsMut extends ArrayFieldsRef {
   set five(value) {
     this.$setOption(35, array4U16, value, 43, 0);
   }
+
+  setOneAt(index, value) {
+    this.$setElement(0, array3F32, index, value);
+  }
+
+  setTwoAt(index, value) {
+    this.$setElement(12, array2Bool, index, value);
+  }
+
+  setThreeAt(index, value) {
+    this.$setElement(13, array2Point, index, value);
+  }
+
+  setFourAt(index, value) {
+    this.$setElement(29, array2Array3U8, index, value);
+  }
+
+  setFiveAt(index, value) {
+    this.$setElement(35, array4U16, index, value, 43, 0);
+  }
 }
 
 /** A buf of an encoded {@link ArrayFields}, which owns its bytes & sets each field. */
@@ -274,5 +294,17 @@ export class ArrayFieldsBuf extends ArrayFieldsMut {
 
   set eight(value) {
     this.$setTail(44, 2, 2, array2Bytes, value, 43, 1);
+  }
+
+  setSixAt(index, value) {
+    this.$editTail(44, 2, 0, pp.listWithElement(listArray2U32, index, value));
+  }
+
+  setSevenAt(index, value) {
+    this.$editTail(44, 2, 1, pp.listWithElement(array2String, index, value));
+  }
+
+  setEightAt(index, value) {
+    this.$editTail(44, 2, 2, pp.listWithElement(array2Bytes, index, value), 43, 1);
   }
 }

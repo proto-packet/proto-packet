@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [KeywordNames]: its bytes, which its setters rewrite. */
-class KeywordNamesBuf private constructor(private var bytes_: ByteArray) : KeywordNamesView {
+class KeywordNamesBuf private constructor(private var bytes_: ByteArray) :
+    KeywordNamesView, KeywordNamesViewMut {
     override val option: Byte
         get() = asRef().option
 
@@ -18,7 +19,7 @@ class KeywordNamesBuf private constructor(private var bytes_: ByteArray) : Keywo
     fun asRef(): KeywordNamesRef = KeywordNamesRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `option` field. */
-    fun setOption(option: Byte) {
+    override fun setOption(option: Byte) {
         Structs.putByte(bytes_, 0, option.toInt())
     }
 

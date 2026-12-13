@@ -10,7 +10,8 @@ import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [NamedFields]: its bytes, which its setters rewrite. */
-class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedFieldsView {
+class NamedFieldsBuf private constructor(private var bytes_: ByteArray) :
+    NamedFieldsView, NamedFieldsViewMut {
     override val one: GeneralFieldsRef
         get() = asRef().one
 

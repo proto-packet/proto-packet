@@ -8,14 +8,18 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ShortList
+import java.util.Objects
 
 /** A buf of a [BoxedFields]: its bytes, which its setters rewrite. */
-class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) : BoxedFieldsView {
+class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) :
+    BoxedFieldsView, BoxedFieldsViewMut {
     override val one: PointRef
         get() = asRef().one
 
@@ -35,7 +39,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) : BoxedF
     fun asRef(): BoxedFieldsRef = BoxedFieldsRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `one` field. */
-    fun setOne(one: Source<Point>) {
+    override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
         one.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
@@ -46,7 +50,7 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) : BoxedF
      *
      * A `null` clears it.
      */
-    fun setTwo(two: Source<Point>?) {
+    override fun setTwo(two: Source<Point>?) {
         if (two == null) {
             Structs.clear(bytes_, 8, 8)
             Structs.setBit(bytes_, 24, 0, false)
@@ -59,10 +63,20 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) : BoxedF
     }
 
     /** Sets the `three` field. */
-    fun setThree(three: ShortList) {
+    override fun setThree(three: ShortList) {
         val writer: Writer = Writer()
         THREE_ENCODER.encode(three, writer)
         Structs.put(bytes_, 16, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `three` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setThreeAt(index: Int, value: Short) {
+        Objects.checkIndex(index, 3)
+        Structs.putShort(bytes_, 16 + 2 * index, value.toInt())
     }
 
     /**
@@ -82,8 +96,28 @@ class BoxedFieldsBuf private constructor(private var bytes_: ByteArray) : BoxedF
         }
     }
 
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    fun setFourAt(index: Int, value: String) {
+        val writer: Writer =
+            Edits.arrayWithElement(
+                bytes_,
+                if (Read.bit(bytes_, 24, 1)) Structs.entry(bytes_, 25, 0, 0, bytes_.size) else -1L,
+                Scalars.STRING,
+                2,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 25, 0, 0, writer)
+        Structs.setBit(bytes_, 24, 1, true)
+    }
+
     /** Sets the `five` field. */
-    fun setFive(five: Color) {
+    override fun setFive(five: Color) {
         val writer: Writer = Writer()
         writer.writeShort(five.tagNumber())
         Structs.put(bytes_, 22, writer)

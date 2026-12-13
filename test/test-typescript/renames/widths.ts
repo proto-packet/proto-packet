@@ -62,6 +62,12 @@ export interface NotificationPreferencesOfTheAccountView {
   readonly value: number;
 }
 
+/** The fields of {@link NotificationPreferencesOfTheAccount}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface NotificationPreferencesOfTheAccountViewMut extends NotificationPreferencesOfTheAccountView {
+  /** A field. */
+  value: number;
+}
+
 /** A ref of an encoded {@link NotificationPreferencesOfTheAccount}, which reads each field when it is got. */
 export class NotificationPreferencesOfTheAccountRef
   extends pp.PacketRef<NotificationPreferencesOfTheAccount>
@@ -247,6 +253,9 @@ export interface WideTypesView {
   readonly optionalPreferencesByAccountName?: pp.MapView<string, NotificationPreferencesOfTheAccountView> | undefined;
 }
 
+/** The fields of {@link WideTypes}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface WideTypesViewMut extends WideTypesView {}
+
 /** A ref of an encoded {@link WideTypes}, which reads each field when it is got. */
 export class WideTypesRef extends pp.PacketRef<WideTypes> implements WideTypesView {
   protected override get $type(): pp.Struct<WideTypes, WideTypesRef> {
@@ -326,6 +335,55 @@ export class WideTypesBuf extends WideTypesMut {
     value: pp.Build<Map<string, NotificationPreferencesOfTheAccount>> | undefined,
   ) {
     this.$setTail(1, 2, 2, mapStringNotificationPreferencesOfTheAccount, value, 0, 0);
+  }
+
+  /** Sets the value of the `key` of the `preferencesByPreferences` field. */
+  setPreferencesByPreferencesEntry(
+    key: NotificationPreferencesOfTheAccount,
+    value: pp.Build<NotificationPreferencesOfTheAccount>,
+  ): void {
+    this.$editTail(
+      1,
+      2,
+      0,
+      pp.mapWithEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key, value),
+    );
+  }
+
+  /** Removes the entry of the `key` from the `preferencesByPreferences` field, & gets if it was in the map. */
+  removePreferencesByPreferencesEntry(key: NotificationPreferencesOfTheAccount): boolean {
+    return this.$editTail(
+      1,
+      2,
+      0,
+      pp.mapWithoutEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key),
+    );
+  }
+
+  /**
+   * Sets the element at the `index` of the `listsOfMapsOfPreferencesByName` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setListsOfMapsOfPreferencesByNameAt(
+    index: number,
+    value: pp.Build<Map<string, NotificationPreferencesOfTheAccount>>,
+  ): void {
+    this.$editTail(1, 2, 1, pp.listWithElement(listMapStringNotificationPreferencesOfTheAccount, index, value));
+  }
+
+  /**
+   * Sets the value of the `key` of the `optionalPreferencesByAccountName` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setOptionalPreferencesByAccountNameEntry(key: string, value: pp.Build<NotificationPreferencesOfTheAccount>): void {
+    this.$editTail(1, 2, 2, pp.mapWithEntry(mapStringNotificationPreferencesOfTheAccount, key, value), 0, 0);
+  }
+
+  /** Removes the entry of the `key` from the `optionalPreferencesByAccountName` field, & gets if it was in the map. */
+  removeOptionalPreferencesByAccountNameEntry(key: string): boolean {
+    return this.$editTail(1, 2, 2, pp.mapWithoutEntry(mapStringNotificationPreferencesOfTheAccount, key), 0, 0);
   }
 }
 
@@ -479,6 +537,29 @@ export class WideMessageBuf extends WideMessageRef {
     value: pp.Build<Map<NotificationPreferencesOfTheAccount, NotificationPreferencesOfTheAccount>> | undefined,
   ) {
     this.$set(1, mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, value);
+  }
+
+  /**
+   * Sets the value of the `key` of the `preferencesByPreferences` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setPreferencesByPreferencesEntry(
+    key: NotificationPreferencesOfTheAccount,
+    value: pp.Build<NotificationPreferencesOfTheAccount>,
+  ): void {
+    this.$edit(
+      1,
+      pp.mapWithEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key, value),
+    );
+  }
+
+  /** Removes the entry of the `key` from the `preferencesByPreferences` field, & gets if it was in the map. */
+  removePreferencesByPreferencesEntry(key: NotificationPreferencesOfTheAccount): boolean {
+    return this.$edit(
+      1,
+      pp.mapWithoutEntry(mapNotificationPreferencesOfTheAccountNotificationPreferencesOfTheAccount, key),
+    );
   }
 }
 

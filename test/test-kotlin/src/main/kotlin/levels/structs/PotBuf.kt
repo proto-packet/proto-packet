@@ -6,13 +6,14 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 
 /** A buf of a [Pot]: its bytes, which its setters rewrite. */
-class PotBuf private constructor(private var bytes_: ByteArray) : PotView {
+class PotBuf private constructor(private var bytes_: ByteArray) : PotView, PotViewMut {
     override val bud: BudRef
         get() = asRef().bud
 
@@ -23,7 +24,7 @@ class PotBuf private constructor(private var bytes_: ByteArray) : PotView {
     fun asRef(): PotRef = PotRef.VIEWER.view(bytes_, 0, bytes_.size)
 
     /** Sets the `bud` field. */
-    fun setBud(bud: Source<Bud>) {
+    override fun setBud(bud: Source<Bud>) {
         val writer: Writer = Writer()
         bud.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
@@ -33,6 +34,23 @@ class PotBuf private constructor(private var bytes_: ByteArray) : PotView {
     fun setBuds(buds: List<Source<Bud>>) {
         val writer: Writer = Writer()
         BUDS_ENCODER.encode(buds, writer)
+        bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `buds` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setBudsAt(index: Int, value: Bud) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 5, 0, 0, bytes_.size),
+                Bud.CODEC,
+                index,
+                value,
+            )
         bytes_ = Structs.setEntry(bytes_, 5, 0, 0, writer)
     }
 

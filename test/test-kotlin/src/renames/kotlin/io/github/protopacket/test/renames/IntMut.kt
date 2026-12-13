@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: kotlin.Int,
     private val end_: kotlin.Int,
-) : IntView {
+) : IntView, IntViewMut {
     override val fun_: kotlin.Int
         get() = asRef().fun_
 
@@ -41,7 +41,7 @@ private constructor(
     }
 
     /** Sets the `fun_` field. */
-    fun setFun_(fun_: kotlin.Int) {
+    override fun setFun_(fun_: kotlin.Int) {
         Structs.putInt(bytes_, start_, fun_)
     }
 

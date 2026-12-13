@@ -7,14 +7,17 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 import io.github.protopacket.types.FloatList
+import java.util.SortedMap
 import java.util.UUID
 import structs.empty.Empty
 import structs.empty.EmptyRef
@@ -24,7 +27,8 @@ import structs.types.SpecialTypes
 import structs.types.SpecialTypesRef
 
 /** A buf of a [MapFields]: its bytes, which its setters rewrite. */
-class MapFieldsBuf private constructor(private var bytes_: ByteArray) : MapFieldsView {
+class MapFieldsBuf private constructor(private var bytes_: ByteArray) :
+    MapFieldsView, MapFieldsViewMut {
     override val one: Map<Int, Long>
         get() = asRef().one
 
@@ -56,11 +60,67 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) : MapField
         bytes_ = Structs.setEntry(bytes_, 1, 6, 0, writer)
     }
 
+    /** Sets the value of the `key` of the `one` field. */
+    fun setOneEntry(key: Int, value: Long) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 0, bytes_.size),
+                Scalars.U32,
+                Scalars.U64,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 0, writer)
+    }
+
+    /** Removes the `key` from the `one` field. Returns if it was in the map. */
+    fun removeOneEntry(key: Int): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 0, bytes_.size),
+                Scalars.U32,
+                Scalars.U64,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 0, writer)
+        return true
+    }
+
     /** Sets the `two` field. */
     fun setTwo(two: Map<out String, String>) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 1, writer)
+    }
+
+    /** Sets the value of the `key` of the `two` field. */
+    fun setTwoEntry(key: String, value: String) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 1, bytes_.size),
+                Scalars.STRING,
+                Scalars.STRING,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 1, writer)
+    }
+
+    /** Removes the `key` from the `two` field. Returns if it was in the map. */
+    fun removeTwoEntry(key: String): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 1, bytes_.size),
+                Scalars.STRING,
+                Scalars.STRING,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 1, writer)
+        return true
     }
 
     /** Sets the `three` field. */
@@ -70,6 +130,34 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) : MapField
         bytes_ = Structs.setEntry(bytes_, 1, 6, 2, writer)
     }
 
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: Point, value: SpecialTypes) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 2, bytes_.size),
+                Point.CODEC,
+                SpecialTypes.CODEC,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 2, writer)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: Point): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 2, bytes_.size),
+                Point.CODEC,
+                SpecialTypes.CODEC,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 2, writer)
+        return true
+    }
+
     /** Sets the `four` field. */
     fun setFour(four: Map<out ByteList, List<String>>) {
         val writer: Writer = Writer()
@@ -77,11 +165,67 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) : MapField
         bytes_ = Structs.setEntry(bytes_, 1, 6, 3, writer)
     }
 
+    /** Sets the value of the `key` of the `four` field. */
+    fun setFourEntry(key: ByteList, value: List<String>) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 3, bytes_.size),
+                Lists.U8_LIST,
+                Containers.list(Scalars.STRING),
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 3, writer)
+    }
+
+    /** Removes the `key` from the `four` field. Returns if it was in the map. */
+    fun removeFourEntry(key: ByteList): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 3, bytes_.size),
+                Lists.U8_LIST,
+                Containers.list(Scalars.STRING),
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 3, writer)
+        return true
+    }
+
     /** Sets the `five` field. */
     fun setFive(five: Map<out Byte, Map<out Byte, Boolean>>) {
         val writer: Writer = Writer()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 4, writer)
+    }
+
+    /** Sets the value of the `key` of the `five` field. */
+    fun setFiveEntry(key: Byte, value: SortedMap<Byte, Boolean>) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 4, bytes_.size),
+                Scalars.U8,
+                Containers.map(Scalars.U8, Scalars.BOOL),
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 4, writer)
+    }
+
+    /** Removes the `key` from the `five` field. Returns if it was in the map. */
+    fun removeFiveEntry(key: Byte): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 4, bytes_.size),
+                Scalars.U8,
+                Containers.map(Scalars.U8, Scalars.BOOL),
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 4, writer)
+        return true
     }
 
     /**
@@ -101,11 +245,69 @@ class MapFieldsBuf private constructor(private var bytes_: ByteArray) : MapField
         }
     }
 
+    /** Sets the value of the `key` of the `six` field. */
+    fun setSixEntry(key: UUID, value: FloatList) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                if (Read.bit(bytes_, 0, 0)) Structs.entry(bytes_, 1, 6, 5, bytes_.size) else -1L,
+                Scalars.UUID_CODEC,
+                Lists.f32List(2),
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 5, writer)
+        Structs.setBit(bytes_, 0, 0, true)
+    }
+
+    /** Removes the `key` from the `six` field. Returns if it was in the map. */
+    fun removeSixEntry(key: UUID): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                if (Read.bit(bytes_, 0, 0)) Structs.entry(bytes_, 1, 6, 5, bytes_.size) else -1L,
+                Scalars.UUID_CODEC,
+                Lists.f32List(2),
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 5, writer)
+        Structs.setBit(bytes_, 0, 0, true)
+        return true
+    }
+
     /** Sets the `seven` field. */
     fun setSeven(seven: Map<out Int, Source<Empty>>) {
         val writer: Writer = Writer()
         SEVEN_ENCODER.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 6, 6, writer)
+    }
+
+    /** Sets the value of the `key` of the `seven` field. */
+    fun setSevenEntry(key: Int, value: Empty) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 6, bytes_.size),
+                Scalars.U32,
+                Empty.CODEC,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 6, writer)
+    }
+
+    /** Removes the `key` from the `seven` field. Returns if it was in the map. */
+    fun removeSevenEntry(key: Int): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 1, 6, 6, bytes_.size),
+                Scalars.U32,
+                Empty.CODEC,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 1, 6, 6, writer)
+        return true
     }
 
     /** Decodes the value. */

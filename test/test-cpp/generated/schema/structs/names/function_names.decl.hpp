@@ -136,6 +136,8 @@ public:
     proto_packet::Error set_into(std::uint8_t value);
 
 private:
+    friend class FunctionNamesViewMut;
+
     friend class proto_packet::Result<FunctionNamesMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -204,6 +206,42 @@ private:
     FunctionNamesBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `FunctionNames`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class FunctionNamesViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    FunctionNamesViewMut(FunctionNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    FunctionNamesViewMut(FunctionNamesMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    FunctionNamesViewMut(FunctionNamesBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `new` field.
+    proto_packet::Error set_new(std::uint8_t value);
+
+    /// Sets the `decode` field.
+    proto_packet::Error set_decode(std::uint8_t value);
+
+    /// Sets the `as_bytes` field.
+    proto_packet::Error set_as_bytes(std::uint8_t value);
+
+    /// Sets the `min` field.
+    proto_packet::Error set_min(std::uint8_t value);
+
+    /// Sets the `into` field.
+    proto_packet::Error set_into(std::uint8_t value);
+
+private:
+    FunctionNames* native_ = nullptr;
+    FunctionNamesMut encoded_;
 };
 
 } // namespace structs::names

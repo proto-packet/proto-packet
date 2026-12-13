@@ -20,7 +20,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class PotMut implements PotView {
+public final class PotMut implements PotView, PotViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;
@@ -84,6 +84,17 @@ public final class PotMut implements PotView {
      * @param bud the value
      */
     public void setBud(Source<Bud> bud) {
+        Writer writer = new Writer();
+        bud.encodeTo(writer);
+        Structs.put(this.bytes, this.start, writer);
+    }
+
+    /**
+     * Sets {@code bud}.
+     *
+     * @param bud the value
+     */
+    public void setBud(Bud bud) {
         Writer writer = new Writer();
         bud.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);

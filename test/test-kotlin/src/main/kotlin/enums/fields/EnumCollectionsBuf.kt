@@ -10,13 +10,17 @@ import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
+import java.util.Objects
 
 /** A buf of a [EnumCollections]: its bytes, which its setters rewrite. */
-class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) : EnumCollectionsView {
+class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) :
+    EnumCollectionsView, EnumCollectionsViewMut {
     override val one: List<Color>
         get() = asRef().one
 
@@ -39,11 +43,38 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) : En
         bytes_ = Structs.setEntry(bytes_, 11, 1, 0, writer)
     }
 
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setOneAt(index: Int, value: Color) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Structs.entry(bytes_, 11, 1, 0, bytes_.size),
+                Color.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 11, 1, 0, writer)
+    }
+
     /** Sets the `two` field. */
-    fun setTwo(two: List<Color>) {
+    override fun setTwo(two: List<Color>) {
         val writer: Writer = Writer()
         TWO_ENCODER.encode(two, writer)
         Structs.put(bytes_, 0, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setTwoAt(index: Int, value: Color) {
+        Objects.checkIndex(index, 3)
+        Edits.putElement(bytes_, 2 * index, Color.CODEC, value)
     }
 
     /** Sets the `three` field. */
@@ -53,12 +84,40 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) : En
         bytes_ = Structs.setEntry(bytes_, 11, 1, 1, writer)
     }
 
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: Level, value: Color) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                Structs.entry(bytes_, 11, 1, 1, bytes_.size),
+                Level.CODEC,
+                Color.CODEC,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 11, 1, 1, writer)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: Level): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                Structs.entry(bytes_, 11, 1, 1, bytes_.size),
+                Level.CODEC,
+                Color.CODEC,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 11, 1, 1, writer)
+        return true
+    }
+
     /**
      * Sets the `four` field.
      *
      * A `null` clears it.
      */
-    fun setFour(four: List<Level>?) {
+    override fun setFour(four: List<Level>?) {
         if (four == null) {
             Structs.clear(bytes_, 6, 4)
             Structs.setBit(bytes_, 10, 0, false)
@@ -68,6 +127,17 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) : En
             Structs.put(bytes_, 6, writer)
             Structs.setBit(bytes_, 10, 0, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `four` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setFourAt(index: Int, value: Level) {
+        Edits.checkIndex(Read.bit(bytes_, 10, 0), index, 2)
+        Edits.putElement(bytes_, 6 + 2 * index, Level.CODEC, value)
     }
 
     /** Decodes the value. */

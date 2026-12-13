@@ -7,6 +7,7 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
 import io.github.protopacket.codec.Containers
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
@@ -24,7 +25,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : OptionalValuesView {
+) : OptionalValuesView, OptionalValuesViewMut {
     override val one: List<Optional<Int>>
         get() = asRef().one
 
@@ -70,7 +71,7 @@ private constructor(
      *
      * A `null` clears it.
      */
-    fun setFour(four: Optional<Byte>?) {
+    override fun setFour(four: Optional<Byte>?) {
         if (four == null) {
             Structs.clear(bytes_, start_, 2)
             Structs.setBit(bytes_, start_ + 6, 0, false)
@@ -83,10 +84,20 @@ private constructor(
     }
 
     /** Sets the `eight` field. */
-    fun setEight(eight: List<Optional<Boolean>>) {
+    override fun setEight(eight: List<Optional<Boolean>>) {
         val writer: Writer = Writer()
         EIGHT_ENCODER.encode(eight, writer)
         Structs.put(bytes_, start_ + 2, writer)
+    }
+
+    /**
+     * Sets the element at the `index` of the `eight` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    override fun setEightAt(index: Int, value: Optional<Boolean>) {
+        Objects.checkIndex(index, 2)
+        Edits.putElement(bytes_, start_ + 2 + 2 * index, Containers.option(Scalars.BOOL), value)
     }
 
     companion object {

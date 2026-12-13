@@ -2,7 +2,8 @@ use crate::cpp::CppGenerator;
 use crate::{GenError, NameErrors, snake_case};
 use proto_packet_tree::{
     EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
-    TypeDec, TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
+    TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName, WithCaseName, WithConfig,
+    WithFieldName, WithTypeName, WithTypeTag,
 };
 
 impl CppGenerator {
@@ -51,7 +52,7 @@ impl CppGenerator {
                         format!("{}.hpp", snake_case(cpp_name)),
                     ];
                     let forms: &[&str] = match type_dec {
-                        TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "Builder"],
+                        TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "ViewMut", "Builder"],
                         TypeDec::Message(_) | TypeDec::Variant(_) => &["Ref", "Buf", "Builder"],
                         TypeDec::Enum(_) | TypeDec::Service(_) => &[],
                     };
@@ -76,6 +77,7 @@ impl CppGenerator {
     /// - A case of a variant is a struct in it, so it can't have the name of the variant.
     /// - A case is a struct in the builder of the variant too, so it can't have its name either.
     /// - A case is in the names of the functions of the forms. (ex: `as_circle`)
+    /// - A field is in the names of the setters of the forms. (ex: `set_names_at`)
     fn check_member_names(
         &self,
         errors: NameErrors<'_>,
@@ -89,7 +91,15 @@ impl CppGenerator {
                     .iter()
                     .map(|field: &StructField| (field.field_name(), self.field_ident(field)))
                     .collect();
-                self.check_field_names(errors, type_name, fields)
+                self.check_field_names(errors, type_name, fields)?;
+                self.check_setter_names(
+                    errors,
+                    type_name,
+                    structure
+                        .fields()
+                        .iter()
+                        .map(|field: &StructField| (field, field.base_type_tag())),
+                )
             }
             TypeDec::Message(message) => {
                 let fields: Vec<(FieldNameRef<'_>, String)> = message
@@ -99,7 +109,15 @@ impl CppGenerator {
                         (field.field_name(), self.message_field_ident(field))
                     })
                     .collect();
-                self.check_field_names(errors, type_name, fields)
+                self.check_field_names(errors, type_name, fields)?;
+                self.check_setter_names(
+                    errors,
+                    type_name,
+                    message
+                        .fields()
+                        .iter()
+                        .map(|field: &MessageField| (field, field.type_tag())),
+                )
             }
             TypeDec::Enum(enumeration) => errors.check_cases(
                 type_name,
@@ -160,5 +178,35 @@ impl CppGenerator {
             .collect();
         errors.check_fields(type_name, fields)?;
         errors.check_fields(type_name, getters)
+    }
+
+    /// Checks that the setters of the `fields` of the type with the `type_name` don't make the same
+    /// name.
+    ///
+    /// # Note
+    /// - Each of the `fields` is a field & its type, without the option of a field of a struct.
+    /// - A field makes its setter, & the setters of the elements of a collection.
+    fn check_setter_names<'a, F, I>(
+        &self,
+        errors: NameErrors<'_>,
+        type_name: TypeNameRef<'_>,
+        fields: I,
+    ) -> Result<(), GenError>
+    where
+        F: 'a + WithConfig + WithFieldName,
+        I: IntoIterator<Item = (&'a F, &'a TypeTag)>,
+    {
+        let setters: Vec<(FieldNameRef<'a>, String)> = fields
+            .into_iter()
+            .flat_map(|(field, type_tag): (&'a F, &'a TypeTag)| {
+                let name: &str = Self::LANGUAGE.field_name(field);
+                let mut setters: Vec<String> = vec![self.prefixed_ident("set", name)];
+                setters.extend(self.element_function_idents(name, type_tag));
+                setters
+                    .into_iter()
+                    .map(move |setter: String| (field.field_name(), setter))
+            })
+            .collect();
+        errors.check_fields(type_name, setters)
     }
 }

@@ -1,8 +1,9 @@
 use crate::typescript::ScriptGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    CaseNameRef, FieldNameRef, LinkedProject, SchemaFile, ServiceCall, TypeDec, TypeNameRef,
-    WithCallName, WithCaseName, WithConfig, WithFieldName, WithTypeName,
+    CaseNameRef, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
+    TypeDec, TypeNameRef, TypeTag, WithCallName, WithCaseName, WithConfig, WithFieldName,
+    WithTypeName, WithTypeTag,
 };
 
 impl ScriptGenerator {
@@ -13,6 +14,7 @@ impl ScriptGenerator {
     /// # Note
     /// - The types of a schema file are in one module, so their names differ.
     /// - The fields of a struct or a message are properties of one object, so their names differ.
+    /// - So do the methods of the elements of its lists, arrays, sets & maps. (ex: `setNamesAt`)
     /// - The cases of an enum or a variant are strings of one type, so their names differ.
     /// - The calls of a service are methods of one interface, so their names differ.
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
@@ -56,12 +58,14 @@ impl ScriptGenerator {
     ) -> Result<(), GenError> {
         let type_name: TypeNameRef<'_> = type_dec.type_name();
         match type_dec {
-            TypeDec::Struct(structure) => {
-                errors.check_fields(type_name, self.field_names(structure.fields()))
-            }
-            TypeDec::Message(message) => {
-                errors.check_fields(type_name, self.field_names(message.fields()))
-            }
+            TypeDec::Struct(structure) => errors.check_fields(
+                type_name,
+                self.field_names(structure.fields(), StructField::base_type_tag),
+            ),
+            TypeDec::Message(message) => errors.check_fields(
+                type_name,
+                self.field_names(message.fields(), MessageField::type_tag),
+            ),
             TypeDec::Enum(enumeration) => {
                 errors.check_cases(type_name, self.case_names(enumeration.cases()))
             }
@@ -78,14 +82,27 @@ impl ScriptGenerator {
         }
     }
 
-    /// Gets the name in the code of each of the `fields`, with its name in the schema.
-    fn field_names<'a, F>(&self, fields: &'a [F]) -> Vec<(FieldNameRef<'a>, String)>
+    /// Gets the names in the code of each of the `fields`, with its name in the schema.
+    ///
+    /// # Note
+    /// - A field is a property, & a list, an array, a set or a map has the methods of its elements too.
+    /// - The `type_tag` fn gets the type of a field, without the `option` of an optional struct field.
+    fn field_names<'a, F, T>(&self, fields: &'a [F], type_tag: T) -> Vec<(FieldNameRef<'a>, String)>
     where
         F: WithConfig + WithFieldName,
+        T: Fn(&'a F) -> &'a TypeTag,
     {
         fields
             .iter()
-            .map(|field: &F| (field.field_name(), self.field_name(field)))
+            .flat_map(|field: &'a F| {
+                let name: String = self.field_name(field);
+                let methods: Vec<String> =
+                    self.element_setter_names(name.as_str(), type_tag(field));
+                std::iter::once(name)
+                    .chain(methods)
+                    .map(|name: String| (field.field_name(), name))
+                    .collect::<Vec<(FieldNameRef<'a>, String)>>()
+            })
             .collect()
     }
 

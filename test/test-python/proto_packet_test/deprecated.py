@@ -410,6 +410,19 @@ class OldPointView(typing.Protocol):
     def x(self) -> int: ...
 
 
+class OldPointViewMut(OldPointView, typing.Protocol):
+    """The fields of a `OldPoint` that are set in place, which its `Mut` & its `Buf` set.
+
+    Deprecated.
+    """
+
+    @property
+    def x(self) -> int: ...
+
+    @x.setter
+    def x(self, value: int) -> None: ...
+
+
 class OldPointRef(pp.StructRef[OldPoint]):
     """The encoded bytes of a `OldPoint`, read in place.
 
@@ -458,6 +471,16 @@ class HolderView(typing.Protocol):
     def point(self) -> OldPointView: ...
 
 
+class HolderViewMut(HolderView, typing.Protocol):
+    """The fields of a `Holder` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def point(self) -> OldPointView: ...
+
+    @point.setter
+    def point(self, value: OldPointView) -> None: ...
+
+
 class HolderRef(pp.StructRef[Holder]):
     """The encoded bytes of a `Holder`, read in place."""
 
@@ -501,6 +524,22 @@ class SizesView(typing.Protocol):
 
     @property
     def old_names(self) -> pp.ListView[str]: ...
+
+
+class SizesViewMut(SizesView, typing.Protocol):
+    """The fields of a `Sizes` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def width(self) -> int: ...
+
+    @width.setter
+    def width(self, value: int) -> None: ...
+
+    @property
+    def old_width(self) -> int: ...
+
+    @old_width.setter
+    def old_width(self, value: int) -> None: ...
 
 
 class SizesRef(pp.StructRef[Sizes]):
@@ -561,6 +600,13 @@ class SizesBuf(pp.StructBuf[Sizes, SizesView], SizesMut):
     @old_names.setter
     def old_names(self, value: pp.ListView[str]) -> None:
         self._set(2, value)
+
+    def set_old_names_at(self, index: int, value: str) -> None:
+        """Sets the element at the `index` of the `old_names` field.
+
+        Deprecated.
+        """
+        self._set_element(2, index, value)
 
 
 class OldLabelView(typing.Protocol):
@@ -693,6 +739,16 @@ class KeywordView(typing.Protocol):
 
     @property
     def deprecated(self) -> bool: ...
+
+
+class KeywordViewMut(KeywordView, typing.Protocol):
+    """The fields of a `Keyword` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def deprecated(self) -> bool: ...
+
+    @deprecated.setter
+    def deprecated(self, value: bool) -> None: ...
 
 
 class KeywordRef(pp.StructRef[Keyword]):

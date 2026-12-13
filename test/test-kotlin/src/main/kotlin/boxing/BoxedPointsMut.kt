@@ -19,7 +19,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : BoxedPointsView {
+) : BoxedPointsView, BoxedPointsViewMut {
     override val points: List<BoxedPointRef>
         get() = asRef().points
 

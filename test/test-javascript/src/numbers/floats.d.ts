@@ -35,6 +35,15 @@ export interface HalvesView {
   readonly b: number;
 }
 
+/** The fields of {@link Halves}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface HalvesViewMut extends HalvesView {
+  /** The first value. */
+  a: number;
+
+  /** The second value. */
+  b: number;
+}
+
 /** A ref of an encoded {@link Halves}, which reads each field when it is got. */
 export declare class HalvesRef extends pp.PacketRef<Halves> implements HalvesView {
   protected get $type(): pp.Struct<Halves, HalvesRef>;
@@ -92,6 +101,15 @@ export interface QuadsView {
 
   /** The second value. */
   readonly b: pp.Float128;
+}
+
+/** The fields of {@link Quads}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface QuadsViewMut extends QuadsView {
+  /** The first value. */
+  a: pp.Float128;
+
+  /** The second value. */
+  b: pp.Float128;
 }
 
 /** A ref of an encoded {@link Quads}, which reads each field when it is got. */
@@ -225,6 +243,25 @@ export interface FloatFieldsView {
   readonly ten: pp.ListView<QuadsView>;
 }
 
+/** The fields of {@link FloatFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FloatFieldsViewMut extends FloatFieldsView {
+  /** An `f16` field. */
+  one: number;
+
+  /** An `f128` field. */
+  two: pp.Float128;
+
+  /** An optional `f16` field. */
+  three?: number | undefined;
+
+  /** An optional `f128` field. */
+  four?: pp.Float128 | undefined;
+
+  /** An array of `f128` values. */
+  get six(): pp.ListView<pp.Float128>;
+  set six(value: pp.Float128[]);
+}
+
 /** A ref of an encoded {@link FloatFields}, which reads each field when it is got. */
 export declare class FloatFieldsRef extends pp.PacketRef<FloatFields> implements FloatFieldsView {
   protected get $type(): pp.Struct<FloatFields, FloatFieldsRef>;
@@ -276,6 +313,13 @@ export declare class FloatFieldsMut extends FloatFieldsRef {
 
   get six(): pp.ListView<pp.Float128>;
   set six(value: pp.Build<pp.Float128[]>);
+
+  /**
+   * Sets the element at the `index` of the `six` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: pp.Float128): void;
 }
 
 /** A buf of an encoded {@link FloatFields}, which owns its bytes & sets each field. */
@@ -297,6 +341,39 @@ export declare class FloatFieldsBuf extends FloatFieldsMut {
 
   get ten(): pp.ListView<QuadsRef>;
   set ten(value: pp.Build<Quads[]>);
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: number): void;
+
+  /** Adds the `value` to the `seven` field, & gets if it wasn't in the set. */
+  addSevenElement(value: number): boolean;
+
+  /** Removes the `value` from the `seven` field, & gets if it was in the set. */
+  removeSevenElement(value: number): boolean;
+
+  /** Sets the value of the `key` of the `eight` field. */
+  setEightEntry(key: pp.Float128, value: number): void;
+
+  /** Removes the entry of the `key` from the `eight` field, & gets if it was in the map. */
+  removeEightEntry(key: pp.Float128): boolean;
+
+  /**
+   * Sets the element at the `index` of the `nine` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setNineAt(index: number, value: pp.Build<Halves>): void;
+
+  /**
+   * Sets the element at the `index` of the `ten` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTenAt(index: number, value: pp.Build<Quads>): void;
 }
 
 /**
@@ -374,6 +451,14 @@ export declare class FloatMessageBuf extends FloatMessageRef {
 
   get three(): pp.ListView<pp.Float128> | undefined;
   set three(value: pp.Build<pp.Float128[]> | undefined);
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setThreeAt(index: number, value: pp.Float128): void;
 }
 
 /**

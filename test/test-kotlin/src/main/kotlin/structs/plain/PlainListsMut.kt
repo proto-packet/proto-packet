@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : PlainListsView {
+) : PlainListsView, PlainListsViewMut {
     override val one: List<PointRef>
         get() = asRef().one
 

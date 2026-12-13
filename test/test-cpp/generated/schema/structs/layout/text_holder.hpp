@@ -86,6 +86,13 @@ inline proto_packet::Error TextHolderBuf::set_note(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 1, 2, 1, value);
 }
 
+inline proto_packet::Error TextHolderViewMut::set_id(std::uint8_t value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->id, value);
+    }
+    return encoded_.set_id(value);
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {

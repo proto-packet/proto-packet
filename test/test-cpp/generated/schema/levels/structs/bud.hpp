@@ -74,6 +74,22 @@ inline void BudBuf::clear_leaf() {
     proto_packet::codec::clear_fixed(encoded_, 0, 4, 4, 1U);
 }
 
+template <typename S>
+proto_packet::Error BudViewMut::set_leaf(const S& value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::Type<::levels::structs::Leaf>>(native_->leaf, value);
+    }
+    return encoded_.set_leaf(value);
+}
+
+inline void BudViewMut::clear_leaf() {
+    if (native_ != nullptr) {
+        native_->leaf.reset();
+        return;
+    }
+    encoded_.clear_leaf();
+}
+
 } // namespace levels::structs
 
 namespace proto_packet::codec {

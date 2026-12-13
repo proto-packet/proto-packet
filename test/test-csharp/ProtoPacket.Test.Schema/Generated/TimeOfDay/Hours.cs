@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.TimeOfDay;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Hours : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::ProtoPacket.Test.TimeOfDay.IHoursView
+public sealed partial class Hours : global::System.IEquatable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::System.IComparable<global::ProtoPacket.Test.TimeOfDay.Hours>, global::ProtoPacket.Test.TimeOfDay.IHoursView, global::ProtoPacket.Test.TimeOfDay.IHoursViewMut
 {
     /// <summary>
     /// The time it opens.
@@ -31,6 +31,16 @@ public sealed partial class Hours : global::System.IEquatable<global::ProtoPacke
 
     global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Opens => Opens;
     global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Closes => Closes;
+
+    void global::ProtoPacket.Test.TimeOfDay.IHoursViewMut.SetOpens(global::ProtoPacket.TimeOfDay value)
+    {
+        Opens = value;
+    }
+
+    void global::ProtoPacket.Test.TimeOfDay.IHoursViewMut.SetCloses(global::ProtoPacket.TimeOfDay value)
+    {
+        Closes = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -377,7 +387,7 @@ public readonly struct HoursRef : global::ProtoPacket.Test.TimeOfDay.IHoursView
 /// <summary>
 /// A buffer of an encoded <see cref="Hours"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class HoursBuf : global::ProtoPacket.Test.TimeOfDay.IHoursView
+public sealed class HoursBuf : global::ProtoPacket.Test.TimeOfDay.IHoursView, global::ProtoPacket.Test.TimeOfDay.IHoursViewMut
 {
     private byte[] _bytes;
 
@@ -482,7 +492,7 @@ public sealed class HoursBuf : global::ProtoPacket.Test.TimeOfDay.IHoursView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Hours"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct HoursMut
+public readonly struct HoursMut : global::ProtoPacket.Test.TimeOfDay.IHoursViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -600,4 +610,20 @@ public interface IHoursView
     /// The time it closes.
     /// </summary>
     global::ProtoPacket.TimeOfDay Closes { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Hours"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IHoursViewMut
+{
+    /// <summary>
+    /// Sets the <c>opens</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOpens(global::ProtoPacket.TimeOfDay value);
+
+    /// <summary>
+    /// Sets the <c>closes</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetCloses(global::ProtoPacket.TimeOfDay value);
 }

@@ -150,6 +150,10 @@ class BigIntFieldsView(typing.Protocol):
     def six(self) -> pp.MapView[int, int]: ...
 
 
+class BigIntFieldsViewMut(BigIntFieldsView, typing.Protocol):
+    """The fields of a `BigIntFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class BigIntFieldsRef(pp.StructRef[BigIntFields]):
     """The encoded bytes of a `BigIntFields`, read in place."""
 
@@ -251,6 +255,30 @@ class BigIntFieldsBuf(pp.StructBuf[BigIntFields, BigIntFieldsView], BigIntFields
     def six(self, value: pp.MapView[int, int]) -> None:
         self._set(5, value)
 
+    def set_three_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `three` field."""
+        self._set_element(2, index, value)
+
+    def set_four_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `four` field."""
+        self._set_element(3, index, value)
+
+    def add_five_element(self, value: int) -> bool:
+        """Adds the `value` to the `five` field. Returns if it wasn't in the set."""
+        return self._add_element(4, value)
+
+    def remove_five_element(self, value: int) -> bool:
+        """Removes the `value` from the `five` field. Returns if it was in the set."""
+        return self._remove_element(4, value)
+
+    def set_six_entry(self, key: int, value: int) -> None:
+        """Sets the value of the `key` of the `six` field."""
+        self._set_entry(5, key, value)
+
+    def remove_six_entry(self, key: int) -> bool:
+        """Removes the `key` from the `six` field. Returns if it was in the map."""
+        return self._remove_entry(5, key)
+
 
 class BigIntMessageView(typing.Protocol):
     """The fields of a `BigIntMessage`, which any value that encodes as one has. (ex: its `Ref`)"""
@@ -319,6 +347,18 @@ class BigIntMessageBuf(
     @three.setter
     def three(self, value: pp.MapView[int, str] | None) -> None:
         self._set(2, value)
+
+    def set_two_at(self, index: int, value: int) -> None:
+        """Sets the element at the `index` of the `two` field."""
+        self._set_element(1, index, value)
+
+    def set_three_entry(self, key: int, value: str) -> None:
+        """Sets the value of the `key` of the `three` field."""
+        self._set_entry(2, key, value)
+
+    def remove_three_entry(self, key: int) -> bool:
+        """Removes the `key` from the `three` field. Returns if it was in the map."""
+        return self._remove_entry(2, key)
 
 
 type BigIntCaseView = BigIntCase | BigIntCaseRef

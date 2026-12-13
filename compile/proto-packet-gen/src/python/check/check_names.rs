@@ -1,8 +1,9 @@
 use crate::python::PythonGenerator;
 use crate::{GenError, NameErrors};
 use proto_packet_tree::{
-    EnumCase, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField, TypeDec,
-    TypeNameRef, VariantCase, WithCallName, WithCaseName, WithFieldName, WithTypeName,
+    EnumCase, FieldNameRef, LinkedProject, MessageField, SchemaFile, ServiceCall, StructField,
+    TypeDec, TypeNameRef, TypeTag, VariantCase, WithCallName, WithCaseName, WithConfig,
+    WithFieldName, WithTypeName, WithTypeTag,
 };
 
 impl PythonGenerator {
@@ -25,6 +26,9 @@ impl PythonGenerator {
     }
 
     /// Checks that the members of the `type_dec` don't make the same attribute or member.
+    ///
+    /// # Note
+    /// - A field makes its attribute & the setters of its elements. (ex: `set_names_at`)
     fn check_member_names(
         &self,
         errors: NameErrors<'_>,
@@ -34,17 +38,15 @@ impl PythonGenerator {
         match type_dec {
             TypeDec::Struct(structure) => errors.check_fields(
                 type_name,
-                structure
-                    .fields()
-                    .iter()
-                    .map(|field: &StructField| (field.field_name(), self.field_attr(field, false))),
+                structure.fields().iter().flat_map(|field: &StructField| {
+                    self.field_names(field, field.base_type_tag(), false)
+                }),
             ),
             TypeDec::Message(message) => errors.check_fields(
                 type_name,
-                message
-                    .fields()
-                    .iter()
-                    .map(|field: &MessageField| (field.field_name(), self.field_attr(field, true))),
+                message.fields().iter().flat_map(|field: &MessageField| {
+                    self.field_names(field, field.type_tag(), true)
+                }),
             ),
             TypeDec::Enum(enumeration) => errors.check_cases(
                 type_name,
@@ -70,6 +72,24 @@ impl PythonGenerator {
                     .map(|call: &ServiceCall| (call.call_name(), self.call_method(call))),
             ),
         }
+    }
+
+    /// Gets the names the `field` of the `type_tag` makes, of a message with `is_message`.
+    fn field_names<'a, F>(
+        &self,
+        field: &'a F,
+        type_tag: &TypeTag,
+        is_message: bool,
+    ) -> Vec<(FieldNameRef<'a>, String)>
+    where
+        F: WithConfig + WithFieldName,
+    {
+        let mut names: Vec<String> = vec![self.field_attr(field, is_message)];
+        names.extend(self.element_setter_names(field, type_tag));
+        names
+            .into_iter()
+            .map(|name: String| (field.field_name(), name))
+            .collect()
     }
 
     /// Checks that the types of the `schema_file` don't make the same class.

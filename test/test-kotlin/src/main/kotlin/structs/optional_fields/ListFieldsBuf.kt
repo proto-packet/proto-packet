@@ -7,16 +7,19 @@ import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
 import io.github.protopacket.codec.Codec
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Lists
+import io.github.protopacket.codec.Read
 import io.github.protopacket.codec.Scalars
 import io.github.protopacket.codec.Structs
 import io.github.protopacket.codec.Views
 import io.github.protopacket.types.ByteList
 
 /** A buf of a [ListFields]: its bytes, which its setters rewrite. */
-class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFieldsView {
+class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
+    ListFieldsView, ListFieldsViewMut {
     override val one: ByteList?
         get() = asRef().one
 
@@ -34,7 +37,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
      *
      * A `null` clears it.
      */
-    fun setOne(one: ByteList?) {
+    override fun setOne(one: ByteList?) {
         if (one == null) {
             Structs.clear(bytes_, 0, 3)
             Structs.setBit(bytes_, 3, 0, false)
@@ -44,6 +47,17 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 3, 0, true)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `one` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element, or the field is
+     *   absent
+     */
+    override fun setOneAt(index: Int, value: Byte) {
+        Edits.checkIndex(Read.bit(bytes_, 3, 0), index, 3)
+        Structs.putByte(bytes_, 1 * index, value.toInt())
     }
 
     /**
@@ -64,6 +78,24 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
     }
 
     /**
+     * Sets the element at the `index` of the `two` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setTwoAt(index: Int, value: Byte) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                if (Read.bit(bytes_, 3, 1)) Structs.entry(bytes_, 4, 1, 0, bytes_.size) else -1L,
+                Scalars.U8,
+                index,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 4, 1, 0, writer)
+        Structs.setBit(bytes_, 3, 1, true)
+    }
+
+    /**
      * Sets the `three` field.
      *
      * A `null` clears it.
@@ -78,6 +110,36 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
             bytes_ = Structs.setEntry(bytes_, 4, 1, 1, writer)
             Structs.setBit(bytes_, 3, 2, true)
         }
+    }
+
+    /** Sets the value of the `key` of the `three` field. */
+    fun setThreeEntry(key: String, value: Byte) {
+        val writer: Writer =
+            Edits.mapWithEntry(
+                bytes_,
+                if (Read.bit(bytes_, 3, 2)) Structs.entry(bytes_, 4, 1, 1, bytes_.size) else -1L,
+                Scalars.STRING,
+                Scalars.U8,
+                key,
+                value,
+            )
+        bytes_ = Structs.setEntry(bytes_, 4, 1, 1, writer)
+        Structs.setBit(bytes_, 3, 2, true)
+    }
+
+    /** Removes the `key` from the `three` field. Returns if it was in the map. */
+    fun removeThreeEntry(key: String): Boolean {
+        val writer: Writer =
+            Edits.mapWithoutEntry(
+                bytes_,
+                if (Read.bit(bytes_, 3, 2)) Structs.entry(bytes_, 4, 1, 1, bytes_.size) else -1L,
+                Scalars.STRING,
+                Scalars.U8,
+                key,
+            ) ?: return false
+        bytes_ = Structs.setEntry(bytes_, 4, 1, 1, writer)
+        Structs.setBit(bytes_, 3, 2, true)
+        return true
     }
 
     /** Decodes the value. */

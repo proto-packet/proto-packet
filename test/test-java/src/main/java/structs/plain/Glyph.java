@@ -34,7 +34,7 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class Glyph implements Packet, Comparable<Glyph>, GlyphView {
+public final class Glyph implements Packet, Comparable<Glyph>, GlyphView, GlyphViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

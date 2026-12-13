@@ -90,6 +90,8 @@ public:
     proto_packet::Error set_foo_bar(std::uint8_t value);
 
 private:
+    friend class CamelViewMut;
+
     friend class proto_packet::Result<CamelMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -146,6 +148,30 @@ private:
     CamelBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Camel`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class CamelViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    CamelViewMut(Camel& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    CamelViewMut(CamelMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    CamelViewMut(CamelBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `fooBar` field.
+    proto_packet::Error set_foo_bar(std::uint8_t value);
+
+private:
+    Camel* native_ = nullptr;
+    CamelMut encoded_;
 };
 
 } // namespace renames

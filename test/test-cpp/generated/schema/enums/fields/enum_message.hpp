@@ -78,6 +78,10 @@ inline void EnumMessageBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline proto_packet::Error EnumMessageBuf::set_two_at(std::size_t index, ::enums::colors::Color value) {
+    return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(proto_packet::codec::MessageField(encoded_, 2), index, value);
+}
+
 template <typename S>
 proto_packet::Error EnumMessageBuf::set_three(const S& value) {
     return proto_packet::codec::set_field<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>>(encoded_, 3, value);
@@ -85,6 +89,14 @@ proto_packet::Error EnumMessageBuf::set_three(const S& value) {
 
 inline void EnumMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
+}
+
+inline proto_packet::Error EnumMessageBuf::set_three_entry(::enums::colors::Color key, ::enums::colors::Level value) {
+    return proto_packet::codec::set_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>>(proto_packet::codec::MessageField(encoded_, 3), key, value);
+}
+
+inline proto_packet::Result<bool> EnumMessageBuf::remove_three_entry(::enums::colors::Color key) {
+    return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
 } // namespace enums::fields

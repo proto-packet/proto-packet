@@ -1729,6 +1729,319 @@ func (b *CollectionsBuf) SetTen(v protopacket.Option[[]Entry]) error {
 	return nil
 }
 
+// SetOneAt sets the element at the index of the field `one`.
+func (b *CollectionsBuf) SetOneAt(i int, v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 1)
+	edited, err := protopacket.ListWithElement(field, 4, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 1, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetTwoAt sets the element at the index of the field `two`.
+func (b *CollectionsBuf) SetTwoAt(i int, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 2)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 2, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetThreeAt sets the element at the index of the field `three`.
+func (b *CollectionsBuf) SetThreeAt(i int, v Entry) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 3)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 3, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFourAt sets the element at the index of the field `four`.
+func (b *CollectionsBuf) SetFourAt(i int, v uint16) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Uint16(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 4)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 3, 2, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 4, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetFiveAt sets the element at the index of the field `five`.
+func (b *CollectionsBuf) SetFiveAt(i int, v bool) error {
+	e := protopacket.FieldEncoder(nil)
+	e.Bool(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 5)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 10, protopacket.SizeBit, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSixAt sets the element at the index of the field `six`.
+func (b *CollectionsBuf) SetSixAt(i int, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 6)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 6, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// SetSevenEntry sets the value of the key of the field `seven`.
+func (b *CollectionsBuf) SetSevenEntry(k string, v uint32) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	e.Uint32(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 7)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, 4, protopacket.ReadString, protopacket.DecodeUint32, protopacket.Compare[string]), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 7, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveSevenEntry removes the key from the field `seven`, & gets if it was there.
+func (b *CollectionsBuf) RemoveSevenEntry(k string) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	e.String(k)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 7)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, 4, protopacket.ReadString, protopacket.DecodeUint32, protopacket.Compare[string]), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 7, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetEightEntry sets the value of the key of the field `eight`.
+func (b *CollectionsBuf) SetEightEntry(k Entry, v Entry) error {
+	e := protopacket.FieldEncoder(nil)
+	k.EncodePacket(e)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	e = protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 8)
+	edited, err := protopacket.MapWithEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, func(b1 []byte) Entry {
+		return EntryRef(b1).Decode()
+	}, protopacket.ReadRef[EntryRef], func(a1, b1 Entry) int {
+		return protopacket.CompareEncoded(&a1, &b1)
+	}), key, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 8, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// RemoveEightEntry removes the key from the field `eight`, & gets if it was there.
+func (b *CollectionsBuf) RemoveEightEntry(k Entry) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	k.EncodePacket(e)
+	key, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 8)
+	edited, ok, err := protopacket.MapWithoutEntry(protopacket.NewMapRef(field, protopacket.SizeVariable, protopacket.SizeVariable, func(b1 []byte) Entry {
+		return EntryRef(b1).Decode()
+	}, protopacket.ReadRef[EntryRef], func(a1, b1 Entry) int {
+		return protopacket.CompareEncoded(&a1, &b1)
+	}), key)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 8, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// SetNineAt sets the element at the index of the field `nine`.
+func (b *CollectionsBuf) SetNineAt(i int, v Entry) error {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, ok := protopacket.MessageField(b.b, 9)
+	if !ok {
+		return protopacket.ErrIndexOutOfRange
+	}
+	edited, err := protopacket.ArrayWithElement(field, 2, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 9, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
+// AddTenElement adds the value to the field `ten`, & gets if it is new.
+func (b *CollectionsBuf) AddTenElement(v Entry) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, err
+	}
+	field, _ := protopacket.MessageField(b.b, 10)
+	edited, ok, err := protopacket.SetWithElement(protopacket.NewSetRef(field, protopacket.SizeVariable, func(b1 []byte) Entry {
+		return EntryRef(b1).Decode()
+	}, func(a1, b1 Entry) int {
+		return protopacket.CompareEncoded(&a1, &b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 10, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
+// RemoveTenElement removes the value from the field `ten`, & gets if it was there.
+func (b *CollectionsBuf) RemoveTenElement(v Entry) (bool, error) {
+	e := protopacket.FieldEncoder(nil)
+	v.EncodePacket(e)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return false, nil
+	}
+	field, _ := protopacket.MessageField(b.b, 10)
+	edited, ok, err := protopacket.SetWithoutElement(protopacket.NewSetRef(field, protopacket.SizeVariable, func(b1 []byte) Entry {
+		return EntryRef(b1).Decode()
+	}, func(a1, b1 Entry) int {
+		return protopacket.CompareEncoded(&a1, &b1)
+	}), value)
+	if !ok {
+		return false, err
+	}
+	set, err := protopacket.SetField(b.b, 10, edited, true)
+	if err != nil {
+		return false, err
+	}
+	b.b = set
+	return true, nil
+}
+
 // CollectionsBuilder has the fields of a [Collections], to encode the message without making one.
 //
 // A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)

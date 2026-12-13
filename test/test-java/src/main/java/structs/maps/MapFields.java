@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.Lists;
 import io.github.protopacket.codec.Named;
@@ -56,7 +57,8 @@ import java.util.UUID;
  * }
  * }</pre>
  */
-public final class MapFields implements Packet, Comparable<MapFields>, MapFieldsView {
+public final class MapFields
+        implements Packet, Comparable<MapFields>, MapFieldsView, MapFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */
@@ -143,6 +145,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     }
 
     /**
+     * Sets the value of the {@code key} of {@code one}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setOneEntry(int key, long value) {
+        this.one = Edits.withEntry(this.one, key, value, Scalars.U32);
+    }
+
+    /**
+     * Removes the {@code key} from {@code one}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeOneEntry(int key) {
+        SortedMap<Integer, Long> edited = Edits.withoutEntry(this.one, key);
+        boolean isChanged = edited != this.one;
+        this.one = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of variable-size keys &amp; values.
      *
      * @return the value
@@ -169,6 +194,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     public MapFields withTwo(Map<String, String> two) {
         this.setTwo(two);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code two}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setTwoEntry(String key, String value) {
+        this.two = Edits.withEntry(this.two, key, value, Scalars.STRING);
+    }
+
+    /**
+     * Removes the {@code key} from {@code two}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeTwoEntry(String key) {
+        SortedMap<String, String> edited = Edits.withoutEntry(this.two, key);
+        boolean isChanged = edited != this.two;
+        this.two = edited;
+        return isChanged;
     }
 
     /**
@@ -201,6 +249,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     }
 
     /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Point key, SpecialTypes value) {
+        this.three = Edits.withEntry(this.three, key, value, Point.CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Point key) {
+        SortedMap<Point, SpecialTypes> edited = Edits.withoutEntry(this.three, key);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of lists.
      *
      * @return the value
@@ -230,6 +301,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     }
 
     /**
+     * Sets the value of the {@code key} of {@code four}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFourEntry(ByteList key, List<String> value) {
+        this.four = Edits.withEntry(this.four, key, value, Lists.U8_LIST);
+    }
+
+    /**
+     * Removes the {@code key} from {@code four}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFourEntry(ByteList key) {
+        SortedMap<ByteList, List<String>> edited = Edits.withoutEntry(this.four, key);
+        boolean isChanged = edited != this.four;
+        this.four = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of maps.
      *
      * @return the value
@@ -256,6 +350,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     public MapFields withFive(Map<Byte, SortedMap<Byte, Boolean>> five) {
         this.setFive(five);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code five}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setFiveEntry(byte key, SortedMap<Byte, Boolean> value) {
+        this.five = Edits.withEntry(this.five, key, value, Scalars.U8);
+    }
+
+    /**
+     * Removes the {@code key} from {@code five}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeFiveEntry(byte key) {
+        SortedMap<Byte, SortedMap<Byte, Boolean>> edited = Edits.withoutEntry(this.five, key);
+        boolean isChanged = edited != this.five;
+        this.five = edited;
+        return isChanged;
     }
 
     /**
@@ -314,6 +431,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     }
 
     /**
+     * Sets the value of the {@code key} of {@code six}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSixEntry(UUID key, FloatList value) {
+        this.six = Edits.withEntry(this.six, key, value, Scalars.UUID_CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code six}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSixEntry(UUID key) {
+        SortedMap<UUID, FloatList> edited = Edits.withoutEntry(this.six, key);
+        boolean isChanged = edited != this.six;
+        this.six = edited;
+        return isChanged;
+    }
+
+    /**
      * A map of values of no size.
      *
      * @return the value
@@ -340,6 +480,29 @@ public final class MapFields implements Packet, Comparable<MapFields>, MapFields
     public MapFields withSeven(Map<Integer, Empty> seven) {
         this.setSeven(seven);
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code seven}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setSevenEntry(int key, Empty value) {
+        this.seven = Edits.withEntry(this.seven, key, value, Scalars.U32);
+    }
+
+    /**
+     * Removes the {@code key} from {@code seven}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeSevenEntry(int key) {
+        SortedMap<Integer, Empty> edited = Edits.withoutEntry(this.seven, key);
+        boolean isChanged = edited != this.seven;
+        this.seven = edited;
+        return isChanged;
     }
 
     @Override

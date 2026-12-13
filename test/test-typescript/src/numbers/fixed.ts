@@ -87,6 +87,15 @@ export interface PricesView {
   readonly high: bigint;
 }
 
+/** The fields of {@link Prices}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface PricesViewMut extends PricesView {
+  /** The lowest price. */
+  low: bigint;
+
+  /** The highest price. */
+  high: bigint;
+}
+
 /** A ref of an encoded {@link Prices}, which reads each field when it is got. */
 export class PricesRef extends pp.PacketRef<Prices> implements PricesView {
   protected override get $type(): pp.Struct<Prices, PricesRef> {
@@ -357,6 +366,28 @@ export interface FixedFieldsView {
   readonly ten: pp.ListView<PricesView>;
 }
 
+/** The fields of {@link FixedFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface FixedFieldsViewMut extends FixedFieldsView {
+  /** The most digits of an `i64`. */
+  one: bigint;
+
+  /** The fewest digits of an `i128`. */
+  two: bigint;
+
+  /** The most digits, all after the point. */
+  three: bigint;
+
+  /** The fewest digits. */
+  four: bigint;
+
+  /** An optional decimal. */
+  five?: bigint | undefined;
+
+  /** An array of decimals. */
+  get seven(): pp.ListView<bigint>;
+  set seven(value: bigint[]);
+}
+
 /** A ref of an encoded {@link FixedFields}, which reads each field when it is got. */
 export class FixedFieldsRef extends pp.PacketRef<FixedFields> implements FixedFieldsView {
   protected override get $type(): pp.Struct<FixedFields, FixedFieldsRef> {
@@ -463,6 +494,15 @@ export class FixedFieldsMut extends FixedFieldsRef {
   override set seven(value: pp.Build<bigint[]>) {
     this.$setBytes(56, array2Fixed30_10, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `seven` field, in place.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSevenAt(index: number, value: bigint): void {
+    this.$setElement(56, array2Fixed30_10, index, value);
+  }
 }
 
 /** A buf of an encoded {@link FixedFields}, which owns its bytes & sets each field. */
@@ -502,6 +542,44 @@ export class FixedFieldsBuf extends FixedFieldsMut {
 
   override set ten(value: pp.Build<Prices[]>) {
     this.$setTail(89, 3, 3, listPrices, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: bigint): void {
+    this.$editTail(89, 3, 0, pp.listWithElement(listFixed10_2, index, value));
+  }
+
+  /** Adds the `value` to the `eight` field, & gets if it wasn't in the set. */
+  addEightElement(value: bigint): boolean {
+    return this.$editTail(89, 3, 1, pp.setWithElement(setFixed5_0, value));
+  }
+
+  /** Removes the `value` from the `eight` field, & gets if it was in the set. */
+  removeEightElement(value: bigint): boolean {
+    return this.$editTail(89, 3, 1, pp.setWithoutElement(setFixed5_0, value));
+  }
+
+  /** Sets the value of the `key` of the `nine` field. */
+  setNineEntry(key: bigint, value: bigint): void {
+    this.$editTail(89, 3, 2, pp.mapWithEntry(mapFixed10_2Fixed20_5, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `nine` field, & gets if it was in the map. */
+  removeNineEntry(key: bigint): boolean {
+    return this.$editTail(89, 3, 2, pp.mapWithoutEntry(mapFixed10_2Fixed20_5, key));
+  }
+
+  /**
+   * Sets the element at the `index` of the `ten` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTenAt(index: number, value: pp.Build<Prices>): void {
+    this.$editTail(89, 3, 3, pp.listWithElement(listPrices, index, value));
   }
 }
 
@@ -686,6 +764,20 @@ export class FixedMessageBuf extends FixedMessageRef {
 
   override set three(value: pp.Build<Map<bigint, string>> | undefined) {
     this.$set(3, mapFixed10_2String, value);
+  }
+
+  /**
+   * Sets the value of the `key` of the `three` field.
+   *
+   * - An absent field gets its first entry.
+   */
+  setThreeEntry(key: bigint, value: string): void {
+    this.$edit(3, pp.mapWithEntry(mapFixed10_2String, key, value));
+  }
+
+  /** Removes the entry of the `key` from the `three` field, & gets if it was in the map. */
+  removeThreeEntry(key: bigint): boolean {
+    return this.$edit(3, pp.mapWithoutEntry(mapFixed10_2String, key));
   }
 }
 

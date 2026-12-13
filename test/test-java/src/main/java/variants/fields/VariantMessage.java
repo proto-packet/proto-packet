@@ -7,6 +7,7 @@ import io.github.protopacket.Packet;
 import io.github.protopacket.Writer;
 import io.github.protopacket.codec.Codec;
 import io.github.protopacket.codec.Containers;
+import io.github.protopacket.codec.Edits;
 import io.github.protopacket.codec.Json;
 import io.github.protopacket.codec.MessageReader;
 import io.github.protopacket.codec.Messages;
@@ -175,6 +176,17 @@ public final class VariantMessage
     }
 
     /**
+     * Sets the element at the {@code index} of {@code two}.
+     *
+     * @param index the index
+     * @param value the element
+     * @throws IndexOutOfBoundsException if the {@code index} is past the last element
+     */
+    public void setTwoAt(int index, Shape value) {
+        this.two = Edits.withElement(this.two, index, value);
+    }
+
+    /**
      * A map of variant keys &amp; values.
      *
      * @return the value, if it is present
@@ -227,6 +239,29 @@ public final class VariantMessage
     public VariantMessage withoutThree() {
         this.clearThree();
         return this;
+    }
+
+    /**
+     * Sets the value of the {@code key} of {@code three}.
+     *
+     * @param key the key
+     * @param value the value
+     */
+    public void setThreeEntry(Shape key, Shape value) {
+        this.three = Edits.withEntry(this.three, key, value, Shape.CODEC);
+    }
+
+    /**
+     * Removes the {@code key} from {@code three}.
+     *
+     * @param key the key
+     * @return whether it was in the map
+     */
+    public boolean removeThreeEntry(Shape key) {
+        SortedMap<Shape, Shape> edited = Edits.withoutEntry(this.three, key);
+        boolean isChanged = edited != this.three;
+        this.three = edited;
+        return isChanged;
     }
 
     /**

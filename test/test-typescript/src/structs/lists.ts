@@ -219,6 +219,9 @@ export interface ListFieldsView {
   readonly eight: pp.ListView<EmptyView>;
 }
 
+/** The fields of {@link ListFields}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface ListFieldsViewMut extends ListFieldsView {}
+
 /** A ref of an encoded {@link ListFields}, which reads each field when it is got. */
 export class ListFieldsRef extends pp.PacketRef<ListFields> implements ListFieldsView {
   protected override get $type(): pp.Struct<ListFields, ListFieldsRef> {
@@ -341,6 +344,79 @@ export class ListFieldsBuf extends ListFieldsMut {
   override set eight(value: pp.Build<Empty[]>) {
     this.$setTail(1, 7, 7, listEmpty, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `one` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setOneAt(index: number, value: number): void {
+    this.$editTail(1, 7, 0, pp.listWithElement(listU32, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `two` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setTwoAt(index: number, value: boolean): void {
+    this.$editTail(1, 7, 1, pp.listWithElement(listBool, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `three` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setThreeAt(index: number, value: string): void {
+    this.$editTail(1, 7, 2, pp.listWithElement(listString, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `four` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFourAt(index: number, value: pp.Build<Point>): void {
+    this.$editTail(1, 7, 3, pp.listWithElement(listPoint, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `five` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setFiveAt(index: number, value: pp.Build<SpecialTypes>): void {
+    this.$editTail(1, 7, 4, pp.listWithElement(listSpecialTypes, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `six` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setSixAt(index: number, value: Uint8Array): void {
+    this.$editTail(1, 7, 5, pp.listWithElement(listBytes, index, value));
+  }
+
+  /**
+   * Sets the element at the `index` of the `seven` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setSevenAt(index: number, value: number): void {
+    this.$editTail(1, 7, 6, pp.listWithElement(listU16, index, value), 0, 0);
+  }
+
+  /**
+   * Sets the element at the `index` of the `eight` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setEightAt(index: number, value: pp.Build<Empty>): void {
+    this.$editTail(1, 7, 7, pp.listWithElement(listEmpty, index, value));
+  }
 }
 
 /**
@@ -411,6 +487,12 @@ export interface TreeView {
   readonly children: pp.ListView<TreeView>;
 }
 
+/** The fields of {@link Tree}, whose fixed-size fields its native value, its mut & its buf set. */
+export interface TreeViewMut extends TreeView {
+  /** The value. */
+  value: number;
+}
+
 /** A ref of an encoded {@link Tree}, which reads each field when it is got. */
 export class TreeRef extends pp.PacketRef<Tree> implements TreeView {
   protected override get $type(): pp.Struct<Tree, TreeRef> {
@@ -452,5 +534,14 @@ export class TreeBuf extends TreeMut {
 
   override set children(value: pp.Build<Tree[]>) {
     this.$setTail(4, 0, 0, listTree, value);
+  }
+
+  /**
+   * Sets the element at the `index` of the `children` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   */
+  setChildrenAt(index: number, value: pp.Build<Tree>): void {
+    this.$editTail(4, 0, 0, pp.listWithElement(listTree, index, value));
   }
 }

@@ -25,7 +25,8 @@ import java.util.Objects;
  * }
  * }</pre>
  */
-public final class NamedFields implements Packet, Comparable<NamedFields>, NamedFieldsView {
+public final class NamedFields
+        implements Packet, Comparable<NamedFields>, NamedFieldsView, NamedFieldsViewMut {
     /**
      * The codec of the values, for the collections and the options of them.
      */

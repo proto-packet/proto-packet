@@ -100,6 +100,8 @@ public:
     proto_packet::Error set_loss(proto_packet::Probability16 value);
 
 private:
+    friend class OddsViewMut;
+
     friend class proto_packet::Result<OddsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,33 @@ private:
     OddsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Odds`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class OddsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    OddsViewMut(Odds& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    OddsViewMut(OddsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    OddsViewMut(OddsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `win` field.
+    proto_packet::Error set_win(proto_packet::Probability16 value);
+
+    /// Sets the `loss` field.
+    proto_packet::Error set_loss(proto_packet::Probability16 value);
+
+private:
+    Odds* native_ = nullptr;
+    OddsMut encoded_;
 };
 
 } // namespace numbers::probabilities

@@ -14,7 +14,7 @@ namespace ProtoPacket.Test.Renames;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Renames.Node>, global::System.IComparable<global::ProtoPacket.Test.Renames.Node>, global::ProtoPacket.Test.Renames.INodeView
+public sealed partial class Node : global::System.IEquatable<global::ProtoPacket.Test.Renames.Node>, global::System.IComparable<global::ProtoPacket.Test.Renames.Node>, global::ProtoPacket.Test.Renames.INodeView, global::ProtoPacket.Test.Renames.INodeViewMut
 {
     /// <summary>
     /// The value.
@@ -22,6 +22,11 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
     public required byte Value { get; set; }
 
     byte global::ProtoPacket.Test.Renames.INodeView.Value => Value;
+
+    void global::ProtoPacket.Test.Renames.INodeViewMut.SetValue(byte value)
+    {
+        Value = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -341,7 +346,7 @@ public readonly struct NodeRef : global::ProtoPacket.Test.Renames.INodeView
 /// <summary>
 /// A buffer of an encoded <see cref="Node"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class NodeBuf : global::ProtoPacket.Test.Renames.INodeView
+public sealed class NodeBuf : global::ProtoPacket.Test.Renames.INodeView, global::ProtoPacket.Test.Renames.INodeViewMut
 {
     private byte[] _bytes;
 
@@ -437,7 +442,7 @@ public sealed class NodeBuf : global::ProtoPacket.Test.Renames.INodeView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Node"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct NodeMut
+public readonly struct NodeMut : global::ProtoPacket.Test.Renames.INodeViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -535,4 +540,15 @@ public interface INodeView
     /// The value.
     /// </summary>
     byte Value { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Node"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface INodeViewMut
+{
+    /// <summary>
+    /// Sets the <c>value</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetValue(byte value);
 }

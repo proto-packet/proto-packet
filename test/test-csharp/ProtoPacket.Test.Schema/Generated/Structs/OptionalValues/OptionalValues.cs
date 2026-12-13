@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.OptionalValues_;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class OptionalValues : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView
+public sealed partial class OptionalValues : global::System.IEquatable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::System.IComparable<global::ProtoPacket.Test.Structs.OptionalValues_.OptionalValues>, global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView, global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut
 {
     /// <summary>
     /// A list of optional fixed-size values.
@@ -85,6 +85,21 @@ public sealed partial class OptionalValues : global::System.IEquatable<global::P
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.Color?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Six => Six;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.OptionalValues_.IShapeView?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<bool?> global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView.Eight => Eight;
+
+    void global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut.SetFour(global::ProtoPacket.Option<byte?> value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut.SetEight(bool?[] value)
+    {
+        Eight = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut.SetEightAt(int index, bool? value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Eight, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -617,7 +632,7 @@ public readonly struct OptionalValuesRef : global::ProtoPacket.Test.Structs.Opti
 /// <summary>
 /// A buffer of an encoded <see cref="OptionalValues"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class OptionalValuesBuf : global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView
+public sealed class OptionalValuesBuf : global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesView, global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut
 {
     private byte[] _bytes;
 
@@ -789,12 +804,84 @@ public sealed class OptionalValuesBuf : global::ProtoPacket.Test.Structs.Optiona
     {
         global::ProtoPacket.Codecs.Structs.SetValue<bool?[], global::ProtoPacket.Codecs.ArrayCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>>(new global::System.Span<byte>(_bytes, 2, 4), value);
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, uint? value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 7, 6, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<uint?, global::ProtoPacket.Codecs.ValueNullableCodec<uint, global::ProtoPacket.Codecs.U32Codec>>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 7, 6, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, string? value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 7, 6, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>(field, 3, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 7, 6, 1, encoded);
+    }
+
+    /// <summary>
+    /// Sets the value of the <paramref name="key"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeEntry(global::ProtoPacket.Option<byte> key, string? value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 7, 6, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.MapWith<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>(field, key, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 7, 6, 2, encoded);
+    }
+
+    /// <summary>
+    /// Removes the <paramref name="key"/> from the <c>three</c> field. Returns <c>false</c> if it isn't in the map.
+    /// </summary>
+    public bool RemoveThreeEntry(global::ProtoPacket.Option<byte> key)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 7, 6, 2);
+        if (global::ProtoPacket.Codecs.ElementSetters.MapWithout<global::ProtoPacket.Option<byte>, global::ProtoPacket.Codecs.OptionalKeyCodec<byte, global::ProtoPacket.Codecs.U8Codec>, string?, global::ProtoPacket.Codecs.NullableCodec<string, global::ProtoPacket.Codecs.StringCodec>>(field, key) is not { } encoded)
+        {
+            return false;
+        }
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 7, 6, 2, encoded);
+        return true;
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, global::ProtoPacket.Test.Structs.OptionalValues_.Color? value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 7, 6, 4);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.OptionalValues_.Color?, global::ProtoPacket.Codecs.ValueNullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Color, global::ProtoPacket.Test.Structs.OptionalValues_.ColorCodec>>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 7, 6, 4, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenAt(int index, global::ProtoPacket.Test.Structs.OptionalValues_.Shape? value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 7, 6, 5);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<global::ProtoPacket.Test.Structs.OptionalValues_.Shape?, global::ProtoPacket.Codecs.NullableCodec<global::ProtoPacket.Test.Structs.OptionalValues_.Shape, global::ProtoPacket.Test.Structs.OptionalValues_.ShapeCodec>>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 7, 6, 5, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightAt(int index, bool? value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>(new global::System.Span<byte>(_bytes, 2, 4), 2, index, value);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="OptionalValues"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct OptionalValuesMut
+public readonly struct OptionalValuesMut : global::ProtoPacket.Test.Structs.OptionalValues_.IOptionalValuesViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -851,6 +938,14 @@ public readonly struct OptionalValuesMut
     public void SetEight(bool?[] value)
     {
         global::ProtoPacket.Codecs.Structs.SetValue<bool?[], global::ProtoPacket.Codecs.ArrayCodec<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>, global::ProtoPacket.Codecs.Digit2>>(_bytes.Span.Slice(2, 4), value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightAt(int index, bool? value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<bool?, global::ProtoPacket.Codecs.ValueNullableCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>(_bytes.Span.Slice(2, 4), 2, index, value);
     }
 }
 
@@ -1004,4 +1099,25 @@ public interface IOptionalValuesView
     /// An array of optional `bool` values.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<bool?> Eight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="OptionalValues"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IOptionalValuesViewMut
+{
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Option<byte?> value);
+
+    /// <summary>
+    /// Sets the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetEight(bool?[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetEightAt(int index, bool? value);
 }

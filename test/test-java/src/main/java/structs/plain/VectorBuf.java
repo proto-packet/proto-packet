@@ -13,7 +13,7 @@ import io.github.protopacket.codec.Views;
 /**
  * A buf of a {@link Vector}: its bytes, which its setters rewrite.
  */
-public final class VectorBuf implements VectorView {
+public final class VectorBuf implements VectorView, VectorViewMut {
     private byte[] bytes;
 
     private VectorBuf(byte[] bytes) {

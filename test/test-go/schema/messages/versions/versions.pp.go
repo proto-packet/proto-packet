@@ -901,6 +901,27 @@ func (b *VersionTwoBuf) SetNotes(v protopacket.Option[[]string]) error {
 	return nil
 }
 
+// SetNotesAt sets the element at the index of the field `notes`.
+func (b *VersionTwoBuf) SetNotesAt(i int, v string) error {
+	e := protopacket.FieldEncoder(nil)
+	e.String(v)
+	value, err := e.Finish(nil)
+	if err != nil {
+		return err
+	}
+	field, _ := protopacket.MessageField(b.b, 5)
+	edited, err := protopacket.ListWithElement(field, protopacket.SizeVariable, i, value)
+	if err != nil {
+		return err
+	}
+	set, err := protopacket.SetField(b.b, 5, edited, true)
+	if err != nil {
+		return err
+	}
+	b.b = set
+	return nil
+}
+
 // VersionTwoBuilder has the fields of a [VersionTwo], to encode the message without making one.
 //
 // A list, a set or a map is elements got when it is encoded. (ex: protopacket.MapList)

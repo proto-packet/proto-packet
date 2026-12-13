@@ -35,7 +35,7 @@ namespace ProtoPacket.Test.Structs.Arrays;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class ArrayFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView
+public sealed partial class ArrayFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Arrays.ArrayFields>, global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView, global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut
 {
     /// <summary>
     /// An array of fixed-size elements.
@@ -85,6 +85,56 @@ public sealed partial class ArrayFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyList<global::System.Collections.Generic.IReadOnlyList<uint>> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Six => Six;
     global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Eight => Eight is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>)new global::ProtoPacket.ViewList<byte[], global::System.ReadOnlyMemory<byte>>(v0, static e1 => e1) : null;
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetOne(float[] value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetTwo(bool[] value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetThree(global::ProtoPacket.Test.Structs.Nested.Point[] value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetFour(byte[][] value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetFive(ushort[]? value)
+    {
+        Five = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetOneAt(int index, float value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(One, index, value);
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetTwoAt(int index, bool value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Two, index, value);
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetThreeAt(int index, global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Three, index, value);
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetFourAt(int index, byte[] value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Four, index, value);
+    }
+
+    void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetFiveAt(int index, ushort value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetElement(Five, index, value);
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -614,7 +664,7 @@ public readonly struct ArrayFieldsRef : global::ProtoPacket.Test.Structs.Arrays.
 /// <summary>
 /// A buffer of an encoded <see cref="ArrayFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class ArrayFieldsBuf : global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView
+public sealed class ArrayFieldsBuf : global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView, global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -786,12 +836,83 @@ public sealed class ArrayFieldsBuf : global::ProtoPacket.Test.Structs.Arrays.IAr
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 43, 1, false);
         }
     }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, float value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<float, global::ProtoPacket.Codecs.F32Codec>(new global::System.Span<byte>(_bytes, 0, 12), 3, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, bool value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<bool, global::ProtoPacket.Codecs.BoolCodec>(new global::System.Span<byte>(_bytes, 12, 1), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(new global::System.Span<byte>(_bytes, 13, 16), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, byte[] value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>>(new global::System.Span<byte>(_bytes, 29, 6), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, ushort value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<ushort, global::ProtoPacket.Codecs.U16Codec>(new global::System.Span<byte>(_bytes, 35, 8), (_bytes[43] & 0x01) != 0 ? 4 : 0, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>six</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSixAt(int index, uint[] value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 44, 3, 0);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ListWith<uint[], global::ProtoPacket.Codecs.ArrayCodec<uint, global::ProtoPacket.Codecs.U32Codec, global::ProtoPacket.Codecs.Digit2>>(field, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 44, 3, 0, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>seven</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetSevenAt(int index, string value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 44, 3, 1);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<string, global::ProtoPacket.Codecs.StringCodec>(field, 2, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 44, 3, 1, encoded);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>eight</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetEightAt(int index, byte[] value)
+    {
+        global::System.ReadOnlySpan<byte> field = global::ProtoPacket.Codecs.Structs.Entry(_bytes, 44, 3, 2);
+        byte[] encoded = global::ProtoPacket.Codecs.ElementSetters.ArrayWith<byte[], global::ProtoPacket.Codecs.BytesCodec>(field, (_bytes[43] & 0x02) != 0 ? 2 : 0, index, value);
+        global::ProtoPacket.Codecs.Structs.SetEncodedEntry(ref _bytes, 44, 3, 2, encoded);
+        global::ProtoPacket.Codecs.Structs.SetBit(_bytes, 43, 1, true);
+    }
 }
 
 /// <summary>
 /// A mutable ref of an encoded <see cref="ArrayFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct ArrayFieldsMut
+public readonly struct ArrayFieldsMut : global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -872,6 +993,46 @@ public readonly struct ArrayFieldsMut
             _bytes.Span.Slice(35, 8).Clear();
             global::ProtoPacket.Codecs.Structs.SetBit(_bytes.Span, 43, 0, false);
         }
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetOneAt(int index, float value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<float, global::ProtoPacket.Codecs.F32Codec>(_bytes.Span.Slice(0, 12), 3, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetTwoAt(int index, bool value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<bool, global::ProtoPacket.Codecs.BoolCodec>(_bytes.Span.Slice(12, 1), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetThreeAt(int index, global::ProtoPacket.Test.Structs.Nested.Point value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointCodec>(_bytes.Span.Slice(13, 16), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFourAt(int index, byte[] value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<byte[], global::ProtoPacket.Codecs.ByteArrayCodec<global::ProtoPacket.Codecs.Digit3>>(_bytes.Span.Slice(29, 6), 2, index, value);
+    }
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    public void SetFiveAt(int index, ushort value)
+    {
+        global::ProtoPacket.Codecs.ElementSetters.SetArrayElement<ushort, global::ProtoPacket.Codecs.U16Codec>(_bytes.Span.Slice(35, 8), (_bytes.Span[43] & 0x01) != 0 ? 4 : 0, index, value);
     }
 }
 
@@ -1022,4 +1183,60 @@ public interface IArrayFieldsView
     /// An optional array of variable-size elements.
     /// </summary>
     global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? Eight { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="ArrayFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IArrayFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(float[] value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(bool[] value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(global::ProtoPacket.Test.Structs.Nested.Point[] value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(byte[][] value);
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFive(ushort[]? value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOneAt(int index, float value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwoAt(int index, bool value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThreeAt(int index, global::ProtoPacket.Test.Structs.Nested.Point value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFourAt(int index, byte[] value);
+
+    /// <summary>
+    /// Sets the element at the <paramref name="index"/> of the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFiveAt(int index, ushort value);
 }

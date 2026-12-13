@@ -404,4 +404,14 @@ export class VersionTwoBuf extends VersionTwoRef {
   override set notes(value: pp.Build<string[]> | undefined) {
     this.$set(5, listString, value);
   }
+
+  /**
+   * Sets the element at the `index` of the `notes` field.
+   *
+   * - An `index` past the last element throws an `IndexOutOfRange` error.
+   * - An absent field has no elements.
+   */
+  setNotesAt(index: number, value: string): void {
+    this.$edit(5, pp.listWithElement(listString, index, value));
+  }
 }

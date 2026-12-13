@@ -102,6 +102,8 @@ public:
     proto_packet::Error set_leaf(const S& value);
 
 private:
+    friend class BlockedViewMut;
+
     friend class proto_packet::Result<BlockedMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,31 @@ private:
     BlockedBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `Blocked`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class BlockedViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    BlockedViewMut(Blocked& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    BlockedViewMut(BlockedMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    BlockedViewMut(BlockedBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `leaf` field.
+    template <typename S>
+    proto_packet::Error set_leaf(const S& value);
+
+private:
+    Blocked* native_ = nullptr;
+    BlockedMut encoded_;
 };
 
 /// The fields of a `Blocked` to encode, whose values can be borrowed.

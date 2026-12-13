@@ -78,6 +78,22 @@ class PointView(typing.Protocol):
     def y(self) -> int: ...
 
 
+class PointViewMut(PointView, typing.Protocol):
+    """The fields of a `Point` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def x(self) -> int: ...
+
+    @x.setter
+    def x(self, value: int) -> None: ...
+
+    @property
+    def y(self) -> int: ...
+
+    @y.setter
+    def y(self, value: int) -> None: ...
+
+
 class PointRef(pp.StructRef[Point]):
     """The encoded bytes of a `Point`, read in place."""
 
@@ -138,6 +154,22 @@ class StructFieldsView(typing.Protocol):
 
     @property
     def four(self) -> _types.SpecialTypesView | None: ...
+
+
+class StructFieldsViewMut(StructFieldsView, typing.Protocol):
+    """The fields of a `StructFields` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def one(self) -> PointView: ...
+
+    @one.setter
+    def one(self, value: PointView) -> None: ...
+
+    @property
+    def two(self) -> PointView | None: ...
+
+    @two.setter
+    def two(self, value: PointView | None) -> None: ...
 
 
 class StructFieldsRef(pp.StructRef[StructFields]):

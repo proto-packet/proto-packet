@@ -20,7 +20,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : ClearNamesView {
+) : ClearNamesView, ClearNamesViewMut {
     override val name: Byte
         get() = asRef().name
 
@@ -44,12 +44,12 @@ private constructor(
     }
 
     /** Sets the `name` field. */
-    fun setName(name: Byte) {
+    override fun setName(name: Byte) {
         Structs.putByte(bytes_, start_, name.toInt())
     }
 
     /** Sets the `clearName` field. */
-    fun setClearName(clearName: Byte) {
+    override fun setClearName(clearName: Byte) {
         Structs.putByte(bytes_, start_ + 1, clearName.toInt())
     }
 

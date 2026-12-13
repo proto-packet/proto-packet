@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * A buf of a {@link IntegerFields}: its bytes, which its setters rewrite.
  */
-public final class IntegerFieldsBuf implements IntegerFieldsView {
+public final class IntegerFieldsBuf implements IntegerFieldsView, IntegerFieldsViewMut {
     private byte[] bytes;
 
     private IntegerFieldsBuf(byte[] bytes) {

@@ -226,6 +226,8 @@ public:
     void clear_ten();
 
 private:
+    friend class IntegerFieldsViewMut;
+
     friend class proto_packet::Result<IntegerFieldsMut>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -339,6 +341,87 @@ private:
     IntegerFieldsBuf() = default;
 
     std::vector<std::uint8_t> encoded_;
+};
+
+/// The fixed-size fields of a `IntegerFields`, of its mut or of its buf, which it sets in place.
+/// It refers to the value or the bytes, which outlive it.
+class IntegerFieldsViewMut {
+public:
+    /// Creates a view mut of the `value`.
+    IntegerFieldsViewMut(IntegerFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view mut of the bytes of the `encoded` mut.
+    IntegerFieldsViewMut(IntegerFieldsMut encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view mut of the bytes of the `buf`.
+    IntegerFieldsViewMut(IntegerFieldsBuf& buf) noexcept
+        : encoded_(buf.as_mut()) {}
+
+    /// Sets the `one` field.
+    proto_packet::Error set_one(std::uint8_t value);
+
+    /// Clears the `one` field, so it is absent.
+    void clear_one();
+
+    /// Sets the `two` field.
+    proto_packet::Error set_two(std::uint16_t value);
+
+    /// Clears the `two` field, so it is absent.
+    void clear_two();
+
+    /// Sets the `three` field.
+    proto_packet::Error set_three(std::uint32_t value);
+
+    /// Clears the `three` field, so it is absent.
+    void clear_three();
+
+    /// Sets the `four` field.
+    proto_packet::Error set_four(std::uint64_t value);
+
+    /// Clears the `four` field, so it is absent.
+    void clear_four();
+
+    /// Sets the `five` field.
+    proto_packet::Error set_five(proto_packet::u128 value);
+
+    /// Clears the `five` field, so it is absent.
+    void clear_five();
+
+    /// Sets the `six` field.
+    proto_packet::Error set_six(std::int8_t value);
+
+    /// Clears the `six` field, so it is absent.
+    void clear_six();
+
+    /// Sets the `seven` field.
+    proto_packet::Error set_seven(std::int16_t value);
+
+    /// Clears the `seven` field, so it is absent.
+    void clear_seven();
+
+    /// Sets the `eight` field.
+    proto_packet::Error set_eight(std::int32_t value);
+
+    /// Clears the `eight` field, so it is absent.
+    void clear_eight();
+
+    /// Sets the `nine` field.
+    proto_packet::Error set_nine(std::int64_t value);
+
+    /// Clears the `nine` field, so it is absent.
+    void clear_nine();
+
+    /// Sets the `ten` field.
+    proto_packet::Error set_ten(proto_packet::i128 value);
+
+    /// Clears the `ten` field, so it is absent.
+    void clear_ten();
+
+private:
+    IntegerFields* native_ = nullptr;
+    IntegerFieldsMut encoded_;
 };
 
 } // namespace structs::optional_fields

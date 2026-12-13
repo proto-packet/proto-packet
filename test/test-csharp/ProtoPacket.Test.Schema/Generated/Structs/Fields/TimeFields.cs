@@ -26,7 +26,7 @@ namespace ProtoPacket.Test.Structs.Fields;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class TimeFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView
+public sealed partial class TimeFields : global::System.IEquatable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::System.IComparable<global::ProtoPacket.Test.Structs.Fields.TimeFields>, global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView, global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut
 {
     /// <summary>
     /// A `nanotime` field.
@@ -58,6 +58,31 @@ public sealed partial class TimeFields : global::System.IEquatable<global::Proto
     global::ProtoPacket.Millitime global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Three => Three;
     global::ProtoPacket.Date global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Four => Four;
     global::ProtoPacket.Duration global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView.Five => Five;
+
+    void global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.SetOne(global::ProtoPacket.Nanotime value)
+    {
+        One = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.SetTwo(global::ProtoPacket.Microtime value)
+    {
+        Two = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.SetThree(global::ProtoPacket.Millitime value)
+    {
+        Three = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.SetFour(global::ProtoPacket.Date value)
+    {
+        Four = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut.SetFive(global::ProtoPacket.Duration value)
+    {
+        Five = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -485,7 +510,7 @@ public readonly struct TimeFieldsRef : global::ProtoPacket.Test.Structs.Fields.I
 /// <summary>
 /// A buffer of an encoded <see cref="TimeFields"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class TimeFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView
+public sealed class TimeFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ITimeFieldsView, global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut
 {
     private byte[] _bytes;
 
@@ -617,7 +642,7 @@ public sealed class TimeFieldsBuf : global::ProtoPacket.Test.Structs.Fields.ITim
 /// <summary>
 /// A mutable ref of an encoded <see cref="TimeFields"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct TimeFieldsMut
+public readonly struct TimeFieldsMut : global::ProtoPacket.Test.Structs.Fields.ITimeFieldsViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -795,4 +820,35 @@ public interface ITimeFieldsView
     /// A `duration` field.
     /// </summary>
     global::ProtoPacket.Duration Five { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="TimeFields"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface ITimeFieldsViewMut
+{
+    /// <summary>
+    /// Sets the <c>one</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetOne(global::ProtoPacket.Nanotime value);
+
+    /// <summary>
+    /// Sets the <c>two</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetTwo(global::ProtoPacket.Microtime value);
+
+    /// <summary>
+    /// Sets the <c>three</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetThree(global::ProtoPacket.Millitime value);
+
+    /// <summary>
+    /// Sets the <c>four</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFour(global::ProtoPacket.Date value);
+
+    /// <summary>
+    /// Sets the <c>five</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFive(global::ProtoPacket.Duration value);
 }

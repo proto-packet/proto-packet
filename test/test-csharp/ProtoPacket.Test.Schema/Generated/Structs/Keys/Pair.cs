@@ -17,7 +17,7 @@ namespace ProtoPacket.Test.Structs.Keys;
 /// }
 /// </code>
 /// </summary>
-public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::ProtoPacket.Test.Structs.Keys.IPairView
+public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::System.IComparable<global::ProtoPacket.Test.Structs.Keys.Pair>, global::ProtoPacket.Test.Structs.Keys.IPairView, global::ProtoPacket.Test.Structs.Keys.IPairViewMut
 {
     /// <summary>
     /// The optional field.
@@ -31,6 +31,16 @@ public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket
 
     byte? global::ProtoPacket.Test.Structs.Keys.IPairView.First => First;
     ushort global::ProtoPacket.Test.Structs.Keys.IPairView.Second => Second;
+
+    void global::ProtoPacket.Test.Structs.Keys.IPairViewMut.SetFirst(byte? value)
+    {
+        First = value;
+    }
+
+    void global::ProtoPacket.Test.Structs.Keys.IPairViewMut.SetSecond(ushort value)
+    {
+        Second = value;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -386,7 +396,7 @@ public readonly struct PairRef : global::ProtoPacket.Test.Structs.Keys.IPairView
 /// <summary>
 /// A buffer of an encoded <see cref="Pair"/>, whose values are set in its bytes.
 /// </summary>
-public sealed class PairBuf : global::ProtoPacket.Test.Structs.Keys.IPairView
+public sealed class PairBuf : global::ProtoPacket.Test.Structs.Keys.IPairView, global::ProtoPacket.Test.Structs.Keys.IPairViewMut
 {
     private byte[] _bytes;
 
@@ -500,7 +510,7 @@ public sealed class PairBuf : global::ProtoPacket.Test.Structs.Keys.IPairView
 /// <summary>
 /// A mutable ref of an encoded <see cref="Pair"/>, whose fields of a fixed size are set in its bytes.
 /// </summary>
-public readonly struct PairMut
+public readonly struct PairMut : global::ProtoPacket.Test.Structs.Keys.IPairViewMut
 {
     private readonly global::System.Memory<byte> _bytes;
 
@@ -630,4 +640,20 @@ public interface IPairView
     /// The field after it.
     /// </summary>
     ushort Second { get; }
+}
+
+/// <summary>
+/// The fields of a <see cref="Pair"/> that are set in place, which its native value, its mutable ref and its buffer have.
+/// </summary>
+public interface IPairViewMut
+{
+    /// <summary>
+    /// Sets the <c>first</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetFirst(byte? value);
+
+    /// <summary>
+    /// Sets the <c>second</c> field to the <paramref name="value"/>.
+    /// </summary>
+    void SetSecond(ushort value);
 }

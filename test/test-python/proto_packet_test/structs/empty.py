@@ -23,6 +23,10 @@ class EmptyView(typing.Protocol):
     """The fields of a `Empty`, which any value that encodes as one has. (ex: its `Ref`)"""
 
 
+class EmptyViewMut(EmptyView, typing.Protocol):
+    """The fields of a `Empty` that are set in place, which its `Mut` & its `Buf` set."""
+
+
 class EmptyRef(pp.StructRef[Empty]):
     """The encoded bytes of a `Empty`, read in place."""
 

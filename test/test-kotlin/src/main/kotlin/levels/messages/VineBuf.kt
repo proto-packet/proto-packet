@@ -6,6 +6,7 @@ import io.github.protopacket.DecodeException
 import io.github.protopacket.Packet
 import io.github.protopacket.Source
 import io.github.protopacket.Writer
+import io.github.protopacket.codec.Edits
 import io.github.protopacket.codec.Encoder
 import io.github.protopacket.codec.Encoders
 import io.github.protopacket.codec.Messages
@@ -101,6 +102,23 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
             BUDS_ENCODER.encode(buds, writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
+    }
+
+    /**
+     * Sets the element at the `index` of the `buds` field.
+     *
+     * @throws IndexOutOfBoundsException if the `index` is past the last element
+     */
+    fun setBudsAt(index: Int, value: Bud) {
+        val writer: Writer =
+            Edits.listWithElement(
+                bytes_,
+                Messages.find(bytes_, 0, bytes_.size, 4),
+                Bud.CODEC,
+                index,
+                value,
+            )
+        bytes_ = Messages.setField(bytes_, 4, writer)
     }
 
     /**

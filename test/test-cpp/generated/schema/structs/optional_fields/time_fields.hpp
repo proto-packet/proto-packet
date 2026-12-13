@@ -178,6 +178,81 @@ inline void TimeFieldsBuf::clear_five() {
     proto_packet::codec::clear_fixed(encoded_, 28, 8, 36, 16U);
 }
 
+inline proto_packet::Error TimeFieldsViewMut::set_one(proto_packet::Nanotime value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::NanotimeCodec>(native_->one, value);
+    }
+    return encoded_.set_one(value);
+}
+
+inline void TimeFieldsViewMut::clear_one() {
+    if (native_ != nullptr) {
+        native_->one.reset();
+        return;
+    }
+    encoded_.clear_one();
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_two(proto_packet::Microtime value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::MicrotimeCodec>(native_->two, value);
+    }
+    return encoded_.set_two(value);
+}
+
+inline void TimeFieldsViewMut::clear_two() {
+    if (native_ != nullptr) {
+        native_->two.reset();
+        return;
+    }
+    encoded_.clear_two();
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_three(proto_packet::Millitime value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::MillitimeCodec>(native_->three, value);
+    }
+    return encoded_.set_three(value);
+}
+
+inline void TimeFieldsViewMut::clear_three() {
+    if (native_ != nullptr) {
+        native_->three.reset();
+        return;
+    }
+    encoded_.clear_three();
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_four(proto_packet::Date value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::DateCodec>(native_->four, value);
+    }
+    return encoded_.set_four(value);
+}
+
+inline void TimeFieldsViewMut::clear_four() {
+    if (native_ != nullptr) {
+        native_->four.reset();
+        return;
+    }
+    encoded_.clear_four();
+}
+
+inline proto_packet::Error TimeFieldsViewMut::set_five(proto_packet::Duration value) {
+    if (native_ != nullptr) {
+        return proto_packet::codec::assign_source<proto_packet::codec::DurationCodec>(native_->five, value);
+    }
+    return encoded_.set_five(value);
+}
+
+inline void TimeFieldsViewMut::clear_five() {
+    if (native_ != nullptr) {
+        native_->five.reset();
+        return;
+    }
+    encoded_.clear_five();
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {

@@ -1,15 +1,16 @@
 use crate::jvm::Form;
 use crate::kotlin::{
     CodecConstants, FormNames, Getter, KotlinField, KotlinFile, KotlinGenerator, LaidField, Locals,
-    Primitive, StoredField, ValueKind,
+    Primitive, Rewrite, StoredField, ValueKind,
 };
 use crate::{Docs, FieldLayout, FieldPresence, GenError, StructLayout};
 use code_gen::kotlin::{
-    Class, Function, IfStatement, Interface, Object, Property, Var, WithComments, WithCompanion,
-    WithFunctions, WithProperties, WithSupertypes,
+    Class, Function, IfStatement, Interface, Modifier, Object, Property, Signature, SignatureDec,
+    Var, WithComments, WithCompanion, WithFunctions, WithModifiers, WithProperties, WithSupertypes,
+    WithVarParams,
 };
 use code_gen::{Block, WithStatements};
-use proto_packet_tree::{ModPath, Struct, StructField, TypeDec};
+use proto_packet_tree::{ModPath, Struct, StructField, TypeDec, TypeTag};
 
 /// Where the bytes of the fields of a struct are, in a form.
 #[derive(Copy, Clone)]
@@ -37,6 +38,14 @@ impl Bytes<'_> {
             Self::Array(_) => offset.to_string(),
             Self::Range(names) if offset == 0 => names.start.clone(),
             Self::Range(names) => format!("{} + {offset}", names.start),
+        }
+    }
+
+    /// Gets the expression of the `offset` from the start of the struct, plus the `term`.
+    fn at_plus(&self, offset: usize, term: String) -> String {
+        match self {
+            Self::Array(_) if offset == 0 => term,
+            _ => format!("{} + {term}", self.at(offset)),
         }
     }
 }
@@ -123,12 +132,32 @@ impl KotlinGenerator {
                 )];
                 self.form_code(file, class, type_dec, &summary, has_deprecated)
             }
+            Form::ViewMut => {
+                let interface: Interface = self.gen_struct_view_mut(file, type_dec, &fields);
+                let summary: Vec<String> = vec![
+                    format!(
+                        " The setters of the fixed-size fields of a [{native}], which its mut & its \
+                         buf share."
+                    ),
+                    "".to_string(),
+                    " A field of a variable size has no setter here, since a mut can't resize its \
+                     bytes."
+                        .to_string(),
+                ];
+                self.form_code(file, interface, type_dec, &summary, has_deprecated)
+            }
             Form::Buf => {
                 let (mut class, mut companion): (Class, Object) =
                     self.gen_buf_class(file, type_dec, &names, &getters);
+                class.add_supertype(self.form_name(file, type_dec, Form::ViewMut));
                 for field in &fields {
                     if let Some(function) =
                         self.gen_struct_setter(file, field, Bytes::Array(&names))
+                    {
+                        class.add_function(function);
+                    }
+                    for function in
+                        self.gen_struct_element_setters(file, field, Bytes::Array(&names))
                     {
                         class.add_function(function);
                     }
@@ -146,9 +175,15 @@ impl KotlinGenerator {
             Form::Mut => {
                 let (mut class, mut companion): (Class, Object) =
                     self.gen_range_class(file, type_dec, &names, &getters, &[], None);
+                class.add_supertype(self.form_name(file, type_dec, Form::ViewMut));
                 for field in &fields {
                     if let Some(function) =
                         self.gen_struct_setter(file, field, Bytes::Range(&names))
+                    {
+                        class.add_function(function);
+                    }
+                    for function in
+                        self.gen_struct_element_setters(file, field, Bytes::Range(&names))
                     {
                         class.add_function(function);
                     }
@@ -381,18 +416,14 @@ impl KotlinGenerator {
                 }
             }
         }
-        let param_type: String = self.builder_type(file, stored.type_tag());
+        let param_type: String = self.struct_setter_param(file, stored);
         let mut function: Function = if stored.is_optional() {
-            self.gen_setter_signature(
-                self.setter_name(name).as_str(),
-                name,
-                format!("{param_type}?").as_str(),
-            )
-            .with_statement(
-                IfStatement::from(format!("{name} == null"))
-                    .with_success_statements(clear)
-                    .with_else_statements(set),
-            )
+            self.gen_setter_signature(self.setter_name(name).as_str(), name, &param_type)
+                .with_statement(
+                    IfStatement::from(format!("{name} == null"))
+                        .with_success_statements(clear)
+                        .with_else_statements(set),
+                )
         } else {
             let mut function: Function =
                 self.gen_setter_signature(self.setter_name(name).as_str(), name, &param_type);
@@ -401,15 +432,36 @@ impl KotlinGenerator {
             }
             function
         };
-        function.add_comment(format!(" Sets the `{name}` field."));
-        if stored.is_optional() {
-            function.add_comment("");
-            function.add_comment(" A `null` clears it.");
+        for comment in self.struct_setter_comments(stored) {
+            function.add_comment(comment);
+        }
+        if !matches!(field.layout, FieldLayout::Tail { .. }) {
+            function.add_modifier(Modifier::Override);
         }
         if stored.docs.is_deprecated() {
             self.add_deprecated(file, &mut function);
         }
         Some(function)
+    }
+
+    /// Gets the type of the parameter of the setter of the `field`, which is nullable if optional.
+    fn struct_setter_param(&self, file: &KotlinFile, field: &StoredField) -> String {
+        let param_type: String = self.builder_type(file, field.type_tag());
+        if field.is_optional() {
+            format!("{param_type}?")
+        } else {
+            param_type
+        }
+    }
+
+    /// Gets the doc comment of the setter of the `field`.
+    fn struct_setter_comments(&self, field: &StoredField) -> Vec<String> {
+        let mut comments: Vec<String> = vec![format!(" Sets the `{}` field.", field.name())];
+        if field.is_optional() {
+            comments.push(String::default());
+            comments.push(" A `null` clears it.".to_string());
+        }
+        comments
     }
 
     /// Gets the name of the setter of the field with the property `name`. (ex: `setX`)
@@ -444,6 +496,170 @@ impl KotlinGenerator {
             "{}.{function}({bytes}, {offset}, {value})",
             file.rt("codec.Structs")
         )
+    }
+}
+
+impl KotlinGenerator {
+    //! Struct Element Setters
+
+    /// Generates the element setters of the `field` of a buf or a mut.
+    ///
+    /// # Note
+    /// - An element of an array in the header is set in place.
+    /// - A field in the tail is written again, & a mut has no setters of the tail.
+    fn gen_struct_element_setters(
+        &self,
+        file: &KotlinFile,
+        field: &LaidField,
+        bytes: Bytes,
+    ) -> Vec<Function> {
+        match (field.layout, field.stored.type_tag(), bytes) {
+            (FieldLayout::Bytes { offset, size }, TypeTag::Array { .. }, _) => {
+                let mut function: Function =
+                    self.gen_header_element_setter(file, field, bytes, offset, size);
+                if field.stored.docs.is_deprecated() {
+                    self.add_deprecated(file, &mut function);
+                }
+                vec![function]
+            }
+            (FieldLayout::Tail { .. }, _, Bytes::Array(names)) => {
+                let rewrite: Rewrite = self.struct_rewrite(file, names, field);
+                self.gen_element_setters(file, &field.stored, &rewrite)
+            }
+            _ => Vec::default(),
+        }
+    }
+
+    /// Gets how a buf of a struct writes the `field` in the tail again with one element changed.
+    fn struct_rewrite(&self, file: &KotlinFile, names: &FormNames, field: &LaidField) -> Rewrite {
+        let FieldLayout::Tail { ends, count, index } = field.layout else {
+            unreachable!("the field is in the tail");
+        };
+        let structs: String = file.rt("codec.Structs");
+        let bytes: &str = names.bytes.as_str();
+        let writer: String = Locals::new(file).writer;
+        let entry: String =
+            format!("{structs}.entry({bytes}, {ends}, {count}, {index}, {bytes}.size)");
+        let set: String =
+            format!("{bytes} = {structs}.setEntry({bytes}, {ends}, {count}, {index}, {writer})");
+        match field.presence {
+            FieldPresence::Bit { offset, bit } => Rewrite {
+                bytes: bytes.to_string(),
+                range: format!(
+                    "if ({}.bit({bytes}, {offset}, {bit})) {entry} else -1L",
+                    file.rt("codec.Read")
+                ),
+                set: vec![
+                    set,
+                    format!("{structs}.setBit({bytes}, {offset}, {bit}, true)"),
+                ],
+            },
+            _ => Rewrite {
+                bytes: bytes.to_string(),
+                range: entry,
+                set: vec![set],
+            },
+        }
+    }
+
+    /// Generates the setter of an element of the array `field` in the header, which sets it in place.
+    ///
+    /// # Note
+    /// - The array is at the `offset` & has the `size`.
+    fn gen_header_element_setter(
+        &self,
+        file: &KotlinFile,
+        field: &LaidField,
+        bytes: Bytes,
+        offset: usize,
+        size: usize,
+    ) -> Function {
+        let TypeTag::Array { len, base } = field.stored.type_tag() else {
+            unreachable!("the field is an array");
+        };
+        let index: String = file.local("index");
+        let value: String = Locals::new(file).value;
+        let data: &str = bytes.bytes();
+        let check: String = match field.presence {
+            FieldPresence::Bit { offset: o, bit: b } => format!(
+                "{}.checkIndex({}.bit({data}, {}, {b}), {index}, {len})",
+                file.rt("codec.Edits"),
+                file.rt("codec.Read"),
+                bytes.at(o)
+            ),
+            _ => format!("{}.checkIndex({index}, {len})", file.util("Objects")),
+        };
+        let set: String = match Primitive::of(base) {
+            Some(Primitive::Bool) => format!(
+                "{}.setBit({data}, {}, {index} and 7, {value})",
+                file.rt("codec.Structs"),
+                bytes.at_plus(offset, format!("({index} ushr 3)"))
+            ),
+            Some(primitive) => {
+                let element: String =
+                    bytes.at_plus(offset, format!("{} * {index}", primitive.size()));
+                self.put_primitive(file, primitive, data, element.as_str(), value.as_str())
+            }
+            None => format!(
+                "{}.putElement({data}, {}, {}, {value})",
+                file.rt("codec.Edits"),
+                bytes.at_plus(offset, format!("{} * {index}", size / len.get() as usize)),
+                self.codec(file, base)
+            ),
+        };
+        self.gen_at_setter_start(file, &field.stored, base)
+            .with_modifier(Modifier::Override)
+            .with_literal(check)
+            .with_literal(set)
+    }
+}
+
+impl KotlinGenerator {
+    //! Struct View Muts
+
+    /// Generates the view mut interface of a struct.
+    ///
+    /// # Note
+    /// - It has the setters of the fields in the header, which every form can set in place.
+    fn gen_struct_view_mut(
+        &self,
+        file: &KotlinFile,
+        type_dec: &TypeDec,
+        fields: &[LaidField],
+    ) -> Interface {
+        let mut interface: Interface = Interface::from(file.type_name())
+            .with_supertype(self.form_name(file, type_dec, Form::View));
+        for field in fields {
+            if let FieldLayout::Tail { .. } = field.layout {
+                continue;
+            }
+            let stored: &StoredField = &field.stored;
+            let name: &str = stored.name();
+            let param_type: String = self.struct_setter_param(file, stored);
+            let mut signatures: Vec<SignatureDec> = vec![SignatureDec::from(
+                Signature::from(self.setter_name(name))
+                    .with_param(Var::from((name, param_type.as_str()))),
+            )];
+            for comment in self.struct_setter_comments(stored) {
+                signatures[0].add_comment(comment);
+            }
+            if let TypeTag::Array { base, .. } = stored.type_tag() {
+                let (signature, comments): (Signature, Vec<String>) =
+                    self.at_setter_signature(file, stored, base);
+                let mut signature: SignatureDec = SignatureDec::from(signature);
+                for comment in comments {
+                    signature.add_comment(comment);
+                }
+                signatures.push(signature);
+            }
+            for mut signature in signatures {
+                if stored.docs.is_deprecated() {
+                    self.add_deprecated(file, &mut signature);
+                }
+                interface.add_signature_dec(signature);
+            }
+        }
+        interface
     }
 }
 

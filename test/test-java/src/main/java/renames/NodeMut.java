@@ -16,7 +16,7 @@ import java.util.Objects;
  *
  * <p>A field of a variable size is read-only, since setting it would resize the buffer.
  */
-public final class NodeMut implements NodeView {
+public final class NodeMut implements NodeView, NodeViewMut {
     private final byte[] bytes;
     private final int start;
     private final int end;

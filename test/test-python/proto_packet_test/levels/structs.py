@@ -139,6 +139,16 @@ class LeafView(typing.Protocol):
     def value(self) -> int: ...
 
 
+class LeafViewMut(LeafView, typing.Protocol):
+    """The fields of a `Leaf` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def value(self) -> int: ...
+
+    @value.setter
+    def value(self, value: int) -> None: ...
+
+
 class LeafRef(pp.StructRef[Leaf]):
     """The encoded bytes of a `Leaf`, read in place."""
 
@@ -178,6 +188,16 @@ class TwigView(typing.Protocol):
     def leaf(self) -> LeafView: ...
 
 
+class TwigViewMut(TwigView, typing.Protocol):
+    """The fields of a `Twig` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def leaf(self) -> LeafView: ...
+
+    @leaf.setter
+    def leaf(self, value: LeafView) -> None: ...
+
+
 class TwigRef(pp.StructRef[Twig]):
     """The encoded bytes of a `Twig`, read in place."""
 
@@ -215,6 +235,16 @@ class BudView(typing.Protocol):
 
     @property
     def leaf(self) -> LeafView | None: ...
+
+
+class BudViewMut(BudView, typing.Protocol):
+    """The fields of a `Bud` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def leaf(self) -> LeafView | None: ...
+
+    @leaf.setter
+    def leaf(self, value: LeafView | None) -> None: ...
 
 
 class BudRef(pp.StructRef[Bud]):
@@ -257,6 +287,16 @@ class PotView(typing.Protocol):
 
     @property
     def buds(self) -> pp.ListView[BudView]: ...
+
+
+class PotViewMut(PotView, typing.Protocol):
+    """The fields of a `Pot` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def bud(self) -> BudView: ...
+
+    @bud.setter
+    def bud(self, value: BudView) -> None: ...
 
 
 class PotRef(pp.StructRef[Pot]):
@@ -304,6 +344,10 @@ class PotBuf(pp.StructBuf[Pot, PotView], PotMut):
     def buds(self, value: pp.ListView[BudView]) -> None:
         self._set(1, value)
 
+    def set_buds_at(self, index: int, value: BudView) -> None:
+        """Sets the element at the `index` of the `buds` field."""
+        self._set_element(1, index, value)
+
 
 class BranchView(typing.Protocol):
     """The fields of a `Branch`, which any value that encodes as one has. (ex: its `Ref`)"""
@@ -328,6 +372,36 @@ class BranchView(typing.Protocol):
 
     @property
     def next(self) -> BranchView | None: ...
+
+
+class BranchViewMut(BranchView, typing.Protocol):
+    """The fields of a `Branch` that are set in place, which its `Mut` & its `Buf` set."""
+
+    @property
+    def leaf(self) -> LeafView | None: ...
+
+    @leaf.setter
+    def leaf(self, value: LeafView | None) -> None: ...
+
+    @property
+    def twig(self) -> TwigView | None: ...
+
+    @twig.setter
+    def twig(self, value: TwigView | None) -> None: ...
+
+    @property
+    def bud(self) -> BudView | None: ...
+
+    @bud.setter
+    def bud(self, value: BudView | None) -> None: ...
+
+    @property
+    def pair(self) -> pp.ListView[BudView] | None: ...
+
+    @pair.setter
+    def pair(self, value: pp.ListView[BudView] | None) -> None: ...
+
+    def set_pair_at(self, index: int, value: BudView) -> None: ...
 
 
 class BranchRef(pp.StructRef[Branch]):
@@ -412,6 +486,10 @@ class BranchMut(pp.StructMut[Branch], BranchRef):
     def pair(self, value: pp.ListView[BudView] | None) -> None:
         self._set(3, value)
 
+    def set_pair_at(self, index: int, value: BudView) -> None:
+        """Sets the element at the `index` of the `pair` field, in place."""
+        self._set_array_element(3, index, value)
+
 
 class BranchBuf(pp.StructBuf[Branch, BranchView], BranchMut):
     """The owned encoded bytes of a `Branch`, whose fields are set."""
@@ -444,6 +522,18 @@ class BranchBuf(pp.StructBuf[Branch, BranchView], BranchMut):
     @next.setter
     def next(self, value: BranchView | None) -> None:
         self._set(6, value)
+
+    def set_buds_at(self, index: int, value: BudView) -> None:
+        """Sets the element at the `index` of the `buds` field."""
+        self._set_element(4, index, value)
+
+    def set_labels_entry(self, key: int, value: BudView) -> None:
+        """Sets the value of the `key` of the `labels` field."""
+        self._set_entry(5, key, value)
+
+    def remove_labels_entry(self, key: int) -> bool:
+        """Removes the `key` from the `labels` field. Returns if it was in the map."""
+        return self._remove_entry(5, key)
 
 
 class _Leaf__Codec(pps.StructCodec[Leaf]):

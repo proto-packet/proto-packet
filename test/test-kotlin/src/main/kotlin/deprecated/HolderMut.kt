@@ -22,7 +22,7 @@ private constructor(
     private val bytes_: ByteArray,
     private val start_: Int,
     private val end_: Int,
-) : HolderView {
+) : HolderView, HolderViewMut {
     override val point: OldPointRef
         get() = asRef().point
 
@@ -43,7 +43,7 @@ private constructor(
     }
 
     /** Sets the `point` field. */
-    fun setPoint(point: Source<OldPoint>) {
+    override fun setPoint(point: Source<OldPoint>) {
         val writer: Writer = Writer()
         point.encodeTo(writer)
         Structs.put(bytes_, start_, writer)

@@ -1,0 +1,11 @@
+// error: G_FIELD_NAME_CONFLICT
+
+// A struct with a field named like the element setter of another.
+struct Names {
+
+    // The names.
+    names: []string;
+
+    // A field named like the element setter of the names.
+    set_names_at: u8;
+}
