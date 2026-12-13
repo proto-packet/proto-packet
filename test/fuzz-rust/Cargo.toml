@@ -1,7 +1,7 @@
 [package]
 name = "proto-packet-fuzz"
 version = "0.0.0"
-description = "This program fuzzes the generated ProtoPacket Rust code & the schema formatter."
+description = "This program fuzzes the generated ProtoPacket Rust code and compiler tools."
 readme = "README.md"
 repository = "https://github.com/proto-packet/proto-packet"
 homepage = "https://github.com/proto-packet/proto-packet/tree/master/test/fuzz-rust"
@@ -14,6 +14,13 @@ cargo-fuzz = true
 
 [lints.rust]
 deprecated = "allow"
+
+[[bin]]
+name = "binary_serde"
+path = "fuzz_targets/binary_serde.rs"
+test = false
+doc = false
+bench = false
 
 [[bin]]
 name = "decode"
@@ -32,6 +39,27 @@ bench = false
 [[bin]]
 name = "json"
 path = "fuzz_targets/json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "link_breaking"
+path = "fuzz_targets/link_breaking.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "lsp"
+path = "fuzz_targets/lsp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "numbers"
+path = "fuzz_targets/numbers.rs"
 test = false
 doc = false
 bench = false
@@ -59,12 +87,17 @@ bench = false
 
 [dependencies]
 proto-packet = { path = "../../dep/dep-rust", features = ["axum", "json"] }
+proto-packet-breaking = { path = "../../compile/proto-packet-breaking" }
+proto-packet-link = { path = "../../compile/proto-packet-link" }
+proto-packet-lsp = { path = "../../compile/proto-packet-lsp" }
 proto-packet-parse = { path = "../../compile/proto-packet-parse" }
 proto-packet-test = { path = "../test-rust" }
 proto-packet-tree = { path = "../../compile/proto-packet-tree" }
 proto-packet-validate = { path = "../../compile/proto-packet-validate" }
 
 axum = { version = "0.8.9", default-features = false }
+ciborium = "0.2.2"
 libfuzzer-sys = "0.4.12"
+postcard = { version = "1.2.0", features = ["use-std"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 tower = { version = "0.5.3", features = ["util"] }

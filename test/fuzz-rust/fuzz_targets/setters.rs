@@ -59,12 +59,6 @@ impl<T: Clone> Argument<Option<Box<T>>> for Option<&T> {
     }
 }
 
-impl<'a> Argument<&'a str> for &'a String {
-    fn argument(self) -> &'a str {
-        self.as_str()
-    }
-}
-
 /// Checks the functions that change the `buf` of the `native` type.
 ///
 /// # Note
@@ -406,10 +400,11 @@ macro_rules! check_view_function {
 
 include!(concat!(env!("OUT_DIR"), "/setters.rs"));
 
-// The first byte is the length of the first encoding, & the next one is the index of an element.
+// The first two bytes select the type, the next is the first length, and the next is the index.
 fuzz_target!(|bytes: &[u8]| {
-    if let [len, index, bytes @ ..] = bytes {
+    if let [lo, hi, len, index, bytes @ ..] = bytes {
+        let selector: usize = usize::from(u16::from_le_bytes([*lo, *hi]));
         let (first, second): (&[u8], &[u8]) = bytes.split_at(bytes.len().min(usize::from(*len)));
-        check_setters(first, second, usize::from(*index));
+        check_setters(selector, first, second, usize::from(*index));
     }
 });

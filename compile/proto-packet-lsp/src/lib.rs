@@ -1,9 +1,12 @@
 #![doc = include_str!("../README.md")]
 
 pub use error::*;
+#[doc(hidden)]
+pub use fuzz::*;
 pub use language_server::*;
 
 mod error;
+mod fuzz;
 mod language_server;
 
 pub(crate) use definition_finder::*;
