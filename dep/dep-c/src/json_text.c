@@ -7,117 +7,353 @@
 
 /* Floats */
 
-/** A decimal number: `0.digits` times 10 to the `exponent`. */
+/**
+ * The bits of the powers of 5 in the tables of the float writer, which is Ryu by Ulf Adams.
+ *
+ * - A power 5^i is `5^i * 2^(125 - b)`, rounded down, where `b` is the bits of 5^i.
+ * - Its inverse is `2^(124 + b) / 5^i + 1`, rounded down.
+ * - The tables hold every 26th power, & the rest are made from them.
+ */
+#define PP_POW5_BITS 125
+
+/** The step between the powers of 5 in the tables. */
+#define PP_POW5_STEP 26
+
+/** The powers 5^0 to 5^25. */
+static const uint64_t pp_pow5_small[PP_POW5_STEP] = {
+    0x1U,
+    0x5U,
+    0x19U,
+    0x7DU,
+    0x271U,
+    0xC35U,
+    0x3D09U,
+    0x1312DU,
+    0x5F5E1U,
+    0x1DCD65U,
+    0x9502F9U,
+    0x2E90EDDU,
+    0xE8D4A51U,
+    0x48C27395U,
+    0x16BCC41E9U,
+    0x71AFD498DU,
+    0x2386F26FC1U,
+    0xB1A2BC2EC5U,
+    0x3782DACE9D9U,
+    0x1158E460913DU,
+    0x56BC75E2D631U,
+    0x1B1AE4D6E2EF5U,
+    0x878678326EAC9U,
+    0x2A5A058FC295EDU,
+    0xD3C21BCECCEDA1U,
+    0x422CA8B0A00A425U,
+};
+
+/** The powers 5^(26 * n), in 64-bit halves, low first. */
+static const uint64_t pp_pow5_bases[13][2] = {
+    {0x0000000000000000U, 0x1000000000000000U},
+    {0x0000000000000000U, 0x14ADF4B7320334B9U},
+    {0x0E549208B31ADB10U, 0x1ABA4714957D300DU},
+    {0x6DC6AD264D8F0866U, 0x1145B7E285BF98F5U},
+    {0xEB1DBD923D8596CAU, 0x1652EFDC6018A1FCU},
+    {0xB4C1B80B22AE923CU, 0x1CDA62055B2D9D83U},
+    {0x5BB28B4E8F7E4C30U, 0x12A5568B9F52F416U},
+    {0xF08AED437682D4FBU, 0x1819651531F9E78FU},
+    {0xB4EE134AD99BF150U, 0x1F25C186A6F04C28U},
+    {0x16499ECB70C25F03U, 0x1420EB449C8842E6U},
+    {0x85A56EAD360865B0U, 0x1A03FDE214CAF085U},
+    {0x093DB1D57999890BU, 0x10CFEB353A97DAD8U},
+    {0xCF38BB735E3F36ACU, 0x15BAAF44FA52673EU},
+};
+
+/** The inverses of the powers 5^(26 * n) minus 1, in 64-bit halves, low first. */
+static const uint64_t pp_inverse_bases[13][2] = {
+    {0x0000000000000000U, 0x2000000000000000U},
+    {0x52A6C95FC0655033U, 0x18C240C4AECB13BBU},
+    {0x7CA8D50071DFC805U, 0x1327FC58DA0F6FF5U},
+    {0x6520247D3556476DU, 0x1DA48CE468E7C702U},
+    {0x6139CDD76802E6E8U, 0x16EF5B40C2FC7779U},
+    {0xF951A7FF43DE8C78U, 0x11BEBDF578B2F391U},
+    {0x7BE8BEE8D6E957E7U, 0x1B758D848FAC54B0U},
+    {0x8BD3F9E999A423E9U, 0x153EDA614071A3B7U},
+    {0x0848F973CB3EE3CDU, 0x10701BD527B4978CU},
+    {0x153285EBB9EFBFA1U, 0x196FBB9BB44DB44DU},
+    {0xADEEE7F86C07B695U, 0x13AE3591F5B4D936U},
+    {0x4D686A4EAF182221U, 0x1E74404F3DAADA91U},
+    {0x98C0A106E09EBD9EU, 0x17900EA4FDA7C257U},
+};
+
+/** What is added to the powers of 5 made from the bases, 2 bits per power, low first. */
+static const uint32_t pp_pow5_corrections[21] = {
+    0x00000000U, 0x00000000U, 0x00000000U, 0x00000000U, 0x40000000U, 0x59695995U, 0x55545555U,
+    0x56555515U, 0x41150504U, 0x40555410U, 0x44555145U, 0x44504540U, 0x45555550U, 0x40004000U,
+    0x96440440U, 0x55565565U, 0x54454045U, 0x40154151U, 0x55559155U, 0x51405555U, 0x00000105U,
+};
+
+/** What is added to the inverses made from the bases, 2 bits per inverse, low first. */
+static const uint32_t pp_inverse_corrections[19] = {
+    0xA9A99AA9U, 0x595AAA9AU, 0x65596555U, 0x55955969U, 0x95565555U, 0x966AAAAAU, 0x555559A9U,
+    0x55565599U, 0x95555555U, 0x99555596U, 0xA59A99A5U, 0xAAAA55A9U, 0xA6BAAAA9U, 0x95559555U,
+    0x56555556U, 0x55565A55U, 0xA6A6A966U, 0x5AAAAAA9U, 0x00000015U,
+};
+
+/** Gets the bits of 5^`e`, which is 1 for 5^0. */
+static int pp_pow5_bits(uint32_t e) {
+    return (int)((e * 1217359U) >> 19) + 1;
+}
+
+/** Gets `e` times log10(2), rounded down. */
+static uint32_t pp_log10_pow2(uint32_t e) {
+    return (e * 78913U) >> 18;
+}
+
+/** Gets `e` times log10(5), rounded down. */
+static uint32_t pp_log10_pow5(uint32_t e) {
+    return (e * 732923U) >> 20;
+}
+
+#ifdef __SIZEOF_INT128__
+/** The 128-bit integer of GCC & Clang. */
+__extension__ typedef unsigned __int128 pp_native_u128;
+#endif
+
+/** Multiplies the `a` & the `b`, & gets the low half of the product, with the `high` one. */
+static uint64_t pp_multiply(uint64_t a, uint64_t b, uint64_t *high) {
+#ifdef __SIZEOF_INT128__
+    pp_native_u128 product = (pp_native_u128)a * b;
+    *high = (uint64_t)(product >> 64);
+    return (uint64_t)product;
+#else
+    uint64_t low = (a & 0xFFFFFFFFU) * (b & 0xFFFFFFFFU);
+    uint64_t middle = (a >> 32) * (b & 0xFFFFFFFFU) + (low >> 32);
+    uint64_t middle2 = (a & 0xFFFFFFFFU) * (b >> 32) + (middle & 0xFFFFFFFFU);
+    *high = (a >> 32) * (b >> 32) + (middle >> 32) + (middle2 >> 32);
+    return (middle2 << 32) | (low & 0xFFFFFFFFU);
+#endif
+}
+
+/** Gets the 64 bits of the `low` & the `high` halves from the bit `shift`, which is 1 to 63. */
+static uint64_t pp_shift_right(uint64_t low, uint64_t high, int shift) {
+    return (high << (64 - shift)) | (low >> shift);
+}
+
+/** Multiplies the 128 bits of the `halves` by the `m`, & gets the 192 bits, low first. */
+static void pp_multiply_wide(const uint64_t halves[2], uint64_t m, uint64_t product[3]) {
+    uint64_t high0;
+    product[0] = pp_multiply(m, halves[0], &high0);
+    uint64_t high1;
+    uint64_t low1 = pp_multiply(m, halves[1], &high1);
+    product[1] = high0 + low1;
+    product[2] = high1 + (product[1] < high0 ? 1 : 0);
+}
+
+/**
+ * Gets a power from its `base` in the tables & the small power 5^`offset` between them.
+ *
+ * - Their product is shifted right by the `shift`, & the `correction` fixes its rounding.
+ */
+static void pp_power_from(
+    const uint64_t base[2],
+    uint32_t offset,
+    int shift,
+    uint32_t correction,
+    uint64_t power[2]
+) {
+    if (offset == 0) {
+        power[0] = base[0] + correction;
+        power[1] = base[1];
+        return;
+    }
+    uint64_t product[3];
+    pp_multiply_wide(base, pp_pow5_small[offset], product);
+    power[0] = pp_shift_right(product[0], product[1], shift) + correction;
+    power[1] = pp_shift_right(product[1], product[2], shift);
+}
+
+/** Gets the power 5^`i` of the tables. */
+static void pp_pow5(uint32_t i, uint64_t power[2]) {
+    uint32_t base = i / PP_POW5_STEP;
+    int shift = pp_pow5_bits(i) - pp_pow5_bits(base * PP_POW5_STEP);
+    uint32_t correction = (pp_pow5_corrections[i / 16] >> (i % 16 * 2)) & 3;
+    pp_power_from(pp_pow5_bases[base], i % PP_POW5_STEP, shift, correction, power);
+}
+
+/** Gets the inverse of the power 5^`i` of the tables. */
+static void pp_inverse_pow5(uint32_t i, uint64_t power[2]) {
+    uint32_t base = (i + PP_POW5_STEP - 1) / PP_POW5_STEP;
+    int shift = pp_pow5_bits(base * PP_POW5_STEP) - pp_pow5_bits(i);
+    uint32_t correction = (pp_inverse_corrections[i / 16] >> (i % 16 * 2)) & 3;
+    pp_power_from(pp_inverse_bases[base], base * PP_POW5_STEP - i, shift, correction, power);
+}
+
+/** Multiplies the `m` by the `power`, & shifts the product right by the `shift`, 65 to 127. */
+static uint64_t pp_multiply_shift(uint64_t m, const uint64_t power[2], int shift) {
+    uint64_t product[3];
+    pp_multiply_wide(power, m, product);
+    return pp_shift_right(product[1], product[2], shift - 64);
+}
+
+/** Checks if the `value` is a multiple of 5^`e`. */
+static bool pp_is_multiple_of_pow5(uint64_t value, uint32_t e) {
+    uint32_t count = 0;
+    while (count < e && value % 5 == 0) {
+        value /= 5;
+        count++;
+    }
+    return count == e;
+}
+
+/**
+ * The interval of the decimals that read back as a float, times a power of 10 & rounded down.
+ *
+ * - The `middle` is the float, & the `low` & the `high` are halfway to its neighbors.
+ * - The ends read back as the float when it `is_even`, as reads round ties to even.
+ * - An end `is_*_exact` when it had no fraction, & only zeros were removed from it.
+ * - The `last` is the last digit removed from the `middle`.
+ */
+typedef struct pp_interval {
+    uint64_t low;
+    uint64_t middle;
+    uint64_t high;
+    int exponent;
+    bool is_even;
+    bool is_low_exact;
+    bool is_middle_exact;
+    unsigned last;
+} pp_interval;
+
+/** Scales the interval of the `m` with its `m_low` end, times 2 to the `e2`, which is at least 0. */
+static void pp_interval_up(uint64_t m, uint64_t m_low, int e2, pp_interval *v) {
+    uint32_t q = pp_log10_pow2((uint32_t)e2) - (e2 > 3 ? 1U : 0U);
+    int shift = (int)q - e2 + PP_POW5_BITS + pp_pow5_bits(q) - 1;
+    uint64_t power[2];
+    pp_inverse_pow5(q, power);
+    v->exponent = (int)q;
+    v->low = pp_multiply_shift(m_low, power, shift);
+    v->middle = pp_multiply_shift(m, power, shift);
+    v->high = pp_multiply_shift(m + 2, power, shift);
+    if (q > 21) {
+        return;
+    }
+    if (m % 5 == 0) {
+        v->is_middle_exact = pp_is_multiple_of_pow5(m, q);
+    } else if (v->is_even) {
+        v->is_low_exact = pp_is_multiple_of_pow5(m_low, q);
+    } else {
+        v->high -= pp_is_multiple_of_pow5(m + 2, q) ? 1 : 0;
+    }
+}
+
+/** Scales the interval of the `m` with its `m_low` end, times 2 to the `e2`, which is below 0. */
+static void pp_interval_down(uint64_t m, uint64_t m_low, int e2, pp_interval *v) {
+    uint32_t q = pp_log10_pow5((uint32_t)-e2) - (e2 < -1 ? 1U : 0U);
+    uint32_t i = (uint32_t)-e2 - q;
+    int shift = (int)q - pp_pow5_bits(i) + PP_POW5_BITS;
+    uint64_t power[2];
+    pp_pow5(i, power);
+    v->exponent = (int)q + e2;
+    v->low = pp_multiply_shift(m_low, power, shift);
+    v->middle = pp_multiply_shift(m, power, shift);
+    v->high = pp_multiply_shift(m + 2, power, shift);
+    if (q <= 1) {
+        v->is_middle_exact = true;
+        v->is_low_exact = v->is_even && m - m_low == 2;
+        v->high -= v->is_even ? 0 : 1;
+    } else if (q < 63) {
+        v->is_middle_exact = (m & (((uint64_t)1 << q) - 1)) == 0;
+    }
+}
+
+/** Removes the last digit of the ends & the middle of the interval `v`. */
+static void pp_interval_remove(pp_interval *v) {
+    v->is_low_exact = v->is_low_exact && v->low % 10 == 0;
+    v->is_middle_exact = v->is_middle_exact && v->last == 0;
+    v->last = (unsigned)(v->middle % 10);
+    v->low /= 10;
+    v->middle /= 10;
+    v->high /= 10;
+    v->exponent++;
+}
+
+/** Gets the closest of the shortest decimals in the interval `v`, when an end is exact. */
+static uint64_t pp_closest_exact(pp_interval *v) {
+    while (v->high / 10 > v->low / 10) {
+        pp_interval_remove(v);
+    }
+    while (v->is_low_exact && v->low % 10 == 0) {
+        pp_interval_remove(v);
+    }
+    if (v->is_middle_exact && v->last == 5 && v->middle % 2 == 0) {
+        v->last = 4;
+    }
+    bool is_low_out = v->middle == v->low && (!v->is_even || !v->is_low_exact);
+    return v->middle + (is_low_out || v->last >= 5 ? 1 : 0);
+}
+
+/** Gets the closest of the shortest decimals in the interval `v`, when neither end is exact. */
+static uint64_t pp_closest(pp_interval *v) {
+    bool is_up = false;
+    while (v->high / 100 > v->low / 100) {
+        is_up = v->middle % 100 >= 50;
+        v->low /= 100;
+        v->middle /= 100;
+        v->high /= 100;
+        v->exponent += 2;
+    }
+    if (v->high / 10 > v->low / 10) {
+        is_up = v->middle % 10 >= 5;
+        v->low /= 10;
+        v->middle /= 10;
+        v->high /= 10;
+        v->exponent++;
+    }
+    return v->middle + (v->middle == v->low || is_up ? 1 : 0);
+}
+
+/** A decimal: the `digits` times 10 to the `exponent`. */
 typedef struct pp_decimal {
-    char digits[24];
-    size_t len;
+    uint64_t digits;
     int exponent;
 } pp_decimal;
 
-/** Gets the `precision` digits closest to the positive `value`, with ties to even. */
-static void pp_decimal_round(double value, int precision, pp_decimal *decimal) {
-    char text[48];
-    (void)snprintf(text, sizeof text, "%.*e", precision - 1, value);
-    decimal->len = 0;
-    const char *c = text;
-    for (; *c != 'e'; c++) {
-        if (*c >= '0' && *c <= '9') {
-            decimal->digits[decimal->len++] = *c;
-        }
+/**
+ * Gets the shortest decimal that reads back as the float `m2` times 2 to the `e2`.
+ *
+ * - Of the shortest ones, it is the closest, with ties to even.
+ * - The gap to the float below is half the gap above when `is_low_closer`, at a power of 2.
+ */
+static void pp_shortest(uint64_t m2, int e2, bool is_low_closer, pp_decimal *decimal) {
+    pp_interval v = {.is_even = (m2 & 1) == 0};
+    uint64_t m = 4 * m2;
+    uint64_t m_low = m - (is_low_closer ? 1 : 2);
+    if (e2 >= 2) {
+        pp_interval_up(m, m_low, e2 - 2, &v);
+    } else {
+        pp_interval_down(m, m_low, e2 - 2, &v);
     }
-    decimal->digits[decimal->len] = '\0';
-    decimal->exponent = (int)strtol(c + 1, NULL, 10) + 1;
+    bool is_exact = v.is_low_exact || v.is_middle_exact;
+    decimal->digits = is_exact ? pp_closest_exact(&v) : pp_closest(&v);
+    decimal->exponent = v.exponent;
 }
 
-/** Moves the `decimal` to the next one of the same length, up or down when `is_down`. */
-static void pp_decimal_step(pp_decimal *decimal, bool is_down) {
-    char *digits = decimal->digits;
-    char edge = is_down ? '0' : '9';
-    size_t i = decimal->len;
-    while (i > 0 && digits[i - 1] == edge) {
-        digits[i - 1] = is_down ? '9' : '0';
-        i--;
-    }
-    if (i == 0) {
-        digits[0] = '1';
-        decimal->exponent++;
-        return;
-    }
-    digits[i - 1] = (char)(digits[i - 1] + (is_down ? -1 : 1));
-    if (digits[0] == '0') {
-        memset(digits, '9', decimal->len);
-        decimal->exponent--;
-    }
-}
-
-/** Checks if the `decimal` reads back as the `value`, as a `float` when `is_f32`. */
-static bool pp_decimal_reads_back(const pp_decimal *decimal, double value, bool is_f32) {
-    char text[48];
-    int exponent = decimal->exponent - (int)decimal->len;
-    (void)snprintf(text, sizeof text, "%se%d", decimal->digits, exponent);
+/** Gets the shortest decimal of the positive finite `value`, which is a `float` when `is_f32`. */
+static void pp_float_decimal(double value, bool is_f32, pp_decimal *decimal) {
+    uint64_t bits;
     if (is_f32) {
-        return strtof(text, NULL) == (float)value;
+        float f = (float)value;
+        uint32_t f_bits;
+        memcpy(&f_bits, &f, sizeof f_bits);
+        bits = f_bits;
+    } else {
+        memcpy(&bits, &value, sizeof bits);
     }
-    return strtod(text, NULL) == value;
-}
-
-/**
- * Finds a decimal of the `precision` that reads back as the positive `value`.
- *
- * - The closest one is taken first, & then the next ones up & down.
- * - The next ones matter when the `value` is a power of 2, as the gap below it is smaller.
- */
-static bool pp_decimal_find(double value, bool is_f32, int precision, pp_decimal *decimal) {
-    pp_decimal_round(value, precision, decimal);
-    if (pp_decimal_reads_back(decimal, value, is_f32)) {
-        return true;
-    }
-    for (int is_down = 0; is_down <= 1; is_down++) {
-        pp_decimal near = *decimal;
-        pp_decimal_step(&near, is_down != 0);
-        if (pp_decimal_reads_back(&near, value, is_f32)) {
-            *decimal = near;
-            return true;
-        }
-    }
-    return false;
-}
-
-/**
- * Gets the shortest decimal that reads back as the positive finite `value`.
- *
- * - A decimal of `DBL_DIG` digits, or `FLT_DIG` for an `f32`, reads back as itself when normal.
- * - So when the closest one of those reads back, it has the shortest one, with trailing zeros.
- * - A decimal of a precision that reads back makes every longer precision read back.
- * - So the shortest of the longer precisions is found by a binary search.
- */
-static void pp_shortest_decimal(double value, bool is_f32, pp_decimal *decimal) {
-    int low = 1;
-    int high = is_f32 ? 9 : 17;
-    int digits = is_f32 ? FLT_DIG : DBL_DIG;
-    bool is_found = false;
-    if (value >= (is_f32 ? (double)FLT_MIN : DBL_MIN)) {
-        pp_decimal_round(value, digits, decimal);
-        is_found = pp_decimal_reads_back(decimal, value, is_f32);
-        low = is_found ? digits : digits + 1;
-        high = is_found ? digits : high;
-    }
-    if (!is_found) {
-        pp_decimal_find(value, is_f32, high, decimal);
-    }
-    while (low < high) {
-        int middle = low + (high - low) / 2;
-        pp_decimal found;
-        if (pp_decimal_find(value, is_f32, middle, &found)) {
-            high = middle;
-            *decimal = found;
-        } else {
-            low = middle + 1;
-        }
-    }
-    while (decimal->len > 1 && decimal->digits[decimal->len - 1] == '0') {
-        decimal->digits[--decimal->len] = '\0';
-    }
+    int fraction_bits = is_f32 ? 23 : 52;
+    int bias = is_f32 ? 127 : 1023;
+    uint64_t fraction = bits & (((uint64_t)1 << fraction_bits) - 1);
+    int exponent = (int)(bits >> fraction_bits);
+    uint64_t m2 = exponent == 0 ? fraction : fraction | ((uint64_t)1 << fraction_bits);
+    int e2 = (exponent == 0 ? 1 : exponent) - bias - fraction_bits;
+    pp_shortest(m2, e2, fraction == 0 && exponent > 1, decimal);
 }
 
 /** Appends the `len` bytes of the `text` at the `out`, & gets the end. */
@@ -134,6 +370,14 @@ static char *pp_append_zeros(char *out, int count) {
     return out;
 }
 
+/** Appends the `e+N` or `e-N` text of the `exponent` at the `out`, & gets the end. */
+static char *pp_append_exponent(char *out, int exponent) {
+    *out++ = 'e';
+    *out++ = exponent < 0 ? '-' : '+';
+    uint64_t magnitude = exponent < 0 ? (uint64_t)-(int64_t)exponent : (uint64_t)exponent;
+    return out + pp_u64_text(magnitude, out);
+}
+
 size_t pp_float_text(double value, bool is_f32, char *text) {
     char *out = text;
     if (value == 0) {
@@ -145,10 +389,10 @@ size_t pp_float_text(double value, bool is_f32, char *text) {
         value = -value;
     }
     pp_decimal decimal;
-    pp_shortest_decimal(value, is_f32, &decimal);
-    const char *digits = decimal.digits;
-    int len = (int)decimal.len;
-    int kk = decimal.exponent;
+    pp_float_decimal(value, is_f32, &decimal);
+    char digits[24];
+    int len = (int)pp_u64_text(decimal.digits, digits);
+    int kk = decimal.exponent + len;
     int most = is_f32 ? 13 : 16;
     int least = is_f32 ? -6 : -5;
     if (len <= kk && kk <= most) {
@@ -169,7 +413,7 @@ size_t pp_float_text(double value, bool is_f32, char *text) {
             *out++ = '.';
             out = pp_append(out, digits + 1, (size_t)(len - 1));
         }
-        out += snprintf(out, 8, "e%+d", kk - 1);
+        out = pp_append_exponent(out, kk - 1);
     }
     *out = '\0';
     return (size_t)(out - text);
@@ -643,6 +887,12 @@ bool pp_parse_uuid(const char *text, size_t len, pp_uuid *uuid) {
 
 /* Numbers */
 
+/** The powers of 10 that are exact in a `double`. */
+static const double pp_exact_powers[] = {
+    1e0,  1e1,  1e2,  1e3,  1e4,  1e5,  1e6,  1e7,  1e8,  1e9,  1e10, 1e11,
+    1e12, 1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22,
+};
+
 /** Gets the exponent of the `len` `text` after its `e`, which is as large as it needs to be. */
 static long long pp_parse_exponent(const char *text, size_t len) {
     bool is_negative = len > 0 && text[0] == '-';
@@ -656,7 +906,67 @@ static long long pp_parse_exponent(const char *text, size_t len) {
     return is_negative ? -exponent : exponent;
 }
 
-pp_error pp_parse_double(const char *text, size_t len, double *value) {
+/**
+ * Parses the `len` `text` of a JSON number without its sign, as a `mantissa` times 10 to a power.
+ *
+ * Fails when there are more than 19 digits after the leading zeros.
+ */
+static bool pp_parse_mantissa(const char *text, size_t len, uint64_t *mantissa, long long *power) {
+    *mantissa = 0;
+    *power = 0;
+    int digits = 0;
+    bool is_fraction = false;
+    size_t i = 0;
+    for (; i < len && text[i] != 'e' && text[i] != 'E'; i++) {
+        if (text[i] == '.') {
+            is_fraction = true;
+            continue;
+        }
+        if (*mantissa != 0 || text[i] != '0') {
+            if (++digits > 19) {
+                return false;
+            }
+            *mantissa = *mantissa * 10 + (uint64_t)(text[i] - '0');
+        }
+        *power -= is_fraction ? 1 : 0;
+    }
+    *power += i < len ? pp_parse_exponent(text + i + 1, len - i - 1) : 0;
+    return true;
+}
+
+/**
+ * Parses the `len` `text` of a JSON number with one exact multiply or divide, when it can.
+ *
+ * - A mantissa up to 2^53 & a power of 10 up to 10^22 are exact in a `double`.
+ * - So their product or quotient is rounded once, to the closest `value`, as Clinger showed.
+ * - This needs the math of a `double` to round to a `double`, & not to a wider type.
+ */
+static bool pp_parse_exact(const char *text, size_t len, double *value) {
+    bool is_negative = text[0] == '-';
+    size_t sign = is_negative ? 1 : 0;
+    uint64_t mantissa;
+    long long power;
+    if (FLT_EVAL_METHOD != 0 || !pp_parse_mantissa(text + sign, len - sign, &mantissa, &power)) {
+        return false;
+    }
+    double result = 0;
+    if (mantissa != 0) {
+        if (mantissa > (uint64_t)1 << 53 || power < -22 || power > 22) {
+            return false;
+        }
+        double digits = (double)mantissa;
+        result = power < 0 ? digits / pp_exact_powers[-power] : digits * pp_exact_powers[power];
+    }
+    *value = is_negative ? -result : result;
+    return true;
+}
+
+/**
+ * Parses the `len` `text` of a JSON number to the closest `value`, with `strtod`.
+ *
+ * The `strtod` gets the digits without the `.`, so the decimal point of the locale doesn't matter.
+ */
+static pp_error pp_parse_rounded(const char *text, size_t len, double *value) {
     char buffer[256];
     char *copy = len + 32 <= sizeof buffer ? buffer : malloc(len + 32);
     if (copy == NULL) {
@@ -675,10 +985,15 @@ pp_error pp_parse_double(const char *text, size_t len, double *value) {
     }
     long long exponent = i < len ? pp_parse_exponent(text + i + 1, len - i - 1) : 0;
     exponent -= fraction > 0 ? fraction : 0;
-    (void)snprintf(copy + at, 32, "e%lld", exponent);
+    copy[at++] = 'e';
+    (void)pp_i64_text(exponent, copy + at);
     *value = strtod(copy, NULL);
     if (copy != buffer) {
         free(copy);
     }
     return isinf(*value) ? PP_ERROR_JSON_VALUE : PP_OK;
+}
+
+pp_error pp_parse_double(const char *text, size_t len, double *value) {
+    return pp_parse_exact(text, len, value) ? PP_OK : pp_parse_rounded(text, len, value);
 }

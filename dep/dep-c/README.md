@@ -332,13 +332,24 @@ MHD_stop_daemon(daemon);
 
 ## Design
 
-The generated code is data: each type has a `pp_type` that describes its C layout & its encoding,
-& one codec in the runtime encodes, decodes, compares & writes JSON for every type.
+Each type has a `pp_type` that describes its C layout & its encoding. The runtime walks it to
+compare values, to write & read JSON, & for the refs & the bufs.
 
-- The generated code stays small, & a project with many types builds fast.
-- The codec is the same for every project, so it is tested once, under the sanitizers.
-- The code is portable: the bytes are read & written one at a time, with no unaligned reads, & the
-  same on little-endian & big-endian CPUs.
+A struct, a message & a variant also have a codec. It is generated straight-line code that encodes
+& decodes the binary format, & the runtime calls it through the `pp_type`. So `encode`, `decode`,
+the refs, the services & the values nested in any type all use it.
 
-The cost is speed: walking the descriptions is slower than code written for each type. Generated
-straight-line code is the faster option for later, behind the same functions.
+- Encoding is two passes. The first checks the value & gets its length, & the second writes it.
+- Decoding checks the bytes in the order the runtime does, so it fails with the same errors.
+- Lists, sets, maps, arrays & nested options go to the runtime, which calls the codecs of their
+  elements.
+- A message with unknown fields, or with a field past tag 64, is walked by the runtime, which
+  keeps its unknown fields.
+- A ref reads a number, a `bool` or an enum of a struct in place, at its offset.
+
+The bytes are read & written one at a time, with no unaligned reads, so the code is the same on
+little-endian & big-endian CPUs. JSON floats are written as the shortest text that reads back to
+the same value, with Ryu, & neither writing nor reading depends on the locale.
+
+The cost is the size of the generated code, which is about 2.5 times what the `pp_type` tables
+alone are.

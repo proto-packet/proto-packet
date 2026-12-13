@@ -1,4 +1,5 @@
 mod c_text;
+mod gen_codecs;
 mod gen_definitions;
 mod gen_descriptors;
 mod gen_forms;

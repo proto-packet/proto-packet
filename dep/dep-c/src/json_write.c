@@ -61,7 +61,7 @@ static char pp_escape_of(uint8_t c) {
 }
 
 /** Writes the UTF-8 `text` as a JSON string. */
-static void pp_put_string(pp_json_writer *w, const char *text, size_t len) {
+static void pp_put_json_string(pp_json_writer *w, const char *text, size_t len) {
     static const char hex[] = "0123456789abcdef";
     pp_put_char(w, '"');
     size_t start = 0;
@@ -134,11 +134,11 @@ static void pp_put_char_value(pp_json_writer *w, pp_char c) {
         text[3] = (char)(0x80 | (c & 0x3F));
         len = 4;
     }
-    pp_put_string(w, text, len);
+    pp_put_json_string(w, text, len);
 }
 
 /** Writes the bits of the `bitset` as a list of `bool` values. */
-static void pp_put_bitset(pp_json_writer *w, pp_bitset bitset) {
+static void pp_put_bool_list(pp_json_writer *w, pp_bitset bitset) {
     pp_put_char(w, '[');
     for (size_t i = 0; i < bitset.len; i++) {
         if (i > 0) {
@@ -273,12 +273,12 @@ static void pp_put_text_value(pp_json_writer *w, pp_kind kind, const void *value
     } else {
         pp_string string;
         memcpy(&string, value, sizeof string);
-        pp_put_string(w, string.data, string.len);
+        pp_put_json_string(w, string.data, string.len);
     }
 }
 
 /** Writes the decimal text of the `bigint` at the `value`, in quotes. */
-static void pp_put_bigint(pp_json_writer *w, const void *value) {
+static void pp_put_bigint_text(pp_json_writer *w, const void *value) {
     pp_bigint bigint;
     memcpy(&bigint, value, sizeof bigint);
     size_t len;
@@ -341,7 +341,7 @@ static void pp_put_scalar(const pp_type *type, const void *value, pp_json_writer
             pp_put_number_text(w, type, value);
             return;
         case PP_KIND_BIGINT:
-            pp_put_bigint(w, value);
+            pp_put_bigint_text(w, value);
             return;
         case PP_KIND_BOOL: {
             bool b;
@@ -364,7 +364,7 @@ static void pp_put_scalar(const pp_type *type, const void *value, pp_json_writer
         case PP_KIND_BITSET: {
             pp_bitset bitset;
             memcpy(&bitset, value, sizeof bitset);
-            pp_put_bitset(w, bitset);
+            pp_put_bool_list(w, bitset);
             return;
         }
         case PP_KIND_ENUM: {
@@ -451,7 +451,7 @@ static void pp_put_name(pp_json_writer *w, const char *name, bool *first) {
         pp_put_char(w, ',');
     }
     *first = false;
-    pp_put_string(w, name, strlen(name));
+    pp_put_json_string(w, name, strlen(name));
     pp_put_char(w, ':');
 }
 
@@ -506,7 +506,7 @@ static void pp_put_variant(const pp_type *type, const void *value, pp_json_write
     const pp_variant_case *variant_case = pp_variant_case_of(info, tag);
     bool first = true;
     if (variant_case != NULL && variant_case->type == NULL) {
-        pp_put_string(w, variant_case->name, strlen(variant_case->name));
+        pp_put_json_string(w, variant_case->name, strlen(variant_case->name));
         return;
     }
     pp_put_char(w, '{');
