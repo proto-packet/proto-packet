@@ -230,7 +230,7 @@ inline Error Type<::app::model::names::Keywords>::read_json(JsonReader& in, Valu
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<4>(seen);
 }
 
 inline Error Type<::app::model::names::Keywords>::validate_fixed(const std::uint8_t* p) {

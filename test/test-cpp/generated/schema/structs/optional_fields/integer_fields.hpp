@@ -648,36 +648,37 @@ inline Error Type<::structs::optional_fields::IntegerFields>::read_json(JsonRead
     value.eight.reset();
     value.nine.reset();
     value.ten.reset();
+    std::array<bool, 10> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<U8>(in, value.one);
+            return read_json_slot<U8>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<U16>(in, value.two);
+            return read_json_slot<U16>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<U32>(in, value.three);
+            return read_json_slot<U32>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<U64>(in, value.four);
+            return read_json_slot<U64>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_slot<U128>(in, value.five);
+            return read_json_slot<U128>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_slot<I8>(in, value.six);
+            return read_json_slot<I8>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_slot<I16>(in, value.seven);
+            return read_json_slot<I16>(in, value.seven, seen[6]);
         }
         if (key == "eight") {
-            return read_json_slot<I32>(in, value.eight);
+            return read_json_slot<I32>(in, value.eight, seen[7]);
         }
         if (key == "nine") {
-            return read_json_slot<I64>(in, value.nine);
+            return read_json_slot<I64>(in, value.nine, seen[8]);
         }
         if (key == "ten") {
-            return read_json_slot<I128>(in, value.ten);
+            return read_json_slot<I128>(in, value.ten, seen[9]);
         }
         return in.skip();
     });

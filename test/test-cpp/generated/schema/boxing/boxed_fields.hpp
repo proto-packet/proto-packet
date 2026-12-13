@@ -308,19 +308,19 @@ inline Error Type<::boxing::BoxedFields>::write_json(JsonWriter& out, const Valu
 inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
     value.four.reset();
-    std::array<bool, 3> seen = {};
+    std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<Boxed<Type<::boxing::Point>>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Boxed<Type<::boxing::Point>>>(in, value.two);
+            return read_json_slot<Boxed<Type<::boxing::Point>>>(in, value.two, seen[3]);
         }
         if (key == "three") {
             return read_json_field<Boxed<Array<U16, 3>>>(in, value.three, seen[1]);
         }
         if (key == "four") {
-            return read_json_slot<Boxed<Array<String, 2>>>(in, value.four);
+            return read_json_slot<Boxed<Array<String, 2>>>(in, value.four, seen[4]);
         }
         if (key == "five") {
             return read_json_field<Enum<::boxing::Color>>(in, value.five, seen[2]);
@@ -330,7 +330,7 @@ inline Error Type<::boxing::BoxedFields>::read_json(JsonReader& in, Value& value
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<3>(seen);
 }
 
 inline Error Type<::boxing::BoxedFields>::validate(Bytes bytes) {

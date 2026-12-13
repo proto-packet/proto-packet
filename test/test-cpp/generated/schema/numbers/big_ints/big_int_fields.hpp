@@ -262,13 +262,13 @@ inline Error Type<::numbers::big_ints::BigIntFields>::write_json(JsonWriter& out
 
 inline Error Type<::numbers::big_ints::BigIntFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
-    std::array<bool, 5> seen = {};
+    std::array<bool, 6> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<BigIntCodec>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<BigIntCodec>(in, value.two);
+            return read_json_slot<BigIntCodec>(in, value.two, seen[5]);
         }
         if (key == "three") {
             return read_json_field<List<BigIntCodec>>(in, value.three, seen[1]);
@@ -287,7 +287,7 @@ inline Error Type<::numbers::big_ints::BigIntFields>::read_json(JsonReader& in, 
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<5>(seen);
 }
 
 inline Error Type<::numbers::big_ints::BigIntFields>::validate(Bytes bytes) {

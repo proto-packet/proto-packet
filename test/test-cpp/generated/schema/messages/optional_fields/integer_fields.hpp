@@ -180,52 +180,92 @@ namespace proto_packet::codec {
 inline Error Type<::messages::optional_fields::IntegerFields>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_value<Option<U8>>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<U8>>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_value<Option<U16>>(*value.two, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<U16>>(*value.two, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_value<Option<U32>>(*value.three, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<U32>>(*value.three, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_value<Option<U64>>(*value.four, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<U64>>(*value.four, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_value<Option<U128>>(*value.five, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<U128>>(*value.five, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.six) {
-        if (const Error error = measure_value<Option<I8>>(*value.six, size.add(6)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<I8>>(*value.six, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(6, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.seven) {
-        if (const Error error = measure_value<Option<I16>>(*value.seven, size.add(7)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<I16>>(*value.seven, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(7, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.eight) {
-        if (const Error error = measure_value<Option<I32>>(*value.eight, size.add(8)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<I32>>(*value.eight, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(8, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.nine) {
-        if (const Error error = measure_value<Option<I64>>(*value.nine, size.add(9)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<I64>>(*value.nine, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(9, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.ten) {
-        if (const Error error = measure_value<Option<I128>>(*value.ten, size.add(10)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Option<I128>>(*value.ten, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(10, field_len); error != Error::None) {
             return error;
         }
     }
@@ -422,69 +462,78 @@ inline Error Type<::messages::optional_fields::IntegerFields>::read_json(JsonRea
     value.nine.reset();
     value.ten.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 10> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Option<U8>>(in, value.one);
+            return read_json_slot<Option<U8>>(in, value.one, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Option<U8>>(in, value.one);
+            return read_json_encoded_slot<Option<U8>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Option<U16>>(in, value.two);
+            return read_json_slot<Option<U16>>(in, value.two, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Option<U16>>(in, value.two);
+            return read_json_encoded_slot<Option<U16>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<Option<U32>>(in, value.three);
+            return read_json_slot<Option<U32>>(in, value.three, seen[2]);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Option<U32>>(in, value.three);
+            return read_json_encoded_slot<Option<U32>>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<Option<U64>>(in, value.four);
+            return read_json_slot<Option<U64>>(in, value.four, seen[3]);
         }
         if (key == "4") {
-            return read_json_encoded_slot<Option<U64>>(in, value.four);
+            return read_json_encoded_slot<Option<U64>>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_slot<Option<U128>>(in, value.five);
+            return read_json_slot<Option<U128>>(in, value.five, seen[4]);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Option<U128>>(in, value.five);
+            return read_json_encoded_slot<Option<U128>>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_slot<Option<I8>>(in, value.six);
+            return read_json_slot<Option<I8>>(in, value.six, seen[5]);
         }
         if (key == "6") {
-            return read_json_encoded_slot<Option<I8>>(in, value.six);
+            return read_json_encoded_slot<Option<I8>>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_slot<Option<I16>>(in, value.seven);
+            return read_json_slot<Option<I16>>(in, value.seven, seen[6]);
         }
         if (key == "7") {
-            return read_json_encoded_slot<Option<I16>>(in, value.seven);
+            return read_json_encoded_slot<Option<I16>>(in, value.seven, seen[6]);
         }
         if (key == "eight") {
-            return read_json_slot<Option<I32>>(in, value.eight);
+            return read_json_slot<Option<I32>>(in, value.eight, seen[7]);
         }
         if (key == "8") {
-            return read_json_encoded_slot<Option<I32>>(in, value.eight);
+            return read_json_encoded_slot<Option<I32>>(in, value.eight, seen[7]);
         }
         if (key == "nine") {
-            return read_json_slot<Option<I64>>(in, value.nine);
+            return read_json_slot<Option<I64>>(in, value.nine, seen[8]);
         }
         if (key == "9") {
-            return read_json_encoded_slot<Option<I64>>(in, value.nine);
+            return read_json_encoded_slot<Option<I64>>(in, value.nine, seen[8]);
         }
         if (key == "ten") {
-            return read_json_slot<Option<I128>>(in, value.ten);
+            return read_json_slot<Option<I128>>(in, value.ten, seen[9]);
         }
         if (key == "10") {
-            return read_json_encoded_slot<Option<I128>>(in, value.ten);
+            return read_json_encoded_slot<Option<I128>>(in, value.ten, seen[9]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::optional_fields::IntegerFields>::validate(Bytes bytes) {
@@ -533,10 +582,7 @@ inline std::strong_ordering Type<::messages::optional_fields::IntegerFields>::co
     };
     const std::optional<FieldLens<10>> a_lens = lens(a);
     const std::optional<FieldLens<10>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<Option<U8>>(a.one, b.one);
@@ -573,57 +619,101 @@ inline std::strong_ordering Type<::messages::optional_fields::IntegerFields>::co
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.one, a.two, a.three, a.four, a.five, a.six, a.seven, a.eight, a.nine, a.ten, a.unknown_fields), std::tie(b.one, b.two, b.three, b.four, b.five, b.six, b.seven, b.eight, b.nine, b.ten, b.unknown_fields));
 }
 
 inline Error Type<::messages::optional_fields::IntegerFields>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.one) {
-        if (const Error error = measure_source<Option<U8>>(*value.one, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<U8>>(*value.one, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.two) {
-        if (const Error error = measure_source<Option<U16>>(*value.two, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<U16>>(*value.two, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.three) {
-        if (const Error error = measure_source<Option<U32>>(*value.three, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<U32>>(*value.three, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.four) {
-        if (const Error error = measure_source<Option<U64>>(*value.four, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<U64>>(*value.four, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.five) {
-        if (const Error error = measure_source<Option<U128>>(*value.five, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<U128>>(*value.five, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.six) {
-        if (const Error error = measure_source<Option<I8>>(*value.six, size.add(6)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<I8>>(*value.six, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(6, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.seven) {
-        if (const Error error = measure_source<Option<I16>>(*value.seven, size.add(7)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<I16>>(*value.seven, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(7, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.eight) {
-        if (const Error error = measure_source<Option<I32>>(*value.eight, size.add(8)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<I32>>(*value.eight, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(8, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.nine) {
-        if (const Error error = measure_source<Option<I64>>(*value.nine, size.add(9)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<I64>>(*value.nine, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(9, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.ten) {
-        if (const Error error = measure_source<Option<I128>>(*value.ten, size.add(10)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Option<I128>>(*value.ten, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(10, field_len); error != Error::None) {
             return error;
         }
     }

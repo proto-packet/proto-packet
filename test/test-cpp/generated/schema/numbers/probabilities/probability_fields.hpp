@@ -389,7 +389,7 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::write_json(JsonW
 
 inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonReader& in, Value& value) {
     value.four.reset();
-    std::array<bool, 7> seen = {};
+    std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<P8>(in, value.one, seen[0]);
@@ -401,7 +401,7 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonRe
             return read_json_field<P32>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<P8>(in, value.four);
+            return read_json_slot<P8>(in, value.four, seen[7]);
         }
         if (key == "five") {
             return read_json_field<List<P32>>(in, value.five, seen[3]);
@@ -420,7 +420,7 @@ inline Error Type<::numbers::probabilities::ProbabilityFields>::read_json(JsonRe
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<7>(seen);
 }
 
 inline Error Type<::numbers::probabilities::ProbabilityFields>::validate(Bytes bytes) {

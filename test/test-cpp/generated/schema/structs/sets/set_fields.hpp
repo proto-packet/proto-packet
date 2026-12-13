@@ -363,7 +363,7 @@ inline Error Type<::structs::sets::SetFields>::write_json(JsonWriter& out, const
 
 inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& value) {
     value.six.reset();
-    std::array<bool, 7> seen = {};
+    std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<SetCodec<U32>>(in, value.one, seen[0]);
@@ -381,7 +381,7 @@ inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& 
             return read_json_field<SetCodec<SetCodec<U8>>>(in, value.five, seen[4]);
         }
         if (key == "six") {
-            return read_json_slot<SetCodec<UuidCodec>>(in, value.six);
+            return read_json_slot<SetCodec<UuidCodec>>(in, value.six, seen[7]);
         }
         if (key == "seven") {
             return read_json_field<SetCodec<Type<::structs::empty::Empty>>>(in, value.seven, seen[5]);
@@ -394,7 +394,7 @@ inline Error Type<::structs::sets::SetFields>::read_json(JsonReader& in, Value& 
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<7>(seen);
 }
 
 inline Error Type<::structs::sets::SetFields>::validate(Bytes bytes) {

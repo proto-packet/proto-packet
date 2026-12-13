@@ -94,17 +94,29 @@ inline Error Type<::boxing::Tree>::measure(const Value& value, std::size_t& len,
     }
     MessageSize size;
     if (value.value) {
-        if (const Error error = measure_value<U32>(*value.value, size.add(1), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U32>(*value.value, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.left) {
-        if (const Error error = measure_value<Boxed<Type<::boxing::Tree>>>(*value.left, size.add(2), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Boxed<Type<::boxing::Tree>>>(*value.left, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.right) {
-        if (const Error error = measure_value<Boxed<Type<::boxing::Tree>>>(*value.right, size.add(3), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Boxed<Type<::boxing::Tree>>>(*value.right, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
@@ -195,27 +207,36 @@ inline Error Type<::boxing::Tree>::read_json(JsonReader& in, Value& value, int l
     value.left.reset();
     value.right.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 3> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "value") {
-            return read_json_slot<U32>(in, value.value, levels);
+            return read_json_slot<U32>(in, value.value, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U32>(in, value.value, levels);
+            return read_json_encoded_slot<U32>(in, value.value, seen[0], levels);
         }
         if (key == "left") {
-            return read_json_slot<Boxed<Type<::boxing::Tree>>>(in, value.left, levels);
+            return read_json_slot<Boxed<Type<::boxing::Tree>>>(in, value.left, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Boxed<Type<::boxing::Tree>>>(in, value.left, levels);
+            return read_json_encoded_slot<Boxed<Type<::boxing::Tree>>>(in, value.left, seen[1], levels);
         }
         if (key == "right") {
-            return read_json_slot<Boxed<Type<::boxing::Tree>>>(in, value.right, levels);
+            return read_json_slot<Boxed<Type<::boxing::Tree>>>(in, value.right, seen[2], levels);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Boxed<Type<::boxing::Tree>>>(in, value.right, levels);
+            return read_json_encoded_slot<Boxed<Type<::boxing::Tree>>>(in, value.right, seen[2], levels);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::boxing::Tree>::validate(Bytes bytes, int levels) {
@@ -244,10 +265,7 @@ inline std::strong_ordering Type<::boxing::Tree>::compare(const Value& a, const 
     };
     const std::optional<FieldLens<3>> a_lens = lens(a);
     const std::optional<FieldLens<3>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.value, a.left, a.right, a.unknown_fields), std::tie(b.value, b.left, b.right, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<U32>(a.value, b.value);
@@ -263,6 +281,10 @@ inline std::strong_ordering Type<::boxing::Tree>::compare(const Value& a, const 
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.value, a.left, a.right, a.unknown_fields), std::tie(b.value, b.left, b.right, b.unknown_fields));
 }
 
 inline Error Type<::boxing::Tree>::measure(const Builder& value, std::size_t& len, int levels) {
@@ -271,17 +293,29 @@ inline Error Type<::boxing::Tree>::measure(const Builder& value, std::size_t& le
     }
     MessageSize size;
     if (value.value) {
-        if (const Error error = measure_source<U32>(*value.value, size.add(1), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U32>(*value.value, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.left) {
-        if (const Error error = measure_source<Boxed<Type<::boxing::Tree>>>(*value.left, size.add(2), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Boxed<Type<::boxing::Tree>>>(*value.left, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.right) {
-        if (const Error error = measure_source<Boxed<Type<::boxing::Tree>>>(*value.right, size.add(3), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Boxed<Type<::boxing::Tree>>>(*value.right, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }

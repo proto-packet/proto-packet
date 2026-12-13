@@ -329,7 +329,7 @@ inline Error Type<::structs::lists::ListFields>::write_json(JsonWriter& out, con
 
 inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value& value) {
     value.seven.reset();
-    std::array<bool, 7> seen = {};
+    std::array<bool, 8> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<List<U32>>(in, value.one, seen[0]);
@@ -350,7 +350,7 @@ inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value
             return read_json_field<List<List<U8>>>(in, value.six, seen[5]);
         }
         if (key == "seven") {
-            return read_json_slot<List<U16>>(in, value.seven);
+            return read_json_slot<List<U16>>(in, value.seven, seen[7]);
         }
         if (key == "eight") {
             return read_json_field<List<Type<::structs::empty::Empty>>>(in, value.eight, seen[6]);
@@ -360,7 +360,7 @@ inline Error Type<::structs::lists::ListFields>::read_json(JsonReader& in, Value
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<7>(seen);
 }
 
 inline Error Type<::structs::lists::ListFields>::validate(Bytes bytes) {

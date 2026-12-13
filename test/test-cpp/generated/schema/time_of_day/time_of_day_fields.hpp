@@ -286,13 +286,13 @@ inline Error Type<::time_of_day::TimeOfDayFields>::write_json(JsonWriter& out, c
 
 inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
-    std::array<bool, 4> seen = {};
+    std::array<bool, 5> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<TimeOfDayCodec>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<TimeOfDayCodec>(in, value.two);
+            return read_json_slot<TimeOfDayCodec>(in, value.two, seen[4]);
         }
         if (key == "three") {
             return read_json_field<List<TimeOfDayCodec>>(in, value.three, seen[1]);
@@ -308,7 +308,7 @@ inline Error Type<::time_of_day::TimeOfDayFields>::read_json(JsonReader& in, Val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<4>(seen);
 }
 
 inline Error Type<::time_of_day::TimeOfDayFields>::validate(Bytes bytes) {

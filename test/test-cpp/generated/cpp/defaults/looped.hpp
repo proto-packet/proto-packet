@@ -118,7 +118,7 @@ inline Error Type<::app::model::defaults::Looped>::read_json(JsonReader& in, Val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::app::model::defaults::Looped>::validate(Bytes bytes, int levels) {

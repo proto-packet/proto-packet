@@ -389,7 +389,7 @@ inline Error Type<::structs::layout::ManyBits>::write_json(JsonWriter& out, cons
 
 inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value& value) {
     value.ten.reset();
-    std::array<bool, 9> seen = {};
+    std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<Bool>(in, value.one, seen[0]);
@@ -419,14 +419,14 @@ inline Error Type<::structs::layout::ManyBits>::read_json(JsonReader& in, Value&
             return read_json_field<Bool>(in, value.nine, seen[8]);
         }
         if (key == "ten") {
-            return read_json_slot<Bool>(in, value.ten);
+            return read_json_slot<Bool>(in, value.ten, seen[9]);
         }
         return in.skip();
     });
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<9>(seen);
 }
 
 inline Error Type<::structs::layout::ManyBits>::validate_fixed(const std::uint8_t* p) {

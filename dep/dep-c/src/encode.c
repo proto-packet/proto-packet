@@ -13,6 +13,7 @@ typedef struct pp_writer {
     size_t capacity;
     size_t pos;
     bool checks;
+    bool overflow;
 } pp_writer;
 
 static pp_error pp_encode_any(const pp_type *type, const void *value, pp_writer *w, int levels);
@@ -21,32 +22,42 @@ static pp_error pp_encode_any(const pp_type *type, const void *value, pp_writer 
 
 /** Checks if the `len` bytes at the `pos` fit in the buffer of the writer. */
 static bool pp_fits(const pp_writer *w, size_t pos, size_t len) {
-    return pos <= w->capacity && len <= w->capacity - pos;
+    return !w->overflow && pos <= w->capacity && len <= w->capacity - pos;
+}
+
+/** Advances the position of the writer by `len`, tracking overflow. */
+static void pp_advance(pp_writer *w, size_t len) {
+    if (w->overflow || len > SIZE_MAX - w->pos) {
+        w->overflow = true;
+        w->pos = SIZE_MAX;
+    } else {
+        w->pos += len;
+    }
 }
 
 /** Writes the `len` `bytes`, or the part of them that fits. */
 static void pp_write(pp_writer *w, const void *bytes, size_t len) {
-    if (len > 0 && w->pos < w->capacity) {
+    if (!w->overflow && len > 0 && w->pos < w->capacity) {
         size_t room = w->capacity - w->pos;
         memcpy(w->buffer + w->pos, bytes, len < room ? len : room);
     }
-    w->pos += len;
+    pp_advance(w, len);
 }
 
 /** Writes `len` zeros, or the part of them that fits. */
 static void pp_write_zeros(pp_writer *w, size_t len) {
-    if (len > 0 && w->pos < w->capacity) {
+    if (!w->overflow && len > 0 && w->pos < w->capacity) {
         size_t room = w->capacity - w->pos;
         memset(w->buffer + w->pos, 0, len < room ? len : room);
     }
-    w->pos += len;
+    pp_advance(w, len);
 }
 
 static void pp_write_u8(pp_writer *w, uint8_t value) {
-    if (w->pos < w->capacity) {
+    if (!w->overflow && w->pos < w->capacity) {
         w->buffer[w->pos] = value;
     }
-    w->pos += 1;
+    pp_advance(w, 1);
 }
 
 static void pp_write_u16(pp_writer *w, uint16_t value) {
@@ -74,8 +85,11 @@ static void pp_write_bit(pp_writer *w, size_t pos, uint8_t bit) {
     }
 }
 
-/** Writes the end at the `pos`: where the bytes written end, from the `start` of the end list. */
+/** Writes the end at the `pos`, from the `start` of the end list. */
 static pp_error pp_write_end(pp_writer *w, size_t pos, size_t start) {
+    if (w->overflow) {
+        return PP_ERROR_TOO_LARGE;
+    }
     size_t end = w->pos - start;
     if (end > UINT32_MAX) {
         return PP_ERROR_TOO_LARGE;
@@ -88,7 +102,7 @@ static pp_error pp_write_end(pp_writer *w, size_t pos, size_t start) {
 
 /** Checks that the bytes from the `start` fit in a `u32`. */
 static pp_error pp_check_u32_len(const pp_writer *w, size_t start) {
-    return w->pos - start > UINT32_MAX ? PP_ERROR_TOO_LARGE : PP_OK;
+    return w->overflow || w->pos - start > UINT32_MAX ? PP_ERROR_TOO_LARGE : PP_OK;
 }
 
 /* Scalars */
@@ -518,7 +532,7 @@ static pp_error pp_encode_variant(
 
 /** Writes the `count` `bool` values at the `data`, `stride` bytes apart, as bits. */
 static void pp_encode_bits(const uint8_t *data, size_t stride, size_t count, pp_writer *w) {
-    size_t len = (count + 7) / 8;
+    size_t len = count / 8 + (count % 8 != 0 ? 1 : 0);
     if (pp_fits(w, w->pos, len)) {
         uint8_t *out = w->buffer + w->pos;
         memset(out, 0, len);
@@ -530,7 +544,7 @@ static void pp_encode_bits(const uint8_t *data, size_t stride, size_t count, pp_
             }
         }
     }
-    w->pos += len;
+    pp_advance(w, len);
 }
 
 /**
@@ -575,6 +589,9 @@ static pp_error pp_encode_elements(
             }
         }
         return PP_OK;
+    }
+    if (count - 1 > UINT32_MAX / PP_END_SIZE) {
+        return PP_ERROR_TOO_LARGE;
     }
     if (is_list) {
         if (count > UINT32_MAX) {
@@ -762,8 +779,17 @@ pp_error pp_encode_value(
     pp_encode_target target,
     size_t *len
 ) {
-    pp_writer w = {target.buffer, target.buffer == NULL ? 0 : target.capacity, 0, target.checks};
+    pp_writer w = {
+        target.buffer,
+        target.buffer == NULL ? 0 : target.capacity,
+        0,
+        target.checks,
+        false,
+    };
     pp_error error = pp_encode_any(type, value, &w, levels);
+    if (error == PP_OK && w.overflow) {
+        return PP_ERROR_TOO_LARGE;
+    }
     *len = w.pos;
     return error;
 }
@@ -777,42 +803,51 @@ pp_error pp_check_string(pp_string value, size_t *len) {
     if (!pp_is_utf8((const uint8_t *)value.data, value.len)) {
         return PP_ERROR_INVALID_UTF8;
     }
+    if (value.len > SIZE_MAX - *len) {
+        return PP_ERROR_TOO_LARGE;
+    }
     *len += value.len;
     return PP_OK;
 }
 
 uint8_t *pp_put_bitset(uint8_t *p, pp_bitset value) {
-    pp_writer w = {p, SIZE_MAX, 0, false};
+    pp_writer w = {p, SIZE_MAX, 0, false, false};
     (void)pp_encode_bitset(&value, &w);
     return p + w.pos;
 }
 
 pp_error pp_measure_value(const pp_type *type, const void *value, int levels, size_t *len) {
-    pp_writer w = {NULL, 0, 0, true};
+    pp_writer w = {NULL, 0, 0, true, false};
     pp_error error = pp_encode_any(type, value, &w, levels);
     if (error == PP_OK) {
+        if (w.overflow || w.pos > SIZE_MAX - *len) {
+            return PP_ERROR_TOO_LARGE;
+        }
         *len += w.pos;
     }
     return error;
 }
 
 uint8_t *pp_put_value(const pp_type *type, const void *value, uint8_t *p) {
-    pp_writer w = {p, SIZE_MAX, 0, false};
+    pp_writer w = {p, SIZE_MAX, 0, false, false};
     (void)pp_encode_any(type, value, &w, PP_MAX_NESTED_LEVELS);
     return p + w.pos;
 }
 
 pp_error pp_walk_measure(const pp_type *type, const void *value, int levels, size_t *len) {
-    pp_writer w = {NULL, 0, 0, true};
+    pp_writer w = {NULL, 0, 0, true, false};
     pp_error error = pp_encode_walk(type, value, &w, levels);
     if (error == PP_OK) {
+        if (w.overflow || w.pos > SIZE_MAX - *len) {
+            return PP_ERROR_TOO_LARGE;
+        }
         *len += w.pos;
     }
     return error;
 }
 
 uint8_t *pp_walk_write(const pp_type *type, const void *value, uint8_t *p) {
-    pp_writer w = {p, SIZE_MAX, 0, false};
+    pp_writer w = {p, SIZE_MAX, 0, false, false};
     (void)pp_encode_walk(type, value, &w, PP_MAX_NESTED_LEVELS);
     return p + w.pos;
 }

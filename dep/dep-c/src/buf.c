@@ -206,13 +206,18 @@ typedef struct pp_field_sources {
     size_t len;
     size_t high_count;
     size_t values_len;
+    bool overflow;
 } pp_field_sources;
 
 /** Adds the `field` to the `fields`, which have room for it. */
 static void pp_add_source(pp_field_sources *fields, pp_field_source field) {
     fields->data[fields->len++] = field;
     fields->high_count += field.tag > 64 ? 1 : 0;
-    fields->values_len += field.bytes.len;
+    if (field.bytes.len > SIZE_MAX - fields->values_len) {
+        fields->overflow = true;
+    } else {
+        fields->values_len += field.bytes.len;
+    }
 }
 
 /** Writes the message of the `fields`, in tag order, to new bytes of the `len` for the `buf`. */
@@ -307,7 +312,7 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
         return PP_OK;
     }
     size_t room = pp_ref_message_len(layout.data, layout.len) + 1;
-    pp_field_sources fields = {malloc(sizeof(pp_field_source) * room), 0, 0, 0};
+    pp_field_sources fields = {malloc(sizeof(pp_field_source) * room), 0, 0, 0, false};
     if (fields.data == NULL) {
         return PP_ERROR_OUT_OF_MEMORY;
     }
@@ -315,6 +320,8 @@ pp_error pp_buf_set_message_field(const pp_type *type, void *buf, uint16_t tag, 
     pp_error error = PP_OK;
     if (fields.len == 0) {
         layout.len = 0;
+    } else if (fields.overflow || fields.len > UINT16_MAX) {
+        error = PP_ERROR_TOO_LARGE;
     } else {
         size_t len = 10 + 2 * fields.high_count + PP_END_SIZE * (fields.len - 1);
         if (fields.values_len > UINT32_MAX - len) {

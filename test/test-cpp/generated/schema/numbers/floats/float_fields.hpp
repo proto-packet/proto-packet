@@ -475,7 +475,7 @@ inline Error Type<::numbers::floats::FloatFields>::write_json(JsonWriter& out, c
 inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Value& value) {
     value.three.reset();
     value.four.reset();
-    std::array<bool, 8> seen = {};
+    std::array<bool, 10> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<F16>(in, value.one, seen[0]);
@@ -484,10 +484,10 @@ inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Val
             return read_json_field<F128>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<F16>(in, value.three);
+            return read_json_slot<F16>(in, value.three, seen[8]);
         }
         if (key == "four") {
-            return read_json_slot<F128>(in, value.four);
+            return read_json_slot<F128>(in, value.four, seen[9]);
         }
         if (key == "five") {
             return read_json_field<List<F16>>(in, value.five, seen[2]);
@@ -512,7 +512,7 @@ inline Error Type<::numbers::floats::FloatFields>::read_json(JsonReader& in, Val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<8>(seen);
 }
 
 inline Error Type<::numbers::floats::FloatFields>::validate(Bytes bytes) {

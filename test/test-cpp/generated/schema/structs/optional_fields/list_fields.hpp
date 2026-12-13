@@ -235,15 +235,16 @@ inline Error Type<::structs::optional_fields::ListFields>::read_json(JsonReader&
     value.one.reset();
     value.two.reset();
     value.three.reset();
+    std::array<bool, 3> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Array<U8, 3>>(in, value.one);
+            return read_json_slot<Array<U8, 3>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<List<U8>>(in, value.two);
+            return read_json_slot<List<U8>>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<MapCodec<String, U8>>(in, value.three);
+            return read_json_slot<MapCodec<String, U8>>(in, value.three, seen[2]);
         }
         return in.skip();
     });

@@ -1,4 +1,11 @@
+#include <array>
+#include <bit>
+#include <cstdint>
 #include <string>
+
+#include <proto_packet/codec/collections.hpp>
+#include <proto_packet/codec/scalars.hpp>
+#include <proto_packet/codec/traits.hpp>
 
 #include "structs/nested/point.hpp"
 #include "structs/optional_fields/general_fields.hpp"
@@ -38,6 +45,59 @@ TEST(json_numbers) {
     CHECK(*proto_packet::from_json<IntegerFields>(json) == fields);
     CHECK(*proto_packet::from_json<IntegerFields>(R"({"four":18446744073709551615,"ten":"-1"})") ==
           fields);
+    CHECK_ERROR(proto_packet::from_json<IntegerFields>(R"({"four":"+7"})"),
+                proto_packet::Error::InvalidJson);
+    CHECK_ERROR(proto_packet::from_json<IntegerFields>(R"({"ten":"+7"})"),
+                proto_packet::Error::InvalidJson);
+}
+
+/// Hardening checks for float canonicalization, zero-run underflow, base64 sizing, and empty arrays.
+TEST(json_hardening) {
+    // negative zero and negative underflow canonicalize to +0.0
+    float f = 1.0F;
+    CHECK_EQ(proto_packet::codec::read_json_from<proto_packet::codec::F32>("-0.0", f),
+             proto_packet::Error::None);
+    CHECK_EQ(std::bit_cast<std::uint32_t>(f), std::uint32_t{0});
+    f = 1.0F;
+    CHECK_EQ(proto_packet::codec::read_json_from<proto_packet::codec::F32>("-1e-50", f),
+             proto_packet::Error::None);
+    CHECK_EQ(std::bit_cast<std::uint32_t>(f), std::uint32_t{0});
+    double d = 1.0;
+    CHECK_EQ(proto_packet::codec::read_json_from<proto_packet::codec::F64>("-0.0", d),
+             proto_packet::Error::None);
+    CHECK_EQ(std::bit_cast<std::uint64_t>(d), std::uint64_t{0});
+
+    // zero-run fractional floats do not misclassify as overflow
+    d = 1.0;
+    CHECK_EQ(proto_packet::codec::read_json_from<proto_packet::codec::F64>("0.000000e999999", d),
+             proto_packet::Error::None);
+    CHECK_EQ(std::bit_cast<std::uint64_t>(d), std::uint64_t{0});
+    const std::string small_nonzero = "0." + std::string(1000, '0') + "1e1000";
+    CHECK_EQ(proto_packet::codec::read_json_from<proto_packet::codec::F64>(small_nonzero, d),
+             proto_packet::Error::None);
+    CHECK(d == 0.1);
+    CHECK_EQ(proto_packet::codec::read_json_from<proto_packet::codec::F64>("1e500", d),
+             proto_packet::Error::InvalidJson);
+
+    // fixed-size byte array rejects wrong base64 length without decoding full payload
+    std::array<std::uint8_t, 3> fixed{};
+    CHECK_EQ((proto_packet::codec::read_json_from<
+                 proto_packet::codec::Array<proto_packet::codec::U8, 3>>(R"("AQID")", fixed)),
+             proto_packet::Error::None);
+    CHECK_EQ((proto_packet::codec::read_json_from<
+                 proto_packet::codec::Array<proto_packet::codec::U8, 3>>(R"("AQIDBAUG")", fixed)),
+             proto_packet::Error::InvalidJson);
+    CHECK_EQ((proto_packet::codec::read_json_from<
+                 proto_packet::codec::Array<proto_packet::codec::U8, 3>>(R"("AQ")", fixed)),
+             proto_packet::Error::InvalidText);
+
+    // zero-count end list rejects trailing bytes
+    const std::array<std::uint8_t, 1> trailing = {0};
+    CHECK_EQ(proto_packet::codec::read_entries(trailing, 0,
+                                               [](std::size_t, proto_packet::Bytes) {
+                                                   return proto_packet::Error::None;
+                                               }),
+             proto_packet::Error::TooLong);
 }
 
 /// A JSON string has its escapes, & a surrogate pair is one char.

@@ -351,7 +351,7 @@ inline Error Type<::structs::plain::PlainLists>::read_json(JsonReader& in, Value
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<8>(seen);
 }
 
 inline Error Type<::structs::plain::PlainLists>::validate(Bytes bytes) {

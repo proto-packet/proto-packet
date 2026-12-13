@@ -452,19 +452,19 @@ inline Error Type<::levels::structs::Branch>::read_json(JsonReader& in, Value& v
     value.bud.reset();
     value.pair.reset();
     value.next.reset();
-    std::array<bool, 2> seen = {};
+    std::array<bool, 7> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "leaf") {
-            return read_json_slot<Type<::levels::structs::Leaf>>(in, value.leaf, levels);
+            return read_json_slot<Type<::levels::structs::Leaf>>(in, value.leaf, seen[2], levels);
         }
         if (key == "twig") {
-            return read_json_slot<Type<::levels::structs::Twig>>(in, value.twig, levels);
+            return read_json_slot<Type<::levels::structs::Twig>>(in, value.twig, seen[3], levels);
         }
         if (key == "bud") {
-            return read_json_slot<Type<::levels::structs::Bud>>(in, value.bud, levels);
+            return read_json_slot<Type<::levels::structs::Bud>>(in, value.bud, seen[4], levels);
         }
         if (key == "pair") {
-            return read_json_slot<Array<Type<::levels::structs::Bud>, 2>>(in, value.pair, levels);
+            return read_json_slot<Array<Type<::levels::structs::Bud>, 2>>(in, value.pair, seen[5], levels);
         }
         if (key == "buds") {
             return read_json_field<List<Type<::levels::structs::Bud>>>(in, value.buds, seen[0], levels);
@@ -473,14 +473,14 @@ inline Error Type<::levels::structs::Branch>::read_json(JsonReader& in, Value& v
             return read_json_field<MapCodec<U8, Type<::levels::structs::Bud>>>(in, value.labels, seen[1], levels);
         }
         if (key == "next") {
-            return read_json_slot<Boxed<Type<::levels::structs::Branch>>>(in, value.next, levels);
+            return read_json_slot<Boxed<Type<::levels::structs::Branch>>>(in, value.next, seen[6], levels);
         }
         return in.skip();
     });
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::levels::structs::Branch>::validate(Bytes bytes, int levels) {

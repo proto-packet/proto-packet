@@ -178,7 +178,7 @@ inline Error Type<::structs::layout::TextHolder>::read_json(JsonReader& in, Valu
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<3>(seen);
 }
 
 inline Error Type<::structs::layout::TextHolder>::validate(Bytes bytes) {

@@ -111,8 +111,11 @@ static pp_u128 pp_pow10(unsigned exp) {
 
 /* Big Integers */
 
-/** The limbs of each integer of the math of the text of an `f128`, which needs about 20,000 bits. */
+/** The limbs of each integer of the math of the shortest text of an `f128`. */
 #define PP_BIG_LIMBS 768
+
+/** The limbs needed when parsing an `f128` decimal with up to `PP_DECIMAL_DIGITS` digits. */
+#define PP_BIG_PARSE_LIMBS 1800
 
 /**
  * An unsigned integer of any size, for the exact math of the decimal text of large numbers.
@@ -269,6 +272,27 @@ static void pp_big_shr1(pp_big *big) {
     pp_big_trim(big);
 }
 
+/** Adds the `other` integer to this one. */
+static void pp_big_add(pp_big *big, const pp_big *other) {
+    size_t n = big->len > other->len ? big->len : other->len;
+    if (n > big->capacity) {
+        n = big->capacity;
+    }
+    uint64_t carry = 0;
+    for (size_t i = 0; i < n; i++) {
+        uint64_t a = i < big->len ? big->limbs[i] : 0;
+        uint64_t b = i < other->len ? other->limbs[i] : 0;
+        uint64_t sum = a + b + carry;
+        big->limbs[i] = (uint32_t)sum;
+        carry = sum >> 32;
+    }
+    big->len = n;
+    if (carry != 0) {
+        pp_big_push(big, (uint32_t)carry);
+    }
+    pp_big_trim(big);
+}
+
 /** Subtracts the `other` integer, which isn't more than this one. */
 static void pp_big_sub(pp_big *big, const pp_big *other) {
     uint64_t borrow = 0;
@@ -326,20 +350,23 @@ static void pp_big_set_digits(pp_big *big, const char *digits, size_t len) {
 
 /* Decimals */
 
-/** The most significant digits of a parsed number, whose math is slow for many digits. */
-#define PP_DECIMAL_DIGITS 1000
+/** The maximum exact significant digits retained before folding remaining digits into a sticky digit. */
+#define PP_DECIMAL_DIGITS 11600
 
 /** The largest exponent of a parsed number, which any larger one is clamped to. */
-#define PP_DECIMAL_MAX_EXP 1000000
+#define PP_DECIMAL_MAX_EXP INT64_C(1000000)
+
+/** The bound on the raw parsed exponent before adding the decimal-point shift. */
+#define PP_DECIMAL_MAX_RAW_EXP INT64_C(1000000000000)
 
 /**
- * A decimal number: its `digits` times 10 to the `exp`.
+ * A decimal number, equal to its `digits` times 10 to the `exp`.
  *
- * - The digits are ASCII, with no zeros at either end, so 0 has no digits.
+ * The digits are ASCII, with no zeros at either end, so 0 has no digits.
  */
 typedef struct pp_decimal_number {
     bool is_negative;
-    char digits[PP_DECIMAL_DIGITS];
+    char *digits;
     size_t len;
     int64_t exp;
 } pp_decimal_number;
@@ -349,44 +376,20 @@ static int64_t pp_sci_exp(const pp_decimal_number *decimal) {
     return decimal->exp + (int64_t)decimal->len - 1;
 }
 
-/** Sets the `decimal` to the `digits` times 10 to the `exp`. */
-static void pp_decimal_set(pp_decimal_number *decimal, pp_u128 digits, int64_t exp) {
-    char text[PP_TEXT_SIZE];
-    size_t len = pp_u128_is_zero(digits) ? 0 : pp_u128_text(digits, text);
-    while (len > 0 && text[len - 1] == '0') {
-        len--;
-        exp++;
-    }
-    memcpy(decimal->digits, text, len);
-    decimal->len = len;
-    decimal->exp = exp;
-}
-
-/** Adds the `digit` to the `decimal`, with the `zeros` not added yet, & checks that it fits. */
-static bool pp_decimal_push(pp_decimal_number *decimal, char digit, size_t *zeros) {
-    if (digit == '0') {
-        *zeros += decimal->len > 0 ? 1 : 0;
-        return true;
-    }
-    if (*zeros >= PP_DECIMAL_DIGITS - decimal->len) {
-        return false;
-    }
-    memset(decimal->digits + decimal->len, '0', *zeros);
-    decimal->len += *zeros;
-    *zeros = 0;
-    decimal->digits[decimal->len++] = digit;
-    return true;
-}
-
 /** Checks if the `c` is an ASCII digit. */
 static bool pp_is_digit(char c) {
     return c >= '0' && c <= '9';
 }
 
+/** Clamps a non-negative `size_t` value to `PP_DECIMAL_MAX_RAW_EXP`. */
+static int64_t pp_clamp_shift(size_t value) {
+    return value > (size_t)PP_DECIMAL_MAX_RAW_EXP ? PP_DECIMAL_MAX_RAW_EXP : (int64_t)value;
+}
+
 /**
  * Parses the exponent at the `i` of the `text`, which is at its end when there is none.
  *
- * - An exponent past `PP_DECIMAL_MAX_EXP` is clamped to it.
+ * An exponent past `PP_DECIMAL_MAX_RAW_EXP` is clamped before adding the decimal-point shift.
  */
 static bool pp_parse_exp(const char *text, size_t len, size_t i, int64_t *exp) {
     *exp = 0;
@@ -402,51 +405,120 @@ static bool pp_parse_exp(const char *text, size_t len, size_t i, int64_t *exp) {
     size_t start = i;
     for (; i < len && pp_is_digit(text[i]); i++) {
         *exp = *exp * 10 + (text[i] - '0');
-        *exp = *exp > PP_DECIMAL_MAX_EXP ? PP_DECIMAL_MAX_EXP : *exp;
+        *exp = *exp > PP_DECIMAL_MAX_RAW_EXP ? PP_DECIMAL_MAX_RAW_EXP : *exp;
     }
     *exp = is_negative ? -*exp : *exp;
     return i > start && i == len;
 }
 
 /**
- * Parses the `text` of a number. (ex: `-1.25e-3`)
+ * Parses the `text` of a number into `decimal`, whose `digits` buffer holds `PP_DECIMAL_DIGITS + 1`.
  *
- * - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
- * - The exponent is an `e` or an `E`, an optional sign & digits.
- * - Text with more than `PP_DECIMAL_DIGITS` significant digits is rejected.
+ * - The text is an optional `-`, digits, an optional `.` and digits, and an optional exponent.
+ * - Leading and trailing zeros are trimmed on the input slices before copying.
+ * - Significant digits past `PP_DECIMAL_DIGITS` fold into a trailing sticky `'1'`.
  */
 static bool pp_decimal_parse(const char *text, size_t len, pp_decimal_number *decimal) {
     size_t i = len > 0 && text[0] == '-' ? 1 : 0;
     decimal->is_negative = i == 1;
     decimal->len = 0;
-    size_t zeros = 0;
-    size_t start = i;
-    for (; i < len && pp_is_digit(text[i]); i++) {
-        if (!pp_decimal_push(decimal, text[i], &zeros)) {
-            return false;
-        }
+    decimal->exp = 0;
+    size_t int_begin = i;
+    while (i < len && pp_is_digit(text[i])) {
+        i++;
     }
-    if (i == start) {
+    size_t int_len = i - int_begin;
+    if (int_len == 0) {
         return false;
     }
-    size_t fraction = 0;
+    const char *integer = text + int_begin;
+    const char *fraction = text + i;
+    size_t frac_len = 0;
     if (i < len && text[i] == '.') {
-        start = ++i;
-        for (; i < len && pp_is_digit(text[i]); i++) {
-            if (!pp_decimal_push(decimal, text[i], &zeros)) {
-                return false;
-            }
+        i++;
+        size_t frac_begin = i;
+        while (i < len && pp_is_digit(text[i])) {
+            i++;
         }
-        if (i == start) {
+        frac_len = i - frac_begin;
+        if (frac_len == 0) {
             return false;
         }
-        fraction = i - start;
+        fraction = text + frac_begin;
     }
-    int64_t exp;
-    if (!pp_parse_exp(text, len, i, &exp)) {
+    int64_t raw_exp;
+    if (!pp_parse_exp(text, len, i, &raw_exp)) {
         return false;
     }
-    decimal->exp = exp - (int64_t)fraction + (int64_t)zeros;
+
+    size_t int_start = 0;
+    while (int_start < int_len && integer[int_start] == '0') {
+        int_start++;
+    }
+    size_t frac_end = frac_len;
+    while (frac_end > 0 && fraction[frac_end - 1] == '0') {
+        frac_end--;
+    }
+
+    const char *head = NULL;
+    size_t head_len = 0;
+    const char *tail = NULL;
+    size_t tail_len = 0;
+    int64_t shift = 0;
+    if (int_start < int_len) {
+        if (frac_end > 0) {
+            head = integer + int_start;
+            head_len = int_len - int_start;
+            tail = fraction;
+            tail_len = frac_end;
+            shift = -pp_clamp_shift(frac_end);
+        } else {
+            size_t int_end = int_len;
+            while (int_end > int_start && integer[int_end - 1] == '0') {
+                int_end--;
+            }
+            head = integer + int_start;
+            head_len = int_end - int_start;
+            shift = pp_clamp_shift(int_len - int_end);
+        }
+    } else if (frac_end > 0) {
+        size_t frac_start = 0;
+        while (frac_start < frac_end && fraction[frac_start] == '0') {
+            frac_start++;
+        }
+        head = fraction + frac_start;
+        head_len = frac_end - frac_start;
+        shift = -pp_clamp_shift(frac_end);
+    } else {
+        return true;
+    }
+
+    size_t total_len = head_len + tail_len;
+    int64_t extra_exp = 0;
+    if (total_len <= PP_DECIMAL_DIGITS) {
+        memcpy(decimal->digits, head, head_len);
+        if (tail_len > 0) {
+            memcpy(decimal->digits + head_len, tail, tail_len);
+        }
+        decimal->len = total_len;
+    } else {
+        size_t take_head = head_len < PP_DECIMAL_DIGITS ? head_len : PP_DECIMAL_DIGITS;
+        memcpy(decimal->digits, head, take_head);
+        size_t take_tail = PP_DECIMAL_DIGITS - take_head;
+        if (take_tail > 0) {
+            memcpy(decimal->digits + take_head, tail, take_tail);
+        }
+        decimal->digits[PP_DECIMAL_DIGITS] = '1';
+        decimal->len = PP_DECIMAL_DIGITS + 1;
+        extra_exp = pp_clamp_shift(total_len - (PP_DECIMAL_DIGITS + 1));
+    }
+    int64_t net_exp = raw_exp + shift + extra_exp;
+    if (net_exp > PP_DECIMAL_MAX_EXP) {
+        net_exp = PP_DECIMAL_MAX_EXP;
+    } else if (net_exp < -PP_DECIMAL_MAX_EXP) {
+        net_exp = -PP_DECIMAL_MAX_EXP;
+    }
+    decimal->exp = net_exp;
     return true;
 }
 
@@ -595,21 +667,95 @@ double pp_f16_to_f64(pp_f16 value) {
     return (value.bits & PP_F16_SIGN) != 0 ? -magnitude : magnitude;
 }
 
+/** Computes `10.0^exp` by repeated squaring. */
+static double pp_pow10_f64(unsigned exp) {
+    double result = 1.0;
+    double base = 10.0;
+    while (exp > 0) {
+        if ((exp & 1U) != 0) {
+            result *= base;
+        }
+        exp >>= 1;
+        if (exp > 0) {
+            base *= base;
+        }
+    }
+    return result;
+}
+
 double pp_f16_to_shortest_f64(pp_f16 value) {
     double exact = pp_f16_to_f64(value);
     if ((value.bits & PP_F16_EXP_MASK) == PP_F16_EXP_MASK || exact == 0) {
         return exact;
     }
     uint16_t bits = pp_f16_canonical(value);
-    for (int precision = 0; precision < 5; precision++) {
-        char text[32];
-        (void)snprintf(text, sizeof text, "%.*e", precision, exact);
-        double shortest = strtod(text, NULL);
-        if (pp_f16_from_f64(shortest).bits == bits) {
-            return shortest;
+    int exp = (int)((bits & PP_F16_EXP_MASK) >> PP_F16_FRACTION_BITS);
+    uint64_t frac = bits & 0x3FFU;
+    uint64_t sig = exp == 0 ? frac : ((UINT64_C(1) << PP_F16_FRACTION_BITS) | frac);
+    int bit_exp = exp == 0 ? -24 : (exp - PP_F16_BIAS - PP_F16_FRACTION_BITS);
+    bool is_even = (sig & 1U) == 0;
+    bool asymmetric = sig == (UINT64_C(1) << PP_F16_FRACTION_BITS) && bit_exp > -24;
+
+    uint64_t r_val = asymmetric ? (sig << 2) : (sig << 1);
+    uint64_t d_lo = 1;
+    uint64_t d_hi = asymmetric ? 2 : 1;
+    int common_exp = asymmetric ? (bit_exp - 2) : (bit_exp - 1);
+    uint64_t s = 1;
+    if (common_exp >= 0) {
+        r_val <<= (unsigned)common_exp;
+        d_lo <<= (unsigned)common_exp;
+        d_hi <<= (unsigned)common_exp;
+    } else {
+        s <<= (unsigned)(-common_exp);
+    }
+
+    int k = 0;
+    uint64_t hi = r_val + d_hi;
+    while (hi > 10 * s || (is_even && hi == 10 * s)) {
+        s *= 10;
+        k++;
+    }
+    while (hi < s || (!is_even && hi == s)) {
+        r_val *= 10;
+        d_lo *= 10;
+        d_hi *= 10;
+        hi = r_val + d_hi;
+        k--;
+    }
+
+    uint64_t digits = 0;
+    for (;;) {
+        uint64_t digit = r_val / s;
+        r_val %= s;
+        bool low_ok = is_even ? r_val <= d_lo : r_val < d_lo;
+        bool high_ok = is_even ? r_val + d_hi >= s : r_val + d_hi > s;
+        if (!low_ok && !high_ok) {
+            digits = digits * 10 + digit;
+            r_val *= 10;
+            d_lo *= 10;
+            d_hi *= 10;
+            k--;
+        } else if (low_ok && !high_ok) {
+            digits = digits * 10 + digit;
+            break;
+        } else if (!low_ok) {
+            digits = digits * 10 + digit + 1;
+            break;
+        } else {
+            uint64_t two_r = r_val * 2;
+            uint64_t chosen = digit;
+            if (two_r > s) {
+                chosen = digit + 1;
+            } else if (two_r == s) {
+                chosen = digit + (digit & 1U);
+            }
+            digits = digits * 10 + chosen;
+            break;
         }
     }
-    return exact;
+    double mag = k >= 0 ? (double)digits * pp_pow10_f64((unsigned)k)
+                        : (double)digits / pp_pow10_f64((unsigned)(-k));
+    return (bits & PP_F16_SIGN) != 0 ? -mag : mag;
 }
 
 /* f128 */
@@ -783,17 +929,24 @@ static pp_u128 pp_f128_magnitude_bits(pp_u128 significand, int64_t bit_exp) {
 }
 
 /** Gets the bits of the magnitude nearest to the `decimal`, which is in the range of a float. */
-static pp_u128 pp_f128_nearest_magnitude(const pp_decimal_number *decimal) {
-    uint32_t num_limbs[PP_BIG_LIMBS];
-    uint32_t den_limbs[PP_BIG_LIMBS];
-    uint32_t rest_limbs[PP_BIG_LIMBS];
-    uint32_t divisor_limbs[PP_BIG_LIMBS];
-    uint32_t shifted_limbs[PP_BIG_LIMBS];
-    pp_big num = {num_limbs, 0, PP_BIG_LIMBS};
-    pp_big den = {den_limbs, 0, PP_BIG_LIMBS};
-    pp_big rest = {rest_limbs, 0, PP_BIG_LIMBS};
-    pp_big divisor = {divisor_limbs, 0, PP_BIG_LIMBS};
-    pp_big shifted = {shifted_limbs, 0, PP_BIG_LIMBS};
+static pp_error pp_f128_nearest_magnitude(const pp_decimal_number *decimal, pp_u128 *out) {
+    uint32_t stack_limbs[5 * PP_BIG_LIMBS];
+    uint32_t *heap_limbs = NULL;
+    size_t cap = PP_BIG_LIMBS;
+    uint32_t *pool = stack_limbs;
+    if (decimal->len > 1000) {
+        cap = PP_BIG_PARSE_LIMBS;
+        heap_limbs = malloc(5 * cap * sizeof *heap_limbs);
+        if (heap_limbs == NULL) {
+            return PP_ERROR_OUT_OF_MEMORY;
+        }
+        pool = heap_limbs;
+    }
+    pp_big num = {pool, 0, cap};
+    pp_big den = {pool + cap, 0, cap};
+    pp_big rest = {pool + 2 * cap, 0, cap};
+    pp_big divisor = {pool + 3 * cap, 0, cap};
+    pp_big shifted = {pool + 4 * cap, 0, cap};
     pp_big_set_digits(&num, decimal->digits, decimal->len);
     pp_big_set_u128(&den, pp_u128_of(1));
     if (decimal->exp >= 0) {
@@ -821,86 +974,27 @@ static pp_u128 pp_f128_nearest_magnitude(const pp_decimal_number *decimal) {
             if (pp_is_round_up(&rest, &divisor, quotient)) {
                 quotient = pp_u128_add_small(quotient, 1);
             }
-            return pp_f128_magnitude_bits(quotient, bit_exp);
+            *out = pp_f128_magnitude_bits(quotient, bit_exp);
+            free(heap_limbs);
+            return PP_OK;
         }
     }
 }
 
 /** Gets the bits of the float nearest to the `decimal`, with ties to even. */
-static pp_u128 pp_f128_from_decimal(const pp_decimal_number *decimal) {
+static pp_error pp_f128_from_decimal(const pp_decimal_number *decimal, pp_u128 *out) {
     pp_u128 bits = {0, 0};
     if (decimal->len > 0 && pp_sci_exp(decimal) > PP_F128_MAX_SCI_EXP) {
         bits.high = PP_F128_EXP_MASK;
     } else if (decimal->len > 0 && pp_sci_exp(decimal) >= PP_F128_MIN_SCI_EXP) {
-        bits = pp_f128_nearest_magnitude(decimal);
-    }
-    bits.high |= decimal->is_negative ? PP_F128_SIGN : 0;
-    return pp_f128_normalized(bits).bits;
-}
-
-/** Sets the `num` & the `den` integers to `significand * 2^bit_exp * 10^scale`. */
-static void pp_f128_scaled(
-    pp_u128 significand,
-    int bit_exp,
-    int64_t scale,
-    pp_big *num,
-    pp_big *den
-) {
-    pp_big_set_u128(num, significand);
-    pp_big_set_u128(den, pp_u128_of(1));
-    if (bit_exp >= 0) {
-        pp_big_shl(num, (uint64_t)bit_exp);
-    } else {
-        pp_big_shl(den, (uint64_t)-bit_exp);
-    }
-    if (scale >= 0) {
-        pp_big_mul_pow10(num, (uint64_t)scale);
-    } else {
-        pp_big_mul_pow10(den, (uint64_t)-scale);
-    }
-}
-
-/**
- * Rounds `significand * 2^bit_exp` to the `len` digits, with ties to even.
- *
- * - The `sci_exp` is a guess of the exponent of the first digit, which is fixed in place.
- * - Gets the digits, & sets the `exp` of 10 they are multiplied by.
- */
-static pp_u128 pp_f128_round_to_digits(
-    pp_u128 significand,
-    int bit_exp,
-    unsigned len,
-    int64_t *sci_exp,
-    int64_t *exp
-) {
-    uint32_t num_limbs[PP_BIG_LIMBS];
-    uint32_t den_limbs[PP_BIG_LIMBS];
-    uint32_t shifted_limbs[PP_BIG_LIMBS];
-    pp_big num = {num_limbs, 0, PP_BIG_LIMBS};
-    pp_big den = {den_limbs, 0, PP_BIG_LIMBS};
-    pp_big shifted = {shifted_limbs, 0, PP_BIG_LIMBS};
-    pp_u128 min = pp_pow10(len - 1);
-    pp_u128 max = pp_pow10(len);
-    for (;;) {
-        *exp = *sci_exp - (int64_t)len + 1;
-        pp_f128_scaled(significand, bit_exp, -*exp, &num, &den);
-        pp_u128 digits = pp_big_div(&num, &den, &shifted);
-        if (pp_u128_compare(digits, max) >= 0) {
-            (*sci_exp)++;
-        } else if (pp_u128_compare(digits, min) < 0) {
-            (*sci_exp)--;
-        } else {
-            if (pp_is_round_up(&num, &den, digits)) {
-                digits = pp_u128_add_small(digits, 1);
-            }
-            if (pp_u128_compare(digits, max) == 0) {
-                (*sci_exp)++;
-                (*exp)++;
-                return min;
-            }
-            return digits;
+        pp_error error = pp_f128_nearest_magnitude(decimal, &bits);
+        if (error != PP_OK) {
+            return error;
         }
     }
+    bits.high |= decimal->is_negative ? PP_F128_SIGN : 0;
+    *out = pp_f128_normalized(bits).bits;
+    return PP_OK;
 }
 
 /** Sets the `decimal` to the shortest one that is read back as the finite float `bits`. */
@@ -911,23 +1005,120 @@ static void pp_f128_shortest(pp_u128 bits, pp_decimal_number *decimal) {
     decimal->len = 0;
     decimal->exp = 0;
     if (pp_u128_is_zero(significand)) {
+        decimal->is_negative = false;
         return;
     }
-    double top = (double)((int)pp_u128_bit_len(significand) - 1 + bit_exp);
-    double guess = top * 0.30102999566398120;
-    int64_t sci_exp = (int64_t)guess;
-    sci_exp -= (double)sci_exp > guess ? 1 : 0;
-    for (unsigned len = 1; len <= PP_F128_MAX_DIGITS; len++) {
-        int64_t exp;
-        pp_u128 digits = pp_f128_round_to_digits(significand, bit_exp, len, &sci_exp, &exp);
-        pp_decimal_set(decimal, digits, exp);
-        if (pp_u128_compare(pp_f128_from_decimal(decimal), bits) == 0) {
-            return;
+    bool is_even = (significand.low & 1U) == 0;
+    pp_u128 power_boundary = {0, UINT64_C(1) << 48};
+    bool asymmetric =
+        pp_u128_compare(significand, power_boundary) == 0 && bit_exp > PP_F128_MIN_BIT_EXP;
+    pp_u128 val_num = pp_u128_shl(significand, asymmetric ? 2 : 1);
+    pp_u128 d_lo_num = pp_u128_of(1);
+    pp_u128 d_hi_num = pp_u128_of(asymmetric ? 2 : 1);
+    int common_exp = asymmetric ? bit_exp - 2 : bit_exp - 1;
+
+    pp_u128 hi_num = pp_u128_add_small(val_num, d_hi_num.low);
+    double top_hi = (double)((int)pp_u128_bit_len(hi_num) - 1 + common_exp);
+    double scaled = top_hi * 0.30102999566398119521;
+    int64_t k = (int64_t)scaled;
+    k -= (double)k > scaled ? 1 : 0;
+
+    uint32_t r_limbs[PP_BIG_LIMBS];
+    uint32_t lo_limbs[PP_BIG_LIMBS];
+    uint32_t hi_limbs[PP_BIG_LIMBS];
+    uint32_t s_limbs[PP_BIG_LIMBS];
+    uint32_t tmp_limbs[PP_BIG_LIMBS];
+    uint32_t ten_limbs[PP_BIG_LIMBS];
+    pp_big r_val = {r_limbs, 0, PP_BIG_LIMBS};
+    pp_big d_lo = {lo_limbs, 0, PP_BIG_LIMBS};
+    pp_big d_hi = {hi_limbs, 0, PP_BIG_LIMBS};
+    pp_big s = {s_limbs, 0, PP_BIG_LIMBS};
+    pp_big tmp = {tmp_limbs, 0, PP_BIG_LIMBS};
+    pp_big ten_s = {ten_limbs, 0, PP_BIG_LIMBS};
+
+    pp_big_set_u128(&r_val, val_num);
+    pp_big_set_u128(&d_lo, d_lo_num);
+    pp_big_set_u128(&d_hi, d_hi_num);
+    pp_big_set_u128(&s, pp_u128_of(1));
+    if (common_exp >= 0) {
+        pp_big_shl(&r_val, (uint64_t)common_exp);
+        pp_big_shl(&d_lo, (uint64_t)common_exp);
+        pp_big_shl(&d_hi, (uint64_t)common_exp);
+    } else {
+        pp_big_shl(&s, (uint64_t)-common_exp);
+    }
+    if (k >= 0) {
+        pp_big_mul_pow10(&s, (uint64_t)k);
+    } else {
+        uint64_t neg_k = (uint64_t)-k;
+        pp_big_mul_pow10(&r_val, neg_k);
+        pp_big_mul_pow10(&d_lo, neg_k);
+        pp_big_mul_pow10(&d_hi, neg_k);
+    }
+
+    for (;;) {
+        pp_big_copy(&tmp, &r_val);
+        pp_big_add(&tmp, &d_hi);
+        pp_big_copy(&ten_s, &s);
+        pp_big_mul_add(&ten_s, 10, 0);
+        int cmp_ten = pp_big_compare(&tmp, &ten_s);
+        int cmp_s = pp_big_compare(&tmp, &s);
+        if (cmp_ten > 0 || (is_even && cmp_ten == 0)) {
+            pp_big_copy(&s, &ten_s);
+            k++;
+        } else if (cmp_s < 0 || (!is_even && cmp_s == 0)) {
+            pp_big_mul_add(&r_val, 10, 0);
+            pp_big_mul_add(&d_lo, 10, 0);
+            pp_big_mul_add(&d_hi, 10, 0);
+            k--;
+        } else {
+            break;
         }
     }
+
+    size_t out_len = 0;
+    for (;;) {
+        uint8_t digit = (uint8_t)pp_big_div(&r_val, &s, &tmp).low;
+        int cmp_lo = pp_big_compare(&r_val, &d_lo);
+        bool low_ok = is_even ? cmp_lo <= 0 : cmp_lo < 0;
+        pp_big_copy(&tmp, &r_val);
+        pp_big_add(&tmp, &d_hi);
+        int cmp_hi = pp_big_compare(&tmp, &s);
+        bool high_ok = is_even ? cmp_hi >= 0 : cmp_hi > 0;
+        if (!low_ok && !high_ok) {
+            decimal->digits[out_len++] = (char)('0' + digit);
+            pp_big_mul_add(&r_val, 10, 0);
+            pp_big_mul_add(&d_lo, 10, 0);
+            pp_big_mul_add(&d_hi, 10, 0);
+            k--;
+        } else if (low_ok && !high_ok) {
+            decimal->digits[out_len++] = (char)('0' + digit);
+            break;
+        } else if (!low_ok) {
+            decimal->digits[out_len++] = (char)('0' + digit + 1);
+            break;
+        } else {
+            pp_big_shl(&r_val, 1);
+            int cmp_half = pp_big_compare(&r_val, &s);
+            uint8_t chosen = digit;
+            if (cmp_half > 0) {
+                chosen = (uint8_t)(digit + 1);
+            } else if (cmp_half == 0) {
+                chosen = (uint8_t)(digit + (digit & 1U));
+            }
+            decimal->digits[out_len++] = (char)('0' + chosen);
+            break;
+        }
+    }
+    while (out_len > 0 && decimal->digits[out_len - 1] == '0') {
+        out_len--;
+        k++;
+    }
+    decimal->len = out_len;
+    decimal->exp = k;
 }
 
-/** Writes the `name` & a 0 byte to the `text`, & gets the length of the `name`. */
+/** Writes the `name` and a 0 byte to the `text`, and gets the length of the `name`. */
 static size_t pp_put_name(const char *name, char *text) {
     size_t len = strlen(name);
     memcpy(text, name, len + 1);
@@ -942,7 +1133,8 @@ size_t pp_f128_to_text(pp_f128 value, char text[PP_NUMBER_TEXT_SIZE]) {
     if (!pp_f128_is_finite(bits)) {
         return pp_put_name((bits.high & PP_F128_SIGN) != 0 ? "-Infinity" : "Infinity", text);
     }
-    pp_decimal_number decimal;
+    char digits[PP_F128_MAX_DIGITS + 4];
+    pp_decimal_number decimal = {false, digits, 0, 0};
     pp_f128_shortest(bits, &decimal);
     return pp_decimal_text(&decimal, text);
 }
@@ -960,11 +1152,15 @@ pp_error pp_f128_from_text(const char *text, size_t len, pp_f128 *value) {
     if (pp_is_text(text, len, "Infinity") || pp_is_text(text, len, "-Infinity")) {
         bits.high = PP_F128_EXP_MASK | (text[0] == '-' ? PP_F128_SIGN : 0);
     } else if (!pp_is_text(text, len, "NaN")) {
-        pp_decimal_number decimal;
+        char digits[PP_DECIMAL_DIGITS + 1];
+        pp_decimal_number decimal = {false, digits, 0, 0};
         if (!pp_decimal_parse(text, len, &decimal)) {
             return PP_ERROR_INVALID_FLOAT;
         }
-        bits = pp_f128_from_decimal(&decimal);
+        pp_error error = pp_f128_from_decimal(&decimal, &bits);
+        if (error != PP_OK) {
+            return error;
+        }
     }
     value->bits = bits;
     return PP_OK;
@@ -1340,14 +1536,26 @@ pp_error pp_bigint_from_text(const char *text, size_t len, pp_arena *arena, pp_b
     if (!is_digits) {
         return PP_ERROR_INVALID_BIG_INT;
     }
-    size_t limbs = (len - start) / 9 + 2;
+    size_t sig = start;
+    while (sig < len && text[sig] == '0') {
+        sig++;
+    }
+    if (sig == len) {
+        *value = (pp_bigint){NULL, 0};
+        return PP_OK;
+    }
+    size_t digits_len = len - sig;
+    size_t limbs = digits_len / 9 + 2;
+    if (limbs > (SIZE_MAX - 1) / sizeof(uint32_t)) {
+        return PP_ERROR_OUT_OF_MEMORY;
+    }
     uint32_t *memory = pp_arena_alloc(arena, limbs * sizeof *memory, _Alignof(uint32_t));
     uint8_t *bytes = pp_arena_alloc(arena, limbs * sizeof *memory + 1, 1);
     if (memory == NULL || bytes == NULL) {
         return PP_ERROR_OUT_OF_MEMORY;
     }
     pp_big big = {memory, 0, limbs};
-    pp_big_set_digits(&big, text + start, len - start);
+    pp_big_set_digits(&big, text + sig, digits_len);
     size_t n = big.len * sizeof *memory + 1;
     unsigned carry = start == 1 ? 1 : 0;
     for (size_t i = 0; i < n; i++) {

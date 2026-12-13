@@ -227,21 +227,92 @@ public:
         if (!std::isfinite(value) || value == 0) {
             return value;
         }
-        for (int precision = 0; precision < 5; ++precision) {
-            std::array<char, 32> text{};
-            const std::to_chars_result written =
-                std::to_chars(text.data(), text.data() + text.size(), value,
-                              std::chars_format::scientific, precision);
-            double shortest = 0;
-            const std::from_chars_result read = std::from_chars(text.data(), written.ptr, shortest);
-            if (read.ec == std::errc() && from_f64(shortest) == *this) {
-                return shortest;
+        const Bits bits = to_bits();
+        const int exp = static_cast<int>((bits & exp_mask) >> fraction_bits);
+        const std::uint64_t frac = bits & 0x3FFU;
+        const std::uint64_t sig = exp == 0 ? frac : ((std::uint64_t{1} << fraction_bits) | frac);
+        const int bit_exp = exp == 0 ? -24 : (exp - bias - fraction_bits);
+        const bool is_even = (sig & 1U) == 0;
+        const bool asymmetric = sig == (std::uint64_t{1} << fraction_bits) && bit_exp > -24;
+
+        std::uint64_t r_val = asymmetric ? (sig << 2) : (sig << 1);
+        std::uint64_t d_lo = 1;
+        std::uint64_t d_hi = asymmetric ? 2 : 1;
+        const int common_exp = asymmetric ? (bit_exp - 2) : (bit_exp - 1);
+        std::uint64_t s = 1;
+        if (common_exp >= 0) {
+            r_val <<= static_cast<unsigned>(common_exp);
+            d_lo <<= static_cast<unsigned>(common_exp);
+            d_hi <<= static_cast<unsigned>(common_exp);
+        } else {
+            s <<= static_cast<unsigned>(-common_exp);
+        }
+
+        int k = 0;
+        std::uint64_t hi = r_val + d_hi;
+        while (hi > 10 * s || (is_even && hi == 10 * s)) {
+            s *= 10;
+            ++k;
+        }
+        while (hi < s || (!is_even && hi == s)) {
+            r_val *= 10;
+            d_lo *= 10;
+            d_hi *= 10;
+            hi = r_val + d_hi;
+            --k;
+        }
+
+        std::uint64_t digits = 0;
+        while (true) {
+            const std::uint64_t digit = r_val / s;
+            r_val %= s;
+            const bool low_ok = is_even ? r_val <= d_lo : r_val < d_lo;
+            const bool high_ok = is_even ? r_val + d_hi >= s : r_val + d_hi > s;
+            if (!low_ok && !high_ok) {
+                digits = digits * 10 + digit;
+                r_val *= 10;
+                d_lo *= 10;
+                d_hi *= 10;
+                --k;
+            } else if (low_ok && !high_ok) {
+                digits = digits * 10 + digit;
+                break;
+            } else if (!low_ok) {
+                digits = digits * 10 + digit + 1;
+                break;
+            } else {
+                const std::uint64_t two_r = r_val * 2;
+                std::uint64_t chosen = digit;
+                if (two_r > s) {
+                    chosen = digit + 1;
+                } else if (two_r == s) {
+                    chosen = digit + (digit & 1U);
+                }
+                digits = digits * 10 + chosen;
+                break;
             }
         }
-        return value;
+        const double mag = k >= 0 ? static_cast<double>(digits) * pow10_f64(static_cast<unsigned>(k))
+                                  : static_cast<double>(digits) / pow10_f64(static_cast<unsigned>(-k));
+        return is_sign_negative() ? -mag : mag;
     }
 
 private:
+    /// Computes `10.0^exp` by repeated squaring.
+    static double pow10_f64(unsigned exp) noexcept {
+        double result = 1.0;
+        double base = 10.0;
+        while (exp > 0) {
+            if ((exp & 1U) != 0) {
+                result *= base;
+            }
+            exp >>= 1;
+            if (exp > 0) {
+                base *= base;
+            }
+        }
+        return result;
+    }
     /// The number of fraction bits.
     static constexpr int fraction_bits = 10;
 
@@ -454,59 +525,90 @@ private:
         if (parts.significand == 0) {
             return {};
         }
-        const int top_bit = detail::bit_width(parts.significand) - 1 + parts.bit_exp;
-        const auto top = static_cast<double>(top_bit);
-        auto sci_exp = static_cast<std::int64_t>(std::floor(top * 0.30102999566398119521));
-        detail::Decimal decimal;
-        for (int len = 1; len <= max_digits; ++len) {
-            const auto [digits, exp] = round_to_digits(parts, len, sci_exp);
-            std::string text;
-            detail::write_u128(text, digits);
-            decimal = detail::Decimal::of(is_sign_negative(), text, exp);
-            if (from_decimal(decimal) == *this) {
+        const bool is_even = (parts.significand & 1) == 0;
+        const bool asymmetric =
+            parts.significand == (static_cast<u128>(1) << fraction_bits) &&
+            parts.bit_exp > min_bit_exp;
+        const u128 val_num = asymmetric ? (parts.significand << 2) : (parts.significand << 1);
+        const u128 d_lo_num = 1;
+        const u128 d_hi_num = asymmetric ? 2 : 1;
+        const int common_exp = asymmetric ? (parts.bit_exp - 2) : (parts.bit_exp - 1);
+
+        const u128 hi_num = val_num + d_hi_num;
+        const auto top_hi = static_cast<double>(detail::bit_width(hi_num) - 1 + common_exp);
+        auto k = static_cast<std::int64_t>(std::floor(top_hi * 0.30102999566398119521));
+
+        detail::BigUint r_val = detail::BigUint::from_u128(val_num);
+        detail::BigUint d_lo = detail::BigUint::from_u128(d_lo_num);
+        detail::BigUint d_hi = detail::BigUint::from_u128(d_hi_num);
+        detail::BigUint s = detail::BigUint::from_u128(1);
+        if (common_exp >= 0) {
+            r_val.shl(common_exp);
+            d_lo.shl(common_exp);
+            d_hi.shl(common_exp);
+        } else {
+            s.shl(-common_exp);
+        }
+        if (k >= 0) {
+            s.mul_pow10(k);
+        } else {
+            r_val.mul_pow10(-k);
+            d_lo.mul_pow10(-k);
+            d_hi.mul_pow10(-k);
+        }
+
+        while (true) {
+            detail::BigUint hi = r_val;
+            hi.add_assign(d_hi);
+            detail::BigUint ten_s = s;
+            ten_s.mul_add_small(10, 0);
+            if (hi > ten_s || (is_even && hi == ten_s)) {
+                s = std::move(ten_s);
+                ++k;
+            } else if (hi < s || (!is_even && hi == s)) {
+                r_val.mul_add_small(10, 0);
+                d_lo.mul_add_small(10, 0);
+                d_hi.mul_add_small(10, 0);
+                --k;
+            } else {
                 break;
             }
         }
-        return decimal;
-    }
 
-    /// Rounds the float of the `parts` to the `len` digits, with ties to even.
-    ///
-    /// # Note
-    /// - The `sci_exp` is a guess of the exponent of the first digit, which is fixed in place.
-    /// - The result is the digits & the exponent of `10` they are multiplied by.
-    static std::pair<u128, std::int64_t> round_to_digits(const Parts& parts, int len,
-                                                         std::int64_t& sci_exp) {
-        const u128 min = detail::pow10(len - 1);
-        const u128 max = detail::pow10(len);
+        std::string digits;
+        digits.reserve(max_digits);
         while (true) {
-            const std::int64_t exp = sci_exp - len + 1;
-            detail::BigUint num = detail::BigUint::from_u128(parts.significand);
-            detail::BigUint den = detail::BigUint::from_u128(1);
-            if (parts.bit_exp >= 0) {
-                num.shl(parts.bit_exp);
+            const auto digit = static_cast<unsigned>(r_val.div_rem(s));
+            const bool low_ok = is_even ? r_val <= d_lo : r_val < d_lo;
+            detail::BigUint hi_rem = r_val;
+            hi_rem.add_assign(d_hi);
+            const bool high_ok = is_even ? hi_rem >= s : hi_rem > s;
+            if (!low_ok && !high_ok) {
+                digits.push_back(static_cast<char>('0' + digit));
+                r_val.mul_add_small(10, 0);
+                d_lo.mul_add_small(10, 0);
+                d_hi.mul_add_small(10, 0);
+                --k;
+            } else if (low_ok && !high_ok) {
+                digits.push_back(static_cast<char>('0' + digit));
+                break;
+            } else if (!low_ok) {
+                digits.push_back(static_cast<char>('0' + digit + 1));
+                break;
             } else {
-                den.shl(-parts.bit_exp);
-            }
-            if (exp <= 0) {
-                num.mul_pow10(-exp);
-            } else {
-                den.mul_pow10(exp);
-            }
-            u128 digits = num.div_rem(den);
-            if (digits >= max) {
-                ++sci_exp;
-            } else if (digits < min) {
-                --sci_exp;
-            } else {
-                digits += static_cast<u128>(is_round_up(std::move(num), den, digits));
-                if (digits == max) {
-                    ++sci_exp;
-                    return {min, exp + 1};
+                r_val.shl(1);
+                const std::strong_ordering order = r_val <=> s;
+                unsigned chosen = digit;
+                if (order > 0) {
+                    chosen = digit + 1;
+                } else if (order == 0) {
+                    chosen = digit + (digit & 1U);
                 }
-                return {digits, exp};
+                digits.push_back(static_cast<char>('0' + chosen));
+                break;
             }
         }
+        return detail::Decimal::of(is_sign_negative(), digits, k);
     }
 
     /// Checks if the `quotient` with the remainder `rest` of a division by `den` rounds up.

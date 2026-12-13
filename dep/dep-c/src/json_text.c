@@ -482,10 +482,10 @@ size_t pp_i128_text(pp_i128 value, char *text) {
 }
 
 /**
- * Parses the decimal digits of the `len` `text` with an optional sign, as Rust's `parse` does.
+ * Parses the decimal digits of the `len` `text` with an optional minus sign.
  *
- * - A `+` is allowed, & a `-` only when `is_signed`.
- * - The magnitude is the 128 bits of the `high` & the `low` halves, & is false when it overflows.
+ * - A `-` is allowed only when `is_signed`, and a leading `+` is rejected.
+ * - The magnitude is the 128 bits of the `high` and the `low` halves, and is false on overflow.
  */
 static bool pp_parse_digits(
     const char *text,
@@ -499,8 +499,8 @@ static bool pp_parse_digits(
     *high = 0;
     *low = 0;
     size_t i = 0;
-    if (len > 0 && (text[0] == '+' || (is_signed && text[0] == '-'))) {
-        *is_negative = text[0] == '-';
+    if (len > 0 && is_signed && text[0] == '-') {
+        *is_negative = true;
         i = 1;
     }
     if (i == len) {

@@ -154,7 +154,7 @@ inline Error Type<::time_of_day::Hours>::read_json(JsonReader& in, Value& value)
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::time_of_day::Hours>::validate_fixed(const std::uint8_t* p) {

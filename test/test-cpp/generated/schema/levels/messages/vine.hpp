@@ -130,27 +130,47 @@ inline Error Type<::levels::messages::Vine>::measure(const Value& value, std::si
     }
     MessageSize size;
     if (value.length) {
-        if (const Error error = measure_value<U32>(*value.length, size.add(1), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U32>(*value.length, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.leaf) {
-        if (const Error error = measure_value<Type<::levels::structs::Leaf>>(*value.leaf, size.add(2), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::levels::structs::Leaf>>(*value.leaf, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.bud) {
-        if (const Error error = measure_value<Type<::levels::structs::Bud>>(*value.bud, size.add(3), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Type<::levels::structs::Bud>>(*value.bud, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.buds) {
-        if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(*value.buds, size.add(4), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<List<Type<::levels::structs::Bud>>>(*value.buds, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.next) {
-        if (const Error error = measure_value<Boxed<Type<::levels::messages::Vine>>>(*value.next, size.add(5), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Boxed<Type<::levels::messages::Vine>>>(*value.next, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -273,39 +293,48 @@ inline Error Type<::levels::messages::Vine>::read_json(JsonReader& in, Value& va
     value.buds.reset();
     value.next.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 5> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "length") {
-            return read_json_slot<U32>(in, value.length, levels);
+            return read_json_slot<U32>(in, value.length, seen[0], levels);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U32>(in, value.length, levels);
+            return read_json_encoded_slot<U32>(in, value.length, seen[0], levels);
         }
         if (key == "leaf") {
-            return read_json_slot<Type<::levels::structs::Leaf>>(in, value.leaf, levels);
+            return read_json_slot<Type<::levels::structs::Leaf>>(in, value.leaf, seen[1], levels);
         }
         if (key == "2") {
-            return read_json_encoded_slot<Type<::levels::structs::Leaf>>(in, value.leaf, levels);
+            return read_json_encoded_slot<Type<::levels::structs::Leaf>>(in, value.leaf, seen[1], levels);
         }
         if (key == "bud") {
-            return read_json_slot<Type<::levels::structs::Bud>>(in, value.bud, levels);
+            return read_json_slot<Type<::levels::structs::Bud>>(in, value.bud, seen[2], levels);
         }
         if (key == "3") {
-            return read_json_encoded_slot<Type<::levels::structs::Bud>>(in, value.bud, levels);
+            return read_json_encoded_slot<Type<::levels::structs::Bud>>(in, value.bud, seen[2], levels);
         }
         if (key == "buds") {
-            return read_json_slot<List<Type<::levels::structs::Bud>>>(in, value.buds, levels);
+            return read_json_slot<List<Type<::levels::structs::Bud>>>(in, value.buds, seen[3], levels);
         }
         if (key == "4") {
-            return read_json_encoded_slot<List<Type<::levels::structs::Bud>>>(in, value.buds, levels);
+            return read_json_encoded_slot<List<Type<::levels::structs::Bud>>>(in, value.buds, seen[3], levels);
         }
         if (key == "next") {
-            return read_json_slot<Boxed<Type<::levels::messages::Vine>>>(in, value.next, levels);
+            return read_json_slot<Boxed<Type<::levels::messages::Vine>>>(in, value.next, seen[4], levels);
         }
         if (key == "5") {
-            return read_json_encoded_slot<Boxed<Type<::levels::messages::Vine>>>(in, value.next, levels);
+            return read_json_encoded_slot<Boxed<Type<::levels::messages::Vine>>>(in, value.next, seen[4], levels);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::levels::messages::Vine>::validate(Bytes bytes, int levels) {
@@ -342,10 +371,7 @@ inline std::strong_ordering Type<::levels::messages::Vine>::compare(const Value&
     };
     const std::optional<FieldLens<5>> a_lens = lens(a);
     const std::optional<FieldLens<5>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.length, a.leaf, a.bud, a.buds, a.next, a.unknown_fields), std::tie(b.length, b.leaf, b.bud, b.buds, b.next, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<U32>(a.length, b.length);
@@ -367,6 +393,10 @@ inline std::strong_ordering Type<::levels::messages::Vine>::compare(const Value&
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.length, a.leaf, a.bud, a.buds, a.next, a.unknown_fields), std::tie(b.length, b.leaf, b.bud, b.buds, b.next, b.unknown_fields));
 }
 
 inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::size_t& len, int levels) {
@@ -375,27 +405,47 @@ inline Error Type<::levels::messages::Vine>::measure(const Builder& value, std::
     }
     MessageSize size;
     if (value.length) {
-        if (const Error error = measure_source<U32>(*value.length, size.add(1), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U32>(*value.length, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.leaf) {
-        if (const Error error = measure_source<Type<::levels::structs::Leaf>>(*value.leaf, size.add(2), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::levels::structs::Leaf>>(*value.leaf, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.bud) {
-        if (const Error error = measure_source<Type<::levels::structs::Bud>>(*value.bud, size.add(3), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Type<::levels::structs::Bud>>(*value.bud, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.buds) {
-        if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(*value.buds, size.add(4), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<List<Type<::levels::structs::Bud>>>(*value.buds, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.next) {
-        if (const Error error = measure_source<Boxed<Type<::levels::messages::Vine>>>(*value.next, size.add(5), levels); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Boxed<Type<::levels::messages::Vine>>>(*value.next, field_len, levels); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }

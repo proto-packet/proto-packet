@@ -309,7 +309,7 @@ posts each call in its format to a server that answers like `pp_http_handle`.
 
 curl_global_init(CURL_GLOBAL_DEFAULT);
 pp_http_header headers[] = {{"Authorization", "Bearer abc"}};
-pp_curl_transport http = {"https://example.com/api", 1, headers, NULL, PP_FORMAT_BINARY};
+pp_curl_transport http = {"https://example.com/api", 1, headers, NULL, PP_FORMAT_BINARY, 0};
 app_GreeterClient client = {pp_curl_transport_get(&http)};
 ```
 

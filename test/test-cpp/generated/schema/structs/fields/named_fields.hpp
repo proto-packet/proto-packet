@@ -109,7 +109,7 @@ inline Error Type<::structs::fields::NamedFields>::read_json(JsonReader& in, Val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::structs::fields::NamedFields>::validate(Bytes bytes) {

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <span>
 #include <string>
@@ -46,13 +47,17 @@ inline bool has_tag(std::span<const std::uint16_t> tags, std::uint16_t tag) noex
 /// The length of a message, as its fields are added.
 class MessageSize {
 public:
-    /// Counts a field with the `tag`. Gets the length of the values, to add its value to.
-    std::size_t& add(std::uint16_t tag) noexcept {
+    /// Counts a field with the `tag` and encoded length `field_len`.
+    Error add(std::uint16_t tag, std::size_t field_len) noexcept {
         ++count_;
         if (!is_bit_tag(tag)) {
             ++high_;
         }
-        return values_;
+        if (field_len > max_size - values_) {
+            return Error::TooLarge;
+        }
+        values_ += field_len;
+        return Error::None;
     }
 
     /// Counts the `fields`. Fails if one has one of the known `tags`.
@@ -61,7 +66,9 @@ public:
             if (has_tag(tags, field.tag)) {
                 return Error::InvalidMessage;
             }
-            add(field.tag) += field.value.size();
+            if (const Error error = add(field.tag, field.value.size()); error != Error::None) {
+                return error;
+            }
         }
         return Error::None;
     }
@@ -71,8 +78,15 @@ public:
         if (count_ == 0) {
             return Error::None;
         }
-        const std::size_t total = high_tags_offset + 2 * high_ + end_size * (count_ - 1) + values_;
-        if (count_ > 0xFFFF || total > max_size) {
+        if (count_ > 0xFFFF) {
+            return Error::TooLarge;
+        }
+        const std::size_t header = high_tags_offset + 2 * high_ + end_size * (count_ - 1);
+        if (values_ > max_size - header) {
+            return Error::TooLarge;
+        }
+        const std::size_t total = header + values_;
+        if (total > std::numeric_limits<std::size_t>::max() - len) {
             return Error::TooLarge;
         }
         len += total;
@@ -187,6 +201,9 @@ Error read_message(Bytes bytes, F&& field) {
         return Error::TooShort;
     }
     const std::size_t high = detail::load_u16(bytes.data());
+    if (high > 0xFFFF - 64) {
+        return Error::InvalidMessage;
+    }
     std::uint64_t bits = detail::load_u64(bytes.data() + 2);
     const std::size_t count = static_cast<std::size_t>(std::popcount(bits)) + high;
     if (count == 0) {
@@ -539,7 +556,7 @@ field_lens(const std::optional<typename C::Value>&... values) {
         if (!value) {
             return true;
         }
-        return measure_value<E>(*value, len.emplace()) == Error::None;
+        return measure_value<E>(*value, len.emplace(), max_levels - 1) == Error::None;
     };
     if (!(measure.template operator()<C>(values) && ...)) {
         return std::nullopt;
@@ -636,7 +653,7 @@ private:
     std::size_t index_ = 0;
 };
 
-/// The counts of a native message & its tag bits, which start its header.
+/// The counts of a native message and its tag bits, which start its header.
 struct NativeHeader {
     /// The number of fields.
     std::size_t count = 0;
@@ -647,10 +664,18 @@ struct NativeHeader {
     /// The tag bits.
     std::uint64_t bits = 0;
 
-    /// Gets the header of the `fields`.
+    /// Gets the header of the `fields` if the message can be encoded.
     template <std::size_t N>
-    static NativeHeader of(NativeFields<N> fields) noexcept {
+    static std::optional<NativeHeader> of(const std::array<std::uint16_t, N>& tags,
+                                          const UnknownFields& unknown,
+                                          NativeFields<N> fields) noexcept {
+        for (const UnknownField& field : unknown) {
+            if (has_tag(tags, field.tag)) {
+                return std::nullopt;
+            }
+        }
         NativeHeader header;
+        std::uint64_t values = 0;
         NativeField field;
         while (fields.next(field)) {
             ++header.count;
@@ -659,6 +684,22 @@ struct NativeHeader {
             } else {
                 ++header.high;
             }
+            const auto field_len = static_cast<std::uint64_t>(field.len);
+            if (field_len > max_size - values) {
+                return std::nullopt;
+            }
+            values += field_len;
+        }
+        if (header.count == 0) {
+            return header;
+        }
+        if (header.count > 0xFFFF) {
+            return std::nullopt;
+        }
+        const std::uint64_t prefix =
+            high_tags_offset + 2 * header.high + end_size * (header.count - 1);
+        if (values > max_size - prefix) {
+            return std::nullopt;
         }
         return header;
     }
@@ -666,32 +707,40 @@ struct NativeHeader {
 
 /// Compares two native messages by their encoded bytes, without writing them.
 ///
+/// Returns `std::nullopt` when neither message can be encoded.
+///
 /// # Note
 /// - The `tags` are the tag numbers of the fields of the message type, from smallest.
-/// - Each message is given as the lengths of the fields it has, & its unknown fields.
+/// - Each message gives its measured field lengths if valid, and its unknown fields.
+/// - A message that can't be encoded comes after one that can.
 /// - `compare_known(i)` compares the values of the field with the tag at `i`, which both have.
-/// - The bytes are compared in their order: the header & then the values.
-/// - The header is the count of high tags, the bits, the high tags & the ends.
-/// - So the values are only compared when both messages have the same fields & ends.
 template <std::size_t N, typename F>
-std::strong_ordering compare_messages(const std::array<std::uint16_t, N>& tags,
-                                      const FieldLens<N>& a_lens, const UnknownFields& a_unknown,
-                                      const FieldLens<N>& b_lens, const UnknownFields& b_unknown,
-                                      F&& compare_known) {
+std::optional<std::strong_ordering>
+compare_messages(const std::array<std::uint16_t, N>& tags, const std::optional<FieldLens<N>>& a_lens,
+                 const UnknownFields& a_unknown, const std::optional<FieldLens<N>>& b_lens,
+                 const UnknownFields& b_unknown, F&& compare_known) {
     using Fields = NativeFields<N>;
-    const Fields a_fields(tags, a_lens, a_unknown);
-    const Fields b_fields(tags, b_lens, b_unknown);
-    const NativeHeader a = NativeHeader::of(a_fields);
-    const NativeHeader b = NativeHeader::of(b_fields);
-    if (a.count == 0 || b.count == 0) {
-        return std::min<std::size_t>(a.count, 1) <=> std::min<std::size_t>(b.count, 1);
+    const std::optional<NativeHeader> a =
+        a_lens ? NativeHeader::of(tags, a_unknown, Fields(tags, *a_lens, a_unknown)) : std::nullopt;
+    const std::optional<NativeHeader> b =
+        b_lens ? NativeHeader::of(tags, b_unknown, Fields(tags, *b_lens, b_unknown)) : std::nullopt;
+    if (!a || !b) {
+        if (!a && !b) {
+            return std::nullopt;
+        }
+        return a ? std::strong_ordering::less : std::strong_ordering::greater;
     }
-    if (const std::strong_ordering order = compare_le(a.high, b.high, 2); order != 0) {
+    if (a->count == 0 || b->count == 0) {
+        return std::min<std::size_t>(a->count, 1) <=> std::min<std::size_t>(b->count, 1);
+    }
+    if (const std::strong_ordering order = compare_le(a->high, b->high, 2); order != 0) {
         return order;
     }
-    if (const std::strong_ordering order = compare_le(a.bits, b.bits, 8); order != 0) {
+    if (const std::strong_ordering order = compare_le(a->bits, b->bits, 8); order != 0) {
         return order;
     }
+    const Fields a_fields(tags, *a_lens, a_unknown);
+    const Fields b_fields(tags, *b_lens, b_unknown);
     NativeField x;
     NativeField y;
     Fields a_high = a_fields;
@@ -703,9 +752,9 @@ std::strong_ordering compare_messages(const std::array<std::uint16_t, N>& tags,
     }
     Fields a_ends = a_fields;
     Fields b_ends = b_fields;
-    std::uint64_t a_end = end_size * (a.count - 1);
+    std::uint64_t a_end = end_size * (a->count - 1);
     std::uint64_t b_end = a_end;
-    for (std::size_t i = 0; i + 1 < a.count && a_ends.next(x) && b_ends.next(y); ++i) {
+    for (std::size_t i = 0; i + 1 < a->count && a_ends.next(x) && b_ends.next(y); ++i) {
         a_end += x.len;
         b_end += y.len;
         if (const std::strong_ordering order = compare_le(a_end, b_end, end_size); order != 0) {
@@ -805,15 +854,16 @@ Error read_json_field(JsonReader& in, typename C::Value& value, bool& seen,
 /// # Note
 /// - A `null` leaves the slot absent, unless the type of the value is optional.
 template <typename C>
-Error read_json_slot(JsonReader& in, std::optional<typename C::Value>& slot,
+Error read_json_slot(JsonReader& in, std::optional<typename C::Value>& slot, bool& seen,
                      int levels = max_levels) {
+    if (seen) {
+        return Error::RepeatedField;
+    }
+    seen = true;
     if constexpr (!C::is_optional) {
         if (in.null()) {
             return Error::None;
         }
-    }
-    if (slot) {
-        return Error::RepeatedField;
     }
     return read_json_value<C>(in, slot.emplace(), levels);
 }
@@ -829,14 +879,15 @@ inline Error read_base64(JsonReader& in, std::vector<std::uint8_t>& bytes) {
 
 /// Reads the JSON base-64 text of the encoded value of a field of a message into its `slot`.
 template <typename C>
-Error read_json_encoded_slot(JsonReader& in, std::optional<typename C::Value>& slot,
+Error read_json_encoded_slot(JsonReader& in, std::optional<typename C::Value>& slot, bool& seen,
                              int levels = max_levels) {
+    if (seen) {
+        return Error::RepeatedField;
+    }
+    seen = true;
     std::vector<std::uint8_t> bytes;
     if (const Error error = read_base64(in, bytes); error != Error::None) {
         return error;
-    }
-    if (slot) {
-        return Error::RepeatedField;
     }
     return read_value<C>(bytes, slot.emplace(), levels);
 }
@@ -845,7 +896,8 @@ Error read_json_encoded_slot(JsonReader& in, std::optional<typename C::Value>& s
 ///
 /// # Note
 /// - A key that isn't a tag number is a name the reader doesn't know, so its value is skipped.
-inline Error read_json_unknown_field(JsonReader& in, std::string_view key, UnknownFields& fields) {
+inline Error read_json_unknown_field(JsonReader& in, std::string_view key,
+                                     std::vector<UnknownField>& fields) {
     const std::uint16_t tag = parse_tag(key);
     if (tag == 0) {
         return in.skip();
@@ -854,10 +906,11 @@ inline Error read_json_unknown_field(JsonReader& in, std::string_view key, Unkno
     if (const Error error = read_base64(in, bytes); error != Error::None) {
         return error;
     }
-    return fields.insert(tag, std::move(bytes)) ? Error::None : Error::RepeatedField;
+    fields.push_back(UnknownField{.tag = tag, .value = std::move(bytes)});
+    return Error::None;
 }
 
-/// Writes the JSON entries of the unknown `fields` of a message: the tags & the base-64 bytes.
+/// Writes the JSON entries of the unknown `fields` of a message: the tags and the base-64 bytes.
 inline void write_unknown_fields(JsonWriter& out, const UnknownFields& fields, bool& first) {
     for (const UnknownField& field : fields) {
         out.comma(first);
@@ -868,11 +921,11 @@ inline void write_unknown_fields(JsonWriter& out, const UnknownFields& fields, b
     }
 }
 
-/// Checks that each field that isn't optional was `seen`.
-template <std::size_t N>
+/// Checks that the first `Required` fields in `seen` were seen.
+template <std::size_t Required, std::size_t N>
 Error check_seen(const std::array<bool, N>& seen) noexcept {
-    for (const bool is_seen : seen) {
-        if (!is_seen) {
+    for (std::size_t i = 0; i < Required; ++i) {
+        if (!seen[i]) {
             return Error::MissingField;
         }
     }

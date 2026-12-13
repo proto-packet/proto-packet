@@ -93,4 +93,45 @@ TEST(message_order) {
     CHECK(a < invalid);
     CHECK(invalid == invalid);
     CHECK((invalid <=> invalid) == 0);
+
+    // a message with an overlapping known and unknown tag can't be encoded
+    VersionOne overlap;
+    CHECK(overlap.unknown_fields.insert(2, test::bytes("07000000")));
+    CHECK(a < overlap);
+    CHECK(b < overlap);
+    CHECK((overlap <=> overlap) == 0);
+}
+
+/// Hardening checks for message wire headers, duplicate null fields, and unknown fields in JSON.
+TEST(message_hardening) {
+    // high_count > 65535 - 64 is rejected as InvalidMessage before checking header length
+    CHECK_ERROR(proto_packet::decode<VersionOne>(test::bytes("c0ff0000000000000000")),
+                proto_packet::Error::InvalidMessage);
+
+    // repeated optional fields in JSON are rejected even when null
+    CHECK_ERROR(proto_packet::from_json<VersionOne>(R"({"id":null,"id":null})"),
+                proto_packet::Error::RepeatedField);
+    CHECK_ERROR(proto_packet::from_json<VersionOne>(R"({"id":null,"id":7})"),
+                proto_packet::Error::RepeatedField);
+    CHECK_ERROR(proto_packet::from_json<VersionOne>(R"({"id":7,"id":null})"),
+                proto_packet::Error::RepeatedField);
+    CHECK_ERROR(proto_packet::from_json<VersionOne>(R"({"id":null,"2":"BwAAAA=="})"),
+                proto_packet::Error::RepeatedField);
+
+    // many unknown fields in reverse tag order are sorted and duplicates are rejected
+    std::string many = "{";
+    for (int tag = 500; tag >= 100; --tag) {
+        if (tag != 500) {
+            many += ",";
+        }
+        many += '"';
+        many += std::to_string(tag);
+        many += R"(":"AQ==")";
+    }
+    many += "}";
+    const VersionOne parsed = *proto_packet::from_json<VersionOne>(many);
+    CHECK_EQ(parsed.unknown_fields.size(), std::size_t{401});
+    CHECK_EQ(parsed.unknown_fields.begin()->tag, std::uint16_t{100});
+    CHECK_ERROR(proto_packet::from_json<VersionOne>(R"({"100":"AQ==","101":"AQ==","100":"AQ=="})"),
+                proto_packet::Error::RepeatedField);
 }

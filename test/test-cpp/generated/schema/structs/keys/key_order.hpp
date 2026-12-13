@@ -453,7 +453,7 @@ inline Error Type<::structs::keys::KeyOrder>::read_json(JsonReader& in, Value& v
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<10>(seen);
 }
 
 inline Error Type<::structs::keys::KeyOrder>::validate(Bytes bytes) {

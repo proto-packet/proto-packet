@@ -951,6 +951,7 @@ TEST(http_servers) {
     const httplib::Result get = client.Get("/services.Greeter/step");
     CHECK(get);
     CHECK_EQ(get->status, 405);
+    CHECK_EQ(get->get_header_value("Allow"), std::string("POST"));
     CHECK_EQ(get->body, std::string("Method Not Allowed"));
     const HttpTransport put = transport.with_setup([](CURL* handle) {
         CHECK_EQ(curl_easy_setopt(handle, CURLOPT_CUSTOMREQUEST, "PUT"), CURLE_OK);
@@ -969,5 +970,133 @@ TEST(http_servers) {
     const ClientResult<NestedPoint> broken =
         GreeterClient(HttpTransport(throwing_server.url())).step(NestedPoint{.x = 1, .y = 2});
     CHECK(broken.error() == ServiceError(ServiceErrorReason::InternalServerError));
+    curl_global_cleanup();
+}
+
+namespace {
+
+/// A greeter that returns an unencodable UTF-8 string to test 500 error scrubbing.
+class BadResponseGreeter final : public TestGreeter {
+public:
+    ServiceResult<GreetResponse> greet(const std::monostate&, GreetRequest) override {
+        GreetResponse response;
+        response.greeting = std::string("\xFF");
+        return response;
+    }
+};
+
+} // namespace
+
+/// Hardening tests for HTTP transport validation, limits, redirects, and server pre-checks.
+TEST(http_hardening) {
+    AddingNames names;
+    const NamesService names_service(names);
+    BadResponseGreeter bad_greeter;
+    const GreeterService bad_service(bad_greeter);
+    constexpr std::size_t body_limit = 16;
+    const test::Server server([&](httplib::Server& http) {
+        proto_packet::serve(http, names_service, authorize_number_key, body_limit);
+        proto_packet::serve(http, bad_service);
+        http.Post("/probe/redirect", [](const httplib::Request&, httplib::Response& response) {
+            response.status = 302;
+            response.set_header("Location", "/probe/big");
+        });
+        http.Post("/probe/plain", [](const httplib::Request&, httplib::Response& response) {
+            response.status = 400;
+            response.set_content("custom reason", "text/plain; charset=utf-8");
+        });
+        http.Post("/probe/bare", [](const httplib::Request&, httplib::Response& response) {
+            response.status = 400;
+            response.set_content("Bad Request", "text/plain; charset=utf-8");
+        });
+        http.Post("/probe/invalid_utf8", [](const httplib::Request&, httplib::Response& response) {
+            response.status = 400;
+            response.set_content(std::string("\xFF\xFE"), "application/octet-stream");
+        });
+        http.Post("/probe/big", [](const httplib::Request&, httplib::Response& response) {
+            response.status = 200;
+            response.set_content(std::string(64, 'a'), "application/octet-stream");
+        });
+        http.Post("/probe/ct", [](const httplib::Request& request, httplib::Response& response) {
+            response.status = 200;
+            response.set_content(request.get_header_value("Content-Type"), "text/plain");
+        });
+    });
+    CHECK_EQ(curl_global_init(CURL_GLOBAL_DEFAULT), CURLE_OK);
+
+    // 500 response encode failure does not leak internal codec error message
+    const HttpTransport base(server.url());
+    GreetRequest greet_req;
+    greet_req.name = "Ada";
+    const ClientResult<GreetResponse> bad_resp = GreeterClient(base).greet(greet_req);
+    CHECK(!bad_resp.has_value());
+    CHECK(bad_resp.error() == ServiceError(ServiceErrorReason::InternalServerError));
+
+    // invalid base URLs and segments are rejected
+    for (const std::string_view bad_url :
+         {"file:///etc/passwd", "http://127.0.0.1:80?q=1", "http://127.0.0.1:80#f", "http://"}) {
+        const ClientResult<Bytes> result =
+            HttpTransport(std::string(bad_url)).call("probe", "big", {});
+        CHECK(!result.has_value());
+        CHECK(result.error().kind() == ClientErrorKind::Transport);
+    }
+    for (const std::string_view segment : {"", ".", "..", "a/b", "a?b", "a#b", "a%20b", "a\nb"}) {
+        const ClientResult<Bytes> bad_service_name = base.call(segment, "big", {});
+        CHECK(!bad_service_name.has_value());
+        CHECK(bad_service_name.error().kind() == ClientErrorKind::Transport);
+        const ClientResult<Bytes> bad_call_name = base.call("probe", segment, {});
+        CHECK(!bad_call_name.has_value());
+        CHECK(bad_call_name.error().kind() == ClientErrorKind::Transport);
+    }
+
+    // CRLF header injection is rejected
+    CHECK(base.with_header("X-Bad\r\nEvil", "1").call("probe", "big", {}).error().kind() ==
+          ClientErrorKind::Transport);
+    CHECK(base.with_header("X-Good", "ok\r\nEvil: 1").call("probe", "big", {}).error().kind() ==
+          ClientErrorKind::Transport);
+
+    // redirects are not followed
+    const ClientResult<Bytes> redirect = base.call("probe", "redirect", {});
+    CHECK(!redirect.has_value());
+    CHECK(redirect.error() == ClientError::transport("unexpected status: 302"));
+
+    // response size limit is enforced
+    const ClientResult<Bytes> too_big = base.with_max_response_bytes(16).call("probe", "big", {});
+    CHECK(!too_big.has_value());
+    CHECK(too_big.error() == ClientError::transport("response exceeds size limit"));
+
+    // non-200 error bodies are preserved when valid UTF-8 and omitted when bare or invalid UTF-8
+    CHECK(base.call("probe", "plain", {}).error() ==
+          ServiceError(ServiceErrorReason::BadRequest, "custom reason"));
+    CHECK(base.call("probe", "bare", {}).error() == ServiceError(ServiceErrorReason::BadRequest));
+    CHECK(base.call("probe", "invalid_utf8", {}).error() ==
+          ServiceError(ServiceErrorReason::BadRequest));
+
+    // user Content-Type header cannot override transport format Content-Type
+    const ClientResult<Bytes> echoed =
+        base.with_format(Format::Json).with_header("content-type", "text/plain").call("probe", "ct", {});
+    CHECK_EQ(text_of(value_of(echoed)), std::string("application/json"));
+
+    // server checks auth and format before body limit returns 413
+    const Bytes oversized(body_limit + 1, 0);
+    CHECK_EQ(reason_of(base.call("services.Names", "type", oversized)),
+             ServiceErrorReason::Unauthorized);
+    const HttpTransport keyed = base.with_header("Authorization", "10");
+    const ClientResult<Bytes> too_large = keyed.call("services.Names", "type", oversized);
+    CHECK(!too_large.has_value());
+    CHECK(too_large.error() == ClientError::transport("unexpected status: 413"));
+    httplib::Client http_client(server.url());
+    const httplib::Result bad_fmt =
+        http_client.Post("/services.Names/type", httplib::Headers{{"Authorization", "10"}},
+                         std::string(body_limit + 1, 'x'), "text/plain");
+    CHECK(bad_fmt);
+    CHECK_EQ(bad_fmt->status, 415);
+    const httplib::Result put_oversized =
+        http_client.Put("/services.Names/type", httplib::Headers{{"Authorization", "10"}},
+                        std::string(body_limit + 1, 'x'), "application/octet-stream");
+    CHECK(put_oversized);
+    CHECK_EQ(put_oversized->status, 405);
+    CHECK_EQ(put_oversized->get_header_value("Allow"), std::string("POST"));
+
     curl_global_cleanup();
 }

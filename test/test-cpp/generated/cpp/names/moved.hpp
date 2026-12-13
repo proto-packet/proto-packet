@@ -154,7 +154,7 @@ inline Error Type<::app::model::names::Moved>::read_json(JsonReader& in, Value& 
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::app::model::names::Moved>::validate_fixed(const std::uint8_t* p) {

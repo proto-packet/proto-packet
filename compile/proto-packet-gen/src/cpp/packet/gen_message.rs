@@ -206,11 +206,19 @@ impl CppGenerator {
         for member in members {
             let ident: &str = member.ident.as_str();
             let value: String = format!("*value.{ident}");
-            let len: String = format!("size.add({})", member.tag);
             block.add_literal(format!("if (value.{ident}) {{"));
-            block.add_statement(Indented(Block::default().with_statement(Check::new(
-                self.measure_call(&member.codec, &value, &len, is_source, levels),
-            ))));
+            block.add_statement(Indented(
+                Block::default()
+                    .with_semi("std::size_t field_len = 0")
+                    .with_statement(Check::new(self.measure_call(
+                        &member.codec,
+                        &value,
+                        "field_len",
+                        is_source,
+                        levels,
+                    )))
+                    .with_statement(Check::new(format!("size.add({}, field_len)", member.tag))),
+            ));
             block.add_literal("}");
         }
         if !is_source {
@@ -310,16 +318,23 @@ impl CppGenerator {
             "return std::strong_ordering::equal",
         );
         if members.is_empty() {
-            return Block::default().with_statement(
-                LambdaCall::new(
-                    format!(
-                        "return compare_messages(tags, FieldLens<0>{{}}, a.{unknown}, \
-                         FieldLens<0>{{}}, b.{unknown}, "
-                    ),
-                    compare,
+            return Block::default()
+                .with_statement(
+                    LambdaCall::new(
+                        format!(
+                            "const std::optional<std::strong_ordering> order = \
+                             compare_messages(tags, std::optional<FieldLens<0>>(FieldLens<0>{{}}), \
+                             a.{unknown}, std::optional<FieldLens<0>>(FieldLens<0>{{}}), \
+                             b.{unknown}, "
+                        ),
+                        compare,
+                    )
+                    .with_param("std::size_t", "index"),
                 )
-                .with_param("std::size_t", "index"),
-            );
+                .with_literal("if (order) {")
+                .with_semi("    return *order")
+                .with_literal("}")
+                .with_semi(format!("return a.{unknown} <=> b.{unknown}"));
         }
         let codecs: Vec<&str> = members
             .iter()
@@ -343,24 +358,24 @@ impl CppGenerator {
             .with_semi("}")
             .with_semi(format!("const {lens} a_lens = lens(a)"))
             .with_semi(format!("const {lens} b_lens = lens(b)"))
-            .with_literal("if (!a_lens || !b_lens) {")
-            .with_statement(Indented(Block::default().with_semi(format!(
-                "return compare_unmeasured<Type>(a, b, std::tie({}, a.{unknown}), \
-                 std::tie({}, b.{unknown}))",
-                fields("a"),
-                fields("b")
-            ))))
-            .with_literal("}")
             .with_statement(
                 LambdaCall::new(
                     format!(
-                        "return compare_messages(tags, *a_lens, a.{unknown}, \
-                         *b_lens, b.{unknown}, "
+                        "const std::optional<std::strong_ordering> order = \
+                         compare_messages(tags, a_lens, a.{unknown}, b_lens, b.{unknown}, "
                     ),
                     compare,
                 )
                 .with_param("std::size_t", "index"),
             )
+            .with_literal("if (order) {")
+            .with_semi("    return *order")
+            .with_literal("}")
+            .with_semi(format!(
+                "return compare_each(std::tie({}, a.{unknown}), std::tie({}, b.{unknown}))",
+                fields("a"),
+                fields("b")
+            ))
     }
 
     /// Gets the body of the `read` function of a message, with its `members` by tag.
@@ -446,29 +461,41 @@ impl CppGenerator {
         let arg: &str = levels.arg();
         let mut block: Block = levels.enter();
         let mut keys: Block = Block::default();
-        for member in members {
+        for (index, member) in members.iter().enumerate() {
             let ident: &str = member.ident.as_str();
             block.add_semi(format!("value.{ident}.reset()"));
             keys.add_literal(format!("if (key == \"{}\") {{", member.name));
             keys.add_semi(format!(
-                "    return read_json_slot<{}>(in, value.{ident}{arg})",
+                "    return read_json_slot<{}>(in, value.{ident}, seen[{index}]{arg})",
                 member.codec
             ));
             keys.add_literal("}");
             keys.add_literal(format!("if (key == \"{}\") {{", member.tag));
             keys.add_semi(format!(
-                "    return read_json_encoded_slot<{}>(in, value.{ident}{arg})",
+                "    return read_json_encoded_slot<{}>(in, value.{ident}, seen[{index}]{arg})",
                 member.codec
             ));
             keys.add_literal("}");
         }
         block.add_semi(format!("value.{}.clear()", Self::UNKNOWN_FIELDS));
-        keys.add_semi(format!(
-            "return read_json_unknown_field(in, key, value.{})",
+        if !members.is_empty() {
+            block.add_semi(format!("std::array<bool, {}> seen = {{}}", members.len()));
+        }
+        block.add_semi("std::vector<UnknownField> unknown");
+        keys.add_semi("return read_json_unknown_field(in, key, unknown)");
+        block.add_statement(
+            LambdaCall::new("const Error error = read_object(in, ", keys)
+                .with_param("std::string_view", "key"),
+        );
+        block.add_literal("if (error != Error::None) {");
+        block.add_semi("    return error");
+        block.add_literal("}");
+        block.add_literal(format!(
+            "if (!value.{}.assign_unsorted(std::move(unknown))) {{",
             Self::UNKNOWN_FIELDS
         ));
-        block.with_statement(
-            LambdaCall::new("return read_object(in, ", keys).with_param("std::string_view", "key"),
-        )
+        block.add_semi("    return Error::RepeatedField");
+        block.add_literal("}");
+        block.with_semi("return Error::None")
     }
 }

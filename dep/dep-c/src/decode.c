@@ -96,6 +96,9 @@ pp_error pp_bitset_len(const uint8_t *p, size_t n, size_t *len) {
     if (n == 0) {
         return PP_OK;
     }
+    if (n > SIZE_MAX / 8) {
+        return PP_ERROR_TOO_LARGE;
+    }
     uint8_t last = p[n - 1];
     if (last == 0 || (n == 1 && last == 1)) {
         return PP_ERROR_INVALID_BIT_PADDING;
@@ -114,7 +117,7 @@ static pp_error pp_decode_bitset(const uint8_t *p, size_t n, pp_reader *r, void 
     if (error != PP_OK || len == 0 || r->arena == NULL) {
         return error;
     }
-    size_t size = (len + 7) / 8;
+    size_t size = len / 8 + (len % 8 != 0 ? 1 : 0);
     uint8_t *bits = pp_arena_alloc(r->arena, size, 1);
     if (bits == NULL) {
         return PP_ERROR_OUT_OF_MEMORY;
@@ -417,6 +420,9 @@ static pp_error pp_decode_message(
     }
     const pp_message_info *info = PP_INFO(pp_message_info, type);
     size_t high_count = pp_read_u16(p);
+    if (high_count > UINT16_MAX - 64U) {
+        return PP_ERROR_INVALID_MESSAGE;
+    }
     uint64_t bits = pp_read_u64(p + 2);
     size_t count = pp_count_bits(bits) + high_count;
     if (count == 0) {
@@ -595,7 +601,7 @@ static pp_error pp_decode_elements(
         return n == 0 ? PP_OK : PP_ERROR_TOO_LONG;
     }
     if (element->kind == PP_KIND_BOOL) {
-        size_t len = (count + 7) / 8;
+        size_t len = count / 8 + (count % 8 != 0 ? 1 : 0);
         if (!is_list) {
             if (n != len) {
                 return pp_len_error(n, len);
@@ -612,8 +618,12 @@ static pp_error pp_decode_elements(
     }
     size_t fixed_size = element->fixed_size;
     if (fixed_size != PP_VARIABLE_SIZE && (fixed_size > 0 || !is_list)) {
+        if (fixed_size == 0) {
+            return n == 0 ? PP_OK : PP_ERROR_TOO_LONG;
+        }
         if (n / count != fixed_size || n % count != 0) {
-            return pp_len_error(n, fixed_size * count);
+            return count > SIZE_MAX / fixed_size ? PP_ERROR_TOO_SHORT
+                                                 : pp_len_error(n, fixed_size * count);
         }
         for (size_t i = 0; i < count; i++) {
             pp_error error = pp_decode_any(
@@ -634,10 +644,10 @@ static pp_error pp_decode_elements(
         p += 4;
         n -= 4;
     }
-    size_t first = PP_END_SIZE * (count - 1);
-    if (n < first) {
+    if (count - 1 > n / PP_END_SIZE) {
         return PP_ERROR_TOO_SHORT;
     }
+    size_t first = PP_END_SIZE * (count - 1);
     pp_error error = pp_check_ends(p, n, count - 1, first);
     if (error != PP_OK) {
         return error;

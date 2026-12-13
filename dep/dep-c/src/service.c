@@ -284,5 +284,8 @@ pp_error pp_service_handle(
         return result;
     }
     result = pp_format_encode(found->response, format, response_value, arena, response);
-    return pp_call_error(result, PP_REASON_INTERNAL_SERVER_ERROR, error);
+    if (result == PP_OK || result == PP_ERROR_OUT_OF_MEMORY) {
+        return result;
+    }
+    return pp_service_fail(error, PP_REASON_INTERNAL_SERVER_ERROR, NULL);
 }

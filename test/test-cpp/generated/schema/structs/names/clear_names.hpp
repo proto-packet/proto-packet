@@ -154,7 +154,7 @@ inline Error Type<::structs::names::ClearNames>::read_json(JsonReader& in, Value
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::structs::names::ClearNames>::validate_fixed(const std::uint8_t* p) {

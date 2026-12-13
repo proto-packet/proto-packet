@@ -18,7 +18,9 @@ static void test_small_integers(void) {
 /** An integer of 64 bits or more is text, & is read from text or a number. */
 static void test_large_integers(void) {
     support_check_json(&pp_u64_type, "18446744073709551615", "\"18446744073709551615\"");
-    support_check_json(&pp_u64_type, "\"+007\"", "\"7\"");
+    support_check_json(&pp_u64_type, "\"007\"", "\"7\"");
+    support_check_json_error(&pp_u64_type, "\"+007\"", PP_ERROR_JSON_VALUE);
+    support_check_json_error(&pp_i64_type, "\"+7\"", PP_ERROR_JSON_VALUE);
     support_check_json(&pp_i64_type, "-9223372036854775808", "\"-9223372036854775808\"");
     support_check_json(&pp_i64_type, "\"-9223372036854775808\"", "\"-9223372036854775808\"");
     support_check_json_error(&pp_u64_type, "\"18446744073709551616\"", PP_ERROR_JSON_VALUE);
@@ -67,6 +69,18 @@ static void test_floats(void) {
     support_check_json(&pp_f32_type, "1e13", "1e+13");
     support_check_json(&pp_f32_type, "1e12", "1000000000000.0");
     support_check_json(&pp_f32_type, "3.4028235e38", "3.4028235e+38");
+    support_check_json(&pp_f32_type, "-0.0", "0.0");
+    support_check_json(&pp_f32_type, "-1e-50", "0.0");
+    {
+        pp_arena arena;
+        pp_arena_init(&arena);
+        float f = 1.0F;
+        CHECK_OK(pp_read_json(&pp_f32_type, "-1e-50", 6, &arena, &f));
+        uint32_t bits = 0;
+        memcpy(&bits, &f, sizeof bits);
+        CHECK(bits == 0);
+        pp_arena_free(&arena);
+    }
     support_check_json_error(&pp_f32_type, "3.4028236e38", PP_ERROR_JSON_VALUE);
     support_check_json_error(&pp_f64_type, "1e309", PP_ERROR_JSON_VALUE);
     support_check_json_error(&pp_f64_type, "\"nan\"", PP_ERROR_JSON_VALUE);
@@ -177,6 +191,9 @@ static void test_bytes(void) {
     support_check_json_error(type, "\"AQ-_\"", PP_ERROR_JSON_VALUE);
     support_check_json_error(type, "[1,2]", PP_ERROR_JSON_VALUE);
     support_check_json(&test_Set_u8_type, "[2,1]", "[1,2]");
+    support_check_json(&test_Array3_u8_type, "\"AQID\"", "\"AQID\"");
+    support_check_json_error(&test_Array3_u8_type, "\"AQIDBAUG\"", PP_ERROR_JSON_VALUE);
+    support_check_json_error(&test_Array3_u8_type, "\"AQI=\"", PP_ERROR_JSON_VALUE);
 }
 
 /** An option is `null` or its value, & an option of an option is a list of 0 or 1 values. */

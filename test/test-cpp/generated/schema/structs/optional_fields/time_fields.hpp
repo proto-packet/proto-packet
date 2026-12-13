@@ -362,21 +362,22 @@ inline Error Type<::structs::optional_fields::TimeFields>::read_json(JsonReader&
     value.three.reset();
     value.four.reset();
     value.five.reset();
+    std::array<bool, 5> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<NanotimeCodec>(in, value.one);
+            return read_json_slot<NanotimeCodec>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<MicrotimeCodec>(in, value.two);
+            return read_json_slot<MicrotimeCodec>(in, value.two, seen[1]);
         }
         if (key == "three") {
-            return read_json_slot<MillitimeCodec>(in, value.three);
+            return read_json_slot<MillitimeCodec>(in, value.three, seen[2]);
         }
         if (key == "four") {
-            return read_json_slot<DateCodec>(in, value.four);
+            return read_json_slot<DateCodec>(in, value.four, seen[3]);
         }
         if (key == "five") {
-            return read_json_slot<DurationCodec>(in, value.five);
+            return read_json_slot<DurationCodec>(in, value.five, seen[4]);
         }
         return in.skip();
     });

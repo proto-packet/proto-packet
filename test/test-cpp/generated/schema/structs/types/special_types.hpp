@@ -148,7 +148,7 @@ inline Error Type<::structs::types::SpecialTypes>::read_json(JsonReader& in, Val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::structs::types::SpecialTypes>::validate(Bytes bytes) {

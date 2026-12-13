@@ -67,7 +67,11 @@ namespace proto_packet::codec {
 inline Error Type<::boxing::LargeMessage>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.large) {
-        if (const Error error = measure_value<Boxed<Array<U8, 4194304>>>(*value.large, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Boxed<Array<U8, 4194304>>>(*value.large, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
@@ -120,15 +124,24 @@ inline Error Type<::boxing::LargeMessage>::write_json(JsonWriter& out, const Val
 inline Error Type<::boxing::LargeMessage>::read_json(JsonReader& in, Value& value) {
     value.large.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 1> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "large") {
-            return read_json_slot<Boxed<Array<U8, 4194304>>>(in, value.large);
+            return read_json_slot<Boxed<Array<U8, 4194304>>>(in, value.large, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Boxed<Array<U8, 4194304>>>(in, value.large);
+            return read_json_encoded_slot<Boxed<Array<U8, 4194304>>>(in, value.large, seen[0]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::boxing::LargeMessage>::validate(Bytes bytes) {
@@ -150,10 +163,7 @@ inline std::strong_ordering Type<::boxing::LargeMessage>::compare(const Value& a
     };
     const std::optional<FieldLens<1>> a_lens = lens(a);
     const std::optional<FieldLens<1>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.large, a.unknown_fields), std::tie(b.large, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<Boxed<Array<U8, 4194304>>>(a.large, b.large);
@@ -163,12 +173,20 @@ inline std::strong_ordering Type<::boxing::LargeMessage>::compare(const Value& a
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.large, a.unknown_fields), std::tie(b.large, b.unknown_fields));
 }
 
 inline Error Type<::boxing::LargeMessage>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.large) {
-        if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(*value.large, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Boxed<Array<U8, 4194304>>>(*value.large, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }

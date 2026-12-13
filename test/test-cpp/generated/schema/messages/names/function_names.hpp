@@ -154,42 +154,74 @@ namespace proto_packet::codec {
 inline Error Type<::messages::names::FunctionNames>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.default_) {
-        if (const Error error = measure_value<U8>(*value.default_, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.default_, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.new_) {
-        if (const Error error = measure_value<U8>(*value.new_, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.new_, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.validate) {
-        if (const Error error = measure_value<U8>(*value.validate, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.validate, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.as_bytes) {
-        if (const Error error = measure_value<U8>(*value.as_bytes, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.as_bytes, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.unknown_fields_) {
-        if (const Error error = measure_value<U8>(*value.unknown_fields_, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.unknown_fields_, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.encode_to_vec) {
-        if (const Error error = measure_value<U8>(*value.encode_to_vec, size.add(6)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.encode_to_vec, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(6, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.min) {
-        if (const Error error = measure_value<U8>(*value.min, size.add(7)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.min, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(7, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.into) {
-        if (const Error error = measure_value<U8>(*value.into, size.add(8)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U8>(*value.into, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(8, field_len); error != Error::None) {
             return error;
         }
     }
@@ -354,57 +386,66 @@ inline Error Type<::messages::names::FunctionNames>::read_json(JsonReader& in, V
     value.min.reset();
     value.into.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 8> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "default") {
-            return read_json_slot<U8>(in, value.default_);
+            return read_json_slot<U8>(in, value.default_, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<U8>(in, value.default_);
+            return read_json_encoded_slot<U8>(in, value.default_, seen[0]);
         }
         if (key == "new") {
-            return read_json_slot<U8>(in, value.new_);
+            return read_json_slot<U8>(in, value.new_, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<U8>(in, value.new_);
+            return read_json_encoded_slot<U8>(in, value.new_, seen[1]);
         }
         if (key == "validate") {
-            return read_json_slot<U8>(in, value.validate);
+            return read_json_slot<U8>(in, value.validate, seen[2]);
         }
         if (key == "3") {
-            return read_json_encoded_slot<U8>(in, value.validate);
+            return read_json_encoded_slot<U8>(in, value.validate, seen[2]);
         }
         if (key == "as_bytes") {
-            return read_json_slot<U8>(in, value.as_bytes);
+            return read_json_slot<U8>(in, value.as_bytes, seen[3]);
         }
         if (key == "4") {
-            return read_json_encoded_slot<U8>(in, value.as_bytes);
+            return read_json_encoded_slot<U8>(in, value.as_bytes, seen[3]);
         }
         if (key == "unknown_fields") {
-            return read_json_slot<U8>(in, value.unknown_fields_);
+            return read_json_slot<U8>(in, value.unknown_fields_, seen[4]);
         }
         if (key == "5") {
-            return read_json_encoded_slot<U8>(in, value.unknown_fields_);
+            return read_json_encoded_slot<U8>(in, value.unknown_fields_, seen[4]);
         }
         if (key == "encode_to_vec") {
-            return read_json_slot<U8>(in, value.encode_to_vec);
+            return read_json_slot<U8>(in, value.encode_to_vec, seen[5]);
         }
         if (key == "6") {
-            return read_json_encoded_slot<U8>(in, value.encode_to_vec);
+            return read_json_encoded_slot<U8>(in, value.encode_to_vec, seen[5]);
         }
         if (key == "min") {
-            return read_json_slot<U8>(in, value.min);
+            return read_json_slot<U8>(in, value.min, seen[6]);
         }
         if (key == "7") {
-            return read_json_encoded_slot<U8>(in, value.min);
+            return read_json_encoded_slot<U8>(in, value.min, seen[6]);
         }
         if (key == "into") {
-            return read_json_slot<U8>(in, value.into);
+            return read_json_slot<U8>(in, value.into, seen[7]);
         }
         if (key == "8") {
-            return read_json_encoded_slot<U8>(in, value.into);
+            return read_json_encoded_slot<U8>(in, value.into, seen[7]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::names::FunctionNames>::validate(Bytes bytes) {
@@ -433,10 +474,7 @@ inline std::strong_ordering Type<::messages::names::FunctionNames>::compare(cons
     };
     const std::optional<FieldLens<8>> a_lens = lens(a);
     const std::optional<FieldLens<8>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.default_, a.new_, a.validate, a.as_bytes, a.unknown_fields_, a.encode_to_vec, a.min, a.into, a.unknown_fields), std::tie(b.default_, b.new_, b.validate, b.as_bytes, b.unknown_fields_, b.encode_to_vec, b.min, b.into, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<U8>(a.default_, b.default_);
@@ -467,47 +505,83 @@ inline std::strong_ordering Type<::messages::names::FunctionNames>::compare(cons
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.default_, a.new_, a.validate, a.as_bytes, a.unknown_fields_, a.encode_to_vec, a.min, a.into, a.unknown_fields), std::tie(b.default_, b.new_, b.validate, b.as_bytes, b.unknown_fields_, b.encode_to_vec, b.min, b.into, b.unknown_fields));
 }
 
 inline Error Type<::messages::names::FunctionNames>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.default_) {
-        if (const Error error = measure_source<U8>(*value.default_, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.default_, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.new_) {
-        if (const Error error = measure_source<U8>(*value.new_, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.new_, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.validate) {
-        if (const Error error = measure_source<U8>(*value.validate, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.validate, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.as_bytes) {
-        if (const Error error = measure_source<U8>(*value.as_bytes, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.as_bytes, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.unknown_fields_) {
-        if (const Error error = measure_source<U8>(*value.unknown_fields_, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.unknown_fields_, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.encode_to_vec) {
-        if (const Error error = measure_source<U8>(*value.encode_to_vec, size.add(6)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.encode_to_vec, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(6, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.min) {
-        if (const Error error = measure_source<U8>(*value.min, size.add(7)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.min, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(7, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.into) {
-        if (const Error error = measure_source<U8>(*value.into, size.add(8)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U8>(*value.into, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(8, field_len); error != Error::None) {
             return error;
         }
     }

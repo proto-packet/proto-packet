@@ -119,9 +119,10 @@ inline Error Type<::structs::optional_fields::NamedFields>::write_json(JsonWrite
 
 inline Error Type<::structs::optional_fields::NamedFields>::read_json(JsonReader& in, Value& value) {
     value.one.reset();
+    std::array<bool, 1> seen = {};
     return read_object(in, [&](std::string_view key) {
         if (key == "one") {
-            return read_json_slot<Type<::structs::optional_fields::GeneralFields>>(in, value.one);
+            return read_json_slot<Type<::structs::optional_fields::GeneralFields>>(in, value.one, seen[0]);
         }
         return in.skip();
     });

@@ -120,27 +120,47 @@ namespace proto_packet::codec {
 inline Error Type<::messages::versions::VersionTwo>::measure(const Value& value, std::size_t& len) {
     MessageSize size;
     if (value.is_new) {
-        if (const Error error = measure_value<Bool>(*value.is_new, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<Bool>(*value.is_new, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.id) {
-        if (const Error error = measure_value<U32>(*value.id, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<U32>(*value.id, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.score) {
-        if (const Error error = measure_value<F32>(*value.score, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<F32>(*value.score, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.name) {
-        if (const Error error = measure_value<String>(*value.name, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<String>(*value.name, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.notes) {
-        if (const Error error = measure_value<List<String>>(*value.notes, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_value<List<String>>(*value.notes, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }
@@ -257,39 +277,48 @@ inline Error Type<::messages::versions::VersionTwo>::read_json(JsonReader& in, V
     value.name.reset();
     value.notes.reset();
     value.unknown_fields.clear();
-    return read_object(in, [&](std::string_view key) {
+    std::array<bool, 5> seen = {};
+    std::vector<UnknownField> unknown;
+    const Error error = read_object(in, [&](std::string_view key) {
         if (key == "is_new") {
-            return read_json_slot<Bool>(in, value.is_new);
+            return read_json_slot<Bool>(in, value.is_new, seen[0]);
         }
         if (key == "1") {
-            return read_json_encoded_slot<Bool>(in, value.is_new);
+            return read_json_encoded_slot<Bool>(in, value.is_new, seen[0]);
         }
         if (key == "id") {
-            return read_json_slot<U32>(in, value.id);
+            return read_json_slot<U32>(in, value.id, seen[1]);
         }
         if (key == "2") {
-            return read_json_encoded_slot<U32>(in, value.id);
+            return read_json_encoded_slot<U32>(in, value.id, seen[1]);
         }
         if (key == "score") {
-            return read_json_slot<F32>(in, value.score);
+            return read_json_slot<F32>(in, value.score, seen[2]);
         }
         if (key == "3") {
-            return read_json_encoded_slot<F32>(in, value.score);
+            return read_json_encoded_slot<F32>(in, value.score, seen[2]);
         }
         if (key == "name") {
-            return read_json_slot<String>(in, value.name);
+            return read_json_slot<String>(in, value.name, seen[3]);
         }
         if (key == "4") {
-            return read_json_encoded_slot<String>(in, value.name);
+            return read_json_encoded_slot<String>(in, value.name, seen[3]);
         }
         if (key == "notes") {
-            return read_json_slot<List<String>>(in, value.notes);
+            return read_json_slot<List<String>>(in, value.notes, seen[4]);
         }
         if (key == "5") {
-            return read_json_encoded_slot<List<String>>(in, value.notes);
+            return read_json_encoded_slot<List<String>>(in, value.notes, seen[4]);
         }
-        return read_json_unknown_field(in, key, value.unknown_fields);
+        return read_json_unknown_field(in, key, unknown);
     });
+    if (error != Error::None) {
+        return error;
+    }
+    if (!value.unknown_fields.assign_unsorted(std::move(unknown))) {
+        return Error::RepeatedField;
+    }
+    return Error::None;
 }
 
 inline Error Type<::messages::versions::VersionTwo>::validate(Bytes bytes) {
@@ -323,10 +352,7 @@ inline std::strong_ordering Type<::messages::versions::VersionTwo>::compare(cons
     };
     const std::optional<FieldLens<5>> a_lens = lens(a);
     const std::optional<FieldLens<5>> b_lens = lens(b);
-    if (!a_lens || !b_lens) {
-        return compare_unmeasured<Type>(a, b, std::tie(a.is_new, a.id, a.score, a.name, a.notes, a.unknown_fields), std::tie(b.is_new, b.id, b.score, b.name, b.notes, b.unknown_fields));
-    }
-    return compare_messages(tags, *a_lens, a.unknown_fields, *b_lens, b.unknown_fields, [&](std::size_t index) {
+    const std::optional<std::strong_ordering> order = compare_messages(tags, a_lens, a.unknown_fields, b_lens, b.unknown_fields, [&](std::size_t index) {
         switch (index) {
             case 0: {
                 return compare_field<Bool>(a.is_new, b.is_new);
@@ -348,32 +374,56 @@ inline std::strong_ordering Type<::messages::versions::VersionTwo>::compare(cons
             }
         }
     });
+    if (order) {
+        return *order;
+    }
+    return compare_each(std::tie(a.is_new, a.id, a.score, a.name, a.notes, a.unknown_fields), std::tie(b.is_new, b.id, b.score, b.name, b.notes, b.unknown_fields));
 }
 
 inline Error Type<::messages::versions::VersionTwo>::measure(const Builder& value, std::size_t& len) {
     MessageSize size;
     if (value.is_new) {
-        if (const Error error = measure_source<Bool>(*value.is_new, size.add(1)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<Bool>(*value.is_new, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(1, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.id) {
-        if (const Error error = measure_source<U32>(*value.id, size.add(2)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<U32>(*value.id, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(2, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.score) {
-        if (const Error error = measure_source<F32>(*value.score, size.add(3)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<F32>(*value.score, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(3, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.name) {
-        if (const Error error = measure_source<String>(*value.name, size.add(4)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<String>(*value.name, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(4, field_len); error != Error::None) {
             return error;
         }
     }
     if (value.notes) {
-        if (const Error error = measure_source<List<String>>(*value.notes, size.add(5)); error != Error::None) {
+        std::size_t field_len = 0;
+        if (const Error error = measure_source<List<String>>(*value.notes, field_len); error != Error::None) {
+            return error;
+        }
+        if (const Error error = size.add(5, field_len); error != Error::None) {
             return error;
         }
     }

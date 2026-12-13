@@ -195,7 +195,7 @@ inline Error Type<::structs::layout::FlagHolder>::read_json(JsonReader& in, Valu
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<3>(seen);
 }
 
 inline Error Type<::structs::layout::FlagHolder>::validate_fixed(const std::uint8_t* p) {

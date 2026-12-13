@@ -458,7 +458,7 @@ inline Error Type<::structs::fields::IntegerFields>::read_json(JsonReader& in, V
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<10>(seen);
 }
 
 inline Error Type<::structs::fields::IntegerFields>::validate_fixed(const std::uint8_t* p) {

@@ -154,7 +154,7 @@ inline Error Type<::numbers::probabilities::Odds>::read_json(JsonReader& in, Val
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::numbers::probabilities::Odds>::validate_fixed(const std::uint8_t* p) {

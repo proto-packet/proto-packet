@@ -160,7 +160,7 @@ inline Error Type<::boxing::Link>::read_json(JsonReader& in, Value& value, int l
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<2>(seen);
 }
 
 inline Error Type<::boxing::Link>::validate(Bytes bytes, int levels) {

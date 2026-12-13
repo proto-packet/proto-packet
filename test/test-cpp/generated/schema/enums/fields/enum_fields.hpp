@@ -233,13 +233,13 @@ inline Error Type<::enums::fields::EnumFields>::write_json(JsonWriter& out, cons
 
 inline Error Type<::enums::fields::EnumFields>::read_json(JsonReader& in, Value& value) {
     value.two.reset();
-    std::array<bool, 3> seen = {};
+    std::array<bool, 4> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "one") {
             return read_json_field<Enum<::enums::colors::Color>>(in, value.one, seen[0]);
         }
         if (key == "two") {
-            return read_json_slot<Enum<::enums::colors::Color>>(in, value.two);
+            return read_json_slot<Enum<::enums::colors::Color>>(in, value.two, seen[3]);
         }
         if (key == "three") {
             return read_json_field<U8>(in, value.three, seen[1]);
@@ -252,7 +252,7 @@ inline Error Type<::enums::fields::EnumFields>::read_json(JsonReader& in, Value&
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<3>(seen);
 }
 
 inline Error Type<::enums::fields::EnumFields>::validate_fixed(const std::uint8_t* p) {

@@ -334,30 +334,22 @@ static void *pp_copy_to_arena(pp_json_reader *r, const void *bytes, size_t len) 
 
 /* Skipping */
 
-/** The state of a skip of a value: where it is in the arrays & objects it is in. */
+/** The most nested arrays and objects allowed while skipping an unknown JSON value. */
+#define PP_JSON_MAX_SKIP_DEPTH 128
+
+/** The state of a skip of a value, tracking nested arrays and objects. */
 typedef struct pp_skipper {
-    char local[64];
-    char *stack;
+    char stack[PP_JSON_MAX_SKIP_DEPTH];
     size_t len;
-    size_t capacity;
 } pp_skipper;
 
 /** Pushes the `close` character of an array or an object to the stack of the `s`. */
-static bool pp_skipper_push(pp_skipper *s, char close) {
-    if (s->len == s->capacity) {
-        char *stack = malloc(2 * s->capacity);
-        if (stack == NULL) {
-            return false;
-        }
-        memcpy(stack, s->stack, s->len);
-        if (s->stack != s->local) {
-            free(s->stack);
-        }
-        s->stack = stack;
-        s->capacity *= 2;
+static pp_error pp_skipper_push(pp_skipper *s, char close) {
+    if (s->len == sizeof s->stack) {
+        return PP_ERROR_NESTED_TOO_DEEP;
     }
     s->stack[s->len++] = close;
-    return true;
+    return PP_OK;
 }
 
 /** Scans a JSON number at the reader. */
@@ -380,18 +372,21 @@ static pp_error pp_skip_item(pp_json_reader *r, pp_skipper *s, bool *is_open) {
             return pp_eat_literal(r, "null", 4);
         case '[':
         case '{':
+            if (s->len == sizeof s->stack) {
+                return PP_ERROR_NESTED_TOO_DEEP;
+            }
             r->p++;
             if (pp_eat(r, c == '[' ? ']' : '}')) {
                 return PP_OK;
             }
             *is_open = true;
-            return pp_skipper_push(s, c == '[' ? ']' : '}') ? PP_OK : PP_ERROR_OUT_OF_MEMORY;
+            return pp_skipper_push(s, c == '[' ? ']' : '}');
         default:
             return pp_scan_number(r, &number);
     }
 }
 
-/** Skips the key of an object & the `:` after it. */
+/** Skips the key of an object and the `:` after it. */
 static pp_error pp_skip_key(pp_json_reader *r) {
     size_t len;
     if (pp_peek(r) != '"') {
@@ -401,12 +396,10 @@ static pp_error pp_skip_key(pp_json_reader *r) {
     return error != PP_OK || pp_eat(r, ':') ? error : PP_ERROR_JSON_SYNTAX;
 }
 
-/** Skips the value at the reader with no limit on its depth, as serde_json does. */
+/** Skips the value at the reader up to the maximum skip depth. */
 static pp_error pp_skip_value(pp_json_reader *r) {
     pp_skipper s;
-    s.stack = s.local;
     s.len = 0;
-    s.capacity = sizeof s.local;
     bool is_open;
     pp_error error = pp_skip_item(r, &s, &is_open);
     if (error == PP_OK && is_open && s.stack[0] == '}') {
@@ -429,9 +422,6 @@ static pp_error pp_skip_value(pp_json_reader *r) {
         }
         error = pp_eat(r, close) ? PP_OK : PP_ERROR_JSON_SYNTAX;
         s.len--;
-    }
-    if (s.stack != s.local) {
-        free(s.stack);
     }
     return error;
 }
@@ -608,6 +598,9 @@ static pp_error pp_read_float(pp_json_reader *r, bool is_f32, void *out) {
         float f = (float)value;
         if (isinf(f) && !isinf(value)) {
             return PP_ERROR_JSON_VALUE;
+        }
+        if (f == 0) {
+            f = 0.0F;
         }
         memcpy(out, &f, sizeof f);
     } else {
@@ -860,18 +853,33 @@ static pp_error pp_read_elements(
 
 /** Reads the bytes of a list or an array of `u8` values, which is base 64. */
 static pp_error pp_read_byte_list(pp_json_reader *r, const pp_type *type, void *out) {
+    if (type->kind == PP_KIND_ARRAY) {
+        const char *text;
+        size_t text_len;
+        pp_error error = pp_read_string(r, &text, &text_len);
+        if (error != PP_OK) {
+            return error;
+        }
+        size_t expected = PP_INFO(pp_array_info, type)->len;
+        size_t groups = expected / 3 + (expected % 3 != 0 ? 1 : 0);
+        if (groups > SIZE_MAX / 4 || text_len != groups * 4) {
+            return PP_ERROR_JSON_VALUE;
+        }
+        uint8_t *decoded = (uint8_t *)r->scratch;
+        size_t len = 0;
+        if (!pp_base64_decode(text, text_len, decoded, &len) || len != expected) {
+            return PP_ERROR_JSON_VALUE;
+        }
+        if (len > 0) {
+            memcpy(out, decoded, len);
+        }
+        return PP_OK;
+    }
     const uint8_t *bytes;
     size_t len;
     pp_error error = pp_read_base64(r, &bytes, &len);
     if (error != PP_OK) {
         return error;
-    }
-    if (type->kind == PP_KIND_ARRAY) {
-        if (len != PP_INFO(pp_array_info, type)->len) {
-            return PP_ERROR_JSON_VALUE;
-        }
-        memcpy(out, bytes, len);
-        return PP_OK;
     }
     pp_list_layout list = {len == 0 ? NULL : pp_copy_to_arena(r, bytes, len), len};
     memcpy(out, &list, sizeof list);
@@ -1140,20 +1148,18 @@ static pp_error pp_see_field(pp_seen_fields *seen, size_t index) {
 /**
  * Reads the value of the optional field of the option `type`, unless it is `null` for none.
  *
- * - The value of an optional field of an optional type is `null` for a present field of none.
- * - The `is_present` checks if the field was read before, which is a repeated field.
+ * The value of an optional field of an optional type is `null` for a present field of none.
  */
 static pp_error pp_read_optional_field(
     pp_json_reader *r,
     const pp_type *type,
     int levels,
-    bool is_present,
     void *out
 ) {
     if (!pp_is_optional(PP_INFO(pp_option_info, type)->base) && pp_peek(r) == 'n') {
         return pp_eat_literal(r, "null", 4);
     }
-    return is_present ? PP_ERROR_JSON_REPEATED : pp_read_present(r, type, levels, out);
+    return pp_read_present(r, type, levels, out);
 }
 
 /** Reads the value of the field with the `key` of a struct, or skips it for an unknown key. */
@@ -1171,14 +1177,15 @@ static pp_error pp_read_struct_field(
         if (!pp_is_name(key, len, field->name)) {
             continue;
         }
+        pp_error error = pp_see_field(seen, i);
+        if (error != PP_OK) {
+            return error;
+        }
         uint8_t *at = (uint8_t *)out + field->offset;
         if (field->presence == PP_PRESENCE_REQUIRED) {
-            pp_error error = pp_see_field(seen, i);
-            return error != PP_OK ? error : pp_read_value(r, field->type, levels, at);
+            return pp_read_value(r, field->type, levels, at);
         }
-        const void *base;
-        bool is_present = pp_option_get(field->type, at, &base);
-        return pp_read_optional_field(r, field->type, levels, is_present, at);
+        return pp_read_optional_field(r, field->type, levels, at);
     }
     return pp_skip_value(r);
 }
@@ -1303,6 +1310,7 @@ static pp_error pp_read_message_field(
     const char *key,
     size_t len,
     int levels,
+    pp_seen_fields *seen,
     pp_json_elements *unknown,
     void *out
 ) {
@@ -1319,14 +1327,14 @@ static pp_error pp_read_message_field(
         return pp_read_unknown_field(r, tag, unknown);
     }
     const pp_message_field *known = field != NULL ? field : by_tag;
-    uint8_t *at = (uint8_t *)out + known->offset;
-    const void *base;
-    bool is_present = pp_option_get(known->type, at, &base);
-    if (field != NULL) {
-        return pp_read_optional_field(r, known->type, levels, is_present, at);
+    size_t index = (size_t)(known - info->fields);
+    pp_error error = pp_see_field(seen, index);
+    if (error != PP_OK) {
+        return error;
     }
-    if (is_present) {
-        return PP_ERROR_JSON_REPEATED;
+    uint8_t *at = (uint8_t *)out + known->offset;
+    if (field != NULL) {
+        return pp_read_optional_field(r, known->type, levels, at);
     }
     void *target = pp_option_present(known->type, at, r->arena);
     const pp_type *member = PP_INFO(pp_option_info, known->type)->base;
@@ -1340,7 +1348,7 @@ static int pp_compare_tags(const void *a, const void *b) {
     return (a_tag > b_tag) - (a_tag < b_tag);
 }
 
-/** Sorts the unknown fields of a message by tag number, & moves them to the arena. */
+/** Sorts the unknown fields of a message by tag number, and moves them to the arena. */
 static pp_error pp_store_unknown_fields(pp_json_reader *r, pp_json_elements *unknown, void *out) {
     if (unknown->count > 1) {
         qsort(unknown->data, unknown->count, sizeof(pp_unknown_field), pp_compare_tags);
@@ -1359,6 +1367,13 @@ static pp_error pp_read_message(pp_json_reader *r, const pp_type *type, int leve
         return PP_ERROR_NESTED_TOO_DEEP;
     }
     const pp_message_info *info = PP_INFO(pp_message_info, type);
+    pp_seen_fields seen;
+    size_t words = (info->count + 63) / 64;
+    memset(seen.local, 0, sizeof seen.local);
+    seen.bits = words <= 4 ? seen.local : calloc(words, sizeof(uint64_t));
+    if (seen.bits == NULL) {
+        return PP_ERROR_OUT_OF_MEMORY;
+    }
     pp_json_elements unknown = {NULL, 0, 0, sizeof(pp_unknown_field)};
     pp_error error = pp_enter(r, '{');
     bool first = true;
@@ -1370,7 +1385,7 @@ static pp_error pp_read_message(pp_json_reader *r, const pp_type *type, int leve
             size_t len;
             error = pp_read_key(r, &key, &len);
             error = error == PP_OK
-                ? pp_read_message_field(r, info, key, len, levels - 1, &unknown, out)
+                ? pp_read_message_field(r, info, key, len, levels - 1, &seen, &unknown, out)
                 : error;
         }
     }
@@ -1378,6 +1393,9 @@ static pp_error pp_read_message(pp_json_reader *r, const pp_type *type, int leve
         error = pp_store_unknown_fields(r, &unknown, (uint8_t *)out + info->unknown_offset);
     }
     free(unknown.data);
+    if (seen.bits != seen.local) {
+        free(seen.bits);
+    }
     return error;
 }
 

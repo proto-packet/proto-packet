@@ -76,8 +76,10 @@ static void test_json_keys(void) {
     support_check_json(type, "{\"2\":\"BwAAAA==\"}", "{\"id\":7}");
     support_check_json(type, "{\"9\":\"\",\"7\":\"AQ==\"}", "{\"7\":\"AQ==\",\"9\":\"\"}");
     support_check_json(type, "{\"other\":[1,{\"a\":null}],\"02\":1,\"0\":2,\"65536\":3}", "{}");
-    support_check_json(type, "{\"id\":7,\"id\":null}", "{\"id\":7}");
-    support_check_json(type, "{\"id\":null,\"id\":7}", "{\"id\":7}");
+    support_check_json_error(type, "{\"id\":7,\"id\":null}", PP_ERROR_JSON_REPEATED);
+    support_check_json_error(type, "{\"id\":null,\"id\":7}", PP_ERROR_JSON_REPEATED);
+    support_check_json_error(type, "{\"id\":null,\"id\":null}", PP_ERROR_JSON_REPEATED);
+    support_check_json_error(type, "{\"id\":null,\"2\":\"BwAAAA==\"}", PP_ERROR_JSON_REPEATED);
     support_check_json_error(type, "{\"id\":7,\"2\":\"BwAAAA==\"}", PP_ERROR_JSON_REPEATED);
     support_check_json_error(type, "{\"id\":7,\"id\":8}", PP_ERROR_JSON_REPEATED);
     support_check_json_error(type, "{\"7\":\"AQ==\",\"7\":\"AQ==\"}", PP_ERROR_JSON_REPEATED);
@@ -105,6 +107,13 @@ static void test_tags(void) {
         "00000000000000000000",
         PP_ERROR_INVALID_MESSAGE
     );
+    // high_count > 65535 - 64 is rejected as invalid message before checking header length
+    support_check_decode_error(
+        &test_messages_tags_EdgeTags_type,
+        "c0ff0000000000000000",
+        PP_ERROR_INVALID_MESSAGE
+    );
+    CHECK_ERROR(pp_compare(&test_messages_tags_EdgeTags_type, &tags, &tags, NULL), PP_ERROR_NULL);
 }
 
 /** A field named like a C keyword or the unknown fields has a `_` in C, & its name in JSON. */

@@ -161,20 +161,20 @@ inline Error Type<::structs::layout::Flags>::write_json(JsonWriter& out, const V
 
 inline Error Type<::structs::layout::Flags>::read_json(JsonReader& in, Value& value) {
     value.count.reset();
-    std::array<bool, 1> seen = {};
+    std::array<bool, 2> seen = {};
     const Error error = read_object(in, [&](std::string_view key) {
         if (key == "set") {
             return read_json_field<Bool>(in, value.set, seen[0]);
         }
         if (key == "count") {
-            return read_json_slot<U8>(in, value.count);
+            return read_json_slot<U8>(in, value.count, seen[1]);
         }
         return in.skip();
     });
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::structs::layout::Flags>::validate_fixed(const std::uint8_t* p) {

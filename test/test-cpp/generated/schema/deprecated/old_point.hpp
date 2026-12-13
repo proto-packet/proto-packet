@@ -118,7 +118,7 @@ inline Error Type<::deprecated::OldPoint>::read_json(JsonReader& in, Value& valu
     if (error != Error::None) {
         return error;
     }
-    return check_seen(seen);
+    return check_seen<1>(seen);
 }
 
 inline Error Type<::deprecated::OldPoint>::validate_fixed(const std::uint8_t* p) {

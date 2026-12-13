@@ -16,6 +16,9 @@
 extern "C" {
 #endif
 
+/** The most bytes of the body of a response, when the transport doesn't set its own limit. */
+#define PP_CURL_RESPONSE_LIMIT ((size_t)64 << 20)
+
 /** A transport that calls the services of a server over HTTP. */
 typedef struct pp_curl_transport {
     /** The URL of the services. (ex: `https://example.com/api`) */
@@ -30,13 +33,16 @@ typedef struct pp_curl_transport {
     /**
      * The handle of every call, or `NULL` for a new handle for each call.
      *
-     * - A handle keeps its connection for the next call, & has the options the program set.
+     * - A handle keeps its connection for the next call, and has the options the program set.
      * - A handle makes one call at a time.
      */
     CURL *handle;
 
-    /** The format of the requests & the responses, which is binary when it is left out. */
+    /** The format of the requests and the responses, which is binary when it is left out. */
     pp_format format;
+
+    /** The most bytes of the body of a response, or 0 for `PP_CURL_RESPONSE_LIMIT`. */
+    size_t max_response_bytes;
 } pp_curl_transport;
 
 /**
