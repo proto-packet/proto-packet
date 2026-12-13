@@ -31,6 +31,10 @@ public ref struct MessageReader
         }
         Check.AtLeast(source, MessageWriter.HighTagsOffset);
         int high = BinaryPrimitives.ReadUInt16LittleEndian(source);
+        if (high > ushort.MaxValue - MessageWriter.BitTags)
+        {
+            throw new PacketException(PacketError.InvalidMessage);
+        }
         _bits = BinaryPrimitives.ReadUInt64LittleEndian(source[2..]);
         _low = BitOperations.PopCount(_bits);
         _count = _low + high;

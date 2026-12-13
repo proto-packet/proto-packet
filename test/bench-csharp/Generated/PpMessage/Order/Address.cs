@@ -387,7 +387,7 @@ public readonly struct AddressCodec : global::ProtoPacket.Codecs.IRefCodec<globa
         global::ProtoPacket.Codecs.JsonField<string> field1 = default;
         global::ProtoPacket.Codecs.JsonField<string> field2 = default;
         global::ProtoPacket.Codecs.JsonField<string> field3 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("street"u8))
@@ -439,7 +439,7 @@ public readonly struct AddressCodec : global::ProtoPacket.Codecs.IRefCodec<globa
             City = field1.IsSet ? field1.Value : null,
             Zip = field2.IsSet ? field2.Value : null,
             Country = field3.IsSet ? field3.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

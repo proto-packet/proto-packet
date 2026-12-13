@@ -394,7 +394,7 @@ public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.IRefCodec
         global::ProtoPacket.Codecs.JsonField<global::System.Guid?> field1 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Text.Rune?> field2 = default;
         global::ProtoPacket.Codecs.JsonField<string?> field3 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("one"u8))
@@ -446,7 +446,7 @@ public readonly struct GeneralFieldsCodec : global::ProtoPacket.Codecs.IRefCodec
             Two = field1.Option,
             Three = field2.Option,
             Four = field3.Option,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

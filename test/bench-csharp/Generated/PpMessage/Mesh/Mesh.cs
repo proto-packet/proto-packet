@@ -298,7 +298,7 @@ public readonly struct MeshCodec : global::ProtoPacket.Codecs.IRefCodec<global::
         levels = global::ProtoPacket.Codecs.Codec.Below(levels);
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpMessage.Mesh_.Triangle>> field0 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("triangles"u8))
@@ -326,7 +326,7 @@ public readonly struct MeshCodec : global::ProtoPacket.Codecs.IRefCodec<global::
         return new global::ProtoPacket.Bench.PpMessage.Mesh_.Mesh
         {
             Triangles = field0.IsSet ? field0.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

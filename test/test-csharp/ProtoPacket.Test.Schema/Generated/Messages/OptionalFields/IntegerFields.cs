@@ -586,7 +586,7 @@ public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.IRefCodec
         global::ProtoPacket.Codecs.JsonField<int?> field7 = default;
         global::ProtoPacket.Codecs.JsonField<long?> field8 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Int128?> field9 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("one"u8))
@@ -686,7 +686,7 @@ public readonly struct IntegerFieldsCodec : global::ProtoPacket.Codecs.IRefCodec
             Eight = field7.Option,
             Nine = field8.Option,
             Ten = field9.Option,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

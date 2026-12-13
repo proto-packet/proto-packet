@@ -477,7 +477,7 @@ public readonly struct SummaryCodec : global::ProtoPacket.Codecs.IRefCodec<globa
         global::ProtoPacket.Codecs.JsonField<uint> field4 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Bench.PpMessage.Pipeline.Kind> field5 = default;
         global::ProtoPacket.Codecs.JsonField<string> field6 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("id"u8))
@@ -553,7 +553,7 @@ public readonly struct SummaryCodec : global::ProtoPacket.Codecs.IRefCodec<globa
             Count = field4.IsSet ? field4.Value : null,
             Kind = field5.IsSet ? field5.Value : null,
             Region = field6.IsSet ? field6.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

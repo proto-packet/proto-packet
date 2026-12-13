@@ -44,6 +44,13 @@ public sealed class HttpReply
     public byte[] Body { get; }
 
     /// <summary>
+    /// Gets the value of the <c>Allow</c> header, or <c>null</c> if none.
+    /// </summary>
+    public string? Allow => StatusCode == ServiceErrorReason.MethodNotAllowed.StatusCode
+        ? "POST"
+        : null;
+
+    /// <summary>
     /// Gets the exception that the reply answers with a <c>500</c>, for the server to log.
     /// </summary>
     /// <remarks>

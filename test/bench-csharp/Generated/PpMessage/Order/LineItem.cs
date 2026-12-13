@@ -417,7 +417,7 @@ public readonly struct LineItemCodec : global::ProtoPacket.Codecs.IRefCodec<glob
         global::ProtoPacket.Codecs.JsonField<uint> field2 = default;
         global::ProtoPacket.Codecs.JsonField<long> field3 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field4 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("sku"u8))
@@ -477,7 +477,7 @@ public readonly struct LineItemCodec : global::ProtoPacket.Codecs.IRefCodec<glob
             Quantity = field2.IsSet ? field2.Value : null,
             UnitPrice = field3.IsSet ? field3.Value : null,
             Discount = field4.IsSet ? field4.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

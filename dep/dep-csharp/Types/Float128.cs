@@ -259,7 +259,7 @@ public readonly struct Float128 : IEquatable<Float128>, IComparable<Float128>
     /// <item>The text is a decimal number, <c>NaN</c>, <c>Infinity</c> or <c>-Infinity</c>.</item>
     /// <item>The float is the nearest to the number, with ties to even.</item>
     /// <item>A number past the largest float is infinite.</item>
-    /// <item>A number with more than 1000 significant digits is rejected.</item>
+    /// <item>Trailing digits past full precision fold into a sticky digit.</item>
     /// </list>
     /// </remarks>
     /// <exception cref="FormatException">The text isn't a float.</exception>

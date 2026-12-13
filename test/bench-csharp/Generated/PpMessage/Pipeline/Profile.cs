@@ -747,7 +747,7 @@ public readonly struct ProfileCodec : global::ProtoPacket.Codecs.IRefCodec<globa
         global::ProtoPacket.Codecs.JsonField<string> field13 = default;
         global::ProtoPacket.Codecs.JsonField<string> field14 = default;
         global::ProtoPacket.Codecs.JsonField<bool> field15 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("id"u8))
@@ -895,7 +895,7 @@ public readonly struct ProfileCodec : global::ProtoPacket.Codecs.IRefCodec<globa
             Referrer = field13.IsSet ? field13.Value : null,
             Lang = field14.IsSet ? field14.Value : null,
             Active = field15.IsSet ? field15.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

@@ -37,7 +37,24 @@ public readonly struct ArrayCodec<T, TCodec, TLength> : ICodec<T[]>
     /// <inheritdoc/>
     public static T[] Read(ReadOnlySpan<byte> source, int levels)
     {
-        T[] value = new T[TLength.Length];
+        int count = TLength.Length;
+        if (TCodec.IsBit)
+        {
+            Check.Exact(source, (int)(((long)count + 7) / 8));
+        }
+        else if (TCodec.Size >= 0)
+        {
+            Check.Exact(source, (int)Math.Min((long)TCodec.Size * count, int.MaxValue));
+        }
+        else if (count == 0)
+        {
+            Check.Exact(source, 0);
+        }
+        else
+        {
+            Ends.Validate(source, count);
+        }
+        T[] value = new T[count];
         Elements.ReadArray<T, TCodec>(source, value, levels);
         return value;
     }
@@ -70,12 +87,22 @@ public readonly struct ArrayCodec<T, TCodec, TLength> : ICodec<T[]>
     /// <inheritdoc/>
     public static T[] ReadJson(ref Utf8JsonReader reader, int levels)
     {
-        List<T> value = new List<T>(TLength.Length);
-        Elements.ReadJson<T, TCodec>(ref reader, value, levels);
-        if (value.Count != TLength.Length)
+        JsonRead.StartArray(ref reader);
+        int expected = TLength.Length;
+        List<T> value = new List<T>(Math.Min(expected, 16));
+        while (JsonRead.NextElement(ref reader))
+        {
+            if (value.Count >= expected)
+            {
+                throw PacketException.Json(
+                    $"expected an array of {expected} elements, got more");
+            }
+            value.Add(TCodec.ReadJson(ref reader, levels));
+        }
+        if (value.Count != expected)
         {
             throw PacketException.Json(
-                $"expected an array of {TLength.Length} elements, got {value.Count}");
+                $"expected an array of {expected} elements, got {value.Count}");
         }
         return value.ToArray();
     }

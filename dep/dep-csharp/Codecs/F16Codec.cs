@@ -1,7 +1,5 @@
 using System;
 using System.Buffers.Binary;
-using System.Globalization;
-using System.Numerics;
 using System.Text.Json;
 
 namespace ProtoPacket.Codecs;
@@ -91,10 +89,7 @@ public readonly struct F16Codec : ICodec<Half>
     /// Gets the shortest <c>f64</c> that is read back as the <paramref name="value"/>. (ex: <c>0.1</c>)
     /// </summary>
     /// <remarks>
-    /// <list type="bullet">
-    /// <item>It is the value of the shortest decimal of the value, as Rust finds it.</item>
-    /// <item>The decimal of each count of digits is rounded with ties to even.</item>
-    /// </list>
+    /// It uses the exact IEEE 754 rounding interval so asymmetric powers of 2 stay minimal.
     /// </remarks>
     public static double ToShortestDouble(Half value)
     {
@@ -104,15 +99,104 @@ public readonly struct F16Codec : ICodec<Half>
             return exact;
         }
         ushort bits = Bits(value);
-        for (int digits = 1; digits <= 5; digits++)
+        ushort magBits = (ushort)(bits & 0x7FFF);
+        bool isEven = (magBits & 1) == 0;
+        int expField = magBits >> 10;
+        ulong frac = (ulong)(magBits & 0x03FF);
+        (ulong sig, int bitExp) = expField == 0
+            ? (frac, 1 - 15 - 10)
+            : (frac | (1UL << 10), expField - 15 - 10);
+        bool asymmetric = expField > 1 && frac == 0;
+        (UInt128 rVal, UInt128 dLo, UInt128 dHi, int commonExp) = asymmetric
+            ? ((UInt128)sig << 2, UInt128.One, (UInt128)2, bitExp - 2)
+            : ((UInt128)sig << 1, UInt128.One, UInt128.One, bitExp - 1);
+
+        UInt128 s = UInt128.One;
+        if (commonExp >= 0)
         {
-            double shortest = Round(exact, digits);
-            if (Bits((Half)shortest) == bits)
+            rVal <<= commonExp;
+            dLo <<= commonExp;
+            dHi <<= commonExp;
+        }
+        else
+        {
+            s <<= -commonExp;
+        }
+
+        int k = 0;
+        UInt128 hi = rVal + dHi;
+        while (hi > 10 * s || (isEven && hi == 10 * s))
+        {
+            s *= 10;
+            k++;
+        }
+        while (hi < s || (!isEven && hi == s))
+        {
+            rVal *= 10;
+            dLo *= 10;
+            dHi *= 10;
+            hi = rVal + dHi;
+            k--;
+        }
+
+        ulong digits = 0;
+        while (true)
+        {
+            ulong digit = (ulong)(rVal / s);
+            rVal %= s;
+            bool lowOk = isEven ? rVal <= dLo : rVal < dLo;
+            bool highOk = isEven ? rVal + dHi >= s : rVal + dHi > s;
+            if (!lowOk && !highOk)
             {
-                return shortest;
+                digits = digits * 10 + digit;
+                rVal *= 10;
+                dLo *= 10;
+                dHi *= 10;
+                k--;
+            }
+            else if (lowOk && !highOk)
+            {
+                digits = digits * 10 + digit;
+                break;
+            }
+            else if (!lowOk && highOk)
+            {
+                digits = digits * 10 + digit + 1;
+                break;
+            }
+            else
+            {
+                int cmp = (rVal * 2).CompareTo(s);
+                ulong chosen = cmp < 0 ? digit : cmp > 0 ? digit + 1 : digit + (digit & 1);
+                digits = digits * 10 + chosen;
+                break;
             }
         }
-        return exact;
+
+        double mag = k >= 0 ? digits * Pow10(k) : digits / Pow10(-k);
+        return (bits & 0x8000) != 0 ? -mag : mag;
+    }
+
+    /// <summary>
+    /// Computes <c>10^exp</c> as a <c>double</c>.
+    /// </summary>
+    private static double Pow10(int exp)
+    {
+        double result = 1.0;
+        double factor = 10.0;
+        while (exp > 0)
+        {
+            if ((exp & 1) != 0)
+            {
+                result *= factor;
+            }
+            exp >>= 1;
+            if (exp > 0)
+            {
+                factor *= factor;
+            }
+        }
+        return result;
     }
 
     /// <summary>
@@ -125,34 +209,5 @@ public readonly struct F16Codec : ICodec<Half>
             return NaNBits;
         }
         return value == Half.Zero ? (ushort)0 : BitConverter.HalfToUInt16Bits(value);
-    }
-
-    /// <summary>
-    /// Rounds the finite <paramref name="value"/> to the <paramref name="digits"/>, with ties to even.
-    /// </summary>
-    /// <remarks>
-    /// The value of an <c>f16</c> is a normal <c>f64</c>, so its decimal is exact.
-    /// </remarks>
-    private static double Round(double value, int digits)
-    {
-        ulong bits = BitConverter.DoubleToUInt64Bits(Math.Abs(value));
-        ulong mantissa = (bits & ((1UL << 52) - 1)) | (1UL << 52);
-        int exponent = (int)(bits >> 52) - 1075;
-        BigInteger number = exponent >= 0
-            ? new BigInteger(mantissa) << exponent
-            : new BigInteger(mantissa) * BigInteger.Pow(5, -exponent);
-        int power = Math.Min(exponent, 0);
-        int drop = number.ToString(CultureInfo.InvariantCulture).Length - digits;
-        if (drop > 0)
-        {
-            BigInteger divisor = BigInteger.Pow(10, drop);
-            BigInteger quotient = BigInteger.DivRem(number, divisor, out BigInteger rest);
-            int half = BigInteger.Compare(rest * 2, divisor);
-            number = half > 0 || (half == 0 && !quotient.IsEven) ? quotient + 1 : quotient;
-            power += drop;
-        }
-        string sign = value < 0 ? "-" : "";
-        string text = string.Create(CultureInfo.InvariantCulture, $"{sign}{number}E{power}");
-        return double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 }

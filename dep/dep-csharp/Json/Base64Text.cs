@@ -11,16 +11,34 @@ namespace ProtoPacket.Codecs;
 public static class Base64Text
 {
     /// <summary>
+    /// Gets the decoded byte length of the UTF-8 base-64 <paramref name="text"/>, or -1 if its length or padding is invalid.
+    /// </summary>
+    public static int DecodedLength(ReadOnlySpan<byte> text)
+    {
+        if (text.Length % 4 != 0)
+        {
+            return -1;
+        }
+        if (text.IsEmpty)
+        {
+            return 0;
+        }
+        int padding = text.EndsWith("=="u8) ? 2 : text.EndsWith("="u8) ? 1 : 0;
+        return text.Length / 4 * 3 - padding;
+    }
+
+    /// <summary>
     /// Decodes the UTF-8 base-64 <paramref name="text"/>, or returns <c>null</c> if it is invalid.
     /// </summary>
     public static byte[]? Decode(ReadOnlySpan<byte> text)
     {
-        if (text.Length % 4 != 0)
+        int decodedLength = DecodedLength(text);
+        if (decodedLength < 0)
         {
             return null;
         }
         int padding = text.EndsWith("=="u8) ? 2 : text.EndsWith("="u8) ? 1 : 0;
-        byte[] bytes = new byte[text.Length / 4 * 3 - padding];
+        byte[] bytes = new byte[decodedLength];
         int target = 0;
         for (int start = 0; start < text.Length; start += 4)
         {

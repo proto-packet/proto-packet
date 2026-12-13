@@ -477,7 +477,7 @@ public readonly struct LogEntryCodec : global::ProtoPacket.Codecs.IRefCodec<glob
         global::ProtoPacket.Codecs.JsonField<ushort> field4 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field5 = default;
         global::ProtoPacket.Codecs.JsonField<string> field6 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("timestamp"u8))
@@ -553,7 +553,7 @@ public readonly struct LogEntryCodec : global::ProtoPacket.Codecs.IRefCodec<glob
             Status = field4.IsSet ? field4.Value : null,
             Size = field5.IsSet ? field5.Value : null,
             UserAgent = field6.IsSet ? field6.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

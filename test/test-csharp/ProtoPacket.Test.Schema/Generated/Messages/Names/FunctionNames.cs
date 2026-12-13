@@ -522,7 +522,7 @@ public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.IRefCodec
         global::ProtoPacket.Codecs.JsonField<byte> field5 = default;
         global::ProtoPacket.Codecs.JsonField<byte> field6 = default;
         global::ProtoPacket.Codecs.JsonField<byte> field7 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("default"u8))
@@ -606,7 +606,7 @@ public readonly struct FunctionNamesCodec : global::ProtoPacket.Codecs.IRefCodec
             EncodeToVec = field5.IsSet ? field5.Value : null,
             Min = field6.IsSet ? field6.Value : null,
             Into = field7.IsSet ? field7.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

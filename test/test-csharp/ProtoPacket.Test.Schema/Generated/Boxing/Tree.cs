@@ -362,7 +362,7 @@ public readonly struct TreeCodec : global::ProtoPacket.Codecs.IRefCodec<global::
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Tree> field1 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Boxing.Tree> field2 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("value"u8))
@@ -406,7 +406,7 @@ public readonly struct TreeCodec : global::ProtoPacket.Codecs.IRefCodec<global::
             Value = field0.IsSet ? field0.Value : null,
             Left = field1.IsSet ? field1.Value : null,
             Right = field2.IsSet ? field2.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

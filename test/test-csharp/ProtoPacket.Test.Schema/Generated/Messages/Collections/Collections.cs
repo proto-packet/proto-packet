@@ -586,7 +586,7 @@ public readonly struct CollectionsCodec : global::ProtoPacket.Codecs.IRefCodec<g
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Messages.Collections_.Entry, global::ProtoPacket.Test.Messages.Collections_.Entry>> field7 = default;
         global::ProtoPacket.Codecs.JsonField<global::ProtoPacket.Test.Messages.Collections_.Entry[]> field8 = default;
         global::ProtoPacket.Codecs.JsonField<global::System.Collections.Generic.SortedSet<global::ProtoPacket.Test.Messages.Collections_.Entry>> field9 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("one"u8))
@@ -686,7 +686,7 @@ public readonly struct CollectionsCodec : global::ProtoPacket.Codecs.IRefCodec<g
             Eight = field7.IsSet ? field7.Value : null,
             Nine = field8.IsSet ? field8.Value : null,
             Ten = field9.IsSet ? field9.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

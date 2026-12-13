@@ -69,12 +69,7 @@ public readonly struct ByteArrayCodec<TLength> : IRefCodec<byte[], ReadOnlyMemor
     /// <inheritdoc/>
     public static byte[] ReadJson(ref Utf8JsonReader reader, int levels)
     {
-        byte[] value = JsonRead.Bytes(ref reader);
-        if (value.Length != TLength.Length)
-        {
-            throw PacketException.Json($"expected {TLength.Length} bytes, got {value.Length}");
-        }
-        return value;
+        return JsonRead.Bytes(ref reader, TLength.Length);
     }
 
     /// <summary>

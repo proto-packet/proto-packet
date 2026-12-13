@@ -17,6 +17,11 @@ namespace ProtoPacket;
 /// </remarks>
 public sealed class Bitset : IEquatable<Bitset>, IComparable<Bitset>, IEnumerable<bool>
 {
+    /// <summary>
+    /// The maximum number of bits a bitset can store without overflowing byte or index arithmetic.
+    /// </summary>
+    internal const int MaxBits = (int.MaxValue / 8) * 8;
+
     private byte[] _bytes;
     private int _count;
 
@@ -131,11 +136,19 @@ public sealed class Bitset : IEquatable<Bitset>, IComparable<Bitset>, IEnumerabl
     /// <summary>
     /// Adds the <paramref name="bit"/> after the last bit.
     /// </summary>
+    /// <exception cref="InvalidOperationException">The bitset has reached its maximum size.</exception>
     public void Add(bool bit)
     {
-        if (_count == _bytes.Length * 8)
+        if (_count >= MaxBits)
         {
-            Array.Resize(ref _bytes, Math.Max(_bytes.Length * 2, 8));
+            throw new InvalidOperationException("a bitset cannot hold more bits");
+        }
+        int requiredBytes = (_count >> 3) + 1;
+        if (requiredBytes > _bytes.Length)
+        {
+            int maxBytes = MaxBits >> 3;
+            int grown = _bytes.Length >= maxBytes / 2 ? maxBytes : Math.Max(_bytes.Length * 2, 8);
+            Array.Resize(ref _bytes, grown);
         }
         _count++;
         this[_count - 1] = bit;
@@ -229,7 +242,7 @@ public sealed class Bitset : IEquatable<Bitset>, IComparable<Bitset>, IEnumerabl
     /// <summary>
     /// Gets the bytes of the bits, without the unused bytes.
     /// </summary>
-    private ReadOnlySpan<byte> Bytes => _bytes.AsSpan(0, (_count + 7) >> 3);
+    private ReadOnlySpan<byte> Bytes => _bytes.AsSpan(0, (_count >> 3) + ((_count & 7) != 0 ? 1 : 0));
 
     /// <summary>
     /// Checks the <paramref name="index"/> is one of the bits.

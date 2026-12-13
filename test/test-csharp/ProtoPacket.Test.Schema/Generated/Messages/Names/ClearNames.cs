@@ -330,7 +330,7 @@ public readonly struct ClearNamesCodec : global::ProtoPacket.Codecs.IRefCodec<gl
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<byte> field0 = default;
         global::ProtoPacket.Codecs.JsonField<byte> field1 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("name"u8))
@@ -366,7 +366,7 @@ public readonly struct ClearNamesCodec : global::ProtoPacket.Codecs.IRefCodec<gl
         {
             Name = field0.IsSet ? field0.Value : null,
             ClearName = field1.IsSet ? field1.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }

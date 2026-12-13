@@ -335,7 +335,7 @@ public readonly struct EdgeTagsCodec : global::ProtoPacket.Codecs.IRefCodec<glob
         global::ProtoPacket.Codecs.JsonRead.StartObject(ref reader);
         global::ProtoPacket.Codecs.JsonField<uint> field0 = default;
         global::ProtoPacket.Codecs.JsonField<uint> field1 = default;
-        global::ProtoPacket.UnknownFields? unknownFields = null;
+        global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<ushort, byte[]>>? unknownFields = null;
         while (global::ProtoPacket.Codecs.JsonRead.NextProperty(ref reader))
         {
             if (reader.ValueTextEquals("min"u8))
@@ -371,7 +371,7 @@ public readonly struct EdgeTagsCodec : global::ProtoPacket.Codecs.IRefCodec<glob
         {
             Min = field0.IsSet ? field0.Value : null,
             Max = field1.IsSet ? field1.Value : null,
-            _unknownFields = unknownFields,
+            _unknownFields = global::ProtoPacket.Codecs.JsonRead.FinishUnknownFields(unknownFields),
         };
     }
 }
