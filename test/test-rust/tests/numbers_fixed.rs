@@ -268,3 +268,74 @@ fn serde() {
     let bytes: Vec<u8> = postcard::to_stdvec(&10_000_000_000i64).unwrap();
     assert!(postcard::from_bytes::<Price>(&bytes).is_err());
 }
+
+/// Minimal human-readable deserializer that delivers a `u128` or `i128` directly.
+enum WideIntDeserializer {
+    Unsigned(u128),
+    Signed(i128),
+}
+
+impl<'de> proto_packet::serde::Deserializer<'de> for WideIntDeserializer {
+    type Error = proto_packet::serde::de::value::Error;
+
+    fn deserialize_any<V>(self, visitor: V) -> Result<V::Value, Self::Error>
+    where
+        V: proto_packet::serde::de::Visitor<'de>,
+    {
+        match self {
+            Self::Unsigned(value) => visitor.visit_u128(value),
+            Self::Signed(value) => visitor.visit_i128(value),
+        }
+    }
+
+    fn is_human_readable(&self) -> bool {
+        true
+    }
+
+    proto_packet::serde::forward_to_deserialize_any! {
+        bool i8 i16 i32 i64 i128 u8 u16 u32 u64 u128 f32 f64 char str string
+        bytes byte_buf option unit unit_struct newtype_struct seq tuple
+        tuple_struct map struct enum identifier ignored_any
+    }
+}
+
+#[test]
+fn leading_zeros_and_wide_integers() {
+    let zeros: usize = if cfg!(miri) { 5_000 } else { 100_000 };
+    assert_eq!(
+        Price::from_text(&format!("{}12.5", "0".repeat(zeros))),
+        Some(price("12.50"))
+    );
+    assert_eq!(
+        Fixed128::<38, 0>::from_text(&format!("-{}{}", "0".repeat(zeros), "9".repeat(38))),
+        Some(Fixed128::from_scaled(-MAX_38).unwrap())
+    );
+
+    use proto_packet::serde::Deserialize;
+    assert_eq!(
+        Fixed128::<38, 0>::deserialize(WideIntDeserializer::Unsigned(MAX_38 as u128)).unwrap(),
+        Fixed128::from_scaled(MAX_38).unwrap()
+    );
+    assert_eq!(
+        Fixed128::<38, 0>::deserialize(WideIntDeserializer::Signed(-MAX_38)).unwrap(),
+        Fixed128::from_scaled(-MAX_38).unwrap()
+    );
+    assert!(
+        Fixed128::<38, 0>::deserialize(WideIntDeserializer::Unsigned(MAX_38 as u128 + 1)).is_err()
+    );
+    assert!(Fixed128::<38, 0>::deserialize(WideIntDeserializer::Signed(i128::MIN)).is_err());
+    assert_eq!(
+        Fixed128::<38, 2>::deserialize(WideIntDeserializer::Unsigned(123)).unwrap(),
+        Fixed128::from_scaled(12_300).unwrap()
+    );
+    assert_eq!(
+        Fixed128::<38, 2>::deserialize(WideIntDeserializer::Signed(-123)).unwrap(),
+        Fixed128::from_scaled(-12_300).unwrap()
+    );
+    assert_eq!(
+        Price::deserialize(WideIntDeserializer::Unsigned(123)).unwrap(),
+        price("123.00")
+    );
+    assert!(Price::deserialize(WideIntDeserializer::Unsigned(u128::MAX)).is_err());
+    assert!(Price::deserialize(WideIntDeserializer::Signed(i128::MIN)).is_err());
+}

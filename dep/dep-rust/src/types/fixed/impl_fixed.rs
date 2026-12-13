@@ -22,7 +22,10 @@ macro_rules! impl_fixed {
             };
 
             /// The value 0.
-            pub const ZERO: Self = Self { scaled: 0 };
+            pub const ZERO: Self = {
+                let _ = Self::MAX_SCALED;
+                Self { scaled: 0 }
+            };
         }
 
         impl<const P: u32, const S: u32> $name<P, S> {
@@ -55,6 +58,7 @@ macro_rules! impl_fixed {
             /// # Safety
             /// The `scaled` integer must have at most `P` digits.
             pub const unsafe fn from_scaled_unchecked(scaled: $int) -> Self {
+                let _ = Self::MAX_SCALED;
                 debug_assert!(Self::is_valid_scaled(scaled));
 
                 Self { scaled }
@@ -93,15 +97,15 @@ macro_rules! impl_fixed {
             /// - Nothing is rounded, so text with more digits after the point is rejected.
             #[must_use]
             pub fn from_text(text: &str) -> Option<Self> {
-                let (negative, digits, len): (bool, String, usize) =
+                let (negative, integer, fraction): (bool, &str, &str) =
                     $crate::types::fixed::parse_fixed_text(text, S as usize)?;
                 let mut scaled: $int = 0;
-                for digit in digits.bytes() {
+                for digit in integer.bytes().chain(fraction.bytes()) {
                     scaled = scaled
                         .checked_mul(10)?
                         .checked_add(<$int>::from(digit - b'0'))?;
                 }
-                for _ in len..S as usize {
+                for _ in fraction.len()..S as usize {
                     scaled = scaled.checked_mul(10)?;
                 }
                 Self::from_scaled(if negative { -scaled } else { scaled })

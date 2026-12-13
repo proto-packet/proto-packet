@@ -16,17 +16,21 @@ pub(crate) struct Decimal {
 impl Decimal {
     //! Constants
 
-    /// The most significant digits of a parsed number.
+    /// The maximum number of exact significant digits retained before sticky truncation.
     ///
     /// # Note
-    /// - The math of a parsed number is slow for many digits, so text with more is rejected.
-    const MAX_DIGITS: usize = 1000;
+    /// - Every exact IEEE 754 binary128 midpoint has at most 11,564 significant digits.
+    /// - Keeping extra digits plus a sticky `'1'` preserves exact ties-to-even rounding.
+    const MAX_DIGITS: usize = 11_600;
 
     /// The largest exponent of a parsed number, which any larger one is clamped to.
     ///
     /// # Note
     /// - No float type has a value near this, so a clamped number is still 0 or infinite.
     const MAX_EXP: i64 = 1_000_000;
+
+    /// The bound on the raw parsed exponent before adding the decimal-point shift.
+    const MAX_RAW_EXP: i128 = 1_000_000_000_000;
 }
 
 impl Decimal {
@@ -35,7 +39,7 @@ impl Decimal {
     /// Creates the decimal of the `digits` times `10^exp`.
     ///
     /// # Note
-    /// - The `digits` must be ASCII digits, & zeros at either end are removed.
+    /// - The `digits` must be ASCII digits, and zeros at either end are removed.
     pub(crate) fn new(negative: bool, digits: &[u8], exp: i64) -> Self {
         let start: usize = digits
             .iter()
@@ -55,9 +59,10 @@ impl Decimal {
     /// Parses the `text` of a number. (ex: `-1.25e-3`)
     ///
     /// # Note
-    /// - The text is an optional `-`, digits, an optional `.` & digits, & an optional exponent.
-    /// - The exponent is an `e` or an `E`, an optional sign & digits.
-    /// - Text with more than [Self::MAX_DIGITS] significant digits is rejected.
+    /// - The text is an optional `-`, digits, an optional `.` and digits, and an optional exponent.
+    /// - The exponent is an `e` or an `E`, an optional sign, and digits.
+    /// - Leading and trailing zeros are trimmed on the input slices before any allocation.
+    /// - Significant digits past [Self::MAX_DIGITS] are collapsed into a trailing sticky `'1'`.
     pub(crate) fn parse(text: &str) -> Option<Self> {
         let bytes: &[u8] = text.as_bytes();
         let negative: bool = bytes.first() == Some(&b'-');
@@ -76,10 +81,71 @@ impl Decimal {
             }
             _ => (&[], rest),
         };
-        let exp: i64 = Self::parse_exp(rest)?;
-        let digits: Vec<u8> = [integer, fraction].concat();
-        let decimal: Self = Self::new(negative, digits.as_slice(), exp - fraction.len() as i64);
-        (decimal.digits.len() <= Self::MAX_DIGITS).then_some(decimal)
+        let raw_exp: i128 = Self::parse_exp(rest)?;
+
+        let int_start: usize = integer
+            .iter()
+            .position(|digit: &u8| *digit != b'0')
+            .unwrap_or(integer.len());
+        let frac_end: usize = fraction
+            .iter()
+            .rposition(|digit: &u8| *digit != b'0')
+            .map_or(0, |last: usize| last + 1);
+
+        let (head, tail, shift): (&[u8], &[u8], i128) = if int_start < integer.len() {
+            if frac_end > 0 {
+                (
+                    &integer[int_start..],
+                    &fraction[..frac_end],
+                    -(frac_end as i128),
+                )
+            } else {
+                let int_end: usize = integer
+                    .iter()
+                    .rposition(|digit: &u8| *digit != b'0')
+                    .map_or(int_start, |last: usize| last + 1);
+                (
+                    &integer[int_start..int_end],
+                    &[],
+                    (integer.len() - int_end) as i128,
+                )
+            }
+        } else if frac_end > 0 {
+            let frac_start: usize = fraction[..frac_end]
+                .iter()
+                .position(|digit: &u8| *digit != b'0')
+                .unwrap_or(frac_end);
+            (&fraction[frac_start..frac_end], &[], -(frac_end as i128))
+        } else {
+            return Some(Self {
+                negative,
+                digits: Vec::new(),
+                exp: 0,
+            });
+        };
+
+        let total_len: usize = head.len() + tail.len();
+        let (digits, extra_exp): (Vec<u8>, i128) = if total_len <= Self::MAX_DIGITS {
+            let mut digits: Vec<u8> = Vec::with_capacity(total_len);
+            digits.extend_from_slice(head);
+            digits.extend_from_slice(tail);
+            (digits, 0)
+        } else {
+            let mut digits: Vec<u8> = Vec::with_capacity(Self::MAX_DIGITS + 1);
+            let take_head: usize = head.len().min(Self::MAX_DIGITS);
+            digits.extend_from_slice(&head[..take_head]);
+            let take_tail: usize = Self::MAX_DIGITS - take_head;
+            digits.extend_from_slice(&tail[..take_tail]);
+            digits.push(b'1');
+            (digits, (total_len - (Self::MAX_DIGITS + 1)) as i128)
+        };
+        let net_exp: i128 = raw_exp + shift + extra_exp;
+        let exp: i64 = net_exp.clamp(-i128::from(Self::MAX_EXP), i128::from(Self::MAX_EXP)) as i64;
+        Some(Self {
+            negative,
+            digits,
+            exp,
+        })
     }
 
     /// Splits the leading ASCII digits from the `bytes`.
@@ -94,8 +160,8 @@ impl Decimal {
     /// Parses the exponent in the `bytes`, which are empty when there is none.
     ///
     /// # Note
-    /// - An exponent past [Self::MAX_EXP] is clamped to it.
-    fn parse_exp(bytes: &[u8]) -> Option<i64> {
+    /// - An exponent past [Self::MAX_RAW_EXP] is clamped to it before net adjustment.
+    fn parse_exp(bytes: &[u8]) -> Option<i128> {
         let Some((first, rest)) = bytes.split_first() else {
             return Some(0);
         };
@@ -111,8 +177,8 @@ impl Decimal {
         if digits.is_empty() || !rest.is_empty() {
             return None;
         }
-        let exp: i64 = digits.iter().fold(0, |exp: i64, digit: &u8| {
-            (exp * 10 + i64::from(digit - b'0')).min(Self::MAX_EXP)
+        let exp: i128 = digits.iter().fold(0, |exp: i128, digit: &u8| {
+            (exp * 10 + i128::from(digit - b'0')).min(Self::MAX_RAW_EXP)
         });
         Some(if negative { -exp } else { exp })
     }
