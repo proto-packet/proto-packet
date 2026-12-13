@@ -824,3 +824,223 @@ async fn http_clients() {
         .await;
     assert!(matches!(found, Err(ClientError::Transport(_))), "{found:?}");
 }
+
+/// A binary-only service used to verify early `415` format rejection before body buffering.
+#[derive(Debug, Default)]
+struct BinaryOnlyService;
+
+impl Service for BinaryOnlyService {
+    type Context = ();
+
+    const NAME: &'static str = "services.BinaryOnly";
+
+    const CALLS: &'static [&'static str] = &["echo"];
+
+    fn supports_format(&self, format: Format) -> bool {
+        proto_packet::support::supports_format(format)
+    }
+
+    async fn handle(
+        &self,
+        _context: &(),
+        call: &str,
+        format: Format,
+        request: &[u8],
+    ) -> Result<Vec<u8>, ServiceError> {
+        if call != "echo" {
+            return Err(ServiceErrorReason::NotFound.into());
+        }
+        let value: u32 = proto_packet::support::decode_request(format, request)?;
+        proto_packet::support::encode_response(format, &value)
+    }
+}
+
+#[tokio::test]
+async fn router_early_415_and_sanitized_500() {
+    use axum::extract::DefaultBodyLimit;
+    use proto_packet_test::levels::messages::Vine;
+
+    // Unsupported format fails with `415` before buffering a body exceeding the body limit.
+    let limited: Router = router(Arc::new(BinaryOnlyService)).layer(DefaultBodyLimit::max(4));
+    let oversized_json: Request<Body> = Request::post("/services.BinaryOnly/echo")
+        .header(CONTENT_TYPE, "application/json")
+        .body(Body::from(vec![b'0'; 64]))
+        .unwrap();
+    let response = limited.clone().oneshot(oversized_json).await.unwrap();
+    assert_eq!(response.status(), StatusCode::UNSUPPORTED_MEDIA_TYPE);
+
+    // Binary requests past the body limit still return `413 Payload Too Large`.
+    let oversized_binary: Request<Body> = Request::post("/services.BinaryOnly/echo")
+        .header(CONTENT_TYPE, "application/octet-stream")
+        .body(Body::from(vec![0u8; 64]))
+        .unwrap();
+    let response = limited.oneshot(oversized_binary).await.unwrap();
+    assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
+
+    // Response encoding failures return `500` without leaking raw internal error text.
+    let mut too_deep: Vine = Vine::default().with_length(Some(1));
+    for _ in 0..64 {
+        too_deep = Vine::default().with_next(Some(Box::new(too_deep)));
+    }
+    let err: ServiceError =
+        proto_packet::support::encode_response(Format::Binary, &too_deep).unwrap_err();
+    assert_eq!(err.reason(), ServiceErrorReason::InternalServerError);
+    assert_eq!(err.message(), None);
+
+    let err: ServiceError =
+        proto_packet::support::encode_serial_response(Format::Binary, &too_deep).unwrap_err();
+    assert_eq!(err.reason(), ServiceErrorReason::InternalServerError);
+    assert_eq!(err.message(), None);
+}
+
+#[tokio::test]
+async fn http_transport_hardening() {
+    use axum::extract::DefaultBodyLimit;
+    use axum::http::{HeaderMap, HeaderValue, Uri};
+    use std::io::{Read, Write};
+
+    let custom: Router = Router::new()
+        .route(
+            "/services.Check/single_ct",
+            axum::routing::post(|headers: HeaderMap| async move {
+                let count: usize = headers.get_all(CONTENT_TYPE).iter().count();
+                let ct: &str = headers
+                    .get(CONTENT_TYPE)
+                    .and_then(|v: &HeaderValue| v.to_str().ok())
+                    .unwrap_or("");
+                assert_eq!(count, 1, "expected one Content-Type header");
+                assert_eq!(ct, "application/octet-stream");
+                StatusCode::OK
+            }),
+        )
+        .route(
+            "/api/services.Check/query",
+            axum::routing::post(|uri: Uri| async move {
+                assert_eq!(uri.path(), "/api/services.Check/query");
+                assert_eq!(uri.query(), Some("token=secret"));
+                StatusCode::OK
+            }),
+        )
+        .route(
+            "/services.Check/redirect",
+            axum::routing::post(|| async {
+                (
+                    StatusCode::TEMPORARY_REDIRECT,
+                    [(axum::http::header::LOCATION, "/services.Check/single_ct")],
+                )
+            }),
+        )
+        .route(
+            "/services.Check/large",
+            axum::routing::post(|| async { (StatusCode::OK, vec![0xABu8; 32]) }),
+        )
+        .route(
+            "/services.Check/proxy_502",
+            axum::routing::post(|| async { (StatusCode::BAD_GATEWAY, "upstream timed out") }),
+        )
+        .route(
+            "/services.Check/empty_502",
+            axum::routing::post(|| async { (StatusCode::BAD_GATEWAY, "") }),
+        )
+        .route(
+            "/services.Check/limit",
+            axum::routing::post(|_body: Bytes| async { StatusCode::OK })
+                .layer(DefaultBodyLimit::max(4)),
+        );
+    let url: String = serve(custom).await;
+
+    // A user-provided `Content-Type` header is overwritten rather than duplicated.
+    let transport: HttpTransport = HttpTransport::new(url.as_str())
+        .with_header(CONTENT_TYPE, HeaderValue::from_static("text/plain"));
+    transport
+        .call("services.Check", "single_ct", Vec::new())
+        .await
+        .unwrap();
+
+    // Base URL query strings are preserved instead of corrupted by path concatenation.
+    let with_query: HttpTransport = HttpTransport::new(format!("{url}api?token=secret"));
+    with_query
+        .call("services.Check", "query", Vec::new())
+        .await
+        .unwrap();
+
+    // Path traversal and query/fragment injection in service or call names are rejected.
+    let plain: HttpTransport = HttpTransport::new(url.as_str());
+    for (service, call) in [
+        ("../admin", "single_ct"),
+        ("services.Check", "../single_ct"),
+        ("services.Check", "single_ct?fmt=json"),
+        ("services.Check", "single_ct#frag"),
+        ("services.Check", "a/b"),
+        ("services.Check", "%2e%2e"),
+        ("", "single_ct"),
+        ("services.Check", ""),
+    ] {
+        let found: Result<Vec<u8>, ClientError> = plain.call(service, call, Vec::new()).await;
+        assert!(
+            matches!(found, Err(ClientError::Transport(_))),
+            "service={service:?}, call={call:?}, found={found:?}"
+        );
+    }
+
+    // Default client does not follow HTTP redirects.
+    let found: Result<Vec<u8>, ClientError> =
+        plain.call("services.Check", "redirect", Vec::new()).await;
+    assert!(matches!(found, Err(ClientError::Transport(_))), "{found:?}");
+
+    // Bounded response limit rejects oversized responses with Content-Length.
+    let bounded: HttpTransport = plain.clone().with_max_response_bytes(16);
+    let found: Result<Vec<u8>, ClientError> =
+        bounded.call("services.Check", "large", Vec::new()).await;
+    assert!(matches!(found, Err(ClientError::Transport(_))), "{found:?}");
+
+    // Bounded response limit also rejects oversized chunked responses without Content-Length.
+    let listener: std::net::TcpListener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let chunked_addr: SocketAddr = listener.local_addr().unwrap();
+    std::thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        let mut req_buf: [u8; 512] = [0; 512];
+        let _ = socket.read(&mut req_buf);
+        let response: &[u8] = concat!(
+            "HTTP/1.1 200 OK\r\n",
+            "Transfer-Encoding: chunked\r\n\r\n",
+            "10\r\n0123456789abcdef\r\n",
+            "10\r\n0123456789abcdef\r\n",
+            "0\r\n\r\n"
+        )
+        .as_bytes();
+        let _ = socket.write_all(response);
+    });
+    let chunked_transport: HttpTransport =
+        HttpTransport::new(format!("http://{chunked_addr}")).with_max_response_bytes(16);
+    let found: Result<Vec<u8>, ClientError> = chunked_transport
+        .call("services.Check", "chunked", Vec::new())
+        .await;
+    assert!(matches!(found, Err(ClientError::Transport(_))), "{found:?}");
+
+    // Non-conforming proxy error bodies are preserved as the service error message.
+    let err: ServiceError = plain
+        .call("services.Check", "proxy_502", Vec::new())
+        .await
+        .unwrap_err()
+        .service_error()
+        .unwrap()
+        .clone();
+    assert_eq!(err.reason(), ServiceErrorReason::BadGateway);
+    assert_eq!(err.message(), Some("upstream timed out"));
+
+    let err: ServiceError = plain
+        .call("services.Check", "empty_502", Vec::new())
+        .await
+        .unwrap_err()
+        .service_error()
+        .unwrap()
+        .clone();
+    assert_eq!(err.reason(), ServiceErrorReason::BadGateway);
+    assert_eq!(err.message(), None);
+
+    // `413 Payload Too Large` maps to a transport error.
+    let found: Result<Vec<u8>, ClientError> =
+        plain.call("services.Check", "limit", vec![0u8; 32]).await;
+    assert!(matches!(found, Err(ClientError::Transport(_))), "{found:?}");
+}

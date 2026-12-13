@@ -42,6 +42,10 @@ impl<S: self::Silent> proto_packet::service::Service for SilentService<S> {
 
     const CALLS: &'static [&'static str] = &[];
 
+    fn supports_format(&self, format: proto_packet::service::Format) -> bool {
+        proto_packet::support::supports_serial_format(format)
+    }
+
     async fn handle(
         &self,
         _context: &Self::Context,

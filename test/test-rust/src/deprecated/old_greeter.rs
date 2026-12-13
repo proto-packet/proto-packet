@@ -54,6 +54,10 @@ impl<S: self::OldGreeter> proto_packet::service::Service for OldGreeterService<S
 
     const CALLS: &'static [&'static str] = &["greet"];
 
+    fn supports_format(&self, format: proto_packet::service::Format) -> bool {
+        proto_packet::support::supports_serial_format(format)
+    }
+
     async fn handle(
         &self,
         context: &Self::Context,

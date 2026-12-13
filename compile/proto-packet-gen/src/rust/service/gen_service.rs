@@ -216,7 +216,25 @@ impl RustGenerator {
                 "Context",
                 format!("<S as {trait_path}>::Context").as_str(),
             )))
+            .with_function(self.gen_service_supports_format())
             .with_function(self.gen_service_handle(project_context, service, trait_path.as_str()))
+    }
+
+    /// Generates the `supports_format` method of the runtime service wrapper.
+    fn gen_service_supports_format(&self) -> Function {
+        let helper: &str = if self.is_serde() {
+            "supports_serial_format"
+        } else {
+            "supports_format"
+        };
+        let format: String = format!("{}::Format", Self::SERVICE);
+        Function::from(
+            Signature::from("supports_format")
+                .with_receiver(Receiver::Borrowed)
+                .with_param(Var::from(("format", format)))
+                .with_result("bool"),
+        )
+        .with_literal(format!("{}::{helper}(format)", Self::SUPPORT))
     }
 
     /// Generates the function of the wrapper that handles a call of the `service`.

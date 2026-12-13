@@ -18,6 +18,15 @@ pub trait Service: Send + Sync {
     /// The names of the calls.
     const CALLS: &'static [&'static str];
 
+    /// Checks if the service supports the `format`.
+    ///
+    /// # Note
+    /// - The router checks this before reading the request body.
+    fn supports_format(&self, format: Format) -> bool {
+        let _ = format;
+        true
+    }
+
     /// Handles the `call` with its `context` & the `request` in the `format`.
     ///
     /// Gets the response in that format.
