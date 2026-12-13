@@ -1,4 +1,4 @@
-use crate::Language;
+use crate::{Language, ProjectLevels, StructLayout};
 use proto_packet_tree::{CallName, CaseName, ConfigName, FieldName, ModPath, TypeName};
 use std::fmt::{Display, Formatter};
 
@@ -212,6 +212,33 @@ pub enum GenError {
         /// The rule the value breaks.
         message: &'static str,
     },
+
+    /// A struct is more than `u32::MAX` bytes.
+    StructTooLarge {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the struct.
+        mod_path: ModPath,
+
+        /// The name of the struct.
+        type_name: TypeName,
+    },
+
+    /// A field of a struct that a mut sets in place can be too deep for a writer.
+    StructTooDeep {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the schema file with the struct.
+        mod_path: ModPath,
+
+        /// The name of the struct.
+        type_name: TypeName,
+
+        /// The name of the field.
+        field_name: FieldName,
+    },
 }
 
 impl GenError {
@@ -231,6 +258,8 @@ impl GenError {
             Self::ImportLoop { .. } => "G_IMPORT_LOOP",
             Self::UnknownConfig { .. } => "G_UNKNOWN_CONFIG",
             Self::InvalidConfig { .. } => "G_INVALID_CONFIG",
+            Self::StructTooLarge { .. } => "G_STRUCT_TOO_LARGE",
+            Self::StructTooDeep { .. } => "G_STRUCT_TOO_DEEP",
         }
     }
 
@@ -247,7 +276,9 @@ impl GenError {
             | Self::CallNameConflict { language, .. }
             | Self::ImportLoop { language, .. }
             | Self::UnknownConfig { language, .. }
-            | Self::InvalidConfig { language, .. } => *language,
+            | Self::InvalidConfig { language, .. }
+            | Self::StructTooLarge { language, .. }
+            | Self::StructTooDeep { language, .. } => *language,
         }
     }
 
@@ -264,7 +295,9 @@ impl GenError {
             | Self::CallNameConflict { mod_path, .. }
             | Self::ImportLoop { mod_path, .. }
             | Self::UnknownConfig { mod_path, .. }
-            | Self::InvalidConfig { mod_path, .. } => mod_path,
+            | Self::InvalidConfig { mod_path, .. }
+            | Self::StructTooLarge { mod_path, .. }
+            | Self::StructTooDeep { mod_path, .. } => mod_path,
         }
     }
 }
@@ -362,6 +395,20 @@ impl Display for GenError {
             } => write!(
                 f,
                 "invalid config `{config_name}` of the {language} generator: {message}"
+            ),
+            Self::StructTooLarge { type_name, .. } => write!(
+                f,
+                "the struct `{type_name}` is more than {} bytes",
+                StructLayout::MAX_SIZE
+            ),
+            Self::StructTooDeep {
+                type_name,
+                field_name,
+                ..
+            } => write!(
+                f,
+                "the field `{type_name}.{field_name}` can be more than {} levels deep",
+                ProjectLevels::MAX_NESTED_LEVELS
             ),
         }
     }

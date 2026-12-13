@@ -110,6 +110,9 @@ impl TypeTagTree {
 
     /// The keyword that starts a fixed-point decimal type.
     pub const FIXED_KEYWORD: &'static str = "fixed";
+
+    /// The maximum nesting depth of a type tag.
+    pub const MAX_DEPTH: usize = 64;
 }
 
 impl TypeTagTree {
@@ -152,14 +155,25 @@ impl TypeTagTree {
 
     /// Parses a type tag.
     pub fn parse(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+        Self::parse_depth(p, 0)
+    }
+
+    /// Parses a type tag at the nesting `depth`.
+    fn parse_depth(p: &mut Parser<'_, Kind>, depth: usize) -> Result<Self, ParseError> {
+        if depth > Self::MAX_DEPTH {
+            return Err(ParseError::new(
+                p.peek().span(),
+                ParseErrorReason::TypeTagTooDeep,
+            ));
+        }
         if p.check(Kind::LBracket) {
-            Self::parse_list(p)
+            Self::parse_list(p, depth)
         } else if is_keyword_next(p, Self::SET_KEYWORD) {
-            Self::parse_set(p)
+            Self::parse_set(p, depth)
         } else if is_keyword_next(p, Self::MAP_KEYWORD) {
-            Self::parse_map(p)
+            Self::parse_map(p, depth)
         } else if is_keyword_next(p, Self::OPTION_KEYWORD) {
-            Self::parse_option(p)
+            Self::parse_option(p, depth)
         } else if is_keyword_next(p, Self::FIXED_KEYWORD) {
             Self::parse_fixed(p)
         } else if is_keyword_next(p, Self::BOX_KEYWORD) {
@@ -174,11 +188,11 @@ impl TypeTagTree {
     }
 
     /// Parses a list type or an array type.
-    fn parse_list(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+    fn parse_list(p: &mut Parser<'_, Kind>, depth: usize) -> Result<Self, ParseError> {
         let open: Span = expect(p, Kind::LBracket, ParseErrorReason::ExpectedTypeTag)?;
         let len: Option<Span> = p.accept(Kind::Digits).map(|len: Token<Kind>| len.span());
         let close: Span = expect(p, Kind::RBracket, ParseErrorReason::ExpectedCloseBracket)?;
-        let base: Box<Self> = Box::new(Self::parse(p)?);
+        let base: Box<Self> = Box::new(Self::parse_depth(p, depth + 1)?);
         Ok(match len {
             Some(len) => Self::Array {
                 open,
@@ -191,21 +205,21 @@ impl TypeTagTree {
     }
 
     /// Parses a set type.
-    fn parse_set(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+    fn parse_set(p: &mut Parser<'_, Kind>, depth: usize) -> Result<Self, ParseError> {
         let set: Span = expect_keyword(p, Self::SET_KEYWORD, ParseErrorReason::ExpectedTypeTag)?;
         expect(p, Kind::LAngle, ParseErrorReason::ExpectedOpenAngle)?;
-        let base: Box<Self> = Box::new(Self::parse(p)?);
+        let base: Box<Self> = Box::new(Self::parse_depth(p, depth + 1)?);
         let close: Span = expect(p, Kind::RAngle, ParseErrorReason::ExpectedCloseAngle)?;
         Ok(Self::Set { set, base, close })
     }
 
     /// Parses a map type.
-    fn parse_map(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+    fn parse_map(p: &mut Parser<'_, Kind>, depth: usize) -> Result<Self, ParseError> {
         let map: Span = expect_keyword(p, Self::MAP_KEYWORD, ParseErrorReason::ExpectedTypeTag)?;
         expect(p, Kind::LAngle, ParseErrorReason::ExpectedOpenAngle)?;
-        let key: Box<Self> = Box::new(Self::parse(p)?);
+        let key: Box<Self> = Box::new(Self::parse_depth(p, depth + 1)?);
         expect(p, Kind::Comma, ParseErrorReason::ExpectedComma)?;
-        let value: Box<Self> = Box::new(Self::parse(p)?);
+        let value: Box<Self> = Box::new(Self::parse_depth(p, depth + 1)?);
         let close: Span = expect(p, Kind::RAngle, ParseErrorReason::ExpectedCloseAngle)?;
         Ok(Self::Map {
             map,
@@ -216,11 +230,11 @@ impl TypeTagTree {
     }
 
     /// Parses an option type.
-    fn parse_option(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+    fn parse_option(p: &mut Parser<'_, Kind>, depth: usize) -> Result<Self, ParseError> {
         let option: Span =
             expect_keyword(p, Self::OPTION_KEYWORD, ParseErrorReason::ExpectedTypeTag)?;
         expect(p, Kind::LAngle, ParseErrorReason::ExpectedOpenAngle)?;
-        let base: Box<Self> = Box::new(Self::parse(p)?);
+        let base: Box<Self> = Box::new(Self::parse_depth(p, depth + 1)?);
         let close: Span = expect(p, Kind::RAngle, ParseErrorReason::ExpectedCloseAngle)?;
         Ok(Self::Option {
             option,

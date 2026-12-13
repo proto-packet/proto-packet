@@ -1,5 +1,11 @@
-use crate::{ConfigChecker, GenError, GeneratedFileQueue, Generator, Language};
-use proto_packet_tree::{LinkedProject, ModPathRef, SchemaFile, TypeDec};
+use crate::{
+    ConfigChecker, FieldLayout, GenError, GeneratedFileQueue, Generator, Language, ProjectLayout,
+    ProjectLevels, StructLayout,
+};
+use proto_packet_tree::{
+    LinkedProject, ModPathRef, SchemaFile, Struct, StructField, TypeDec, WithFieldName,
+    WithTypeName, WithTypeTag,
+};
 use std::path::PathBuf;
 use std::thread::Scope;
 
@@ -48,6 +54,7 @@ impl Generator for RustGenerator {
 
     fn check(&self, project: &LinkedProject) -> Result<(), GenError> {
         ConfigChecker::new(Self::LANGUAGE).check(project)?;
+        self.check_structs(project)?;
         self.check_names(project)
     }
 
@@ -71,5 +78,68 @@ impl Generator for RustGenerator {
             .iter()
             .map(|type_dec: &TypeDec| self.type_dec_path(mod_folder.as_path(), type_dec))
             .collect()
+    }
+}
+
+impl RustGenerator {
+    //! Struct Checks
+
+    /// Checks the header size and fixed-size header depth of each struct in the `project`.
+    ///
+    /// # Note
+    /// - Generated `Buf` and `Mut` writers rely on every struct fitting within `u32::MAX` bytes.
+    /// - Header setters write fields in place without counting nesting levels.
+    fn check_structs(&self, project: &LinkedProject) -> Result<(), GenError> {
+        let layout: ProjectLayout = ProjectLayout::new(project);
+        let levels: ProjectLevels = ProjectLevels::new(project);
+        for (mod_path, schema_file) in project.schema_files() {
+            for type_dec in schema_file.type_decs() {
+                if let TypeDec::Struct(structure) = type_dec {
+                    self.check_struct(&layout, &levels, mod_path.to_ref(), structure)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Checks the size and header depth of the `structure`.
+    fn check_struct(
+        &self,
+        layout: &ProjectLayout,
+        levels: &ProjectLevels,
+        mod_path: ModPathRef<'_>,
+        structure: &Struct,
+    ) -> Result<(), GenError> {
+        let struct_layout: StructLayout = StructLayout::new(layout, structure);
+        if struct_layout.is_too_large() {
+            return Err(GenError::StructTooLarge {
+                language: Self::LANGUAGE,
+                mod_path: mod_path.into_owned(),
+                type_name: structure.type_name().into_owned(),
+            });
+        }
+        let too_deep: Option<&StructField> = structure
+            .fields()
+            .iter()
+            .zip(struct_layout.fields())
+            .filter(|(_, field_layout): &(&StructField, &FieldLayout)| {
+                !matches!(field_layout, FieldLayout::Tail { .. })
+            })
+            .map(|(field, _): (&StructField, &FieldLayout)| field)
+            .find(|field: &&StructField| {
+                levels
+                    .type_levels(field.type_tag())
+                    .most()
+                    .is_none_or(|most: usize| most >= ProjectLevels::MAX_NESTED_LEVELS)
+            });
+        match too_deep {
+            Some(field) => Err(GenError::StructTooDeep {
+                language: Self::LANGUAGE,
+                mod_path: mod_path.into_owned(),
+                type_name: structure.type_name().into_owned(),
+                field_name: field.field_name().into_owned(),
+            }),
+            None => Ok(()),
+        }
     }
 }

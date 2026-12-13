@@ -21,10 +21,16 @@ impl CompileError {
                 second: type_name, ..
             }
             | GenError::ModNameConflict { type_name, .. }
-            | GenError::ReservedTypeName { type_name, .. } => Some(
+            | GenError::ReservedTypeName { type_name, .. }
+            | GenError::StructTooLarge { type_name, .. } => Some(
                 tree.type_dec_with_name(source, type_name.value())?
                     .type_name(),
             ),
+            GenError::StructTooDeep {
+                type_name,
+                field_name,
+                ..
+            } => self.member_name_span(&tree, source, type_name, field_name.value()),
             GenError::ReservedModName { .. } | GenError::ImportLoop { .. } => None,
             GenError::ReservedCaseName {
                 type_name,
