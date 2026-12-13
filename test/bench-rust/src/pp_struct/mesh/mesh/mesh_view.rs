@@ -12,24 +12,28 @@ pub enum MeshView<'a> {
 }
 
 impl<'a> From<&'a super::Mesh> for MeshView<'a> {
+    #[inline]
     fn from(value: &'a super::Mesh) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::MeshRef<'a>> for MeshView<'a> {
+    #[inline]
     fn from(value: super::MeshRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::MeshMut<'_>> for MeshView<'a> {
+    #[inline]
     fn from(value: &'a super::MeshMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::MeshBuf> for MeshView<'a> {
+    #[inline]
     fn from(value: &'a super::MeshBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -109,5 +113,27 @@ impl MeshView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for MeshView<'_> {
+    type Native = super::Mesh;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

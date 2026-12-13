@@ -8,6 +8,7 @@ pub use vec3_ref::*;
 pub use vec3_view::*;
 pub use vec3_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod vec3;
 mod vec3_buf;
 mod vec3_builder;

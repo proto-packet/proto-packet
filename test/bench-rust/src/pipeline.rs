@@ -822,9 +822,8 @@ mod capnp {
 
     use super::{Format, Packed, Profile, Summary, Tiny, profile_count, profile_total};
     use crate::bench_capnp as cp;
-    use capnp::message::{
-        Builder, HeapAllocator, Reader, ReaderOptions, ScratchSpaceHeapAllocator,
-    };
+    use crate::codec_capnp::OwnedScratchAllocator;
+    use capnp::message::{Builder, HeapAllocator, Reader, ReaderOptions};
     use capnp::serialize::NoAllocSliceSegments;
 
     /// Opens the message in the `bytes`, which reads its segment table.
@@ -891,19 +890,16 @@ mod capnp {
         capnp::serialize::write_message_to_words(message)
     }
 
-    /// The scratch space of the summary & the buffer it's written to, which are reused.
+    /// The scratch space of the summary and the buffer it writes to, both reused.
     pub struct Capnp {
-        allocator: Option<ScratchSpaceHeapAllocator<'static>>,
+        allocator: OwnedScratchAllocator,
         buffer: Vec<u8>,
     }
 
     impl Default for Capnp {
         fn default() -> Self {
-            let scratch: &'static mut [capnp::Word] = capnp::Word::allocate_zeroed_vec(512).leak();
             Self {
-                allocator: Some(ScratchSpaceHeapAllocator::new(
-                    capnp::Word::words_to_bytes_mut(scratch),
-                )),
+                allocator: OwnedScratchAllocator::new(512),
                 buffer: Vec::with_capacity(4096),
             }
         }
@@ -923,8 +919,8 @@ mod capnp {
             kind: Option<cp::Kind>,
             region: Option<&str>,
         ) -> usize {
-            let allocator: ScratchSpaceHeapAllocator<'static> = self.allocator.take().unwrap();
-            let mut message: Builder<ScratchSpaceHeapAllocator<'static>> = Builder::new(allocator);
+            let mut message: Builder<&mut OwnedScratchAllocator> =
+                Builder::new(&mut self.allocator);
             {
                 let mut summary: cp::summary::Builder<'_> = message.init_root();
                 set_option!(summary, get_id, id);
@@ -943,7 +939,6 @@ mod capnp {
             }
             self.buffer.clear();
             capnp::serialize::write_message(&mut self.buffer, &message).unwrap();
-            self.allocator = Some(message.into_allocator());
             self.buffer.len()
         }
     }

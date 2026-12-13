@@ -8,6 +8,7 @@ pub use mesh_ref::*;
 pub use mesh_view::*;
 pub use mesh_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod mesh;
 mod mesh_buf;
 mod mesh_builder;

@@ -12,18 +12,21 @@ pub enum HighTagsView<'a> {
 }
 
 impl<'a> From<&'a super::HighTags> for HighTagsView<'a> {
+    #[inline]
     fn from(value: &'a super::HighTags) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::HighTagsRef<'a>> for HighTagsView<'a> {
+    #[inline]
     fn from(value: super::HighTagsRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::HighTagsBuf> for HighTagsView<'a> {
+    #[inline]
     fn from(value: &'a super::HighTagsBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -381,5 +384,27 @@ impl HighTagsView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for HighTagsView<'_> {
+    type Native = super::HighTags;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

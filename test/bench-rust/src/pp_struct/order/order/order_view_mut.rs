@@ -33,6 +33,7 @@ impl OrderViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::OrderView<'_> {
         match self {
             Self::Native(native) => super::OrderView::Native(native),

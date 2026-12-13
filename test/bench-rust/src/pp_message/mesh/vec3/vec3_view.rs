@@ -12,24 +12,28 @@ pub enum Vec3View<'a> {
 }
 
 impl<'a> From<&'a super::Vec3> for Vec3View<'a> {
+    #[inline]
     fn from(value: &'a super::Vec3) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::Vec3Ref<'a>> for Vec3View<'a> {
+    #[inline]
     fn from(value: super::Vec3Ref<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::Vec3Mut<'_>> for Vec3View<'a> {
+    #[inline]
     fn from(value: &'a super::Vec3Mut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::Vec3Buf> for Vec3View<'a> {
+    #[inline]
     fn from(value: &'a super::Vec3Buf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -120,5 +124,27 @@ impl Vec3View<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for Vec3View<'_> {
+    type Native = super::Vec3;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

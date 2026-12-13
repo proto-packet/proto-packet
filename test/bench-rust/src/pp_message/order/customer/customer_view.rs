@@ -12,18 +12,21 @@ pub enum CustomerView<'a> {
 }
 
 impl<'a> From<&'a super::Customer> for CustomerView<'a> {
+    #[inline]
     fn from(value: &'a super::Customer) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::CustomerRef<'a>> for CustomerView<'a> {
+    #[inline]
     fn from(value: super::CustomerRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::CustomerBuf> for CustomerView<'a> {
+    #[inline]
     fn from(value: &'a super::CustomerBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -133,5 +136,27 @@ impl CustomerView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for CustomerView<'_> {
+    type Native = super::Customer;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

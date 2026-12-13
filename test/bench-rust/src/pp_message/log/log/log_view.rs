@@ -12,18 +12,21 @@ pub enum LogView<'a> {
 }
 
 impl<'a> From<&'a super::Log> for LogView<'a> {
+    #[inline]
     fn from(value: &'a super::Log) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::LogRef<'a>> for LogView<'a> {
+    #[inline]
     fn from(value: super::LogRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::LogBuf> for LogView<'a> {
+    #[inline]
     fn from(value: &'a super::LogBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -106,5 +109,27 @@ impl LogView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LogView<'_> {
+    type Native = super::Log;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

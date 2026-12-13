@@ -33,6 +33,7 @@ impl AddressViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::AddressView<'_> {
         match self {
             Self::Native(native) => super::AddressView::Native(native),

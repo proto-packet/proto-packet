@@ -33,6 +33,7 @@ impl SmallViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::SmallView<'_> {
         match self {
             Self::Native(native) => super::SmallView::Native(native),

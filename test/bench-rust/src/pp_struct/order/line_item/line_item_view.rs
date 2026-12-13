@@ -12,24 +12,28 @@ pub enum LineItemView<'a> {
 }
 
 impl<'a> From<&'a super::LineItem> for LineItemView<'a> {
+    #[inline]
     fn from(value: &'a super::LineItem) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::LineItemRef<'a>> for LineItemView<'a> {
+    #[inline]
     fn from(value: super::LineItemRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::LineItemMut<'_>> for LineItemView<'a> {
+    #[inline]
     fn from(value: &'a super::LineItemMut<'_>) -> Self {
         Self::Encoded(value.as_ref())
     }
 }
 
 impl<'a> From<&'a super::LineItemBuf> for LineItemView<'a> {
+    #[inline]
     fn from(value: &'a super::LineItemBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -144,5 +148,27 @@ impl LineItemView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for LineItemView<'_> {
+    type Native = super::LineItem;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

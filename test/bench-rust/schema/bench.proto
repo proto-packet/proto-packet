@@ -141,6 +141,41 @@ message Wide {
   optional uint32 f32 = 32;
 }
 
+message HighTags {
+  optional uint32 f01 = 101;
+  optional uint32 f02 = 102;
+  optional uint32 f03 = 103;
+  optional uint32 f04 = 104;
+  optional uint32 f05 = 105;
+  optional uint32 f06 = 106;
+  optional uint32 f07 = 107;
+  optional uint32 f08 = 108;
+  optional uint32 f09 = 109;
+  optional uint32 f10 = 110;
+  optional uint32 f11 = 111;
+  optional uint32 f12 = 112;
+  optional uint32 f13 = 113;
+  optional uint32 f14 = 114;
+  optional uint32 f15 = 115;
+  optional uint32 f16 = 116;
+  optional uint32 f17 = 117;
+  optional uint32 f18 = 118;
+  optional uint32 f19 = 119;
+  optional uint32 f20 = 120;
+  optional uint32 f21 = 121;
+  optional uint32 f22 = 122;
+  optional uint32 f23 = 123;
+  optional uint32 f24 = 124;
+  optional uint32 f25 = 125;
+  optional uint32 f26 = 126;
+  optional uint32 f27 = 127;
+  optional uint32 f28 = 128;
+  optional uint32 f29 = 129;
+  optional uint32 f30 = 130;
+  optional uint32 f31 = 131;
+  optional uint32 f32 = 132;
+}
+
 // The pipeline: the inputs, & the summary built from one.
 
 enum Kind {

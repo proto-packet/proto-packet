@@ -432,8 +432,8 @@ macro_rules! prost_codec {
                 self.buffer.as_slice()
             }
 
-            fn decode(&self) -> Option<u64> {
-                let decoded: $native = <$native>::decode(black_box(self.bytes.as_slice())).unwrap();
+            fn decode_bytes(&self, bytes: &[u8]) -> Option<u64> {
+                let decoded: $native = <$native>::decode(black_box(bytes)).unwrap();
                 black_box(&decoded);
                 Some(1)
             }

@@ -85,6 +85,7 @@ impl Wide {
     //! Construction
 
     /// Creates a new [Wide].
+    #[allow(clippy::too_many_arguments)]
     pub const fn new(
         f01: Option<u32>,
         f02: Option<u32>,

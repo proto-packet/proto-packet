@@ -8,6 +8,7 @@ pub use customer_ref::*;
 pub use customer_view::*;
 pub use customer_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod customer;
 mod customer_buf;
 mod customer_builder;

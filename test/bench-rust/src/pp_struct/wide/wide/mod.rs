@@ -8,6 +8,7 @@ pub use wide_ref::*;
 pub use wide_view::*;
 pub use wide_view_mut::*;
 
+#[allow(clippy::module_inception)]
 mod wide;
 mod wide_buf;
 mod wide_builder;

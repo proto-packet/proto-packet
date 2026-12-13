@@ -4,6 +4,7 @@ pub use mesh::*;
 pub use triangle::*;
 pub use vec3::*;
 
+#[allow(clippy::module_inception)]
 mod mesh;
 mod triangle;
 mod vec3;

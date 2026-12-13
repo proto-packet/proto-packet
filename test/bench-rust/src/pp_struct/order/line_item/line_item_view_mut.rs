@@ -33,6 +33,7 @@ impl LineItemViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::LineItemView<'_> {
         match self {
             Self::Native(native) => super::LineItemView::Native(native),

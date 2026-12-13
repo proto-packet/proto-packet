@@ -12,18 +12,21 @@ pub enum PaymentView<'a> {
 }
 
 impl<'a> From<&'a super::Payment> for PaymentView<'a> {
+    #[inline]
     fn from(value: &'a super::Payment) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::PaymentRef<'a>> for PaymentView<'a> {
+    #[inline]
     fn from(value: super::PaymentRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::PaymentBuf> for PaymentView<'a> {
+    #[inline]
     fn from(value: &'a super::PaymentBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -124,6 +127,28 @@ impl PaymentView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for PaymentView<'_> {
+    type Native = super::Payment;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }
 

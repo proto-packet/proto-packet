@@ -12,18 +12,21 @@ pub enum OrderView<'a> {
 }
 
 impl<'a> From<&'a super::Order> for OrderView<'a> {
+    #[inline]
     fn from(value: &'a super::Order) -> Self {
         Self::Native(value)
     }
 }
 
 impl<'a> From<super::OrderRef<'a>> for OrderView<'a> {
+    #[inline]
     fn from(value: super::OrderRef<'a>) -> Self {
         Self::Encoded(value)
     }
 }
 
 impl<'a> From<&'a super::OrderBuf> for OrderView<'a> {
+    #[inline]
     fn from(value: &'a super::OrderBuf) -> Self {
         Self::Encoded(value.as_ref())
     }
@@ -179,5 +182,27 @@ impl OrderView<'_> {
             },
             Self::Encoded(encoded) => unsafe { encoded.encode_to_slice_unchecked(target) },
         }
+    }
+}
+
+unsafe impl proto_packet::io::Source for OrderView<'_> {
+    type Native = super::Order;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        match self {
+            Self::Native(_) => None,
+            Self::Encoded(encoded) => Some(encoded.as_bytes()),
+        }
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

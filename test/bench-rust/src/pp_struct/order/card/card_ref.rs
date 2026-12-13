@@ -41,6 +41,7 @@ impl<'a> CardRef<'a> {
     ///
     /// # Safety
     /// The `bytes` must be a valid encoding.
+    #[inline]
     pub const unsafe fn new_unchecked(bytes: &'a [u8]) -> Self {
         Self { bytes }
     }
@@ -63,6 +64,7 @@ impl<'a> CardRef<'a> {
 
     /// Gets the encoded bytes.
     #[must_use]
+    #[inline]
     pub const fn as_bytes(&self) -> &'a [u8] {
         self.bytes
     }
@@ -140,5 +142,24 @@ impl<'a> CardRef<'a> {
     /// Decodes the [Card](super::Card).
     pub fn decode(&self) -> super::Card {
         unsafe { super::Card::decode_unchecked(self.bytes) }
+    }
+}
+
+unsafe impl proto_packet::io::Source for CardRef<'_> {
+    type Native = super::Card;
+
+    #[inline]
+    fn source_len(&self) -> Result<usize, proto_packet::Error> {
+        Self::encoded_len(self)
+    }
+
+    #[inline]
+    fn source_bytes(&self) -> Option<&[u8]> {
+        Some(Self::as_bytes(self))
+    }
+
+    #[inline]
+    unsafe fn encode_source_unchecked(&self, target: &mut [u8]) -> usize {
+        unsafe { Self::encode_to_slice_unchecked(self, target) }
     }
 }

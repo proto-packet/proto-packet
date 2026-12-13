@@ -64,9 +64,9 @@ macro_rules! pp_codec {
                 self.buffer.as_slice()
             }
 
-            fn decode(&self) -> Option<u64> {
+            fn decode_bytes(&self, bytes: &[u8]) -> Option<u64> {
                 Some(used(
-                    <$native>::decode_from_slice(black_box(self.bytes.as_slice())).unwrap(),
+                    <$native>::decode_from_slice(black_box(bytes)).unwrap(),
                 ))
             }
 
@@ -1447,6 +1447,121 @@ pub mod experiments {
                 .to_string(),
             harness.measure(|| used(black_box(bytes.as_slice()).to_vec())),
         ));
+        measure_numbers(harness, &mut rows);
         rows
+    }
+
+    /// Measures encode, validate, decode, and text parsing for the extended number types.
+    fn measure_numbers(harness: &Harness, rows: &mut Vec<(String, f64)>) {
+        use proto_packet::io::{ListRef, Source, decode, encode_to_vec};
+        use proto_packet::types::{BigInt, Fixed64, Fixed128, Float16, Float128, Probability16};
+
+        let f16s: Vec<Float16> = (0..1_000)
+            .map(|i: usize| Float16::from_f32((i as f32) * 0.25 - 125.0))
+            .collect();
+        let f16_bytes: Vec<u8> = encode_to_vec(&f16s).unwrap();
+        let mut f16_buf: Vec<u8> = vec![0; f16_bytes.len()];
+        rows.push((
+            "numbers: encode 1,000 `Float16` values".to_string(),
+            harness.measure(|| {
+                let values: &Vec<Float16> = black_box(&f16s);
+                let len: usize = values.source_len().unwrap();
+                assert!(len <= f16_buf.len());
+                let written: usize =
+                    unsafe { values.encode_source_unchecked(f16_buf.as_mut_slice()) };
+                black_box(f16_buf.as_slice());
+                written
+            }),
+        ));
+        rows.push((
+            "numbers: validate 1,000 `Float16` values".to_string(),
+            harness
+                .measure(|| ListRef::<Float16>::validate(black_box(f16_bytes.as_slice())).is_ok()),
+        ));
+
+        let f128s: Vec<Float128> = (0..1_000)
+            .map(|i: usize| Float128::from_f64((i as f64) * 1.25 - 500.0))
+            .collect();
+        let f128_bytes: Vec<u8> = encode_to_vec(&f128s).unwrap();
+        let mut f128_buf: Vec<u8> = vec![0; f128_bytes.len()];
+        rows.push((
+            "numbers: encode 1,000 `Float128` values".to_string(),
+            harness.measure(|| {
+                let values: &Vec<Float128> = black_box(&f128s);
+                let len: usize = values.source_len().unwrap();
+                assert!(len <= f128_buf.len());
+                let written: usize =
+                    unsafe { values.encode_source_unchecked(f128_buf.as_mut_slice()) };
+                black_box(f128_buf.as_slice());
+                written
+            }),
+        ));
+        rows.push((
+            "numbers: decode 1,000 `Float128` values".to_string(),
+            harness.measure(|| {
+                used(decode::<Vec<Float128>>(black_box(f128_bytes.as_slice())).unwrap())
+            }),
+        ));
+        let f128_sample: Float128 =
+            Float128::from_text("1234567890.123456789012345678901234").unwrap();
+        let f128_text: String = f128_sample.to_text();
+        rows.push((
+            "numbers: `Float128::from_text`".to_string(),
+            harness.measure(|| Float128::from_text(black_box(f128_text.as_str())).unwrap()),
+        ));
+        rows.push((
+            "numbers: `Float128::to_text`".to_string(),
+            harness.measure(|| black_box(f128_sample).to_text()),
+        ));
+
+        let fixed64s: Vec<Fixed64<18, 2>> = (0..1_000)
+            .map(|i: i64| Fixed64::<18, 2>::from_scaled(i * 101 - 50_000).unwrap())
+            .collect();
+        let fixed64_bytes: Vec<u8> = encode_to_vec(&fixed64s).unwrap();
+        rows.push((
+            "numbers: validate 1,000 `Fixed64<18, 2>` values".to_string(),
+            harness.measure(|| {
+                ListRef::<Fixed64<18, 2>>::validate(black_box(fixed64_bytes.as_slice())).is_ok()
+            }),
+        ));
+
+        let fixed128s: Vec<Fixed128<38, 10>> = (0..1_000)
+            .map(|i: i128| {
+                Fixed128::<38, 10>::from_scaled(i * 1_000_000_007 - 500_000_000_000).unwrap()
+            })
+            .collect();
+        let fixed128_bytes: Vec<u8> = encode_to_vec(&fixed128s).unwrap();
+        rows.push((
+            "numbers: validate 1,000 `Fixed128<38, 10>` values".to_string(),
+            harness.measure(|| {
+                ListRef::<Fixed128<38, 10>>::validate(black_box(fixed128_bytes.as_slice())).is_ok()
+            }),
+        ));
+
+        let big_ints: Vec<BigInt> = (0..1_000)
+            .map(|i: i128| BigInt::from(i.wrapping_mul(1_000_000_000_000_000_003)))
+            .collect();
+        let big_bytes: Vec<u8> = encode_to_vec(&big_ints).unwrap();
+        rows.push((
+            "numbers: validate 1,000 `BigInt` values".to_string(),
+            harness
+                .measure(|| ListRef::<BigInt>::validate(black_box(big_bytes.as_slice())).is_ok()),
+        ));
+        let big_text: &str = "-1234567890123456789012345678901234567890";
+        rows.push((
+            "numbers: `BigInt::from_text`".to_string(),
+            harness.measure(|| BigInt::from_text(black_box(big_text)).unwrap()),
+        ));
+
+        let probs: Vec<Probability16> = (0..1_000)
+            .map(|i: u16| Probability16::from_bits(i * 65))
+            .collect();
+        let prob_bytes: Vec<u8> = encode_to_vec(&probs).unwrap();
+        rows.push((
+            "numbers: decode 1,000 `Probability16` values".to_string(),
+            harness.measure(|| {
+                used(decode::<Vec<Probability16>>(black_box(prob_bytes.as_slice())).unwrap())
+            }),
+        ));
     }
 }

@@ -1,4 +1,4 @@
-//! bincode, with the `serde` derives of the benchmark's own data.
+//! bincode 2, with the `serde` derives of the benchmark's own data.
 //!
 //! bincode is a frozen format that can't be read in place, so it only shows what a plain copy of
 //! the fields costs. Every read decodes first.
@@ -25,8 +25,9 @@ where
     const FORMAT: &'static str = "bincode";
 
     fn new(model: &M) -> Self {
-        let bytes: Vec<u8> = bincode::serialize(model).unwrap();
-        let buffer: Vec<u8> = Vec::with_capacity(bytes.len());
+        let bytes: Vec<u8> =
+            bincode::serde::encode_to_vec(model, bincode::config::standard()).unwrap();
+        let buffer: Vec<u8> = vec![0; bytes.len()];
         Self {
             model: model.clone(),
             bytes,
@@ -39,35 +40,52 @@ where
     }
 
     fn encode(&mut self) -> usize {
-        self.buffer.clear();
-        bincode::serialize_into(&mut self.buffer, black_box(&self.model)).unwrap();
-        black_box(self.buffer.as_slice());
-        self.buffer.len()
+        let len: usize = bincode::serde::encode_into_slice(
+            black_box(&self.model),
+            self.buffer.as_mut_slice(),
+            bincode::config::standard(),
+        )
+        .unwrap();
+        black_box(&self.buffer[..len]);
+        len
     }
 
     fn encoded(&self) -> &[u8] {
         self.buffer.as_slice()
     }
 
-    fn decode(&self) -> Option<u64> {
-        let decoded: M = bincode::deserialize(black_box(self.bytes.as_slice())).unwrap();
+    fn decode_bytes(&self, bytes: &[u8]) -> Option<u64> {
+        let (decoded, _): (M, usize) =
+            bincode::serde::decode_from_slice(black_box(bytes), bincode::config::standard())
+                .unwrap();
         black_box(&decoded);
         Some(1)
     }
 
     fn check_decode(&self, model: &M) {
         assert_eq!(self.buffer, self.bytes, "bincode: encode");
-        let decoded: M = bincode::deserialize(self.bytes.as_slice()).unwrap();
+        let (decoded, len): (M, usize) =
+            bincode::serde::decode_from_slice(self.bytes.as_slice(), bincode::config::standard())
+                .unwrap();
+        assert_eq!(len, self.bytes.len(), "bincode: decoded length");
         assert_eq!(&decoded, model, "bincode: decode");
     }
 
     fn read_all(&self) -> Option<u64> {
-        let decoded: M = bincode::deserialize(black_box(self.bytes.as_slice())).unwrap();
+        let (decoded, _): (M, usize) = bincode::serde::decode_from_slice(
+            black_box(self.bytes.as_slice()),
+            bincode::config::standard(),
+        )
+        .unwrap();
         Some(decoded.checksum())
     }
 
     fn read_one(&self) -> Option<u64> {
-        let decoded: M = bincode::deserialize(black_box(self.bytes.as_slice())).unwrap();
+        let (decoded, _): (M, usize) = bincode::serde::decode_from_slice(
+            black_box(self.bytes.as_slice()),
+            bincode::config::standard(),
+        )
+        .unwrap();
         Some(decoded.read_one())
     }
 }

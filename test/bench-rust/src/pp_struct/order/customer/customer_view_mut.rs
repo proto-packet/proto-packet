@@ -33,6 +33,7 @@ impl CustomerViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::CustomerView<'_> {
         match self {
             Self::Native(native) => super::CustomerView::Native(native),

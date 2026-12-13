@@ -6,6 +6,7 @@ pub use high_tags_builder::*;
 pub use high_tags_ref::*;
 pub use high_tags_view::*;
 
+#[allow(clippy::module_inception)]
 mod high_tags;
 mod high_tags_buf;
 mod high_tags_builder;

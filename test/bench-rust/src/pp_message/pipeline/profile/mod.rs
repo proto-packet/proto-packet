@@ -6,6 +6,7 @@ pub use profile_builder::*;
 pub use profile_ref::*;
 pub use profile_view::*;
 
+#[allow(clippy::module_inception)]
 mod profile;
 mod profile_buf;
 mod profile_builder;

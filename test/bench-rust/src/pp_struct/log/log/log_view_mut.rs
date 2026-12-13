@@ -33,6 +33,7 @@ impl LogViewMut<'_> {
     //! Conversions
 
     /// Gets the view.
+    #[inline]
     pub fn as_view(&self) -> super::LogView<'_> {
         match self {
             Self::Native(native) => super::LogView::Native(native),

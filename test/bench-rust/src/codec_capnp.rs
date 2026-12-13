@@ -11,10 +11,60 @@ use crate::bench_capnp as cp;
 use crate::harness::Codec;
 use crate::model;
 use crate::model::{SEED, mix, mix_bytes, mix_option, mix_vec3};
-use capnp::message::{Allocator, Builder, Reader, ReaderOptions, ScratchSpaceHeapAllocator};
+use capnp::message::{Allocator, Builder, HeapAllocator, Reader, ReaderOptions};
 use capnp::serialize::NoAllocSliceSegments;
 use std::collections::BTreeMap;
 use std::hint::black_box;
+use std::ptr::NonNull;
+
+/// A reusable scratch allocator that owns its first segment without leaking it.
+pub(crate) struct OwnedScratchAllocator {
+    scratch: Vec<capnp::Word>,
+    scratch_allocated: bool,
+    fallback: HeapAllocator,
+}
+
+impl OwnedScratchAllocator {
+    /// Creates an allocator with a zeroed scratch space of `words` 8-byte words.
+    pub(crate) fn new(words: usize) -> Self {
+        Self {
+            scratch: capnp::Word::allocate_zeroed_vec(words),
+            scratch_allocated: false,
+            fallback: HeapAllocator::new(),
+        }
+    }
+}
+
+unsafe impl Allocator for OwnedScratchAllocator {
+    fn allocate_segment(&mut self, minimum_size: u32) -> (NonNull<u8>, u32) {
+        if (minimum_size as usize) <= self.scratch.len() && !self.scratch_allocated {
+            self.scratch_allocated = true;
+            let bytes: &mut [u8] = capnp::Word::words_to_bytes_mut(self.scratch.as_mut_slice());
+            (
+                NonNull::new(bytes.as_mut_ptr()).unwrap(),
+                u32::try_from(self.scratch.len()).unwrap(),
+            )
+        } else {
+            self.fallback.allocate_segment(minimum_size)
+        }
+    }
+
+    unsafe fn deallocate_segment(&mut self, ptr: NonNull<u8>, word_size: u32, words_used: u32) {
+        let seg_ptr: *mut u8 =
+            capnp::Word::words_to_bytes_mut(self.scratch.as_mut_slice()).as_mut_ptr();
+        if ptr.as_ptr() == seg_ptr {
+            // Rezero only the words that may have been written.
+            unsafe {
+                std::ptr::write_bytes(seg_ptr, 0u8, (words_used as usize) * 8);
+            }
+            self.scratch_allocated = false;
+        } else {
+            unsafe {
+                self.fallback.deallocate_segment(ptr, word_size, words_used);
+            }
+        }
+    }
+}
 
 /// How a text is read.
 trait Text {
@@ -473,7 +523,7 @@ macro_rules! capnp_codec {
     ($name:ident, $model:ty, $build:path, $sum:ident, $read_one:path, $decode:path, $has_text:literal) => {
         pub struct $name {
             model: $model,
-            allocator: Option<ScratchSpaceHeapAllocator<'static>>,
+            allocator: OwnedScratchAllocator,
             words: Vec<capnp::Word>,
             len: usize,
             buffer: Vec<u8>,
@@ -509,15 +559,10 @@ macro_rules! capnp_codec {
                 capnp::Word::words_to_bytes_mut(words.as_mut_slice())[..bytes.len()]
                     .copy_from_slice(bytes.as_slice());
 
-                // the scratch space holds the whole message in one segment, & lives as long as
-                // the program does
-                let scratch: &'static mut [capnp::Word] =
-                    capnp::Word::allocate_zeroed_vec(words.len() + 16).leak();
-                let allocator: ScratchSpaceHeapAllocator<'static> =
-                    ScratchSpaceHeapAllocator::new(capnp::Word::words_to_bytes_mut(scratch));
+                let allocator: OwnedScratchAllocator = OwnedScratchAllocator::new(words.len() + 16);
                 Self {
                     model: model.clone(),
-                    allocator: Some(allocator),
+                    allocator,
                     words,
                     len: bytes.len(),
                     buffer: Vec::with_capacity(bytes.len()),
@@ -534,14 +579,12 @@ macro_rules! capnp_codec {
             }
 
             fn encode(&mut self) -> usize {
-                let allocator: ScratchSpaceHeapAllocator<'static> = self.allocator.take().unwrap();
-                let mut message: Builder<ScratchSpaceHeapAllocator<'static>> =
-                    Builder::new(allocator);
+                let mut message: Builder<&mut OwnedScratchAllocator> =
+                    Builder::new(&mut self.allocator);
                 $build(&mut message, black_box(&self.model));
                 self.buffer.clear();
                 capnp::serialize::write_message(&mut self.buffer, &message).unwrap();
                 black_box(self.buffer.as_slice());
-                self.allocator = Some(message.into_allocator());
                 self.buffer.len()
             }
 
@@ -549,8 +592,8 @@ macro_rules! capnp_codec {
                 self.buffer.as_slice()
             }
 
-            fn decode(&self) -> Option<u64> {
-                let decoded: $model = $decode(&open(black_box(self.aligned())));
+            fn decode_bytes(&self, bytes: &[u8]) -> Option<u64> {
+                let decoded: $model = $decode(&open(black_box(bytes)));
                 black_box(&decoded);
                 Some(1)
             }
