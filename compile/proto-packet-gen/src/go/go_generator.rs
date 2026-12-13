@@ -33,6 +33,19 @@ impl GoGenerator {
         self.package = package;
         self
     }
+
+    /// Checks if the `package` is a safe Go import path.
+    #[must_use]
+    pub fn is_import_path(package: &str) -> bool {
+        !package.is_empty()
+            && package.split('/').all(|segment: &str| {
+                !segment.is_empty()
+                    && !segment.starts_with('.')
+                    && segment.bytes().all(|byte: u8| {
+                        byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~')
+                    })
+            })
+    }
 }
 
 impl GoGenerator {

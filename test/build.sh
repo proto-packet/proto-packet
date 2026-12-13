@@ -105,10 +105,19 @@ check_file_error C_READ_FOLDER check "$work/missing"
 ln -s missing.pps "$work/linked/a.pps"
 check_file_error C_READ_SCHEMA_FILE check "$work/linked"
 
-# File Errors: a file in the place of the staging folder
-touch "$work/.target.packet-new"
+# File Errors: a file in the place of the old folder
+mkdir "$work/target"
+touch "$work/.target.packet-old"
 check_file_error C_REMOVE_FILE compile "$work/source" "$work/target"
-rm "$work/.target.packet-new"
+rm "$work/.target.packet-old"
+rmdir "$work/target"
+
+# CLI Security: invalid --package options are rejected
+check_file_error CLI_INVALID_OPTION gen --lang c --package ../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang java --package foo/../../../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang kotlin --package ../evil "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang csharp --package Bad..Name "$work/source/a.pps"
+check_file_error CLI_INVALID_OPTION gen --lang go --package ../evil "$work/source/a.pps"
 
 # File Errors: the rest need a mode to stop them, which doesn't stop root
 if [[ "$(id -u)" != 0 ]]; then
@@ -249,6 +258,13 @@ cp -R "$TEST_DIR/breaking/type_removed/new" "$repo/schema"
 if output="$("$PACKET" breaking --against HEAD "$repo/schema" 2>&1)" ||
     [[ "$output" != *"error[B_TYPE_REMOVED]"* || "$output" != *"HEAD:$repo/schema/a.pps"* ]]; then
     echo "expected B_TYPE_REMOVED against HEAD: $repo" >&2
+    echo "$output" >&2
+    exit 1
+fi
+# Breaking Changes Against a Git Ref: a ref starting with `-` is not parsed as a git option
+if output="$("$PACKET" breaking --against=--full-tree "$repo/schema" 2>&1)" ||
+    [[ "$output" != *"error[CLI_GIT]"* ]]; then
+    echo "expected CLI_GIT for option-like ref: $repo" >&2
     echo "$output" >&2
     exit 1
 fi

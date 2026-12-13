@@ -18,11 +18,11 @@ impl TargetWriter {
     ///
     /// # Note
     /// - So a wrong target path doesn't lose files the compiler didn't write.
-    /// - A file or a folder with a name that starts with a `.` isn't checked.
+    /// - A top-level file or folder with a name that starts with a `.` isn't checked.
     pub(crate) fn check_target(&self, target: &Path) -> Result<bool, CompileError> {
         match std::fs::symlink_metadata(target) {
             Ok(_) => {
-                self.check_folder(target)?;
+                self.check_folder(target, true)?;
                 Ok(true)
             }
             Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
@@ -33,24 +33,28 @@ impl TargetWriter {
         }
     }
 
-    /// Checks that every file in the `folder` & its sub-folders is a generated file.
+    /// Checks that every file in the `folder` and its sub-folders is a generated file.
     ///
     /// # Note
     /// - A symbolic link is not a generated file.
-    fn check_folder(&self, folder: &Path) -> Result<(), CompileError> {
+    /// - A dot entry is only allowed directly inside the target folder.
+    fn check_folder(&self, folder: &Path, is_root: bool) -> Result<(), CompileError> {
         let read_folder = |error: Error| CompileError::ReadFolder {
             path: folder.to_path_buf(),
             error,
         };
         for entry in std::fs::read_dir(folder).map_err(read_folder)? {
             let entry: DirEntry = entry.map_err(read_folder)?;
+            let path: PathBuf = entry.path();
             if entry.file_name().to_string_lossy().starts_with('.') {
-                continue;
+                if is_root {
+                    continue;
+                }
+                return Err(CompileError::TargetNotGenerated { path });
             }
             let file_type: FileType = entry.file_type().map_err(read_folder)?;
-            let path: PathBuf = entry.path();
             if file_type.is_dir() {
-                self.check_folder(path.as_path())?;
+                self.check_folder(path.as_path(), false)?;
             } else if !file_type.is_file() || !self.is_generated(path.as_path())? {
                 return Err(CompileError::TargetNotGenerated { path });
             }

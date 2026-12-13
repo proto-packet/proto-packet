@@ -3,8 +3,8 @@ use proto_packet_gen::GeneratedFile;
 use rayon::prelude::{IntoParallelRefIterator, ParallelIterator};
 use std::collections::BTreeSet;
 use std::fs::Metadata;
-use std::io::Error;
-use std::path::{Path, PathBuf};
+use std::io::{Error, ErrorKind};
+use std::path::{Component, Path, PathBuf};
 
 impl TargetWriter {
     //! Stage Files
@@ -12,26 +12,57 @@ impl TargetWriter {
     /// Writes the `files` to the `staging` folder, where the `target` folder has the earlier files.
     ///
     /// # Note
-    /// - A staging folder left by an earlier compile is removed first.
-    /// - Each folder is created once, & then the files are written in parallel.
+    /// - Every generated file path is checked before any folder or file is written.
+    /// - Each folder is created once, and then the files are written in parallel.
     pub(crate) fn stage_files(
         &self,
         target: &Path,
         staging: &Path,
         files: &[GeneratedFile],
     ) -> Result<(), CompileError> {
-        self.remove_folder(staging)?;
+        self.check_file_paths(files)?;
         self.create_folders(staging, files)?;
         files
             .par_iter()
             .try_for_each(|file: &GeneratedFile| self.stage_file(target, staging, file))
     }
 
-    /// Creates the `staging` folder & each folder of the `files` in it.
-    fn create_folders(&self, staging: &Path, files: &[GeneratedFile]) -> Result<(), CompileError> {
-        let mut folders: BTreeSet<PathBuf> = BTreeSet::from([staging.to_path_buf()]);
+    /// Checks that every generated file path stays inside the staging folder.
+    fn check_file_paths(&self, files: &[GeneratedFile]) -> Result<(), CompileError> {
         for file in files {
-            if let Some(folder) = file.path().parent() {
+            let path: &Path = file.path();
+            let mut has_component: bool = false;
+            for component in path.components() {
+                match component {
+                    Component::Normal(_) => has_component = true,
+                    _ => {
+                        return Err(CompileError::WriteFile {
+                            path: path.to_path_buf(),
+                            error: Error::new(
+                                ErrorKind::InvalidInput,
+                                "the generated file path must stay within the target folder",
+                            ),
+                        });
+                    }
+                }
+            }
+            if !has_component {
+                return Err(CompileError::WriteFile {
+                    path: path.to_path_buf(),
+                    error: Error::new(ErrorKind::InvalidInput, "the generated file path is empty"),
+                });
+            }
+        }
+        Ok(())
+    }
+
+    /// Creates each folder of the `files` inside the `staging` folder.
+    fn create_folders(&self, staging: &Path, files: &[GeneratedFile]) -> Result<(), CompileError> {
+        let mut folders: BTreeSet<PathBuf> = BTreeSet::default();
+        for file in files {
+            if let Some(folder) = file.path().parent()
+                && !folder.as_os_str().is_empty()
+            {
                 folders.insert(staging.join(folder));
             }
         }

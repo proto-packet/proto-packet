@@ -23,11 +23,12 @@ build_rust() {
     RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$DEP_RUST_DIR/Cargo.toml" \
         --all-features --no-deps
 
-    # Compiler: Format, Lint & Document
+    # Compiler: Format, Lint, Document & Test
     cargo fmt --manifest-path "$COMPILE_DIR/Cargo.toml" --all
     cargo clippy --manifest-path "$COMPILE_DIR/Cargo.toml" --workspace --all-targets -- -D warnings
     RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$COMPILE_DIR/Cargo.toml" \
         --workspace --no-deps
+    cargo test --manifest-path "$COMPILE_DIR/Cargo.toml" --workspace
 
     # End-to-End Tests
     "$ROOT_DIR/test/build.sh"
