@@ -12,6 +12,9 @@ pub enum LinkWarning {
 
         /// The name of the imported type.
         qualified_name: QualifiedName,
+
+        /// The local name or alias of the import.
+        local_name: TypeName,
     },
 
     /// A field, a case or a call names a deprecated type.

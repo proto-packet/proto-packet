@@ -143,6 +143,21 @@ pub enum CompileError {
         field_name: FieldName,
     },
 
+    /// An array in a member type exceeds the maximum wire or zero-sized element limit.
+    ArrayTooLarge {
+        /// The path of the schema file with the type.
+        path: PathBuf,
+
+        /// The source of the schema file, or an empty string if it can't be read again.
+        source: String,
+
+        /// The name of the type declaration.
+        type_name: TypeName,
+
+        /// The name of the field, case, or call.
+        member_name: String,
+    },
+
     /// The source folder is in the target folder, so writing the target would lose the source.
     SourceInTarget {
         /// The path of the target folder.
@@ -217,6 +232,7 @@ impl CompileError {
                 .map_or("C_WARNINGS", LinkWarning::code),
             Self::StructTooLarge { .. } => "C_STRUCT_TOO_LARGE",
             Self::StructTooDeep { .. } => "C_STRUCT_TOO_DEEP",
+            Self::ArrayTooLarge { .. } => "C_ARRAY_TOO_LARGE",
             Self::SourceInTarget { .. } => "C_SOURCE_IN_TARGET",
             Self::TargetNotGenerated { .. } => "C_TARGET_NOT_GENERATED",
             Self::ReadFile { .. } => "C_READ_FILE",
@@ -241,6 +257,7 @@ impl CompileError {
             | Self::Gen { path, .. }
             | Self::StructTooLarge { path, .. }
             | Self::StructTooDeep { path, .. }
+            | Self::ArrayTooLarge { path, .. }
             | Self::SourceInTarget { path }
             | Self::TargetNotGenerated { path }
             | Self::ReadFile { path, .. }
@@ -336,7 +353,8 @@ impl CompileError {
             Self::Link { path, source, .. }
             | Self::Gen { path, source, .. }
             | Self::StructTooLarge { path, source, .. }
-            | Self::StructTooDeep { path, source, .. } => {
+            | Self::StructTooDeep { path, source, .. }
+            | Self::ArrayTooLarge { path, source, .. } => {
                 self.source_report(path, source, self.span_in(source))
             }
             Self::LinkedFolder { path }
@@ -363,6 +381,11 @@ impl CompileError {
                 field_name,
                 ..
             } => self.field_span(source, type_name, field_name),
+            Self::ArrayTooLarge {
+                type_name,
+                member_name,
+                ..
+            } => self.member_span(source, type_name, member_name.as_str()),
             _ => None,
         }
     }
@@ -447,6 +470,11 @@ impl Display for CompileError {
                 "the field `{type_name}.{field_name}` can be more than {} levels deep",
                 ProjectLevels::MAX_NESTED_LEVELS
             ),
+            Self::ArrayTooLarge {
+                type_name,
+                member_name,
+                ..
+            } => write!(f, "an array in `{type_name}.{member_name}` is too large"),
             Self::SourceInTarget { .. } => f.write_str("the source folder is in the target folder"),
             Self::TargetNotGenerated { .. } => {
                 f.write_str("the target folder has a file the compiler didn't write")

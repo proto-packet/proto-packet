@@ -127,11 +127,12 @@ impl SchemaFileTree {
                 Self::skip_late_import(p, errors);
                 continue;
             }
+            let start: u32 = p.peek().span().offset();
             match TypeDecTree::parse(p, errors) {
                 Ok(type_dec) => type_decs.push(type_dec),
                 Err(error) => {
                     errors.push(error);
-                    Self::skip_type_dec(p);
+                    Self::skip_type_dec(p, start);
                 }
             }
         }
@@ -163,13 +164,16 @@ impl SchemaFileTree {
         p.accept(Kind::Semi);
     }
 
-    /// Skips the rest of a type declaration after an error.
+    /// Skips the rest of a type declaration after an error starting at `start`.
     ///
     /// # Note
     /// - Skipping stops past its body, at the next type declaration or at the end of the file.
-    fn skip_type_dec(p: &mut Parser<'_, Kind>) {
+    fn skip_type_dec(p: &mut Parser<'_, Kind>, start: u32) {
         let mut depth: usize = 0;
         loop {
+            if depth == 0 && p.peek().span().offset() > start && TypeDecTree::is_next(p) {
+                return;
+            }
             match p.peek().kind() {
                 Kind::EndOfFile => return,
                 Kind::LBrace => depth += 1,
@@ -177,9 +181,6 @@ impl SchemaFileTree {
                 _ => {}
             }
             p.advance();
-            if depth == 0 && TypeDecTree::is_next(p) {
-                return;
-            }
         }
     }
 }

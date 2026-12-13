@@ -39,27 +39,32 @@ impl ProjectReader {
         text: String,
     ) -> Result<SchemaSource, CompileError> {
         let mod_path: ModPath = self.mod_path(source, path.as_path())?;
-        let schema_file: SchemaFile = self.schema_file(path.as_path(), text)?;
-        Ok(SchemaSource::new(path, mod_path, schema_file))
+        let schema_file: SchemaFile = self.parse_and_validate(path.as_path(), text.as_str())?;
+        Ok(SchemaSource::new(path, mod_path, schema_file).with_source(text))
     }
 
     /// Parses & validates the `source` of the schema file at the `path`.
     pub fn schema_file(&self, path: &Path, source: String) -> Result<SchemaFile, CompileError> {
-        let tree: SchemaFileTree = match SchemaFileTree::parse_source(source.as_str()) {
+        self.parse_and_validate(path, source.as_str())
+    }
+
+    /// Parses and validates the borrowed `source` text of the schema file at the `path`.
+    fn parse_and_validate(&self, path: &Path, source: &str) -> Result<SchemaFile, CompileError> {
+        let tree: SchemaFileTree = match SchemaFileTree::parse_source(source) {
             Ok(tree) => tree,
             Err(errors) => {
                 return Err(CompileError::Parse {
                     path: path.to_path_buf(),
-                    source,
+                    source: source.to_string(),
                     errors,
                 });
             }
         };
-        SchemaFileValidator::new(source.as_str(), self.config_mods())
+        SchemaFileValidator::new(source, self.config_mods())
             .validate(&tree)
             .map_err(|errors: Vec<ValidateError>| CompileError::Validate {
                 path: path.to_path_buf(),
-                source,
+                source: source.to_string(),
                 errors,
             })
     }

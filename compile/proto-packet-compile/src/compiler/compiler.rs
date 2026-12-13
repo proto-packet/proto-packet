@@ -113,12 +113,13 @@ impl Compiler {
         &self,
         schema_sources: Vec<SchemaSource>,
     ) -> Result<(GeneratedFileQueue, Vec<FileWarnings>), CompileError> {
-        let (file_paths, project, warnings): Linked = self.link_sources(schema_sources)?;
+        let ((file_paths, project, warnings), sources): (Linked, BTreeMap<PathBuf, String>) =
+            self.link_sources_with_text(schema_sources)?;
         let queue: GeneratedFileQueue = GeneratedFileQueue::default();
         self.generator
             .generate(&project, &queue)
-            .map_err(|error: GenError| self.gen_error(&file_paths, error))?;
-        Ok((queue, self.file_warnings(&file_paths, warnings)?))
+            .map_err(|error: GenError| self.gen_error(&file_paths, &sources, error))?;
+        Ok((queue, self.file_warnings(&file_paths, &sources, warnings)?))
     }
 }
 
@@ -140,11 +141,12 @@ impl Compiler {
         &self,
         schema_sources: Vec<SchemaSource>,
     ) -> Result<Vec<FileWarnings>, CompileError> {
-        let (file_paths, project, warnings): Linked = self.link_sources(schema_sources)?;
+        let ((file_paths, project, warnings), sources): (Linked, BTreeMap<PathBuf, String>) =
+            self.link_sources_with_text(schema_sources)?;
         self.generator
             .check(&project)
-            .map_err(|error: GenError| self.gen_error(&file_paths, error))?;
-        self.file_warnings(&file_paths, warnings)
+            .map_err(|error: GenError| self.gen_error(&file_paths, &sources, error))?;
+        self.file_warnings(&file_paths, &sources, warnings)
     }
 }
 
@@ -155,23 +157,35 @@ impl Compiler {
     ///
     /// Returns the path of the schema file of each mod path, the linked project & its warnings.
     pub fn link_sources(&self, schema_sources: Vec<SchemaSource>) -> Result<Linked, CompileError> {
+        let (linked, _): (Linked, BTreeMap<PathBuf, String>) =
+            self.link_sources_with_text(schema_sources)?;
+        Ok(linked)
+    }
+
+    /// Creates and links the project while retaining the schema source text for spans.
+    pub(crate) fn link_sources_with_text(
+        &self,
+        schema_sources: Vec<SchemaSource>,
+    ) -> Result<(Linked, BTreeMap<PathBuf, String>), CompileError> {
         let file_paths: BTreeMap<ModPath, PathBuf> = self.file_paths(&schema_sources);
+        let sources: BTreeMap<PathBuf, String> = self.file_sources(&schema_sources);
         let project: Project = self.project_reader.create_project(schema_sources)?;
         let (project, warnings): (LinkedProject, Vec<LinkWarning>) = self
             .project_linker
             .link(project)
-            .map_err(|error: LinkError| self.link_error(&file_paths, error))?;
-        self.check_structs(&file_paths, &project)?;
-        Ok((file_paths, project, warnings))
+            .map_err(|error: LinkError| self.link_error(&file_paths, &sources, error))?;
+        self.check_structs(&file_paths, &sources, &project)?;
+        Ok(((file_paths, project, warnings), sources))
     }
 
-    /// Gets the link `warnings` of each schema file with warnings, with its path & its source.
+    /// Gets the link `warnings` of each schema file with warnings, with its path and its source.
     ///
     /// # Errors
-    /// Returns an error if the warnings are denied & there are any.
+    /// Returns an error if the warnings are denied and there are any.
     fn file_warnings(
         &self,
         file_paths: &BTreeMap<ModPath, PathBuf>,
+        sources: &BTreeMap<PathBuf, String>,
         warnings: Vec<LinkWarning>,
     ) -> Result<Vec<FileWarnings>, CompileError> {
         let mut by_file: BTreeMap<ModPath, Vec<LinkWarning>> = BTreeMap::default();
@@ -185,7 +199,7 @@ impl Compiler {
             .into_iter()
             .map(|(mod_path, warnings): (ModPath, Vec<LinkWarning>)| {
                 let path: PathBuf = self.file_path(file_paths, &mod_path);
-                FileWarnings::new(path.clone(), self.read_source(&path), warnings)
+                FileWarnings::new(path.clone(), self.source_text(sources, &path), warnings)
             })
             .collect();
         if self.deny_warnings && !warnings.is_empty() {
@@ -193,6 +207,20 @@ impl Compiler {
         } else {
             Ok(warnings)
         }
+    }
+
+    /// Collects the retained source text of each schema file by its path.
+    fn file_sources(&self, schema_sources: &[SchemaSource]) -> BTreeMap<PathBuf, String> {
+        schema_sources
+            .iter()
+            .filter(|schema_source: &&SchemaSource| !schema_source.source().is_empty())
+            .map(|schema_source: &SchemaSource| {
+                (
+                    schema_source.file_path().to_path_buf(),
+                    schema_source.source().to_string(),
+                )
+            })
+            .collect()
     }
 
     /// Gets the path of the schema file of each mod path of the `schema_sources`.
@@ -220,33 +248,39 @@ impl Compiler {
         path.cloned().unwrap_or_default()
     }
 
-    /// Reads the source of the schema file at the `path` again, to find the span of an error.
-    ///
-    /// # Note
-    /// - A file that can't be read again has an empty source, & its error has no span.
-    pub(crate) fn read_source(&self, path: &Path) -> String {
-        std::fs::read_to_string(path).unwrap_or_default()
+    /// Gets the source text of the schema file at the `path` from retained `sources` or disk.
+    pub(crate) fn source_text(&self, sources: &BTreeMap<PathBuf, String>, path: &Path) -> String {
+        sources
+            .get(path)
+            .cloned()
+            .unwrap_or_else(|| std::fs::read_to_string(path).unwrap_or_default())
     }
 
-    /// Creates the compile error of the link `error`, with the path & the source of its schema file.
+    /// Creates the compile error of the link `error`, with the path and the source of its schema file.
     fn link_error(
         &self,
         file_paths: &BTreeMap<ModPath, PathBuf>,
+        sources: &BTreeMap<PathBuf, String>,
         error: LinkError,
     ) -> CompileError {
         let path: PathBuf = self.file_path(file_paths, error.mod_path());
         CompileError::Link {
-            source: self.read_source(&path),
+            source: self.source_text(sources, &path),
             path,
             error: Box::new(error),
         }
     }
 
-    /// Creates the compile error of the gen `error`, with the path & the source of its schema file.
-    fn gen_error(&self, file_paths: &BTreeMap<ModPath, PathBuf>, error: GenError) -> CompileError {
+    /// Creates the compile error of the gen `error`, with the path and the source of its schema file.
+    fn gen_error(
+        &self,
+        file_paths: &BTreeMap<ModPath, PathBuf>,
+        sources: &BTreeMap<PathBuf, String>,
+        error: GenError,
+    ) -> CompileError {
         let path: PathBuf = self.file_path(file_paths, error.mod_path());
         CompileError::Gen {
-            source: self.read_source(&path),
+            source: self.source_text(sources, &path),
             path,
             error: Box::new(error),
         }
