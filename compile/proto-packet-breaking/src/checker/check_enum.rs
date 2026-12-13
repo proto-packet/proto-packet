@@ -20,8 +20,12 @@ impl BreakingChecker {
             match new.case_with_name(case.case_name().value()) {
                 Some(new_case) => self.check_enum_case(name, case, new_case, changes),
                 None => match new.case_with_tag_number(case.tag_number()) {
-                    Some(new_case) => self.check_case_name(name, case, new_case, changes),
-                    None => changes.push(BreakingChange::CaseRemoved {
+                    Some(new_case)
+                        if old.case_with_name(new_case.case_name().value()).is_none() =>
+                    {
+                        self.check_case_name(name, case, new_case, changes);
+                    }
+                    _ => changes.push(BreakingChange::CaseRemoved {
                         name: name.clone(),
                         case_name: case.case_name().into_owned(),
                         tag_number: case.tag_number(),
