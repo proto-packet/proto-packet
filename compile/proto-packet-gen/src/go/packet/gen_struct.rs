@@ -476,12 +476,8 @@ impl GoFile<'_> {
         fields: &[GoStructField<'_>],
         names: &[String],
     ) {
-        let required: usize = fields
-            .iter()
-            .filter(|field| field.presence == FieldPresence::Required)
-            .count();
-        if required > 0 {
-            code.line(format!("var seen [{required}]bool").as_str());
+        if !fields.is_empty() {
+            code.line(format!("var seen [{}]bool", fields.len()).as_str());
         }
         code.open("if r.ObjectStart() {");
         code.open("for r.More() {");
@@ -490,17 +486,15 @@ impl GoFile<'_> {
             code.line("r.Skip()");
         } else {
             code.line("switch string(r.Key()) {");
-            let mut index: usize = 0;
-            for (field, name) in fields.iter().zip(names) {
+            for (index, (field, name)) in fields.iter().zip(names).enumerate() {
                 code.open(format!("case \"{}\":", field.field.field_name().value()).as_str());
                 if field.presence == FieldPresence::Required {
                     code.open(format!("if r.Once(&seen[{index}]) {{").as_str());
-                    index += 1;
                     let (is_boxed, type_tag) = (field.field.is_boxed(), field.field.type_tag());
                     self.read_json_member(code, is_boxed, type_tag, format!("v.{name}").as_str());
                     code.close();
                 } else {
-                    self.read_struct_option_json(code, field, name);
+                    self.read_struct_option_json(code, field, name, index);
                 }
                 code.end_case();
             }
@@ -511,12 +505,10 @@ impl GoFile<'_> {
         }
         code.close();
         code.close();
-        let mut index: usize = 0;
-        for field in fields {
+        for (index, field) in fields.iter().enumerate() {
             if field.presence == FieldPresence::Required {
                 let name: &str = field.field.field_name().value();
                 code.line(format!("r.Require(seen[{index}], \"{name}\")").as_str());
-                index += 1;
             }
         }
     }
@@ -525,8 +517,14 @@ impl GoFile<'_> {
     ///
     /// # Note
     /// - A null value of a type that isn't optional leaves the field absent.
-    /// - A field that is present already can't be read again.
-    fn read_struct_option_json(&self, code: &mut GoCode, field: &GoStructField<'_>, name: &str) {
+    /// - A field that was already seen, even as null, can't be read again.
+    fn read_struct_option_json(
+        &self,
+        code: &mut GoCode,
+        field: &GoStructField<'_>,
+        name: &str,
+        index: usize,
+    ) {
         let place: String = format!("v.{name}");
         let base: &TypeTag = field.field.base_type_tag();
         let slot: Slot = if field.pointer {
@@ -534,13 +532,14 @@ impl GoFile<'_> {
         } else {
             Slot::Option(place)
         };
-        let present: String = slot.present();
+        code.open(format!("if r.Once(&seen[{index}]) {{").as_str());
         if matches!(base, TypeTag::Option { .. }) {
-            code.open(format!("if r.NotRepeated({present}) {{").as_str());
+            self.read_json_present(code, base, &slot, self.go_type(base).as_str());
         } else {
-            code.open(format!("if !r.Null() && r.NotRepeated({present}) {{").as_str());
+            code.open("if !r.Null() {");
+            self.read_json_present(code, base, &slot, self.go_type(base).as_str());
+            code.close();
         }
-        self.read_json_present(code, base, &slot, self.go_type(base).as_str());
         code.close();
     }
 }

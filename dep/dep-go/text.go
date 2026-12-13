@@ -296,6 +296,24 @@ func appendBase64(text []byte, b []byte) []byte {
 	return text
 }
 
+// base64DecodedLen gets the decoded byte length of padded base-64 text, or false when the length is invalid.
+func base64DecodedLen(text []byte) (int, bool) {
+	if len(text)%4 != 0 {
+		return 0, false
+	}
+	if len(text) == 0 {
+		return 0, true
+	}
+	padding := 0
+	if text[len(text)-1] == '=' {
+		padding++
+		if text[len(text)-2] == '=' {
+			padding++
+		}
+	}
+	return len(text)/4*3 - padding, true
+}
+
 // decodeBase64 decodes padded base-64 text, whose unused bits are 0, into the bytes.
 func decodeBase64(b []byte, text []byte) ([]byte, bool) {
 	if len(text)%4 != 0 {

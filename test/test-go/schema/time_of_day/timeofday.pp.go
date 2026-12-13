@@ -576,7 +576,7 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(5)
 	} else {
-		var seen [4]bool
+		var seen [5]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -585,12 +585,14 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.One = r.TimeOfDay()
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two.Valid) {
-						v.Two.Value = r.TimeOfDay()
-						v.Two.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Two.Value = r.TimeOfDay()
+							v.Two.Valid = true
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x3 := protopacket.Grow(&v.Three)
@@ -599,7 +601,7 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "four":
-					if r.Once(&seen[2]) {
+					if r.Once(&seen[3]) {
 						i4 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i4, 2) {
@@ -610,7 +612,7 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i4, 2)
 					}
 				case "five":
-					if r.Once(&seen[3]) {
+					if r.Once(&seen[4]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x5 := protopacket.Grow(&v.Five)
@@ -624,9 +626,9 @@ func (v *TimeOfDayFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
-		r.Require(seen[2], "four")
-		r.Require(seen[3], "five")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
 	}
 	r.Exit()
 }
@@ -1229,16 +1231,19 @@ func (v *TimeOfDayMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = TimeOfDayMessage{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = r.TimeOfDay()
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value = r.TimeOfDay()
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1252,6 +1257,7 @@ func (v *TimeOfDayMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

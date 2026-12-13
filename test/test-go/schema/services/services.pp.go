@@ -122,16 +122,19 @@ func (v *GreetRequest) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = GreetRequest{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "name":
-				if !r.Null() && r.NotRepeated(v.Name.Valid) {
-					v.Name.Value = r.String()
-					v.Name.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Name.Value = r.String()
+						v.Name.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Name.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -145,6 +148,7 @@ func (v *GreetRequest) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -385,16 +389,19 @@ func (v *GreetResponse) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = GreetResponse{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "greeting":
-				if !r.Null() && r.NotRepeated(v.Greeting.Valid) {
-					v.Greeting.Value = r.String()
-					v.Greeting.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Greeting.Value = r.String()
+						v.Greeting.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Greeting.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -408,6 +415,7 @@ func (v *GreetResponse) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

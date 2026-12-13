@@ -3,6 +3,7 @@ package protopacket
 import (
 	"math/big"
 	"slices"
+	"strings"
 )
 
 // BigInt is a bigint, a signed integer of any size, where nil is 0.
@@ -12,14 +13,26 @@ type BigInt = *big.Int
 
 // ParseBigInt parses the decimal text of an integer, an optional '-' & digits. (ex: -129)
 func ParseBigInt(text string) (BigInt, bool) {
+	negative := len(text) > 0 && text[0] == '-'
 	digits := text
-	if len(digits) > 0 && digits[0] == '-' {
+	if negative {
 		digits = digits[1:]
 	}
 	if !IsDigits([]byte(digits)) {
 		return nil, false
 	}
-	return new(big.Int).SetString(text, 10)
+	significant := strings.TrimLeft(digits, "0")
+	if significant == "" {
+		return new(big.Int), true
+	}
+	v, ok := new(big.Int).SetString(significant, 10)
+	if !ok {
+		return nil, false
+	}
+	if negative {
+		v.Neg(v)
+	}
+	return v, true
 }
 
 // CompareBigInt compares two integers, where nil is 0.

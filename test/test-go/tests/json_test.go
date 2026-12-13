@@ -29,7 +29,7 @@ func TestJSONIntegers(t *testing.T) {
 	if err := read.UnmarshalJSON([]byte(text)); err != nil || read != ints {
 		t.Fatalf("read %+v: %v", read, err)
 	}
-	numbers := `{"one":255,"two":0,"three":0,"four":18446744073709551615,"five":"+01",` +
+	numbers := `{"one":255,"two":0,"three":0,"four":18446744073709551615,"five":"01",` +
 		`"six":-128,"seven":0,"eight":0,"nine":-1,"ten":-2}`
 	if err := read.UnmarshalJSON([]byte(numbers)); err != nil {
 		t.Fatal(err)
@@ -45,6 +45,10 @@ func TestJSONIntegers(t *testing.T) {
 		if err := read.UnmarshalJSON([]byte(text)); err == nil {
 			t.Errorf("read %s", field)
 		}
+	}
+	plusText := `{"one":0,"two":0,"three":0,"four":0,"five":"+01","six":0,"seven":0,"eight":0,"nine":0,"ten":0}`
+	if err := read.UnmarshalJSON([]byte(plusText)); err == nil {
+		t.Errorf("read leading plus in u128")
 	}
 }
 

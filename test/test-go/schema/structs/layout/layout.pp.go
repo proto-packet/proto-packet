@@ -243,7 +243,7 @@ func (v *ManyBits) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(10)
 	} else {
-		var seen [9]bool
+		var seen [10]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -284,9 +284,11 @@ func (v *ManyBits) DecodeJSON(r *protopacket.JSONReader) {
 						v.Nine = r.Bool()
 					}
 				case "ten":
-					if !r.Null() && r.NotRepeated(v.Ten.Valid) {
-						v.Ten.Value = r.Bool()
-						v.Ten.Valid = true
+					if r.Once(&seen[9]) {
+						if !r.Null() {
+							v.Ten.Value = r.Bool()
+							v.Ten.Valid = true
+						}
 					}
 				default:
 					r.Skip()
@@ -817,7 +819,7 @@ func (v *Flags) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(2)
 	} else {
-		var seen [1]bool
+		var seen [2]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -826,9 +828,11 @@ func (v *Flags) DecodeJSON(r *protopacket.JSONReader) {
 						v.Set = r.Bool()
 					}
 				case "count":
-					if !r.Null() && r.NotRepeated(v.Count.Valid) {
-						v.Count.Value = uint8(r.Uint(8))
-						v.Count.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Count.Value = uint8(r.Uint(8))
+							v.Count.Valid = true
+						}
 					}
 				default:
 					r.Skip()

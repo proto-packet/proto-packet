@@ -50,14 +50,21 @@ func TestStructOptionalFields(t *testing.T) {
 		t.Fatalf("JSON %s", text)
 	}
 	var read optionalFields.IntegerFields
-	if err := read.UnmarshalJSON([]byte(`{"one":null,"two":3,"one":7}`)); err != nil {
+	if err := read.UnmarshalJSON([]byte(`{"one":null,"two":3}`)); err != nil {
 		t.Fatal(err)
 	}
-	if read.One.Value != 7 || read.Two.Value != 3 || read.Three.Valid {
+	if read.One.Valid || read.Two.Value != 3 || read.Three.Valid {
 		t.Fatalf("read %+v", read)
 	}
-	if err := read.UnmarshalJSON([]byte(`{"one":1,"one":2}`)); err == nil {
-		t.Fatal("read a repeated field")
+	for _, dup := range []string{
+		`{"one":1,"one":2}`,
+		`{"one":null,"two":3,"one":7}`,
+		`{"one":7,"one":null}`,
+		`{"one":null,"one":null}`,
+	} {
+		if err := read.UnmarshalJSON([]byte(dup)); err == nil {
+			t.Fatalf("read a repeated field: %s", dup)
+		}
 	}
 }
 

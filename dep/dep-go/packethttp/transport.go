@@ -5,12 +5,31 @@ import (
 	"context"
 	"errors"
 	"io"
+	"net"
 	"net/http"
+	"net/url"
+	"slices"
 	"strconv"
 	"strings"
+	"time"
+	"unicode/utf8"
 
 	protopacket "github.com/proto-packet/proto-packet/dep/dep-go"
 )
+
+// DefaultMaxResponseBytes is the default maximum response body size in bytes.
+const DefaultMaxResponseBytes int64 = 64 << 20
+
+// defaultClient is the hardened HTTP client used by NewTransport.
+var defaultClient = &http.Client{
+	Timeout: 30 * time.Second,
+	Transport: &http.Transport{
+		DialContext: (&net.Dialer{Timeout: 10 * time.Second}).DialContext,
+	},
+	CheckRedirect: func(*http.Request, []*http.Request) error {
+		return http.ErrUseLastResponse
+	},
+}
 
 // Transport is a protopacket.Transport that calls services over HTTP, like Handler serves them.
 //
@@ -20,7 +39,7 @@ import (
 type Transport struct {
 	client *http.Client
 
-	// url is the URL of the services, without a trailing /.
+	// url is the base URL of the services.
 	url string
 
 	// header is the header of every call.
@@ -28,21 +47,28 @@ type Transport struct {
 
 	// format is the format of the requests & the responses.
 	format protopacket.Format
+
+	// maxResponseBytes is the maximum response body size in bytes.
+	maxResponseBytes int64
 }
 
 // NewTransport creates a new [Transport] of the services at the url. (ex: https://example.com/api)
 //
-// It calls with http.DefaultClient, in the binary format.
+// It calls with a default client that disables redirects and enforces timeouts, in the binary format.
 func NewTransport(url string) *Transport {
-	return NewTransportWithClient(http.DefaultClient, url)
+	return NewTransportWithClient(defaultClient, url)
 }
 
 // NewTransportWithClient creates a new [Transport] like NewTransport, which calls with the client.
 func NewTransportWithClient(client *http.Client, url string) *Transport {
+	if client == nil {
+		client = defaultClient
+	}
 	return &Transport{
-		client: client,
-		url:    strings.TrimRight(url, "/"),
-		header: make(http.Header),
+		client:           client,
+		url:              url,
+		header:           make(http.Header),
+		maxResponseBytes: DefaultMaxResponseBytes,
 	}
 }
 
@@ -50,14 +76,37 @@ func NewTransportWithClient(client *http.Client, url string) *Transport {
 func (t *Transport) WithHeader(name, value string) *Transport {
 	header := t.header.Clone()
 	header.Set(name, value)
-	return &Transport{client: t.client, url: t.url, header: header, format: t.format}
+	return &Transport{
+		client:           t.client,
+		url:              t.url,
+		header:           header,
+		format:           t.format,
+		maxResponseBytes: t.maxResponseBytes,
+	}
 }
 
 // WithFormat gets a copy of the transport that calls in the format.
 //
 // The service answers in the format of the request.
 func (t *Transport) WithFormat(format protopacket.Format) *Transport {
-	return &Transport{client: t.client, url: t.url, header: t.header, format: format}
+	return &Transport{
+		client:           t.client,
+		url:              t.url,
+		header:           t.header,
+		format:           format,
+		maxResponseBytes: t.maxResponseBytes,
+	}
+}
+
+// WithMaxResponseBytes gets a copy of the transport with the maximum response body size in bytes.
+func (t *Transport) WithMaxResponseBytes(limit int64) *Transport {
+	return &Transport{
+		client:           t.client,
+		url:              t.url,
+		header:           t.header,
+		format:           t.format,
+		maxResponseBytes: limit,
+	}
 }
 
 // Format gets the format of the requests & the responses.
@@ -71,28 +120,90 @@ func (t *Transport) Call(
 	service, call string,
 	request []byte,
 ) ([]byte, error) {
-	url := t.url + "/" + service + "/" + call
-	r, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(request))
+	mediaType := t.format.MediaType()
+	if mediaType == "" {
+		return nil, &protopacket.ClientError{
+			Kind: protopacket.ClientTransport,
+			Err:  errors.New("unsupported format"),
+		}
+	}
+	if t.maxResponseBytes < 0 {
+		return nil, &protopacket.ClientError{
+			Kind: protopacket.ClientTransport,
+			Err:  errors.New("negative max response bytes"),
+		}
+	}
+	target, err := buildCallURL(t.url, service, call)
+	if err != nil {
+		return nil, &protopacket.ClientError{Kind: protopacket.ClientTransport, Err: err}
+	}
+	r, err := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(request))
 	if err != nil {
 		return nil, &protopacket.ClientError{Kind: protopacket.ClientTransport, Err: err}
 	}
 	for name, values := range t.header {
-		r.Header[name] = values
+		r.Header[name] = slices.Clone(values)
 	}
-	r.Header.Set("Content-Type", t.format.MediaType())
+	r.Header.Set("Content-Type", mediaType)
 	response, err := t.client.Do(r)
 	if err != nil {
 		return nil, &protopacket.ClientError{Kind: protopacket.ClientTransport, Err: err}
 	}
 	defer response.Body.Close()
-	body, err := io.ReadAll(response.Body)
+	if response.ContentLength > t.maxResponseBytes {
+		return nil, &protopacket.ClientError{
+			Kind: protopacket.ClientTransport,
+			Err:  errors.New("response exceeds limit"),
+		}
+	}
+	body, err := io.ReadAll(io.LimitReader(response.Body, t.maxResponseBytes+1))
 	if err != nil {
 		return nil, &protopacket.ClientError{Kind: protopacket.ClientTransport, Err: err}
+	}
+	if int64(len(body)) > t.maxResponseBytes {
+		return nil, &protopacket.ClientError{
+			Kind: protopacket.ClientTransport,
+			Err:  errors.New("response exceeds limit"),
+		}
 	}
 	if response.StatusCode != http.StatusOK {
 		return nil, statusError(response.StatusCode, body)
 	}
 	return body, nil
+}
+
+// buildCallURL builds the call URL from the base URL, service, and call, preserving query and fragment.
+func buildCallURL(base, service, call string) (string, error) {
+	if !isSafeSegment(service) {
+		return "", errors.New("invalid service segment")
+	}
+	if !isSafeSegment(call) {
+		return "", errors.New("invalid call segment")
+	}
+	parsed, err := url.Parse(base)
+	if err != nil {
+		return "", err
+	}
+	if (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		return "", errors.New("base URL must be an absolute http or https URL")
+	}
+	parsed.Path = strings.TrimRight(parsed.Path, "/") + "/" + service + "/" + call
+	parsed.RawPath = ""
+	return parsed.String(), nil
+}
+
+// isSafeSegment checks that a URL path segment is non-empty and free of separators or control characters.
+func isSafeSegment(segment string) bool {
+	if segment == "" || segment == "." || segment == ".." {
+		return false
+	}
+	for i := 0; i < len(segment); i++ {
+		c := segment[i]
+		if c == '/' || c == '\\' || c == '?' || c == '#' || c == '%' || c <= 0x1F || c == 0x7F {
+			return false
+		}
+	}
+	return true
 }
 
 // statusError gets the error of a response with the status & the body, which isn't a success.
@@ -103,8 +214,13 @@ func statusError(status int, body []byte) error {
 		return &protopacket.ClientError{Kind: protopacket.ClientTransport, Err: err}
 	}
 	serviceErr := &protopacket.ServiceError{Reason: reason}
-	if message, ok := strings.CutPrefix(string(body), reason.ReasonPhrase()+": "); ok {
-		serviceErr.Message = protopacket.Some(message)
+	if len(body) > 0 && utf8.Valid(body) {
+		text := string(body)
+		if message, ok := strings.CutPrefix(text, reason.ReasonPhrase()+": "); ok {
+			serviceErr.Message = protopacket.Some(message)
+		} else if text != reason.ReasonPhrase() {
+			serviceErr.Message = protopacket.Some(text)
+		}
 	}
 	return &protopacket.ClientError{Kind: protopacket.ClientService, Err: serviceErr}
 }

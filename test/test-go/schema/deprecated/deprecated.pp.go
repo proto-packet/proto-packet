@@ -1160,16 +1160,19 @@ func (v *OldLabel) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = OldLabel{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "text":
-				if !r.Null() && r.NotRepeated(v.Text.Valid) {
-					v.Text.Value = r.String()
-					v.Text.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Text.Value = r.String()
+						v.Text.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Text.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1183,6 +1186,7 @@ func (v *OldLabel) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -1448,27 +1452,32 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Label{}
+	var seen [2]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "text":
-				if !r.Null() && r.NotRepeated(v.Text.Valid) {
-					v.Text.Value = r.String()
-					v.Text.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Text.Value = r.String()
+						v.Text.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Text.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "old_text":
-				if !r.Null() && r.NotRepeated(v.OldText.Valid) {
-					v.OldText.Value = r.String()
-					v.OldText.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.OldText.Value = r.String()
+						v.OldText.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.OldText.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1482,6 +1491,7 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

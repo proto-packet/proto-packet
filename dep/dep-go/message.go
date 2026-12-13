@@ -140,6 +140,9 @@ func NewMessageReader(b []byte, levels int) (MessageReader, error) {
 		return r, ErrTooLarge
 	}
 	high := int(binary.LittleEndian.Uint16(b))
+	if high > math.MaxUint16-bitTags {
+		return r, ErrInvalidMessage
+	}
 	r.bits = binary.LittleEndian.Uint64(b[bitsOffset:])
 	r.low = bits.OnesCount64(r.bits)
 	r.count = r.low + high

@@ -766,7 +766,7 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(10)
 	} else {
-		var seen [9]bool
+		var seen [10]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -787,12 +787,14 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 						protopacket.DecodeFixed64JSON(r, &v.Four)
 					}
 				case "five":
-					if !r.Null() && r.NotRepeated(v.Five.Valid) {
-						protopacket.DecodeFixed64JSON(r, &v.Five.Value)
-						v.Five.Valid = true
+					if r.Once(&seen[4]) {
+						if !r.Null() {
+							protopacket.DecodeFixed64JSON(r, &v.Five.Value)
+							v.Five.Valid = true
+						}
 					}
 				case "six":
-					if r.Once(&seen[4]) {
+					if r.Once(&seen[5]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x5 := protopacket.Grow(&v.Six)
@@ -801,7 +803,7 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "seven":
-					if r.Once(&seen[5]) {
+					if r.Once(&seen[6]) {
 						i6 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i6, 2) {
@@ -812,7 +814,7 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i6, 2)
 					}
 				case "eight":
-					if r.Once(&seen[6]) {
+					if r.Once(&seen[7]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x7 := protopacket.Grow(&v.Eight)
@@ -824,7 +826,7 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "nine":
-					if r.Once(&seen[7]) {
+					if r.Once(&seen[8]) {
 						v.Nine = make(map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]protopacket.Fixed128[protopacket.D20, protopacket.D5])
 						if r.ObjectStart() {
 							for r.More() {
@@ -839,7 +841,7 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "ten":
-					if r.Once(&seen[8]) {
+					if r.Once(&seen[9]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x9 := protopacket.Grow(&v.Ten)
@@ -856,11 +858,11 @@ func (v *FixedFields) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[1], "two")
 		r.Require(seen[2], "three")
 		r.Require(seen[3], "four")
-		r.Require(seen[4], "six")
-		r.Require(seen[5], "seven")
-		r.Require(seen[6], "eight")
-		r.Require(seen[7], "nine")
-		r.Require(seen[8], "ten")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
+		r.Require(seen[7], "eight")
+		r.Require(seen[8], "nine")
+		r.Require(seen[9], "ten")
 	}
 	r.Exit()
 }
@@ -1947,49 +1949,56 @@ func (v *FixedMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = FixedMessage{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					protopacket.DecodeFixed64JSON(r, &v.One.Value)
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						protopacket.DecodeFixed64JSON(r, &v.One.Value)
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					protopacket.DecodeFixed128JSON(r, &v.Two.Value)
-					v.Two.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						protopacket.DecodeFixed128JSON(r, &v.Two.Value)
+						v.Two.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value = make(map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]string)
-					if r.ObjectStart() {
-						for r.More() {
-							var x0 protopacket.Entry[protopacket.Fixed64[protopacket.D10, protopacket.D2], string]
-							x0.Key = protopacket.KeyFixed64[protopacket.D10, protopacket.D2](r)
-							x0.Value = r.String()
-							if _, ok0 := v.Three.Value[x0.Key]; ok0 {
-								r.Fail("a repeated key")
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Three.Value = make(map[protopacket.Fixed64[protopacket.D10, protopacket.D2]]string)
+						if r.ObjectStart() {
+							for r.More() {
+								var x0 protopacket.Entry[protopacket.Fixed64[protopacket.D10, protopacket.D2], string]
+								x0.Key = protopacket.KeyFixed64[protopacket.D10, protopacket.D2](r)
+								x0.Value = r.String()
+								if _, ok0 := v.Three.Value[x0.Key]; ok0 {
+									r.Fail("a repeated key")
+								}
+								v.Three.Value[x0.Key] = x0.Value
 							}
-							v.Three.Value[x0.Key] = x0.Value
 						}
+						v.Three.Valid = true
 					}
-					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -2003,6 +2012,7 @@ func (v *FixedMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

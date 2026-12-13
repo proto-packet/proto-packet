@@ -1068,27 +1068,32 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Labeled{}
+	var seen [2]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "name":
-				if !r.Null() && r.NotRepeated(v.Name.Valid) {
-					v.Name.Value = r.String()
-					v.Name.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Name.Value = r.String()
+						v.Name.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Name.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "link":
-				if !r.Null() && r.NotRepeated(v.Link.Valid) {
-					v.Link.Value.DecodeJSON(r)
-					v.Link.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Link.Value.DecodeJSON(r)
+						v.Link.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Link.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1102,6 +1107,7 @@ func (v *Labeled) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

@@ -1042,7 +1042,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(8)
 	} else {
-		var seen [6]bool
+		var seen [8]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -1098,7 +1098,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "four":
-					if r.NotRepeated(v.Four.Valid) {
+					if r.Once(&seen[3]) {
 						if !r.Null() {
 							v.Four.Value.Value = uint8(r.Uint(8))
 							v.Four.Value.Valid = true
@@ -1106,7 +1106,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 						v.Four.Valid = true
 					}
 				case "five":
-					if r.NotRepeated(v.Five.Valid) {
+					if r.Once(&seen[4]) {
 						if !r.Null() {
 							v.Five.Value.Value = r.String()
 							v.Five.Value.Valid = true
@@ -1114,7 +1114,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 						v.Five.Valid = true
 					}
 				case "six":
-					if r.Once(&seen[3]) {
+					if r.Once(&seen[5]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x9 := protopacket.Grow(&v.Six)
@@ -1126,7 +1126,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "seven":
-					if r.Once(&seen[4]) {
+					if r.Once(&seen[6]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x10 := protopacket.Grow(&v.Seven)
@@ -1138,7 +1138,7 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "eight":
-					if r.Once(&seen[5]) {
+					if r.Once(&seen[7]) {
 						i11 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i11, 2) {
@@ -1159,9 +1159,9 @@ func (v *OptionalValues) DecodeJSON(r *protopacket.JSONReader) {
 		r.Require(seen[0], "one")
 		r.Require(seen[1], "two")
 		r.Require(seen[2], "three")
-		r.Require(seen[3], "six")
-		r.Require(seen[4], "seven")
-		r.Require(seen[5], "eight")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
+		r.Require(seen[7], "eight")
 	}
 	r.Exit()
 }

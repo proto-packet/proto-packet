@@ -103,10 +103,11 @@ func digitsOf[D Digits]() int {
 	return d.Digits()
 }
 
-// isFixedType checks if the precision is from 1 to the most of its integer, & the scale is at most it.
+// isFixedType checks if the precision is from 1 to the most of its integer, & the scale is from 0 to it.
 func isFixedType[P, S Digits](most int) bool {
 	precision := digitsOf[P]()
-	return precision >= 1 && precision <= most && digitsOf[S]() <= precision
+	scale := digitsOf[S]()
+	return precision >= 1 && precision <= most && scale >= 0 && scale <= precision
 }
 
 // Fixed64 is a fixed<P, S> of at most 18 digits, a decimal kept as an int64 times 10^S.
@@ -299,5 +300,14 @@ func parseFixedText(text string, scale int) (bool, string, bool) {
 	if hasPoint && (fraction == "" || len(fraction) > scale) {
 		return false, "", false
 	}
-	return negative, integer + fraction + strings.Repeat("0", scale-len(fraction)), true
+	pad := scale - len(fraction)
+	integer = strings.TrimLeft(integer, "0")
+	if integer == "" {
+		fraction = strings.TrimLeft(fraction, "0")
+		if fraction == "" {
+			return negative, "0", true
+		}
+		return negative, fraction + strings.Repeat("0", pad), true
+	}
+	return negative, integer + fraction + strings.Repeat("0", pad), true
 }

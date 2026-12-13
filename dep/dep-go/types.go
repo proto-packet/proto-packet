@@ -89,11 +89,8 @@ func (u Uint128) String() string {
 	return string(appendUint128(nil, u.Hi, u.Lo))
 }
 
-// ParseUint128 parses decimal text, with an optional '+' sign.
+// ParseUint128 parses decimal text without a sign.
 func ParseUint128(text string) (Uint128, bool) {
-	if len(text) > 0 && text[0] == '+' {
-		text = text[1:]
-	}
 	hi, lo, ok := parseUint128(text)
 	return Uint128{Hi: hi, Lo: lo}, ok
 }
@@ -130,11 +127,11 @@ func (i Int128) String() string {
 	return string(appendUint128([]byte{'-'}, hi, lo))
 }
 
-// ParseInt128 parses decimal text, with an optional '+' or '-' sign.
+// ParseInt128 parses decimal text, with an optional '-' sign.
 func ParseInt128(text string) (Int128, bool) {
 	negative := false
-	if len(text) > 0 && (text[0] == '+' || text[0] == '-') {
-		negative = text[0] == '-'
+	if len(text) > 0 && text[0] == '-' {
+		negative = true
 		text = text[1:]
 	}
 	hi, lo, ok := parseUint128(text)
@@ -383,7 +380,7 @@ func (b Bitset) Len() int {
 	if b.encoded == "" {
 		return 0
 	}
-	return 8*len(b.encoded) - bits.LeadingZeros8(b.encoded[len(b.encoded)-1]) - 1
+	return 8*(len(b.encoded)-1) + 7 - bits.LeadingZeros8(b.encoded[len(b.encoded)-1])
 }
 
 // Get gets the bit at the index, which must be less than Len.

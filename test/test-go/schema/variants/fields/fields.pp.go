@@ -146,7 +146,7 @@ func (v *VariantFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(3)
 	} else {
-		var seen [2]bool
+		var seen [3]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -155,12 +155,14 @@ func (v *VariantFields) DecodeJSON(r *protopacket.JSONReader) {
 						shapes.DecodeShapeJSON(r, &v.One)
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two.Valid) {
-						shapes.DecodeShapeJSON(r, &v.Two.Value)
-						v.Two.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							shapes.DecodeShapeJSON(r, &v.Two.Value)
+							v.Two.Valid = true
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						v.Three = uint8(r.Uint(8))
 					}
 				default:
@@ -169,7 +171,7 @@ func (v *VariantFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
+		r.Require(seen[2], "three")
 	}
 	r.Exit()
 }
@@ -632,59 +634,66 @@ func (v *VariantMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = VariantMessage{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					shapes.DecodeShapeJSON(r, &v.One.Value)
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						shapes.DecodeShapeJSON(r, &v.One.Value)
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Two.Value)
-							shapes.DecodeShapeJSON(r, &(*x0))
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x0 := protopacket.Grow(&v.Two.Value)
+								shapes.DecodeShapeJSON(r, &(*x0))
+							}
 						}
+						v.Two.Valid = true
 					}
-					v.Two.Valid = true
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							var x1 protopacket.Entry[shapes.Shape, shapes.Shape]
-							if r.PairKey() {
-								shapes.DecodeShapeJSON(r, &x1.Key)
-								r.PairValue()
-								shapes.DecodeShapeJSON(r, &x1.Value)
-								r.PairEnd()
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								var x1 protopacket.Entry[shapes.Shape, shapes.Shape]
+								if r.PairKey() {
+									shapes.DecodeShapeJSON(r, &x1.Key)
+									r.PairValue()
+									shapes.DecodeShapeJSON(r, &x1.Value)
+									r.PairEnd()
+								}
+								v.Three.Value = append(v.Three.Value, x1)
 							}
-							v.Three.Value = append(v.Three.Value, x1)
 						}
+						if !protopacket.SortUniqueKeys(v.Three.Value, func(a0, b0 shapes.Shape) int {
+							return protopacket.CompareEncoded(a0, b0)
+						}) {
+							r.Fail("a repeated key")
+						}
+						v.Three.Valid = true
 					}
-					if !protopacket.SortUniqueKeys(v.Three.Value, func(a0, b0 shapes.Shape) int {
-						return protopacket.CompareEncoded(a0, b0)
-					}) {
-						r.Fail("a repeated key")
-					}
-					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -698,6 +707,7 @@ func (v *VariantMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

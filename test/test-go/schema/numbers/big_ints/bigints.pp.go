@@ -378,7 +378,7 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(6)
 	} else {
-		var seen [5]bool
+		var seen [6]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -387,12 +387,14 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.One = r.BigInt()
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two.Valid) {
-						v.Two.Value = r.BigInt()
-						v.Two.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Two.Value = r.BigInt()
+							v.Two.Valid = true
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x4 := protopacket.Grow(&v.Three)
@@ -401,7 +403,7 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "four":
-					if r.Once(&seen[2]) {
+					if r.Once(&seen[3]) {
 						i5 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i5, 2) {
@@ -412,7 +414,7 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i5, 2)
 					}
 				case "five":
-					if r.Once(&seen[3]) {
+					if r.Once(&seen[4]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x6 := protopacket.Grow(&v.Five)
@@ -424,7 +426,7 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "six":
-					if r.Once(&seen[4]) {
+					if r.Once(&seen[5]) {
 						if r.ObjectStart() {
 							for r.More() {
 								var x7 protopacket.Entry[protopacket.BigInt, protopacket.BigInt]
@@ -443,10 +445,10 @@ func (v *BigIntFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
-		r.Require(seen[2], "four")
-		r.Require(seen[3], "five")
-		r.Require(seen[4], "six")
+		r.Require(seen[2], "three")
+		r.Require(seen[3], "four")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "six")
 	}
 	r.Exit()
 }
@@ -1360,53 +1362,60 @@ func (v *BigIntMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = BigIntMessage{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = r.BigInt()
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value = r.BigInt()
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Two.Value)
-							(*x0) = r.BigInt()
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x0 := protopacket.Grow(&v.Two.Value)
+								(*x0) = r.BigInt()
+							}
 						}
+						v.Two.Valid = true
 					}
-					v.Two.Valid = true
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					if r.ObjectStart() {
-						for r.More() {
-							var x1 protopacket.Entry[protopacket.BigInt, string]
-							x1.Key = r.KeyBigInt()
-							x1.Value = r.String()
-							v.Three.Value = append(v.Three.Value, x1)
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						if r.ObjectStart() {
+							for r.More() {
+								var x1 protopacket.Entry[protopacket.BigInt, string]
+								x1.Key = r.KeyBigInt()
+								x1.Value = r.String()
+								v.Three.Value = append(v.Three.Value, x1)
+							}
 						}
+						if !protopacket.SortUniqueKeys(v.Three.Value, protopacket.CompareBigInt) {
+							r.Fail("a repeated key")
+						}
+						v.Three.Valid = true
 					}
-					if !protopacket.SortUniqueKeys(v.Three.Value, protopacket.CompareBigInt) {
-						r.Fail("a repeated key")
-					}
-					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -1420,6 +1429,7 @@ func (v *BigIntMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

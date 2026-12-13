@@ -192,49 +192,58 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Aliases{}
+	var seen [4]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "empty_struct":
-				if !r.Null() && r.NotRepeated(v.EmptyStruct.Valid) {
-					v.EmptyStruct.Value.DecodeJSON(r)
-					v.EmptyStruct.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.EmptyStruct.Value.DecodeJSON(r)
+						v.EmptyStruct.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.EmptyStruct.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "empty_message":
-				if !r.Null() && r.NotRepeated(v.EmptyMessage.Valid) {
-					v.EmptyMessage.Value.DecodeJSON(r)
-					v.EmptyMessage.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.EmptyMessage.Value.DecodeJSON(r)
+						v.EmptyMessage.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.EmptyMessage.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "point":
-				if !r.Null() && r.NotRepeated(v.Point.Valid) {
-					v.Point.Value.DecodeJSON(r)
-					v.Point.Valid = true
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Point.Value.DecodeJSON(r)
+						v.Point.Valid = true
+					}
 				}
 			case "3":
-				if r.NotRepeated(v.Point.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "boxing_point":
-				if !r.Null() && r.NotRepeated(v.BoxingPoint.Valid) {
-					v.BoxingPoint.Value.DecodeJSON(r)
-					v.BoxingPoint.Valid = true
+				if r.Once(&seen[3]) {
+					if !r.Null() {
+						v.BoxingPoint.Value.DecodeJSON(r)
+						v.BoxingPoint.Valid = true
+					}
 				}
 			case "4":
-				if r.NotRepeated(v.BoxingPoint.Valid) {
+				if r.Once(&seen[3]) {
 					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -248,6 +257,7 @@ func (v *Aliases) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

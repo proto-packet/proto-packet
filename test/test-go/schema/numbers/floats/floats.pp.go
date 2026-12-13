@@ -1139,7 +1139,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(10)
 	} else {
-		var seen [8]bool
+		var seen [10]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -1152,17 +1152,21 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.Two = r.Float128()
 					}
 				case "three":
-					if !r.Null() && r.NotRepeated(v.Three.Valid) {
-						v.Three.Value = r.Float16()
-						v.Three.Valid = true
+					if r.Once(&seen[2]) {
+						if !r.Null() {
+							v.Three.Value = r.Float16()
+							v.Three.Valid = true
+						}
 					}
 				case "four":
-					if !r.Null() && r.NotRepeated(v.Four.Valid) {
-						v.Four.Value = r.Float128()
-						v.Four.Valid = true
+					if r.Once(&seen[3]) {
+						if !r.Null() {
+							v.Four.Value = r.Float128()
+							v.Four.Valid = true
+						}
 					}
 				case "five":
-					if r.Once(&seen[2]) {
+					if r.Once(&seen[4]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x6 := protopacket.Grow(&v.Five)
@@ -1171,7 +1175,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "six":
-					if r.Once(&seen[3]) {
+					if r.Once(&seen[5]) {
 						i7 := 0
 						if r.ArrayStart() {
 							for r.Next() && r.Below(i7, 2) {
@@ -1182,7 +1186,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 						r.Len(i7, 2)
 					}
 				case "seven":
-					if r.Once(&seen[4]) {
+					if r.Once(&seen[6]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x8 := protopacket.Grow(&v.Seven)
@@ -1194,7 +1198,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "eight":
-					if r.Once(&seen[5]) {
+					if r.Once(&seen[7]) {
 						v.Eight = make(map[protopacket.Float128]protopacket.Float16)
 						if r.ArrayStart() {
 							for r.Next() {
@@ -1213,7 +1217,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "nine":
-					if r.Once(&seen[6]) {
+					if r.Once(&seen[8]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x10 := protopacket.Grow(&v.Nine)
@@ -1222,7 +1226,7 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 						}
 					}
 				case "ten":
-					if r.Once(&seen[7]) {
+					if r.Once(&seen[9]) {
 						if r.ArrayStart() {
 							for r.Next() {
 								x11 := protopacket.Grow(&v.Ten)
@@ -1237,12 +1241,12 @@ func (v *FloatFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.Require(seen[0], "one")
 		r.Require(seen[1], "two")
-		r.Require(seen[2], "five")
-		r.Require(seen[3], "six")
-		r.Require(seen[4], "seven")
-		r.Require(seen[5], "eight")
-		r.Require(seen[6], "nine")
-		r.Require(seen[7], "ten")
+		r.Require(seen[4], "five")
+		r.Require(seen[5], "six")
+		r.Require(seen[6], "seven")
+		r.Require(seen[7], "eight")
+		r.Require(seen[8], "nine")
+		r.Require(seen[9], "ten")
 	}
 	r.Exit()
 }
@@ -2330,43 +2334,50 @@ func (v *FloatMessage) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = FloatMessage{}
+	var seen [3]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value = r.Float16()
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value = r.Float16()
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value = r.Float128()
-					v.Two.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Two.Value = r.Float128()
+						v.Two.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					if r.ArrayStart() {
-						for r.Next() {
-							x0 := protopacket.Grow(&v.Three.Value)
-							(*x0) = r.Float128()
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						if r.ArrayStart() {
+							for r.Next() {
+								x0 := protopacket.Grow(&v.Three.Value)
+								(*x0) = r.Float128()
+							}
 						}
+						v.Three.Valid = true
 					}
-					v.Three.Valid = true
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -2380,6 +2391,7 @@ func (v *FloatMessage) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 

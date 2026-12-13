@@ -122,16 +122,19 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = Label{}
+	var seen [1]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "text":
-				if !r.Null() && r.NotRepeated(v.Text.Valid) {
-					v.Text.Value = r.String()
-					v.Text.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.Text.Value = r.String()
+						v.Text.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.Text.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -145,6 +148,7 @@ func (v *Label) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -477,60 +481,71 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 		return
 	}
 	*v = NamedFields{}
+	var seen [5]bool
 	if r.ObjectStart() {
 		for r.More() {
 			switch key := r.Key(); string(key) {
 			case "one":
-				if !r.Null() && r.NotRepeated(v.One.Valid) {
-					v.One.Value.DecodeJSON(r)
-					v.One.Valid = true
+				if r.Once(&seen[0]) {
+					if !r.Null() {
+						v.One.Value.DecodeJSON(r)
+						v.One.Valid = true
+					}
 				}
 			case "1":
-				if r.NotRepeated(v.One.Valid) {
+				if r.Once(&seen[0]) {
 					if _, err := v.decodeField(1, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "two":
-				if !r.Null() && r.NotRepeated(v.Two.Valid) {
-					v.Two.Value.DecodeJSON(r)
-					v.Two.Valid = true
+				if r.Once(&seen[1]) {
+					if !r.Null() {
+						v.Two.Value.DecodeJSON(r)
+						v.Two.Valid = true
+					}
 				}
 			case "2":
-				if r.NotRepeated(v.Two.Valid) {
+				if r.Once(&seen[1]) {
 					if _, err := v.decodeField(2, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "three":
-				if !r.Null() && r.NotRepeated(v.Three.Valid) {
-					v.Three.Value.DecodeJSON(r)
-					v.Three.Valid = true
+				if r.Once(&seen[2]) {
+					if !r.Null() {
+						v.Three.Value.DecodeJSON(r)
+						v.Three.Valid = true
+					}
 				}
 			case "3":
-				if r.NotRepeated(v.Three.Valid) {
+				if r.Once(&seen[2]) {
 					if _, err := v.decodeField(3, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "four":
-				if !r.Null() && r.NotRepeated(v.Four.Valid) {
-					v.Four.Value.DecodeJSON(r)
-					v.Four.Valid = true
+				if r.Once(&seen[3]) {
+					if !r.Null() {
+						v.Four.Value.DecodeJSON(r)
+						v.Four.Valid = true
+					}
 				}
 			case "4":
-				if r.NotRepeated(v.Four.Valid) {
+				if r.Once(&seen[3]) {
 					if _, err := v.decodeField(4, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
 				}
 			case "five":
-				if !r.Null() && r.NotRepeated(v.Five != nil) {
-					v.Five = new(NamedFields)
-					v.Five.DecodeJSON(r)
+				if r.Once(&seen[4]) {
+					if !r.Null() {
+						v.Five = new(NamedFields)
+						v.Five.DecodeJSON(r)
+					}
 				}
 			case "5":
-				if r.NotRepeated(v.Five != nil) {
+				if r.Once(&seen[4]) {
 					if _, err := v.decodeField(5, r.Bytes(), r.Levels()); err != nil {
 						r.FailWith(err)
 					}
@@ -544,6 +559,7 @@ func (v *NamedFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 	}
+	r.FinishUnknownFields(v.UnknownFields)
 	r.Exit()
 }
 
@@ -924,7 +940,7 @@ func (v *MessageFields) DecodeJSON(r *protopacket.JSONReader) {
 		}
 		r.FieldsEnd(3)
 	} else {
-		var seen [2]bool
+		var seen [3]bool
 		if r.ObjectStart() {
 			for r.More() {
 				switch string(r.Key()) {
@@ -933,12 +949,14 @@ func (v *MessageFields) DecodeJSON(r *protopacket.JSONReader) {
 						v.One.DecodeJSON(r)
 					}
 				case "two":
-					if !r.Null() && r.NotRepeated(v.Two.Valid) {
-						v.Two.Value.DecodeJSON(r)
-						v.Two.Valid = true
+					if r.Once(&seen[1]) {
+						if !r.Null() {
+							v.Two.Value.DecodeJSON(r)
+							v.Two.Valid = true
+						}
 					}
 				case "three":
-					if r.Once(&seen[1]) {
+					if r.Once(&seen[2]) {
 						v.Three = uint32(r.Uint(32))
 					}
 				default:
@@ -947,7 +965,7 @@ func (v *MessageFields) DecodeJSON(r *protopacket.JSONReader) {
 			}
 		}
 		r.Require(seen[0], "one")
-		r.Require(seen[1], "three")
+		r.Require(seen[2], "three")
 	}
 	r.Exit()
 }

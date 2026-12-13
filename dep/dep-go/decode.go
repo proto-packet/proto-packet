@@ -33,8 +33,11 @@ func CheckTail(b []byte, ends, count int) error {
 
 // CheckEnds checks an end list at the start of the bytes, for the count of entries after it.
 func CheckEnds(b []byte, entries int) error {
-	if entries > 1 && len(b) < 4*(entries-1) {
-		return tooShort(4*(entries-1), len(b))
+	if entries > 1 {
+		need := uint64(entries-1) * 4
+		if uint64(len(b)) < need {
+			return tooShort(int(min(need, uint64(math.MaxInt))), len(b))
+		}
 	}
 	if len(b) > math.MaxUint32 {
 		return ErrTooLarge
@@ -80,6 +83,10 @@ func ListCount(b []byte) (int, error) {
 	if n == 0 {
 		return 0, ErrInvalidList
 	}
+	if uint64(n-1)*4 > uint64(len(b)-4) {
+		need := min(uint64(n-1)*4, uint64(math.MaxInt))
+		return 0, tooShort(int(need), len(b)-4)
+	}
 	return int(n), CheckEnds(b[4:], int(n))
 }
 
@@ -96,6 +103,11 @@ func Optional(b []byte, size int) ([]byte, bool, error) {
 	present, err := Presence(b)
 	if err != nil {
 		return nil, false, err
+	}
+	if size >= 0 {
+		if err := CheckLen(b[1:], size); err != nil {
+			return nil, false, err
+		}
 	}
 	if present {
 		return b[1:], true, nil
@@ -445,6 +457,16 @@ func DecodeBitArray(b []byte, target []bool) error {
 
 // CheckBitArray checks an array of the count of bool values, whose last byte is padded with 0 bits.
 func CheckBitArray(b []byte, count int) error {
+	if count < 0 {
+		return ErrInvalidBitPadding
+	}
+	expected := count / 8
+	if count%8 != 0 {
+		expected++
+	}
+	if err := CheckLen(b, expected); err != nil {
+		return err
+	}
 	if used := count % 8; used != 0 && b[len(b)-1]>>used != 0 {
 		return ErrInvalidBitPadding
 	}
@@ -455,6 +477,9 @@ func CheckBitArray(b []byte, count int) error {
 func CheckBits(b []byte) error {
 	if len(b) == 0 {
 		return nil
+	}
+	if len(b) > math.MaxInt/8 {
+		return ErrTooLarge
 	}
 	last := b[len(b)-1]
 	if last == 0 || len(b) == 1 && last == 1 {
@@ -528,7 +553,8 @@ func bitsOf(b []byte) []bool {
 	if len(b) == 0 {
 		return nil
 	}
-	v := make([]bool, 8*len(b)-bits.LeadingZeros8(b[len(b)-1])-1)
+	count := 8*(len(b)-1) + 7 - bits.LeadingZeros8(b[len(b)-1])
+	v := make([]bool, count)
 	for i := range v {
 		v[i] = b[i/8]>>(i%8)&1 == 1
 	}
