@@ -1,7 +1,7 @@
 use crate::go::var::{receiver, unparen};
 use crate::go::{GoCode, GoFile, GoKind, Slot};
 use crate::{TypeLayout, is_byte};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
 /// How the decoding of a value fails & how many levels its values have.
 #[must_use]
@@ -71,6 +71,12 @@ impl GoFile<'_> {
                         fail,
                     );
                 }
+                GeneralType::BigInt => {
+                    code.check(
+                        format!("protopacket.DecodeBigInt({src}, &{dst})").as_str(),
+                        fail,
+                    );
+                }
             },
             TypeTag::Integer(integer) => {
                 let value: String = match integer {
@@ -89,13 +95,35 @@ impl GoFile<'_> {
             }
             TypeTag::Float(float) => {
                 let fn_name: &str = match float {
+                    FloatType::Float16 => "DecodeFloat16",
                     FloatType::Float32 => "DecodeFloat32",
                     FloatType::Float64 => "DecodeFloat64",
+                    FloatType::Float128 => "DecodeFloat128",
                 };
                 code.check(
                     format!("protopacket.{fn_name}({src}, &{dst})").as_str(),
                     fail,
                 );
+            }
+            TypeTag::Fixed(fixed) => {
+                let fn_name: &str = if fixed.is_i64() {
+                    "DecodeFixed64"
+                } else {
+                    "DecodeFixed128"
+                };
+                code.check(
+                    format!("protopacket.{fn_name}({src}, &{dst})").as_str(),
+                    fail,
+                );
+            }
+            TypeTag::Probability(probability) => {
+                let value: String = match probability {
+                    ProbabilityType::Probability8 => format!("{src}[0]"),
+                    ProbabilityType::Probability16 => format!("protopacket.DecodeUint16({src})"),
+                    ProbabilityType::Probability32 => format!("protopacket.DecodeUint32({src})"),
+                };
+                let go_type: String = self.go_type(type_tag);
+                code.line(format!("{dst} = {go_type}({value})").as_str());
             }
             TypeTag::Time(time) => match time {
                 TimeType::TimeOfDay => {

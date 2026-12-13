@@ -1,4 +1,6 @@
 import { invalid, invalidValue } from './error.ts';
+import { f16Bits } from './float16.ts';
+import { Float128 } from './float128.ts';
 import { DAY_NANOS, writeUuid } from './text.ts';
 
 /** The most bytes of a variable-size value, & the largest end. */
@@ -182,6 +184,19 @@ export class Writer {
   }
 
   /**
+   * Writes an `f16`, rounded to the nearest `f16`.
+   *
+   * - A NaN is written as the one NaN, & `-0` as `0`.
+   */
+  f16(value: number): void {
+    if (typeof value !== 'number') {
+      throw invalidValue('an f16 as a number');
+    }
+    const offset: number = this.reserve(2);
+    this.view.setUint16(offset, f16Bits(value), true);
+  }
+
+  /**
    * Writes an `f32`, rounded to the nearest `f32`.
    *
    * - A NaN is written as the one NaN, & `-0` as `0`.
@@ -213,6 +228,35 @@ export class Writer {
     } else if (value !== 0) {
       this.view.setFloat64(offset, value, true);
     }
+  }
+
+  /** Writes an `f128`, which is a {@link Float128}. */
+  f128(value: Float128): void {
+    if (!(value instanceof Float128)) {
+      throw invalidValue('an f128 as a Float128');
+    }
+    this.u128(value.bits);
+  }
+
+  /** Writes a `p8`, which is the nearest to the `value` from 0 to 1. */
+  p8(value: number): void {
+    const bits: number = probabilityBits(value, 0xff, 'a p8');
+    const offset: number = this.reserve(1);
+    this.bytes[offset] = bits;
+  }
+
+  /** Writes a `p16`, which is the nearest to the `value` from 0 to 1. */
+  p16(value: number): void {
+    const bits: number = probabilityBits(value, 0xffff, 'a p16');
+    const offset: number = this.reserve(2);
+    this.view.setUint16(offset, bits, true);
+  }
+
+  /** Writes a `p32`, which is the nearest to the `value` from 0 to 1. */
+  p32(value: number): void {
+    const bits: number = probabilityBits(value, 0xffff_ffff, 'a p32');
+    const offset: number = this.reserve(4);
+    this.view.setUint32(offset, bits, true);
   }
 
   /** Writes a `char`, which is a string of one code point that isn't a lone surrogate. */
@@ -300,6 +344,18 @@ export function bit(value: boolean): number {
     return 0;
   }
   throw invalidValue('a bool');
+}
+
+/**
+ * Gets the bits of the probability of the `max` bits nearest to the `value`, which is from 0 to 1.
+ *
+ * - A tie rounds up, as Rust rounds it.
+ */
+export function probabilityBits(value: number, max: number, name: string): number {
+  if (typeof value !== 'number' || !(value >= 0 && value <= 1)) {
+    throw invalidValue(`${name} as a number from 0 to 1`);
+  }
+  return Math.round(value * max);
 }
 
 /**

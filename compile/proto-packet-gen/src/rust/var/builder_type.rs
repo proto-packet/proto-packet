@@ -53,6 +53,8 @@ impl RustGenerator {
             TypeTag::General(_)
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_)
             | TypeTag::Named(_)
             | TypeTag::List { .. } => self.builder_element_type(project_context, type_tag),
@@ -72,7 +74,7 @@ impl RustGenerator {
         }
         match type_tag {
             TypeTag::General(GeneralType::String) => format!("&{lifetime} str"),
-            TypeTag::General(GeneralType::Bitset) => {
+            TypeTag::General(GeneralType::Bitset | GeneralType::BigInt) => {
                 format!("&{lifetime} {}", self.rust_type(project_context, type_tag))
             }
             TypeTag::Named(name) => self.builder_named_type(project_context, name.to_ref()),
@@ -86,9 +88,12 @@ impl RustGenerator {
             }
             TypeTag::Set { base } => self.builder_set_type(project_context, base),
             TypeTag::Map { key, value } => self.builder_map_type(project_context, key, value),
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                self.rust_type(project_context, type_tag).to_string()
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => self.rust_type(project_context, type_tag).to_string(),
         }
     }
 
@@ -154,12 +159,14 @@ impl RustGenerator {
     /// - A native value needs no allocation.
     fn is_builder_native(&self, project_context: &ProjectContext, type_tag: &TypeTag) -> bool {
         match type_tag {
-            TypeTag::General(GeneralType::String | GeneralType::Bitset) | TypeTag::List { .. } => {
-                false
-            }
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                true
-            }
+            TypeTag::General(GeneralType::String | GeneralType::Bitset | GeneralType::BigInt)
+            | TypeTag::List { .. } => false,
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::Named(name) => project_context.copy_types().contains(name),
             TypeTag::Array { base, .. } | TypeTag::Set { base } | TypeTag::Option { base } => {
                 self.is_builder_native(project_context, base)
@@ -185,10 +192,15 @@ impl RustGenerator {
         is_boxed: bool,
     ) -> bool {
         match type_tag {
-            TypeTag::General(GeneralType::String | GeneralType::Bitset) => true,
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                false
+            TypeTag::General(GeneralType::String | GeneralType::Bitset | GeneralType::BigInt) => {
+                true
             }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => false,
             TypeTag::Named(name) if copy_types.contains(name) => false,
             TypeTag::Named(name) => is_boxed || borrowed.contains(name),
             TypeTag::List { .. }

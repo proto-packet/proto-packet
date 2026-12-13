@@ -21,7 +21,7 @@ impl CContext<'_> {
     /// - The view of an option is its C value when the view of its value is.
     pub(crate) fn is_native_view(&self, c_type: &CType) -> bool {
         match Self::unboxed(c_type) {
-            CType::Scalar(_) => true,
+            CType::Scalar(_) | CType::Fixed(_) => true,
             CType::Named(name) => self.is_enum(&name),
             CType::Option(base) => self.is_native_view(&base),
             _ => false,

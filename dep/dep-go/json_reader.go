@@ -2,6 +2,7 @@ package protopacket
 
 import (
 	"math"
+	"math/big"
 	"slices"
 	"strconv"
 	"unicode/utf16"
@@ -572,6 +573,106 @@ func (r *JSONReader) Float64() float64 {
 	return r.parseFloat(text)
 }
 
+// Float16 reads an f16, as a number or as the text of a NaN or an infinity.
+//
+// A number is read as an f64 & rounded to an f16, & a finite number too large for an f16 fails.
+func (r *JSONReader) Float16() Float16 {
+	if r.peek() == '"' {
+		return Float16From(r.floatText())
+	}
+	v := Float16From(r.Float64())
+	if !v.IsFinite() && r.err == nil {
+		r.Fail("a number out of range")
+		return Float16{}
+	}
+	return v
+}
+
+// Float128 reads an f128, from the text of a number, a NaN or an infinity.
+//
+// A number isn't read, since it would be rounded.
+func (r *JSONReader) Float128() Float128 {
+	text, ok := r.text()
+	if !ok {
+		return Float128{}
+	}
+	v, ok := ParseFloat128(string(text))
+	if !ok {
+		r.Fail("an invalid f128")
+	}
+	return v
+}
+
+// Probability reads the number of a probability, from 0 to 1.
+func (r *JSONReader) Probability() float64 {
+	if r.peek() == '"' {
+		r.Fail("expected a number")
+		return 0
+	}
+	v := r.Float64()
+	if !(v >= 0 && v <= 1) {
+		r.Fail("a probability out of range")
+		return 0
+	}
+	return v
+}
+
+// BigInt reads a bigint, as decimal text or as an integer number.
+func (r *JSONReader) BigInt() BigInt {
+	text, ok := r.textOrInteger()
+	if !ok {
+		return new(big.Int)
+	}
+	v, ok := ParseBigInt(text)
+	if !ok {
+		r.Fail("an invalid bigint")
+		return new(big.Int)
+	}
+	return v
+}
+
+// textOrInteger reads text, or the text of an integer number that an i64 or a u64 holds.
+func (r *JSONReader) textOrInteger() (string, bool) {
+	if r.peek() == '"' {
+		text, ok := r.text()
+		return string(text), ok
+	}
+	v, negative, ok := r.integer()
+	switch {
+	case !ok:
+		return "", false
+	case negative && v > 1<<63:
+		r.Fail("an integer out of range")
+		return "", false
+	case negative:
+		return "-" + strconv.FormatUint(v, 10), true
+	default:
+		return strconv.FormatUint(v, 10), true
+	}
+}
+
+// DecodeFixed64JSON reads a fixed<P, S> of at most 18 digits into the target.
+//
+// It is the text of a decimal with at most S digits after the point, or an integer number.
+func DecodeFixed64JSON[P, S Digits](r *JSONReader, target *Fixed64[P, S]) {
+	if text, ok := r.textOrInteger(); ok {
+		if *target, ok = ParseFixed64[P, S](text); !ok {
+			r.Fail("an invalid decimal")
+		}
+	}
+}
+
+// DecodeFixed128JSON reads a fixed<P, S> of more than 18 digits into the target.
+//
+// It is the text of a decimal with at most S digits after the point, or an integer number.
+func DecodeFixed128JSON[P, S Digits](r *JSONReader, target *Fixed128[P, S]) {
+	if text, ok := r.textOrInteger(); ok {
+		if *target, ok = ParseFixed128[P, S](text); !ok {
+			r.Fail("an invalid decimal")
+		}
+	}
+}
+
 // parseFloat parses the text of a number as an f64, & fails when it is too large.
 func (r *JSONReader) parseFloat(text []byte) float64 {
 	v, err := strconv.ParseFloat(string(text), 64)
@@ -1027,6 +1128,24 @@ func (r *JSONReader) KeyUint128() Uint128 {
 // KeyInt128 reads a key of an object as an i128, like Rust parses it.
 func (r *JSONReader) KeyInt128() Int128 {
 	return keyText(r, ParseInt128, "an invalid i128 key")
+}
+
+// KeyBigInt reads a key of an object as a bigint.
+func (r *JSONReader) KeyBigInt() BigInt {
+	if v := keyText(r, ParseBigInt, "an invalid bigint key"); v != nil {
+		return v
+	}
+	return new(big.Int)
+}
+
+// KeyFixed64 reads a key of an object as a fixed<P, S> of at most 18 digits.
+func KeyFixed64[P, S Digits](r *JSONReader) Fixed64[P, S] {
+	return keyText(r, ParseFixed64[P, S], "an invalid decimal key")
+}
+
+// KeyFixed128 reads a key of an object as a fixed<P, S> of more than 18 digits.
+func KeyFixed128[P, S Digits](r *JSONReader) Fixed128[P, S] {
+	return keyText(r, ParseFixed128[P, S], "an invalid decimal key")
 }
 
 // KeyChar reads a key of an object as a char.

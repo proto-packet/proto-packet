@@ -35,6 +35,27 @@ assert Point.from_json(point.to_json()) == point
 
 The `support` module is for the generated code only.
 
+## Native Types
+
+```python
+import decimal
+
+import proto_packet as pp
+
+pp.Float128("0.1")  # an `f128`, from a `float` exactly or from text as the nearest
+decimal.Decimal("12.50")  # a `fixed<10, 2>`
+pp.Probability8(0.5)  # a `p8`, the nearest to a number, with its `bits` of 128
+```
+
+- An `f16`, an `f32` & an `f64` is a `float`, which is rounded to the nearest of its type when it is written.
+- A finite `float` past the largest `f16` or `f32` isn't written as one.
+- An `f128` is a `pp.Float128`, its bits with `from_bits`, `float()`, `str()` & the order of the numbers.
+- A `fixed<P, S>` is a `decimal.Decimal`, which is read with exactly `S` digits after the point.
+- A `decimal.Decimal` or an `int` is written if it has at most `S` digits after the point & `P` in all.
+- A `p8`, a `p16` & a `p32` is a `pp.Probability8`, a `pp.Probability16` & a `pp.Probability32`.
+- A probability is its bits, `float()` is its number, & a number is clamped from 0 to 1.
+- A `bigint` is an `int` of any size.
+
 ## Views & Builders
 
 ```python

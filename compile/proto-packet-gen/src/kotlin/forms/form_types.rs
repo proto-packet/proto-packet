@@ -2,7 +2,7 @@ use crate::jvm::{Form, NamedKind};
 use crate::kotlin::{
     CodecConstants, KotlinFile, KotlinGenerator, KotlinTime, Primitive, ValueKind,
 };
-use proto_packet_tree::{GeneralType, IntegerType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, TypeTag};
 
 impl KotlinGenerator {
     //! Kinds
@@ -177,7 +177,10 @@ impl KotlinGenerator {
                 "{}.VIEWER.view({bytes}, {start}, {end})",
                 file.form(name, Form::Ref)
             ),
-            TypeTag::General(GeneralType::Bitset) => format!(
+            TypeTag::General(GeneralType::Bitset | GeneralType::BigInt)
+            | TypeTag::Float(FloatType::Float16 | FloatType::Float128)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_) => format!(
                 "{}.decode({}, {bytes}, {start}, {end})",
                 file.rt("codec.Views"),
                 self.codec(file, type_tag)

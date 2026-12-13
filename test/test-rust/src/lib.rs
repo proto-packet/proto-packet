@@ -11,6 +11,7 @@ pub mod generic_names;
 pub mod imports;
 pub mod levels;
 pub mod messages;
+pub mod numbers;
 pub mod renames;
 pub mod services;
 pub mod structs;

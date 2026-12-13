@@ -139,6 +139,21 @@ func (e *Encoder) Float64(v float64) {
 	e.buf = binary.LittleEndian.AppendUint64(e.buf, float64Bits(v))
 }
 
+// Float16 writes an f16.
+func (e *Encoder) Float16(v Float16) {
+	e.buf = binary.LittleEndian.AppendUint16(e.buf, v.bits)
+}
+
+// Float128 writes an f128.
+func (e *Encoder) Float128(v Float128) {
+	e.Uint128(v.bits)
+}
+
+// BigInt writes a bigint, as its fewest bytes, where nil is 0.
+func (e *Encoder) BigInt(v BigInt) {
+	e.buf = appendBigInt(e.buf, v)
+}
+
 // Char writes a char, or fails when it isn't a Unicode scalar value.
 func (e *Encoder) Char(v rune) {
 	if !utf8.ValidRune(v) {

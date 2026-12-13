@@ -1,4 +1,6 @@
-use crate::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType};
+use crate::{
+    FixedType, FloatType, GeneralType, IntegerType, ProbabilityType, QualifiedName, TimeType,
+};
 use std::num::NonZeroU32;
 
 /// The type of a value.
@@ -13,6 +15,12 @@ pub enum TypeTag {
 
     /// A float type.
     Float(FloatType),
+
+    /// A fixed-point decimal type.
+    Fixed(FixedType),
+
+    /// A probability type.
+    Probability(ProbabilityType),
 
     /// A time type.
     Time(TimeType),
@@ -84,6 +92,18 @@ impl From<IntegerType> for TypeTag {
 impl From<FloatType> for TypeTag {
     fn from(float: FloatType) -> Self {
         Self::Float(float)
+    }
+}
+
+impl From<FixedType> for TypeTag {
+    fn from(fixed: FixedType) -> Self {
+        Self::Fixed(fixed)
+    }
+}
+
+impl From<ProbabilityType> for TypeTag {
+    fn from(probability: ProbabilityType) -> Self {
+        Self::Probability(probability)
     }
 }
 

@@ -1,6 +1,7 @@
 use crate::serial::Serial;
 use crate::types::{
-    Bitset, Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay,
+    BigInt, Bitset, Date, Duration, Fixed64, Fixed128, Float16, Float32, Float64, Float128,
+    Microtime, Millitime, Nanotime, Probability8, Probability16, Probability32, TimeOfDay,
 };
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -33,5 +34,46 @@ macro_rules! impl_serde {
 }
 
 impl_serde!(
-    Float32, Float64, Nanotime, Microtime, Millitime, Date, Duration, TimeOfDay, Bitset
+    Float16,
+    Float32,
+    Float64,
+    Float128,
+    Probability8,
+    Probability16,
+    Probability32,
+    Nanotime,
+    Microtime,
+    Millitime,
+    Date,
+    Duration,
+    TimeOfDay,
+    Bitset,
+    BigInt
 );
+
+/// Implements serde's traits for each fixed-point decimal type, in its [Serial] form.
+macro_rules! impl_serde_fixed {
+    ($($type:ident),*) => {
+        $(
+            impl<const P: u32, const S: u32> Serialize for $type<P, S> {
+                fn serialize<Z>(&self, serializer: Z) -> Result<Z::Ok, Z::Error>
+                where
+                    Z: Serializer,
+                {
+                    self.serialize_serial(serializer)
+                }
+            }
+
+            impl<'de, const P: u32, const S: u32> Deserialize<'de> for $type<P, S> {
+                fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+                where
+                    D: Deserializer<'de>,
+                {
+                    Self::deserialize_serial(deserializer)
+                }
+            }
+        )*
+    };
+}
+
+impl_serde_fixed!(Fixed64, Fixed128);

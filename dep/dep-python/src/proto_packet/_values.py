@@ -4,10 +4,22 @@ from __future__ import annotations
 
 import dataclasses
 import datetime
+import math
+import struct
 from collections.abc import ItemsView, Iterable, Iterator, Mapping
-from typing import Self, final, overload
+from typing import ClassVar, Self, final, overload
 
-from proto_packet._text import date_from_text, date_to_text, time_of_day_from_text
+from proto_packet._text import (
+    F128_EXP_MASK,
+    F128_NAN_BITS,
+    F128_SIGN,
+    date_from_text,
+    date_to_text,
+    f128_from_text,
+    f128_parts,
+    f128_text,
+    time_of_day_from_text,
+)
 
 _I32_MIN: int = -(2**31)
 _I32_MAX: int = 2**31 - 1
@@ -83,6 +95,242 @@ class FrozenMap[K, V](Mapping[K, V]):
 
     def __repr__(self) -> str:
         return f"FrozenMap({self._items!r})"
+
+
+_F64: struct.Struct = struct.Struct("<d")
+_U64: struct.Struct = struct.Struct("<Q")
+
+
+@final
+class Float128:
+    """An `f128`, kept as its IEEE 754 bits, since Python has no such float.
+
+    - `-0.0` is `0.0`, & any NaN is the one NaN.
+    - It is ordered by number with the NaN last, & equals only the same bits.
+    - Its text is its shortest decimal that reads back to it. (ex: `0.1` or `NaN`)
+    """
+
+    __slots__ = ("_bits",)
+
+    _bits: int
+
+    def __init__(self, value: float | str = 0.0) -> None:
+        """Creates the float of the `value`.
+
+        - A `float` is exact, & an `int` or decimal text is the nearest float, with ties to even.
+        - Raises `ValueError` for text that isn't a number, `NaN`, `Infinity` or `-Infinity`.
+        """
+        if isinstance(value, str) or (
+            isinstance(value, int) and type(value) is not bool
+        ):
+            bits: int | None = f128_from_text(
+                value if isinstance(value, str) else int.__repr__(value)
+            )
+            if bits is None:
+                raise ValueError(f"not an `f128`: {value!r}")
+            self._bits = bits
+        else:
+            self._bits = _f128_of_float(float(value))
+
+    @classmethod
+    def from_bits(cls, bits: int) -> Self:
+        """Creates the float of its `bits`.
+
+        - Raises `ValueError` for bits of `-0.0` or of a NaN that isn't the one NaN.
+        """
+        if not 0 <= bits < 1 << 128 or not is_f128_bits(bits):
+            raise ValueError(f"not the bits of an `f128`: {bits:#x}")
+        value: Self = cls.__new__(cls)
+        value._bits = bits
+        return value
+
+    @property
+    def bits(self) -> int:
+        """Gets the bits."""
+        return self._bits
+
+    def is_nan(self) -> bool:
+        """Checks if the float is the NaN."""
+        return self._bits == F128_NAN_BITS
+
+    def is_finite(self) -> bool:
+        """Checks if the float is neither infinite nor the NaN."""
+        return self._bits & F128_EXP_MASK != F128_EXP_MASK
+
+    def __float__(self) -> float:
+        """Gets the `float` nearest to the float, with ties to even, & infinite past the largest."""
+        bits: int = self._bits
+        magnitude: int = bits & ~F128_SIGN
+        if magnitude > F128_EXP_MASK:
+            return math.nan
+        value: float = math.inf
+        if magnitude != F128_EXP_MASK:
+            significand, bit_exp = f128_parts(magnitude)
+            try:
+                if bit_exp >= 0:
+                    value = float(significand << bit_exp)
+                else:
+                    value = significand / (1 << -bit_exp)
+            except OverflowError:
+                value = math.inf
+        return -value if bits & F128_SIGN else value
+
+    def _key(self) -> int:
+        """Gets the key whose order is the order of the float: by number, with the NaN last."""
+        bits: int = self._bits
+        return ~bits & ((1 << 128) - 1) if bits & F128_SIGN else bits | F128_SIGN
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Float128):
+            return NotImplemented
+        return self._bits == other._bits
+
+    def __hash__(self) -> int:
+        return hash(self._bits)
+
+    def __lt__(self, other: Float128) -> bool:
+        return self._key() < other._key()
+
+    def __le__(self, other: Float128) -> bool:
+        return self._key() <= other._key()
+
+    def __gt__(self, other: Float128) -> bool:
+        return self._key() > other._key()
+
+    def __ge__(self, other: Float128) -> bool:
+        return self._key() >= other._key()
+
+    def __str__(self) -> str:
+        bits: int = self._bits
+        if bits == F128_NAN_BITS:
+            return "NaN"
+        if bits & ~F128_SIGN == F128_EXP_MASK:
+            return "-Infinity" if bits & F128_SIGN else "Infinity"
+        return f128_text(bits)
+
+    def __repr__(self) -> str:
+        return f"Float128({str(self)!r})"
+
+
+def is_f128_bits(bits: int) -> bool:
+    """Checks if the `bits` are an `f128`: `-0.0` & any NaN but the one NaN are not."""
+    if bits & ~F128_SIGN > F128_EXP_MASK:
+        return bits == F128_NAN_BITS
+    return bits != F128_SIGN
+
+
+def _f128_of_float(value: float) -> int:
+    """Gets the bits of the `f128` of the `value`, which is exact."""
+    bits: int = _U64.unpack(_F64.pack(value))[0]
+    exp: int = bits >> 52 & 0x7FF
+    fraction: int = bits & ((1 << 52) - 1)
+    if exp == 0x7FF:
+        return F128_NAN_BITS if fraction else (bits >> 63) << 127 | F128_EXP_MASK
+    if exp == 0:
+        if fraction == 0:
+            return 0
+        top: int = fraction.bit_length() - 1
+        exp = top - 1074 + 16383
+        fraction = (fraction << (112 - top)) & ((1 << 112) - 1)
+    else:
+        exp += 16383 - 1023
+        fraction <<= 60
+    return (bits >> 63) << 127 | exp << 112 | fraction
+
+
+class _Probability:
+    """A probability, kept as the unsigned integer `bits` of `bits / MAX`, so 0 & 1 are exact.
+
+    - It is ordered by its bits, & equals only a probability of its class with the same bits.
+    """
+
+    __slots__ = ("_bits",)
+
+    _MAX: ClassVar[int]
+    """The largest bits, which are the probability 1."""
+
+    _bits: int
+
+    def __init__(self, value: float) -> None:
+        """Creates the probability nearest to the `value`.
+
+        - The `value` is clamped to 0 & 1, & NaN is 0.
+        - A tie rounds away from 0.
+        """
+        value = float(value)
+        scaled: float = 0.0 if value != value else min(max(value, 0.0), 1.0) * self._MAX
+        bits: int = math.floor(scaled)
+        self._bits = bits + 1 if scaled - bits >= 0.5 else bits
+
+    @classmethod
+    def from_bits(cls, bits: int) -> Self:
+        """Creates the probability of the `bits`, which is `bits / MAX`.
+
+        - Raises `ValueError` for bits past the largest.
+        """
+        _check_range(bits, 0, cls._MAX, cls.__name__)
+        value: Self = cls.__new__(cls)
+        value._bits = bits
+        return value
+
+    @property
+    def bits(self) -> int:
+        """Gets the bits, which are `probability * MAX`."""
+        return self._bits
+
+    def __float__(self) -> float:
+        """Gets the `float` nearest to `bits / MAX`, which is read back as the same probability."""
+        return self._bits / self._MAX
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, _Probability) or type(other) is not type(self):
+            return NotImplemented
+        return self._bits == other._bits
+
+    def __hash__(self) -> int:
+        return hash(self._bits)
+
+    def __lt__(self, other: Self) -> bool:
+        return self._bits < other._bits
+
+    def __le__(self, other: Self) -> bool:
+        return self._bits <= other._bits
+
+    def __gt__(self, other: Self) -> bool:
+        return self._bits > other._bits
+
+    def __ge__(self, other: Self) -> bool:
+        return self._bits >= other._bits
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}({float(self)!r})"
+
+
+@final
+class Probability8(_Probability):
+    """A `p8`: a `u8` of `bits / 255`."""
+
+    __slots__ = ()
+
+    _MAX = 0xFF
+
+
+@final
+class Probability16(_Probability):
+    """A `p16`: a `u16` of `bits / 65,535`."""
+
+    __slots__ = ()
+
+    _MAX = 0xFFFF
+
+
+@final
+class Probability32(_Probability):
+    """A `p32`: a `u32` of `bits / 4,294,967,295`."""
+
+    __slots__ = ()
+
+    _MAX = 0xFFFF_FFFF
 
 
 def _check_range(value: int, low: int, high: int, name: str) -> None:

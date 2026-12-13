@@ -20,6 +20,10 @@ const char *pp_error_text(pp_error error) {
             return "invalid char";
         case PP_ERROR_INVALID_FLOAT:
             return "invalid float";
+        case PP_ERROR_INVALID_FIXED:
+            return "invalid fixed";
+        case PP_ERROR_INVALID_BIG_INT:
+            return "invalid bigint";
         case PP_ERROR_INVALID_TIME_OF_DAY:
             return "invalid time of day";
         case PP_ERROR_INVALID_OPTIONAL:

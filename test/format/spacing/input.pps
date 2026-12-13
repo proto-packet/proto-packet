@@ -11,6 +11,7 @@ variant   Shape{
   Square:Point = 2 ;
   Lists : map< string ,[ ]u8 > = 3;
   Boxed: box option<[3] Point>=4;
+  Price : fixed< 10 ,2 >=5;
 
 }
 struct   Empty   {

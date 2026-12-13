@@ -59,6 +59,12 @@ const (
 
 	// KindNestedTooDeep is a value nested more than MaxLevels deep.
 	KindNestedTooDeep
+
+	// KindInvalidFixed is a fixed<P, S> with more than P digits.
+	KindInvalidFixed
+
+	// KindInvalidBigInt is a bigint with more bytes than the fewest bytes of its integer.
+	KindInvalidBigInt
 )
 
 // Error is why a value can't be encoded or decoded.
@@ -93,6 +99,8 @@ var (
 	ErrInvalidEnum       error = &Error{Kind: KindInvalidEnum}
 	ErrInvalidVariant    error = &Error{Kind: KindInvalidVariant}
 	ErrNestedTooDeep     error = &Error{Kind: KindNestedTooDeep}
+	ErrInvalidFixed      error = &Error{Kind: KindInvalidFixed}
+	ErrInvalidBigInt     error = &Error{Kind: KindInvalidBigInt}
 )
 
 // Error gets the text of the error.
@@ -135,6 +143,10 @@ func (e *Error) Error() string {
 		return "invalid variant"
 	case KindNestedTooDeep:
 		return "too many nested levels"
+	case KindInvalidFixed:
+		return "invalid fixed"
+	case KindInvalidBigInt:
+		return "invalid bigint"
 	default:
 		return "unknown error"
 	}

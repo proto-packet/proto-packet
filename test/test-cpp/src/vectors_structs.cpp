@@ -15,6 +15,14 @@
 #include "levels/structs/bud.hpp"
 #include "levels/structs/pot.hpp"
 #include "messages/nested/message_fields.hpp"
+#include "numbers/big_ints/big_int_fields.hpp"
+#include "numbers/fixed/fixed_fields.hpp"
+#include "numbers/fixed/prices.hpp"
+#include "numbers/floats/float_fields.hpp"
+#include "numbers/floats/halves.hpp"
+#include "numbers/floats/quads.hpp"
+#include "numbers/probabilities/odds.hpp"
+#include "numbers/probabilities/probability_fields.hpp"
 #include "renames/camel.hpp"
 #include "renames/coords.hpp"
 #include "renames/node_link.hpp"
@@ -71,7 +79,7 @@
 namespace test {
 
 std::span<const NamedChecks> struct_checks() {
-    static constexpr std::array<NamedChecks, 63> registry = {{
+    static constexpr std::array<NamedChecks, 71> registry = {{
         {"boxing.BoxedFields", checks<::boxing::BoxedFields>},
         {"boxing.BoxedPoint", checks<::boxing::BoxedPoint>},
         {"boxing.BoxedPoints", checks<::boxing::BoxedPoints>},
@@ -86,6 +94,14 @@ std::span<const NamedChecks> struct_checks() {
         {"levels.structs.Bud", checks<::levels::structs::Bud>},
         {"levels.structs.Pot", checks<::levels::structs::Pot>},
         {"messages.nested.MessageFields", checks<::messages::nested::MessageFields>},
+        {"numbers.big_ints.BigIntFields", checks<::numbers::big_ints::BigIntFields>},
+        {"numbers.fixed.FixedFields", checks<::numbers::fixed::FixedFields>},
+        {"numbers.fixed.Prices", checks<::numbers::fixed::Prices>},
+        {"numbers.floats.FloatFields", checks<::numbers::floats::FloatFields>},
+        {"numbers.floats.Halves", checks<::numbers::floats::Halves>},
+        {"numbers.floats.Quads", checks<::numbers::floats::Quads>},
+        {"numbers.probabilities.Odds", checks<::numbers::probabilities::Odds>},
+        {"numbers.probabilities.ProbabilityFields", checks<::numbers::probabilities::ProbabilityFields>},
         {"renames.Camel", checks<::renames::Camel>},
         {"renames.Coords", checks<::renames::Coords>},
         {"renames.NodeRef", checks<::renames::NodeLink>},

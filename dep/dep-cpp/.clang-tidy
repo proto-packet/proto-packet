@@ -5,6 +5,7 @@
 # - An enum is a `u16` that keeps the tag numbers it doesn't know.
 # - The runtime reads into elements it value-initializes, which are 0 for an enum.
 # - The tests add themselves to the runner from static objects.
+# - A native struct keeps the order of its fields in the schema, padding & all.
 Checks: >
   -*,
   bugprone-*,
@@ -14,6 +15,7 @@ Checks: >
   -bugprone-throwing-static-initialization,
   clang-analyzer-*,
   -clang-analyzer-optin.core.EnumCastOutOfRange,
+  -clang-analyzer-optin.performance.Padding,
   misc-*,
   -misc-header-include-cycle,
   -misc-include-cleaner,

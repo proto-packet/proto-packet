@@ -99,7 +99,11 @@ impl FileContext<'_> {
     fn is_built(&self, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::General(general) => matches!(general, GeneralType::Bitset),
-            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => false,
+            TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => false,
             TypeTag::Named(name) => !matches!(
                 self.project.type_dec_with_name(name.to_ref()),
                 Some(TypeDec::Enum(_)) | None

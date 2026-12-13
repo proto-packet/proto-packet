@@ -19,7 +19,12 @@ pub(crate) fn named_types(type_tag: &TypeTag) -> Vec<&QualifiedName> {
 /// Adds the name of each named type in the `type_tag` to the `names`.
 fn add_named_types<'a>(type_tag: &'a TypeTag, names: &mut Vec<&'a QualifiedName>) {
     match type_tag {
-        TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {}
+        TypeTag::General(_)
+        | TypeTag::Integer(_)
+        | TypeTag::Float(_)
+        | TypeTag::Fixed(_)
+        | TypeTag::Probability(_)
+        | TypeTag::Time(_) => {}
         TypeTag::Named(name) => names.push(name),
         TypeTag::List { base }
         | TypeTag::Array { base, .. }
@@ -44,6 +49,8 @@ pub(crate) fn named_type_by_value(type_tag: &TypeTag) -> Option<&QualifiedName> 
         TypeTag::General(_)
         | TypeTag::Integer(_)
         | TypeTag::Float(_)
+        | TypeTag::Fixed(_)
+        | TypeTag::Probability(_)
         | TypeTag::Time(_)
         | TypeTag::List { .. }
         | TypeTag::Set { .. }

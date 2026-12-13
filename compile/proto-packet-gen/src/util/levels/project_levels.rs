@@ -139,9 +139,12 @@ impl ProjectLevels {
     /// - A type tag counts its levels when a type it holds does.
     fn type_tag_levels(type_tag: &TypeTag, named: &NamedLevels<'_>) -> TypeLevels {
         match type_tag {
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                Self::NO_LEVELS
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => Self::NO_LEVELS,
             TypeTag::Named(name) => named(name),
             TypeTag::Array { base, .. } => Self::type_tag_levels(base, named),
             TypeTag::List { base } | TypeTag::Set { base } | TypeTag::Option { base } => {

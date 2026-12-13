@@ -90,7 +90,7 @@ impl CContext<'_> {
     /// Adds the C structs a value of the `c_type` holds to the `held` structs.
     fn add_held(&self, c_type: &CType, held: &mut Vec<CNode>) {
         match c_type {
-            CType::Scalar(_) => {}
+            CType::Scalar(_) | CType::Fixed(_) => {}
             CType::Named(name) => {
                 if let Some(index) = self.type_dec_index(name)
                     && !matches!(self.type_decs()[index].type_dec, TypeDec::Enum(_))

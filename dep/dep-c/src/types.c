@@ -27,6 +27,12 @@ PP_SCALAR(microtime, PP_KIND_MICROTIME, pp_microtime, 8);
 PP_SCALAR(nanotime, PP_KIND_NANOTIME, pp_nanotime, 8);
 PP_SCALAR(duration, PP_KIND_DURATION, pp_duration, 8);
 PP_SCALAR(timeofday, PP_KIND_TIMEOFDAY, pp_timeofday, 8);
+PP_SCALAR(f16, PP_KIND_F16, pp_f16, 2);
+PP_SCALAR(f128, PP_KIND_F128, pp_f128, 16);
+PP_SCALAR(p8, PP_KIND_P8, pp_p8, 1);
+PP_SCALAR(p16, PP_KIND_P16, pp_p16, 2);
+PP_SCALAR(p32, PP_KIND_P32, pp_p32, 4);
+PP_SCALAR(bigint, PP_KIND_BIGINT, pp_bigint, PP_VARIABLE_SIZE);
 
 bool pp_is_utf8(const uint8_t *p, size_t len) {
     size_t i = 0;

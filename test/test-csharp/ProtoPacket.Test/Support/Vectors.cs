@@ -28,6 +28,21 @@ internal static class Vectors
     }
 
     /// <summary>
+    /// Gets each vector of bytes that no reader takes, as its type, the hex of its bytes and its error.
+    /// </summary>
+    public static TheoryData<string, string, string> Invalid()
+    {
+        TheoryData<string, string, string> data = [];
+        foreach (string line in File.ReadAllLines(Path("invalid.jsonl")))
+        {
+            using JsonDocument document = JsonDocument.Parse(line);
+            JsonElement root = document.RootElement;
+            data.Add(Text(root, "type"), Text(root, "hex"), Text(root, "error"));
+        }
+        return data;
+    }
+
+    /// <summary>
     /// Gets the vectors of each type, as the type and the hex of the bytes of each of its values.
     /// </summary>
     public static TheoryData<string, string[]> ByType()

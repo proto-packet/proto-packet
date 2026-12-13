@@ -1,5 +1,7 @@
 use crate::cpp::{CppGenerator, ProjectContext};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedNameRef, TimeType, TypeTag};
+use proto_packet_tree::{
+    FloatType, GeneralType, IntegerType, ProbabilityType, QualifiedNameRef, TimeType, TypeTag,
+};
 
 impl CppGenerator {
     //! Native Types
@@ -9,8 +11,15 @@ impl CppGenerator {
         match type_tag {
             TypeTag::General(general) => self.native_general(*general).to_string(),
             TypeTag::Integer(integer) => self.native_integer(*integer).to_string(),
-            TypeTag::Float(FloatType::Float32) => "float".to_string(),
-            TypeTag::Float(FloatType::Float64) => "double".to_string(),
+            TypeTag::Float(float) => self.native_float(*float).to_string(),
+            TypeTag::Fixed(fixed) => format!(
+                "proto_packet::Fixed<{}, {}>",
+                fixed.precision(),
+                fixed.scale()
+            ),
+            TypeTag::Probability(probability) => {
+                format!("proto_packet::{}", self.probability_name(*probability))
+            }
             TypeTag::Time(time) => format!("proto_packet::{}", self.time_name(*time)),
             TypeTag::Named(name) => self.qualified_name(cx, name.to_ref()),
             TypeTag::List { base } => format!("std::vector<{}>", self.native_type(cx, base)),
@@ -70,6 +79,29 @@ impl CppGenerator {
             GeneralType::Character => "char32_t",
             GeneralType::String => "std::string",
             GeneralType::Bitset => "proto_packet::Bitset",
+            GeneralType::BigInt => "proto_packet::BigInt",
+        }
+    }
+
+    /// Gets the C++ type of the `float` type.
+    ///
+    /// # Note
+    /// - An `f16` & an `f128` are their bits, since C++20 has no such types.
+    fn native_float(&self, float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "proto_packet::Float16",
+            FloatType::Float32 => "float",
+            FloatType::Float64 => "double",
+            FloatType::Float128 => "proto_packet::Float128",
+        }
+    }
+
+    /// Gets the name of the `probability` type in the runtime.
+    fn probability_name(&self, probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "Probability8",
+            ProbabilityType::Probability16 => "Probability16",
+            ProbabilityType::Probability32 => "Probability32",
         }
     }
 
@@ -114,6 +146,7 @@ impl CppGenerator {
     /// - An array is its elements' defaults. (ex: an array of enums is filled with the first case)
     /// - An array of values of a class type has the defaults of its constructor.
     /// - A time point has a default constructor that sets it to 1970-01-01.
+    /// - An `f16`, an `f128`, a decimal & a probability are 0 by their default constructor.
     /// - Any other value is zeros. (ex: a number or a duration)
     pub(crate) fn default_value(
         &self,
@@ -127,7 +160,7 @@ impl CppGenerator {
         match type_tag {
             TypeTag::General(GeneralType::Boolean | GeneralType::Character)
             | TypeTag::Integer(_)
-            | TypeTag::Float(_)
+            | TypeTag::Float(FloatType::Float32 | FloatType::Float64)
             | TypeTag::Time(TimeType::Duration | TimeType::TimeOfDay) => Some("{}".to_string()),
             TypeTag::Array { base, len } => {
                 self.default_value(cx, base, false)
@@ -144,6 +177,9 @@ impl CppGenerator {
             }
             TypeTag::Time(_)
             | TypeTag::General(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Named(_)
             | TypeTag::List { .. }
             | TypeTag::Set { .. }

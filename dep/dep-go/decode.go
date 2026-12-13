@@ -273,6 +273,74 @@ func CheckFloat64(b []byte) error {
 	return nil
 }
 
+// DecodeFloat16 reads an f16 into the target, which is no NaN but the canonical one & not -0.0.
+func DecodeFloat16(b []byte, target *Float16) error {
+	v, ok := Float16FromBits(binary.LittleEndian.Uint16(b))
+	if !ok {
+		return ErrInvalidFloat
+	}
+	*target = v
+	return nil
+}
+
+// CheckFloat16 checks an f16, which is no NaN but the canonical one & not -0.0.
+func CheckFloat16(b []byte) error {
+	var v Float16
+	return DecodeFloat16(b, &v)
+}
+
+// DecodeFloat128 reads an f128 into the target, which is no NaN but the canonical one & not -0.0.
+func DecodeFloat128(b []byte, target *Float128) error {
+	v, ok := Float128FromBits(DecodeUint128(b))
+	if !ok {
+		return ErrInvalidFloat
+	}
+	*target = v
+	return nil
+}
+
+// CheckFloat128 checks an f128, which is no NaN but the canonical one & not -0.0.
+func CheckFloat128(b []byte) error {
+	var v Float128
+	return DecodeFloat128(b, &v)
+}
+
+// DecodeFixed64 reads a fixed<P, S> of at most 18 digits into the target, which has at most P digits.
+func DecodeFixed64[P, S Digits](b []byte, target *Fixed64[P, S]) error {
+	v, ok := Fixed64Of[P, S](DecodeInt64(b))
+	if !ok {
+		return ErrInvalidFixed
+	}
+	*target = v
+	return nil
+}
+
+// CheckFixed64 checks a fixed<P, S> of at most 18 digits, which has at most the precision of digits.
+func CheckFixed64(b []byte, precision int) error {
+	if !isFixed64(DecodeInt64(b), precision) {
+		return ErrInvalidFixed
+	}
+	return nil
+}
+
+// DecodeFixed128 reads a fixed<P, S> of more than 18 digits into the target, which has at most P digits.
+func DecodeFixed128[P, S Digits](b []byte, target *Fixed128[P, S]) error {
+	v, ok := Fixed128Of[P, S](DecodeInt128(b))
+	if !ok {
+		return ErrInvalidFixed
+	}
+	*target = v
+	return nil
+}
+
+// CheckFixed128 checks a fixed<P, S> of more than 18 digits, which has at most the precision of digits.
+func CheckFixed128(b []byte, precision int) error {
+	if !isFixed128(DecodeInt128(b), precision) {
+		return ErrInvalidFixed
+	}
+	return nil
+}
+
 // DecodeChar reads a char into the target, which is a Unicode scalar value.
 func DecodeChar(b []byte, target *rune) error {
 	if err := CheckChar(b); err != nil {
@@ -327,6 +395,32 @@ func DecodeBitset(b []byte, target *Bitset) error {
 	}
 	*target = Bitset{encoded: string(b)}
 	return nil
+}
+
+// DecodeBigInt reads a bigint into the target, which has the fewest bytes of its integer.
+func DecodeBigInt(b []byte, target *BigInt) error {
+	if err := CheckBigInt(b); err != nil {
+		return err
+	}
+	*target = bigIntOf(b)
+	return nil
+}
+
+// CheckBigInt checks a bigint, which has the fewest bytes of its integer.
+//
+// So it has no last byte that only extends the sign of the byte before it, & 0 has no bytes.
+func CheckBigInt(b []byte) error {
+	n := len(b)
+	switch {
+	case n == 0:
+		return nil
+	case n == 1 && b[0] == 0x00,
+		n > 1 && b[n-1] == 0x00 && b[n-2]&0x80 == 0,
+		n > 1 && b[n-1] == 0xFF && b[n-2]&0x80 != 0:
+		return ErrInvalidBigInt
+	default:
+		return nil
+	}
 }
 
 // DecodeBitList reads a list of bool values into the target, which is stored like a bitset.

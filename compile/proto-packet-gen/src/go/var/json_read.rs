@@ -19,6 +19,7 @@ impl GoFile<'_> {
                     GeneralType::Character => "Char",
                     GeneralType::String => "String",
                     GeneralType::Bitset => "Bitset",
+                    GeneralType::BigInt => "BigInt",
                 };
                 code.line(format!("{dst} = r.{method}()").as_str());
             }
@@ -37,11 +38,22 @@ impl GoFile<'_> {
                 };
                 code.line(format!("{dst} = {value}").as_str());
             }
-            TypeTag::Float(FloatType::Float32) => {
-                code.line(format!("{dst} = r.Float32()").as_str())
+            TypeTag::Float(float) => {
+                let method: &str = match float {
+                    FloatType::Float16 => "Float16",
+                    FloatType::Float32 => "Float32",
+                    FloatType::Float64 => "Float64",
+                    FloatType::Float128 => "Float128",
+                };
+                code.line(format!("{dst} = r.{method}()").as_str());
             }
-            TypeTag::Float(FloatType::Float64) => {
-                code.line(format!("{dst} = r.Float64()").as_str())
+            TypeTag::Fixed(fixed) => {
+                let width: u8 = if fixed.is_i64() { 64 } else { 128 };
+                code.line(format!("protopacket.DecodeFixed{width}JSON(r, &{dst})").as_str());
+            }
+            TypeTag::Probability(_) => {
+                let go_type: String = self.go_type(type_tag);
+                code.line(format!("{dst} = {go_type}Of(r.Probability())").as_str());
             }
             TypeTag::Time(time) => {
                 let value: String = match time {
@@ -205,6 +217,14 @@ impl GoFile<'_> {
             },
             TypeTag::General(GeneralType::Character) => "r.KeyChar()".to_string(),
             TypeTag::General(GeneralType::Uuid) => "r.KeyUUID()".to_string(),
+            TypeTag::General(GeneralType::BigInt) => "r.KeyBigInt()".to_string(),
+            TypeTag::Fixed(fixed) => {
+                let width: u8 = if fixed.is_i64() { 64 } else { 128 };
+                format!(
+                    "protopacket.KeyFixed{width}[{}](r)",
+                    Self::fixed_digits(*fixed)
+                )
+            }
             TypeTag::Time(TimeType::Date) => "r.KeyDate()".to_string(),
             TypeTag::Time(TimeType::TimeOfDay) => "r.KeyTimeOfDay()".to_string(),
             TypeTag::Time(_) => format!("{}(r.KeyInt64())", self.go_type(type_tag)),

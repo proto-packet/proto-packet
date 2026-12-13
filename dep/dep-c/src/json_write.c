@@ -1,12 +1,18 @@
 #include "pp_json.h"
 
 #include <math.h>
+#include <stdlib.h>
 
-/** A writer of JSON, which counts the text past the end of its buffer without writing it. */
+/**
+ * A writer of JSON, which counts the text past the end of its buffer without writing it.
+ *
+ * - The `error` is the first error of a value, which is only out of memory for a `bigint`.
+ */
 typedef struct pp_json_writer {
     char *buffer;
     size_t capacity;
     size_t len;
+    pp_error error;
 } pp_json_writer;
 
 static void pp_json_value(const pp_type *type, const void *value, pp_json_writer *w);
@@ -271,8 +277,72 @@ static void pp_put_text_value(pp_json_writer *w, pp_kind kind, const void *value
     }
 }
 
+/** Writes the decimal text of the `bigint` at the `value`, in quotes. */
+static void pp_put_bigint(pp_json_writer *w, const void *value) {
+    pp_bigint bigint;
+    memcpy(&bigint, value, sizeof bigint);
+    size_t len;
+    char *text = pp_bigint_text_malloc(bigint, &len);
+    if (text == NULL) {
+        w->error = w->error == PP_OK ? PP_ERROR_OUT_OF_MEMORY : w->error;
+        return;
+    }
+    pp_put_quoted(w, text, len);
+    free(text);
+}
+
+/** Writes a number that isn't a JSON number in quotes: an `f128` or a `fixed<P, S>`. */
+static void pp_put_number_text(pp_json_writer *w, const pp_type *type, const void *value) {
+    char text[PP_NUMBER_TEXT_SIZE];
+    if (type->kind == PP_KIND_F128) {
+        pp_f128 f;
+        memcpy(&f, value, sizeof f);
+        pp_put_quoted(w, text, pp_f128_to_text(f, text));
+    } else {
+        pp_put_quoted(w, text, pp_fixed_to_text(type, value, text));
+    }
+}
+
+/** Writes a number that is a `double` in JSON: an `f16` or a probability. */
+static void pp_put_double(pp_json_writer *w, const pp_type *type, const void *value) {
+    double d;
+    if (type->kind == PP_KIND_F16) {
+        pp_f16 f;
+        memcpy(&f, value, sizeof f);
+        f.bits = pp_f16_canonical(f);
+        d = pp_f16_to_shortest_f64(f);
+    } else if (type->kind == PP_KIND_P8) {
+        pp_p8 p;
+        memcpy(&p, value, sizeof p);
+        d = pp_p8_to_f64(p);
+    } else if (type->kind == PP_KIND_P16) {
+        pp_p16 p;
+        memcpy(&p, value, sizeof p);
+        d = pp_p16_to_f64(p);
+    } else {
+        pp_p32 p;
+        memcpy(&p, value, sizeof p);
+        d = pp_p32_to_f64(p);
+    }
+    pp_put_float(w, d, false);
+}
+
 static void pp_put_scalar(const pp_type *type, const void *value, pp_json_writer *w) {
     switch (type->kind) {
+        case PP_KIND_F16:
+        case PP_KIND_P8:
+        case PP_KIND_P16:
+        case PP_KIND_P32:
+            pp_put_double(w, type, value);
+            return;
+        case PP_KIND_F128:
+        case PP_KIND_FIXED64:
+        case PP_KIND_FIXED128:
+            pp_put_number_text(w, type, value);
+            return;
+        case PP_KIND_BIGINT:
+            pp_put_bigint(w, value);
+            return;
         case PP_KIND_BOOL: {
             bool b;
             memcpy(&b, value, sizeof b);
@@ -335,6 +405,11 @@ static bool pp_is_text_key(const pp_type *type) {
         case PP_KIND_BOOL:
         case PP_KIND_F32:
         case PP_KIND_F64:
+        case PP_KIND_F16:
+        case PP_KIND_F128:
+        case PP_KIND_P8:
+        case PP_KIND_P16:
+        case PP_KIND_P32:
         case PP_KIND_BITSET:
         case PP_KIND_STRUCT:
         case PP_KIND_MESSAGE:
@@ -588,8 +663,14 @@ pp_error pp_write_json(
         }
         return error;
     }
-    pp_json_writer w = {buffer, capacity, 0};
+    pp_json_writer w = {buffer, capacity, 0, PP_OK};
     pp_json_value(type, value, &w);
+    if (w.error != PP_OK) {
+        if (capacity > 0) {
+            buffer[0] = '\0';
+        }
+        return w.error;
+    }
     *len = w.len;
     if (capacity > 0) {
         buffer[w.len < capacity ? w.len : capacity - 1] = '\0';
@@ -617,8 +698,11 @@ pp_error pp_write_json_arena(
     if (text == NULL) {
         return PP_ERROR_OUT_OF_MEMORY;
     }
-    pp_json_writer w = {text, len + 1, 0};
+    pp_json_writer w = {text, len + 1, 0, PP_OK};
     pp_json_value(type, value, &w);
+    if (w.error != PP_OK) {
+        return w.error;
+    }
     text[len] = '\0';
     json->data = text;
     json->len = len;

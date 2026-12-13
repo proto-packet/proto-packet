@@ -1,6 +1,7 @@
 package io.github.protopacket.codec;
 
 import io.github.protopacket.DecodeException;
+import io.github.protopacket.DecodeException.Reason;
 import io.github.protopacket.Writer;
 import io.github.protopacket.json.JsonException;
 import io.github.protopacket.json.JsonReader;
@@ -8,12 +9,19 @@ import io.github.protopacket.json.JsonWriter;
 import io.github.protopacket.types.Bitset;
 import io.github.protopacket.types.Date;
 import io.github.protopacket.types.Duration;
+import io.github.protopacket.types.Float128;
+import io.github.protopacket.types.Float16;
 import io.github.protopacket.types.Int128;
 import io.github.protopacket.types.Microtime;
 import io.github.protopacket.types.Millitime;
 import io.github.protopacket.types.Nanotime;
+import io.github.protopacket.types.Probability16;
+import io.github.protopacket.types.Probability32;
+import io.github.protopacket.types.Probability8;
 import io.github.protopacket.types.TimeOfDay;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.UUID;
 
 /** The codecs of the scalar types, of their boxed Java values. */
@@ -615,6 +623,260 @@ public final class Scalars {
                 @Override
                 public Double readJson(JsonReader reader) throws JsonException {
                     return Floats.normalize(Json.readF64(reader));
+                }
+            };
+
+    /** The codec of an {@code f16}. */
+    public static final Codec<Float16> F16 =
+            new Fixed<>(2) {
+                @Override
+                public void encode(Float16 value, Writer writer) {
+                    writer.writeShort(value.bits());
+                }
+
+                @Override
+                public Float16 read(byte[] bytes, int offset) throws DecodeException {
+                    short bits = Read.u16(bytes, offset);
+                    if (!Float16.isValidBits(bits)) {
+                        throw new DecodeException(Reason.INVALID_FLOAT);
+                    }
+                    return Float16.ofBits(bits);
+                }
+
+                @Override
+                public int compare(Float16 a, Float16 b) {
+                    return a.compareTo(b);
+                }
+
+                @Override
+                public void writeJson(Float16 value, JsonWriter writer) {
+                    writer.value(value.toShortestDouble());
+                }
+
+                @Override
+                public Float16 readJson(JsonReader reader) throws JsonException {
+                    return Json.readF16(reader);
+                }
+            };
+
+    /** The codec of an {@code f128}. */
+    public static final Codec<Float128> F128 =
+            new Fixed<>(16) {
+                @Override
+                public void encode(Float128 value, Writer writer) {
+                    writer.writeLong(value.low());
+                    writer.writeLong(value.high());
+                }
+
+                @Override
+                public Float128 read(byte[] bytes, int offset) throws DecodeException {
+                    long low = Read.u64(bytes, offset);
+                    long high = Read.u64(bytes, offset + 8);
+                    if (!Float128.isValidBits(high, low)) {
+                        throw new DecodeException(Reason.INVALID_FLOAT);
+                    }
+                    return Float128.ofBits(high, low);
+                }
+
+                @Override
+                public int compare(Float128 a, Float128 b) {
+                    return a.compareTo(b);
+                }
+
+                @Override
+                public void writeJson(Float128 value, JsonWriter writer) {
+                    writer.value(value.toString());
+                }
+
+                @Override
+                public Float128 readJson(JsonReader reader) throws JsonException {
+                    return Json.readF128(reader);
+                }
+            };
+
+    /**
+     * Gets the codec of a {@code fixed<P, S>}, which is created once.
+     *
+     * @param precision the number of digits {@code P}
+     * @param scale the number of digits after the point {@code S}
+     * @return the codec
+     */
+    public static Codec<BigDecimal> fixed(int precision, int scale) {
+        return Fixeds.codec(precision, scale);
+    }
+
+    /** The codec of a {@code p8}. */
+    public static final Codec<Probability8> P8 =
+            new Fixed<>(1) {
+                @Override
+                public void encode(Probability8 value, Writer writer) {
+                    writer.writeByte(value.bits());
+                }
+
+                @Override
+                public Probability8 read(byte[] bytes, int offset) {
+                    return new Probability8(bytes[offset]);
+                }
+
+                @Override
+                public int compare(Probability8 a, Probability8 b) {
+                    return a.compareTo(b);
+                }
+
+                @Override
+                public void writeJson(Probability8 value, JsonWriter writer) {
+                    writer.value(value.toDouble());
+                }
+
+                @Override
+                public Probability8 readJson(JsonReader reader) throws JsonException {
+                    return Probability8.of(Json.readProbability(reader));
+                }
+            };
+
+    /** The codec of a {@code p16}. */
+    public static final Codec<Probability16> P16 =
+            new Fixed<>(2) {
+                @Override
+                public void encode(Probability16 value, Writer writer) {
+                    writer.writeShort(value.bits());
+                }
+
+                @Override
+                public Probability16 read(byte[] bytes, int offset) {
+                    return new Probability16(Read.u16(bytes, offset));
+                }
+
+                @Override
+                public int compare(Probability16 a, Probability16 b) {
+                    return a.compareTo(b);
+                }
+
+                @Override
+                public void writeJson(Probability16 value, JsonWriter writer) {
+                    writer.value(value.toDouble());
+                }
+
+                @Override
+                public Probability16 readJson(JsonReader reader) throws JsonException {
+                    return Probability16.of(Json.readProbability(reader));
+                }
+            };
+
+    /** The codec of a {@code p32}. */
+    public static final Codec<Probability32> P32 =
+            new Fixed<>(4) {
+                @Override
+                public void encode(Probability32 value, Writer writer) {
+                    writer.writeInt(value.bits());
+                }
+
+                @Override
+                public Probability32 read(byte[] bytes, int offset) {
+                    return new Probability32(Read.u32(bytes, offset));
+                }
+
+                @Override
+                public int compare(Probability32 a, Probability32 b) {
+                    return a.compareTo(b);
+                }
+
+                @Override
+                public void writeJson(Probability32 value, JsonWriter writer) {
+                    writer.value(value.toDouble());
+                }
+
+                @Override
+                public Probability32 readJson(JsonReader reader) throws JsonException {
+                    return Probability32.of(Json.readProbability(reader));
+                }
+            };
+
+    /**
+     * The codec of a {@code bigint}.
+     *
+     * <p>A {@code bigint} is encoded as its fewest little-endian two's complement bytes, and 0 has
+     * no bytes.
+     */
+    public static final Codec<BigInteger> BIG_INT =
+            new Codec<>() {
+                @Override
+                public int size() {
+                    return VARIABLE;
+                }
+
+                @Override
+                public void encode(BigInteger value, Writer writer) {
+                    if (value.signum() == 0) {
+                        return;
+                    }
+                    byte[] bigEndian = value.toByteArray();
+                    byte[] bytes = new byte[bigEndian.length];
+                    for (int index = 0; index < bytes.length; index++) {
+                        bytes[index] = bigEndian[bigEndian.length - 1 - index];
+                    }
+                    writer.writeBytes(bytes);
+                }
+
+                @Override
+                public BigInteger decode(byte[] bytes, int start, int end, int levels)
+                        throws DecodeException {
+                    validate(bytes, start, end, levels);
+                    if (start == end) {
+                        return BigInteger.ZERO;
+                    }
+                    byte[] bigEndian = new byte[end - start];
+                    for (int index = 0; index < bigEndian.length; index++) {
+                        bigEndian[index] = bytes[end - 1 - index];
+                    }
+                    return new BigInteger(bigEndian);
+                }
+
+                @Override
+                public void validate(byte[] bytes, int start, int end, int levels)
+                        throws DecodeException {
+                    if (start == end) {
+                        return;
+                    }
+                    byte last = bytes[end - 1];
+                    boolean isExtra =
+                            end - start == 1
+                                    ? last == 0
+                                    : (last == 0 && bytes[end - 2] >= 0)
+                                            || (last == -1 && bytes[end - 2] < 0);
+                    if (isExtra) {
+                        throw new DecodeException(Reason.INVALID_BIG_INT);
+                    }
+                }
+
+                @Override
+                public int compare(BigInteger a, BigInteger b) {
+                    return a.compareTo(b);
+                }
+
+                @Override
+                public void writeJson(BigInteger value, JsonWriter writer) {
+                    writer.value(value.toString());
+                }
+
+                @Override
+                public BigInteger readJson(JsonReader reader) throws JsonException {
+                    return Json.readBigInt(reader);
+                }
+
+                @Override
+                public boolean isTextKey() {
+                    return true;
+                }
+
+                @Override
+                public String toKey(BigInteger value) {
+                    return value.toString();
+                }
+
+                @Override
+                public BigInteger fromKey(String key, JsonReader reader) throws JsonException {
+                    return Json.keyBigInt(reader, key);
                 }
             };
 

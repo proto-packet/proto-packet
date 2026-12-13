@@ -1,0 +1,101 @@
+package protopacket
+
+import (
+	"math/big"
+	"slices"
+)
+
+// BigInt is a bigint, a signed integer of any size, where nil is 0.
+//
+// A decoded bigint is never nil, & no method of the runtime changes one.
+type BigInt = *big.Int
+
+// ParseBigInt parses the decimal text of an integer, an optional '-' & digits. (ex: -129)
+func ParseBigInt(text string) (BigInt, bool) {
+	digits := text
+	if len(digits) > 0 && digits[0] == '-' {
+		digits = digits[1:]
+	}
+	if !IsDigits([]byte(digits)) {
+		return nil, false
+	}
+	return new(big.Int).SetString(text, 10)
+}
+
+// CompareBigInt compares two integers, where nil is 0.
+func CompareBigInt(a, b BigInt) int {
+	switch {
+	case a == nil && b == nil:
+		return 0
+	case a == nil:
+		return -b.Sign()
+	case b == nil:
+		return a.Sign()
+	default:
+		return a.Cmp(b)
+	}
+}
+
+// bigIntText gets the decimal text of an integer, where nil is 0.
+func bigIntText(v BigInt) string {
+	if v == nil {
+		return "0"
+	}
+	return v.String()
+}
+
+// appendBigInt appends the encoding of an integer, its fewest little-endian two's complement bytes.
+//
+// So 0, & nil, have no bytes.
+func appendBigInt(buf []byte, v BigInt) []byte {
+	if v == nil || v.Sign() == 0 {
+		return buf
+	}
+	if v.Sign() > 0 {
+		buf = appendLittleEndian(buf, v.Bytes())
+		if buf[len(buf)-1]&0x80 != 0 {
+			buf = append(buf, 0x00)
+		}
+		return buf
+	}
+	// the bytes of -v - 1 with each bit flipped, which are the bytes of v
+	magnitude := new(big.Int).Neg(v)
+	magnitude.Sub(magnitude, big.NewInt(1))
+	start := len(buf)
+	buf = appendLittleEndian(buf, magnitude.Bytes())
+	for i := start; i < len(buf); i++ {
+		buf[i] = ^buf[i]
+	}
+	if len(buf) == start || buf[len(buf)-1]&0x80 == 0 {
+		buf = append(buf, 0xFF)
+	}
+	return buf
+}
+
+// appendLittleEndian appends the big-endian bytes in little-endian order.
+func appendLittleEndian(buf, bigEndian []byte) []byte {
+	start := len(buf)
+	buf = append(buf, bigEndian...)
+	slices.Reverse(buf[start:])
+	return buf
+}
+
+// bigIntOf gets the integer of its encoding, which was checked.
+func bigIntOf(b []byte) BigInt {
+	v := new(big.Int)
+	if len(b) == 0 {
+		return v
+	}
+	bigEndian := slices.Clone(b)
+	slices.Reverse(bigEndian)
+	if bigEndian[0]&0x80 == 0 {
+		return v.SetBytes(bigEndian)
+	}
+	// the bytes with each bit flipped are -v - 1
+	for i := range bigEndian {
+		bigEndian[i] = ^bigEndian[i]
+	}
+	v.SetBytes(bigEndian)
+	v.Add(v, big.NewInt(1))
+	return v.Neg(v)
+}

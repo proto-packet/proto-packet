@@ -4,9 +4,9 @@ use crate::{
     value_type_decs,
 };
 use proto_packet_tree::{
-    EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField, QualifiedName,
-    ServiceCall, StructField, TimeType, TypeDec, TypeTag, VariantCase, WithCallName, WithCaseName,
-    WithFieldName, WithTypeTag,
+    EnumCase, FloatType, GeneralType, IntegerType, LinkedProject, MessageField, ProbabilityType,
+    QualifiedName, ServiceCall, StructField, TimeType, TypeDec, TypeTag, VariantCase, WithCallName,
+    WithCaseName, WithFieldName, WithTypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -103,7 +103,7 @@ impl<'a> CContext<'a> {
     /// Gets each shape the members of the type declarations & the calls of the services hold.
     ///
     /// # Note
-    /// - A shape is a list, a set, a map, an array, an option or a box.
+    /// - A shape is a list, a set, a map, an array, an option, a box or a `fixed<P, S>`.
     /// - A shape is by its atom, with the first type declaration or service that holds it.
     fn collect_shapes(&self) -> BTreeMap<String, (CType, CTypeDec<'a>)> {
         let mut shapes: BTreeMap<String, (CType, CTypeDec<'a>)> = BTreeMap::default();
@@ -332,9 +332,11 @@ impl CContext<'_> {
     ///
     /// # Note
     /// - A scalar is its name in the schema, & a type declaration is its C name with no prefix.
+    /// - A `fixed<P, S>` is `FixedP_S`.
     pub(crate) fn atom(&self, c_type: &CType) -> String {
         match c_type {
             CType::Scalar(type_tag) => self.scalar_names(type_tag).0.to_string(),
+            CType::Fixed(fixed) => format!("Fixed{}_{}", fixed.precision(), fixed.scale()),
             CType::Named(name) => {
                 let c_name: &str = self.type_name(name.value());
                 c_name
@@ -356,6 +358,8 @@ impl CContext<'_> {
     pub(crate) fn c_type_name(&self, c_type: &CType) -> String {
         match c_type {
             CType::Scalar(type_tag) => self.scalar_names(type_tag).1.to_string(),
+            CType::Fixed(fixed) if fixed.is_i64() => "pp_fixed64".to_string(),
+            CType::Fixed(_) => "pp_fixed128".to_string(),
             CType::Named(name) => self.type_name(name.value()).to_string(),
             _ => format!("{}{}", self.prefix, self.atom(c_type)),
         }
@@ -394,6 +398,7 @@ impl CContext<'_> {
     pub(crate) fn descriptor(&self, c_type: &CType) -> String {
         match c_type {
             CType::Scalar(type_tag) => format!("pp_{}_type", self.scalar_names(type_tag).0),
+            CType::Fixed(_) => format!("{}{}_type", self.prefix, self.atom(c_type)),
             _ => format!("{}_type", self.c_type_name(c_type)),
         }
     }
@@ -408,8 +413,10 @@ impl CContext<'_> {
         match type_tag {
             TypeTag::General(general) => (general.name(), Self::general_c_type(*general)),
             TypeTag::Integer(integer) => (integer.name(), Self::integer_c_type(*integer)),
-            TypeTag::Float(FloatType::Float32) => ("f32", "float"),
-            TypeTag::Float(FloatType::Float64) => ("f64", "double"),
+            TypeTag::Float(float) => (float.name(), Self::float_c_type(*float)),
+            TypeTag::Probability(probability) => {
+                (probability.name(), Self::probability_c_type(*probability))
+            }
             TypeTag::Time(time) => (time.name(), Self::time_c_type(*time)),
             _ => ("", ""),
         }
@@ -423,6 +430,26 @@ impl CContext<'_> {
             GeneralType::Character => "pp_char",
             GeneralType::String => "pp_string",
             GeneralType::Bitset => "pp_bitset",
+            GeneralType::BigInt => "pp_bigint",
+        }
+    }
+
+    /// Gets the C type of the `float` type.
+    const fn float_c_type(float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "pp_f16",
+            FloatType::Float32 => "float",
+            FloatType::Float64 => "double",
+            FloatType::Float128 => "pp_f128",
+        }
+    }
+
+    /// Gets the C type of the `probability` type.
+    const fn probability_c_type(probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "pp_p8",
+            ProbabilityType::Probability16 => "pp_p16",
+            ProbabilityType::Probability32 => "pp_p32",
         }
     }
 

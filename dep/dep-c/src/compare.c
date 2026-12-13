@@ -47,7 +47,8 @@ static int pp_compare_scalars(const pp_type *type, const void *a, const void *b)
             memcpy(&y, b, sizeof y);
             return PP_ORDER(x, y);
         }
-        case PP_KIND_U8: {
+        case PP_KIND_U8:
+        case PP_KIND_P8: {
             uint8_t x;
             uint8_t y;
             memcpy(&x, a, sizeof x);
@@ -55,15 +56,43 @@ static int pp_compare_scalars(const pp_type *type, const void *a, const void *b)
             return PP_ORDER(x, y);
         }
         case PP_KIND_U16:
-        case PP_KIND_ENUM: {
+        case PP_KIND_ENUM:
+        case PP_KIND_P16: {
             uint16_t x;
             uint16_t y;
             memcpy(&x, a, sizeof x);
             memcpy(&y, b, sizeof y);
             return PP_ORDER(x, y);
         }
+        case PP_KIND_F16: {
+            pp_f16 x;
+            pp_f16 y;
+            memcpy(&x, a, sizeof x);
+            memcpy(&y, b, sizeof y);
+            return PP_ORDER(pp_f16_order_key(x), pp_f16_order_key(y));
+        }
+        case PP_KIND_F128: {
+            pp_f128 x;
+            pp_f128 y;
+            memcpy(&x, a, sizeof x);
+            memcpy(&y, b, sizeof y);
+            pp_u128 x_key = pp_f128_order_key(x);
+            pp_u128 y_key = pp_f128_order_key(y);
+            if (x_key.high != y_key.high) {
+                return PP_ORDER(x_key.high, y_key.high);
+            }
+            return PP_ORDER(x_key.low, y_key.low);
+        }
+        case PP_KIND_BIGINT: {
+            pp_bigint x;
+            pp_bigint y;
+            memcpy(&x, a, sizeof x);
+            memcpy(&y, b, sizeof y);
+            return pp_bigint_compare(x, y);
+        }
         case PP_KIND_U32:
-        case PP_KIND_CHAR: {
+        case PP_KIND_CHAR:
+        case PP_KIND_P32: {
             uint32_t x;
             uint32_t y;
             memcpy(&x, a, sizeof x);
@@ -104,7 +133,8 @@ static int pp_compare_scalars(const pp_type *type, const void *a, const void *b)
         case PP_KIND_MILLITIME:
         case PP_KIND_MICROTIME:
         case PP_KIND_NANOTIME:
-        case PP_KIND_DURATION: {
+        case PP_KIND_DURATION:
+        case PP_KIND_FIXED64: {
             int64_t x;
             int64_t y;
             memcpy(&x, a, sizeof x);
@@ -118,7 +148,8 @@ static int pp_compare_scalars(const pp_type *type, const void *a, const void *b)
             memcpy(&y, b, sizeof y);
             return x.high != y.high ? PP_ORDER(x.high, y.high) : PP_ORDER(x.low, y.low);
         }
-        case PP_KIND_I128: {
+        case PP_KIND_I128:
+        case PP_KIND_FIXED128: {
             pp_i128 x;
             pp_i128 y;
             memcpy(&x, a, sizeof x);
@@ -364,6 +395,7 @@ typedef union pp_scalar {
     pp_u128 u128;
     pp_string string;
     pp_bitset bitset;
+    pp_bigint bigint;
     double f64;
     uint64_t u64;
 } pp_scalar;

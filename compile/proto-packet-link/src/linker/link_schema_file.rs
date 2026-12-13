@@ -189,9 +189,12 @@ impl ProjectLinker {
             TypeTag::Set { base } => Ok(link(base)?.to_set()),
             TypeTag::Map { key, value } => Ok(TypeTag::map(link(key)?, link(value)?)),
             TypeTag::Option { base } => Ok(link(base)?.to_option()),
-            TypeTag::General(_) | TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => {
-                Ok(type_tag.clone())
-            }
+            TypeTag::General(_)
+            | TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => Ok(type_tag.clone()),
         }
     }
 

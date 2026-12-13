@@ -1,6 +1,9 @@
 use crate::Error;
-use crate::support::{decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked};
-use crate::types::{Float32, Float64, TimeOfDay};
+use crate::io::Element;
+use crate::support::{
+    decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked, decode_u128_unchecked,
+};
+use crate::types::{Float16, Float32, Float64, Float128, TimeOfDay};
 
 /// Checks the `bytes` can hold a value of the `size`.
 ///
@@ -332,6 +335,55 @@ pub fn check_time_of_day(bytes: &[u8], offset: usize) -> Result<(), Error> {
     } else {
         Err(Error::InvalidTimeOfDay)
     }
+}
+
+/// Checks the `f16` at the `offset` is a value.
+///
+/// # Errors
+/// - The value is not within the `bytes`.
+/// - The value is `-0.0`, or is a NaN with the wrong bits.
+#[inline]
+pub fn check_f16(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 2)?;
+    if Float16::is_valid_bits(unsafe { decode_u16_unchecked(bytes, offset) }) {
+        Ok(())
+    } else {
+        Err(Error::InvalidFloat)
+    }
+}
+
+/// Checks the `f128` at the `offset` is a value.
+///
+/// # Errors
+/// - The value is not within the `bytes`.
+/// - The value is `-0.0`, or is a NaN with the wrong bits.
+#[inline]
+pub fn check_f128(bytes: &[u8], offset: usize) -> Result<(), Error> {
+    check_len_at(bytes, offset, 16)?;
+    if Float128::is_valid_bits(unsafe { decode_u128_unchecked(bytes, offset) }) {
+        Ok(())
+    } else {
+        Err(Error::InvalidFloat)
+    }
+}
+
+/// Checks the value of the fixed-size type `T` at the `offset`.
+///
+/// # Note
+/// - It is for a type whose check has no function of its own. (ex: a `fixed<P, S>`)
+///
+/// # Errors
+/// Returns an error if the value is not within the `bytes`, or is not valid.
+#[inline]
+pub fn check_value<T>(bytes: &[u8], offset: usize) -> Result<(), Error>
+where
+    T: Element,
+{
+    const { assert!(T::SIZE.is_some(), "the type must be of a fixed size") };
+
+    let size: usize = T::SIZE.unwrap_or(0);
+    check_len_at(bytes, offset, size)?;
+    T::validate_element(unsafe { bytes.get_unchecked(offset..offset + size) })
 }
 
 /// Checks the `f32` at the `offset` is a value.

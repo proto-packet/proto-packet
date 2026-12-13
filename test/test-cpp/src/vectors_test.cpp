@@ -1,12 +1,17 @@
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <fstream>
 #include <map>
 #include <span>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
+#include "numbers/big_ints/big_int_case.hpp"
+#include "numbers/fixed/fixed_case.hpp"
+#include "numbers/floats/float_case.hpp"
 #include "test.hpp"
 #include "vectors.hpp"
 
@@ -27,16 +32,19 @@ const Checks* vector_checks(std::string_view name) {
 
 namespace {
 
-/// A vector of `test/vectors/encodings.jsonl`.
+/// A vector of `test/vectors/encodings.jsonl` or of `test/vectors/invalid.jsonl`.
 struct Vector {
     /// The qualified schema name of the type.
     std::string type;
 
-    /// The JSON.
+    /// The JSON, of a valid vector.
     std::string json;
 
     /// The encoded bytes, in hex.
     std::string hex;
+
+    /// The name of the error, of an invalid vector. (ex: `InvalidFloat`)
+    std::string error;
 };
 
 /// Reads the vector on the `line`.
@@ -54,15 +62,18 @@ Vector read_vector(std::string_view line) {
             if (key == "hex") {
                 return in.string(vector.hex);
             }
+            if (key == "error") {
+                return in.string(vector.error);
+            }
             return in.skip();
         });
     CHECK_EQ(error, proto_packet::Error::None);
     return vector;
 }
 
-/// Reads the vectors of `test/vectors/encodings.jsonl`.
-std::vector<Vector> read_vectors() {
-    std::ifstream file(PROTO_PACKET_VECTORS);
+/// Reads the vectors of the file at the `path`.
+std::vector<Vector> read_vectors(const char* path = PROTO_PACKET_VECTORS) {
+    std::ifstream file(path);
     CHECK(file.is_open());
     std::vector<Vector> vectors;
     std::string line;
@@ -72,6 +83,27 @@ std::vector<Vector> read_vectors() {
     CHECK(!vectors.empty());
     return vectors;
 }
+
+/// Gets the error of decoding the `bytes` as the type with the qualified schema `name`.
+proto_packet::Error invalid_error(std::string_view name, const std::vector<std::uint8_t>& bytes) {
+    if (name == "numbers.floats.FloatCase") {
+        return proto_packet::decode<numbers::floats::FloatCase>(bytes).error();
+    }
+    if (name == "numbers.fixed.FixedCase") {
+        return proto_packet::decode<numbers::fixed::FixedCase>(bytes).error();
+    }
+    if (name == "numbers.big_ints.BigIntCase") {
+        return proto_packet::decode<numbers::big_ints::BigIntCase>(bytes).error();
+    }
+    test::fail(__FILE__, __LINE__, "no type of the invalid vector " + std::string(name));
+}
+
+/// The names of the errors of the invalid vectors.
+constexpr std::array<std::pair<std::string_view, proto_packet::Error>, 3> error_names = {{
+    {"InvalidFloat", proto_packet::Error::InvalidFloat},
+    {"InvalidFixed", proto_packet::Error::InvalidFixed},
+    {"InvalidBigInt", proto_packet::Error::InvalidBigInt},
+}};
 
 } // namespace
 
@@ -92,6 +124,17 @@ TEST(vectors) {
     }
     if (!failures.empty()) {
         test::fail(__FILE__, __LINE__, "failed vectors:" + failures);
+    }
+}
+
+/// Checks that each invalid vector fails to decode with its error, as it does in every language.
+TEST(invalid_vectors) {
+    for (const Vector& vector : read_vectors(PROTO_PACKET_INVALID_VECTORS)) {
+        const auto* const name =
+            std::ranges::find(error_names, vector.error,
+                              &std::pair<std::string_view, proto_packet::Error>::first);
+        CHECK(name != error_names.end());
+        CHECK_EQ(invalid_error(vector.type, test::bytes(vector.hex)), name->second);
     }
 }
 

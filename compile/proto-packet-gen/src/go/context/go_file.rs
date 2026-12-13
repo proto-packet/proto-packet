@@ -1,8 +1,8 @@
 use crate::go::{GoContext, GoKind, GoNames};
 use crate::{ProjectLayout, TypeLayout, import_aliases, imported_mod_paths};
 use proto_packet_tree::{
-    FloatType, GeneralType, IntegerType, ModNameRef, ModPath, ModPathRef, QualifiedName,
-    QualifiedNameRef, SchemaFile, TimeType, TypeNameRef, TypeTag,
+    FixedType, FloatType, GeneralType, IntegerType, ModNameRef, ModPath, ModPathRef,
+    ProbabilityType, QualifiedName, QualifiedNameRef, SchemaFile, TimeType, TypeNameRef, TypeTag,
 };
 use std::collections::BTreeMap;
 
@@ -116,8 +116,9 @@ impl GoFile<'_> {
         match type_tag {
             TypeTag::General(general) => Self::general_type(*general).to_string(),
             TypeTag::Integer(integer) => Self::integer_type(*integer).to_string(),
-            TypeTag::Float(FloatType::Float32) => "float32".to_string(),
-            TypeTag::Float(FloatType::Float64) => "float64".to_string(),
+            TypeTag::Float(float) => Self::float_type(*float).to_string(),
+            TypeTag::Fixed(fixed) => Self::fixed_type(*fixed),
+            TypeTag::Probability(probability) => Self::probability_type(*probability).to_string(),
             TypeTag::Time(time) => Self::time_type(*time).to_string(),
             TypeTag::Named(name) => self.named_type(name.to_ref()),
             TypeTag::List { base } | TypeTag::Set { base } => {
@@ -169,6 +170,41 @@ impl GoFile<'_> {
             GeneralType::Character => "rune",
             GeneralType::String => "string",
             GeneralType::Bitset => "protopacket.Bitset",
+            GeneralType::BigInt => "protopacket.BigInt",
+        }
+    }
+
+    /// Gets the Go type of the `float` type.
+    const fn float_type(float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "protopacket.Float16",
+            FloatType::Float32 => "float32",
+            FloatType::Float64 => "float64",
+            FloatType::Float128 => "protopacket.Float128",
+        }
+    }
+
+    /// Gets the Go type of the `fixed` type, with its precision & its scale as type arguments.
+    fn fixed_type(fixed: FixedType) -> String {
+        let width: u8 = if fixed.is_i64() { 64 } else { 128 };
+        format!("protopacket.Fixed{width}[{}]", Self::fixed_digits(fixed))
+    }
+
+    /// Gets the type arguments of the precision & the scale of the `fixed` type.
+    pub(crate) fn fixed_digits(fixed: FixedType) -> String {
+        format!(
+            "protopacket.D{}, protopacket.D{}",
+            fixed.precision(),
+            fixed.scale()
+        )
+    }
+
+    /// Gets the Go type of the `probability` type.
+    const fn probability_type(probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "protopacket.Probability8",
+            ProbabilityType::Probability16 => "protopacket.Probability16",
+            ProbabilityType::Probability32 => "protopacket.Probability32",
         }
     }
 

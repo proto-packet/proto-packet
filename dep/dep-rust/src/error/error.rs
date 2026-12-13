@@ -44,6 +44,12 @@ pub enum Error {
     /// A time of day is not less than a day.
     InvalidTimeOfDay,
 
+    /// A `fixed<P, S>` has more than `P` digits.
+    InvalidFixed,
+
+    /// A `bigint` has more bytes than the fewest bytes of its integer.
+    InvalidBigInt,
+
     /// An absent optional value is not zeros or not empty, or a presence byte is not 0 or 1.
     InvalidOptional,
 
@@ -91,6 +97,8 @@ impl Display for Error {
             Self::InvalidChar => f.write_str("invalid char"),
             Self::InvalidTimeOfDay => f.write_str("invalid time of day"),
             Self::InvalidFloat => f.write_str("invalid float"),
+            Self::InvalidFixed => f.write_str("invalid fixed"),
+            Self::InvalidBigInt => f.write_str("invalid bigint"),
             Self::InvalidOptional => f.write_str("invalid optional"),
             Self::InvalidBool => f.write_str("invalid bool"),
             Self::InvalidList => f.write_str("invalid list"),

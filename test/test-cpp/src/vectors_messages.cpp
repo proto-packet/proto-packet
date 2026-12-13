@@ -30,6 +30,10 @@
 #include "messages/tags/unordered_tags.hpp"
 #include "messages/versions/version_one.hpp"
 #include "messages/versions/version_two.hpp"
+#include "numbers/big_ints/big_int_message.hpp"
+#include "numbers/fixed/fixed_message.hpp"
+#include "numbers/floats/float_message.hpp"
+#include "numbers/probabilities/probability_message.hpp"
 #include "renames/labeled.hpp"
 #include "services/greet_request.hpp"
 #include "services/greet_response.hpp"
@@ -43,7 +47,7 @@
 namespace test {
 
 std::span<const NamedChecks> message_checks() {
-    static constexpr std::array<NamedChecks, 35> registry = {{
+    static constexpr std::array<NamedChecks, 39> registry = {{
         {"boxing.BoxedMessage", checks<::boxing::BoxedMessage>},
         {"boxing.Tree", checks<::boxing::Tree>},
         {"enums.fields.EnumMessage", checks<::enums::fields::EnumMessage>},
@@ -73,6 +77,10 @@ std::span<const NamedChecks> message_checks() {
         {"messages.tags.UnorderedTags", checks<::messages::tags::UnorderedTags>},
         {"messages.versions.VersionOne", checks<::messages::versions::VersionOne>},
         {"messages.versions.VersionTwo", checks<::messages::versions::VersionTwo>},
+        {"numbers.big_ints.BigIntMessage", checks<::numbers::big_ints::BigIntMessage>},
+        {"numbers.fixed.FixedMessage", checks<::numbers::fixed::FixedMessage>},
+        {"numbers.floats.FloatMessage", checks<::numbers::floats::FloatMessage>},
+        {"numbers.probabilities.ProbabilityMessage", checks<::numbers::probabilities::ProbabilityMessage>},
         {"renames.Labeled", checks<::renames::Labeled>},
         {"services.GreetRequest", checks<::services::GreetRequest>},
         {"services.GreetResponse", checks<::services::GreetResponse>},

@@ -32,6 +32,12 @@ class Reason(enum.Enum):
     INVALID_FLOAT = "invalid float"
     """A float is `-0.0`, or a NaN with the wrong bits."""
 
+    INVALID_FIXED = "invalid fixed"
+    """A `fixed<P, S>` has more than `P` digits."""
+
+    INVALID_BIG_INT = "invalid bigint"
+    """A `bigint` has more bytes than the fewest bytes of its integer."""
+
     INVALID_TIME_OF_DAY = "invalid time of day"
     """A time of day is not less than a day."""
 

@@ -35,6 +35,20 @@ The library targets .NET 10.
 
 The types of the runtime are in the `ProtoPacket` namespace.
 
+## Number Types
+
+| Schema        | C#                                                          | JSON                         |
+|---------------|-------------------------------------------------------------|------------------------------|
+| `f16`         | `Half`                                                      | the shortest number          |
+| `f128`        | `Float128`, its bits with an exact decimal text             | the shortest decimal as text |
+| `fixed<P, S>` | `Fixed64<P, S>` up to 18 digits, & `Fixed128<P, S>` past    | the decimal as text          |
+| `p8` to `p32` | `Probability8` to `Probability32`, `n / MAX`                | the number from 0 to 1       |
+| `bigint`      | `System.Numerics.BigInteger`                                | the decimal as text          |
+
+- The `P` & `S` of a decimal are digit types, so `fixed<10, 2>` is `Fixed64<Digits<Digit1, Digit0>, Digit2>`.
+- A decimal is its scaled integer, & `Parse` never rounds.
+- A float NaN is written as the one NaN of the format, & `-0.0` as `0.0`.
+
 ## Codecs
 
 Each generated type `X` has a codec `XCodec`, & the runtime has one for each type of the schema.

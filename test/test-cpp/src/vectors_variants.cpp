@@ -7,6 +7,10 @@
 #include "generic_names/variants/a.hpp"
 #include "generic_names/variants/e.hpp"
 #include "levels/variants/fruit.hpp"
+#include "numbers/big_ints/big_int_case.hpp"
+#include "numbers/fixed/fixed_case.hpp"
+#include "numbers/floats/float_case.hpp"
+#include "numbers/probabilities/probability_case.hpp"
 #include "renames/value.hpp"
 #include "structs/bitsets/bitset_variant.hpp"
 #include "structs/optional_values/shape.hpp"
@@ -37,13 +41,17 @@
 namespace test {
 
 std::span<const NamedChecks> variant_checks() {
-    static constexpr std::array<NamedChecks, 29> registry = {{
+    static constexpr std::array<NamedChecks, 33> registry = {{
         {"boxing.BoxedVariant", checks<::boxing::BoxedVariant>},
         {"boxing.Chain", checks<::boxing::Chain>},
         {"boxing.Expression", checks<::boxing::Expression>},
         {"generic_names.variants.A", checks<::generic_names::variants::A>},
         {"generic_names.variants.E", checks<::generic_names::variants::E>},
         {"levels.variants.Fruit", checks<::levels::variants::Fruit>},
+        {"numbers.big_ints.BigIntCase", checks<::numbers::big_ints::BigIntCase>},
+        {"numbers.fixed.FixedCase", checks<::numbers::fixed::FixedCase>},
+        {"numbers.floats.FloatCase", checks<::numbers::floats::FloatCase>},
+        {"numbers.probabilities.ProbabilityCase", checks<::numbers::probabilities::ProbabilityCase>},
         {"renames.Value", checks<::renames::Value>},
         {"structs.bitsets.BitsetVariant", checks<::structs::bitsets::BitsetVariant>},
         {"structs.optional_values.Shape", checks<::structs::optional_values::Shape>},

@@ -35,11 +35,21 @@ impl GoFile<'_> {
                 GeneralType::String => "CheckString",
                 GeneralType::Bitset => "CheckBits",
                 GeneralType::Uuid => return,
+                GeneralType::BigInt => "CheckBigInt",
             },
+            TypeTag::Float(FloatType::Float16) => "CheckFloat16",
             TypeTag::Float(FloatType::Float32) => "CheckFloat32",
             TypeTag::Float(FloatType::Float64) => "CheckFloat64",
+            TypeTag::Float(FloatType::Float128) => "CheckFloat128",
+            TypeTag::Fixed(fixed) => {
+                let width: u8 = if fixed.is_i64() { 64 } else { 128 };
+                let precision: u8 = fixed.precision();
+                let call: String = format!("protopacket.CheckFixed{width}({src}, {precision})");
+                code.check(call.as_str(), dec.fail);
+                return;
+            }
             TypeTag::Time(TimeType::TimeOfDay) => "CheckTimeOfDay",
-            TypeTag::Integer(_) | TypeTag::Time(_) => return,
+            TypeTag::Integer(_) | TypeTag::Probability(_) | TypeTag::Time(_) => return,
             TypeTag::Named(_) => {
                 if self.kind(type_tag) == Some(GoKind::Enum) {
                     "CheckEnum"

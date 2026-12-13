@@ -53,6 +53,31 @@ const proto_packet::Result<std::string> json = proto_packet::to_json(point);
 
 A function fails with a `proto_packet::Error`, & doesn't throw, but for an allocation that fails.
 
+## Numbers
+
+A number C++ doesn't have is a type of this library.
+
+| Schema              | C++                                                                       |
+|---------------------|---------------------------------------------------------------------------|
+| `f16`, `f128`       | `proto_packet::Float16`, `proto_packet::Float128`, which keep their bits. |
+| `fixed<P, S>`       | `proto_packet::Fixed<P, S>`, an `i64` of `10^S` times the decimal.        |
+| `p8`, `p16`, `p32`  | `proto_packet::Probability8`, `Probability16` & `Probability32`.          |
+| `bigint`            | `proto_packet::BigInt`, & its view `proto_packet::BigIntRef`.             |
+
+- A float has one NaN & no `-0.0`, & is ordered by number, with the NaN last.
+- `Float16` & `Float128` convert to & from an `f64`, with ties to even, & `Float128` to & from its text.
+- A decimal of more than 18 digits is an `i128`, & its text has exactly `S` digits after the point.
+- A probability is its bits over their largest value, & is the nearest to an `f64`, clamped to 0 & 1.
+- A `BigInt` converts to & from the integers & its decimal text, & a ref gets a `BigIntRef`.
+- A conversion that can fail gets a `std::optional`. (ex: `Fixed<10, 2>::from_text("12.50")`)
+
+```cpp
+const proto_packet::Float16 half = proto_packet::Float16::from_f64(0.1);
+const std::optional<proto_packet::Fixed<10, 2>> price = proto_packet::Fixed<10, 2>::from_text("12.5");
+const proto_packet::Probability8 odds = proto_packet::Probability8::from_f64(0.2);
+const std::optional<proto_packet::BigInt> big = proto_packet::BigInt::from_text("-129");
+```
+
 ## Forms
 
 A struct, a message & a variant `T` also have forms that work on its encoded bytes, in its header.

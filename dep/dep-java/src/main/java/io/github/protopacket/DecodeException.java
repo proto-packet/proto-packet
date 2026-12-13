@@ -69,6 +69,12 @@ public final class DecodeException extends Exception {
         /** A float is {@code -0.0}, or a NaN with the wrong bits. */
         INVALID_FLOAT("invalid float"),
 
+        /** A {@code fixed<P, S>} has more than {@code P} digits. */
+        INVALID_FIXED("invalid fixed"),
+
+        /** A {@code bigint} has more bytes than the fewest of its integer. */
+        INVALID_BIG_INT("invalid bigint"),
+
         /** A time of day is not less than a day. */
         INVALID_TIME_OF_DAY("invalid time of day"),
 

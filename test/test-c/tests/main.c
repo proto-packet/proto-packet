@@ -8,6 +8,7 @@ int main(void) {
     support_run("enums", enum_tests, enum_test_count);
     support_run("levels", level_tests, level_test_count);
     support_run("names", name_tests, name_test_count);
+    support_run("numbers", number_tests, number_test_count);
     support_run("json", json_tests, json_test_count);
     support_run("memory", memory_tests, memory_test_count);
     support_run("services", service_tests, service_test_count);

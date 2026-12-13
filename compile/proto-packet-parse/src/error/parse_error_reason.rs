@@ -26,6 +26,9 @@ pub enum ParseErrorReason {
     /// Expected a name.
     ExpectedName,
 
+    /// Expected a number. (ex: the scale of a `fixed<P, S>`)
+    ExpectedNumber,
+
     /// Expected a `{`.
     ExpectedOpenBrace,
 
@@ -122,6 +125,7 @@ impl ParseErrorReason {
             Self::ExpectedTypeTag => "P_EXPECTED_TYPE_TAG",
             Self::ExpectedTagNumber => "P_EXPECTED_TAG_NUMBER",
             Self::ExpectedName => "P_EXPECTED_NAME",
+            Self::ExpectedNumber => "P_EXPECTED_NUMBER",
             Self::ExpectedOpenBrace => "P_EXPECTED_OPEN_BRACE",
             Self::ExpectedCloseBrace => "P_EXPECTED_CLOSE_BRACE",
             Self::ExpectedCloseBracket => "P_EXPECTED_CLOSE_BRACKET",
@@ -165,6 +169,7 @@ impl ParseErrorReason {
             Self::ExpectedTypeTag => "expected a type",
             Self::ExpectedTagNumber => "expected a tag number",
             Self::ExpectedName => "expected a name",
+            Self::ExpectedNumber => "expected a number",
             Self::ExpectedOpenBrace => "expected a `{`",
             Self::ExpectedCloseBrace => "expected a `}`",
             Self::ExpectedCloseBracket => "expected a `]`",

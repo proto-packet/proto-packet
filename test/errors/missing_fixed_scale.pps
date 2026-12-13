@@ -1,0 +1,6 @@
+// error: P_EXPECTED_NUMBER
+
+// A `fixed<P, S>` without its scale.
+struct Bad {
+    one: fixed<10, >;
+}

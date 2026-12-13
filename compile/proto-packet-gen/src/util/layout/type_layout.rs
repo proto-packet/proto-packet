@@ -1,5 +1,5 @@
 use crate::ProjectLayout;
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 use std::num::NonZeroU32;
 
 /// The layout of a type in a struct.
@@ -48,6 +48,8 @@ impl TypeLayout {
             TypeTag::General(general) => Self::general(*general),
             TypeTag::Integer(integer) => Self::bytes(Self::integer_size(*integer)),
             TypeTag::Float(float) => Self::bytes(Self::float_size(*float)),
+            TypeTag::Fixed(fixed) => Self::bytes(fixed.size()),
+            TypeTag::Probability(probability) => Self::bytes(Self::probability_size(*probability)),
             TypeTag::Time(time) => Self::bytes(Self::time_size(*time)),
         }
     }
@@ -123,13 +125,16 @@ impl TypeLayout {
     /// Gets the size of the `general` type in whole bytes.
     ///
     /// # Note
-    /// - A `bool` is a bit, & a string or a bitset is variable-size, so they have none.
+    /// - A `bool` is a bit, & a string, a bitset or a `bigint` is variable-size, so they have none.
     #[must_use]
     pub const fn general_size(general: GeneralType) -> Option<usize> {
         match general {
             GeneralType::Uuid => Some(16),
             GeneralType::Character => Some(4),
-            GeneralType::Boolean | GeneralType::String | GeneralType::Bitset => None,
+            GeneralType::Boolean
+            | GeneralType::String
+            | GeneralType::Bitset
+            | GeneralType::BigInt => None,
         }
     }
 
@@ -149,8 +154,20 @@ impl TypeLayout {
     #[must_use]
     pub const fn float_size(float: FloatType) -> usize {
         match float {
+            FloatType::Float16 => 2,
             FloatType::Float32 => 4,
             FloatType::Float64 => 8,
+            FloatType::Float128 => 16,
+        }
+    }
+
+    /// Gets the size of the `probability` type.
+    #[must_use]
+    pub const fn probability_size(probability: ProbabilityType) -> usize {
+        match probability {
+            ProbabilityType::Probability8 => 1,
+            ProbabilityType::Probability16 => 2,
+            ProbabilityType::Probability32 => 4,
         }
     }
 

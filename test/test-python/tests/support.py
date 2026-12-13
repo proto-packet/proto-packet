@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
@@ -13,6 +14,9 @@ import proto_packet as pp
 
 VECTORS: Path = Path(__file__).parents[2] / "vectors" / "encodings.jsonl"
 """The test vectors the Rust tests record, which every language checks."""
+
+INVALID_VECTORS: Path = Path(__file__).parents[2] / "vectors" / "invalid.jsonl"
+"""The invalid test vectors, written by hand, which every language's reader rejects."""
 
 RENAMES: dict[str, str] = {"renames.NodeRef": "renames.NodeLink"}
 """The types renamed in Python, by their names in the schema."""
@@ -50,6 +54,42 @@ def vectors() -> list[Vector]:
         lines: list[dict[str, str]] = [json.loads(line) for line in file]
     return [
         Vector(line["type"], line["json"], bytes.fromhex(line["hex"])) for line in lines
+    ]
+
+
+@dataclass(frozen=True)
+class InvalidVector:
+    """An invalid test vector: bytes of a type, & the reason they fail to decode."""
+
+    type_name: str
+    """The name of the type in the schema. (ex: `numbers.floats.FloatCase`)"""
+
+    data: bytes
+    """The bytes."""
+
+    reason: pp.Reason
+    """The reason, from the name of the Rust error. (ex: `InvalidFloat`)"""
+
+    def form(self, form: str) -> type[Any]:
+        """Gets the class of the `form` of the type. (ex: `Ref`)"""
+        return Vector(self.type_name, "", self.data).form(form)
+
+    def type(self) -> type[Any]:
+        """Gets the class of the type, in the generated package of the test schema."""
+        return self.form("")
+
+
+def invalid_vectors() -> list[InvalidVector]:
+    """Gets every invalid test vector."""
+    with INVALID_VECTORS.open(encoding="utf-8") as file:
+        lines: list[dict[str, str]] = [json.loads(line) for line in file]
+    return [
+        InvalidVector(
+            line["type"],
+            bytes.fromhex(line["hex"]),
+            pp.Reason[re.sub(r"(?<!^)(?=[A-Z])", "_", line["error"]).upper()],
+        )
+        for line in lines
     ]
 
 

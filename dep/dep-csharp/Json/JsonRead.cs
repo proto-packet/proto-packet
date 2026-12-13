@@ -278,6 +278,40 @@ public static class JsonRead
     }
 
     /// <summary>
+    /// Reads the number of a probability, from 0 to 1.
+    /// </summary>
+    public static double Probability(ref Utf8JsonReader reader)
+    {
+        if (reader.TokenType != JsonTokenType.Number)
+        {
+            throw Unexpected(ref reader, "a number from 0 to 1");
+        }
+        double value = double.Parse(
+            reader.ValueSpan, NumberStyles.Float, CultureInfo.InvariantCulture);
+        if (!(value >= 0 && value <= 1))
+        {
+            throw PacketException.Json("a probability isn't from 0 to 1");
+        }
+        return value;
+    }
+
+    /// <summary>
+    /// Reads the decimal text of a number, from a string or an integer number. (ex: <c>-7</c>)
+    /// </summary>
+    /// <remarks>
+    /// The integer number is within a <c>u64</c> or an <c>i64</c>, as Rust reads it.
+    /// </remarks>
+    public static string NumberText(ref Utf8JsonReader reader)
+    {
+        return reader.TokenType switch
+        {
+            JsonTokenType.String => Text(ref reader),
+            JsonTokenType.Number => NumberToken(ref reader).ToString(),
+            _ => throw Unexpected(ref reader, "the text of a number"),
+        };
+    }
+
+    /// <summary>
     /// Reads the tag number of the name of a property, or 0 if it isn't one.
     /// </summary>
     /// <remarks>
@@ -528,5 +562,15 @@ public static class JsonRead
     /// <summary>
     /// An integer of a sign and a magnitude.
     /// </summary>
-    private readonly record struct Integer(bool IsNegative, UInt128 Magnitude);
+    private readonly record struct Integer(bool IsNegative, UInt128 Magnitude)
+    {
+        /// <summary>
+        /// Gets the decimal text of the integer. (ex: <c>-7</c>)
+        /// </summary>
+        public override string ToString()
+        {
+            string magnitude = Magnitude.ToString(CultureInfo.InvariantCulture);
+            return IsNegative && Magnitude != 0 ? $"-{magnitude}" : magnitude;
+        }
+    }
 }

@@ -71,7 +71,10 @@ fn types() {
     );
     let keywords: Vec<&str> = labels(&items, &[CompletionItemKind::KEYWORD]);
     assert_eq!(keywords.len() + TYPE_KINDS.len() + 2, items.len());
-    for expected in ["u8", "string", "f64", "date", "set", "map", "option", "box"] {
+    for expected in [
+        "u8", "string", "f64", "f16", "p8", "bigint", "date", "set", "map", "option", "fixed",
+        "box",
+    ] {
         assert!(
             keywords.contains(&expected),
             "expected {expected}: {keywords:?}"

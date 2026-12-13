@@ -2,7 +2,7 @@ use crate::{IndexedFile, LineIndex, ProjectIndex};
 use lex::lexer::Span;
 use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, TextEdit};
 use proto_packet_parse::{ImportTree, ServiceCallTree, TypeDecTree, TypeTagTree};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType};
 use std::path::Path;
 
 /// A completer of the type names of a schema file.
@@ -138,11 +138,17 @@ impl TypeCompleter<'_> {
             .map(|t: &GeneralType| t.name())
             .chain(IntegerType::ALL.iter().map(|t: &IntegerType| t.name()))
             .chain(FloatType::ALL.iter().map(|t: &FloatType| t.name()))
+            .chain(
+                ProbabilityType::ALL
+                    .iter()
+                    .map(|t: &ProbabilityType| t.name()),
+            )
             .chain(TimeType::ALL.iter().map(|t: &TimeType| t.name()))
             .chain([
                 TypeTagTree::SET_KEYWORD,
                 TypeTagTree::MAP_KEYWORD,
                 TypeTagTree::OPTION_KEYWORD,
+                TypeTagTree::FIXED_KEYWORD,
             ])
             .chain(is_boxable.then_some(TypeTagTree::BOX_KEYWORD));
         for name in names {

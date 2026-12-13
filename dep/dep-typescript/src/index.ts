@@ -24,6 +24,8 @@ export {
 export type { Codec, Elem, KeyText } from './codec.ts';
 export { array, list, map, nestedOption, option, set } from './collections.ts';
 export { PacketError, type Reason } from './error.ts';
+export { f16Round } from './float16.ts';
+export { Float128 } from './float128.ts';
 export {
   type Authorize,
   authorizedFetchHandler,
@@ -32,6 +34,7 @@ export {
   httpTransport,
 } from './http.ts';
 export { type Json, JsonNumber, JsonObject, parseJson } from './json.ts';
+export { bigint, f128, f16, type Fixed, fixed, p16, p32, p8, type Probability } from './numbers.ts';
 export { MAX_LEVELS, Reader } from './reader.ts';
 export {
   type CaseView,

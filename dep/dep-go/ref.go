@@ -34,6 +34,46 @@ func ReadFloat64(b []byte) float64 {
 	return math.Float64frombits(binary.LittleEndian.Uint64(b))
 }
 
+// ReadFloat16 reads an f16.
+func ReadFloat16(b []byte) Float16 {
+	return Float16{bits: binary.LittleEndian.Uint16(b)}
+}
+
+// ReadFloat128 reads an f128.
+func ReadFloat128(b []byte) Float128 {
+	return Float128{bits: DecodeUint128(b)}
+}
+
+// ReadFixed64 reads a fixed<P, S> of at most 18 digits.
+func ReadFixed64[P, S Digits](b []byte) Fixed64[P, S] {
+	return Fixed64[P, S]{scaled: DecodeInt64(b)}
+}
+
+// ReadFixed128 reads a fixed<P, S> of more than 18 digits.
+func ReadFixed128[P, S Digits](b []byte) Fixed128[P, S] {
+	return Fixed128[P, S]{scaled: DecodeInt128(b)}
+}
+
+// ReadProbability8 reads a p8.
+func ReadProbability8(b []byte) Probability8 {
+	return Probability8(b[0])
+}
+
+// ReadProbability16 reads a p16.
+func ReadProbability16(b []byte) Probability16 {
+	return Probability16(DecodeUint16(b))
+}
+
+// ReadProbability32 reads a p32.
+func ReadProbability32(b []byte) Probability32 {
+	return Probability32(DecodeUint32(b))
+}
+
+// ReadBigInt reads a bigint.
+func ReadBigInt(b []byte) BigInt {
+	return bigIntOf(b)
+}
+
 // ReadChar reads a char.
 func ReadChar(b []byte) rune {
 	return rune(binary.LittleEndian.Uint32(b))

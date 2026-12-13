@@ -37,6 +37,12 @@ enum class Error : std::uint8_t {
     /// A NaN isn't the one NaN, or a float is -0.0.
     InvalidFloat,
 
+    /// A decimal has more digits than its precision.
+    InvalidFixed,
+
+    /// A `bigint` has more bytes than the fewest.
+    InvalidBigInt,
+
     /// A date is out of the range of a `date`.
     InvalidDate,
 
@@ -110,6 +116,10 @@ constexpr std::string_view message(Error error) noexcept {
             return "invalid char";
         case Error::InvalidFloat:
             return "invalid float";
+        case Error::InvalidFixed:
+            return "invalid fixed";
+        case Error::InvalidBigInt:
+            return "invalid bigint";
         case Error::InvalidDate:
             return "invalid date";
         case Error::InvalidTimeOfDay:

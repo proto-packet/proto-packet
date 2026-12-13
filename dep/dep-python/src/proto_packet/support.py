@@ -47,6 +47,16 @@ from proto_packet._collections import (
     OptionCodec,
     SetCodec,
 )
+from proto_packet._numbers import (
+    BIGINT,
+    F16,
+    F128,
+    P8,
+    P16,
+    P32,
+    FixedCodec,
+    check_f16,
+)
 from proto_packet._packet import (
     UNSET,
     Case,
@@ -71,14 +81,17 @@ from proto_packet._packet import (
 from proto_packet._service import decode_request, encode_response, handle_call
 
 __all__ = [
+    "BIGINT",
     "BITSET",
     "BOOL",
     "BYTES",
     "CHAR",
     "DATE",
     "DURATION",
+    "F16",
     "F32",
     "F64",
+    "F128",
     "I8",
     "I16",
     "I32",
@@ -88,6 +101,9 @@ __all__ = [
     "MILLITIME",
     "NAN",
     "NANOTIME",
+    "P8",
+    "P16",
+    "P32",
     "STRING",
     "TIME_OF_DAY",
     "U8",
@@ -103,6 +119,7 @@ __all__ = [
     "EnumCodec",
     "Field",
     "FixedBytesCodec",
+    "FixedCodec",
     "Lazy",
     "LazyEnum",
     "ListCodec",
@@ -119,6 +136,7 @@ __all__ = [
     "bit",
     "canonical",
     "check_encode_level",
+    "check_f16",
     "check_f32",
     "check_f64",
     "check_header",

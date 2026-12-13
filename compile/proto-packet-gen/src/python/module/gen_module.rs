@@ -8,7 +8,15 @@ impl PythonGenerator {
     //! Constants
 
     /// The modules of the standard library the generated code can use, in order.
-    const STANDARD_MODULES: [&str; 6] = ["abc", "dataclasses", "enum", "struct", "typing", "uuid"];
+    const STANDARD_MODULES: [&str; 7] = [
+        "abc",
+        "dataclasses",
+        "decimal",
+        "enum",
+        "struct",
+        "typing",
+        "uuid",
+    ];
 }
 
 impl PythonGenerator {

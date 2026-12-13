@@ -1,23 +1,27 @@
 use crate::Error;
 use crate::io::{Element, Source};
 use crate::support::{
-    check_bool, check_char, check_exact_len, check_f32, check_f64, check_time_of_day,
-    decode_bool_byte_unchecked, decode_char_unchecked, decode_date_unchecked,
-    decode_duration_unchecked, decode_f32_unchecked, decode_f64_unchecked, decode_i8_unchecked,
-    decode_i16_unchecked, decode_i32_unchecked, decode_i64_unchecked, decode_i128_unchecked,
-    decode_microtime_unchecked, decode_millitime_unchecked, decode_nanotime_unchecked,
-    decode_plain_elements_unchecked, decode_time_of_day_unchecked, decode_u8_unchecked,
-    decode_u16_unchecked, decode_u32_unchecked, decode_u64_unchecked, decode_u128_unchecked,
-    decode_uuid_unchecked, encode_bool_byte_unchecked, encode_char_unchecked,
-    encode_date_unchecked, encode_duration_unchecked, encode_f32_unchecked, encode_f64_unchecked,
-    encode_i8_unchecked, encode_i16_unchecked, encode_i32_unchecked, encode_i64_unchecked,
-    encode_i128_unchecked, encode_microtime_unchecked, encode_millitime_unchecked,
-    encode_nanotime_unchecked, encode_plain_elements_unchecked, encode_time_of_day_unchecked,
-    encode_u8_unchecked, encode_u16_unchecked, encode_u32_unchecked, encode_u64_unchecked,
-    encode_u128_unchecked, encode_uuid_unchecked,
+    check_bool, check_char, check_exact_len, check_f16, check_f32, check_f64, check_f128,
+    check_time_of_day, decode_bool_byte_unchecked, decode_char_unchecked, decode_date_unchecked,
+    decode_duration_unchecked, decode_f16_unchecked, decode_f32_unchecked, decode_f64_unchecked,
+    decode_f128_unchecked, decode_i8_unchecked, decode_i16_unchecked, decode_i32_unchecked,
+    decode_i64_unchecked, decode_i128_unchecked, decode_microtime_unchecked,
+    decode_millitime_unchecked, decode_nanotime_unchecked, decode_p8_unchecked,
+    decode_p16_unchecked, decode_p32_unchecked, decode_plain_elements_unchecked,
+    decode_time_of_day_unchecked, decode_u8_unchecked, decode_u16_unchecked, decode_u32_unchecked,
+    decode_u64_unchecked, decode_u128_unchecked, decode_uuid_unchecked, encode_bool_byte_unchecked,
+    encode_char_unchecked, encode_date_unchecked, encode_duration_unchecked, encode_f16_unchecked,
+    encode_f32_unchecked, encode_f64_unchecked, encode_f128_unchecked, encode_i8_unchecked,
+    encode_i16_unchecked, encode_i32_unchecked, encode_i64_unchecked, encode_i128_unchecked,
+    encode_microtime_unchecked, encode_millitime_unchecked, encode_nanotime_unchecked,
+    encode_p8_unchecked, encode_p16_unchecked, encode_p32_unchecked,
+    encode_plain_elements_unchecked, encode_time_of_day_unchecked, encode_u8_unchecked,
+    encode_u16_unchecked, encode_u32_unchecked, encode_u64_unchecked, encode_u128_unchecked,
+    encode_uuid_unchecked,
 };
 use crate::types::{
-    Date, Duration, Float32, Float64, Microtime, Millitime, Nanotime, TimeOfDay, Uuid,
+    Date, Duration, Float16, Float32, Float64, Float128, Microtime, Millitime, Nanotime,
+    Probability8, Probability16, Probability32, TimeOfDay, Uuid,
 };
 use std::cmp::Ordering;
 
@@ -55,6 +59,32 @@ fn check_all_chars(bytes: &[u8]) -> Result<(), Error> {
         Ok(())
     } else {
         Err(Error::InvalidChar)
+    }
+}
+
+/// Checks the `bytes` of back-to-back `f16` values, in one loop with one test after it.
+fn check_all_f16(bytes: &[u8]) -> Result<(), Error> {
+    let mut is_valid: bool = true;
+    for value in bytes.as_chunks::<2>().0 {
+        is_valid &= Float16::is_valid_bits(unsafe { decode_u16_unchecked(value, 0) });
+    }
+    if is_valid {
+        Ok(())
+    } else {
+        Err(Error::InvalidFloat)
+    }
+}
+
+/// Checks the `bytes` of back-to-back `f128` values, in one loop with one test after it.
+fn check_all_f128(bytes: &[u8]) -> Result<(), Error> {
+    let mut is_valid: bool = true;
+    for value in bytes.as_chunks::<16>().0 {
+        is_valid &= Float128::is_valid_bits(unsafe { decode_u128_unchecked(value, 0) });
+    }
+    if is_valid {
+        Ok(())
+    } else {
+        Err(Error::InvalidFloat)
     }
 }
 
@@ -316,6 +346,46 @@ impl_value_element!(
     encode_f64_unchecked,
     check_f64,
     check_all_f64
+);
+impl_value_element!(
+    Float16,
+    2,
+    decode_f16_unchecked,
+    encode_f16_unchecked,
+    check_f16,
+    check_all_f16
+);
+impl_value_element!(
+    Float128,
+    16,
+    decode_f128_unchecked,
+    encode_f128_unchecked,
+    check_f128,
+    check_all_f128
+);
+impl_value_element!(
+    Probability8,
+    1,
+    decode_p8_unchecked,
+    encode_p8_unchecked,
+    check_none,
+    check_all_none
+);
+impl_value_element!(
+    Probability16,
+    2,
+    decode_p16_unchecked,
+    encode_p16_unchecked,
+    check_none,
+    check_all_none
+);
+impl_value_element!(
+    Probability32,
+    4,
+    decode_p32_unchecked,
+    encode_p32_unchecked,
+    check_none,
+    check_all_none
 );
 impl_value_element!(
     Uuid,

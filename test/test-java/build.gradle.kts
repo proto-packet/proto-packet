@@ -41,6 +41,7 @@ tasks.withType<Javadoc>().configureEach {
 tasks.test {
     useJUnitPlatform()
     systemProperty("vectors", file("../vectors/encodings.jsonl").absolutePath)
+    systemProperty("invalidVectors", file("../vectors/invalid.jsonl").absolutePath)
     systemProperty("serviceVectors", file("../vectors/services.jsonl").absolutePath)
 }
 

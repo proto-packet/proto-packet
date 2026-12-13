@@ -1,6 +1,6 @@
 use crate::is_byte;
 use crate::python::{ModuleContext, PythonGenerator};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
 /// A value a `struct.Struct` packs & unpacks as a raw value.
 #[must_use]
@@ -83,7 +83,11 @@ impl PythonGenerator {
     ) -> Option<Packed> {
         match type_tag {
             TypeTag::Integer(integer) => Some(self.packed_integer(*integer, codec)),
+            TypeTag::Float(FloatType::Float128) => Some(Packed::converted("16s", "b\"\"", codec)),
             TypeTag::Float(float) => Some(self.packed_float(*float)),
+            TypeTag::Fixed(fixed) if fixed.is_i64() => Some(Packed::converted("q", "0", codec)),
+            TypeTag::Fixed(_) => Some(Packed::converted("16s", "b\"\"", codec)),
+            TypeTag::Probability(probability) => Some(self.packed_probability(*probability, codec)),
             TypeTag::General(GeneralType::Character) => Some(Packed::converted("I", "0", codec)),
             TypeTag::General(GeneralType::Uuid) => Some(Packed::converted("16s", "b\"\"", codec)),
             TypeTag::Time(time) => Some(self.packed_time(*time, codec)),
@@ -116,17 +120,29 @@ impl PythonGenerator {
         Packed::new(code, "0")
     }
 
-    /// Gets how a value of the `float` type is packed.
+    /// Gets how a value of the `float` type is packed, other than an `f128`.
     fn packed_float(&self, float: FloatType) -> Packed {
         let (code, check): (&str, &'static str) = match float {
+            FloatType::Float16 => ("e", "pps.check_f16"),
             FloatType::Float32 => ("f", "pps.check_f32"),
             FloatType::Float64 => ("d", "pps.check_f64"),
+            FloatType::Float128 => unreachable!("an `f128` is packed as its bytes"),
         };
         Packed {
             raw: Some("pps.canonical".to_string()),
             float_check: Some(check),
             ..Packed::new(code, "0.0")
         }
+    }
+
+    /// Gets how a value of the `probability` type is packed.
+    fn packed_probability(&self, probability: ProbabilityType, codec: &str) -> Packed {
+        let code: &str = match probability {
+            ProbabilityType::Probability8 => "B",
+            ProbabilityType::Probability16 => "H",
+            ProbabilityType::Probability32 => "I",
+        };
+        Packed::converted(code, "0", codec)
     }
 
     /// Gets how a value of the `time` type is packed.

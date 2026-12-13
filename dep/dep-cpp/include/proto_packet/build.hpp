@@ -48,10 +48,14 @@ private:
 };
 
 /// Checks if a range of the type `R` is held as a copy: a small range that borrows its elements.
+///
+/// # Note
+/// - A range aligned past `std::max_align_t` isn't copied. (ex: an array of `f128`)
 template <typename R>
 inline constexpr bool is_held_by_copy =
     std::ranges::borrowed_range<R> && std::is_trivially_copyable_v<std::remove_cvref_t<R>> &&
-    sizeof(std::remove_cvref_t<R>) <= 4 * sizeof(void*);
+    sizeof(std::remove_cvref_t<R>) <= 4 * sizeof(void*) &&
+    alignof(std::remove_cvref_t<R>) <= alignof(std::max_align_t);
 
 /// A range of the type `R` that can be held: a range it reads more than once, which outlives the
 /// holder or is held as a copy.

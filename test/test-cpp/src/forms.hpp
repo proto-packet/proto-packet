@@ -277,6 +277,11 @@ struct BuilderType<std::string> {
 };
 
 template <>
+struct BuilderType<proto_packet::BigInt> {
+    using type = proto_packet::BigIntRef;
+};
+
+template <>
 struct BuilderType<std::vector<std::uint8_t>> {
     using type = proto_packet::Bytes;
 };

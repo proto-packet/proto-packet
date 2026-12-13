@@ -255,6 +255,8 @@ impl ProjectLinker {
             TypeTag::General(_)
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_)
             | TypeTag::List { .. }
             | TypeTag::Set { .. }
@@ -270,6 +272,8 @@ impl ProjectLinker {
             TypeTag::General(_)
             | TypeTag::Integer(_)
             | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
             | TypeTag::Time(_)
             | TypeTag::List { .. }
             | TypeTag::Set { .. }

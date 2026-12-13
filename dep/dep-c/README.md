@@ -172,6 +172,10 @@ array of the element type first, which an arena can hold.
 | `u8` … `u64`, `i8` … `i64`  | `uint8_t` … `uint64_t`, `int8_t` … `int64_t`                    |
 | `u128`, `i128`              | `pp_u128`, `pp_i128`: the low & the high 64 bits                |
 | `f32`, `f64`                | `float`, `double`                                               |
+| `f16`, `f128`               | `pp_f16`, `pp_f128`: the bits                                   |
+| `fixed<P, S>`               | `pp_fixed64` up to 18 digits, & else `pp_fixed128`: `scaled`    |
+| `p8`, `p16`, `p32`          | `pp_p8`, `pp_p16`, `pp_p32`: the bits, as `n / MAX`             |
+| `bigint`                    | `pp_bigint`: its fewest little-endian two's complement bytes    |
 | `char`                      | `pp_char`: a Unicode scalar value                               |
 | `string`                    | `pp_string`: UTF-8 bytes & their length                         |
 | `uuid`                      | `pp_uuid`: 16 bytes                                             |
@@ -195,6 +199,27 @@ Each one is written back as it is.
 
 The elements of a set & the keys of a map are encoded in increasing order, so a value with them
 out of order, or with one twice, fails to encode. `pp_sort` sorts them in place.
+
+## Numbers
+
+The newer numbers are structs, & the runtime has functions to make & read them.
+
+- An `f16` & an `f128` are their bits, with `from_f64`, `to_f64` & `is_valid_bits`. An `f16` also
+  has `to_shortest_f64`, & an `f128` has `to_text` & `from_text` of its shortest decimal.
+- A float is ordered by number, with the NaN last. `-0.0` & any NaN but the one NaN fail to decode
+  with `PP_ERROR_INVALID_FLOAT`, & are encoded as `0.0` & the NaN.
+- A `fixed<P, S>` is its integer times `10^S`, so `12.50` of a `fixed<10, 2>` is `{1250}`. Its
+  functions take its `pp_type`, like `app_Fixed10_2_type`: `pp_fixed_is_valid`, `pp_fixed_to_f64`,
+  `pp_fixed_to_text` & `pp_fixed_from_text`. More than `P` digits is `PP_ERROR_INVALID_FIXED`.
+- A probability has `from_f64`, which is the nearest one clamped to 0 & 1, & `to_f64`.
+- A `bigint` borrows its bytes, like a string. `pp_bigint_from_i64` … `pp_bigint_from_u128` write
+  them to a buffer of `PP_BIGINT_INT_SIZE` bytes, & `pp_bigint_to_i64` … `pp_bigint_to_u128` get
+  the integer back when it fits. `pp_bigint_from_text` & `pp_bigint_to_text` use an arena. Bytes
+  that aren't the fewest fail with `PP_ERROR_INVALID_BIG_INT`.
+
+In JSON an `f16` & a probability are numbers, & an `f128`, a `fixed<P, S>` & a `bigint` are text,
+so no precision is lost. A `fixed<P, S>` & a `bigint` are read from integer numbers too, & are text
+keys of a map. A map with keys of the other ones is a list of entries.
 
 ## Errors
 

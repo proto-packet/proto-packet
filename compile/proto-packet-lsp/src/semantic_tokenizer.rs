@@ -7,7 +7,7 @@ use proto_packet_parse::{
     ConfigTree, ConfigValueTree, ImportTree, Kind, MemberTree, NameTree, ReservedItemTree,
     ReservedTree, SchemaFileTree, TypeDecTree, TypeTagTree,
 };
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType};
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -314,6 +314,7 @@ impl SemanticTokenizer<'_> {
         GeneralType::from_name(name).is_some()
             || IntegerType::from_name(name).is_some()
             || FloatType::from_name(name).is_some()
+            || ProbabilityType::from_name(name).is_some()
             || TimeType::from_name(name).is_some()
     }
 

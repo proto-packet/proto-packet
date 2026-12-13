@@ -10,6 +10,7 @@ impl FileContext<'_> {
     /// # Note
     /// - A composite type has a codec in a constant of the module, named after its type.
     /// - A list or an array of `u8` is the `Uint8Array` of `pp.bytes` or of `pp.byteArray`.
+    /// - A `fixed<P, S>` has a codec in a constant too, since it is made with `P` & `S`.
     pub(crate) fn codec(&mut self, type_tag: &TypeTag) -> String {
         if let Some(scalar) = Self::scalar_codec(type_tag) {
             return format!("pp.{scalar}");
@@ -38,6 +39,10 @@ impl FileContext<'_> {
                 ("pp.nestedOption", vec![self.element(base)])
             }
             TypeTag::Option { base } => ("pp.option", vec![self.element(base)]),
+            TypeTag::Fixed(fixed) => (
+                "pp.fixed",
+                vec![fixed.precision().to_string(), fixed.scale().to_string()],
+            ),
             _ => return self.codec(type_tag),
         };
         let name: String = self.codec_name(type_tag);
@@ -83,6 +88,9 @@ impl FileContext<'_> {
     }
 
     /// Gets the word of the `type_tag` in Pascal case, for the name of a codec. (ex: `ListU8`)
+    ///
+    /// # Note
+    /// - A `fixed<P, S>` has its `P` & its `S`. (ex: `Fixed10_2`)
     fn type_word(&mut self, type_tag: &TypeTag) -> String {
         match type_tag {
             TypeTag::General(general) => pascal_case(general.name()),
@@ -99,6 +107,8 @@ impl FileContext<'_> {
                 format!("Map{}{}", self.type_word(key), self.type_word(value))
             }
             TypeTag::Option { base } => format!("Option{}", self.type_word(base)),
+            TypeTag::Fixed(fixed) => format!("Fixed{}_{}", fixed.precision(), fixed.scale()),
+            TypeTag::Probability(probability) => pascal_case(probability.name()),
         }
     }
 
@@ -108,6 +118,7 @@ impl FileContext<'_> {
             TypeTag::General(general) => general.name(),
             TypeTag::Integer(integer) => integer.name(),
             TypeTag::Float(float) => float.name(),
+            TypeTag::Probability(probability) => probability.name(),
             TypeTag::Time(TimeType::TimeOfDay) => "timeOfDay",
             TypeTag::Time(time) => time.name(),
             _ => return None,

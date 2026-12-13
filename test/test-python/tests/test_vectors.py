@@ -7,7 +7,12 @@ from typing import Any
 
 import proto_packet as pp
 
-from tests.support import check_one_encoding, vectors
+from tests.support import (
+    check_decode_error,
+    check_one_encoding,
+    invalid_vectors,
+    vectors,
+)
 
 
 class TestVectors(unittest.TestCase):
@@ -30,3 +35,11 @@ class TestVectors(unittest.TestCase):
         for vector in vectors():
             with self.subTest(vector.type_name, json=vector.json):
                 check_one_encoding(self, vector.type(), vector.data)
+
+    def test_invalid_vectors(self) -> None:
+        """Each invalid vector fails to decode with its reason, & so does its `Ref`."""
+        for vector in invalid_vectors():
+            with self.subTest(vector.type_name, hex=vector.data.hex()):
+                check_decode_error(self, vector.type(), vector.data, vector.reason)
+                with self.assertRaises(pp.DecodeError):
+                    vector.form("Ref")(vector.data)

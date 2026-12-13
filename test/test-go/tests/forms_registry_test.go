@@ -19,6 +19,10 @@ import (
 	msgOptFields "github.com/proto-packet/proto-packet/test/test-go/schema/messages/optional_fields"
 	messagesTags "github.com/proto-packet/proto-packet/test/test-go/schema/messages/tags"
 	messagesVersions "github.com/proto-packet/proto-packet/test/test-go/schema/messages/versions"
+	bigInts "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/big_ints"
+	fixed "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/fixed"
+	floats "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/floats"
+	probabilities "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/probabilities"
 	renames "github.com/proto-packet/proto-packet/test/test-go/schema/renames"
 	services "github.com/proto-packet/proto-packet/test/test-go/schema/services"
 	structsArrays "github.com/proto-packet/proto-packet/test/test-go/schema/structs/arrays"
@@ -116,6 +120,22 @@ func init() {
 	formsOf["messages.tags.UnorderedTags"] = forms{messagesTags.NewUnorderedTagsRef, messagesTags.NewUnorderedTagsBuf, messagesTags.UnorderedTagsBufOf, nil, nil}
 	formsOf["messages.versions.VersionOne"] = forms{messagesVersions.NewVersionOneRef, messagesVersions.NewVersionOneBuf, messagesVersions.VersionOneBufOf, nil, nil}
 	formsOf["messages.versions.VersionTwo"] = forms{messagesVersions.NewVersionTwoRef, messagesVersions.NewVersionTwoBuf, messagesVersions.VersionTwoBufOf, nil, messagesVersions.VersionTwoBuilderOf}
+	formsOf["numbers.big_ints.BigIntCase"] = forms{bigInts.NewBigIntCaseRef, bigInts.NewBigIntCaseBuf, bigInts.BigIntCaseBufOf, nil, bigInts.BigIntCaseBuilderOf}
+	formsOf["numbers.big_ints.BigIntFields"] = forms{bigInts.NewBigIntFieldsRef, bigInts.NewBigIntFieldsBuf, bigInts.BigIntFieldsBufOf, bigInts.NewBigIntFieldsMut, bigInts.BigIntFieldsBuilderOf}
+	formsOf["numbers.big_ints.BigIntMessage"] = forms{bigInts.NewBigIntMessageRef, bigInts.NewBigIntMessageBuf, bigInts.BigIntMessageBufOf, nil, bigInts.BigIntMessageBuilderOf}
+	formsOf["numbers.fixed.FixedCase"] = forms{fixed.NewFixedCaseRef, fixed.NewFixedCaseBuf, fixed.FixedCaseBufOf, nil, nil}
+	formsOf["numbers.fixed.FixedFields"] = forms{fixed.NewFixedFieldsRef, fixed.NewFixedFieldsBuf, fixed.FixedFieldsBufOf, fixed.NewFixedFieldsMut, fixed.FixedFieldsBuilderOf}
+	formsOf["numbers.fixed.FixedMessage"] = forms{fixed.NewFixedMessageRef, fixed.NewFixedMessageBuf, fixed.FixedMessageBufOf, nil, fixed.FixedMessageBuilderOf}
+	formsOf["numbers.fixed.Prices"] = forms{fixed.NewPricesRef, fixed.NewPricesBuf, fixed.PricesBufOf, fixed.NewPricesMut, nil}
+	formsOf["numbers.floats.FloatCase"] = forms{floats.NewFloatCaseRef, floats.NewFloatCaseBuf, floats.FloatCaseBufOf, nil, nil}
+	formsOf["numbers.floats.FloatFields"] = forms{floats.NewFloatFieldsRef, floats.NewFloatFieldsBuf, floats.FloatFieldsBufOf, floats.NewFloatFieldsMut, floats.FloatFieldsBuilderOf}
+	formsOf["numbers.floats.FloatMessage"] = forms{floats.NewFloatMessageRef, floats.NewFloatMessageBuf, floats.FloatMessageBufOf, nil, floats.FloatMessageBuilderOf}
+	formsOf["numbers.floats.Halves"] = forms{floats.NewHalvesRef, floats.NewHalvesBuf, floats.HalvesBufOf, floats.NewHalvesMut, nil}
+	formsOf["numbers.floats.Quads"] = forms{floats.NewQuadsRef, floats.NewQuadsBuf, floats.QuadsBufOf, floats.NewQuadsMut, nil}
+	formsOf["numbers.probabilities.Odds"] = forms{probabilities.NewOddsRef, probabilities.NewOddsBuf, probabilities.OddsBufOf, probabilities.NewOddsMut, nil}
+	formsOf["numbers.probabilities.ProbabilityCase"] = forms{probabilities.NewProbabilityCaseRef, probabilities.NewProbabilityCaseBuf, probabilities.ProbabilityCaseBufOf, nil, nil}
+	formsOf["numbers.probabilities.ProbabilityFields"] = forms{probabilities.NewProbabilityFieldsRef, probabilities.NewProbabilityFieldsBuf, probabilities.ProbabilityFieldsBufOf, probabilities.NewProbabilityFieldsMut, probabilities.ProbabilityFieldsBuilderOf}
+	formsOf["numbers.probabilities.ProbabilityMessage"] = forms{probabilities.NewProbabilityMessageRef, probabilities.NewProbabilityMessageBuf, probabilities.ProbabilityMessageBufOf, nil, nil}
 	formsOf["renames.Camel"] = forms{renames.NewCamelRef, renames.NewCamelBuf, renames.CamelBufOf, renames.NewCamelMut, nil}
 	formsOf["renames.Coords"] = forms{renames.NewCoordsRef, renames.NewCoordsBuf, renames.CoordsBufOf, renames.NewCoordsMut, nil}
 	formsOf["renames.Labeled"] = forms{renames.NewLabeledRef, renames.NewLabeledBuf, renames.LabeledBufOf, nil, nil}

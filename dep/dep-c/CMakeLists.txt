@@ -16,6 +16,7 @@ add_library(
     src/json_read.c
     src/json_text.c
     src/json_write.c
+    src/numbers.c
     src/ref.c
     src/service.c
     src/types.c

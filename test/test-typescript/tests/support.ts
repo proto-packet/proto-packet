@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  Float128,
   type ListView,
   mapList,
   mapMap,
@@ -40,6 +41,27 @@ export function readVectors(): Vector[] {
     .split('\n')
     .filter((line: string): boolean => line.length > 0)
     .map((line: string): Vector => JSON.parse(line) as Vector);
+}
+
+/** An invalid test vector: bytes that fail to decode as a type, with the reason. */
+export interface InvalidVector {
+  /** The schema name of the type. (ex: `numbers.floats.FloatCase`) */
+  readonly type: string;
+
+  /** The bytes, in hex. */
+  readonly hex: string;
+
+  /** The reason. (ex: `InvalidFloat`) */
+  readonly error: string;
+}
+
+/** Reads the invalid test vectors that every language shares. */
+export function readInvalidVectors(): InvalidVector[] {
+  const path: URL = new URL('../../vectors/invalid.jsonl', import.meta.url);
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .filter((line: string): boolean => line.length > 0)
+    .map((line: string): InvalidVector => JSON.parse(line) as InvalidVector);
 }
 
 /** The TypeScript names of the types that the schema renames, by their schema names. */
@@ -235,10 +257,10 @@ export function checkView(native: unknown, view: unknown, path: string): void {
  * Gets a builder of the `value`, with each list, set & map of it mapped from itself.
  *
  * - A list of one element stays a list, since an option of an option is a list of one element too.
- * - The unknown fields of a message stay as they are.
+ * - The unknown fields of a message & a `Float128` stay as they are.
  */
 export function builderOf(value: unknown): unknown {
-  if (value instanceof Uint8Array || typeof value !== 'object' || value === null) {
+  if (value instanceof Uint8Array || value instanceof Float128 || typeof value !== 'object' || value === null) {
     return value;
   }
   if (Array.isArray(value)) {

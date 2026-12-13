@@ -1,0 +1,6 @@
+// error: V_INVALID_FIXED
+
+// A `fixed<P, S>` with more digits after the point than it has.
+struct Bad {
+    one: fixed<4, 5>;
+}

@@ -25,6 +25,25 @@ Each schema file is a package, in the folder of its mod path under the target fo
 | `box T`              | `*T`, where `nil` is the zero value, or absent for `box option<T>`.      |
 | `service`            | An interface, with a wrapper that is a `protopacket.Service` & a client. |
 
+## Number Types
+
+The numbers Go doesn't have are types of this module.
+
+| Schema             | Go                                                                                    |
+|--------------------|---------------------------------------------------------------------------------------|
+| `f16`, `f128`      | `protopacket.Float16`, `protopacket.Float128`, the bits of a float with one NaN.      |
+| `fixed<P, S>`      | `protopacket.Fixed64[P, S]` up to 18 digits, `protopacket.Fixed128[P, S]` up to 38.   |
+| `p8`, `p16`, `p32` | `protopacket.Probability8`, `protopacket.Probability16`, `protopacket.Probability32`. |
+| `bigint`           | `protopacket.BigInt`, which is a `*big.Int` where `nil` is 0.                         |
+
+- A float has no `-0.0`, & is ordered by number with the NaN last. (ex: `Float16From(0.1)`)
+- The text of a float is its shortest decimal that reads back as it, like its JSON. (ex: `65500.0`)
+- An `f128` converts to & from an `f64` & text, with ties to even. (ex: `ParseFloat128("0.1")`)
+- A decimal is its scaled integer, so it is exact. (ex: `Fixed64[D10, D2]` of `1250` is `12.50`)
+- The digits `P` & `S` are the types `D0` to `D38`, & a decimal of more than `P` digits isn't created.
+- A probability is its bits `n` over the largest `n`, & converts to & from an `f64`. (ex: `Probability8Of(0.2)`)
+- A decoded `bigint` is never `nil`, & a `bigint` key is in a `[]protopacket.Entry[K, V]`.
+
 ## Values
 
 - The zero value of an enum isn't a case, so an enum field is set before its value is encoded.

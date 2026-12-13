@@ -1,6 +1,8 @@
 use crate::python::{ModuleContext, PyExpr, PyType, PythonGenerator};
 use crate::{TypeLevels, is_byte};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedName, TimeType, TypeTag};
+use proto_packet_tree::{
+    FloatType, GeneralType, IntegerType, ProbabilityType, QualifiedName, TimeType, TypeTag,
+};
 
 impl PythonGenerator {
     //! Native Types
@@ -11,11 +13,15 @@ impl PythonGenerator {
     /// - An enum is its class or an `int`, since a tag number it doesn't know stays an `int`.
     /// - A list or an array of `u8` is `bytes`, & any other is a tuple.
     /// - An optional value of an optional type is in a `pp.Some`, so an absent one is `None`.
+    /// - An `f128` & a probability are runtime types, since Python has none.
     pub(crate) fn native_type(&self, context: &ModuleContext<'_>, type_tag: &TypeTag) -> PyType {
         match type_tag {
             TypeTag::General(general) => self.general_native_type(*general),
             TypeTag::Integer(_) => PyType::name("int"),
+            TypeTag::Float(FloatType::Float128) => PyType::name("pp.Float128"),
             TypeTag::Float(_) => PyType::name("float"),
+            TypeTag::Fixed(_) => PyType::name("decimal.Decimal"),
+            TypeTag::Probability(probability) => PyType::name(self.probability_class(*probability)),
             TypeTag::Time(time) => PyType::name(self.time_class(*time)),
             TypeTag::Named(name) => {
                 let class: PyType = PyType::name(context.class_ref(name));
@@ -67,6 +73,16 @@ impl PythonGenerator {
             GeneralType::Uuid => PyType::name("uuid.UUID"),
             GeneralType::Character | GeneralType::String => PyType::name("str"),
             GeneralType::Bitset => self.tuple_type(PyType::name("bool")),
+            GeneralType::BigInt => PyType::name("int"),
+        }
+    }
+
+    /// Gets the class of a value of the `probability` type.
+    fn probability_class(&self, probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "pp.Probability8",
+            ProbabilityType::Probability16 => "pp.Probability16",
+            ProbabilityType::Probability32 => "pp.Probability32",
         }
     }
 
@@ -104,8 +120,15 @@ impl PythonGenerator {
         match type_tag {
             TypeTag::General(general) => PyExpr::atom(self.general_codec(*general)),
             TypeTag::Integer(integer) => PyExpr::atom(self.integer_codec(*integer)),
-            TypeTag::Float(FloatType::Float32) => PyExpr::atom("pps.F32"),
-            TypeTag::Float(FloatType::Float64) => PyExpr::atom("pps.F64"),
+            TypeTag::Float(float) => PyExpr::atom(self.float_codec(*float)),
+            TypeTag::Fixed(fixed) => PyExpr::call(
+                "pps.FixedCodec",
+                vec![
+                    PyExpr::atom(fixed.precision().to_string()),
+                    PyExpr::atom(fixed.scale().to_string()),
+                ],
+            ),
+            TypeTag::Probability(probability) => PyExpr::atom(self.probability_codec(*probability)),
             TypeTag::Time(time) => PyExpr::atom(self.time_codec(*time)),
             TypeTag::Named(name) => self.named_codec(context, type_tag, name, counted),
             TypeTag::List { base } => {
@@ -170,6 +193,26 @@ impl PythonGenerator {
             GeneralType::Character => "pps.CHAR",
             GeneralType::String => "pps.STRING",
             GeneralType::Bitset => "pps.BITSET",
+            GeneralType::BigInt => "pps.BIGINT",
+        }
+    }
+
+    /// Gets the codec of a value of the `float` type.
+    fn float_codec(&self, float: FloatType) -> &'static str {
+        match float {
+            FloatType::Float16 => "pps.F16",
+            FloatType::Float32 => "pps.F32",
+            FloatType::Float64 => "pps.F64",
+            FloatType::Float128 => "pps.F128",
+        }
+    }
+
+    /// Gets the codec of a value of the `probability` type.
+    fn probability_codec(&self, probability: ProbabilityType) -> &'static str {
+        match probability {
+            ProbabilityType::Probability8 => "pps.P8",
+            ProbabilityType::Probability16 => "pps.P16",
+            ProbabilityType::Probability32 => "pps.P32",
         }
     }
 

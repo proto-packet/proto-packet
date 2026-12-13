@@ -60,6 +60,12 @@ typedef enum pp_error {
     /** A float is `-0.0`, or a NaN with the wrong bits. */
     PP_ERROR_INVALID_FLOAT,
 
+    /** A `fixed<P, S>` has more than `P` digits. */
+    PP_ERROR_INVALID_FIXED,
+
+    /** A `bigint` has a byte it doesn't need for its sign. */
+    PP_ERROR_INVALID_BIG_INT,
+
     /** A time of day is not less than a day. */
     PP_ERROR_INVALID_TIME_OF_DAY,
 
@@ -260,6 +266,70 @@ typedef int64_t pp_duration;
 /** A `timeofday`: the nanoseconds since midnight, less than a day. */
 typedef uint64_t pp_timeofday;
 
+/**
+ * An `f16`: a binary16 float, kept as its bits.
+ *
+ * - The bits of the one NaN are `0x7E00`, & `-0.0` is not a value.
+ */
+typedef struct pp_f16 {
+    /** The IEEE 754 bits. */
+    uint16_t bits;
+} pp_f16;
+
+/**
+ * An `f128`: a binary128 float, kept as its bits.
+ *
+ * - The bits of the one NaN are `0x7FFF8000` followed by 0s, & `-0.0` is not a value.
+ */
+typedef struct pp_f128 {
+    /** The IEEE 754 bits. */
+    pp_u128 bits;
+} pp_f128;
+
+/** A `fixed<P, S>` of at most 18 digits: the decimal `scaled / 10^S`. */
+typedef struct pp_fixed64 {
+    /** The value times `10^S`, of at most `P` digits. */
+    int64_t scaled;
+} pp_fixed64;
+
+/** A `fixed<P, S>` of 19 to 38 digits: the decimal `scaled / 10^S`. */
+typedef struct pp_fixed128 {
+    /** The value times `10^S`, of at most `P` digits. */
+    pp_i128 scaled;
+} pp_fixed128;
+
+/** A `p8`: the probability `bits / 255`. */
+typedef struct pp_p8 {
+    /** The bits, of which every value is valid. */
+    uint8_t bits;
+} pp_p8;
+
+/** A `p16`: the probability `bits / 65535`. */
+typedef struct pp_p16 {
+    /** The bits, of which every value is valid. */
+    uint16_t bits;
+} pp_p16;
+
+/** A `p32`: the probability `bits / 4294967295`. */
+typedef struct pp_p32 {
+    /** The bits, of which every value is valid. */
+    uint32_t bits;
+} pp_p32;
+
+/**
+ * A `bigint`: an integer of any size.
+ *
+ * - The bytes are two's complement & little-endian, & have no byte they don't need for the sign.
+ * - Zero has no bytes.
+ */
+typedef struct pp_bigint {
+    /** The bytes, which can be `NULL` when the `len` is 0. */
+    const uint8_t *data;
+
+    /** The number of bytes. */
+    size_t len;
+} pp_bigint;
+
 /** A field of a message the reader doesn't know, kept as it is. */
 typedef struct pp_unknown_field {
     /** The tag number. */
@@ -305,6 +375,18 @@ typedef enum pp_kind {
     PP_KIND_NANOTIME,
     PP_KIND_DURATION,
     PP_KIND_TIMEOFDAY,
+    PP_KIND_F16,
+    PP_KIND_F128,
+    PP_KIND_P8,
+    PP_KIND_P16,
+    PP_KIND_P32,
+    PP_KIND_BIGINT,
+
+    /** A `pp_fixed64`, with a `pp_fixed_info`. */
+    PP_KIND_FIXED64,
+
+    /** A `pp_fixed128`, with a `pp_fixed_info`. */
+    PP_KIND_FIXED128,
 
     /** A `uint16_t` tag number, with a `pp_enum_info`. */
     PP_KIND_ENUM,
@@ -568,6 +650,15 @@ typedef struct pp_option_info {
     size_t view_offset;
 } pp_option_info;
 
+/** The info of a `fixed<P, S>`. */
+typedef struct pp_fixed_info {
+    /** The most digits, `P`. */
+    uint8_t precision;
+
+    /** The digits after the point, `S`. */
+    uint8_t scale;
+} pp_fixed_info;
+
 /** The types of the scalars. */
 extern const pp_type pp_bool_type;
 extern const pp_type pp_u8_type;
@@ -592,6 +683,149 @@ extern const pp_type pp_microtime_type;
 extern const pp_type pp_nanotime_type;
 extern const pp_type pp_duration_type;
 extern const pp_type pp_timeofday_type;
+extern const pp_type pp_f16_type;
+extern const pp_type pp_f128_type;
+extern const pp_type pp_p8_type;
+extern const pp_type pp_p16_type;
+extern const pp_type pp_p32_type;
+extern const pp_type pp_bigint_type;
+
+/* Numbers */
+
+/** Checks if the `bits` are an `f16`: `-0.0` & any NaN but the one NaN are not. */
+bool pp_f16_is_valid_bits(uint16_t bits);
+
+/**
+ * Gets the `f16` nearest to the `value`, with ties to even.
+ *
+ * - A value past the largest `f16` is infinite, any NaN is the NaN, & `-0.0` is `0.0`.
+ */
+pp_f16 pp_f16_from_f64(double value);
+
+/** Gets the `value` as a `double`, which is exact. */
+double pp_f16_to_f64(pp_f16 value);
+
+/** Gets the shortest `double` that rounds back to the `value`. (ex: `0.1`) */
+double pp_f16_to_shortest_f64(pp_f16 value);
+
+/** Checks if the `bits` are an `f128`: `-0.0` & any NaN but the one NaN are not. */
+bool pp_f128_is_valid_bits(pp_u128 bits);
+
+/**
+ * Gets the `f128` of the `value`, which is exact.
+ *
+ * - Any NaN is the NaN, & `-0.0` is `0.0`.
+ */
+pp_f128 pp_f128_from_f64(double value);
+
+/** Gets the `double` nearest to the `value`, with ties to even. */
+double pp_f128_to_f64(pp_f128 value);
+
+/** The most bytes of the text of an `f128` or a `fixed<P, S>`, with its 0 byte. */
+#define PP_NUMBER_TEXT_SIZE 48
+
+/**
+ * Writes the shortest decimal text that is read back as the `value`, & gets its length.
+ *
+ * - A finite value is laid out like a `double` in JSON. (ex: `0.1`, `1.5e+300`)
+ * - The NaN is `NaN`, & infinities are `Infinity` & `-Infinity`.
+ */
+size_t pp_f128_to_text(pp_f128 value, char text[PP_NUMBER_TEXT_SIZE]);
+
+/**
+ * Parses the `len` `text` of an `f128` to the nearest `value`, with ties to even.
+ *
+ * - The text is a decimal number, `NaN`, `Infinity` or `-Infinity`. (ex: `-1.25e-3`)
+ * - Fails with `PP_ERROR_INVALID_FLOAT` for other text, or more than 1000 significant digits.
+ */
+pp_error pp_f128_from_text(const char *text, size_t len, pp_f128 *value);
+
+/** Checks if the `fixed<P, S>` of the `type` at the `value` has at most `P` digits. */
+bool pp_fixed_is_valid(const pp_type *type, const void *value);
+
+/** Gets the `double` nearest to the `fixed<P, S>` of the `type` at the `value`. */
+double pp_fixed_to_f64(const pp_type *type, const void *value);
+
+/**
+ * Writes the text of the `fixed<P, S>` of the `type` at the `value`, & gets its length.
+ *
+ * - The text has exactly `S` digits after the point, & no point when `S` is 0. (ex: `-0.05`)
+ */
+size_t pp_fixed_to_text(const pp_type *type, const void *value, char text[PP_NUMBER_TEXT_SIZE]);
+
+/**
+ * Parses the `len` `text` to the `fixed<P, S>` of the `type` at the `value`.
+ *
+ * - The text is an optional `-`, digits, & then an optional `.` & from 1 to `S` digits.
+ * - Nothing is rounded, so it fails with `PP_ERROR_INVALID_FIXED` for more digits.
+ */
+pp_error pp_fixed_from_text(const pp_type *type, const char *text, size_t len, void *value);
+
+/** Gets the `p8` nearest to the `value`, clamped to 0 & 1, with NaN as 0 & ties away from 0. */
+pp_p8 pp_p8_from_f64(double value);
+
+/** Gets the `value` as the `double` nearest to `bits / 255`. */
+double pp_p8_to_f64(pp_p8 value);
+
+/** Gets the `p16` nearest to the `value`, clamped to 0 & 1, with NaN as 0 & ties away from 0. */
+pp_p16 pp_p16_from_f64(double value);
+
+/** Gets the `value` as the `double` nearest to `bits / 65535`. */
+double pp_p16_to_f64(pp_p16 value);
+
+/** Gets the `p32` nearest to the `value`, clamped to 0 & 1, with NaN as 0 & ties away from 0. */
+pp_p32 pp_p32_from_f64(double value);
+
+/** Gets the `value` as the `double` nearest to `bits / 4294967295`. */
+double pp_p32_to_f64(pp_p32 value);
+
+/** Checks if the bytes of the `value` are the fewest bytes of its integer. */
+bool pp_bigint_is_valid(pp_bigint value);
+
+/**
+ * Gets the `bigint` of the `len` little-endian two's complement `bytes`, which it borrows.
+ *
+ * - The `bytes` can have more than the fewest bytes, which are left out.
+ */
+pp_bigint pp_bigint_from_signed_bytes(const uint8_t *bytes, size_t len);
+
+/** The bytes of a `bigint` of a 128-bit integer at most. */
+#define PP_BIGINT_INT_SIZE 17
+
+/** Gets the `bigint` of the `value`, whose bytes are written to the `bytes`. */
+pp_bigint pp_bigint_from_i64(int64_t value, uint8_t bytes[PP_BIGINT_INT_SIZE]);
+
+/** Gets the `bigint` of the `value`, whose bytes are written to the `bytes`. */
+pp_bigint pp_bigint_from_u64(uint64_t value, uint8_t bytes[PP_BIGINT_INT_SIZE]);
+
+/** Gets the `bigint` of the `value`, whose bytes are written to the `bytes`. */
+pp_bigint pp_bigint_from_i128(pp_i128 value, uint8_t bytes[PP_BIGINT_INT_SIZE]);
+
+/** Gets the `bigint` of the `value`, whose bytes are written to the `bytes`. */
+pp_bigint pp_bigint_from_u128(pp_u128 value, uint8_t bytes[PP_BIGINT_INT_SIZE]);
+
+/** Gets the valid `bigint` as an `int64_t`, if it fits. */
+bool pp_bigint_to_i64(pp_bigint value, int64_t *out);
+
+/** Gets the valid `bigint` as a `uint64_t`, if it fits. */
+bool pp_bigint_to_u64(pp_bigint value, uint64_t *out);
+
+/** Gets the valid `bigint` as an `i128`, if it fits. */
+bool pp_bigint_to_i128(pp_bigint value, pp_i128 *out);
+
+/** Gets the valid `bigint` as a `u128`, if it fits. */
+bool pp_bigint_to_u128(pp_bigint value, pp_u128 *out);
+
+/**
+ * Parses the `len` decimal `text` to the `value`, whose bytes are new memory from the `arena`.
+ *
+ * - The text is an optional `-` & digits. (ex: `-129`)
+ * - Fails with `PP_ERROR_INVALID_BIG_INT` for other text.
+ */
+pp_error pp_bigint_from_text(const char *text, size_t len, pp_arena *arena, pp_bigint *value);
+
+/** Writes the decimal text of the valid `value` to new memory from the `arena`, with a 0 byte. */
+pp_error pp_bigint_to_text(pp_bigint value, pp_arena *arena, pp_string *text);
 
 /* Binary */
 

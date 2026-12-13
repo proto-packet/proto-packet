@@ -3,11 +3,13 @@ package io.github.protopacket.test;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.DynamicTest.dynamicTest;
 
 import io.github.protopacket.DecodeException;
 import io.github.protopacket.Packet;
 import io.github.protopacket.test.Vectors.Functions;
+import io.github.protopacket.test.Vectors.InvalidVector;
 import io.github.protopacket.test.Vectors.Vector;
 
 import org.junit.jupiter.api.DynamicTest;
@@ -34,10 +36,20 @@ class VectorTest {
      * @return the functions
      */
     private Functions functions(Vector vector) throws ReflectiveOperationException {
-        Functions found = this.functions.get(vector.type());
+        return functions(vector.type());
+    }
+
+    /**
+     * Gets the functions of the type with the schema {@code name}.
+     *
+     * @param name the full name of the type in the schema
+     * @return the functions
+     */
+    private Functions functions(String name) throws ReflectiveOperationException {
+        Functions found = this.functions.get(name);
         if (found == null) {
-            found = new Functions(vector.type());
-            this.functions.put(vector.type(), found);
+            found = new Functions(name);
+            this.functions.put(name, found);
         }
         return found;
     }
@@ -101,6 +113,37 @@ class VectorTest {
                                                         decoded.encode(),
                                                         decoded.toString());
                                             }
+                                        }));
+    }
+
+    /** Checks that the type & its ref reject each invalid vector, with the reason of the vector. */
+    @TestFactory
+    Stream<DynamicTest> invalidVectors() throws Exception {
+        assertFalse(Vectors.invalid().isEmpty());
+        return Vectors.invalid().stream()
+                .map(
+                        (InvalidVector vector) ->
+                                dynamicTest(
+                                        vector.toString(),
+                                        () -> {
+                                            byte[] bytes = vector.bytes();
+                                            DecodeException decoded =
+                                                    assertThrows(
+                                                            DecodeException.class,
+                                                            () ->
+                                                                    functions(vector.type())
+                                                                            .decode(bytes));
+                                            assertEquals(vector.reason(), decoded.reason());
+                                            Forms forms = Forms.of(vector.type());
+                                            DecodeException checked =
+                                                    assertThrows(
+                                                            DecodeException.class,
+                                                            () ->
+                                                                    forms.ref(
+                                                                            bytes,
+                                                                            0,
+                                                                            bytes.length));
+                                            assertEquals(vector.reason(), checked.reason());
                                         }));
     }
 

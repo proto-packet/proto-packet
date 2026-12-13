@@ -31,6 +31,7 @@ add_executable(
     tests/memory.c
     tests/messages.c
     tests/names.c
+    tests/numbers.c
     tests/services.c
     tests/structs.c
     tests/support.c
@@ -43,6 +44,7 @@ target_compile_definitions(
     test_c
     PRIVATE
     PACKET_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/encodings.jsonl"
+    PACKET_INVALID_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/invalid.jsonl"
     PACKET_SERVICE_VECTORS="${CMAKE_CURRENT_SOURCE_DIR}/../vectors/services.jsonl"
     _POSIX_C_SOURCE=200809L
     # Without the type checks of libcurl, whose macros make each `curl_easy_setopt` a large block

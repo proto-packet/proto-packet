@@ -19,6 +19,10 @@ import (
 	msgOptFields "github.com/proto-packet/proto-packet/test/test-go/schema/messages/optional_fields"
 	messagesTags "github.com/proto-packet/proto-packet/test/test-go/schema/messages/tags"
 	messagesVersions "github.com/proto-packet/proto-packet/test/test-go/schema/messages/versions"
+	bigInts "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/big_ints"
+	fixed "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/fixed"
+	floats "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/floats"
+	probabilities "github.com/proto-packet/proto-packet/test/test-go/schema/numbers/probabilities"
 	renames "github.com/proto-packet/proto-packet/test/test-go/schema/renames"
 	services "github.com/proto-packet/proto-packet/test/test-go/schema/services"
 	structsArrays "github.com/proto-packet/proto-packet/test/test-go/schema/structs/arrays"
@@ -114,10 +118,38 @@ var codecs = map[string]codec{
 	"messages.tags.UnorderedTags":            packet[messagesTags.UnorderedTags](),
 	"messages.versions.VersionOne":           packet[messagesVersions.VersionOne](),
 	"messages.versions.VersionTwo":           packet[messagesVersions.VersionTwo](),
-	"renames.Camel":                          packet[renames.Camel](),
-	"renames.Coords":                         packet[renames.Coords](),
-	"renames.Labeled":                        packet[renames.Labeled](),
-	"renames.NodeRef":                        packet[renames.NodeLink](),
+	"numbers.big_ints.BigIntCase": variant(
+		bigInts.UnmarshalBigIntCase,
+		bigInts.UnmarshalBigIntCaseJSON,
+	),
+	"numbers.big_ints.BigIntFields":  packet[bigInts.BigIntFields](),
+	"numbers.big_ints.BigIntMessage": packet[bigInts.BigIntMessage](),
+	"numbers.fixed.FixedCase": variant(
+		fixed.UnmarshalFixedCase,
+		fixed.UnmarshalFixedCaseJSON,
+	),
+	"numbers.fixed.FixedFields":  packet[fixed.FixedFields](),
+	"numbers.fixed.FixedMessage": packet[fixed.FixedMessage](),
+	"numbers.fixed.Prices":       packet[fixed.Prices](),
+	"numbers.floats.FloatCase": variant(
+		floats.UnmarshalFloatCase,
+		floats.UnmarshalFloatCaseJSON,
+	),
+	"numbers.floats.FloatFields":  packet[floats.FloatFields](),
+	"numbers.floats.FloatMessage": packet[floats.FloatMessage](),
+	"numbers.floats.Halves":       packet[floats.Halves](),
+	"numbers.floats.Quads":        packet[floats.Quads](),
+	"numbers.probabilities.Odds":  packet[probabilities.Odds](),
+	"numbers.probabilities.ProbabilityCase": variant(
+		probabilities.UnmarshalProbabilityCase,
+		probabilities.UnmarshalProbabilityCaseJSON,
+	),
+	"numbers.probabilities.ProbabilityFields":  packet[probabilities.ProbabilityFields](),
+	"numbers.probabilities.ProbabilityMessage": packet[probabilities.ProbabilityMessage](),
+	"renames.Camel":   packet[renames.Camel](),
+	"renames.Coords":  packet[renames.Coords](),
+	"renames.Labeled": packet[renames.Labeled](),
+	"renames.NodeRef": packet[renames.NodeLink](),
 	"renames.Value": variant(
 		renames.UnmarshalValue,
 		renames.UnmarshalValueJSON,

@@ -40,6 +40,32 @@ public class VectorTests
         SchemaTypes.Call(typeof(VectorTests), nameof(CheckOneEncoding), type, bytes);
     }
 
+    /// <summary>
+    /// Gets each vector of bytes that no reader takes.
+    /// </summary>
+    public static TheoryData<string, string, string> InvalidVectors => Support.Vectors.Invalid();
+
+    /// <summary>
+    /// Checks that the bytes fail to decode and to make a ref, with the error of the vector.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(InvalidVectors))]
+    public void RejectsInvalidBytes(string type, string hex, string error)
+    {
+        byte[] bytes = Convert.FromHexString(hex);
+        SchemaTypes.CallWithRef(typeof(VectorTests), nameof(CheckInvalid), type, bytes, error);
+    }
+
+    private static void CheckInvalid<T, TRef, TCodec>(byte[] bytes, string error)
+        where TCodec : IRefCodec<T, TRef>
+    {
+        PacketError expected = Enum.Parse<PacketError>(error);
+        Assert.Equal(expected, Assert.Throws<PacketException>(
+            () => Packet.Decode<T, TCodec>(bytes)).Reason);
+        Assert.Equal(expected, Assert.Throws<PacketException>(
+            () => Packet.Ref<T, TRef, TCodec>(bytes)).Reason);
+    }
+
     private static void Check<T, TCodec>(string json, string hex)
         where TCodec : ICodec<T>
     {

@@ -1,5 +1,5 @@
 use crate::cpp::{CppGenerator, ProjectContext};
-use proto_packet_tree::{GeneralType, IntegerType, QualifiedNameRef, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, QualifiedNameRef, TimeType, TypeTag};
 
 impl CppGenerator {
     //! Constants
@@ -31,6 +31,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A string is a `std::string_view`, & a list or an array of `u8` is a span of its bytes.
+    /// - A `bigint` is a `proto_packet::BigIntRef` of its bytes.
     /// - A struct, a message or a variant is its ref, & a collection is a view of its elements.
     /// - Any other value is its native value.
     pub(crate) fn ref_type(&self, cx: &ProjectContext, type_tag: &TypeTag) -> String {
@@ -38,6 +39,7 @@ impl CppGenerator {
         match type_tag {
             TypeTag::General(GeneralType::String) => "std::string_view".to_string(),
             TypeTag::General(GeneralType::Bitset) => format!("proto_packet::ListRef<{scope}Bool>"),
+            TypeTag::General(GeneralType::BigInt) => "proto_packet::BigIntRef".to_string(),
             TypeTag::Named(name) if !cx.layout().is_enum(type_tag) => {
                 self.form_name(cx, name.to_ref(), "Ref")
             }
@@ -69,6 +71,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A string is a `std::string_view`, & a list or an array of `u8` is a span of its bytes.
+    /// - A `bigint` is a `proto_packet::BigIntRef`, which a `proto_packet::BigInt` converts to.
     /// - A struct, a message or a variant is its builder, unless it is its own builder.
     /// - A list, an array, a set or a map is a range of the builders of its elements.
     /// - An array's size is checked when it is encoded, as a fixed-size span needs a complete type.
@@ -77,6 +80,7 @@ impl CppGenerator {
         match type_tag {
             TypeTag::General(GeneralType::String) => "std::string_view".to_string(),
             TypeTag::General(GeneralType::Bitset) => "proto_packet::build::List<bool>".to_string(),
+            TypeTag::General(GeneralType::BigInt) => "proto_packet::BigIntRef".to_string(),
             TypeTag::Named(name)
                 if !cx.layout().is_enum(type_tag) && !cx.is_self_built_type(type_tag) =>
             {
@@ -142,6 +146,7 @@ impl CppGenerator {
     ///
     /// # Note
     /// - A number is 0 & an enum is its first case, as in its native type.
+    /// - An `f16` & an `f128` have a default constructor that sets them to 0.
     /// - An array of bytes is a span of a fixed size, which has no default.
     pub(crate) fn builder_default(
         &self,
@@ -152,7 +157,7 @@ impl CppGenerator {
         match type_tag {
             TypeTag::General(GeneralType::Boolean | GeneralType::Character)
             | TypeTag::Integer(_)
-            | TypeTag::Float(_)
+            | TypeTag::Float(FloatType::Float32 | FloatType::Float64)
             | TypeTag::Time(TimeType::Duration | TimeType::TimeOfDay) => Some("{}".to_string()),
             TypeTag::Named(_) if cx.layout().is_enum(type_tag) => {
                 self.default_value(cx, type_tag, is_boxed)
@@ -181,7 +186,11 @@ impl CppGenerator {
     fn is_simple(&self, cx: &ProjectContext, type_tag: &TypeTag) -> bool {
         match type_tag {
             TypeTag::General(general) => !matches!(general, GeneralType::Bitset),
-            TypeTag::Integer(_) | TypeTag::Float(_) | TypeTag::Time(_) => true,
+            TypeTag::Integer(_)
+            | TypeTag::Float(_)
+            | TypeTag::Fixed(_)
+            | TypeTag::Probability(_)
+            | TypeTag::Time(_) => true,
             TypeTag::Named(_) => cx.layout().is_enum(type_tag),
             TypeTag::List { base } | TypeTag::Array { base, .. } => is_byte(base),
             TypeTag::Option { base } => self.is_simple(cx, base),

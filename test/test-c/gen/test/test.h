@@ -446,6 +446,54 @@ typedef struct test_messages_tags_EdgeTags test_messages_tags_EdgeTags;
 typedef struct test_messages_tags_UnorderedTags test_messages_tags_UnorderedTags;
 typedef struct test_messages_versions_VersionOne test_messages_versions_VersionOne;
 typedef struct test_messages_versions_VersionTwo test_messages_versions_VersionTwo;
+typedef struct test_Option_bigint test_Option_bigint;
+typedef struct test_List_bigint test_List_bigint;
+typedef struct test_Set_bigint test_Set_bigint;
+typedef struct test_Map_bigint_bigint test_Map_bigint_bigint;
+typedef struct test_numbers_big_ints_BigIntFields test_numbers_big_ints_BigIntFields;
+typedef struct test_Option_List_bigint test_Option_List_bigint;
+typedef struct test_Map_bigint_string test_Map_bigint_string;
+typedef struct test_Option_Map_bigint_string test_Option_Map_bigint_string;
+typedef struct test_numbers_big_ints_BigIntMessage test_numbers_big_ints_BigIntMessage;
+typedef struct test_numbers_big_ints_BigIntCase test_numbers_big_ints_BigIntCase;
+typedef struct test_numbers_fixed_Prices test_numbers_fixed_Prices;
+typedef struct test_Option_Fixed10_2 test_Option_Fixed10_2;
+typedef struct test_List_Fixed10_2 test_List_Fixed10_2;
+typedef struct test_Set_Fixed5_0 test_Set_Fixed5_0;
+typedef struct test_Map_Fixed10_2_Fixed20_5 test_Map_Fixed10_2_Fixed20_5;
+typedef struct test_List_numbers_fixed_Prices test_List_numbers_fixed_Prices;
+typedef struct test_numbers_fixed_FixedFields test_numbers_fixed_FixedFields;
+typedef struct test_Option_Fixed38_0 test_Option_Fixed38_0;
+typedef struct test_Map_Fixed10_2_string test_Map_Fixed10_2_string;
+typedef struct test_Option_Map_Fixed10_2_string test_Option_Map_Fixed10_2_string;
+typedef struct test_numbers_fixed_FixedMessage test_numbers_fixed_FixedMessage;
+typedef struct test_numbers_fixed_FixedCase test_numbers_fixed_FixedCase;
+typedef struct test_numbers_floats_Halves test_numbers_floats_Halves;
+typedef struct test_numbers_floats_Quads test_numbers_floats_Quads;
+typedef struct test_Option_f16 test_Option_f16;
+typedef struct test_Option_f128 test_Option_f128;
+typedef struct test_List_f16 test_List_f16;
+typedef struct test_Set_f16 test_Set_f16;
+typedef struct test_Map_f128_f16 test_Map_f128_f16;
+typedef struct test_List_numbers_floats_Halves test_List_numbers_floats_Halves;
+typedef struct test_List_numbers_floats_Quads test_List_numbers_floats_Quads;
+typedef struct test_numbers_floats_FloatFields test_numbers_floats_FloatFields;
+typedef struct test_List_f128 test_List_f128;
+typedef struct test_Option_List_f128 test_Option_List_f128;
+typedef struct test_numbers_floats_FloatMessage test_numbers_floats_FloatMessage;
+typedef struct test_numbers_floats_FloatCase test_numbers_floats_FloatCase;
+typedef struct test_numbers_probabilities_Odds test_numbers_probabilities_Odds;
+typedef struct test_Option_p8 test_Option_p8;
+typedef struct test_List_p32 test_List_p32;
+typedef struct test_Map_p8_p32 test_Map_p8_p32;
+typedef struct test_List_numbers_probabilities_Odds test_List_numbers_probabilities_Odds;
+typedef struct test_numbers_probabilities_ProbabilityFields
+    test_numbers_probabilities_ProbabilityFields;
+typedef struct test_Option_p32 test_Option_p32;
+typedef struct test_numbers_probabilities_ProbabilityMessage
+    test_numbers_probabilities_ProbabilityMessage;
+typedef struct test_numbers_probabilities_ProbabilityCase
+    test_numbers_probabilities_ProbabilityCase;
 typedef struct test_renames_Node test_renames_Node;
 typedef struct test_renames_NodeLink test_renames_NodeLink;
 typedef struct test_renames_Coords test_renames_Coords;
@@ -601,10 +649,14 @@ typedef struct test_Option_structs_optional_values_Color test_Option_structs_opt
 typedef struct test_Option_structs_optional_values_Shape test_Option_structs_optional_values_Shape;
 typedef struct test_Set_u8 test_Set_u8;
 typedef struct test_Map_Array2_u16_u8_Entry test_Map_Array2_u16_u8_Entry;
+typedef struct test_Map_Fixed10_2_Fixed20_5_Entry test_Map_Fixed10_2_Fixed20_5_Entry;
+typedef struct test_Map_Fixed10_2_string_Entry test_Map_Fixed10_2_string_Entry;
 typedef struct test_Map_List_u8_List_string_Entry test_Map_List_u8_List_string_Entry;
 typedef struct test_Map_List_u8_u8_Entry test_Map_List_u8_u8_Entry;
 typedef struct test_Map_Map_u8_u8_u8_Entry test_Map_Map_u8_u8_u8_Entry;
 typedef struct test_Map_Option_u8_Option_string_Entry test_Map_Option_u8_Option_string_Entry;
+typedef struct test_Map_bigint_bigint_Entry test_Map_bigint_bigint_Entry;
+typedef struct test_Map_bigint_string_Entry test_Map_bigint_string_Entry;
 typedef struct test_Map_bitset_bitset_Entry test_Map_bitset_bitset_Entry;
 typedef struct test_Map_char_u8_Entry test_Map_char_u8_Entry;
 typedef struct test_Map_date_u8_Entry test_Map_date_u8_Entry;
@@ -612,10 +664,12 @@ typedef struct test_Map_enums_colors_Color_enums_colors_Level_Entry
     test_Map_enums_colors_Color_enums_colors_Level_Entry;
 typedef struct test_Map_enums_colors_Level_enums_colors_Color_Entry
     test_Map_enums_colors_Level_enums_colors_Color_Entry;
+typedef struct test_Map_f128_f16_Entry test_Map_f128_f16_Entry;
 typedef struct test_Map_f32_u8_Entry test_Map_f32_u8_Entry;
 typedef struct test_Map_i32_u8_Entry test_Map_i32_u8_Entry;
 typedef struct test_Map_messages_collections_Entry_messages_collections_Entry_Entry
     test_Map_messages_collections_Entry_messages_collections_Entry_Entry;
+typedef struct test_Map_p8_p32_Entry test_Map_p8_p32_Entry;
 typedef struct test_Map_string_string_Entry test_Map_string_string_Entry;
 typedef struct test_Map_string_u32_Entry test_Map_string_u32_Entry;
 typedef struct test_Map_string_u8_Entry test_Map_string_u8_Entry;
@@ -3089,6 +3143,758 @@ struct test_messages_versions_VersionTwo {
 
     /** The fields the code doesn't know, which are written back as they are. */
     pp_unknown_fields unknown_fields;
+};
+
+/** The C type of `option<bigint>`. */
+struct test_Option_bigint {
+    bool present;
+    pp_bigint value;
+};
+
+/** The C type of `[]bigint`. */
+struct test_List_bigint {
+    pp_bigint *data;
+    size_t len;
+};
+
+/** The C type of `set<bigint>`. */
+struct test_Set_bigint {
+    pp_bigint *data;
+    size_t len;
+};
+
+/** The C type of `map<bigint, bigint>`. */
+struct test_Map_bigint_bigint {
+    test_Map_bigint_bigint_Entry *data;
+    size_t len;
+};
+
+/**
+ * A struct with `bigint` fields of each kind.
+ *
+ * ```pps
+ * struct BigIntFields {
+ *     // A `bigint` field.
+ *     one: bigint;
+ *
+ *     // An optional `bigint` field.
+ *     two: option<bigint>;
+ *
+ *     // A list of `bigint` values.
+ *     three: []bigint;
+ *
+ *     // An array of `bigint` values.
+ *     four: [2]bigint;
+ *
+ *     // A set of `bigint` values.
+ *     five: set<bigint>;
+ *
+ *     // A map of `bigint` keys & values.
+ *     six: map<bigint, bigint>;
+ * }
+ * ```
+ */
+struct test_numbers_big_ints_BigIntFields {
+    /** A `bigint` field. */
+    pp_bigint one;
+
+    /** An optional `bigint` field. */
+    test_Option_bigint two;
+
+    /** A list of `bigint` values. */
+    test_List_bigint three;
+
+    /** An array of `bigint` values. */
+    pp_bigint four[2];
+
+    /** A set of `bigint` values. */
+    test_Set_bigint five;
+
+    /** A map of `bigint` keys & values. */
+    test_Map_bigint_bigint six;
+};
+
+/** The C type of `option<[]bigint>`. */
+struct test_Option_List_bigint {
+    bool present;
+    test_List_bigint value;
+};
+
+/** The C type of `map<bigint, string>`. */
+struct test_Map_bigint_string {
+    test_Map_bigint_string_Entry *data;
+    size_t len;
+};
+
+/** The C type of `option<map<bigint, string>>`. */
+struct test_Option_Map_bigint_string {
+    bool present;
+    test_Map_bigint_string value;
+};
+
+/**
+ * A message with `bigint` fields.
+ *
+ * ```pps
+ * message BigIntMessage {
+ *     // A `bigint` field.
+ *     one: bigint = 1;
+ *
+ *     // A list of `bigint` values.
+ *     two: []bigint = 2;
+ *
+ *     // A map of `bigint` keys.
+ *     three: map<bigint, string> = 3;
+ * }
+ * ```
+ */
+struct test_numbers_big_ints_BigIntMessage {
+    /** A `bigint` field. */
+    test_Option_bigint one;
+
+    /** A list of `bigint` values. */
+    test_Option_List_bigint two;
+
+    /** A map of `bigint` keys. */
+    test_Option_Map_bigint_string three;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
+
+/**
+ * A variant with `bigint` cases.
+ *
+ * ```pps
+ * variant BigIntCase {
+ *     // A `bigint` case.
+ *     Value: bigint = 1;
+ *
+ *     // A list of `bigint` values.
+ *     List: []bigint = 2;
+ * }
+ * ```
+ */
+struct test_numbers_big_ints_BigIntCase {
+    /** The tag number of the case. */
+    uint16_t tag;
+
+    /** The value of the case. */
+    union {
+        /** A `bigint` case. */
+        pp_bigint value;
+
+        /** A list of `bigint` values. */
+        test_List_bigint list;
+
+        /** The bytes of a case the code doesn't know. */
+        pp_bytes unknown;
+    };
+};
+
+enum {
+    test_numbers_big_ints_BigIntCase_Value = 1,
+    test_numbers_big_ints_BigIntCase_List = 2,
+};
+
+/**
+ * A plain struct of decimals.
+ *
+ * ```pps
+ * struct Prices {
+ *     // The lowest price.
+ *     low: fixed<10, 2>;
+ *
+ *     // The highest price.
+ *     high: fixed<10, 2>;
+ * }
+ * ```
+ */
+struct test_numbers_fixed_Prices {
+    /** The lowest price. */
+    pp_fixed64 low;
+
+    /** The highest price. */
+    pp_fixed64 high;
+};
+
+/** The C type of `option<fixed<10, 2>>`. */
+struct test_Option_Fixed10_2 {
+    bool present;
+    pp_fixed64 value;
+};
+
+/** The C type of `[]fixed<10, 2>`. */
+struct test_List_Fixed10_2 {
+    pp_fixed64 *data;
+    size_t len;
+};
+
+/** The C type of `set<fixed<5, 0>>`. */
+struct test_Set_Fixed5_0 {
+    pp_fixed64 *data;
+    size_t len;
+};
+
+/** The C type of `map<fixed<10, 2>, fixed<20, 5>>`. */
+struct test_Map_Fixed10_2_Fixed20_5 {
+    test_Map_Fixed10_2_Fixed20_5_Entry *data;
+    size_t len;
+};
+
+/** The C type of `[]numbers.fixed.Prices`. */
+struct test_List_numbers_fixed_Prices {
+    test_numbers_fixed_Prices *data;
+    size_t len;
+};
+
+/**
+ * A struct with `fixed<P, S>` fields of each kind.
+ *
+ * ```pps
+ * struct FixedFields {
+ *     // The most digits of an `i64`.
+ *     one: fixed<18, 2>;
+ *
+ *     // The fewest digits of an `i128`.
+ *     two: fixed<19, 2>;
+ *
+ *     // The most digits, all after the point.
+ *     three: fixed<38, 38>;
+ *
+ *     // The fewest digits.
+ *     four: fixed<1, 0>;
+ *
+ *     // An optional decimal.
+ *     five: option<fixed<10, 2>>;
+ *
+ *     // A list of decimals.
+ *     six: []fixed<10, 2>;
+ *
+ *     // An array of decimals.
+ *     seven: [2]fixed<30, 10>;
+ *
+ *     // A set of decimals.
+ *     eight: set<fixed<5, 0>>;
+ *
+ *     // A map of decimal keys & values.
+ *     nine: map<fixed<10, 2>, fixed<20, 5>>;
+ *
+ *     // A list of plain structs of decimals.
+ *     ten: []numbers.fixed.Prices;
+ * }
+ * ```
+ */
+struct test_numbers_fixed_FixedFields {
+    /** The most digits of an `i64`. */
+    pp_fixed64 one;
+
+    /** The fewest digits of an `i128`. */
+    pp_fixed128 two;
+
+    /** The most digits, all after the point. */
+    pp_fixed128 three;
+
+    /** The fewest digits. */
+    pp_fixed64 four;
+
+    /** An optional decimal. */
+    test_Option_Fixed10_2 five;
+
+    /** A list of decimals. */
+    test_List_Fixed10_2 six;
+
+    /** An array of decimals. */
+    pp_fixed128 seven[2];
+
+    /** A set of decimals. */
+    test_Set_Fixed5_0 eight;
+
+    /** A map of decimal keys & values. */
+    test_Map_Fixed10_2_Fixed20_5 nine;
+
+    /** A list of plain structs of decimals. */
+    test_List_numbers_fixed_Prices ten;
+};
+
+/** The C type of `option<fixed<38, 0>>`. */
+struct test_Option_Fixed38_0 {
+    bool present;
+    pp_fixed128 value;
+};
+
+/** The C type of `map<fixed<10, 2>, string>`. */
+struct test_Map_Fixed10_2_string {
+    test_Map_Fixed10_2_string_Entry *data;
+    size_t len;
+};
+
+/** The C type of `option<map<fixed<10, 2>, string>>`. */
+struct test_Option_Map_Fixed10_2_string {
+    bool present;
+    test_Map_Fixed10_2_string value;
+};
+
+/**
+ * A message with `fixed<P, S>` fields.
+ *
+ * ```pps
+ * message FixedMessage {
+ *     // A decimal of an `i64`.
+ *     one: fixed<10, 2> = 1;
+ *
+ *     // A decimal of an `i128`.
+ *     two: fixed<38, 0> = 2;
+ *
+ *     // A map of decimal keys.
+ *     three: map<fixed<10, 2>, string> = 3;
+ * }
+ * ```
+ */
+struct test_numbers_fixed_FixedMessage {
+    /** A decimal of an `i64`. */
+    test_Option_Fixed10_2 one;
+
+    /** A decimal of an `i128`. */
+    test_Option_Fixed38_0 two;
+
+    /** A map of decimal keys. */
+    test_Option_Map_Fixed10_2_string three;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
+
+/**
+ * A variant with `fixed<P, S>` cases.
+ *
+ * ```pps
+ * variant FixedCase {
+ *     // A decimal of an `i64`.
+ *     Small: fixed<10, 2> = 1;
+ *
+ *     // A decimal of an `i128`.
+ *     Large: fixed<38, 10> = 2;
+ * }
+ * ```
+ */
+struct test_numbers_fixed_FixedCase {
+    /** The tag number of the case. */
+    uint16_t tag;
+
+    /** The value of the case. */
+    union {
+        /** A decimal of an `i64`. */
+        pp_fixed64 small;
+
+        /** A decimal of an `i128`. */
+        pp_fixed128 large;
+
+        /** The bytes of a case the code doesn't know. */
+        pp_bytes unknown;
+    };
+};
+
+enum {
+    test_numbers_fixed_FixedCase_Small = 1,
+    test_numbers_fixed_FixedCase_Large = 2,
+};
+
+/**
+ * A plain struct of `f16` values.
+ *
+ * ```pps
+ * struct Halves {
+ *     // The first value.
+ *     a: f16;
+ *
+ *     // The second value.
+ *     b: f16;
+ * }
+ * ```
+ */
+struct test_numbers_floats_Halves {
+    /** The first value. */
+    pp_f16 a;
+
+    /** The second value. */
+    pp_f16 b;
+};
+
+/**
+ * A plain struct of `f128` values.
+ *
+ * ```pps
+ * struct Quads {
+ *     // The first value.
+ *     a: f128;
+ *
+ *     // The second value.
+ *     b: f128;
+ * }
+ * ```
+ */
+struct test_numbers_floats_Quads {
+    /** The first value. */
+    pp_f128 a;
+
+    /** The second value. */
+    pp_f128 b;
+};
+
+/** The C type of `option<f16>`. */
+struct test_Option_f16 {
+    bool present;
+    pp_f16 value;
+};
+
+/** The C type of `option<f128>`. */
+struct test_Option_f128 {
+    bool present;
+    pp_f128 value;
+};
+
+/** The C type of `[]f16`. */
+struct test_List_f16 {
+    pp_f16 *data;
+    size_t len;
+};
+
+/** The C type of `set<f16>`. */
+struct test_Set_f16 {
+    pp_f16 *data;
+    size_t len;
+};
+
+/** The C type of `map<f128, f16>`. */
+struct test_Map_f128_f16 {
+    test_Map_f128_f16_Entry *data;
+    size_t len;
+};
+
+/** The C type of `[]numbers.floats.Halves`. */
+struct test_List_numbers_floats_Halves {
+    test_numbers_floats_Halves *data;
+    size_t len;
+};
+
+/** The C type of `[]numbers.floats.Quads`. */
+struct test_List_numbers_floats_Quads {
+    test_numbers_floats_Quads *data;
+    size_t len;
+};
+
+/**
+ * A struct with `f16` & `f128` fields of each kind.
+ *
+ * ```pps
+ * struct FloatFields {
+ *     // An `f16` field.
+ *     one: f16;
+ *
+ *     // An `f128` field.
+ *     two: f128;
+ *
+ *     // An optional `f16` field.
+ *     three: option<f16>;
+ *
+ *     // An optional `f128` field.
+ *     four: option<f128>;
+ *
+ *     // A list of `f16` values.
+ *     five: []f16;
+ *
+ *     // An array of `f128` values.
+ *     six: [2]f128;
+ *
+ *     // A set of `f16` values.
+ *     seven: set<f16>;
+ *
+ *     // A map of `f128` keys & `f16` values.
+ *     eight: map<f128, f16>;
+ *
+ *     // A list of plain structs of `f16` values.
+ *     nine: []numbers.floats.Halves;
+ *
+ *     // A list of plain structs of `f128` values.
+ *     ten: []numbers.floats.Quads;
+ * }
+ * ```
+ */
+struct test_numbers_floats_FloatFields {
+    /** An `f16` field. */
+    pp_f16 one;
+
+    /** An `f128` field. */
+    pp_f128 two;
+
+    /** An optional `f16` field. */
+    test_Option_f16 three;
+
+    /** An optional `f128` field. */
+    test_Option_f128 four;
+
+    /** A list of `f16` values. */
+    test_List_f16 five;
+
+    /** An array of `f128` values. */
+    pp_f128 six[2];
+
+    /** A set of `f16` values. */
+    test_Set_f16 seven;
+
+    /** A map of `f128` keys & `f16` values. */
+    test_Map_f128_f16 eight;
+
+    /** A list of plain structs of `f16` values. */
+    test_List_numbers_floats_Halves nine;
+
+    /** A list of plain structs of `f128` values. */
+    test_List_numbers_floats_Quads ten;
+};
+
+/** The C type of `[]f128`. */
+struct test_List_f128 {
+    pp_f128 *data;
+    size_t len;
+};
+
+/** The C type of `option<[]f128>`. */
+struct test_Option_List_f128 {
+    bool present;
+    test_List_f128 value;
+};
+
+/**
+ * A message with `f16` & `f128` fields.
+ *
+ * ```pps
+ * message FloatMessage {
+ *     // An `f16` field.
+ *     one: f16 = 1;
+ *
+ *     // An `f128` field.
+ *     two: f128 = 2;
+ *
+ *     // A list of `f128` values.
+ *     three: []f128 = 3;
+ * }
+ * ```
+ */
+struct test_numbers_floats_FloatMessage {
+    /** An `f16` field. */
+    test_Option_f16 one;
+
+    /** An `f128` field. */
+    test_Option_f128 two;
+
+    /** A list of `f128` values. */
+    test_Option_List_f128 three;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
+
+/**
+ * A variant with `f16` & `f128` cases.
+ *
+ * ```pps
+ * variant FloatCase {
+ *     // An `f16` case.
+ *     Half: f16 = 1;
+ *
+ *     // An `f128` case.
+ *     Quad: f128 = 2;
+ * }
+ * ```
+ */
+struct test_numbers_floats_FloatCase {
+    /** The tag number of the case. */
+    uint16_t tag;
+
+    /** The value of the case. */
+    union {
+        /** An `f16` case. */
+        pp_f16 half;
+
+        /** An `f128` case. */
+        pp_f128 quad;
+
+        /** The bytes of a case the code doesn't know. */
+        pp_bytes unknown;
+    };
+};
+
+enum {
+    test_numbers_floats_FloatCase_Half = 1,
+    test_numbers_floats_FloatCase_Quad = 2,
+};
+
+/**
+ * A plain struct of probabilities.
+ *
+ * ```pps
+ * struct Odds {
+ *     // The probability of a win.
+ *     win: p16;
+ *
+ *     // The probability of a loss.
+ *     loss: p16;
+ * }
+ * ```
+ */
+struct test_numbers_probabilities_Odds {
+    /** The probability of a win. */
+    pp_p16 win;
+
+    /** The probability of a loss. */
+    pp_p16 loss;
+};
+
+/** The C type of `option<p8>`. */
+struct test_Option_p8 {
+    bool present;
+    pp_p8 value;
+};
+
+/** The C type of `[]p32`. */
+struct test_List_p32 {
+    pp_p32 *data;
+    size_t len;
+};
+
+/** The C type of `map<p8, p32>`. */
+struct test_Map_p8_p32 {
+    test_Map_p8_p32_Entry *data;
+    size_t len;
+};
+
+/** The C type of `[]numbers.probabilities.Odds`. */
+struct test_List_numbers_probabilities_Odds {
+    test_numbers_probabilities_Odds *data;
+    size_t len;
+};
+
+/**
+ * A struct with probability fields of each kind.
+ *
+ * ```pps
+ * struct ProbabilityFields {
+ *     // A `p8` field.
+ *     one: p8;
+ *
+ *     // A `p16` field.
+ *     two: p16;
+ *
+ *     // A `p32` field.
+ *     three: p32;
+ *
+ *     // An optional `p8` field.
+ *     four: option<p8>;
+ *
+ *     // A list of `p32` values.
+ *     five: []p32;
+ *
+ *     // An array of `p16` values.
+ *     six: [3]p16;
+ *
+ *     // A map of `p8` keys & `p32` values.
+ *     seven: map<p8, p32>;
+ *
+ *     // A list of plain structs of probabilities.
+ *     eight: []numbers.probabilities.Odds;
+ * }
+ * ```
+ */
+struct test_numbers_probabilities_ProbabilityFields {
+    /** A `p8` field. */
+    pp_p8 one;
+
+    /** A `p16` field. */
+    pp_p16 two;
+
+    /** A `p32` field. */
+    pp_p32 three;
+
+    /** An optional `p8` field. */
+    test_Option_p8 four;
+
+    /** A list of `p32` values. */
+    test_List_p32 five;
+
+    /** An array of `p16` values. */
+    pp_p16 six[3];
+
+    /** A map of `p8` keys & `p32` values. */
+    test_Map_p8_p32 seven;
+
+    /** A list of plain structs of probabilities. */
+    test_List_numbers_probabilities_Odds eight;
+};
+
+/** The C type of `option<p32>`. */
+struct test_Option_p32 {
+    bool present;
+    pp_p32 value;
+};
+
+/**
+ * A message with probability fields.
+ *
+ * ```pps
+ * message ProbabilityMessage {
+ *     // A `p8` field.
+ *     one: p8 = 1;
+ *
+ *     // A `p32` field.
+ *     two: p32 = 2;
+ * }
+ * ```
+ */
+struct test_numbers_probabilities_ProbabilityMessage {
+    /** A `p8` field. */
+    test_Option_p8 one;
+
+    /** A `p32` field. */
+    test_Option_p32 two;
+
+    /** The fields the code doesn't know, which are written back as they are. */
+    pp_unknown_fields unknown_fields;
+};
+
+/**
+ * A variant with probability cases.
+ *
+ * ```pps
+ * variant ProbabilityCase {
+ *     // A `p8` case.
+ *     Eight: p8 = 1;
+ *
+ *     // A `p32` case.
+ *     ThirtyTwo: p32 = 2;
+ * }
+ * ```
+ */
+struct test_numbers_probabilities_ProbabilityCase {
+    /** The tag number of the case. */
+    uint16_t tag;
+
+    /** The value of the case. */
+    union {
+        /** A `p8` case. */
+        pp_p8 eight;
+
+        /** A `p32` case. */
+        pp_p32 thirty_two;
+
+        /** The bytes of a case the code doesn't know. */
+        pp_bytes unknown;
+    };
+};
+
+enum {
+    test_numbers_probabilities_ProbabilityCase_Eight = 1,
+    test_numbers_probabilities_ProbabilityCase_ThirtyTwo = 2,
 };
 
 /**
@@ -6197,6 +7003,18 @@ struct test_Map_Array2_u16_u8_Entry {
     uint8_t value;
 };
 
+/** An entry of a `test_Map_Fixed10_2_Fixed20_5`. */
+struct test_Map_Fixed10_2_Fixed20_5_Entry {
+    pp_fixed64 key;
+    pp_fixed128 value;
+};
+
+/** An entry of a `test_Map_Fixed10_2_string`. */
+struct test_Map_Fixed10_2_string_Entry {
+    pp_fixed64 key;
+    pp_string value;
+};
+
 /** An entry of a `test_Map_List_u8_List_string`. */
 struct test_Map_List_u8_List_string_Entry {
     test_List_u8 key;
@@ -6219,6 +7037,18 @@ struct test_Map_Map_u8_u8_u8_Entry {
 struct test_Map_Option_u8_Option_string_Entry {
     test_Option_u8 key;
     test_Option_string value;
+};
+
+/** An entry of a `test_Map_bigint_bigint`. */
+struct test_Map_bigint_bigint_Entry {
+    pp_bigint key;
+    pp_bigint value;
+};
+
+/** An entry of a `test_Map_bigint_string`. */
+struct test_Map_bigint_string_Entry {
+    pp_bigint key;
+    pp_string value;
 };
 
 /** An entry of a `test_Map_bitset_bitset`. */
@@ -6251,6 +7081,12 @@ struct test_Map_enums_colors_Level_enums_colors_Color_Entry {
     test_enums_colors_Color value;
 };
 
+/** An entry of a `test_Map_f128_f16`. */
+struct test_Map_f128_f16_Entry {
+    pp_f128 key;
+    pp_f16 value;
+};
+
 /** An entry of a `test_Map_f32_u8`. */
 struct test_Map_f32_u8_Entry {
     float key;
@@ -6267,6 +7103,12 @@ struct test_Map_i32_u8_Entry {
 struct test_Map_messages_collections_Entry_messages_collections_Entry_Entry {
     test_messages_collections_Entry key;
     test_messages_collections_Entry value;
+};
+
+/** An entry of a `test_Map_p8_p32`. */
+struct test_Map_p8_p32_Entry {
+    pp_p8 key;
+    pp_p32 value;
 };
 
 /** An entry of a `test_Map_string_string`. */
@@ -7277,6 +8119,262 @@ typedef struct test_messages_versions_VersionTwoBuf {
     size_t len;
     size_t capacity;
 } test_messages_versions_VersionTwoBuf;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntFields`, read in place. */
+typedef struct test_numbers_big_ints_BigIntFieldsRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_big_ints_BigIntFieldsRef;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntFields` from `malloc`, which it owns. */
+typedef struct test_numbers_big_ints_BigIntFieldsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_big_ints_BigIntFieldsBuf;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntFields`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_big_ints_BigIntFieldsMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_big_ints_BigIntFieldsMut;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntMessage`, read in place. */
+typedef struct test_numbers_big_ints_BigIntMessageRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_big_ints_BigIntMessageRef;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntMessage` from `malloc`, which it owns. */
+typedef struct test_numbers_big_ints_BigIntMessageBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_big_ints_BigIntMessageBuf;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntCase`, read in place. */
+typedef struct test_numbers_big_ints_BigIntCaseRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_big_ints_BigIntCaseRef;
+
+/** The valid encoded bytes of a `numbers.big_ints.BigIntCase` from `malloc`, which it owns. */
+typedef struct test_numbers_big_ints_BigIntCaseBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_big_ints_BigIntCaseBuf;
+
+/** The valid encoded bytes of a `numbers.fixed.Prices`, read in place. */
+typedef struct test_numbers_fixed_PricesRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_fixed_PricesRef;
+
+/** The valid encoded bytes of a `numbers.fixed.Prices` from `malloc`, which it owns. */
+typedef struct test_numbers_fixed_PricesBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_fixed_PricesBuf;
+
+/** The valid encoded bytes of a `numbers.fixed.Prices`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_fixed_PricesMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_fixed_PricesMut;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedFields`, read in place. */
+typedef struct test_numbers_fixed_FixedFieldsRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_fixed_FixedFieldsRef;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedFields` from `malloc`, which it owns. */
+typedef struct test_numbers_fixed_FixedFieldsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_fixed_FixedFieldsBuf;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedFields`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_fixed_FixedFieldsMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_fixed_FixedFieldsMut;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedMessage`, read in place. */
+typedef struct test_numbers_fixed_FixedMessageRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_fixed_FixedMessageRef;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedMessage` from `malloc`, which it owns. */
+typedef struct test_numbers_fixed_FixedMessageBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_fixed_FixedMessageBuf;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedCase`, read in place. */
+typedef struct test_numbers_fixed_FixedCaseRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_fixed_FixedCaseRef;
+
+/** The valid encoded bytes of a `numbers.fixed.FixedCase` from `malloc`, which it owns. */
+typedef struct test_numbers_fixed_FixedCaseBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_fixed_FixedCaseBuf;
+
+/** The valid encoded bytes of a `numbers.floats.Halves`, read in place. */
+typedef struct test_numbers_floats_HalvesRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_floats_HalvesRef;
+
+/** The valid encoded bytes of a `numbers.floats.Halves` from `malloc`, which it owns. */
+typedef struct test_numbers_floats_HalvesBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_floats_HalvesBuf;
+
+/** The valid encoded bytes of a `numbers.floats.Halves`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_floats_HalvesMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_floats_HalvesMut;
+
+/** The valid encoded bytes of a `numbers.floats.Quads`, read in place. */
+typedef struct test_numbers_floats_QuadsRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_floats_QuadsRef;
+
+/** The valid encoded bytes of a `numbers.floats.Quads` from `malloc`, which it owns. */
+typedef struct test_numbers_floats_QuadsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_floats_QuadsBuf;
+
+/** The valid encoded bytes of a `numbers.floats.Quads`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_floats_QuadsMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_floats_QuadsMut;
+
+/** The valid encoded bytes of a `numbers.floats.FloatFields`, read in place. */
+typedef struct test_numbers_floats_FloatFieldsRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_floats_FloatFieldsRef;
+
+/** The valid encoded bytes of a `numbers.floats.FloatFields` from `malloc`, which it owns. */
+typedef struct test_numbers_floats_FloatFieldsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_floats_FloatFieldsBuf;
+
+/** The valid encoded bytes of a `numbers.floats.FloatFields`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_floats_FloatFieldsMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_floats_FloatFieldsMut;
+
+/** The valid encoded bytes of a `numbers.floats.FloatMessage`, read in place. */
+typedef struct test_numbers_floats_FloatMessageRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_floats_FloatMessageRef;
+
+/** The valid encoded bytes of a `numbers.floats.FloatMessage` from `malloc`, which it owns. */
+typedef struct test_numbers_floats_FloatMessageBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_floats_FloatMessageBuf;
+
+/** The valid encoded bytes of a `numbers.floats.FloatCase`, read in place. */
+typedef struct test_numbers_floats_FloatCaseRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_floats_FloatCaseRef;
+
+/** The valid encoded bytes of a `numbers.floats.FloatCase` from `malloc`, which it owns. */
+typedef struct test_numbers_floats_FloatCaseBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_floats_FloatCaseBuf;
+
+/** The valid encoded bytes of a `numbers.probabilities.Odds`, read in place. */
+typedef struct test_numbers_probabilities_OddsRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_probabilities_OddsRef;
+
+/** The valid encoded bytes of a `numbers.probabilities.Odds` from `malloc`, which it owns. */
+typedef struct test_numbers_probabilities_OddsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_probabilities_OddsBuf;
+
+/** The valid encoded bytes of a `numbers.probabilities.Odds`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_probabilities_OddsMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_probabilities_OddsMut;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityFields`, read in place. */
+typedef struct test_numbers_probabilities_ProbabilityFieldsRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_probabilities_ProbabilityFieldsRef;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityFields` from `malloc`, which it owns. */
+typedef struct test_numbers_probabilities_ProbabilityFieldsBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_probabilities_ProbabilityFieldsBuf;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityFields`, whose fixed-size fields are set in place. */
+typedef struct test_numbers_probabilities_ProbabilityFieldsMut {
+    uint8_t *data;
+    size_t len;
+} test_numbers_probabilities_ProbabilityFieldsMut;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityMessage`, read in place. */
+typedef struct test_numbers_probabilities_ProbabilityMessageRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_probabilities_ProbabilityMessageRef;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityMessage` from `malloc`, which it owns. */
+typedef struct test_numbers_probabilities_ProbabilityMessageBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_probabilities_ProbabilityMessageBuf;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityCase`, read in place. */
+typedef struct test_numbers_probabilities_ProbabilityCaseRef {
+    const uint8_t *data;
+    size_t len;
+} test_numbers_probabilities_ProbabilityCaseRef;
+
+/** The valid encoded bytes of a `numbers.probabilities.ProbabilityCase` from `malloc`, which it owns. */
+typedef struct test_numbers_probabilities_ProbabilityCaseBuf {
+    uint8_t *data;
+    size_t len;
+    size_t capacity;
+} test_numbers_probabilities_ProbabilityCaseBuf;
 
 /** The valid encoded bytes of a `renames.Node`, read in place. */
 typedef struct test_renames_NodeRef {
@@ -8623,6 +9721,12 @@ typedef struct test_Array2_Array3_u8Ref {
     size_t len;
 } test_Array2_Array3_u8Ref;
 
+/** The valid encoded bytes of a `[2]fixed<30, 10>`, read in place. */
+typedef struct test_Array2_Fixed30_10Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Array2_Fixed30_10Ref;
+
 /** The valid encoded bytes of a `[2][]u8`, read in place. */
 typedef struct test_Array2_List_u8Ref {
     const uint8_t *data;
@@ -8634,6 +9738,12 @@ typedef struct test_Array2_Option_boolRef {
     const uint8_t *data;
     size_t len;
 } test_Array2_Option_boolRef;
+
+/** The valid encoded bytes of a `[2]bigint`, read in place. */
+typedef struct test_Array2_bigintRef {
+    const uint8_t *data;
+    size_t len;
+} test_Array2_bigintRef;
 
 /** The valid encoded bytes of a `[2]bool`, read in place. */
 typedef struct test_Array2_boolRef {
@@ -8658,6 +9768,12 @@ typedef struct test_Array2_enums_colors_LevelRef {
     const uint8_t *data;
     size_t len;
 } test_Array2_enums_colors_LevelRef;
+
+/** The valid encoded bytes of a `[2]f128`, read in place. */
+typedef struct test_Array2_f128Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Array2_f128Ref;
 
 /** The valid encoded bytes of a `[2]f32`, read in place. */
 typedef struct test_Array2_f32Ref {
@@ -8743,6 +9859,12 @@ typedef struct test_Array3_f32Ref {
     size_t len;
 } test_Array3_f32Ref;
 
+/** The valid encoded bytes of a `[3]p16`, read in place. */
+typedef struct test_Array3_p16Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Array3_p16Ref;
+
 /** The valid encoded bytes of a `[3]structs.plain.Vector`, read in place. */
 typedef struct test_Array3_structs_plain_VectorRef {
     const uint8_t *data;
@@ -8779,6 +9901,12 @@ typedef struct test_List_Array2_u32Ref {
     size_t len;
 } test_List_Array2_u32Ref;
 
+/** The valid encoded bytes of a `[]fixed<10, 2>`, read in place. */
+typedef struct test_List_Fixed10_2Ref {
+    const uint8_t *data;
+    size_t len;
+} test_List_Fixed10_2Ref;
+
 /** The valid encoded bytes of a `[][]u8`, read in place. */
 typedef struct test_List_List_u8Ref {
     const uint8_t *data;
@@ -8802,6 +9930,12 @@ typedef struct test_List_Option_u32Ref {
     const uint8_t *data;
     size_t len;
 } test_List_Option_u32Ref;
+
+/** The valid encoded bytes of a `[]bigint`, read in place. */
+typedef struct test_List_bigintRef {
+    const uint8_t *data;
+    size_t len;
+} test_List_bigintRef;
 
 /** The valid encoded bytes of a `[]bitset`, read in place. */
 typedef struct test_List_bitsetRef {
@@ -8839,6 +9973,18 @@ typedef struct test_List_enums_colors_ColorRef {
     size_t len;
 } test_List_enums_colors_ColorRef;
 
+/** The valid encoded bytes of a `[]f128`, read in place. */
+typedef struct test_List_f128Ref {
+    const uint8_t *data;
+    size_t len;
+} test_List_f128Ref;
+
+/** The valid encoded bytes of a `[]f16`, read in place. */
+typedef struct test_List_f16Ref {
+    const uint8_t *data;
+    size_t len;
+} test_List_f16Ref;
+
 /** The valid encoded bytes of a `[]f64`, read in place. */
 typedef struct test_List_f64Ref {
     const uint8_t *data;
@@ -8856,6 +10002,36 @@ typedef struct test_List_messages_collections_EntryRef {
     const uint8_t *data;
     size_t len;
 } test_List_messages_collections_EntryRef;
+
+/** The valid encoded bytes of a `[]numbers.fixed.Prices`, read in place. */
+typedef struct test_List_numbers_fixed_PricesRef {
+    const uint8_t *data;
+    size_t len;
+} test_List_numbers_fixed_PricesRef;
+
+/** The valid encoded bytes of a `[]numbers.floats.Halves`, read in place. */
+typedef struct test_List_numbers_floats_HalvesRef {
+    const uint8_t *data;
+    size_t len;
+} test_List_numbers_floats_HalvesRef;
+
+/** The valid encoded bytes of a `[]numbers.floats.Quads`, read in place. */
+typedef struct test_List_numbers_floats_QuadsRef {
+    const uint8_t *data;
+    size_t len;
+} test_List_numbers_floats_QuadsRef;
+
+/** The valid encoded bytes of a `[]numbers.probabilities.Odds`, read in place. */
+typedef struct test_List_numbers_probabilities_OddsRef {
+    const uint8_t *data;
+    size_t len;
+} test_List_numbers_probabilities_OddsRef;
+
+/** The valid encoded bytes of a `[]p32`, read in place. */
+typedef struct test_List_p32Ref {
+    const uint8_t *data;
+    size_t len;
+} test_List_p32Ref;
 
 /** The valid encoded bytes of a `[]string`, read in place. */
 typedef struct test_List_stringRef {
@@ -8959,6 +10135,18 @@ typedef struct test_Map_Array2_u16_u8Ref {
     size_t len;
 } test_Map_Array2_u16_u8Ref;
 
+/** The valid encoded bytes of a `map<fixed<10, 2>, fixed<20, 5>>`, read in place. */
+typedef struct test_Map_Fixed10_2_Fixed20_5Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Map_Fixed10_2_Fixed20_5Ref;
+
+/** The valid encoded bytes of a `map<fixed<10, 2>, string>`, read in place. */
+typedef struct test_Map_Fixed10_2_stringRef {
+    const uint8_t *data;
+    size_t len;
+} test_Map_Fixed10_2_stringRef;
+
 /** The valid encoded bytes of a `map<[]u8, []string>`, read in place. */
 typedef struct test_Map_List_u8_List_stringRef {
     const uint8_t *data;
@@ -8982,6 +10170,18 @@ typedef struct test_Map_Option_u8_Option_stringRef {
     const uint8_t *data;
     size_t len;
 } test_Map_Option_u8_Option_stringRef;
+
+/** The valid encoded bytes of a `map<bigint, bigint>`, read in place. */
+typedef struct test_Map_bigint_bigintRef {
+    const uint8_t *data;
+    size_t len;
+} test_Map_bigint_bigintRef;
+
+/** The valid encoded bytes of a `map<bigint, string>`, read in place. */
+typedef struct test_Map_bigint_stringRef {
+    const uint8_t *data;
+    size_t len;
+} test_Map_bigint_stringRef;
 
 /** The valid encoded bytes of a `map<bitset, bitset>`, read in place. */
 typedef struct test_Map_bitset_bitsetRef {
@@ -9013,6 +10213,12 @@ typedef struct test_Map_enums_colors_Level_enums_colors_ColorRef {
     size_t len;
 } test_Map_enums_colors_Level_enums_colors_ColorRef;
 
+/** The valid encoded bytes of a `map<f128, f16>`, read in place. */
+typedef struct test_Map_f128_f16Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Map_f128_f16Ref;
+
 /** The valid encoded bytes of a `map<f32, u8>`, read in place. */
 typedef struct test_Map_f32_u8Ref {
     const uint8_t *data;
@@ -9030,6 +10236,12 @@ typedef struct test_Map_messages_collections_Entry_messages_collections_EntryRef
     const uint8_t *data;
     size_t len;
 } test_Map_messages_collections_Entry_messages_collections_EntryRef;
+
+/** The valid encoded bytes of a `map<p8, p32>`, read in place. */
+typedef struct test_Map_p8_p32Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Map_p8_p32Ref;
 
 /** The valid encoded bytes of a `map<string, string>`, read in place. */
 typedef struct test_Map_string_stringRef {
@@ -9121,6 +10333,12 @@ typedef struct test_Map_variants_shapes_Shape_variants_shapes_ShapeRef {
     size_t len;
 } test_Map_variants_shapes_Shape_variants_shapes_ShapeRef;
 
+/** The valid encoded bytes of a `set<fixed<5, 0>>`, read in place. */
+typedef struct test_Set_Fixed5_0Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Set_Fixed5_0Ref;
+
 /** The valid encoded bytes of a `set<[]u8>`, read in place. */
 typedef struct test_Set_List_u8Ref {
     const uint8_t *data;
@@ -9133,11 +10351,23 @@ typedef struct test_Set_Set_u8Ref {
     size_t len;
 } test_Set_Set_u8Ref;
 
+/** The valid encoded bytes of a `set<bigint>`, read in place. */
+typedef struct test_Set_bigintRef {
+    const uint8_t *data;
+    size_t len;
+} test_Set_bigintRef;
+
 /** The valid encoded bytes of a `set<bool>`, read in place. */
 typedef struct test_Set_boolRef {
     const uint8_t *data;
     size_t len;
 } test_Set_boolRef;
+
+/** The valid encoded bytes of a `set<f16>`, read in place. */
+typedef struct test_Set_f16Ref {
+    const uint8_t *data;
+    size_t len;
+} test_Set_f16Ref;
 
 /** The valid encoded bytes of a `set<messages.collections.Entry>`, read in place. */
 typedef struct test_Set_messages_collections_EntryRef {
@@ -9253,11 +10483,23 @@ typedef struct test_Option_Array4_u16Ref {
     test_Array4_u16Ref value;
 } test_Option_Array4_u16Ref;
 
+/** The view of a `option<[]bigint>`. */
+typedef struct test_Option_List_bigintRef {
+    bool present;
+    test_List_bigintRef value;
+} test_Option_List_bigintRef;
+
 /** The view of a `option<[]enums.colors.Color>`. */
 typedef struct test_Option_List_enums_colors_ColorRef {
     bool present;
     test_List_enums_colors_ColorRef value;
 } test_Option_List_enums_colors_ColorRef;
+
+/** The view of a `option<[]f128>`. */
+typedef struct test_Option_List_f128Ref {
+    bool present;
+    test_List_f128Ref value;
+} test_Option_List_f128Ref;
 
 /** The view of a `option<[]levels.structs.Bud>`. */
 typedef struct test_Option_List_levels_structs_BudRef {
@@ -9300,6 +10542,18 @@ typedef struct test_Option_List_variants_shapes_ShapeRef {
     bool present;
     test_List_variants_shapes_ShapeRef value;
 } test_Option_List_variants_shapes_ShapeRef;
+
+/** The view of a `option<map<fixed<10, 2>, string>>`. */
+typedef struct test_Option_Map_Fixed10_2_stringRef {
+    bool present;
+    test_Map_Fixed10_2_stringRef value;
+} test_Option_Map_Fixed10_2_stringRef;
+
+/** The view of a `option<map<bigint, string>>`. */
+typedef struct test_Option_Map_bigint_stringRef {
+    bool present;
+    test_Map_bigint_stringRef value;
+} test_Option_Map_bigint_stringRef;
 
 /** The view of a `option<map<enums.colors.Color, enums.colors.Level>>`. */
 typedef struct test_Option_Map_enums_colors_Color_enums_colors_LevelRef {
@@ -9520,11 +10774,17 @@ extern const pp_type test_Array2_Array3_bool_type;
 /** The type of `[2][3]u8`. */
 extern const pp_type test_Array2_Array3_u8_type;
 
+/** The type of `[2]fixed<30, 10>`. */
+extern const pp_type test_Array2_Fixed30_10_type;
+
 /** The type of `[2][]u8`. */
 extern const pp_type test_Array2_List_u8_type;
 
 /** The type of `[2]option<bool>`. */
 extern const pp_type test_Array2_Option_bool_type;
+
+/** The type of `[2]bigint`. */
+extern const pp_type test_Array2_bigint_type;
 
 /** The type of `[2]bool`. */
 extern const pp_type test_Array2_bool_type;
@@ -9537,6 +10797,9 @@ extern const pp_type test_Array2_boxing_Fork_type;
 
 /** The type of `[2]enums.colors.Level`. */
 extern const pp_type test_Array2_enums_colors_Level_type;
+
+/** The type of `[2]f128`. */
+extern const pp_type test_Array2_f128_type;
 
 /** The type of `[2]f32`. */
 extern const pp_type test_Array2_f32_type;
@@ -9580,6 +10843,9 @@ extern const pp_type test_Array3_enums_colors_Color_type;
 /** The type of `[3]f32`. */
 extern const pp_type test_Array3_f32_type;
 
+/** The type of `[3]p16`. */
+extern const pp_type test_Array3_p16_type;
+
 /** The type of `[3]structs.plain.Vector`. */
 extern const pp_type test_Array3_structs_plain_Vector_type;
 
@@ -9619,8 +10885,41 @@ extern const pp_type test_Box_boxing_Point_type;
 /** The type of `levels.variants.Fruit`. */
 extern const pp_type test_Box_levels_variants_Fruit_type;
 
+/** The type of `fixed<10, 2>`. */
+extern const pp_type test_Fixed10_2_type;
+
+/** The type of `fixed<18, 2>`. */
+extern const pp_type test_Fixed18_2_type;
+
+/** The type of `fixed<19, 2>`. */
+extern const pp_type test_Fixed19_2_type;
+
+/** The type of `fixed<1, 0>`. */
+extern const pp_type test_Fixed1_0_type;
+
+/** The type of `fixed<20, 5>`. */
+extern const pp_type test_Fixed20_5_type;
+
+/** The type of `fixed<30, 10>`. */
+extern const pp_type test_Fixed30_10_type;
+
+/** The type of `fixed<38, 0>`. */
+extern const pp_type test_Fixed38_0_type;
+
+/** The type of `fixed<38, 10>`. */
+extern const pp_type test_Fixed38_10_type;
+
+/** The type of `fixed<38, 38>`. */
+extern const pp_type test_Fixed38_38_type;
+
+/** The type of `fixed<5, 0>`. */
+extern const pp_type test_Fixed5_0_type;
+
 /** The type of `[][2]u32`. */
 extern const pp_type test_List_Array2_u32_type;
+
+/** The type of `[]fixed<10, 2>`. */
+extern const pp_type test_List_Fixed10_2_type;
 
 /** The type of `[][]u8`. */
 extern const pp_type test_List_List_u8_type;
@@ -9633,6 +10932,9 @@ extern const pp_type test_List_Option_structs_optional_values_Shape_type;
 
 /** The type of `[]option<u32>`. */
 extern const pp_type test_List_Option_u32_type;
+
+/** The type of `[]bigint`. */
+extern const pp_type test_List_bigint_type;
 
 /** The type of `[]bitset`. */
 extern const pp_type test_List_bitset_type;
@@ -9652,6 +10954,12 @@ extern const pp_type test_List_char_type;
 /** The type of `[]enums.colors.Color`. */
 extern const pp_type test_List_enums_colors_Color_type;
 
+/** The type of `[]f128`. */
+extern const pp_type test_List_f128_type;
+
+/** The type of `[]f16`. */
+extern const pp_type test_List_f16_type;
+
 /** The type of `[]f64`. */
 extern const pp_type test_List_f64_type;
 
@@ -9660,6 +10968,21 @@ extern const pp_type test_List_levels_structs_Bud_type;
 
 /** The type of `[]messages.collections.Entry`. */
 extern const pp_type test_List_messages_collections_Entry_type;
+
+/** The type of `[]numbers.fixed.Prices`. */
+extern const pp_type test_List_numbers_fixed_Prices_type;
+
+/** The type of `[]numbers.floats.Halves`. */
+extern const pp_type test_List_numbers_floats_Halves_type;
+
+/** The type of `[]numbers.floats.Quads`. */
+extern const pp_type test_List_numbers_floats_Quads_type;
+
+/** The type of `[]numbers.probabilities.Odds`. */
+extern const pp_type test_List_numbers_probabilities_Odds_type;
+
+/** The type of `[]p32`. */
+extern const pp_type test_List_p32_type;
 
 /** The type of `[]string`. */
 extern const pp_type test_List_string_type;
@@ -9712,6 +11035,12 @@ extern const pp_type test_List_variants_shapes_Shape_type;
 /** The type of `map<[2]u16, u8>`. */
 extern const pp_type test_Map_Array2_u16_u8_type;
 
+/** The type of `map<fixed<10, 2>, fixed<20, 5>>`. */
+extern const pp_type test_Map_Fixed10_2_Fixed20_5_type;
+
+/** The type of `map<fixed<10, 2>, string>`. */
+extern const pp_type test_Map_Fixed10_2_string_type;
+
 /** The type of `map<[]u8, []string>`. */
 extern const pp_type test_Map_List_u8_List_string_type;
 
@@ -9723,6 +11052,12 @@ extern const pp_type test_Map_Map_u8_u8_u8_type;
 
 /** The type of `map<option<u8>, option<string>>`. */
 extern const pp_type test_Map_Option_u8_Option_string_type;
+
+/** The type of `map<bigint, bigint>`. */
+extern const pp_type test_Map_bigint_bigint_type;
+
+/** The type of `map<bigint, string>`. */
+extern const pp_type test_Map_bigint_string_type;
 
 /** The type of `map<bitset, bitset>`. */
 extern const pp_type test_Map_bitset_bitset_type;
@@ -9739,6 +11074,9 @@ extern const pp_type test_Map_enums_colors_Color_enums_colors_Level_type;
 /** The type of `map<enums.colors.Level, enums.colors.Color>`. */
 extern const pp_type test_Map_enums_colors_Level_enums_colors_Color_type;
 
+/** The type of `map<f128, f16>`. */
+extern const pp_type test_Map_f128_f16_type;
+
 /** The type of `map<f32, u8>`. */
 extern const pp_type test_Map_f32_u8_type;
 
@@ -9747,6 +11085,9 @@ extern const pp_type test_Map_i32_u8_type;
 
 /** The type of `map<messages.collections.Entry, messages.collections.Entry>`. */
 extern const pp_type test_Map_messages_collections_Entry_messages_collections_Entry_type;
+
+/** The type of `map<p8, p32>`. */
+extern const pp_type test_Map_p8_p32_type;
 
 /** The type of `map<string, string>`. */
 extern const pp_type test_Map_string_string_type;
@@ -9850,8 +11191,20 @@ extern const pp_type test_Option_Array3_u8_type;
 /** The type of `option<[4]u16>`. */
 extern const pp_type test_Option_Array4_u16_type;
 
+/** The type of `option<fixed<10, 2>>`. */
+extern const pp_type test_Option_Fixed10_2_type;
+
+/** The type of `option<fixed<38, 0>>`. */
+extern const pp_type test_Option_Fixed38_0_type;
+
+/** The type of `option<[]bigint>`. */
+extern const pp_type test_Option_List_bigint_type;
+
 /** The type of `option<[]enums.colors.Color>`. */
 extern const pp_type test_Option_List_enums_colors_Color_type;
+
+/** The type of `option<[]f128>`. */
+extern const pp_type test_Option_List_f128_type;
 
 /** The type of `option<[]levels.structs.Bud>`. */
 extern const pp_type test_Option_List_levels_structs_Bud_type;
@@ -9873,6 +11226,12 @@ extern const pp_type test_Option_List_u8_type;
 
 /** The type of `option<[]variants.shapes.Shape>`. */
 extern const pp_type test_Option_List_variants_shapes_Shape_type;
+
+/** The type of `option<map<fixed<10, 2>, string>>`. */
+extern const pp_type test_Option_Map_Fixed10_2_string_type;
+
+/** The type of `option<map<bigint, string>>`. */
+extern const pp_type test_Option_Map_bigint_string_type;
 
 /** The type of `option<map<enums.colors.Color, enums.colors.Level>>`. */
 extern const pp_type test_Option_Map_enums_colors_Color_enums_colors_Level_type;
@@ -9976,6 +11335,9 @@ extern const pp_type test_Option_Set_messages_collections_Entry_type;
 /** The type of `option<set<uuid>>`. */
 extern const pp_type test_Option_Set_uuid_type;
 
+/** The type of `option<bigint>`. */
+extern const pp_type test_Option_bigint_type;
+
 /** The type of `option<bitset>`. */
 extern const pp_type test_Option_bitset_type;
 
@@ -9996,6 +11358,12 @@ extern const pp_type test_Option_duration_type;
 
 /** The type of `option<enums.colors.Color>`. */
 extern const pp_type test_Option_enums_colors_Color_type;
+
+/** The type of `option<f128>`. */
+extern const pp_type test_Option_f128_type;
+
+/** The type of `option<f16>`. */
+extern const pp_type test_Option_f16_type;
 
 /** The type of `option<f32>`. */
 extern const pp_type test_Option_f32_type;
@@ -10048,6 +11416,12 @@ extern const pp_type test_Option_millitime_type;
 /** The type of `option<nanotime>`. */
 extern const pp_type test_Option_nanotime_type;
 
+/** The type of `option<p32>`. */
+extern const pp_type test_Option_p32_type;
+
+/** The type of `option<p8>`. */
+extern const pp_type test_Option_p8_type;
+
 /** The type of `option<renames.NodeRef>`. */
 extern const pp_type test_Option_renames_NodeLink_type;
 
@@ -10099,14 +11473,23 @@ extern const pp_type test_Option_variants_optional_cases_GeneralCases_type;
 /** The type of `option<variants.shapes.Shape>`. */
 extern const pp_type test_Option_variants_shapes_Shape_type;
 
+/** The type of `set<fixed<5, 0>>`. */
+extern const pp_type test_Set_Fixed5_0_type;
+
 /** The type of `set<[]u8>`. */
 extern const pp_type test_Set_List_u8_type;
 
 /** The type of `set<set<u8>>`. */
 extern const pp_type test_Set_Set_u8_type;
 
+/** The type of `set<bigint>`. */
+extern const pp_type test_Set_bigint_type;
+
 /** The type of `set<bool>`. */
 extern const pp_type test_Set_bool_type;
+
+/** The type of `set<f16>`. */
+extern const pp_type test_Set_f16_type;
 
 /** The type of `set<messages.collections.Entry>`. */
 extern const pp_type test_Set_messages_collections_Entry_type;
@@ -10165,6 +11548,19 @@ static inline test_Array3_u8Ref test_Array2_Array3_u8Ref_get(
     return value;
 }
 
+static inline size_t test_Array2_Fixed30_10Ref_len(test_Array2_Fixed30_10Ref ref) {
+    return pp_ref_len(&test_Array2_Fixed30_10_type, ref.data, ref.len);
+}
+
+static inline pp_fixed128 test_Array2_Fixed30_10Ref_get(
+    test_Array2_Fixed30_10Ref ref,
+    size_t index
+) {
+    pp_fixed128 value;
+    pp_ref_element(&test_Array2_Fixed30_10_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
 static inline size_t test_Array2_List_u8Ref_len(test_Array2_List_u8Ref ref) {
     return pp_ref_len(&test_Array2_List_u8_type, ref.data, ref.len);
 }
@@ -10185,6 +11581,16 @@ static inline test_Option_bool test_Array2_Option_boolRef_get(
 ) {
     test_Option_bool value;
     pp_ref_element(&test_Array2_Option_bool_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline size_t test_Array2_bigintRef_len(test_Array2_bigintRef ref) {
+    return pp_ref_len(&test_Array2_bigint_type, ref.data, ref.len);
+}
+
+static inline pp_bigint test_Array2_bigintRef_get(test_Array2_bigintRef ref, size_t index) {
+    pp_bigint value;
+    pp_ref_element(&test_Array2_bigint_type, ref.data, ref.len, index, &value, sizeof value);
     return value;
 }
 
@@ -10248,6 +11654,16 @@ static inline test_enums_colors_Level test_Array2_enums_colors_LevelRef_get(
         &value,
         sizeof value
     );
+    return value;
+}
+
+static inline size_t test_Array2_f128Ref_len(test_Array2_f128Ref ref) {
+    return pp_ref_len(&test_Array2_f128_type, ref.data, ref.len);
+}
+
+static inline pp_f128 test_Array2_f128Ref_get(test_Array2_f128Ref ref, size_t index) {
+    pp_f128 value;
+    pp_ref_element(&test_Array2_f128_type, ref.data, ref.len, index, &value, sizeof value);
     return value;
 }
 
@@ -10453,6 +11869,16 @@ static inline float test_Array3_f32Ref_get(test_Array3_f32Ref ref, size_t index)
     return value;
 }
 
+static inline size_t test_Array3_p16Ref_len(test_Array3_p16Ref ref) {
+    return pp_ref_len(&test_Array3_p16_type, ref.data, ref.len);
+}
+
+static inline pp_p16 test_Array3_p16Ref_get(test_Array3_p16Ref ref, size_t index) {
+    pp_p16 value;
+    pp_ref_element(&test_Array3_p16_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
 static inline size_t test_Array3_structs_plain_VectorRef_len(
     test_Array3_structs_plain_VectorRef ref
 ) {
@@ -10528,6 +11954,16 @@ static inline test_Array2_u32Ref test_List_Array2_u32Ref_get(
     return value;
 }
 
+static inline size_t test_List_Fixed10_2Ref_len(test_List_Fixed10_2Ref ref) {
+    return pp_ref_len(&test_List_Fixed10_2_type, ref.data, ref.len);
+}
+
+static inline pp_fixed64 test_List_Fixed10_2Ref_get(test_List_Fixed10_2Ref ref, size_t index) {
+    pp_fixed64 value;
+    pp_ref_element(&test_List_Fixed10_2_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
 static inline size_t test_List_List_u8Ref_len(test_List_List_u8Ref ref) {
     return pp_ref_len(&test_List_List_u8_type, ref.data, ref.len);
 }
@@ -10594,6 +12030,16 @@ static inline test_Option_u32 test_List_Option_u32Ref_get(
 ) {
     test_Option_u32 value;
     pp_ref_element(&test_List_Option_u32_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline size_t test_List_bigintRef_len(test_List_bigintRef ref) {
+    return pp_ref_len(&test_List_bigint_type, ref.data, ref.len);
+}
+
+static inline pp_bigint test_List_bigintRef_get(test_List_bigintRef ref, size_t index) {
+    pp_bigint value;
+    pp_ref_element(&test_List_bigint_type, ref.data, ref.len, index, &value, sizeof value);
     return value;
 }
 
@@ -10687,6 +12133,26 @@ static inline test_enums_colors_Color test_List_enums_colors_ColorRef_get(
     return value;
 }
 
+static inline size_t test_List_f128Ref_len(test_List_f128Ref ref) {
+    return pp_ref_len(&test_List_f128_type, ref.data, ref.len);
+}
+
+static inline pp_f128 test_List_f128Ref_get(test_List_f128Ref ref, size_t index) {
+    pp_f128 value;
+    pp_ref_element(&test_List_f128_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline size_t test_List_f16Ref_len(test_List_f16Ref ref) {
+    return pp_ref_len(&test_List_f16_type, ref.data, ref.len);
+}
+
+static inline pp_f16 test_List_f16Ref_get(test_List_f16Ref ref, size_t index) {
+    pp_f16 value;
+    pp_ref_element(&test_List_f16_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
 static inline size_t test_List_f64Ref_len(test_List_f64Ref ref) {
     return pp_ref_len(&test_List_f64_type, ref.data, ref.len);
 }
@@ -10736,6 +12202,100 @@ static inline test_messages_collections_EntryRef test_List_messages_collections_
         &value,
         sizeof value
     );
+    return value;
+}
+
+static inline size_t test_List_numbers_fixed_PricesRef_len(test_List_numbers_fixed_PricesRef ref) {
+    return pp_ref_len(&test_List_numbers_fixed_Prices_type, ref.data, ref.len);
+}
+
+static inline test_numbers_fixed_PricesRef test_List_numbers_fixed_PricesRef_get(
+    test_List_numbers_fixed_PricesRef ref,
+    size_t index
+) {
+    test_numbers_fixed_PricesRef value;
+    pp_ref_element(
+        &test_List_numbers_fixed_Prices_type,
+        ref.data,
+        ref.len,
+        index,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline size_t test_List_numbers_floats_HalvesRef_len(
+    test_List_numbers_floats_HalvesRef ref
+) {
+    return pp_ref_len(&test_List_numbers_floats_Halves_type, ref.data, ref.len);
+}
+
+static inline test_numbers_floats_HalvesRef test_List_numbers_floats_HalvesRef_get(
+    test_List_numbers_floats_HalvesRef ref,
+    size_t index
+) {
+    test_numbers_floats_HalvesRef value;
+    pp_ref_element(
+        &test_List_numbers_floats_Halves_type,
+        ref.data,
+        ref.len,
+        index,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline size_t test_List_numbers_floats_QuadsRef_len(test_List_numbers_floats_QuadsRef ref) {
+    return pp_ref_len(&test_List_numbers_floats_Quads_type, ref.data, ref.len);
+}
+
+static inline test_numbers_floats_QuadsRef test_List_numbers_floats_QuadsRef_get(
+    test_List_numbers_floats_QuadsRef ref,
+    size_t index
+) {
+    test_numbers_floats_QuadsRef value;
+    pp_ref_element(
+        &test_List_numbers_floats_Quads_type,
+        ref.data,
+        ref.len,
+        index,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline size_t test_List_numbers_probabilities_OddsRef_len(
+    test_List_numbers_probabilities_OddsRef ref
+) {
+    return pp_ref_len(&test_List_numbers_probabilities_Odds_type, ref.data, ref.len);
+}
+
+static inline test_numbers_probabilities_OddsRef test_List_numbers_probabilities_OddsRef_get(
+    test_List_numbers_probabilities_OddsRef ref,
+    size_t index
+) {
+    test_numbers_probabilities_OddsRef value;
+    pp_ref_element(
+        &test_List_numbers_probabilities_Odds_type,
+        ref.data,
+        ref.len,
+        index,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline size_t test_List_p32Ref_len(test_List_p32Ref ref) {
+    return pp_ref_len(&test_List_p32_type, ref.data, ref.len);
+}
+
+static inline pp_p32 test_List_p32Ref_get(test_List_p32Ref ref, size_t index) {
+    pp_p32 value;
+    pp_ref_element(&test_List_p32_type, ref.data, ref.len, index, &value, sizeof value);
     return value;
 }
 
@@ -11044,6 +12604,73 @@ static inline bool test_Map_Array2_u16_u8Ref_find(
     return pp_ref_find(&test_Map_Array2_u16_u8_type, ref.data, ref.len, key, index);
 }
 
+static inline size_t test_Map_Fixed10_2_Fixed20_5Ref_len(test_Map_Fixed10_2_Fixed20_5Ref ref) {
+    return pp_ref_len(&test_Map_Fixed10_2_Fixed20_5_type, ref.data, ref.len);
+}
+
+static inline pp_fixed64 test_Map_Fixed10_2_Fixed20_5Ref_key(
+    test_Map_Fixed10_2_Fixed20_5Ref ref,
+    size_t index
+) {
+    pp_fixed64 value;
+    pp_ref_key(&test_Map_Fixed10_2_Fixed20_5_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline pp_fixed128 test_Map_Fixed10_2_Fixed20_5Ref_value(
+    test_Map_Fixed10_2_Fixed20_5Ref ref,
+    size_t index
+) {
+    pp_fixed128 value;
+    pp_ref_value(
+        &test_Map_Fixed10_2_Fixed20_5_type,
+        ref.data,
+        ref.len,
+        index,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline bool test_Map_Fixed10_2_Fixed20_5Ref_find(
+    test_Map_Fixed10_2_Fixed20_5Ref ref,
+    pp_fixed64 key,
+    size_t *index
+) {
+    return pp_ref_find(&test_Map_Fixed10_2_Fixed20_5_type, ref.data, ref.len, &key, index);
+}
+
+static inline size_t test_Map_Fixed10_2_stringRef_len(test_Map_Fixed10_2_stringRef ref) {
+    return pp_ref_len(&test_Map_Fixed10_2_string_type, ref.data, ref.len);
+}
+
+static inline pp_fixed64 test_Map_Fixed10_2_stringRef_key(
+    test_Map_Fixed10_2_stringRef ref,
+    size_t index
+) {
+    pp_fixed64 value;
+    pp_ref_key(&test_Map_Fixed10_2_string_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline pp_string test_Map_Fixed10_2_stringRef_value(
+    test_Map_Fixed10_2_stringRef ref,
+    size_t index
+) {
+    pp_string value;
+    pp_ref_value(&test_Map_Fixed10_2_string_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Map_Fixed10_2_stringRef_find(
+    test_Map_Fixed10_2_stringRef ref,
+    pp_fixed64 key,
+    size_t *index
+) {
+    return pp_ref_find(&test_Map_Fixed10_2_string_type, ref.data, ref.len, &key, index);
+}
+
 static inline size_t test_Map_List_u8_List_stringRef_len(test_Map_List_u8_List_stringRef ref) {
     return pp_ref_len(&test_Map_List_u8_List_string_type, ref.data, ref.len);
 }
@@ -11176,6 +12803,60 @@ static inline bool test_Map_Option_u8_Option_stringRef_find(
     size_t *index
 ) {
     return pp_ref_find(&test_Map_Option_u8_Option_string_type, ref.data, ref.len, key, index);
+}
+
+static inline size_t test_Map_bigint_bigintRef_len(test_Map_bigint_bigintRef ref) {
+    return pp_ref_len(&test_Map_bigint_bigint_type, ref.data, ref.len);
+}
+
+static inline pp_bigint test_Map_bigint_bigintRef_key(test_Map_bigint_bigintRef ref, size_t index) {
+    pp_bigint value;
+    pp_ref_key(&test_Map_bigint_bigint_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline pp_bigint test_Map_bigint_bigintRef_value(
+    test_Map_bigint_bigintRef ref,
+    size_t index
+) {
+    pp_bigint value;
+    pp_ref_value(&test_Map_bigint_bigint_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Map_bigint_bigintRef_find(
+    test_Map_bigint_bigintRef ref,
+    pp_bigint key,
+    size_t *index
+) {
+    return pp_ref_find(&test_Map_bigint_bigint_type, ref.data, ref.len, &key, index);
+}
+
+static inline size_t test_Map_bigint_stringRef_len(test_Map_bigint_stringRef ref) {
+    return pp_ref_len(&test_Map_bigint_string_type, ref.data, ref.len);
+}
+
+static inline pp_bigint test_Map_bigint_stringRef_key(test_Map_bigint_stringRef ref, size_t index) {
+    pp_bigint value;
+    pp_ref_key(&test_Map_bigint_string_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline pp_string test_Map_bigint_stringRef_value(
+    test_Map_bigint_stringRef ref,
+    size_t index
+) {
+    pp_string value;
+    pp_ref_value(&test_Map_bigint_string_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Map_bigint_stringRef_find(
+    test_Map_bigint_stringRef ref,
+    pp_bigint key,
+    size_t *index
+) {
+    return pp_ref_find(&test_Map_bigint_string_type, ref.data, ref.len, &key, index);
 }
 
 static inline size_t test_Map_bitset_bitsetRef_len(test_Map_bitset_bitsetRef ref) {
@@ -11349,6 +13030,26 @@ static inline bool test_Map_enums_colors_Level_enums_colors_ColorRef_find(
     );
 }
 
+static inline size_t test_Map_f128_f16Ref_len(test_Map_f128_f16Ref ref) {
+    return pp_ref_len(&test_Map_f128_f16_type, ref.data, ref.len);
+}
+
+static inline pp_f128 test_Map_f128_f16Ref_key(test_Map_f128_f16Ref ref, size_t index) {
+    pp_f128 value;
+    pp_ref_key(&test_Map_f128_f16_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline pp_f16 test_Map_f128_f16Ref_value(test_Map_f128_f16Ref ref, size_t index) {
+    pp_f16 value;
+    pp_ref_value(&test_Map_f128_f16_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Map_f128_f16Ref_find(test_Map_f128_f16Ref ref, pp_f128 key, size_t *index) {
+    return pp_ref_find(&test_Map_f128_f16_type, ref.data, ref.len, &key, index);
+}
+
 static inline size_t test_Map_f32_u8Ref_len(test_Map_f32_u8Ref ref) {
     return pp_ref_len(&test_Map_f32_u8_type, ref.data, ref.len);
 }
@@ -11445,6 +13146,26 @@ static inline bool test_Map_messages_collections_Entry_messages_collections_Entr
         key,
         index
     );
+}
+
+static inline size_t test_Map_p8_p32Ref_len(test_Map_p8_p32Ref ref) {
+    return pp_ref_len(&test_Map_p8_p32_type, ref.data, ref.len);
+}
+
+static inline pp_p8 test_Map_p8_p32Ref_key(test_Map_p8_p32Ref ref, size_t index) {
+    pp_p8 value;
+    pp_ref_key(&test_Map_p8_p32_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline pp_p32 test_Map_p8_p32Ref_value(test_Map_p8_p32Ref ref, size_t index) {
+    pp_p32 value;
+    pp_ref_value(&test_Map_p8_p32_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Map_p8_p32Ref_find(test_Map_p8_p32Ref ref, pp_p8 key, size_t *index) {
+    return pp_ref_find(&test_Map_p8_p32_type, ref.data, ref.len, &key, index);
 }
 
 static inline size_t test_Map_string_stringRef_len(test_Map_string_stringRef ref) {
@@ -11948,6 +13669,24 @@ static inline bool test_Map_variants_shapes_Shape_variants_shapes_ShapeRef_find(
     );
 }
 
+static inline size_t test_Set_Fixed5_0Ref_len(test_Set_Fixed5_0Ref ref) {
+    return pp_ref_len(&test_Set_Fixed5_0_type, ref.data, ref.len);
+}
+
+static inline pp_fixed64 test_Set_Fixed5_0Ref_get(test_Set_Fixed5_0Ref ref, size_t index) {
+    pp_fixed64 value;
+    pp_ref_element(&test_Set_Fixed5_0_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Set_Fixed5_0Ref_find(
+    test_Set_Fixed5_0Ref ref,
+    pp_fixed64 key,
+    size_t *index
+) {
+    return pp_ref_find(&test_Set_Fixed5_0_type, ref.data, ref.len, &key, index);
+}
+
 static inline size_t test_Set_List_u8Ref_len(test_Set_List_u8Ref ref) {
     return pp_ref_len(&test_Set_List_u8_type, ref.data, ref.len);
 }
@@ -11984,6 +13723,20 @@ static inline bool test_Set_Set_u8Ref_find(
     return pp_ref_find(&test_Set_Set_u8_type, ref.data, ref.len, key, index);
 }
 
+static inline size_t test_Set_bigintRef_len(test_Set_bigintRef ref) {
+    return pp_ref_len(&test_Set_bigint_type, ref.data, ref.len);
+}
+
+static inline pp_bigint test_Set_bigintRef_get(test_Set_bigintRef ref, size_t index) {
+    pp_bigint value;
+    pp_ref_element(&test_Set_bigint_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Set_bigintRef_find(test_Set_bigintRef ref, pp_bigint key, size_t *index) {
+    return pp_ref_find(&test_Set_bigint_type, ref.data, ref.len, &key, index);
+}
+
 static inline size_t test_Set_boolRef_len(test_Set_boolRef ref) {
     return pp_ref_len(&test_Set_bool_type, ref.data, ref.len);
 }
@@ -11996,6 +13749,20 @@ static inline bool test_Set_boolRef_get(test_Set_boolRef ref, size_t index) {
 
 static inline bool test_Set_boolRef_find(test_Set_boolRef ref, bool key, size_t *index) {
     return pp_ref_find(&test_Set_bool_type, ref.data, ref.len, &key, index);
+}
+
+static inline size_t test_Set_f16Ref_len(test_Set_f16Ref ref) {
+    return pp_ref_len(&test_Set_f16_type, ref.data, ref.len);
+}
+
+static inline pp_f16 test_Set_f16Ref_get(test_Set_f16Ref ref, size_t index) {
+    pp_f16 value;
+    pp_ref_element(&test_Set_f16_type, ref.data, ref.len, index, &value, sizeof value);
+    return value;
+}
+
+static inline bool test_Set_f16Ref_find(test_Set_f16Ref ref, pp_f16 key, size_t *index) {
+    return pp_ref_find(&test_Set_f16_type, ref.data, ref.len, &key, index);
 }
 
 static inline size_t test_Set_messages_collections_EntryRef_len(
@@ -28038,6 +29805,4778 @@ static inline pp_error test_messages_versions_VersionTwoBuf_clear_notes(
     test_messages_versions_VersionTwoBuf *buf
 ) {
     return pp_buf_set_message_field(&test_messages_versions_VersionTwo_type, buf, 5, NULL);
+}
+
+extern const pp_type test_numbers_big_ints_BigIntFields_type;
+
+static inline pp_error test_numbers_big_ints_BigIntFields_encoded_len(
+    const test_numbers_big_ints_BigIntFields *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_big_ints_BigIntFields_type, value, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_encode(
+    const test_numbers_big_ints_BigIntFields *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_big_ints_BigIntFields_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_encode_arena(
+    const test_numbers_big_ints_BigIntFields *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_big_ints_BigIntFields_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntFields *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntFields_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_compare(
+    const test_numbers_big_ints_BigIntFields *a,
+    const test_numbers_big_ints_BigIntFields *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_big_ints_BigIntFields_type, a, b, order);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_write_json(
+    const test_numbers_big_ints_BigIntFields *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_big_ints_BigIntFields_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_write_json_arena(
+    const test_numbers_big_ints_BigIntFields *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_big_ints_BigIntFields_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFields_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntFields *value
+) {
+    return pp_read_json(&test_numbers_big_ints_BigIntFields_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntFieldsRef *ref
+) {
+    return pp_ref_new(&test_numbers_big_ints_BigIntFields_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsRef_decode(
+    test_numbers_big_ints_BigIntFieldsRef ref,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntFields *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntFields_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsRef_encode(
+    test_numbers_big_ints_BigIntFieldsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_bigint test_numbers_big_ints_BigIntFieldsRef_get_one(
+    test_numbers_big_ints_BigIntFieldsRef ref
+) {
+    pp_bigint value;
+    pp_ref_struct_field(
+        &test_numbers_big_ints_BigIntFields_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_bigint test_numbers_big_ints_BigIntFieldsRef_get_two(
+    test_numbers_big_ints_BigIntFieldsRef ref
+) {
+    test_Option_bigint value;
+    pp_ref_struct_field(
+        &test_numbers_big_ints_BigIntFields_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_three(
+    test_numbers_big_ints_BigIntFieldsRef ref
+) {
+    test_List_bigintRef value;
+    pp_ref_struct_field(
+        &test_numbers_big_ints_BigIntFields_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Array2_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_four(
+    test_numbers_big_ints_BigIntFieldsRef ref
+) {
+    test_Array2_bigintRef value;
+    pp_ref_struct_field(
+        &test_numbers_big_ints_BigIntFields_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Set_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_five(
+    test_numbers_big_ints_BigIntFieldsRef ref
+) {
+    test_Set_bigintRef value;
+    pp_ref_struct_field(
+        &test_numbers_big_ints_BigIntFields_type,
+        ref.data,
+        ref.len,
+        4,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Map_bigint_bigintRef test_numbers_big_ints_BigIntFieldsRef_get_six(
+    test_numbers_big_ints_BigIntFieldsRef ref
+) {
+    test_Map_bigint_bigintRef value;
+    pp_ref_struct_field(
+        &test_numbers_big_ints_BigIntFields_type,
+        ref.data,
+        ref.len,
+        5,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    return pp_buf_new(&test_numbers_big_ints_BigIntFields_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_from_value(
+    const test_numbers_big_ints_BigIntFields *value,
+    test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_big_ints_BigIntFields_type, value, buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_from_ref(
+    test_numbers_big_ints_BigIntFieldsRef ref,
+    test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_big_ints_BigIntFieldsRef test_numbers_big_ints_BigIntFieldsBuf_ref(
+    const test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    test_numbers_big_ints_BigIntFieldsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_big_ints_BigIntFieldsMut test_numbers_big_ints_BigIntFieldsBuf_mut(
+    test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    test_numbers_big_ints_BigIntFieldsMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_big_ints_BigIntFieldsBuf_free(
+    test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_decode(
+    const test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntFields *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntFields_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_encode(
+    const test_numbers_big_ints_BigIntFieldsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_one(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_bigint value
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_two(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    pp_bigint value
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_clear_two(
+    test_numbers_big_ints_BigIntFieldsBuf *buf
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 1, NULL);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_three(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    const test_List_bigint *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 2, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_four(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    const pp_bigint *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 3, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_five(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    const test_Set_bigint *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 4, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsBuf_set_six(
+    test_numbers_big_ints_BigIntFieldsBuf *buf,
+    const test_Map_bigint_bigint *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_big_ints_BigIntFields_type, buf, 5, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntFieldsMut *mut
+) {
+    return pp_mut_new(&test_numbers_big_ints_BigIntFields_type, bytes, len, mut);
+}
+
+static inline test_numbers_big_ints_BigIntFieldsRef test_numbers_big_ints_BigIntFieldsMut_ref(
+    test_numbers_big_ints_BigIntFieldsMut mut
+) {
+    test_numbers_big_ints_BigIntFieldsRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsMut_decode(
+    test_numbers_big_ints_BigIntFieldsMut mut,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntFields *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntFields_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntFieldsMut_encode(
+    test_numbers_big_ints_BigIntFieldsMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+extern const pp_type test_numbers_big_ints_BigIntMessage_type;
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_encoded_len(
+    const test_numbers_big_ints_BigIntMessage *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_big_ints_BigIntMessage_type, value, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_encode(
+    const test_numbers_big_ints_BigIntMessage *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_big_ints_BigIntMessage_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_encode_arena(
+    const test_numbers_big_ints_BigIntMessage *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_big_ints_BigIntMessage_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntMessage *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntMessage_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_compare(
+    const test_numbers_big_ints_BigIntMessage *a,
+    const test_numbers_big_ints_BigIntMessage *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_big_ints_BigIntMessage_type, a, b, order);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_write_json(
+    const test_numbers_big_ints_BigIntMessage *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_big_ints_BigIntMessage_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_write_json_arena(
+    const test_numbers_big_ints_BigIntMessage *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_big_ints_BigIntMessage_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessage_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntMessage *value
+) {
+    return pp_read_json(&test_numbers_big_ints_BigIntMessage_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntMessageRef *ref
+) {
+    return pp_ref_new(&test_numbers_big_ints_BigIntMessage_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageRef_decode(
+    test_numbers_big_ints_BigIntMessageRef ref,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntMessage *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntMessage_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageRef_encode(
+    test_numbers_big_ints_BigIntMessageRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_Option_bigint test_numbers_big_ints_BigIntMessageRef_get_one(
+    test_numbers_big_ints_BigIntMessageRef ref
+) {
+    test_Option_bigint value;
+    pp_ref_message_field(
+        &test_numbers_big_ints_BigIntMessage_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_List_bigintRef test_numbers_big_ints_BigIntMessageRef_get_two(
+    test_numbers_big_ints_BigIntMessageRef ref
+) {
+    test_Option_List_bigintRef value;
+    pp_ref_message_field(
+        &test_numbers_big_ints_BigIntMessage_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_Map_bigint_stringRef test_numbers_big_ints_BigIntMessageRef_get_three(
+    test_numbers_big_ints_BigIntMessageRef ref
+) {
+    test_Option_Map_bigint_stringRef value;
+    pp_ref_message_field(
+        &test_numbers_big_ints_BigIntMessage_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageRef_unknown_fields(
+    test_numbers_big_ints_BigIntMessageRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(
+        &test_numbers_big_ints_BigIntMessage_type,
+        ref.data,
+        ref.len,
+        arena,
+        fields
+    );
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    return pp_buf_new(&test_numbers_big_ints_BigIntMessage_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_from_value(
+    const test_numbers_big_ints_BigIntMessage *value,
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_big_ints_BigIntMessage_type, value, buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_from_ref(
+    test_numbers_big_ints_BigIntMessageRef ref,
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_big_ints_BigIntMessageRef test_numbers_big_ints_BigIntMessageBuf_ref(
+    const test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    test_numbers_big_ints_BigIntMessageRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_big_ints_BigIntMessageBuf_free(
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_decode(
+    const test_numbers_big_ints_BigIntMessageBuf *buf,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntMessage *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntMessage_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_encode(
+    const test_numbers_big_ints_BigIntMessageBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_set_one(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    pp_bigint value
+) {
+    return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_clear_one(
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 1, NULL);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_set_two(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    const test_List_bigint *value
+) {
+    return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 2, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_clear_two(
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 2, NULL);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_set_three(
+    test_numbers_big_ints_BigIntMessageBuf *buf,
+    const test_Map_bigint_string *value
+) {
+    return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 3, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntMessageBuf_clear_three(
+    test_numbers_big_ints_BigIntMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_big_ints_BigIntMessage_type, buf, 3, NULL);
+}
+
+extern const pp_type test_numbers_big_ints_BigIntCase_type;
+
+static inline pp_error test_numbers_big_ints_BigIntCase_encoded_len(
+    const test_numbers_big_ints_BigIntCase *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_big_ints_BigIntCase_type, value, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_encode(
+    const test_numbers_big_ints_BigIntCase *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_big_ints_BigIntCase_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_encode_arena(
+    const test_numbers_big_ints_BigIntCase *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_big_ints_BigIntCase_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntCase *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntCase_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_compare(
+    const test_numbers_big_ints_BigIntCase *a,
+    const test_numbers_big_ints_BigIntCase *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_big_ints_BigIntCase_type, a, b, order);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_write_json(
+    const test_numbers_big_ints_BigIntCase *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_big_ints_BigIntCase_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_write_json_arena(
+    const test_numbers_big_ints_BigIntCase *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_big_ints_BigIntCase_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCase_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntCase *value
+) {
+    return pp_read_json(&test_numbers_big_ints_BigIntCase_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntCaseRef *ref
+) {
+    return pp_ref_new(&test_numbers_big_ints_BigIntCase_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseRef_decode(
+    test_numbers_big_ints_BigIntCaseRef ref,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntCase *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntCase_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseRef_encode(
+    test_numbers_big_ints_BigIntCaseRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint16_t test_numbers_big_ints_BigIntCaseRef_tag(
+    test_numbers_big_ints_BigIntCaseRef ref
+) {
+    return pp_ref_variant_tag(ref.data, ref.len);
+}
+
+static inline bool test_numbers_big_ints_BigIntCaseRef_get_value(
+    test_numbers_big_ints_BigIntCaseRef ref,
+    pp_bigint *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_big_ints_BigIntCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_big_ints_BigIntCase_Value,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_big_ints_BigIntCaseRef_get_list(
+    test_numbers_big_ints_BigIntCaseRef ref,
+    test_List_bigintRef *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_big_ints_BigIntCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_big_ints_BigIntCase_List,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_big_ints_BigIntCaseRef_unknown(
+    test_numbers_big_ints_BigIntCaseRef ref,
+    pp_bytes *value
+) {
+    return pp_ref_variant_unknown(&test_numbers_big_ints_BigIntCase_type, ref.data, ref.len, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_big_ints_BigIntCaseBuf *buf
+) {
+    return pp_buf_new(&test_numbers_big_ints_BigIntCase_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_from_value(
+    const test_numbers_big_ints_BigIntCase *value,
+    test_numbers_big_ints_BigIntCaseBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_big_ints_BigIntCase_type, value, buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_from_ref(
+    test_numbers_big_ints_BigIntCaseRef ref,
+    test_numbers_big_ints_BigIntCaseBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_big_ints_BigIntCaseRef test_numbers_big_ints_BigIntCaseBuf_ref(
+    const test_numbers_big_ints_BigIntCaseBuf *buf
+) {
+    test_numbers_big_ints_BigIntCaseRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_big_ints_BigIntCaseBuf_free(
+    test_numbers_big_ints_BigIntCaseBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_decode(
+    const test_numbers_big_ints_BigIntCaseBuf *buf,
+    pp_arena *arena,
+    test_numbers_big_ints_BigIntCase *value
+) {
+    return pp_decode(&test_numbers_big_ints_BigIntCase_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_encode(
+    const test_numbers_big_ints_BigIntCaseBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_set_value(
+    test_numbers_big_ints_BigIntCaseBuf *buf,
+    pp_bigint value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_big_ints_BigIntCase_type,
+        buf,
+        test_numbers_big_ints_BigIntCase_Value,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_big_ints_BigIntCaseBuf_set_list(
+    test_numbers_big_ints_BigIntCaseBuf *buf,
+    const test_List_bigint *value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_big_ints_BigIntCase_type,
+        buf,
+        test_numbers_big_ints_BigIntCase_List,
+        value
+    );
+}
+
+extern const pp_type test_numbers_fixed_Prices_type;
+
+static inline pp_error test_numbers_fixed_Prices_encoded_len(
+    const test_numbers_fixed_Prices *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_fixed_Prices_type, value, len);
+}
+
+static inline pp_error test_numbers_fixed_Prices_encode(
+    const test_numbers_fixed_Prices *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_fixed_Prices_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_Prices_encode_arena(
+    const test_numbers_fixed_Prices *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_fixed_Prices_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_fixed_Prices_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_Prices *value
+) {
+    return pp_decode(&test_numbers_fixed_Prices_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_Prices_compare(
+    const test_numbers_fixed_Prices *a,
+    const test_numbers_fixed_Prices *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_fixed_Prices_type, a, b, order);
+}
+
+static inline pp_error test_numbers_fixed_Prices_write_json(
+    const test_numbers_fixed_Prices *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_fixed_Prices_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_Prices_write_json_arena(
+    const test_numbers_fixed_Prices *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_fixed_Prices_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_fixed_Prices_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_Prices *value
+) {
+    return pp_read_json(&test_numbers_fixed_Prices_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_PricesRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_PricesRef *ref
+) {
+    return pp_ref_new(&test_numbers_fixed_Prices_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_fixed_PricesRef_decode(
+    test_numbers_fixed_PricesRef ref,
+    pp_arena *arena,
+    test_numbers_fixed_Prices *value
+) {
+    return pp_decode(&test_numbers_fixed_Prices_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_PricesRef_encode(
+    test_numbers_fixed_PricesRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_fixed64 test_numbers_fixed_PricesRef_get_low(test_numbers_fixed_PricesRef ref) {
+    pp_fixed64 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_Prices_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_fixed64 test_numbers_fixed_PricesRef_get_high(test_numbers_fixed_PricesRef ref) {
+    pp_fixed64 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_Prices_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_PricesBuf *buf
+) {
+    return pp_buf_new(&test_numbers_fixed_Prices_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_from_value(
+    const test_numbers_fixed_Prices *value,
+    test_numbers_fixed_PricesBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_fixed_Prices_type, value, buf);
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_from_ref(
+    test_numbers_fixed_PricesRef ref,
+    test_numbers_fixed_PricesBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_fixed_PricesRef test_numbers_fixed_PricesBuf_ref(
+    const test_numbers_fixed_PricesBuf *buf
+) {
+    test_numbers_fixed_PricesRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_fixed_PricesMut test_numbers_fixed_PricesBuf_mut(
+    test_numbers_fixed_PricesBuf *buf
+) {
+    test_numbers_fixed_PricesMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_fixed_PricesBuf_free(test_numbers_fixed_PricesBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_decode(
+    const test_numbers_fixed_PricesBuf *buf,
+    pp_arena *arena,
+    test_numbers_fixed_Prices *value
+) {
+    return pp_decode(&test_numbers_fixed_Prices_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_encode(
+    const test_numbers_fixed_PricesBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_set_low(
+    test_numbers_fixed_PricesBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_Prices_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_fixed_PricesBuf_set_high(
+    test_numbers_fixed_PricesBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_Prices_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_fixed_PricesMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_PricesMut *mut
+) {
+    return pp_mut_new(&test_numbers_fixed_Prices_type, bytes, len, mut);
+}
+
+static inline test_numbers_fixed_PricesRef test_numbers_fixed_PricesMut_ref(
+    test_numbers_fixed_PricesMut mut
+) {
+    test_numbers_fixed_PricesRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_fixed_PricesMut_decode(
+    test_numbers_fixed_PricesMut mut,
+    pp_arena *arena,
+    test_numbers_fixed_Prices *value
+) {
+    return pp_decode(&test_numbers_fixed_Prices_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_PricesMut_encode(
+    test_numbers_fixed_PricesMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_PricesMut_set_low(
+    test_numbers_fixed_PricesMut mut,
+    pp_fixed64 value
+) {
+    return pp_mut_set_struct_field(&test_numbers_fixed_Prices_type, mut.data, mut.len, 0, &value);
+}
+
+static inline pp_error test_numbers_fixed_PricesMut_set_high(
+    test_numbers_fixed_PricesMut mut,
+    pp_fixed64 value
+) {
+    return pp_mut_set_struct_field(&test_numbers_fixed_Prices_type, mut.data, mut.len, 1, &value);
+}
+
+extern const pp_type test_numbers_fixed_FixedFields_type;
+
+static inline pp_error test_numbers_fixed_FixedFields_encoded_len(
+    const test_numbers_fixed_FixedFields *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_fixed_FixedFields_type, value, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_encode(
+    const test_numbers_fixed_FixedFields *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_fixed_FixedFields_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_encode_arena(
+    const test_numbers_fixed_FixedFields *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_fixed_FixedFields_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_FixedFields *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedFields_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_compare(
+    const test_numbers_fixed_FixedFields *a,
+    const test_numbers_fixed_FixedFields *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_fixed_FixedFields_type, a, b, order);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_write_json(
+    const test_numbers_fixed_FixedFields *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_fixed_FixedFields_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_write_json_arena(
+    const test_numbers_fixed_FixedFields *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_fixed_FixedFields_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_fixed_FixedFields_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_FixedFields *value
+) {
+    return pp_read_json(&test_numbers_fixed_FixedFields_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedFieldsRef *ref
+) {
+    return pp_ref_new(&test_numbers_fixed_FixedFields_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsRef_decode(
+    test_numbers_fixed_FixedFieldsRef ref,
+    pp_arena *arena,
+    test_numbers_fixed_FixedFields *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedFields_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsRef_encode(
+    test_numbers_fixed_FixedFieldsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_fixed64 test_numbers_fixed_FixedFieldsRef_get_one(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    pp_fixed64 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_fixed128 test_numbers_fixed_FixedFieldsRef_get_two(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    pp_fixed128 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_fixed128 test_numbers_fixed_FixedFieldsRef_get_three(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    pp_fixed128 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_fixed64 test_numbers_fixed_FixedFieldsRef_get_four(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    pp_fixed64 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_Fixed10_2 test_numbers_fixed_FixedFieldsRef_get_five(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    test_Option_Fixed10_2 value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        4,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_Fixed10_2Ref test_numbers_fixed_FixedFieldsRef_get_six(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    test_List_Fixed10_2Ref value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        5,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Array2_Fixed30_10Ref test_numbers_fixed_FixedFieldsRef_get_seven(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    test_Array2_Fixed30_10Ref value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        6,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Set_Fixed5_0Ref test_numbers_fixed_FixedFieldsRef_get_eight(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    test_Set_Fixed5_0Ref value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        7,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Map_Fixed10_2_Fixed20_5Ref test_numbers_fixed_FixedFieldsRef_get_nine(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    test_Map_Fixed10_2_Fixed20_5Ref value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        8,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_numbers_fixed_PricesRef test_numbers_fixed_FixedFieldsRef_get_ten(
+    test_numbers_fixed_FixedFieldsRef ref
+) {
+    test_List_numbers_fixed_PricesRef value;
+    pp_ref_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        ref.data,
+        ref.len,
+        9,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    return pp_buf_new(&test_numbers_fixed_FixedFields_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_from_value(
+    const test_numbers_fixed_FixedFields *value,
+    test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_fixed_FixedFields_type, value, buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_from_ref(
+    test_numbers_fixed_FixedFieldsRef ref,
+    test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_fixed_FixedFieldsRef test_numbers_fixed_FixedFieldsBuf_ref(
+    const test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    test_numbers_fixed_FixedFieldsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_fixed_FixedFieldsMut test_numbers_fixed_FixedFieldsBuf_mut(
+    test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    test_numbers_fixed_FixedFieldsMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_fixed_FixedFieldsBuf_free(test_numbers_fixed_FixedFieldsBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_decode(
+    const test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_arena *arena,
+    test_numbers_fixed_FixedFields *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedFields_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_encode(
+    const test_numbers_fixed_FixedFieldsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_one(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_two(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed128 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_three(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed128 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 2, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_four(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 3, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_five(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 4, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_clear_five(
+    test_numbers_fixed_FixedFieldsBuf *buf
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 4, NULL);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_six(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    const test_List_Fixed10_2 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 5, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_seven(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    const pp_fixed128 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 6, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_eight(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    const test_Set_Fixed5_0 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 7, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_nine(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    const test_Map_Fixed10_2_Fixed20_5 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 8, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsBuf_set_ten(
+    test_numbers_fixed_FixedFieldsBuf *buf,
+    const test_List_numbers_fixed_Prices *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_fixed_FixedFields_type, buf, 9, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedFieldsMut *mut
+) {
+    return pp_mut_new(&test_numbers_fixed_FixedFields_type, bytes, len, mut);
+}
+
+static inline test_numbers_fixed_FixedFieldsRef test_numbers_fixed_FixedFieldsMut_ref(
+    test_numbers_fixed_FixedFieldsMut mut
+) {
+    test_numbers_fixed_FixedFieldsRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_decode(
+    test_numbers_fixed_FixedFieldsMut mut,
+    pp_arena *arena,
+    test_numbers_fixed_FixedFields *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedFields_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_encode(
+    test_numbers_fixed_FixedFieldsMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_one(
+    test_numbers_fixed_FixedFieldsMut mut,
+    pp_fixed64 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_two(
+    test_numbers_fixed_FixedFieldsMut mut,
+    pp_fixed128 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_three(
+    test_numbers_fixed_FixedFieldsMut mut,
+    pp_fixed128 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_four(
+    test_numbers_fixed_FixedFieldsMut mut,
+    pp_fixed64 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_five(
+    test_numbers_fixed_FixedFieldsMut mut,
+    pp_fixed64 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        4,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_clear_five(
+    test_numbers_fixed_FixedFieldsMut mut
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        4,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedFieldsMut_set_seven(
+    test_numbers_fixed_FixedFieldsMut mut,
+    const pp_fixed128 *value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_fixed_FixedFields_type,
+        mut.data,
+        mut.len,
+        6,
+        value
+    );
+}
+
+extern const pp_type test_numbers_fixed_FixedMessage_type;
+
+static inline pp_error test_numbers_fixed_FixedMessage_encoded_len(
+    const test_numbers_fixed_FixedMessage *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_fixed_FixedMessage_type, value, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_encode(
+    const test_numbers_fixed_FixedMessage *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_fixed_FixedMessage_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_encode_arena(
+    const test_numbers_fixed_FixedMessage *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_fixed_FixedMessage_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_FixedMessage *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedMessage_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_compare(
+    const test_numbers_fixed_FixedMessage *a,
+    const test_numbers_fixed_FixedMessage *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_fixed_FixedMessage_type, a, b, order);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_write_json(
+    const test_numbers_fixed_FixedMessage *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_fixed_FixedMessage_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_write_json_arena(
+    const test_numbers_fixed_FixedMessage *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_fixed_FixedMessage_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessage_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_FixedMessage *value
+) {
+    return pp_read_json(&test_numbers_fixed_FixedMessage_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedMessageRef *ref
+) {
+    return pp_ref_new(&test_numbers_fixed_FixedMessage_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageRef_decode(
+    test_numbers_fixed_FixedMessageRef ref,
+    pp_arena *arena,
+    test_numbers_fixed_FixedMessage *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedMessage_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageRef_encode(
+    test_numbers_fixed_FixedMessageRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_Option_Fixed10_2 test_numbers_fixed_FixedMessageRef_get_one(
+    test_numbers_fixed_FixedMessageRef ref
+) {
+    test_Option_Fixed10_2 value;
+    pp_ref_message_field(
+        &test_numbers_fixed_FixedMessage_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_Fixed38_0 test_numbers_fixed_FixedMessageRef_get_two(
+    test_numbers_fixed_FixedMessageRef ref
+) {
+    test_Option_Fixed38_0 value;
+    pp_ref_message_field(
+        &test_numbers_fixed_FixedMessage_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_Map_Fixed10_2_stringRef test_numbers_fixed_FixedMessageRef_get_three(
+    test_numbers_fixed_FixedMessageRef ref
+) {
+    test_Option_Map_Fixed10_2_stringRef value;
+    pp_ref_message_field(
+        &test_numbers_fixed_FixedMessage_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageRef_unknown_fields(
+    test_numbers_fixed_FixedMessageRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(
+        &test_numbers_fixed_FixedMessage_type,
+        ref.data,
+        ref.len,
+        arena,
+        fields
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    return pp_buf_new(&test_numbers_fixed_FixedMessage_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_from_value(
+    const test_numbers_fixed_FixedMessage *value,
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_fixed_FixedMessage_type, value, buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_from_ref(
+    test_numbers_fixed_FixedMessageRef ref,
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_fixed_FixedMessageRef test_numbers_fixed_FixedMessageBuf_ref(
+    const test_numbers_fixed_FixedMessageBuf *buf
+) {
+    test_numbers_fixed_FixedMessageRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_fixed_FixedMessageBuf_free(
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_decode(
+    const test_numbers_fixed_FixedMessageBuf *buf,
+    pp_arena *arena,
+    test_numbers_fixed_FixedMessage *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedMessage_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_encode(
+    const test_numbers_fixed_FixedMessageBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_set_one(
+    test_numbers_fixed_FixedMessageBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_clear_one(
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 1, NULL);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_set_two(
+    test_numbers_fixed_FixedMessageBuf *buf,
+    pp_fixed128 value
+) {
+    return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 2, &value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_clear_two(
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 2, NULL);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_set_three(
+    test_numbers_fixed_FixedMessageBuf *buf,
+    const test_Map_Fixed10_2_string *value
+) {
+    return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 3, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedMessageBuf_clear_three(
+    test_numbers_fixed_FixedMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_fixed_FixedMessage_type, buf, 3, NULL);
+}
+
+extern const pp_type test_numbers_fixed_FixedCase_type;
+
+static inline pp_error test_numbers_fixed_FixedCase_encoded_len(
+    const test_numbers_fixed_FixedCase *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_fixed_FixedCase_type, value, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_encode(
+    const test_numbers_fixed_FixedCase *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_fixed_FixedCase_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_encode_arena(
+    const test_numbers_fixed_FixedCase *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_fixed_FixedCase_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_FixedCase *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedCase_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_compare(
+    const test_numbers_fixed_FixedCase *a,
+    const test_numbers_fixed_FixedCase *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_fixed_FixedCase_type, a, b, order);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_write_json(
+    const test_numbers_fixed_FixedCase *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_fixed_FixedCase_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_write_json_arena(
+    const test_numbers_fixed_FixedCase *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_fixed_FixedCase_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_fixed_FixedCase_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_fixed_FixedCase *value
+) {
+    return pp_read_json(&test_numbers_fixed_FixedCase_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedCaseRef *ref
+) {
+    return pp_ref_new(&test_numbers_fixed_FixedCase_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseRef_decode(
+    test_numbers_fixed_FixedCaseRef ref,
+    pp_arena *arena,
+    test_numbers_fixed_FixedCase *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedCase_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseRef_encode(
+    test_numbers_fixed_FixedCaseRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint16_t test_numbers_fixed_FixedCaseRef_tag(test_numbers_fixed_FixedCaseRef ref) {
+    return pp_ref_variant_tag(ref.data, ref.len);
+}
+
+static inline bool test_numbers_fixed_FixedCaseRef_get_small(
+    test_numbers_fixed_FixedCaseRef ref,
+    pp_fixed64 *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_fixed_FixedCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_fixed_FixedCase_Small,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_fixed_FixedCaseRef_get_large(
+    test_numbers_fixed_FixedCaseRef ref,
+    pp_fixed128 *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_fixed_FixedCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_fixed_FixedCase_Large,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_fixed_FixedCaseRef_unknown(
+    test_numbers_fixed_FixedCaseRef ref,
+    pp_bytes *value
+) {
+    return pp_ref_variant_unknown(&test_numbers_fixed_FixedCase_type, ref.data, ref.len, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_fixed_FixedCaseBuf *buf
+) {
+    return pp_buf_new(&test_numbers_fixed_FixedCase_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_from_value(
+    const test_numbers_fixed_FixedCase *value,
+    test_numbers_fixed_FixedCaseBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_fixed_FixedCase_type, value, buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_from_ref(
+    test_numbers_fixed_FixedCaseRef ref,
+    test_numbers_fixed_FixedCaseBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_fixed_FixedCaseRef test_numbers_fixed_FixedCaseBuf_ref(
+    const test_numbers_fixed_FixedCaseBuf *buf
+) {
+    test_numbers_fixed_FixedCaseRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_fixed_FixedCaseBuf_free(test_numbers_fixed_FixedCaseBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_decode(
+    const test_numbers_fixed_FixedCaseBuf *buf,
+    pp_arena *arena,
+    test_numbers_fixed_FixedCase *value
+) {
+    return pp_decode(&test_numbers_fixed_FixedCase_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_encode(
+    const test_numbers_fixed_FixedCaseBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_set_small(
+    test_numbers_fixed_FixedCaseBuf *buf,
+    pp_fixed64 value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_fixed_FixedCase_type,
+        buf,
+        test_numbers_fixed_FixedCase_Small,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_fixed_FixedCaseBuf_set_large(
+    test_numbers_fixed_FixedCaseBuf *buf,
+    pp_fixed128 value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_fixed_FixedCase_type,
+        buf,
+        test_numbers_fixed_FixedCase_Large,
+        &value
+    );
+}
+
+extern const pp_type test_numbers_floats_Halves_type;
+
+static inline pp_error test_numbers_floats_Halves_encoded_len(
+    const test_numbers_floats_Halves *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_floats_Halves_type, value, len);
+}
+
+static inline pp_error test_numbers_floats_Halves_encode(
+    const test_numbers_floats_Halves *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_floats_Halves_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_Halves_encode_arena(
+    const test_numbers_floats_Halves *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_floats_Halves_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_floats_Halves_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_Halves *value
+) {
+    return pp_decode(&test_numbers_floats_Halves_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_Halves_compare(
+    const test_numbers_floats_Halves *a,
+    const test_numbers_floats_Halves *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_floats_Halves_type, a, b, order);
+}
+
+static inline pp_error test_numbers_floats_Halves_write_json(
+    const test_numbers_floats_Halves *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_floats_Halves_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_Halves_write_json_arena(
+    const test_numbers_floats_Halves *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_floats_Halves_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_floats_Halves_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_Halves *value
+) {
+    return pp_read_json(&test_numbers_floats_Halves_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_HalvesRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_HalvesRef *ref
+) {
+    return pp_ref_new(&test_numbers_floats_Halves_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_floats_HalvesRef_decode(
+    test_numbers_floats_HalvesRef ref,
+    pp_arena *arena,
+    test_numbers_floats_Halves *value
+) {
+    return pp_decode(&test_numbers_floats_Halves_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_HalvesRef_encode(
+    test_numbers_floats_HalvesRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_f16 test_numbers_floats_HalvesRef_get_a(test_numbers_floats_HalvesRef ref) {
+    pp_f16 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_Halves_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_f16 test_numbers_floats_HalvesRef_get_b(test_numbers_floats_HalvesRef ref) {
+    pp_f16 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_Halves_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_HalvesBuf *buf
+) {
+    return pp_buf_new(&test_numbers_floats_Halves_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_from_value(
+    const test_numbers_floats_Halves *value,
+    test_numbers_floats_HalvesBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_floats_Halves_type, value, buf);
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_from_ref(
+    test_numbers_floats_HalvesRef ref,
+    test_numbers_floats_HalvesBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_floats_HalvesRef test_numbers_floats_HalvesBuf_ref(
+    const test_numbers_floats_HalvesBuf *buf
+) {
+    test_numbers_floats_HalvesRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_floats_HalvesMut test_numbers_floats_HalvesBuf_mut(
+    test_numbers_floats_HalvesBuf *buf
+) {
+    test_numbers_floats_HalvesMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_floats_HalvesBuf_free(test_numbers_floats_HalvesBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_decode(
+    const test_numbers_floats_HalvesBuf *buf,
+    pp_arena *arena,
+    test_numbers_floats_Halves *value
+) {
+    return pp_decode(&test_numbers_floats_Halves_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_encode(
+    const test_numbers_floats_HalvesBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_set_a(
+    test_numbers_floats_HalvesBuf *buf,
+    pp_f16 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_Halves_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_floats_HalvesBuf_set_b(
+    test_numbers_floats_HalvesBuf *buf,
+    pp_f16 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_Halves_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_floats_HalvesMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_HalvesMut *mut
+) {
+    return pp_mut_new(&test_numbers_floats_Halves_type, bytes, len, mut);
+}
+
+static inline test_numbers_floats_HalvesRef test_numbers_floats_HalvesMut_ref(
+    test_numbers_floats_HalvesMut mut
+) {
+    test_numbers_floats_HalvesRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_floats_HalvesMut_decode(
+    test_numbers_floats_HalvesMut mut,
+    pp_arena *arena,
+    test_numbers_floats_Halves *value
+) {
+    return pp_decode(&test_numbers_floats_Halves_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_HalvesMut_encode(
+    test_numbers_floats_HalvesMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_HalvesMut_set_a(
+    test_numbers_floats_HalvesMut mut,
+    pp_f16 value
+) {
+    return pp_mut_set_struct_field(&test_numbers_floats_Halves_type, mut.data, mut.len, 0, &value);
+}
+
+static inline pp_error test_numbers_floats_HalvesMut_set_b(
+    test_numbers_floats_HalvesMut mut,
+    pp_f16 value
+) {
+    return pp_mut_set_struct_field(&test_numbers_floats_Halves_type, mut.data, mut.len, 1, &value);
+}
+
+extern const pp_type test_numbers_floats_Quads_type;
+
+static inline pp_error test_numbers_floats_Quads_encoded_len(
+    const test_numbers_floats_Quads *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_floats_Quads_type, value, len);
+}
+
+static inline pp_error test_numbers_floats_Quads_encode(
+    const test_numbers_floats_Quads *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_floats_Quads_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_Quads_encode_arena(
+    const test_numbers_floats_Quads *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_floats_Quads_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_floats_Quads_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_Quads *value
+) {
+    return pp_decode(&test_numbers_floats_Quads_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_Quads_compare(
+    const test_numbers_floats_Quads *a,
+    const test_numbers_floats_Quads *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_floats_Quads_type, a, b, order);
+}
+
+static inline pp_error test_numbers_floats_Quads_write_json(
+    const test_numbers_floats_Quads *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_floats_Quads_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_Quads_write_json_arena(
+    const test_numbers_floats_Quads *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_floats_Quads_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_floats_Quads_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_Quads *value
+) {
+    return pp_read_json(&test_numbers_floats_Quads_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_QuadsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_QuadsRef *ref
+) {
+    return pp_ref_new(&test_numbers_floats_Quads_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_floats_QuadsRef_decode(
+    test_numbers_floats_QuadsRef ref,
+    pp_arena *arena,
+    test_numbers_floats_Quads *value
+) {
+    return pp_decode(&test_numbers_floats_Quads_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_QuadsRef_encode(
+    test_numbers_floats_QuadsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_f128 test_numbers_floats_QuadsRef_get_a(test_numbers_floats_QuadsRef ref) {
+    pp_f128 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_Quads_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_f128 test_numbers_floats_QuadsRef_get_b(test_numbers_floats_QuadsRef ref) {
+    pp_f128 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_Quads_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_QuadsBuf *buf
+) {
+    return pp_buf_new(&test_numbers_floats_Quads_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_from_value(
+    const test_numbers_floats_Quads *value,
+    test_numbers_floats_QuadsBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_floats_Quads_type, value, buf);
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_from_ref(
+    test_numbers_floats_QuadsRef ref,
+    test_numbers_floats_QuadsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_floats_QuadsRef test_numbers_floats_QuadsBuf_ref(
+    const test_numbers_floats_QuadsBuf *buf
+) {
+    test_numbers_floats_QuadsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_floats_QuadsMut test_numbers_floats_QuadsBuf_mut(
+    test_numbers_floats_QuadsBuf *buf
+) {
+    test_numbers_floats_QuadsMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_floats_QuadsBuf_free(test_numbers_floats_QuadsBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_decode(
+    const test_numbers_floats_QuadsBuf *buf,
+    pp_arena *arena,
+    test_numbers_floats_Quads *value
+) {
+    return pp_decode(&test_numbers_floats_Quads_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_encode(
+    const test_numbers_floats_QuadsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_set_a(
+    test_numbers_floats_QuadsBuf *buf,
+    pp_f128 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_Quads_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_floats_QuadsBuf_set_b(
+    test_numbers_floats_QuadsBuf *buf,
+    pp_f128 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_Quads_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_floats_QuadsMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_QuadsMut *mut
+) {
+    return pp_mut_new(&test_numbers_floats_Quads_type, bytes, len, mut);
+}
+
+static inline test_numbers_floats_QuadsRef test_numbers_floats_QuadsMut_ref(
+    test_numbers_floats_QuadsMut mut
+) {
+    test_numbers_floats_QuadsRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_floats_QuadsMut_decode(
+    test_numbers_floats_QuadsMut mut,
+    pp_arena *arena,
+    test_numbers_floats_Quads *value
+) {
+    return pp_decode(&test_numbers_floats_Quads_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_QuadsMut_encode(
+    test_numbers_floats_QuadsMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_QuadsMut_set_a(
+    test_numbers_floats_QuadsMut mut,
+    pp_f128 value
+) {
+    return pp_mut_set_struct_field(&test_numbers_floats_Quads_type, mut.data, mut.len, 0, &value);
+}
+
+static inline pp_error test_numbers_floats_QuadsMut_set_b(
+    test_numbers_floats_QuadsMut mut,
+    pp_f128 value
+) {
+    return pp_mut_set_struct_field(&test_numbers_floats_Quads_type, mut.data, mut.len, 1, &value);
+}
+
+extern const pp_type test_numbers_floats_FloatFields_type;
+
+static inline pp_error test_numbers_floats_FloatFields_encoded_len(
+    const test_numbers_floats_FloatFields *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_floats_FloatFields_type, value, len);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_encode(
+    const test_numbers_floats_FloatFields *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_floats_FloatFields_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_encode_arena(
+    const test_numbers_floats_FloatFields *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_floats_FloatFields_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_FloatFields *value
+) {
+    return pp_decode(&test_numbers_floats_FloatFields_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_compare(
+    const test_numbers_floats_FloatFields *a,
+    const test_numbers_floats_FloatFields *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_floats_FloatFields_type, a, b, order);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_write_json(
+    const test_numbers_floats_FloatFields *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_floats_FloatFields_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_write_json_arena(
+    const test_numbers_floats_FloatFields *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_floats_FloatFields_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_floats_FloatFields_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_FloatFields *value
+) {
+    return pp_read_json(&test_numbers_floats_FloatFields_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatFieldsRef *ref
+) {
+    return pp_ref_new(&test_numbers_floats_FloatFields_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsRef_decode(
+    test_numbers_floats_FloatFieldsRef ref,
+    pp_arena *arena,
+    test_numbers_floats_FloatFields *value
+) {
+    return pp_decode(&test_numbers_floats_FloatFields_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsRef_encode(
+    test_numbers_floats_FloatFieldsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_f16 test_numbers_floats_FloatFieldsRef_get_one(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    pp_f16 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_f128 test_numbers_floats_FloatFieldsRef_get_two(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    pp_f128 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_f16 test_numbers_floats_FloatFieldsRef_get_three(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_Option_f16 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_f128 test_numbers_floats_FloatFieldsRef_get_four(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_Option_f128 value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_f16Ref test_numbers_floats_FloatFieldsRef_get_five(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_List_f16Ref value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        4,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Array2_f128Ref test_numbers_floats_FloatFieldsRef_get_six(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_Array2_f128Ref value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        5,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Set_f16Ref test_numbers_floats_FloatFieldsRef_get_seven(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_Set_f16Ref value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        6,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Map_f128_f16Ref test_numbers_floats_FloatFieldsRef_get_eight(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_Map_f128_f16Ref value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        7,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_numbers_floats_HalvesRef test_numbers_floats_FloatFieldsRef_get_nine(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_List_numbers_floats_HalvesRef value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        8,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_numbers_floats_QuadsRef test_numbers_floats_FloatFieldsRef_get_ten(
+    test_numbers_floats_FloatFieldsRef ref
+) {
+    test_List_numbers_floats_QuadsRef value;
+    pp_ref_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        ref.data,
+        ref.len,
+        9,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    return pp_buf_new(&test_numbers_floats_FloatFields_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_from_value(
+    const test_numbers_floats_FloatFields *value,
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_floats_FloatFields_type, value, buf);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_from_ref(
+    test_numbers_floats_FloatFieldsRef ref,
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_floats_FloatFieldsRef test_numbers_floats_FloatFieldsBuf_ref(
+    const test_numbers_floats_FloatFieldsBuf *buf
+) {
+    test_numbers_floats_FloatFieldsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_floats_FloatFieldsMut test_numbers_floats_FloatFieldsBuf_mut(
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    test_numbers_floats_FloatFieldsMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_floats_FloatFieldsBuf_free(
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_decode(
+    const test_numbers_floats_FloatFieldsBuf *buf,
+    pp_arena *arena,
+    test_numbers_floats_FloatFields *value
+) {
+    return pp_decode(&test_numbers_floats_FloatFields_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_encode(
+    const test_numbers_floats_FloatFieldsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_one(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f16 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_two(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f128 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_three(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f16 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 2, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_clear_three(
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 2, NULL);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_four(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    pp_f128 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 3, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_clear_four(
+    test_numbers_floats_FloatFieldsBuf *buf
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 3, NULL);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_five(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    const test_List_f16 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 4, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_six(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    const pp_f128 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 5, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_seven(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    const test_Set_f16 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 6, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_eight(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    const test_Map_f128_f16 *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 7, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_nine(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    const test_List_numbers_floats_Halves *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 8, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsBuf_set_ten(
+    test_numbers_floats_FloatFieldsBuf *buf,
+    const test_List_numbers_floats_Quads *value
+) {
+    return pp_buf_set_struct_field(&test_numbers_floats_FloatFields_type, buf, 9, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatFieldsMut *mut
+) {
+    return pp_mut_new(&test_numbers_floats_FloatFields_type, bytes, len, mut);
+}
+
+static inline test_numbers_floats_FloatFieldsRef test_numbers_floats_FloatFieldsMut_ref(
+    test_numbers_floats_FloatFieldsMut mut
+) {
+    test_numbers_floats_FloatFieldsRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_decode(
+    test_numbers_floats_FloatFieldsMut mut,
+    pp_arena *arena,
+    test_numbers_floats_FloatFields *value
+) {
+    return pp_decode(&test_numbers_floats_FloatFields_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_encode(
+    test_numbers_floats_FloatFieldsMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_set_one(
+    test_numbers_floats_FloatFieldsMut mut,
+    pp_f16 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_set_two(
+    test_numbers_floats_FloatFieldsMut mut,
+    pp_f128 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_set_three(
+    test_numbers_floats_FloatFieldsMut mut,
+    pp_f16 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_clear_three(
+    test_numbers_floats_FloatFieldsMut mut
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        2,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_set_four(
+    test_numbers_floats_FloatFieldsMut mut,
+    pp_f128 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_clear_four(
+    test_numbers_floats_FloatFieldsMut mut
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatFieldsMut_set_six(
+    test_numbers_floats_FloatFieldsMut mut,
+    const pp_f128 *value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_floats_FloatFields_type,
+        mut.data,
+        mut.len,
+        5,
+        value
+    );
+}
+
+extern const pp_type test_numbers_floats_FloatMessage_type;
+
+static inline pp_error test_numbers_floats_FloatMessage_encoded_len(
+    const test_numbers_floats_FloatMessage *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_floats_FloatMessage_type, value, len);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_encode(
+    const test_numbers_floats_FloatMessage *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_floats_FloatMessage_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_encode_arena(
+    const test_numbers_floats_FloatMessage *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_floats_FloatMessage_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_FloatMessage *value
+) {
+    return pp_decode(&test_numbers_floats_FloatMessage_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_compare(
+    const test_numbers_floats_FloatMessage *a,
+    const test_numbers_floats_FloatMessage *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_floats_FloatMessage_type, a, b, order);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_write_json(
+    const test_numbers_floats_FloatMessage *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_floats_FloatMessage_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_write_json_arena(
+    const test_numbers_floats_FloatMessage *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_floats_FloatMessage_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_floats_FloatMessage_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_FloatMessage *value
+) {
+    return pp_read_json(&test_numbers_floats_FloatMessage_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatMessageRef *ref
+) {
+    return pp_ref_new(&test_numbers_floats_FloatMessage_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageRef_decode(
+    test_numbers_floats_FloatMessageRef ref,
+    pp_arena *arena,
+    test_numbers_floats_FloatMessage *value
+) {
+    return pp_decode(&test_numbers_floats_FloatMessage_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageRef_encode(
+    test_numbers_floats_FloatMessageRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_Option_f16 test_numbers_floats_FloatMessageRef_get_one(
+    test_numbers_floats_FloatMessageRef ref
+) {
+    test_Option_f16 value;
+    pp_ref_message_field(
+        &test_numbers_floats_FloatMessage_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_f128 test_numbers_floats_FloatMessageRef_get_two(
+    test_numbers_floats_FloatMessageRef ref
+) {
+    test_Option_f128 value;
+    pp_ref_message_field(
+        &test_numbers_floats_FloatMessage_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_List_f128Ref test_numbers_floats_FloatMessageRef_get_three(
+    test_numbers_floats_FloatMessageRef ref
+) {
+    test_Option_List_f128Ref value;
+    pp_ref_message_field(
+        &test_numbers_floats_FloatMessage_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_floats_FloatMessageRef_unknown_fields(
+    test_numbers_floats_FloatMessageRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(
+        &test_numbers_floats_FloatMessage_type,
+        ref.data,
+        ref.len,
+        arena,
+        fields
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    return pp_buf_new(&test_numbers_floats_FloatMessage_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_from_value(
+    const test_numbers_floats_FloatMessage *value,
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_floats_FloatMessage_type, value, buf);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_from_ref(
+    test_numbers_floats_FloatMessageRef ref,
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_floats_FloatMessageRef test_numbers_floats_FloatMessageBuf_ref(
+    const test_numbers_floats_FloatMessageBuf *buf
+) {
+    test_numbers_floats_FloatMessageRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_floats_FloatMessageBuf_free(
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_decode(
+    const test_numbers_floats_FloatMessageBuf *buf,
+    pp_arena *arena,
+    test_numbers_floats_FloatMessage *value
+) {
+    return pp_decode(&test_numbers_floats_FloatMessage_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_encode(
+    const test_numbers_floats_FloatMessageBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_set_one(
+    test_numbers_floats_FloatMessageBuf *buf,
+    pp_f16 value
+) {
+    return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_clear_one(
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 1, NULL);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_set_two(
+    test_numbers_floats_FloatMessageBuf *buf,
+    pp_f128 value
+) {
+    return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 2, &value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_clear_two(
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 2, NULL);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_set_three(
+    test_numbers_floats_FloatMessageBuf *buf,
+    const test_List_f128 *value
+) {
+    return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 3, value);
+}
+
+static inline pp_error test_numbers_floats_FloatMessageBuf_clear_three(
+    test_numbers_floats_FloatMessageBuf *buf
+) {
+    return pp_buf_set_message_field(&test_numbers_floats_FloatMessage_type, buf, 3, NULL);
+}
+
+extern const pp_type test_numbers_floats_FloatCase_type;
+
+static inline pp_error test_numbers_floats_FloatCase_encoded_len(
+    const test_numbers_floats_FloatCase *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_floats_FloatCase_type, value, len);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_encode(
+    const test_numbers_floats_FloatCase *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_floats_FloatCase_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_encode_arena(
+    const test_numbers_floats_FloatCase *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_floats_FloatCase_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_FloatCase *value
+) {
+    return pp_decode(&test_numbers_floats_FloatCase_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_compare(
+    const test_numbers_floats_FloatCase *a,
+    const test_numbers_floats_FloatCase *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_floats_FloatCase_type, a, b, order);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_write_json(
+    const test_numbers_floats_FloatCase *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_floats_FloatCase_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_write_json_arena(
+    const test_numbers_floats_FloatCase *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_floats_FloatCase_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_floats_FloatCase_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_floats_FloatCase *value
+) {
+    return pp_read_json(&test_numbers_floats_FloatCase_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatCaseRef *ref
+) {
+    return pp_ref_new(&test_numbers_floats_FloatCase_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseRef_decode(
+    test_numbers_floats_FloatCaseRef ref,
+    pp_arena *arena,
+    test_numbers_floats_FloatCase *value
+) {
+    return pp_decode(&test_numbers_floats_FloatCase_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseRef_encode(
+    test_numbers_floats_FloatCaseRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint16_t test_numbers_floats_FloatCaseRef_tag(test_numbers_floats_FloatCaseRef ref) {
+    return pp_ref_variant_tag(ref.data, ref.len);
+}
+
+static inline bool test_numbers_floats_FloatCaseRef_get_half(
+    test_numbers_floats_FloatCaseRef ref,
+    pp_f16 *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_floats_FloatCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_floats_FloatCase_Half,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_floats_FloatCaseRef_get_quad(
+    test_numbers_floats_FloatCaseRef ref,
+    pp_f128 *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_floats_FloatCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_floats_FloatCase_Quad,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_floats_FloatCaseRef_unknown(
+    test_numbers_floats_FloatCaseRef ref,
+    pp_bytes *value
+) {
+    return pp_ref_variant_unknown(&test_numbers_floats_FloatCase_type, ref.data, ref.len, value);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_floats_FloatCaseBuf *buf
+) {
+    return pp_buf_new(&test_numbers_floats_FloatCase_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_from_value(
+    const test_numbers_floats_FloatCase *value,
+    test_numbers_floats_FloatCaseBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_floats_FloatCase_type, value, buf);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_from_ref(
+    test_numbers_floats_FloatCaseRef ref,
+    test_numbers_floats_FloatCaseBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_floats_FloatCaseRef test_numbers_floats_FloatCaseBuf_ref(
+    const test_numbers_floats_FloatCaseBuf *buf
+) {
+    test_numbers_floats_FloatCaseRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_floats_FloatCaseBuf_free(test_numbers_floats_FloatCaseBuf *buf) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_decode(
+    const test_numbers_floats_FloatCaseBuf *buf,
+    pp_arena *arena,
+    test_numbers_floats_FloatCase *value
+) {
+    return pp_decode(&test_numbers_floats_FloatCase_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_encode(
+    const test_numbers_floats_FloatCaseBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_set_half(
+    test_numbers_floats_FloatCaseBuf *buf,
+    pp_f16 value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_floats_FloatCase_type,
+        buf,
+        test_numbers_floats_FloatCase_Half,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_floats_FloatCaseBuf_set_quad(
+    test_numbers_floats_FloatCaseBuf *buf,
+    pp_f128 value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_floats_FloatCase_type,
+        buf,
+        test_numbers_floats_FloatCase_Quad,
+        &value
+    );
+}
+
+extern const pp_type test_numbers_probabilities_Odds_type;
+
+static inline pp_error test_numbers_probabilities_Odds_encoded_len(
+    const test_numbers_probabilities_Odds *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_probabilities_Odds_type, value, len);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_encode(
+    const test_numbers_probabilities_Odds *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(&test_numbers_probabilities_Odds_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_encode_arena(
+    const test_numbers_probabilities_Odds *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_probabilities_Odds_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_Odds *value
+) {
+    return pp_decode(&test_numbers_probabilities_Odds_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_compare(
+    const test_numbers_probabilities_Odds *a,
+    const test_numbers_probabilities_Odds *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_probabilities_Odds_type, a, b, order);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_write_json(
+    const test_numbers_probabilities_Odds *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(&test_numbers_probabilities_Odds_type, value, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_write_json_arena(
+    const test_numbers_probabilities_Odds *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(&test_numbers_probabilities_Odds_type, value, arena, json);
+}
+
+static inline pp_error test_numbers_probabilities_Odds_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_Odds *value
+) {
+    return pp_read_json(&test_numbers_probabilities_Odds_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_OddsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_OddsRef *ref
+) {
+    return pp_ref_new(&test_numbers_probabilities_Odds_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_probabilities_OddsRef_decode(
+    test_numbers_probabilities_OddsRef ref,
+    pp_arena *arena,
+    test_numbers_probabilities_Odds *value
+) {
+    return pp_decode(&test_numbers_probabilities_Odds_type, ref.data, ref.len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_OddsRef_encode(
+    test_numbers_probabilities_OddsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_p16 test_numbers_probabilities_OddsRef_get_win(
+    test_numbers_probabilities_OddsRef ref
+) {
+    pp_p16 value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_Odds_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_p16 test_numbers_probabilities_OddsRef_get_loss(
+    test_numbers_probabilities_OddsRef ref
+) {
+    pp_p16 value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_Odds_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_OddsBuf *buf
+) {
+    return pp_buf_new(&test_numbers_probabilities_Odds_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_from_value(
+    const test_numbers_probabilities_Odds *value,
+    test_numbers_probabilities_OddsBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_probabilities_Odds_type, value, buf);
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_from_ref(
+    test_numbers_probabilities_OddsRef ref,
+    test_numbers_probabilities_OddsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_probabilities_OddsRef test_numbers_probabilities_OddsBuf_ref(
+    const test_numbers_probabilities_OddsBuf *buf
+) {
+    test_numbers_probabilities_OddsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_probabilities_OddsMut test_numbers_probabilities_OddsBuf_mut(
+    test_numbers_probabilities_OddsBuf *buf
+) {
+    test_numbers_probabilities_OddsMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_probabilities_OddsBuf_free(
+    test_numbers_probabilities_OddsBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_decode(
+    const test_numbers_probabilities_OddsBuf *buf,
+    pp_arena *arena,
+    test_numbers_probabilities_Odds *value
+) {
+    return pp_decode(&test_numbers_probabilities_Odds_type, buf->data, buf->len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_encode(
+    const test_numbers_probabilities_OddsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_set_win(
+    test_numbers_probabilities_OddsBuf *buf,
+    pp_p16 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_probabilities_Odds_type, buf, 0, &value);
+}
+
+static inline pp_error test_numbers_probabilities_OddsBuf_set_loss(
+    test_numbers_probabilities_OddsBuf *buf,
+    pp_p16 value
+) {
+    return pp_buf_set_struct_field(&test_numbers_probabilities_Odds_type, buf, 1, &value);
+}
+
+static inline pp_error test_numbers_probabilities_OddsMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_OddsMut *mut
+) {
+    return pp_mut_new(&test_numbers_probabilities_Odds_type, bytes, len, mut);
+}
+
+static inline test_numbers_probabilities_OddsRef test_numbers_probabilities_OddsMut_ref(
+    test_numbers_probabilities_OddsMut mut
+) {
+    test_numbers_probabilities_OddsRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_probabilities_OddsMut_decode(
+    test_numbers_probabilities_OddsMut mut,
+    pp_arena *arena,
+    test_numbers_probabilities_Odds *value
+) {
+    return pp_decode(&test_numbers_probabilities_Odds_type, mut.data, mut.len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_OddsMut_encode(
+    test_numbers_probabilities_OddsMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_OddsMut_set_win(
+    test_numbers_probabilities_OddsMut mut,
+    pp_p16 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_Odds_type,
+        mut.data,
+        mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_OddsMut_set_loss(
+    test_numbers_probabilities_OddsMut mut,
+    pp_p16 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_Odds_type,
+        mut.data,
+        mut.len,
+        1,
+        &value
+    );
+}
+
+extern const pp_type test_numbers_probabilities_ProbabilityFields_type;
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_encoded_len(
+    const test_numbers_probabilities_ProbabilityFields *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_probabilities_ProbabilityFields_type, value, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_encode(
+    const test_numbers_probabilities_ProbabilityFields *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        value,
+        buffer,
+        capacity,
+        len
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_encode_arena(
+    const test_numbers_probabilities_ProbabilityFields *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_probabilities_ProbabilityFields_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityFields *value
+) {
+    return pp_decode(&test_numbers_probabilities_ProbabilityFields_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_compare(
+    const test_numbers_probabilities_ProbabilityFields *a,
+    const test_numbers_probabilities_ProbabilityFields *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_probabilities_ProbabilityFields_type, a, b, order);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_write_json(
+    const test_numbers_probabilities_ProbabilityFields *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        value,
+        buffer,
+        capacity,
+        len
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_write_json_arena(
+    const test_numbers_probabilities_ProbabilityFields *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        value,
+        arena,
+        json
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFields_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityFields *value
+) {
+    return pp_read_json(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        json,
+        len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityFieldsRef *ref
+) {
+    return pp_ref_new(&test_numbers_probabilities_ProbabilityFields_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsRef_decode(
+    test_numbers_probabilities_ProbabilityFieldsRef ref,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityFields *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsRef_encode(
+    test_numbers_probabilities_ProbabilityFieldsRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline pp_p8 test_numbers_probabilities_ProbabilityFieldsRef_get_one(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    pp_p8 value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        0,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_p16 test_numbers_probabilities_ProbabilityFieldsRef_get_two(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    pp_p16 value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_p32 test_numbers_probabilities_ProbabilityFieldsRef_get_three(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    pp_p32 value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_p8 test_numbers_probabilities_ProbabilityFieldsRef_get_four(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    test_Option_p8 value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        3,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_p32Ref test_numbers_probabilities_ProbabilityFieldsRef_get_five(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    test_List_p32Ref value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        4,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Array3_p16Ref test_numbers_probabilities_ProbabilityFieldsRef_get_six(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    test_Array3_p16Ref value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        5,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Map_p8_p32Ref test_numbers_probabilities_ProbabilityFieldsRef_get_seven(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    test_Map_p8_p32Ref value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        6,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_List_numbers_probabilities_OddsRef
+test_numbers_probabilities_ProbabilityFieldsRef_get_eight(
+    test_numbers_probabilities_ProbabilityFieldsRef ref
+) {
+    test_List_numbers_probabilities_OddsRef value;
+    pp_ref_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        ref.data,
+        ref.len,
+        7,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    return pp_buf_new(&test_numbers_probabilities_ProbabilityFields_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_from_value(
+    const test_numbers_probabilities_ProbabilityFields *value,
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_probabilities_ProbabilityFields_type, value, buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_from_ref(
+    test_numbers_probabilities_ProbabilityFieldsRef ref,
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_probabilities_ProbabilityFieldsRef
+test_numbers_probabilities_ProbabilityFieldsBuf_ref(
+    const test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    test_numbers_probabilities_ProbabilityFieldsRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline test_numbers_probabilities_ProbabilityFieldsMut
+test_numbers_probabilities_ProbabilityFieldsBuf_mut(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    test_numbers_probabilities_ProbabilityFieldsMut form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_probabilities_ProbabilityFieldsBuf_free(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_decode(
+    const test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityFields *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf->data,
+        buf->len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_encode(
+    const test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_one(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_p8 value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_two(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_p16 value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_three(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_p32 value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_four(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    pp_p8 value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_clear_four(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_five(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    const test_List_p32 *value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        4,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_six(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    const pp_p16 *value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        5,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_seven(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    const test_Map_p8_p32 *value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        6,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsBuf_set_eight(
+    test_numbers_probabilities_ProbabilityFieldsBuf *buf,
+    const test_List_numbers_probabilities_Odds *value
+) {
+    return pp_buf_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        buf,
+        7,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_new(
+    uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityFieldsMut *mut
+) {
+    return pp_mut_new(&test_numbers_probabilities_ProbabilityFields_type, bytes, len, mut);
+}
+
+static inline test_numbers_probabilities_ProbabilityFieldsRef
+test_numbers_probabilities_ProbabilityFieldsMut_ref(
+    test_numbers_probabilities_ProbabilityFieldsMut mut
+) {
+    test_numbers_probabilities_ProbabilityFieldsRef form;
+    form.data = mut.data;
+    form.len = mut.len;
+    return form;
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_decode(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityFields *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_encode(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(mut.data, mut.len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_one(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    pp_p8 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        0,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_two(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    pp_p16 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_three(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    pp_p32 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_four(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    pp_p8 value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        3,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_clear_four(
+    test_numbers_probabilities_ProbabilityFieldsMut mut
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        3,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityFieldsMut_set_six(
+    test_numbers_probabilities_ProbabilityFieldsMut mut,
+    const pp_p16 *value
+) {
+    return pp_mut_set_struct_field(
+        &test_numbers_probabilities_ProbabilityFields_type,
+        mut.data,
+        mut.len,
+        5,
+        value
+    );
+}
+
+extern const pp_type test_numbers_probabilities_ProbabilityMessage_type;
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_encoded_len(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_probabilities_ProbabilityMessage_type, value, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_encode(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        value,
+        buffer,
+        capacity,
+        len
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_encode_arena(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        value,
+        arena,
+        bytes
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityMessage *value
+) {
+    return pp_decode(&test_numbers_probabilities_ProbabilityMessage_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_compare(
+    const test_numbers_probabilities_ProbabilityMessage *a,
+    const test_numbers_probabilities_ProbabilityMessage *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_probabilities_ProbabilityMessage_type, a, b, order);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_write_json(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        value,
+        buffer,
+        capacity,
+        len
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_write_json_arena(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        value,
+        arena,
+        json
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessage_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityMessage *value
+) {
+    return pp_read_json(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        json,
+        len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityMessageRef *ref
+) {
+    return pp_ref_new(&test_numbers_probabilities_ProbabilityMessage_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageRef_decode(
+    test_numbers_probabilities_ProbabilityMessageRef ref,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityMessage *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        ref.data,
+        ref.len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageRef_encode(
+    test_numbers_probabilities_ProbabilityMessageRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline test_Option_p8 test_numbers_probabilities_ProbabilityMessageRef_get_one(
+    test_numbers_probabilities_ProbabilityMessageRef ref
+) {
+    test_Option_p8 value;
+    pp_ref_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        ref.data,
+        ref.len,
+        1,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline test_Option_p32 test_numbers_probabilities_ProbabilityMessageRef_get_two(
+    test_numbers_probabilities_ProbabilityMessageRef ref
+) {
+    test_Option_p32 value;
+    pp_ref_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        ref.data,
+        ref.len,
+        2,
+        &value,
+        sizeof value
+    );
+    return value;
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageRef_unknown_fields(
+    test_numbers_probabilities_ProbabilityMessageRef ref,
+    pp_arena *arena,
+    pp_unknown_fields *fields
+) {
+    return pp_ref_unknown_fields(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        ref.data,
+        ref.len,
+        arena,
+        fields
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    return pp_buf_new(&test_numbers_probabilities_ProbabilityMessage_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_from_value(
+    const test_numbers_probabilities_ProbabilityMessage *value,
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_probabilities_ProbabilityMessage_type, value, buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_from_ref(
+    test_numbers_probabilities_ProbabilityMessageRef ref,
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_probabilities_ProbabilityMessageRef
+test_numbers_probabilities_ProbabilityMessageBuf_ref(
+    const test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    test_numbers_probabilities_ProbabilityMessageRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_probabilities_ProbabilityMessageBuf_free(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_decode(
+    const test_numbers_probabilities_ProbabilityMessageBuf *buf,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityMessage *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        buf->data,
+        buf->len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_encode(
+    const test_numbers_probabilities_ProbabilityMessageBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_set_one(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf,
+    pp_p8 value
+) {
+    return pp_buf_set_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        buf,
+        1,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_clear_one(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    return pp_buf_set_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        buf,
+        1,
+        NULL
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_set_two(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf,
+    pp_p32 value
+) {
+    return pp_buf_set_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        buf,
+        2,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityMessageBuf_clear_two(
+    test_numbers_probabilities_ProbabilityMessageBuf *buf
+) {
+    return pp_buf_set_message_field(
+        &test_numbers_probabilities_ProbabilityMessage_type,
+        buf,
+        2,
+        NULL
+    );
+}
+
+extern const pp_type test_numbers_probabilities_ProbabilityCase_type;
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_encoded_len(
+    const test_numbers_probabilities_ProbabilityCase *value,
+    size_t *len
+) {
+    return pp_encoded_len(&test_numbers_probabilities_ProbabilityCase_type, value, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_encode(
+    const test_numbers_probabilities_ProbabilityCase *value,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_encode(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        value,
+        buffer,
+        capacity,
+        len
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_encode_arena(
+    const test_numbers_probabilities_ProbabilityCase *value,
+    pp_arena *arena,
+    pp_bytes *bytes
+) {
+    return pp_encode_arena(&test_numbers_probabilities_ProbabilityCase_type, value, arena, bytes);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_decode(
+    const uint8_t *bytes,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityCase *value
+) {
+    return pp_decode(&test_numbers_probabilities_ProbabilityCase_type, bytes, len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_compare(
+    const test_numbers_probabilities_ProbabilityCase *a,
+    const test_numbers_probabilities_ProbabilityCase *b,
+    int *order
+) {
+    return pp_compare(&test_numbers_probabilities_ProbabilityCase_type, a, b, order);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_write_json(
+    const test_numbers_probabilities_ProbabilityCase *value,
+    char *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_write_json(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        value,
+        buffer,
+        capacity,
+        len
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_write_json_arena(
+    const test_numbers_probabilities_ProbabilityCase *value,
+    pp_arena *arena,
+    pp_string *json
+) {
+    return pp_write_json_arena(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        value,
+        arena,
+        json
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCase_read_json(
+    const char *json,
+    size_t len,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityCase *value
+) {
+    return pp_read_json(&test_numbers_probabilities_ProbabilityCase_type, json, len, arena, value);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseRef_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityCaseRef *ref
+) {
+    return pp_ref_new(&test_numbers_probabilities_ProbabilityCase_type, bytes, len, ref);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseRef_decode(
+    test_numbers_probabilities_ProbabilityCaseRef ref,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityCase *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        ref.data,
+        ref.len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseRef_encode(
+    test_numbers_probabilities_ProbabilityCaseRef ref,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(ref.data, ref.len, buffer, capacity, len);
+}
+
+static inline uint16_t test_numbers_probabilities_ProbabilityCaseRef_tag(
+    test_numbers_probabilities_ProbabilityCaseRef ref
+) {
+    return pp_ref_variant_tag(ref.data, ref.len);
+}
+
+static inline bool test_numbers_probabilities_ProbabilityCaseRef_get_eight(
+    test_numbers_probabilities_ProbabilityCaseRef ref,
+    pp_p8 *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_probabilities_ProbabilityCase_Eight,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_probabilities_ProbabilityCaseRef_get_thirty_two(
+    test_numbers_probabilities_ProbabilityCaseRef ref,
+    pp_p32 *value
+) {
+    return pp_ref_variant_case(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        ref.data,
+        ref.len,
+        test_numbers_probabilities_ProbabilityCase_ThirtyTwo,
+        value,
+        sizeof *value
+    );
+}
+
+static inline bool test_numbers_probabilities_ProbabilityCaseRef_unknown(
+    test_numbers_probabilities_ProbabilityCaseRef ref,
+    pp_bytes *value
+) {
+    return pp_ref_variant_unknown(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        ref.data,
+        ref.len,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_new(
+    const uint8_t *bytes,
+    size_t len,
+    test_numbers_probabilities_ProbabilityCaseBuf *buf
+) {
+    return pp_buf_new(&test_numbers_probabilities_ProbabilityCase_type, bytes, len, buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_from_value(
+    const test_numbers_probabilities_ProbabilityCase *value,
+    test_numbers_probabilities_ProbabilityCaseBuf *buf
+) {
+    return pp_buf_from_value(&test_numbers_probabilities_ProbabilityCase_type, value, buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_from_ref(
+    test_numbers_probabilities_ProbabilityCaseRef ref,
+    test_numbers_probabilities_ProbabilityCaseBuf *buf
+) {
+    return pp_buf_copy(ref.data, ref.len, buf);
+}
+
+static inline test_numbers_probabilities_ProbabilityCaseRef
+test_numbers_probabilities_ProbabilityCaseBuf_ref(
+    const test_numbers_probabilities_ProbabilityCaseBuf *buf
+) {
+    test_numbers_probabilities_ProbabilityCaseRef form;
+    form.data = buf->data;
+    form.len = buf->len;
+    return form;
+}
+
+static inline void test_numbers_probabilities_ProbabilityCaseBuf_free(
+    test_numbers_probabilities_ProbabilityCaseBuf *buf
+) {
+    pp_buf_free(buf);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_decode(
+    const test_numbers_probabilities_ProbabilityCaseBuf *buf,
+    pp_arena *arena,
+    test_numbers_probabilities_ProbabilityCase *value
+) {
+    return pp_decode(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        buf->data,
+        buf->len,
+        arena,
+        value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_encode(
+    const test_numbers_probabilities_ProbabilityCaseBuf *buf,
+    uint8_t *buffer,
+    size_t capacity,
+    size_t *len
+) {
+    return pp_ref_encode(buf->data, buf->len, buffer, capacity, len);
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_set_eight(
+    test_numbers_probabilities_ProbabilityCaseBuf *buf,
+    pp_p8 value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        buf,
+        test_numbers_probabilities_ProbabilityCase_Eight,
+        &value
+    );
+}
+
+static inline pp_error test_numbers_probabilities_ProbabilityCaseBuf_set_thirty_two(
+    test_numbers_probabilities_ProbabilityCaseBuf *buf,
+    pp_p32 value
+) {
+    return pp_buf_set_variant_case(
+        &test_numbers_probabilities_ProbabilityCase_type,
+        buf,
+        test_numbers_probabilities_ProbabilityCase_ThirtyTwo,
+        &value
+    );
 }
 
 extern const pp_type test_renames_Node_type;

@@ -1,7 +1,7 @@
 use crate::go::var::{receiver, unparen};
 use crate::go::{GoCode, GoFile, GoKind, Slot};
 use crate::{TypeLayout, is_byte};
-use proto_packet_tree::{FloatType, GeneralType, IntegerType, TimeType, TypeTag};
+use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType, TypeTag};
 
 impl GoFile<'_> {
     //! Encode
@@ -19,6 +19,7 @@ impl GoFile<'_> {
                     GeneralType::Character => "Char",
                     GeneralType::String => "String",
                     GeneralType::Bitset => "Bitset",
+                    GeneralType::BigInt => "BigInt",
                 };
                 code.line(format!("e.{method}({value})").as_str());
             }
@@ -37,8 +38,27 @@ impl GoFile<'_> {
                 };
                 code.line(format!("e.{method}({value})").as_str());
             }
-            TypeTag::Float(FloatType::Float32) => code.line(format!("e.Float32({value})").as_str()),
-            TypeTag::Float(FloatType::Float64) => code.line(format!("e.Float64({value})").as_str()),
+            TypeTag::Float(float) => {
+                let method: &str = match float {
+                    FloatType::Float16 => "Float16",
+                    FloatType::Float32 => "Float32",
+                    FloatType::Float64 => "Float64",
+                    FloatType::Float128 => "Float128",
+                };
+                code.line(format!("e.{method}({value})").as_str());
+            }
+            TypeTag::Fixed(fixed) => {
+                let method: &str = if fixed.is_i64() { "Int64" } else { "Int128" };
+                code.line(format!("e.{method}({value}.Scaled())").as_str());
+            }
+            TypeTag::Probability(probability) => {
+                let call: String = match probability {
+                    ProbabilityType::Probability8 => format!("e.Uint8(uint8({value}))"),
+                    ProbabilityType::Probability16 => format!("e.Uint16(uint16({value}))"),
+                    ProbabilityType::Probability32 => format!("e.Uint32(uint32({value}))"),
+                };
+                code.line(call.as_str());
+            }
             TypeTag::Time(time) => code.line(Self::encode_time(*time, value).as_str()),
             TypeTag::Named(_) => match self.kind(type_tag) {
                 Some(GoKind::Enum) => code.line(format!("e.Enum(uint16({value}))").as_str()),

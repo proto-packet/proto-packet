@@ -1,4 +1,4 @@
-use proto_packet_tree::{ConfigName, TreeError};
+use proto_packet_tree::{ConfigName, FixedType, TreeError};
 use std::fmt::{Display, Formatter};
 
 /// The reason for a validate error.
@@ -22,6 +22,9 @@ pub enum ValidateErrorReason {
 
     /// The length of an array is 0, too large, or not written as plain digits. (ex: `[01]u8`)
     InvalidArrayLength,
+
+    /// A `fixed<P, S>` has a precision that isn't from 1 to 38, or a scale past its precision.
+    InvalidFixed,
 
     /// A tag number is 0, too large, or not written as plain digits. (ex: `01`)
     InvalidTagNumber,
@@ -57,6 +60,7 @@ impl ValidateErrorReason {
             Self::InvalidName { .. } => "V_INVALID_NAME",
             Self::UnknownType { .. } => "V_UNKNOWN_TYPE",
             Self::InvalidArrayLength => "V_INVALID_ARRAY_LENGTH",
+            Self::InvalidFixed => "V_INVALID_FIXED",
             Self::InvalidTagNumber => "V_INVALID_TAG_NUMBER",
             Self::InvalidBox => "V_INVALID_BOX",
             Self::UnknownConfig { .. } => "V_UNKNOWN_CONFIG",
@@ -96,6 +100,11 @@ impl Display for ValidateErrorReason {
                 f,
                 "the length of an array is from 1 to {}, with no sign & no leading zero",
                 u32::MAX
+            ),
+            Self::InvalidFixed => write!(
+                f,
+                "a `fixed<P, S>` has from 1 to {} digits `P` & from 0 to `P` digits `S` after the point, with no sign & no leading zero",
+                FixedType::MAX_PRECISION
             ),
             Self::InvalidTagNumber => write!(
                 f,

@@ -163,6 +163,15 @@ impl CGenerator {
                 "pp_option_info",
                 vec![base(value), "0".to_string(), "0".to_string()],
             ),
+            CType::Fixed(fixed) => (
+                if fixed.is_i64() {
+                    "PP_KIND_FIXED64"
+                } else {
+                    "PP_KIND_FIXED128"
+                },
+                "pp_fixed_info",
+                vec![fixed.precision().to_string(), fixed.scale().to_string()],
+            ),
             CType::Scalar(_) | CType::Named(_) => return None,
         })
     }

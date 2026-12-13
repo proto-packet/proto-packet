@@ -76,6 +76,21 @@ pub enum TypeTagTree {
         /// The `>` of the option.
         close: Span,
     },
+
+    /// A fixed-point decimal type. (ex: `fixed<10, 2>`)
+    Fixed {
+        /// The `fixed` keyword.
+        fixed: Span,
+
+        /// The number of digits.
+        precision: Span,
+
+        /// The number of digits after the point.
+        scale: Span,
+
+        /// The `>` of the type.
+        close: Span,
+    },
 }
 
 impl TypeTagTree {
@@ -92,6 +107,9 @@ impl TypeTagTree {
 
     /// The keyword that starts an option type.
     pub const OPTION_KEYWORD: &'static str = "option";
+
+    /// The keyword that starts a fixed-point decimal type.
+    pub const FIXED_KEYWORD: &'static str = "fixed";
 }
 
 impl TypeTagTree {
@@ -107,6 +125,7 @@ impl TypeTagTree {
             Self::Set { set, close, .. } => set.combine(*close),
             Self::Map { map, close, .. } => map.combine(*close),
             Self::Option { option, close, .. } => option.combine(*close),
+            Self::Fixed { fixed, close, .. } => fixed.combine(*close),
         }
     }
 
@@ -123,6 +142,7 @@ impl TypeTagTree {
                 names.extend(value.names());
                 names
             }
+            Self::Fixed { .. } => Vec::default(),
         }
     }
 }
@@ -140,6 +160,8 @@ impl TypeTagTree {
             Self::parse_map(p)
         } else if is_keyword_next(p, Self::OPTION_KEYWORD) {
             Self::parse_option(p)
+        } else if is_keyword_next(p, Self::FIXED_KEYWORD) {
+            Self::parse_fixed(p)
         } else if is_keyword_next(p, Self::BOX_KEYWORD) {
             Err(ParseError::new(
                 p.peek().span(),
@@ -203,6 +225,23 @@ impl TypeTagTree {
         Ok(Self::Option {
             option,
             base,
+            close,
+        })
+    }
+
+    /// Parses a fixed-point decimal type.
+    fn parse_fixed(p: &mut Parser<'_, Kind>) -> Result<Self, ParseError> {
+        let fixed: Span =
+            expect_keyword(p, Self::FIXED_KEYWORD, ParseErrorReason::ExpectedTypeTag)?;
+        expect(p, Kind::LAngle, ParseErrorReason::ExpectedOpenAngle)?;
+        let precision: Span = expect(p, Kind::Digits, ParseErrorReason::ExpectedNumber)?;
+        expect(p, Kind::Comma, ParseErrorReason::ExpectedComma)?;
+        let scale: Span = expect(p, Kind::Digits, ParseErrorReason::ExpectedNumber)?;
+        let close: Span = expect(p, Kind::RAngle, ParseErrorReason::ExpectedCloseAngle)?;
+        Ok(Self::Fixed {
+            fixed,
+            precision,
+            scale,
             close,
         })
     }

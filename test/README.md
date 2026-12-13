@@ -15,7 +15,8 @@ This folder holds the ProtoPacket end-to-end tests.
   tests, which check every test vector. (ex: `test-rust/`, `test-cpp/` & `test-typescript/`)
 - `vectors/`: the test vectors that every language checks against, which the Rust tests record:
   a line of JSON for each value they check, with the schema name of its type, its JSON & the hex
-  of its bytes.
+  of its bytes. Its `invalid.jsonl` is written by hand, with a line for each encoding that every
+  reader rejects, with the schema name of its type, the hex of its bytes & the Rust error.
 - `test-lsp/`: the tests of the language server, which open & edit the schema project in its
   `project/` folder.
 - `bench-rust/`: the benchmarks, which compare the speed & the size of ProtoPacket with other
