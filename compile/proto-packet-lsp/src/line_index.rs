@@ -56,13 +56,9 @@ impl LineIndex<'_> {
     /// - A position past the end of its line is the end of the line.
     /// - A line past the last line is the end of the source.
     pub(crate) fn offset(&self, position: Position) -> usize {
-        let Some(&start) = self.line_starts.get(position.line as usize) else {
+        let Some((start, end)) = self.line_bounds(position.line) else {
             return self.source.len();
         };
-        let end: usize = self
-            .line_starts
-            .get(position.line as usize + 1)
-            .map_or(self.source.len(), |next: &usize| next - 1);
         let mut units: usize = 0;
         for (offset, c) in self.source[start..end].char_indices() {
             if units >= position.character as usize {
@@ -96,6 +92,42 @@ impl LineIndex<'_> {
 
 impl LineIndex<'_> {
     //! Lines
+
+    /// Gets the byte bounds of the `line` without its line ending.
+    pub(crate) fn line_bounds(&self, line: u32) -> Option<(usize, usize)> {
+        let start: usize = *self.line_starts.get(line as usize)?;
+        let mut end: usize = self
+            .line_starts
+            .get(line as usize + 1)
+            .map_or(self.source.len(), |next: &usize| next - 1);
+        if end > start && self.source.as_bytes()[end - 1] == b'\r' {
+            end -= 1;
+        }
+        Some((start, end))
+    }
+
+    /// Checks if the `line` ends with a newline.
+    pub(crate) fn has_newline(&self, line: u32) -> bool {
+        (line as usize + 1) < self.line_starts.len()
+    }
+
+    /// Gets the position right after the `line` and its line ending.
+    pub(crate) fn after_line(&self, line: u32) -> Position {
+        if self.has_newline(line) {
+            Position::new(line + 1, 0)
+        } else {
+            self.position(self.source.len())
+        }
+    }
+
+    /// Gets the line ending style used by the source.
+    pub(crate) fn line_ending(&self) -> &'static str {
+        if self.source.contains("\r\n") {
+            "\r\n"
+        } else {
+            "\n"
+        }
+    }
 
     /// Gets the number of blank lines right after the `line`.
     pub(crate) fn blank_lines_after(&self, line: u32) -> u32 {

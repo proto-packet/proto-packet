@@ -18,10 +18,11 @@ impl RustGenerator {
     ) -> Result<(), GenError> {
         let errors: NameErrors<'_> = NameErrors::new(Self::LANGUAGE, mod_path);
         let type_decs: &[TypeDec] = schema_file.type_decs();
-        if let Some(type_dec) = type_decs
-            .iter()
-            .find(|type_dec: &&TypeDec| self.is_prelude_type(Self::LANGUAGE.type_name(*type_dec)))
-        {
+        if let Some(type_dec) = type_decs.iter().find(|type_dec: &&TypeDec| {
+            self.type_dec_names(type_dec)
+                .iter()
+                .any(|name: &String| self.is_prelude_type(name.as_str()))
+        }) {
             return Err(errors.reserved_type(type_dec.type_name()));
         }
         errors.check_types(type_decs.iter().flat_map(|type_dec: &TypeDec| {

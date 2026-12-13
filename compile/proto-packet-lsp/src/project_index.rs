@@ -1,7 +1,9 @@
-use crate::{IndexedFile, RootFinder, SchemaFileChecker};
+use crate::{IndexedFile, RootFinder};
 use proto_packet_compile::ProjectReader;
 use proto_packet_parse::TypeDecTree;
 use std::collections::HashMap;
+use std::ffi::OsStr;
+use std::fs::{FileType, Metadata};
 use std::path::{Path, PathBuf};
 
 /// The schema files of a project, parsed, with the names they use.
@@ -18,24 +20,19 @@ pub(crate) struct ProjectIndex {
 impl ProjectIndex {
     //! Construction
 
-    /// Creates the [ProjectIndex] of the project of the schema file at the `path`.
+    /// Creates the [ProjectIndex] of the project in the `root` folder.
     ///
     /// The `sources` are the open schema files.
-    ///
-    /// # Note
-    /// - The root is the folder with the most of the files the file names. (see [RootFinder])
-    /// - A file that names none is in the project of the nearest open file whose root holds it.
-    /// - Without such a file, it is alone in its folder.
-    pub(crate) fn new(path: &Path, sources: &HashMap<PathBuf, &str>) -> Self {
-        let root: PathBuf = Self::find_root(path, sources)
-            .or_else(|| path.parent().map(Path::to_path_buf))
-            .unwrap_or_default();
-        let mut paths: Vec<PathBuf> = ProjectReader::new(SchemaFileChecker::config_mods())
-            .schema_file_paths(root.as_path())
-            .unwrap_or_default();
-        if !paths.iter().any(|other: &PathBuf| other == path) {
-            paths.push(path.to_path_buf());
+    pub(crate) fn for_root(root: PathBuf, sources: &HashMap<PathBuf, &str>) -> Self {
+        let mut paths: Vec<PathBuf> = schema_file_paths(root.as_path());
+        for open_path in sources.keys() {
+            if open_path.starts_with(root.as_path())
+                && !paths.iter().any(|existing: &PathBuf| existing == open_path)
+            {
+                paths.push(open_path.clone());
+            }
         }
+        paths.sort();
         let files: Vec<IndexedFile> = paths
             .into_iter()
             .filter_map(|file: PathBuf| {
@@ -46,18 +43,51 @@ impl ProjectIndex {
         Self { root, files }
     }
 
+    /// Creates a single-file [ProjectIndex] for a non-file buffer.
+    pub(crate) fn single(path: PathBuf, source: String) -> Self {
+        let root: PathBuf = PathBuf::default();
+        let file: IndexedFile = IndexedFile::new(root.as_path(), path, source);
+        Self {
+            root,
+            files: vec![file],
+        }
+    }
+
+    /// Resolves the project root folder for the schema file at the `path`.
+    pub(crate) fn resolve_root(
+        path: &Path,
+        sources: &HashMap<PathBuf, &str>,
+        workspace_roots: &[PathBuf],
+    ) -> PathBuf {
+        Self::find_root(path, sources, workspace_roots)
+            .or_else(|| path.parent().map(Path::to_path_buf))
+            .unwrap_or_default()
+    }
+
     /// Finds the root of the schema file at the `path`.
-    fn find_root(path: &Path, sources: &HashMap<PathBuf, &str>) -> Option<PathBuf> {
+    fn find_root(
+        path: &Path,
+        sources: &HashMap<PathBuf, &str>,
+        workspace_roots: &[PathBuf],
+    ) -> Option<PathBuf> {
         let own: String = read_source(path, sources)?;
         if let Some(root) = RootFinder.root(path, own.as_str()) {
             return Some(root);
         }
-        sources
+        if let Some(root) = sources
             .iter()
             .filter(|(other, _): &(&PathBuf, &&str)| other.as_path() != path)
             .filter_map(|(other, source): (&PathBuf, &&str)| RootFinder.root(other, source))
             .filter(|root: &PathBuf| path.starts_with(root))
             .max_by_key(|root: &PathBuf| root.components().count())
+        {
+            return Some(root);
+        }
+        workspace_roots
+            .iter()
+            .filter(|root: &&PathBuf| path.starts_with(root))
+            .max_by_key(|root: &&PathBuf| root.components().count())
+            .cloned()
     }
 }
 
@@ -89,6 +119,65 @@ impl ProjectIndex {
             .iter()
             .find(|file: &&IndexedFile| file.mod_path() == mod_path)?;
         Some((file, file.type_dec(type_name)?))
+    }
+}
+
+/// Walks the `root` folder for schema files while skipping unreadable and linked folders.
+fn schema_file_paths(root: &Path) -> Vec<PathBuf> {
+    let mut paths: Vec<PathBuf> = Vec::default();
+    collect_schema_files(root, &mut paths);
+    paths.sort();
+    paths
+}
+
+/// Collects schema files under the `folder` into `paths`.
+fn collect_schema_files(folder: &Path, paths: &mut Vec<PathBuf>) {
+    let Ok(entries) = std::fs::read_dir(folder) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let file_name = entry.file_name();
+        if file_name.to_string_lossy().starts_with('.') {
+            continue;
+        }
+        let Ok(file_type): Result<FileType, _> = entry.file_type() else {
+            continue;
+        };
+        let path: PathBuf = entry.path();
+        if file_type.is_dir() {
+            if !is_ignored_dir(path.as_path(), file_name.to_str()) {
+                collect_schema_files(path.as_path(), paths);
+            }
+            continue;
+        }
+        if file_type.is_symlink() {
+            let Ok(metadata): Result<Metadata, _> = std::fs::metadata(path.as_path()) else {
+                continue;
+            };
+            if metadata.is_dir() {
+                continue;
+            }
+            if metadata.is_file()
+                && path.extension() == Some(OsStr::new(ProjectReader::SCHEMA_EXTENSION))
+            {
+                paths.push(path);
+            }
+            continue;
+        }
+        if file_type.is_file()
+            && path.extension() == Some(OsStr::new(ProjectReader::SCHEMA_EXTENSION))
+        {
+            paths.push(path);
+        }
+    }
+}
+
+/// Checks if the folder is a build output or dependency directory to skip.
+fn is_ignored_dir(path: &Path, name: Option<&str>) -> bool {
+    match name {
+        Some("node_modules") => true,
+        Some("target") => path.join("CACHEDIR.TAG").is_file(),
+        _ => false,
     }
 }
 

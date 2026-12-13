@@ -51,7 +51,11 @@ impl Finding for LinkWarning {
     fn span_in(&self, source: &str) -> Option<Span> {
         let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;
         match self {
-            Self::UnusedImport { qualified_name, .. } => import_span(&tree, source, qualified_name),
+            Self::UnusedImport {
+                qualified_name,
+                local_name,
+                ..
+            } => import_span_with_local(&tree, source, qualified_name, Some(local_name.value())),
             Self::DeprecatedType {
                 type_name,
                 member_name,
@@ -68,8 +72,36 @@ fn import_span(
     source: &str,
     qualified_name: &QualifiedName,
 ) -> Option<Span> {
-    let import_name: &NameTree = &tree.import_with_name(source, qualified_name.value())?.name;
-    Some(import_name.span())
+    import_span_with_local(tree, source, qualified_name, None)
+}
+
+/// Finds the span of the import of `qualified_name`, optionally matching its `local_name`.
+fn import_span_with_local(
+    tree: &SchemaFileTree,
+    source: &str,
+    qualified_name: &QualifiedName,
+    local_name: Option<&str>,
+) -> Option<Span> {
+    let import: &ImportTree = tree.imports.iter().find(|import: &&ImportTree| {
+        if import.name.to_text(source) != qualified_name.value() {
+            return false;
+        }
+        match local_name {
+            Some(local) => {
+                let actual: &str = match import.alias {
+                    Some(alias) => alias.text(source),
+                    None => import
+                        .name
+                        .idents()
+                        .last()
+                        .map_or("", |ident: &Span| ident.text(source)),
+                };
+                actual == local
+            }
+            None => true,
+        }
+    })?;
+    Some(import.name.span())
 }
 
 /// Finds the span of the `qualified_name` in the type of the member with the `member_name`.
@@ -91,13 +123,17 @@ fn member_type_span(
         .type_tags();
     let names: Vec<&NameTree> = type_tags.into_iter().flat_map(TypeTagTree::names).collect();
     let short_name: &str = qualified_name.to_ref().type_name().value();
-    let alias: Option<&str> = tree
-        .import_with_name(source, qualified_name.value())
-        .and_then(|import: &ImportTree| import.alias)
-        .map(|alias: Span| alias.text(source));
     name_span(&names, source, qualified_name.value())
         .or_else(|| name_span(&names, source, short_name))
-        .or_else(|| name_span(&names, source, alias?))
+        .or_else(|| {
+            tree.imports
+                .iter()
+                .filter(|import: &&ImportTree| {
+                    import.name.to_text(source) == qualified_name.value()
+                })
+                .filter_map(|import: &ImportTree| import.alias)
+                .find_map(|alias: Span| name_span(&names, source, alias.text(source)))
+        })
 }
 
 /// Finds the span of the first of the `names` with the `text` in the `source`.

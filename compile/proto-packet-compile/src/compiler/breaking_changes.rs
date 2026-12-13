@@ -19,43 +19,56 @@ impl Compiler {
         new: &Path,
         checker: &BreakingChecker,
     ) -> Result<Vec<FileChanges>, CompileError> {
-        let (old_paths, old_project, _): Linked = self.linked_folder(old)?;
-        let (new_paths, new_project, _): Linked = self.linked_folder(new)?;
+        let ((old_paths, old_project, _), old_sources): (Linked, BTreeMap<PathBuf, String>) =
+            self.linked_folder(old)?;
+        let ((new_paths, new_project, _), new_sources): (Linked, BTreeMap<PathBuf, String>) =
+            self.linked_folder(new)?;
         let changes: Vec<BreakingChange> = checker.check(&old_project, &new_project);
-        Ok(self.file_changes(&old_paths, &new_paths, changes))
+        Ok(self.file_changes(&old_paths, &old_sources, &new_paths, &new_sources, changes))
     }
 
-    /// Reads & links the project in the `source` folder.
-    fn linked_folder(&self, source: &Path) -> Result<Linked, CompileError> {
+    /// Reads and links the project in the `source` folder.
+    fn linked_folder(
+        &self,
+        source: &Path,
+    ) -> Result<(Linked, BTreeMap<PathBuf, String>), CompileError> {
         let schema_sources: Vec<SchemaSource> =
             self.project_reader().read_schema_sources(source)?;
-        self.link_sources(schema_sources)
+        self.link_sources_with_text(schema_sources)
     }
 
-    /// Gets the `changes` of each schema file with changes, with its path & its source.
+    /// Gets the `changes` of each schema file with changes, with its path and its source.
     ///
     /// # Note
-    /// - The `old_paths` & the `new_paths` are of the schema file of each mod path.
+    /// - The `old_paths` and the `new_paths` are of the schema file of each mod path.
     fn file_changes(
         &self,
         old_paths: &BTreeMap<ModPath, PathBuf>,
+        old_sources: &BTreeMap<PathBuf, String>,
         new_paths: &BTreeMap<ModPath, PathBuf>,
+        new_sources: &BTreeMap<PathBuf, String>,
         changes: Vec<BreakingChange>,
     ) -> Vec<FileChanges> {
-        let mut by_file: BTreeMap<PathBuf, Vec<BreakingChange>> = BTreeMap::default();
+        let mut by_file: BTreeMap<PathBuf, (bool, Vec<BreakingChange>)> = BTreeMap::default();
         for change in changes {
-            let paths: &BTreeMap<ModPath, PathBuf> = match change {
-                BreakingChange::TypeRemoved { .. } => old_paths,
-                _ => new_paths,
-            };
+            let is_old: bool = matches!(change, BreakingChange::TypeRemoved { .. });
+            let paths: &BTreeMap<ModPath, PathBuf> = if is_old { old_paths } else { new_paths };
             let path: PathBuf = self.change_path(paths, &change);
-            by_file.entry(path).or_default().push(change);
+            by_file
+                .entry(path)
+                .or_insert_with(|| (is_old, Vec::default()))
+                .1
+                .push(change);
         }
         by_file
             .into_iter()
-            .map(|(path, changes): (PathBuf, Vec<BreakingChange>)| {
-                FileChanges::new(path.clone(), self.read_source(&path), changes)
-            })
+            .map(
+                |(path, (is_old, changes)): (PathBuf, (bool, Vec<BreakingChange>))| {
+                    let sources: &BTreeMap<PathBuf, String> =
+                        if is_old { old_sources } else { new_sources };
+                    FileChanges::new(path.clone(), self.source_text(sources, &path), changes)
+                },
+            )
             .collect()
     }
 

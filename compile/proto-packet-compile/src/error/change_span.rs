@@ -17,7 +17,8 @@ impl Finding for BreakingChange {
         let type_name: &str = self.name().to_ref().type_name().value();
         let type_dec: &TypeDecTree = tree.type_dec_with_name(source, type_name)?;
         let member_name: Option<&str> = match self {
-            Self::FieldTypeChanged { field_name, .. } => Some(field_name.value()),
+            Self::FieldTypeChanged { field_name, .. }
+            | Self::FieldTagChanged { field_name, .. } => Some(field_name.value()),
             Self::CaseTagChanged { case_name, .. } | Self::CaseTypeChanged { case_name, .. } => {
                 Some(case_name.value())
             }

@@ -60,8 +60,8 @@ impl FoldingRangeFinder<'_> {
         let (Some(first), Some(last)) = (imports.first(), imports.last()) else {
             return Vec::default();
         };
-        let start: u32 = self.position(first.name.span().offset()).line;
-        let end: u32 = self.position(last.name.span().end()).line;
+        let start: u32 = self.position(first.span.offset()).line;
+        let end: u32 = self.position(last.span.end()).line;
         self.lines_range(start, end, FoldingRangeKind::Imports)
             .into_iter()
             .collect()

@@ -59,6 +59,7 @@ impl ProjectLinker {
             .map(|import: &Import| LinkWarning::UnusedImport {
                 mod_path: mod_path.clone(),
                 qualified_name: import.qualified_name().into_owned(),
+                local_name: import.type_name().into_owned(),
             })
             .collect()
     }

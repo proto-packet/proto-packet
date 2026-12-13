@@ -125,9 +125,15 @@ impl RustGenerator {
     /// Checks if the `name` of a type or a case is camel case for the compiler's lint.
     ///
     /// # Note
-    /// - A name starts with an uppercase letter, so only an underscore breaks the lint.
+    /// - A name starts with an uppercase letter and has no underscores.
+    /// - Consecutive uppercase letters are rejected so acronym lints are allowed.
     pub(crate) fn is_camel_case(&self, name: &str) -> bool {
-        !name.contains('_')
+        let bytes: &[u8] = name.as_bytes();
+        bytes.first().is_some_and(u8::is_ascii_uppercase)
+            && !name.contains('_')
+            && !bytes
+                .windows(2)
+                .any(|pair: &[u8]| pair[0].is_ascii_uppercase() && pair[1].is_ascii_uppercase())
     }
 
     /// Checks if the `name` of a module or a function is snake case for the compiler's lint.

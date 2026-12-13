@@ -57,7 +57,7 @@ impl RustGenerator {
         let prefix: String = format!("{}::", Self::SUPPORT_LOCAL);
         if statements
             .iter()
-            .any(|statement: &String| statement.contains(prefix.as_str()))
+            .any(|statement: &String| uses_local_support(statement.as_str(), prefix.as_str()))
         {
             self.add_support_import(function);
         }
@@ -82,5 +82,53 @@ impl RustGenerator {
             block.add_semi(statement);
         }
         Some(block)
+    }
+}
+
+/// Checks if the `statement` references the local `prefix` path instead of a qualified path.
+fn uses_local_support(statement: &str, prefix: &str) -> bool {
+    let bytes: &[u8] = statement.as_bytes();
+    let mut offset: usize = 0;
+    while let Some(found) = statement[offset..].find(prefix) {
+        let start: usize = offset + found;
+        let is_qualified: bool = start > 0 && {
+            let prev: u8 = bytes[start - 1];
+            prev == b':' || prev == b'_' || prev.is_ascii_alphanumeric()
+        };
+        if !is_qualified {
+            return true;
+        }
+        offset = start + prefix.len();
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::uses_local_support;
+
+    #[test]
+    fn distinguishes_local_support_from_module_paths() {
+        assert!(uses_local_support(
+            "support::encode_u8(target, 0, x)",
+            "support::"
+        ));
+        assert!(uses_local_support(
+            "let n = support::check_len(b, 4)?;",
+            "support::"
+        ));
+        assert!(!uses_local_support(
+            "crate::support::ItemRef::validate(bytes)?",
+            "support::"
+        ));
+        assert!(!uses_local_support(
+            "proto_packet::support::check_len(b, 4)?",
+            "support::"
+        ));
+        assert!(!uses_local_support("my_support::Item::new()", "support::"));
+        assert!(uses_local_support(
+            "support::read_value_unchecked::<crate::support::Item>(b, 0)",
+            "support::"
+        ));
     }
 }

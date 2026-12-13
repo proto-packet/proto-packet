@@ -1,7 +1,7 @@
 use crate::{IndexedFile, LineIndex, ProjectIndex};
-use lex::lexer::Span;
+use lex::lexer::{Span, Token};
 use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, TextEdit};
-use proto_packet_parse::{ImportTree, ServiceCallTree, TypeDecTree, TypeTagTree};
+use proto_packet_parse::{ImportTree, Kind, ServiceCallTree, TypeDecTree, TypeTagTree};
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType};
 use std::path::Path;
 
@@ -57,8 +57,8 @@ impl TypeCompleter<'_> {
             Place::Type { is_boxable } => {
                 self.add_local_types(file, range, &mut items);
                 self.add_built_in_types(is_boxable, range, &mut items);
-                let is_qualified: bool = partial.text(file.source()).contains('.');
-                self.add_project_types(file, is_qualified, range, &mut items);
+                let partial_text: &str = partial.text(file.source());
+                self.add_project_types(file, partial_text, range, &mut items);
             }
         }
         items
@@ -70,16 +70,20 @@ impl TypeCompleter<'_> {
     /// - The name is the name chars right before the offset, which can be none.
     fn partial(&self, file: &IndexedFile, offset: usize) -> Option<(Span, Place)> {
         let before: &str = file.source().get(..offset)?;
+        if is_in_comment_or_string(before) {
+            return None;
+        }
         let line: &str = before.rsplit('\n').next().unwrap_or(before);
         let rest: &str =
             line.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "_.".contains(c));
         let len: usize = line.len() - rest.len();
-        let place: Place = self.place(rest.trim_end())?;
-        Some((Span::new((offset - len) as u32, len as u32), place))
+        let before_len: usize = offset - len;
+        let place: Place = self.place(file.source(), before_len, rest.trim_end())?;
+        Some((Span::new(before_len as u32, len as u32), place))
     }
 
     /// Gets the place of a name after the `rest` of its line.
-    fn place(&self, rest: &str) -> Option<Place> {
+    fn place(&self, source: &str, before_len: usize, rest: &str) -> Option<Place> {
         let ends_with_word = |word: &str| {
             rest.strip_suffix(word).is_some_and(|before: &str| {
                 !before.ends_with(|c: char| c.is_ascii_alphanumeric() || c == '_')
@@ -89,7 +93,23 @@ impl TypeCompleter<'_> {
             Some(Place::Import)
         } else if rest.ends_with(':') {
             Some(Place::Type { is_boxable: true })
-        } else if rest.ends_with(['<', ',', ']'])
+        } else if rest.ends_with('<') {
+            matches!(
+                enclosing_angle_keyword(source, before_len),
+                Some(
+                    TypeTagTree::SET_KEYWORD
+                        | TypeTagTree::MAP_KEYWORD
+                        | TypeTagTree::OPTION_KEYWORD
+                )
+            )
+            .then_some(Place::Type { is_boxable: false })
+        } else if rest.ends_with(',') {
+            matches!(
+                enclosing_angle_keyword(source, before_len),
+                Some(TypeTagTree::MAP_KEYWORD)
+            )
+            .then_some(Place::Type { is_boxable: false })
+        } else if rest.ends_with(']')
             || ends_with_word(ServiceCallTree::RETURNS_KEYWORD)
             || ends_with_word(TypeTagTree::BOX_KEYWORD)
         {
@@ -162,22 +182,25 @@ impl TypeCompleter<'_> {
         }
     }
 
-    /// Adds the types of the other schema files that the `file` doesn't import to the `items`.
+    /// Adds the types of the other schema files to the `items`.
     ///
     /// # Note
     /// - A type is its name with an edit that imports it.
-    /// - It is its qualified name when the name `is_qualified`, or a type of the file has its name.
+    /// - It is its qualified name when the name is qualified, or a type of the file has its name.
+    /// - Already imported types are also offered when the typed qualified prefix matches them.
     fn add_project_types(
         &self,
         file: &IndexedFile,
-        is_qualified: bool,
+        partial_text: &str,
         range: Range,
         items: &mut Vec<CompletionItem>,
     ) {
+        let is_qualified: bool = partial_text.contains('.');
         for (other, type_dec) in self.other_types(file) {
             let type_name: &str = type_dec.type_name().text(other.source());
             let qualified: String = other.qualified(type_name);
-            if self.is_imported(file, qualified.as_str()) {
+            let is_imported: bool = self.is_imported(file, qualified.as_str());
+            if is_imported && !(is_qualified && qualified.starts_with(partial_text)) {
                 continue;
             }
             let kind: CompletionItemKind = self.kind(type_dec);
@@ -252,4 +275,64 @@ impl TypeCompleter<'_> {
             ..CompletionItem::default()
         }
     }
+}
+
+/// Checks if the end of `before` is inside a line comment or a string literal.
+pub(crate) fn is_in_comment_or_string(before: &str) -> bool {
+    let line: &str = before.rsplit('\n').next().unwrap_or(before);
+    let bytes: &[u8] = line.as_bytes();
+    let mut index: usize = 0;
+    let mut in_string: bool = false;
+    while index < bytes.len() {
+        if in_string {
+            if bytes[index] == b'\\' {
+                index += 2;
+                continue;
+            }
+            if bytes[index] == b'"' {
+                in_string = false;
+            }
+            index += 1;
+        } else if bytes[index] == b'"' {
+            in_string = true;
+            index += 1;
+        } else if bytes[index] == b'/' && bytes.get(index + 1) == Some(&b'/') {
+            return true;
+        } else {
+            index += 1;
+        }
+    }
+    in_string
+}
+
+/// Gets the keyword right before the unmatched `<` enclosing `before_len`.
+fn enclosing_angle_keyword(source: &str, before_len: usize) -> Option<&str> {
+    let tokens: Vec<Token<Kind>> = Kind::lexer()
+        .lex(&source[..before_len])
+        .into_iter()
+        .filter(|token: &Token<Kind>| {
+            !matches!(
+                token.kind(),
+                Kind::Whitespace | Kind::LineComment | Kind::EndOfFile
+            )
+        })
+        .collect();
+    let mut depth: usize = 0;
+    for index in (0..tokens.len()).rev() {
+        match tokens[index].kind() {
+            Kind::RAngle => depth += 1,
+            Kind::LAngle => {
+                if depth == 0 {
+                    return index
+                        .checked_sub(1)
+                        .filter(|prev: &usize| tokens[*prev].kind() == Kind::Ident)
+                        .map(|prev: usize| tokens[prev].span().text(source));
+                }
+                depth -= 1;
+            }
+            Kind::Semi | Kind::LBrace | Kind::RBrace => return None,
+            _ => {}
+        }
+    }
+    None
 }

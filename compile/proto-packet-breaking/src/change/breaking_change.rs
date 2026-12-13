@@ -54,6 +54,21 @@ pub enum BreakingChange {
         tag_number: NonZeroU16,
     },
 
+    /// A message field has a different tag number.
+    FieldTagChanged {
+        /// The name of the message.
+        name: QualifiedName,
+
+        /// The name of the field.
+        field_name: FieldName,
+
+        /// The old tag number.
+        old: NonZeroU16,
+
+        /// The new tag number.
+        new: NonZeroU16,
+    },
+
     /// A struct or a message field has a different name.
     FieldRenamed {
         /// The name of the struct or the message.
@@ -168,6 +183,7 @@ impl BreakingChange {
             Self::StructChanged { .. } => "B_STRUCT_CHANGED",
             Self::TagNotReserved { .. } => "B_TAG_NOT_RESERVED",
             Self::FieldTypeChanged { .. } => "B_FIELD_TYPE_CHANGED",
+            Self::FieldTagChanged { .. } => "B_FIELD_TAG_CHANGED",
             Self::FieldRenamed { .. } => "B_FIELD_RENAMED",
             Self::ReservedTagRemoved { .. } | Self::ReservedNameRemoved { .. } => {
                 "B_RESERVED_REMOVED"
@@ -189,6 +205,7 @@ impl BreakingChange {
             | Self::StructChanged { name }
             | Self::TagNotReserved { name, .. }
             | Self::FieldTypeChanged { name, .. }
+            | Self::FieldTagChanged { name, .. }
             | Self::FieldRenamed { name, .. }
             | Self::ReservedTagRemoved { name, .. }
             | Self::ReservedNameRemoved { name, .. }
@@ -226,6 +243,15 @@ impl Display for BreakingChange {
             Self::FieldTypeChanged {
                 name, field_name, ..
             } => write!(f, "the field `{name}.{field_name}` has a different type"),
+            Self::FieldTagChanged {
+                name,
+                field_name,
+                old,
+                new,
+            } => write!(
+                f,
+                "the tag number of the field `{name}.{field_name}` changed from {old} to {new}"
+            ),
             Self::FieldRenamed { name, old, new } => {
                 write!(f, "the field `{name}.{old}` is now named `{new}`")
             }

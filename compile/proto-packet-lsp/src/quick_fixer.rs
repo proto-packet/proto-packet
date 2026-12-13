@@ -4,8 +4,8 @@ use lsp_types::{Position, Range, TextEdit};
 use proto_packet_compile::Finding;
 use proto_packet_link::LinkWarning;
 use proto_packet_parse::{
-    Kind, MemberTree, ParseError, ParseErrorReason, ReservedItemTree, ReservedTree, SchemaFileTree,
-    TypeDecTree,
+    ImportTree, Kind, MemberTree, ParseError, ParseErrorReason, ReservedItemTree, ReservedTree,
+    SchemaFileTree, TypeDecTree,
 };
 use proto_packet_validate::{SchemaFileValidator, ValidateError, ValidateErrorReason};
 use std::path::Path;
@@ -146,18 +146,70 @@ impl QuickFixer<'_> {
             if !spans_overlap(warning_span, span) {
                 continue;
             }
-            let line: u32 = lines.range(warning_span).start.line;
-            let end: u32 = match file.tree().imports.len() {
-                1 => line + 1 + lines.blank_lines_after(line),
-                _ => line + 1,
+            let Some(import) = file
+                .tree()
+                .imports
+                .iter()
+                .find(|import: &&ImportTree| import.name.span() == warning_span)
+            else {
+                continue;
             };
-            let range: Range = Range::new(Position::new(line, 0), Position::new(end, 0));
+            let range: Range = self.import_removal_range(file, &lines, import);
             fixes.push(QuickFix {
                 title: format!("Remove the unused import `{qualified_name}`"),
                 edit: TextEdit::new(range, String::default()),
                 is_preferred: true,
             });
         }
+    }
+
+    /// Gets the edit range that removes the `import` from the `file`.
+    fn import_removal_range(
+        &self,
+        file: &IndexedFile,
+        lines: &LineIndex<'_>,
+        import: &ImportTree,
+    ) -> Range {
+        let source: &str = file.source();
+        let import_range: Range = lines.range(import.span);
+        let start_line: u32 = import_range.start.line;
+        let end_line: u32 = import_range.end.line;
+        let before_empty: bool = lines
+            .line_bounds(start_line)
+            .is_some_and(|(line_start, _)| {
+                source[line_start..import.span.offset() as usize]
+                    .trim()
+                    .is_empty()
+            });
+        let after_empty: bool = lines.line_bounds(end_line).is_some_and(|(_, line_end)| {
+            source[import.span.end() as usize..line_end]
+                .trim()
+                .is_empty()
+        });
+        if before_empty && after_empty {
+            let last_line: u32 = match file.tree().imports.len() {
+                1 => end_line + lines.blank_lines_after(end_line),
+                _ => end_line,
+            };
+            return Range::new(Position::new(start_line, 0), lines.after_line(last_line));
+        }
+        let mut start: usize = import.span.offset() as usize;
+        let mut end: usize = import.span.end() as usize;
+        let trailing: usize = source[end..]
+            .bytes()
+            .take_while(|byte: &u8| matches!(byte, b' ' | b'\t'))
+            .count();
+        if trailing > 0 {
+            end += trailing;
+        } else if !before_empty {
+            let leading: usize = source[..start]
+                .bytes()
+                .rev()
+                .take_while(|byte: &u8| matches!(byte, b' ' | b'\t'))
+                .count();
+            start -= leading;
+        }
+        lines.range(Span::new(start as u32, (end - start) as u32))
     }
 
     /// Adds a fix that gives a member in the `span` of the `file` a tag number to the `fixes`.
@@ -229,16 +281,20 @@ impl QuickFixer<'_> {
             .reserved()
             .iter()
             .flat_map(|tree: &ReservedTree| tree.items.iter())
-            .filter_map(|item: &ReservedItemTree| match item {
-                ReservedItemTree::Tag(tag) | ReservedItemTree::Range { end: tag, .. } => Some(*tag),
-                ReservedItemTree::Name(_) => None,
-            });
+            .flat_map(|item: &ReservedItemTree| match item {
+                ReservedItemTree::Tag(tag) => [Some(*tag), None],
+                ReservedItemTree::Range { start, end } => [Some(*start), Some(*end)],
+                ReservedItemTree::Name(_) => [None, None],
+            })
+            .flatten();
         let highest: u32 = used
             .chain(reserved)
             .filter_map(|tag: Span| tag.text(source).parse::<u32>().ok())
             .max()
             .unwrap_or(0);
-        Some(highest + 1).filter(|next: &u32| *next <= u32::from(u16::MAX))
+        highest
+            .checked_add(1)
+            .filter(|next: &u32| *next <= u32::from(u16::MAX))
     }
 
     /// Gets the qualified name of each type with the `type_name` that another schema file declares.

@@ -59,10 +59,20 @@ pub enum Command {
         deny_warnings: bool,
     },
 
-    /// Checks the project in a source folder & prints its warnings, without generating code.
+    /// Checks the project in a source folder and prints its warnings, without generating code.
     Check {
         /// The source folder.
         source: PathBuf,
+
+        /// The language to check the generated code for. (ex: `java`)
+        #[arg(long, default_value = "rust", value_parser = Command::parse_language)]
+        lang: Language,
+        /// The package of the generated code, for the languages that have one.
+        #[arg(long)]
+        package: Option<String>,
+        /// Also checks serde code generation for Rust.
+        #[arg(long)]
+        serde: bool,
 
         /// Reports the warnings as errors, so the command fails when there are any.
         #[arg(long)]
@@ -88,7 +98,8 @@ pub enum Command {
 
     /// Formats schema files in place.
     Fmt {
-        /// The schema files, & the folders whose schema files are formatted.
+        /// The schema files, and the folders whose schema files are formatted.
+        #[arg(required = true)]
         paths: Vec<PathBuf>,
 
         /// Only checks that the schema files are formatted, without changing them.
@@ -208,6 +219,12 @@ impl Command {
     fn generator_options(&self) -> (Language, Option<&str>, bool) {
         match self {
             Self::Gen {
+                lang,
+                package,
+                serde,
+                ..
+            }
+            | Self::Check {
                 lang,
                 package,
                 serde,

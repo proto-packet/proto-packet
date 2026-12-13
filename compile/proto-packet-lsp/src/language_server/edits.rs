@@ -14,6 +14,7 @@ use lsp_types::{
 use proto_packet_link::LinkWarning;
 use proto_packet_parse::SchemaFormatter;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 impl LanguageServer {
     //! Format
@@ -48,7 +49,8 @@ impl LanguageServer {
         &self,
         params: TextDocumentPositionParams,
     ) -> Option<PrepareRenameResponse> {
-        let (path, offset, index): (PathBuf, usize, ProjectIndex) = self.position_index(&params)?;
+        let (path, offset, index): (PathBuf, usize, Rc<ProjectIndex>) =
+            self.position_index(&params)?;
         let file: &IndexedFile = index.file(path.as_path())?;
         let span: Span = match file.target_at(offset) {
             Some((_, qualified)) => {
@@ -102,14 +104,22 @@ impl LanguageServer {
             return Ok(None);
         };
         let spans: Vec<(&IndexedFile, Span)> = match file.target_at(offset) {
-            Some((_, qualified)) => ReferenceFinder::new(&index)
-                .rename(qualified.as_str(), new_name)
-                .map_err(request_failed)?
-                .into_iter()
-                .filter_map(|reference: Reference<'_>| {
-                    Some((reference.file(), reference.rename()?))
-                })
-                .collect(),
+            Some((_, qualified)) => {
+                if self
+                    .type_rename_span(&index, path.as_path(), offset, qualified.as_str())
+                    .is_none()
+                {
+                    return Ok(None);
+                }
+                ReferenceFinder::new(&index)
+                    .rename(qualified.as_str(), new_name)
+                    .map_err(request_failed)?
+                    .into_iter()
+                    .filter_map(|reference: Reference<'_>| {
+                        Some((reference.file(), reference.rename()?))
+                    })
+                    .collect()
+            }
             None => match MemberRenamer::new(file)
                 .rename(offset, new_name)
                 .map_err(request_failed)?
@@ -143,7 +153,8 @@ impl LanguageServer {
     /// - A fix is of an error or a warning. (see [QuickFixer] & [ImportOrganizer])
     /// - Only the actions of the kinds the `params` want are given, when they say.
     pub(super) fn code_actions(&self, params: CodeActionParams) -> Option<CodeActionResponse> {
-        let (path, index): (PathBuf, ProjectIndex) = self.file_index(&params.text_document.uri)?;
+        let (path, index): (PathBuf, Rc<ProjectIndex>) =
+            self.file_index(&params.text_document.uri)?;
         let file: &IndexedFile = index.file(path.as_path())?;
         let span: Span = LineIndex::new(file.source()).span(params.range);
         let warnings: &[LinkWarning] = file_warnings(&self.warnings, path.as_path());
@@ -195,7 +206,7 @@ impl LanguageServer {
     /// # Note
     /// - A name is a type, or else a keyword or a config name. (see [KeywordCompleter])
     pub(super) fn complete(&self, params: CompletionParams) -> Option<CompletionResponse> {
-        let (path, offset, index): (PathBuf, usize, ProjectIndex) =
+        let (path, offset, index): (PathBuf, usize, Rc<ProjectIndex>) =
             self.position_index(&params.text_document_position)?;
         let mut items: Vec<CompletionItem> =
             TypeCompleter::new(&index).complete(path.as_path(), offset);

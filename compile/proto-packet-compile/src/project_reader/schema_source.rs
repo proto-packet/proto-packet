@@ -1,13 +1,14 @@
 use proto_packet_tree::{ModPath, SchemaFile};
 use std::path::{Path, PathBuf};
 
-/// A schema file that was read from a file, with its file path & its mod path.
+/// A schema file that was read from a file, with its file path and its mod path.
 #[must_use]
 #[derive(Clone, Eq, PartialEq, Debug)]
 pub struct SchemaSource {
     file_path: PathBuf,
     mod_path: ModPath,
     schema_file: SchemaFile,
+    source: String,
 }
 
 impl SchemaSource {
@@ -19,7 +20,14 @@ impl SchemaSource {
             file_path,
             mod_path,
             schema_file,
+            source: String::new(),
         }
+    }
+
+    /// Attaches the original schema `source` text.
+    pub fn with_source(mut self, source: String) -> Self {
+        self.source = source;
+        self
     }
 }
 
@@ -39,6 +47,11 @@ impl SchemaSource {
     /// Gets the validated schema file.
     pub const fn schema_file(&self) -> &SchemaFile {
         &self.schema_file
+    }
+
+    /// Gets the original schema source text, if retained.
+    pub fn source(&self) -> &str {
+        self.source.as_str()
     }
 }
 

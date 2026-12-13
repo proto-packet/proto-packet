@@ -53,10 +53,31 @@ impl ConfigTree {
             return Ok(config);
         }
         while !p.check(Kind::RBrace) && !p.check(Kind::EndOfFile) {
-            config.push(Self::parse(p)?);
+            match Self::parse(p) {
+                Ok(statement) => config.push(statement),
+                Err(error) => {
+                    Self::skip_block(p);
+                    return Err(error);
+                }
+            }
         }
         expect(p, Kind::RBrace, ParseErrorReason::ExpectedCloseBrace)?;
         Ok(config)
+    }
+
+    /// Skips tokens inside a config block up to its matching closing brace.
+    fn skip_block(p: &mut Parser<'_, Kind>) {
+        let mut depth: usize = 0;
+        loop {
+            match p.peek().kind() {
+                Kind::EndOfFile => return,
+                Kind::LBrace => depth += 1,
+                Kind::RBrace if depth == 0 => return,
+                Kind::RBrace => depth -= 1,
+                _ => {}
+            }
+            p.advance();
+        }
     }
 
     /// Fails if a config statement is next.

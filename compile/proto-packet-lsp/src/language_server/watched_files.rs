@@ -59,6 +59,6 @@ impl LanguageServer {
 
     /// Makes the files stale, since a schema file changed on disk.
     pub(super) fn watched_files_changed(&mut self) {
-        self.is_stale = true;
+        self.mark_stale();
     }
 }

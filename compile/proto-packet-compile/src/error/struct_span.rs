@@ -25,11 +25,21 @@ impl CompileError {
         type_name: &TypeName,
         field_name: &FieldName,
     ) -> Option<Span> {
+        self.member_span(source, type_name, field_name.value())
+    }
+
+    /// Finds the span of the `member_name` of the type with the `type_name`.
+    pub(crate) fn member_span(
+        &self,
+        source: &str,
+        type_name: &TypeName,
+        member_name: &str,
+    ) -> Option<Span> {
         let tree: SchemaFileTree = SchemaFileTree::parse_source(source).ok()?;
         let type_dec: &TypeDecTree = tree.type_dec_with_name(source, type_name.value())?;
         Some(
             type_dec
-                .member_with_name(source, field_name.value())?
+                .member_with_name(source, member_name)?
                 .member_name(),
         )
     }

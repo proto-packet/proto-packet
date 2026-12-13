@@ -87,10 +87,13 @@ impl Formatting<'_> {
         if is_trailing {
             self.out.push(' ');
         } else {
-            let statement: Statement = self
-                .next_code_index(index)
-                .map_or(Statement::Other, |next: usize| self.statement_at(next));
-            self.start_line(token, statement);
+            let next: Option<usize> = self.next_code_index(index);
+            let statement: Statement =
+                next.map_or(Statement::Other, |next: usize| self.statement_at(next));
+            let is_import: bool = next.is_some_and(|next: usize| {
+                self.tokens[next].span().text(self.source) == ImportTree::KEYWORD
+            });
+            self.start_line(token, statement, is_import);
         }
         self.out
             .push_str(token.span().text(self.source).trim_ascii_end());
@@ -109,7 +112,8 @@ impl Formatting<'_> {
         }
         let statement: Statement = self.statement_at(index);
         if self.is_line_ended || self.out.is_empty() {
-            self.start_line(token, statement);
+            let is_import: bool = token.span().text(self.source) == ImportTree::KEYWORD;
+            self.start_line(token, statement, is_import);
         } else if self.is_spaced(kind) {
             self.out.push(' ');
         }
@@ -148,10 +152,10 @@ impl Formatting<'_> {
     ///
     /// # Note
     /// - The `token` starts the `statement`, when it starts a config or a reserved statement.
-    fn start_line(&mut self, token: Token<Kind>, statement: Statement) {
+    fn start_line(&mut self, token: Token<Kind>, statement: Statement, is_import: bool) {
         if !self.out.is_empty() {
             self.out.push('\n');
-            let is_blank: bool = self.newlines > 1 || self.is_blank_forced(token, statement);
+            let is_blank: bool = self.newlines > 1 || self.is_blank_forced(statement, is_import);
             if token.kind() != Kind::RBrace && is_blank {
                 self.out.push('\n');
             }
@@ -162,13 +166,13 @@ impl Formatting<'_> {
         }
     }
 
-    /// Checks if a blank line is always before the `token`, which starts the `statement`.
+    /// Checks if a blank line is always before the line starting the `statement`.
     ///
     /// # Note
-    /// - A blank line is after the imports & between the type declarations of the file.
-    /// - A blank line is after the config & the reserved statements of a type.
+    /// - A blank line is after the imports and between the type declarations of the file.
+    /// - A blank line is after the config and the reserved statements of a type.
     /// - A blank line is forced only after a line of code, so a comment keeps its statement.
-    fn is_blank_forced(&self, token: Token<Kind>, statement: Statement) -> bool {
+    fn is_blank_forced(&self, statement: Statement, is_import: bool) -> bool {
         if !self.is_code_line {
             return false;
         }
@@ -179,7 +183,7 @@ impl Formatting<'_> {
         }
         match self.previous_code.map(Token::kind) {
             Some(Kind::RBrace) => true,
-            Some(Kind::Semi) => token.span().text(self.source) != ImportTree::KEYWORD,
+            Some(Kind::Semi) => !is_import,
             _ => false,
         }
     }
