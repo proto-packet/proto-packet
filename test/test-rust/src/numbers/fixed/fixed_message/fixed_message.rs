@@ -504,10 +504,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::FixedMessage = <super::FixedMessage as Default>::default();
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<
                         Option<proto_packet::types::Fixed64<10, 2>>,
                         _,
@@ -516,6 +518,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::Fixed64<10, 2>,
                         _,
@@ -524,6 +527,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<
                         Option<proto_packet::types::Fixed128<38, 0>>,
                         _,
@@ -532,6 +536,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         proto_packet::types::Fixed128<38, 0>,
                         _,
@@ -540,6 +545,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     proto_packet::support::next_value::<
                         Option<
                             std::collections::BTreeMap<proto_packet::types::Fixed64<10, 2>, String>,
@@ -550,6 +556,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         std::collections::BTreeMap<proto_packet::types::Fixed64<10, 2>, String>,
                         _,
@@ -563,6 +570,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FixedMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

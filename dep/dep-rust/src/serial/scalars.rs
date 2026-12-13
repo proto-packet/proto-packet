@@ -61,12 +61,12 @@ impl Serial for u8 {
 
     fn deserialize_values<'de, D>(
         deserializer: D,
-        _len: Option<usize>,
+        len: Option<usize>,
     ) -> Result<Vec<Self>, D::Error>
     where
         D: Deserializer<'de>,
     {
-        Ok(Bytes::deserialize(deserializer)?.into_vec())
+        Ok(Bytes::deserialize_exact(deserializer, len)?.into_vec())
     }
 }
 
@@ -131,6 +131,9 @@ macro_rules! impl_quoted {
                 where
                     E: Error,
                 {
+                    if text.starts_with('+') {
+                        return Err(E::invalid_value(Unexpected::Str(text), &self));
+                    }
                     text.parse::<$type>()
                         .map_err(|_| E::invalid_value(Unexpected::Str(text), &self))
                 }

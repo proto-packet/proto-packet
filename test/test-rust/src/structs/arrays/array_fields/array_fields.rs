@@ -595,10 +595,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
         let mut six_: Option<Vec<[u32; 2]>> = None;
         let mut seven_: Option<[String; 2]> = None;
         let mut eight_: Option<[Vec<u8>; 2]> = None;
+        let mut seen: [bool; 8] = [false; 8];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         [proto_packet::types::Float32; 3],
                         _,
@@ -607,11 +609,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<[bool; 2], _>(&mut map)?),
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         [crate::structs::nested::Point; 2],
                         _,
@@ -620,6 +624,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<[[u8; 3]; 2], _>(
                         &mut map,
                     )?),
@@ -627,11 +632,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     proto_packet::support::next_value::<Option<[u16; 4]>, _>(&mut map)?,
                     "five",
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<Vec<[u32; 2]>, _>(
                         &mut map,
                     )?),
@@ -639,6 +646,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<[String; 2], _>(
                         &mut map,
                     )?),
@@ -646,6 +654,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     proto_packet::support::next_value::<Option<[Vec<u8>; 2]>, _>(&mut map)?,
                     "eight",
                 )?,
@@ -668,7 +677,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::ArrayFields {
+        let value: super::ArrayFields = super::ArrayFields {
             one: proto_packet::support::next_element::<[proto_packet::types::Float32; 3], _>(
                 &mut seq, 0, &self,
             )?,
@@ -683,6 +692,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ArrayFieldsVisitor {
             eight: proto_packet::support::next_element::<Option<[Vec<u8>; 2]>, _>(
                 &mut seq, 7, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 8, &self)?;
+        Ok(value)
     }
 }

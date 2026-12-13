@@ -301,15 +301,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
     {
         let mut value_: Option<u32> = None;
         let mut children_: Option<Vec<crate::structs::lists::Tree>> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "value" => proto_packet::support::set_field(
                     &mut value_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u32, _>(&mut map)?),
                     "value",
                 )?,
                 "children" => proto_packet::support::set_field(
                     &mut children_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::lists::Tree>,
                         _,
@@ -329,11 +332,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TreeVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Tree {
+        let value: super::Tree = super::Tree {
             value: proto_packet::support::next_element::<u32, _>(&mut seq, 0, &self)?,
             children: proto_packet::support::next_element::<Vec<crate::structs::lists::Tree>, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

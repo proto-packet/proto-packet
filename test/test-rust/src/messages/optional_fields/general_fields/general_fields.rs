@@ -516,10 +516,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::GeneralFields = <super::GeneralFields as Default>::default();
+        let mut seen: [bool; 4] = [false; 4];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<Option<bool>, _>(
                         &mut map,
                     )?),
@@ -527,11 +529,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<Option<bool>, _>(&mut map)?),
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         Option<proto_packet::types::Uuid>,
                         _,
@@ -540,6 +544,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<proto_packet::types::Uuid>,
                         _,
@@ -548,6 +553,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<Option<char>, _>(
                         &mut map,
                     )?),
@@ -555,11 +561,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<Option<char>, _>(&mut map)?),
                     "three",
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<Option<String>, _>(
                         &mut map,
                     )?),
@@ -567,6 +575,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<String>,
                         _,
@@ -580,6 +589,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

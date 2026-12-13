@@ -449,10 +449,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
         let mut three_: Option<Vec<proto_packet::types::TimeOfDay>> = None;
         let mut four_: Option<[proto_packet::types::TimeOfDay; 2]> = None;
         let mut five_: Option<Vec<crate::time_of_day::Hours>> = None;
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::TimeOfDay,
                         _,
@@ -461,6 +463,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<proto_packet::types::TimeOfDay>, _>(
                         &mut map,
                     )?,
@@ -468,6 +471,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::TimeOfDay>,
                         _,
@@ -476,6 +480,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         [proto_packet::types::TimeOfDay; 2],
                         _,
@@ -484,6 +489,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::time_of_day::Hours>,
                         _,
@@ -506,7 +512,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::TimeOfDayFields {
+        let value: super::TimeOfDayFields = super::TimeOfDayFields {
             one: proto_packet::support::next_element::<proto_packet::types::TimeOfDay, _>(
                 &mut seq, 0, &self,
             )?,
@@ -522,6 +528,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TimeOfDayFieldsVisitor {
             five: proto_packet::support::next_element::<Vec<crate::time_of_day::Hours>, _>(
                 &mut seq, 4, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 5, &self)?;
+        Ok(value)
     }
 }

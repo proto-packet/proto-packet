@@ -613,10 +613,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
         let mut six_: Option<Vec<Option<crate::structs::optional_values::Color>>> = None;
         let mut seven_: Option<Vec<Option<crate::structs::optional_values::Shape>>> = None;
         let mut eight_: Option<[Option<bool>; 2]> = None;
+        let mut seen: [bool; 8] = [false; 8];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<Vec<Option<u32>>, _>(
                         &mut map,
                     )?),
@@ -624,6 +626,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<[Option<String>; 3], _>(
                         &mut map,
                     )?),
@@ -631,6 +634,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<Option<u8>, Option<String>>,
                         _,
@@ -639,6 +643,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<Option<u8>, _>(
                         &mut map,
                     )?),
@@ -646,6 +651,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<Option<String>, _>(
                         &mut map,
                     )?),
@@ -653,6 +659,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         Vec<Option<crate::structs::optional_values::Color>>,
                         _,
@@ -661,6 +668,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         Vec<Option<crate::structs::optional_values::Shape>>,
                         _,
@@ -669,6 +677,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<[Option<bool>; 2], _>(
                         &mut map,
                     )?),
@@ -693,7 +702,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::OptionalValues {
+        let value: super::OptionalValues = super::OptionalValues {
             one: proto_packet::support::next_element::<Vec<Option<u32>>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<[Option<String>; 3], _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<
@@ -713,6 +722,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OptionalValuesVisitor {
                 _,
             >(&mut seq, 6, &self)?,
             eight: proto_packet::support::next_element::<[Option<bool>; 2], _>(&mut seq, 7, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 8, &self)?;
+        Ok(value)
     }
 }

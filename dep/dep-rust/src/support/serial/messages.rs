@@ -100,9 +100,20 @@ where
         return skip_value(map);
     };
     let bytes: Vec<u8> = map.next_value::<Bytes>()?.into_vec();
-    if unknown_fields.add_field(tag.get(), bytes) {
-        Ok(())
-    } else {
-        Err(A::Error::custom(format!("a repeated field `{tag}`")))
-    }
+    unknown_fields
+        .push_field(tag.get(), bytes)
+        .map_err(|repeated: u16| A::Error::custom(format!("a repeated field `{repeated}`")))
+}
+
+/// Sorts the `unknown_fields` by tag number and rejects repeated tags.
+///
+/// # Errors
+/// Returns an error if any unknown field tag was repeated.
+pub fn finish_unknown_fields<E>(unknown_fields: &mut UnknownFields) -> Result<(), E>
+where
+    E: Error,
+{
+    unknown_fields
+        .finish_fields()
+        .map_err(|repeated: u16| E::custom(format!("a repeated field `{repeated}`")))
 }

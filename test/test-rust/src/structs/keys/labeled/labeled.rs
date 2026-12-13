@@ -276,10 +276,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
     {
         let mut label_: Option<crate::messages::nested::Label> = None;
         let mut number_: Option<u8> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "label" => proto_packet::support::set_field(
                     &mut label_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::messages::nested::Label,
                         _,
@@ -288,6 +290,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
                 )?,
                 "number" => proto_packet::support::set_field(
                     &mut number_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "number",
                 )?,
@@ -304,11 +307,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LabeledVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Labeled {
+        let value: super::Labeled = super::Labeled {
             label: proto_packet::support::next_element::<crate::messages::nested::Label, _>(
                 &mut seq, 0, &self,
             )?,
             number: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

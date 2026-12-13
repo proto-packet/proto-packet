@@ -283,6 +283,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EmptyVisitor {
             let key: &str = key.as_str();
             proto_packet::support::add_unknown_field(&mut message.unknown_fields_, key, &mut map)?;
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

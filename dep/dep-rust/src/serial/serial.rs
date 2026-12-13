@@ -99,7 +99,7 @@ pub trait Serial: Sized {
     where
         D: Deserializer<'de>,
     {
-        let visitor: ListVisitor<Self> = ListVisitor::default();
+        let visitor: ListVisitor<Self> = ListVisitor::new(len);
         match len {
             Some(len) => deserializer.deserialize_tuple(len, visitor),
             None => deserializer.deserialize_seq(visitor),

@@ -293,10 +293,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WideVisitor {
     {
         let mut x_: Option<proto_packet::types::Float64> = None;
         let mut y_: Option<proto_packet::types::Float64> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "x" => proto_packet::support::set_field(
                     &mut x_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float64,
                         _,
@@ -305,6 +307,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WideVisitor {
                 )?,
                 "y" => proto_packet::support::set_field(
                     &mut y_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float64,
                         _,
@@ -324,13 +327,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for WideVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Wide {
+        let value: super::Wide = super::Wide {
             x: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 0, &self,
             )?,
             y: proto_packet::support::next_element::<proto_packet::types::Float64, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

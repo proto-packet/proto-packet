@@ -408,15 +408,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EdgeTagsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::EdgeTags = <super::EdgeTags as Default>::default();
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "min" => proto_packet::support::set_field(
                     &mut message.min,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "min",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.min,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
@@ -424,11 +427,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EdgeTagsVisitor {
                 )?,
                 "max" => proto_packet::support::set_field(
                     &mut message.max,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "max",
                 )?,
                 "65535" => proto_packet::support::set_field(
                     &mut message.max,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
@@ -441,6 +446,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for EdgeTagsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

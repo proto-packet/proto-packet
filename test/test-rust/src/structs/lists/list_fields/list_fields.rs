@@ -608,20 +608,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         let mut six_: Option<Vec<Vec<u8>>> = None;
         let mut seven_: Option<Vec<u16>> = None;
         let mut eight_: Option<Vec<crate::structs::empty::Empty>> = None;
+        let mut seen: [bool; 8] = [false; 8];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<Vec<u32>, _>(&mut map)?),
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<Vec<bool>, _>(&mut map)?),
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<Vec<String>, _>(
                         &mut map,
                     )?),
@@ -629,6 +633,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::nested::Point>,
                         _,
@@ -637,6 +642,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::types::SpecialTypes>,
                         _,
@@ -645,6 +651,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<Vec<Vec<u8>>, _>(
                         &mut map,
                     )?),
@@ -652,11 +659,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     proto_packet::support::next_value::<Option<Vec<u16>>, _>(&mut map)?,
                     "seven",
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<
                         Vec<crate::structs::empty::Empty>,
                         _,
@@ -682,7 +691,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::ListFields {
+        let value: super::ListFields = super::ListFields {
             one: proto_packet::support::next_element::<Vec<u32>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Vec<bool>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,
@@ -697,6 +706,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
             eight: proto_packet::support::next_element::<Vec<crate::structs::empty::Empty>, _>(
                 &mut seq, 7, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 8, &self)?;
+        Ok(value)
     }
 }

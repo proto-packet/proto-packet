@@ -616,10 +616,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::NamedFields = <super::NamedFields as Default>::default();
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<crate::structs::nested::Point>, _>(
                         &mut map,
                     )?,
@@ -627,6 +629,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::structs::nested::Point,
                         _,
@@ -635,6 +638,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<
                         Option<crate::structs::types::SpecialTypes>,
                         _,
@@ -643,6 +647,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::structs::types::SpecialTypes,
                         _,
@@ -651,6 +656,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<crate::messages::nested::Label>, _>(
                         &mut map,
                     )?,
@@ -658,6 +664,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::messages::nested::Label,
                         _,
@@ -666,6 +673,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<crate::structs::empty::Empty>, _>(
                         &mut map,
                     )?,
@@ -673,6 +681,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::structs::empty::Empty,
                         _,
@@ -681,6 +690,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     proto_packet::support::next_value::<
                         Option<Box<crate::messages::nested::NamedFields>>,
                         _,
@@ -689,6 +699,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
                 "5" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::messages::nested::NamedFields,
                         _,
@@ -702,6 +713,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NamedFieldsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

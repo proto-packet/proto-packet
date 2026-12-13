@@ -422,10 +422,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
         let mut three_: Option<Box<[u16; 3]>> = None;
         let mut four_: Option<Box<[String; 2]>> = None;
         let mut five_: Option<crate::boxing::Color> = None;
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         Box<crate::boxing::Point>,
                         _,
@@ -434,6 +436,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Box<crate::boxing::Point>>, _>(
                         &mut map,
                     )?,
@@ -441,6 +444,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<Box<[u16; 3]>, _>(
                         &mut map,
                     )?),
@@ -448,11 +452,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<Box<[String; 2]>>, _>(&mut map)?,
                     "four",
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<crate::boxing::Color, _>(&mut map)?),
                     "five",
                 )?,
@@ -472,7 +478,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::BoxedFields {
+        let value: super::BoxedFields = super::BoxedFields {
             one: proto_packet::support::next_element::<Box<crate::boxing::Point>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -486,6 +492,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedFieldsVisitor {
             five: proto_packet::support::next_element::<crate::boxing::Color, _>(
                 &mut seq, 4, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 5, &self)?;
+        Ok(value)
     }
 }

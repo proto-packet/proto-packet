@@ -792,10 +792,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::IntegerFields = <super::IntegerFields as Default>::default();
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<Option<u8>, _>(
                         &mut map,
                     )?),
@@ -803,6 +805,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<Option<u8>, _>(
                         &mut map,
                     )?),
@@ -810,6 +813,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<Option<u16>, _>(
                         &mut map,
                     )?),
@@ -817,6 +821,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<Option<u16>, _>(
                         &mut map,
                     )?),
@@ -824,6 +829,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<Option<u32>, _>(
                         &mut map,
                     )?),
@@ -831,6 +837,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<Option<u32>, _>(
                         &mut map,
                     )?),
@@ -838,6 +845,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<Option<u64>, _>(
                         &mut map,
                     )?),
@@ -845,6 +853,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.four,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<Option<u64>, _>(
                         &mut map,
                     )?),
@@ -852,6 +861,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<Option<u128>, _>(
                         &mut map,
                     )?),
@@ -859,11 +869,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "5" => proto_packet::support::set_field(
                     &mut message.five,
+                    &mut seen[4],
                     Some(proto_packet::support::next_encoded_value::<Option<u128>, _>(&mut map)?),
                     "five",
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut message.six,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<Option<i8>, _>(
                         &mut map,
                     )?),
@@ -871,6 +883,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "6" => proto_packet::support::set_field(
                     &mut message.six,
+                    &mut seen[5],
                     Some(proto_packet::support::next_encoded_value::<Option<i8>, _>(
                         &mut map,
                     )?),
@@ -878,6 +891,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut message.seven,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<Option<i16>, _>(
                         &mut map,
                     )?),
@@ -885,6 +899,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "7" => proto_packet::support::set_field(
                     &mut message.seven,
+                    &mut seen[6],
                     Some(proto_packet::support::next_encoded_value::<Option<i16>, _>(
                         &mut map,
                     )?),
@@ -892,6 +907,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut message.eight,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<Option<i32>, _>(
                         &mut map,
                     )?),
@@ -899,6 +915,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "8" => proto_packet::support::set_field(
                     &mut message.eight,
+                    &mut seen[7],
                     Some(proto_packet::support::next_encoded_value::<Option<i32>, _>(
                         &mut map,
                     )?),
@@ -906,6 +923,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "nine" => proto_packet::support::set_field(
                     &mut message.nine,
+                    &mut seen[8],
                     Some(proto_packet::support::next_value::<Option<i64>, _>(
                         &mut map,
                     )?),
@@ -913,6 +931,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "9" => proto_packet::support::set_field(
                     &mut message.nine,
+                    &mut seen[8],
                     Some(proto_packet::support::next_encoded_value::<Option<i64>, _>(
                         &mut map,
                     )?),
@@ -920,6 +939,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "ten" => proto_packet::support::set_field(
                     &mut message.ten,
+                    &mut seen[9],
                     Some(proto_packet::support::next_value::<Option<i128>, _>(
                         &mut map,
                     )?),
@@ -927,6 +947,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
                 "10" => proto_packet::support::set_field(
                     &mut message.ten,
+                    &mut seen[9],
                     Some(proto_packet::support::next_encoded_value::<Option<i128>, _>(&mut map)?),
                     "ten",
                 )?,
@@ -937,6 +958,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

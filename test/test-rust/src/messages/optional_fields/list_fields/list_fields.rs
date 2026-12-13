@@ -470,10 +470,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::ListFields = <super::ListFields as Default>::default();
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<Option<[u8; 3]>, _>(
                         &mut map,
                     )?),
@@ -481,6 +483,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<[u8; 3]>,
                         _,
@@ -489,6 +492,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<Option<Vec<u8>>, _>(
                         &mut map,
                     )?),
@@ -496,6 +500,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<Vec<u8>>,
                         _,
@@ -504,6 +509,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Option<std::collections::BTreeMap<String, u8>>,
                         _,
@@ -512,6 +518,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         Option<std::collections::BTreeMap<String, u8>>,
                         _,
@@ -525,6 +532,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ListFieldsVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

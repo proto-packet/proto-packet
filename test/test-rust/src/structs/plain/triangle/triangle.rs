@@ -323,10 +323,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
     {
         let mut corners_: Option<[crate::structs::plain::Vector; 3]> = None;
         let mut normal_: Option<crate::structs::plain::Vector> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "corners" => proto_packet::support::set_field(
                     &mut corners_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         [crate::structs::plain::Vector; 3],
                         _,
@@ -335,6 +337,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
                 )?,
                 "normal" => proto_packet::support::set_field(
                     &mut normal_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         crate::structs::plain::Vector,
                         _,
@@ -354,13 +357,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for TriangleVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Triangle {
+        let value: super::Triangle = super::Triangle {
             corners: proto_packet::support::next_element::<[crate::structs::plain::Vector; 3], _>(
                 &mut seq, 0, &self,
             )?,
             normal: proto_packet::support::next_element::<crate::structs::plain::Vector, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

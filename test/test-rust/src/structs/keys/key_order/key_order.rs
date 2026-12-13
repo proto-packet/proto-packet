@@ -784,10 +784,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
         let mut pairs_: Option<std::collections::BTreeMap<crate::structs::keys::Pair, u8>> = None;
         let mut labeled_: Option<std::collections::BTreeMap<crate::structs::keys::Labeled, u8>> =
             None;
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "signed" => proto_packet::support::set_field(
                     &mut signed_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<i32, u8>,
                         _,
@@ -796,6 +798,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "chars" => proto_packet::support::set_field(
                     &mut chars_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<char, u8>,
                         _,
@@ -804,6 +807,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "floats" => proto_packet::support::set_field(
                     &mut floats_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<proto_packet::types::Float32, u8>,
                         _,
@@ -812,6 +816,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "dates" => proto_packet::support::set_field(
                     &mut dates_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<proto_packet::types::Date, u8>,
                         _,
@@ -820,6 +825,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "ids" => proto_packet::support::set_field(
                     &mut ids_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<proto_packet::types::Uuid, u8>,
                         _,
@@ -828,6 +834,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "lists" => proto_packet::support::set_field(
                     &mut lists_,
+                    &mut seen[5],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<Vec<u8>, u8>,
                         _,
@@ -836,6 +843,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "arrays" => proto_packet::support::set_field(
                     &mut arrays_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<[u16; 2], u8>,
                         _,
@@ -844,6 +852,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "maps" => proto_packet::support::set_field(
                     &mut maps_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<std::collections::BTreeMap<u8, u8>, u8>,
                         _,
@@ -852,6 +861,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "pairs" => proto_packet::support::set_field(
                     &mut pairs_,
+                    &mut seen[8],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<crate::structs::keys::Pair, u8>,
                         _,
@@ -860,6 +870,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 )?,
                 "labeled" => proto_packet::support::set_field(
                     &mut labeled_,
+                    &mut seen[9],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
                         _,
@@ -887,7 +898,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::KeyOrder {
+        let value: super::KeyOrder = super::KeyOrder {
             signed: proto_packet::support::next_element::<std::collections::BTreeMap<i32, u8>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -925,6 +936,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for KeyOrderVisitor {
                 std::collections::BTreeMap<crate::structs::keys::Labeled, u8>,
                 _,
             >(&mut seq, 9, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 10, &self)?;
+        Ok(value)
     }
 }

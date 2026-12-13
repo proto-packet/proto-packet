@@ -332,10 +332,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
         let mut x_: Option<proto_packet::types::Float32> = None;
         let mut y_: Option<proto_packet::types::Float32> = None;
         let mut z_: Option<proto_packet::types::Float32> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "x" => proto_packet::support::set_field(
                     &mut x_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
@@ -344,6 +346,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
                 )?,
                 "y" => proto_packet::support::set_field(
                     &mut y_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
@@ -352,6 +355,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
                 )?,
                 "z" => proto_packet::support::set_field(
                     &mut z_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Float32,
                         _,
@@ -372,7 +376,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Vector {
+        let value: super::Vector = super::Vector {
             x: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 0, &self,
             )?,
@@ -382,6 +386,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VectorVisitor {
             z: proto_packet::support::next_element::<proto_packet::types::Float32, _>(
                 &mut seq, 2, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

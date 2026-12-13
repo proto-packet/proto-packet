@@ -328,20 +328,24 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SizesVisitor {
         let mut width_: Option<u8> = None;
         let mut old_width_: Option<u8> = None;
         let mut old_names_: Option<Vec<String>> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "width" => proto_packet::support::set_field(
                     &mut width_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "width",
                 )?,
                 "old_width" => proto_packet::support::set_field(
                     &mut old_width_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "old_width",
                 )?,
                 "old_names" => proto_packet::support::set_field(
                     &mut old_names_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<Vec<String>, _>(
                         &mut map,
                     )?),
@@ -361,10 +365,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SizesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Sizes {
+        let value: super::Sizes = super::Sizes {
             width: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             old_width: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
             old_names: proto_packet::support::next_element::<Vec<String>, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

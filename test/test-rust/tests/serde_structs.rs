@@ -374,3 +374,82 @@ fn runtime_types() {
         Float64::new(2.5)
     );
 }
+
+#[test]
+fn hardening_and_edge_cases() {
+    // Quoted integer fields reject a leading `+`, matching `BigInt` and `Fixed`.
+    for (field, value) in [
+        ("four", r#""+4""#),
+        ("five", r#""+5""#),
+        ("nine", r#""+9""#),
+        ("ten", r#""+10""#),
+    ] {
+        let json: String = r#"{"one":1,"two":2,"three":3,"four":"4","five":"5","six":6,"seven":7,"eight":8,"nine":"9","ten":"10"}"#
+            .replace(
+                &format!(r#""{field}":"{}""#, &value[2..value.len() - 1]),
+                &format!(r#""{field}":{value}"#),
+            );
+        assert!(from_json::<IntegerFields>(&json).is_err(), "json: {json}");
+    }
+
+    // Repeating an optional field is rejected even when one or both values are `null`.
+    for json in [
+        r#"{"one":1,"one":null}"#,
+        r#"{"one":null,"one":1}"#,
+        r#"{"one":null,"one":null}"#,
+    ] {
+        assert!(
+            from_json::<OptionalIntegerFields>(json).is_err(),
+            "json: {json}"
+        );
+    }
+
+    // Struct sequence deserialization rejects trailing elements for both non-empty and empty structs.
+    assert_eq!(from_json::<Point>("[1,2]").unwrap(), Point::new(1, 2));
+    assert!(from_json::<Point>("[1,2,3]").is_err());
+    assert_eq!(from_json::<Empty>("[]").unwrap(), Empty::new());
+    assert!(from_json::<Empty>("[1]").is_err());
+
+    let cbor_point_ok: &[u8] = &[0x82, 0x01, 0x02];
+    assert_eq!(
+        ciborium::from_reader::<Point, _>(cbor_point_ok).unwrap(),
+        Point::new(1, 2)
+    );
+    let cbor_point_extra: &[u8] = &[0x83, 0x01, 0x02, 0x03];
+    assert!(ciborium::from_reader::<Point, _>(cbor_point_extra).is_err());
+    let cbor_point_indef_extra: &[u8] = &[0x9f, 0x01, 0x02, 0x03, 0xff];
+    assert!(ciborium::from_reader::<Point, _>(cbor_point_indef_extra).is_err());
+    let cbor_empty_ok: &[u8] = &[0x80];
+    assert_eq!(
+        ciborium::from_reader::<Empty, _>(cbor_empty_ok).unwrap(),
+        Empty::new()
+    );
+    let cbor_empty_extra: &[u8] = &[0x81, 0x01];
+    assert!(ciborium::from_reader::<Empty, _>(cbor_empty_extra).is_err());
+
+    // CBOR indefinite-length empty array for `Option<Option<T>>` does not consume past `Break`.
+    let cbor_optional_values: Vec<u8> = vec![
+        0x88, 0x80, 0x83, 0xf6, 0xf6, 0xf6, 0xa0, 0x9f, 0xff, 0x81, 0x62, b'o', b'k', 0x80, 0x80,
+        0x82, 0xf6, 0xf6,
+    ];
+    let decoded: OptionalValues = ciborium::from_reader(cbor_optional_values.as_slice()).unwrap();
+    assert_eq!(decoded.four(), None);
+    assert_eq!(decoded.five(), Some(&Some("ok".to_string())));
+
+    // Oversized `[T; N]` and `[u8; N]` inputs fail with the exact expected length.
+    let big_arr: String = format!(
+        r#"{{"one":{{"x":1,"y":2}},"three":[{}],"five":"Red"}}"#,
+        vec!["1"; 100].join(",")
+    );
+    let err: String = from_json::<BoxedFields>(&big_arr).unwrap_err().to_string();
+    assert!(err.contains("length 3"), "unexpected error: {err}");
+
+    let big_b64: String = format!(r#"{{"one":"{}","two":"","three":{{}}}}"#, "A".repeat(4000));
+    let err: String = from_json::<ListFields>(&big_b64).unwrap_err().to_string();
+    assert!(err.contains("length 3"), "unexpected error: {err}");
+
+    let cbor_bytes_too_long: &[u8] = &[0x83, 0x44, 1, 2, 3, 4, 0x40, 0xa0];
+    assert!(ciborium::from_reader::<ListFields, _>(cbor_bytes_too_long).is_err());
+    let cbor_seq_too_long: &[u8] = &[0x83, 0x84, 1, 2, 3, 4, 0x40, 0xa0];
+    assert!(ciborium::from_reader::<ListFields, _>(cbor_seq_too_long).is_err());
+}

@@ -318,15 +318,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
         let mut first_: Option<u8> = None;
         let mut flags_: Option<crate::structs::layout::Flags> = None;
         let mut last_: Option<bool> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "first" => proto_packet::support::set_field(
                     &mut first_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "first",
                 )?,
                 "flags" => proto_packet::support::set_field(
                     &mut flags_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         crate::structs::layout::Flags,
                         _,
@@ -335,6 +338,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
                 )?,
                 "last" => proto_packet::support::set_field(
                     &mut last_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "last",
                 )?,
@@ -352,12 +356,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FlagHolderVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::FlagHolder {
+        let value: super::FlagHolder = super::FlagHolder {
             first: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             flags: proto_packet::support::next_element::<crate::structs::layout::Flags, _>(
                 &mut seq, 1, &self,
             )?,
             last: proto_packet::support::next_element::<bool, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

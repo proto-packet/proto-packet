@@ -343,15 +343,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
         let mut two_: Option<proto_packet::types::Uuid> = None;
         let mut three_: Option<char> = None;
         let mut four_: Option<String> = None;
+        let mut seen: [bool; 4] = [false; 4];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Uuid,
                         _,
@@ -360,11 +363,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<char, _>(&mut map)?),
                     "three",
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<String, _>(&mut map)?),
                     "four",
                 )?,
@@ -383,13 +388,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for GeneralFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::GeneralFields {
+        let value: super::GeneralFields = super::GeneralFields {
             one: proto_packet::support::next_element::<bool, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<proto_packet::types::Uuid, _>(
                 &mut seq, 1, &self,
             )?,
             three: proto_packet::support::next_element::<char, _>(&mut seq, 2, &self)?,
             four: proto_packet::support::next_element::<String, _>(&mut seq, 3, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 4, &self)?;
+        Ok(value)
     }
 }

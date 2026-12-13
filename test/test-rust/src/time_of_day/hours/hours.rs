@@ -308,10 +308,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HoursVisitor {
     {
         let mut opens_: Option<proto_packet::types::TimeOfDay> = None;
         let mut closes_: Option<proto_packet::types::TimeOfDay> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "opens" => proto_packet::support::set_field(
                     &mut opens_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::TimeOfDay,
                         _,
@@ -320,6 +322,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HoursVisitor {
                 )?,
                 "closes" => proto_packet::support::set_field(
                     &mut closes_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::TimeOfDay,
                         _,
@@ -339,13 +342,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for HoursVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Hours {
+        let value: super::Hours = super::Hours {
             opens: proto_packet::support::next_element::<proto_packet::types::TimeOfDay, _>(
                 &mut seq, 0, &self,
             )?,
             closes: proto_packet::support::next_element::<proto_packet::types::TimeOfDay, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

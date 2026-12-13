@@ -388,10 +388,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
         let mut two_: Option<crate::structs::nested::Point> = None;
         let mut three_: Option<crate::structs::types::SpecialTypes> = None;
         let mut four_: Option<crate::structs::types::SpecialTypes> = None;
+        let mut seen: [bool; 4] = [false; 4];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::structs::nested::Point,
                         _,
@@ -400,6 +402,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<crate::structs::nested::Point>, _>(
                         &mut map,
                     )?,
@@ -407,6 +410,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         crate::structs::types::SpecialTypes,
                         _,
@@ -415,6 +419,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<
                         Option<crate::structs::types::SpecialTypes>,
                         _,
@@ -436,7 +441,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::StructFields {
+        let value: super::StructFields = super::StructFields {
             one: proto_packet::support::next_element::<crate::structs::nested::Point, _>(
                 &mut seq, 0, &self,
             )?,
@@ -450,6 +455,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for StructFieldsVisitor {
                 Option<crate::structs::types::SpecialTypes>,
                 _,
             >(&mut seq, 3, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 4, &self)?;
+        Ok(value)
     }
 }

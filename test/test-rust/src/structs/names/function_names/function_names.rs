@@ -404,30 +404,36 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
         let mut as_bytes_: Option<u8> = None;
         let mut min_: Option<u8> = None;
         let mut into_: Option<u8> = None;
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "new" => proto_packet::support::set_field(
                     &mut new_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "new",
                 )?,
                 "decode" => proto_packet::support::set_field(
                     &mut decode_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "decode",
                 )?,
                 "as_bytes" => proto_packet::support::set_field(
                     &mut as_bytes_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "as_bytes",
                 )?,
                 "min" => proto_packet::support::set_field(
                     &mut min_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "min",
                 )?,
                 "into" => proto_packet::support::set_field(
                     &mut into_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "into",
                 )?,
@@ -447,12 +453,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for FunctionNamesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::FunctionNames {
+        let value: super::FunctionNames = super::FunctionNames {
             new: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             decode: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
             as_bytes: proto_packet::support::next_element::<u8, _>(&mut seq, 2, &self)?,
             min: proto_packet::support::next_element::<u8, _>(&mut seq, 3, &self)?,
             into: proto_packet::support::next_element::<u8, _>(&mut seq, 4, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 5, &self)?;
+        Ok(value)
     }
 }

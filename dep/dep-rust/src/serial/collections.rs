@@ -1,5 +1,5 @@
 use crate::serial::{De, Ser, Serial};
-use serde::de::{Error, IgnoredAny, MapAccess, SeqAccess, Visitor};
+use serde::de::{Error, Expected, IgnoredAny, MapAccess, SeqAccess, Visitor};
 use serde::ser::{SerializeMap, SerializeSeq};
 use serde::{Deserializer, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,16 +26,32 @@ where
     }
 }
 
+/// The expected length of an array.
+#[must_use]
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct ArrayLen(pub(crate) usize);
+
+impl Expected for ArrayLen {
+    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        write!(f, "an array of length {}", self.0)
+    }
+}
+
 /// The visitor of a list.
 #[must_use]
 #[derive(Copy, Clone, Debug)]
 pub(crate) struct ListVisitor<T> {
+    max_len: Option<usize>,
     marker: PhantomData<T>,
 }
 
-impl<T> Default for ListVisitor<T> {
-    fn default() -> Self {
+impl<T> ListVisitor<T> {
+    //! Construction
+
+    /// Creates a visitor with an optional `max_len` bound.
+    pub(crate) const fn new(max_len: Option<usize>) -> Self {
         Self {
+            max_len,
             marker: PhantomData,
         }
     }
@@ -48,18 +64,40 @@ where
     type Value = Vec<T>;
 
     fn expecting(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        f.write_str("a list")
+        match self.max_len {
+            Some(max) => ArrayLen(max).fmt(f),
+            None => f.write_str("a list"),
+        }
     }
 
     fn visit_seq<A>(self, mut seq: A) -> Result<Self::Value, A::Error>
     where
         A: SeqAccess<'de>,
     {
-        let mut elements: Vec<T> = Vec::with_capacity(seq.size_hint().unwrap_or(0).min(4096));
-        while let Some(element) = seq.next_element::<De<T>>()? {
-            elements.push(element.into_value());
+        match self.max_len {
+            Some(max) => {
+                let cap: usize = seq.size_hint().unwrap_or(0).min(max).min(4096);
+                let mut elements: Vec<T> = Vec::with_capacity(cap);
+                while elements.len() < max {
+                    let Some(element) = seq.next_element::<De<T>>()? else {
+                        return Ok(elements);
+                    };
+                    elements.push(element.into_value());
+                }
+                if seq.next_element::<IgnoredAny>()?.is_some() {
+                    return Err(A::Error::invalid_length(max + 1, &ArrayLen(max)));
+                }
+                Ok(elements)
+            }
+            None => {
+                let mut elements: Vec<T> =
+                    Vec::with_capacity(seq.size_hint().unwrap_or(0).min(4096));
+                while let Some(element) = seq.next_element::<De<T>>()? {
+                    elements.push(element.into_value());
+                }
+                Ok(elements)
+            }
         }
-        Ok(elements)
     }
 }
 
@@ -81,7 +119,7 @@ where
     {
         let elements: Vec<T> = T::deserialize_values(deserializer, Some(N))?;
         let len: usize = elements.len();
-        <[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &"the array length"))
+        <[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &ArrayLen(N)))
     }
 
     fn deserialize_serial_boxed<'de, D>(deserializer: D) -> Result<Box<Self>, D::Error>
@@ -90,8 +128,7 @@ where
     {
         let elements: Vec<T> = T::deserialize_values(deserializer, Some(N))?;
         let len: usize = elements.len();
-        Box::<[T; N]>::try_from(elements)
-            .map_err(|_| D::Error::invalid_length(len, &"the array length"))
+        Box::<[T; N]>::try_from(elements).map_err(|_| D::Error::invalid_length(len, &ArrayLen(N)))
     }
 }
 
@@ -325,11 +362,13 @@ where
     where
         A: SeqAccess<'de>,
     {
-        let value: Option<T> = seq.next_element::<De<T>>()?.map(De::into_value);
+        let Some(value) = seq.next_element::<De<T>>()? else {
+            return Ok(None);
+        };
         if seq.next_element::<IgnoredAny>()?.is_some() {
             return Err(A::Error::invalid_length(2, &"zero or one values"));
         }
-        Ok(value)
+        Ok(Some(value.into_value()))
     }
 }
 

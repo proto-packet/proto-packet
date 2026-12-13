@@ -1,5 +1,5 @@
 use crate::serial::{De, Serial};
-use serde::de::{Error, Expected, SeqAccess};
+use serde::de::{Error, Expected, IgnoredAny, SeqAccess};
 
 /// Gets the next element of the `seq`, which is the field at the `index` of a struct.
 ///
@@ -20,21 +20,42 @@ where
     }
 }
 
+/// Checks that the `seq` of a struct with `len` fields has no trailing elements.
+///
+/// # Errors
+/// Returns an error if the `seq` has another element.
+pub fn end_seq<'de, A>(seq: &mut A, len: usize, expected: &dyn Expected) -> Result<(), A::Error>
+where
+    A: SeqAccess<'de>,
+{
+    if seq.next_element::<IgnoredAny>()?.is_some() {
+        return Err(A::Error::invalid_length(len + 1, expected));
+    }
+    Ok(())
+}
+
 /// Sets the `slot` of the field with the `name` to the `value`.
 ///
 /// # Note
 /// - An absent `value` leaves the `slot` as it is.
+/// - Repeating a field is an error even when one or both values are absent.
 ///
 /// # Errors
-/// Returns an error if the field was already set.
-pub fn set_field<T, E>(slot: &mut Option<T>, value: Option<T>, name: &'static str) -> Result<(), E>
+/// Returns an error if the field was already seen.
+pub fn set_field<T, E>(
+    slot: &mut Option<T>,
+    seen: &mut bool,
+    value: Option<T>,
+    name: &'static str,
+) -> Result<(), E>
 where
     E: Error,
 {
+    if *seen {
+        return Err(E::duplicate_field(name));
+    }
+    *seen = true;
     if let Some(value) = value {
-        if slot.is_some() {
-            return Err(E::duplicate_field(name));
-        }
         *slot = Some(value);
     }
     Ok(())

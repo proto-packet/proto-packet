@@ -101,9 +101,14 @@ impl RustGenerator {
                 Self::SUPPORT
             ));
         } else {
+            let len: usize = context.fields().len();
+            lines.push(format!("let mut seen: [bool; {len}] = [false; {len}];"));
             let mut arms: Vec<String> = context
                 .fields_by_tag()
-                .flat_map(|field: &MessageFieldContext| self.message_field_arms(field))
+                .enumerate()
+                .flat_map(|(index, field): (usize, &MessageFieldContext)| {
+                    self.message_field_arms(index, field)
+                })
                 .collect();
             arms.push(format!("key => {unknown},"));
             lines.push(format!(
@@ -112,28 +117,33 @@ impl RustGenerator {
                 arms.join(" ")
             ));
         }
+        lines.push(format!(
+            "{}::finish_unknown_fields(&mut message.{})?;",
+            Self::SUPPORT,
+            Self::UNKNOWN_FIELDS
+        ));
         lines.push("Ok(message)".to_string());
         lines.join("\n")
     }
 
-    /// Gets the match arms that read the `field` by its name & by the text of its tag number.
+    /// Gets the match arms that read the `field` at the `index` by name and tag number.
     ///
     /// # Note
     /// - By its tag number, the field is the encoded bytes of a field the writer didn't know.
-    fn message_field_arms(&self, field: &MessageFieldContext) -> [String; 2] {
+    fn message_field_arms(&self, index: usize, field: &MessageFieldContext) -> [String; 2] {
         let is_base_optional: bool = matches!(field.type_tag(), TypeTag::Option { .. });
         let base: String = self.stored_value_type(field);
         let value: String = self.serde_field_value(base.as_str(), true, is_base_optional);
         let encoded: String = self.serde_encoded_value(field.value_type(), field.is_boxed());
         [
             format!(
-                "\"{0}\" => {1}::set_field(&mut message.{2}, {value}, \"{0}\")?,",
+                "\"{0}\" => {1}::set_field(&mut message.{2}, &mut seen[{index}], {value}, \"{0}\")?,",
                 field.name(),
                 Self::SUPPORT,
                 field.ident()
             ),
             format!(
-                "\"{}\" => {}::set_field(&mut message.{}, Some({encoded}), \"{}\")?,",
+                "\"{}\" => {}::set_field(&mut message.{}, &mut seen[{index}], Some({encoded}), \"{}\")?,",
                 field.tag_number(),
                 Self::SUPPORT,
                 field.ident(),

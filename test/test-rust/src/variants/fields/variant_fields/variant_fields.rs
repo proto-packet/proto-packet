@@ -331,10 +331,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
         let mut one_: Option<crate::variants::shapes::Shape> = None;
         let mut two_: Option<crate::variants::shapes::Shape> = None;
         let mut three_: Option<u8> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         crate::variants::shapes::Shape,
                         _,
@@ -343,6 +345,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<crate::variants::shapes::Shape>, _>(
                         &mut map,
                     )?,
@@ -350,6 +353,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "three",
                 )?,
@@ -367,7 +371,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::VariantFields {
+        let value: super::VariantFields = super::VariantFields {
             one: proto_packet::support::next_element::<crate::variants::shapes::Shape, _>(
                 &mut seq, 0, &self,
             )?,
@@ -375,6 +379,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VariantFieldsVisitor {
                 &mut seq, 1, &self,
             )?,
             three: proto_packet::support::next_element::<u8, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

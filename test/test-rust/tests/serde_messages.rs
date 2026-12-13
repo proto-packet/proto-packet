@@ -157,3 +157,40 @@ fn boxed() {
     assert!(json.starts_with(r#"{"1":"AQAAAA==","2":""#), "{json}");
     assert_eq!(from_json::<Tree>(&json).unwrap(), tree);
 }
+
+#[test]
+fn duplicate_null_and_many_unknown_fields() {
+    // Repeating a field with `null` by name or tag number is rejected.
+    for json in [
+        r#"{"id":1,"id":null}"#,
+        r#"{"id":null,"id":1}"#,
+        r#"{"id":null,"id":null}"#,
+        r#"{"id":null,"2":"BwAAAA=="}"#,
+        r#"{"2":"BwAAAA==","id":null}"#,
+    ] {
+        assert!(from_json::<VersionTwo>(json).is_err(), "json: {json}");
+    }
+
+    // Many reverse-ordered unknown fields sort in O(N log N) and preserve binary order.
+    let count: u16 = if cfg!(miri) { 64 } else { 2_000 };
+    let entries: Vec<String> = (11..11 + count)
+        .rev()
+        .map(|tag: u16| format!(r#""{tag}":"AQ==""#))
+        .collect();
+    let json: String = format!("{{{}}}", entries.join(","));
+    let decoded: VersionTwo = from_json(&json).unwrap();
+    let reserialized: String = support::json(&decoded);
+    assert!(
+        reserialized.starts_with(r#"{"11":"AQ==","12":"AQ==","13":"AQ==""#),
+        "reserialized: {}",
+        &reserialized[..reserialized.len().min(80)]
+    );
+    let bytes: Vec<u8> = encode!(&decoded);
+    assert_eq!(VersionTwo::decode_from_slice(&bytes).unwrap(), decoded);
+
+    // Duplicate unknown tag among many tags is still rejected.
+    let mut dup_entries: Vec<String> = entries;
+    dup_entries.push(r#""15":"AQ==""#.to_string());
+    let dup_json: String = format!("{{{}}}", dup_entries.join(","));
+    assert!(from_json::<VersionTwo>(&dup_json).is_err());
+}

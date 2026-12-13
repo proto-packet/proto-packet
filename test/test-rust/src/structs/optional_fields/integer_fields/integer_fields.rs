@@ -594,55 +594,66 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
         let mut eight_: Option<i32> = None;
         let mut nine_: Option<i64> = None;
         let mut ten_: Option<i128> = None;
+        let mut seen: [bool; 10] = [false; 10];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "one",
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<u16>, _>(&mut map)?,
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "three",
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<u64>, _>(&mut map)?,
                     "four",
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     proto_packet::support::next_value::<Option<u128>, _>(&mut map)?,
                     "five",
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     proto_packet::support::next_value::<Option<i8>, _>(&mut map)?,
                     "six",
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     proto_packet::support::next_value::<Option<i16>, _>(&mut map)?,
                     "seven",
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     proto_packet::support::next_value::<Option<i32>, _>(&mut map)?,
                     "eight",
                 )?,
                 "nine" => proto_packet::support::set_field(
                     &mut nine_,
+                    &mut seen[8],
                     proto_packet::support::next_value::<Option<i64>, _>(&mut map)?,
                     "nine",
                 )?,
                 "ten" => proto_packet::support::set_field(
                     &mut ten_,
+                    &mut seen[9],
                     proto_packet::support::next_value::<Option<i128>, _>(&mut map)?,
                     "ten",
                 )?,
@@ -667,7 +678,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::IntegerFields {
+        let value: super::IntegerFields = super::IntegerFields {
             one: proto_packet::support::next_element::<Option<u8>, _>(&mut seq, 0, &self)?,
             two: proto_packet::support::next_element::<Option<u16>, _>(&mut seq, 1, &self)?,
             three: proto_packet::support::next_element::<Option<u32>, _>(&mut seq, 2, &self)?,
@@ -678,6 +689,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for IntegerFieldsVisitor {
             eight: proto_packet::support::next_element::<Option<i32>, _>(&mut seq, 7, &self)?,
             nine: proto_packet::support::next_element::<Option<i64>, _>(&mut seq, 8, &self)?,
             ten: proto_packet::support::next_element::<Option<i128>, _>(&mut seq, 9, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 10, &self)?;
+        Ok(value)
     }
 }

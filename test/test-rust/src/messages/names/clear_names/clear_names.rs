@@ -415,15 +415,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ClearNamesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::ClearNames = <super::ClearNames as Default>::default();
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "name" => proto_packet::support::set_field(
                     &mut message.name,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "name",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.name,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<u8, _>(
                         &mut map,
                     )?),
@@ -431,11 +434,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ClearNamesVisitor {
                 )?,
                 "clear_name" => proto_packet::support::set_field(
                     &mut message.clear_name,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<u8>, _>(&mut map)?,
                     "clear_name",
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.clear_name,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<u8, _>(
                         &mut map,
                     )?),
@@ -448,6 +453,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ClearNamesVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

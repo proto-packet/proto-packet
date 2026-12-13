@@ -276,10 +276,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeLinkVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut node_: Option<crate::renames::Node> = None;
+        let mut seen: [bool; 1] = [false; 1];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "node" => proto_packet::support::set_field(
                     &mut node_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<crate::renames::Node, _>(&mut map)?),
                     "node",
                 )?,
@@ -295,10 +297,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for NodeLinkVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::NodeLink {
+        let value: super::NodeLink = super::NodeLink {
             node: proto_packet::support::next_element::<crate::renames::Node, _>(
                 &mut seq, 0, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 1, &self)?;
+        Ok(value)
     }
 }

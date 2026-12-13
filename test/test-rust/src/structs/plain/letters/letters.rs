@@ -300,15 +300,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LettersVisitor {
     {
         let mut first_: Option<char> = None;
         let mut second_: Option<char> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "first" => proto_packet::support::set_field(
                     &mut first_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<char, _>(&mut map)?),
                     "first",
                 )?,
                 "second" => proto_packet::support::set_field(
                     &mut second_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<char, _>(&mut map)?),
                     "second",
                 )?,
@@ -325,9 +328,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for LettersVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Letters {
+        let value: super::Letters = super::Letters {
             first: proto_packet::support::next_element::<char, _>(&mut seq, 0, &self)?,
             second: proto_packet::support::next_element::<char, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

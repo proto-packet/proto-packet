@@ -615,15 +615,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::Vine = <super::Vine as Default>::default();
+        let mut seen: [bool; 5] = [false; 5];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "length" => proto_packet::support::set_field(
                     &mut message.length,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<u32>, _>(&mut map)?,
                     "length",
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.length,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<u32, _>(
                         &mut map,
                     )?),
@@ -631,6 +634,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "leaf" => proto_packet::support::set_field(
                     &mut message.leaf,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<crate::levels::structs::Leaf>, _>(
                         &mut map,
                     )?,
@@ -638,6 +642,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.leaf,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::levels::structs::Leaf,
                         _,
@@ -646,6 +651,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "bud" => proto_packet::support::set_field(
                     &mut message.bud,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<crate::levels::structs::Bud>, _>(
                         &mut map,
                     )?,
@@ -653,6 +659,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.bud,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::levels::structs::Bud,
                         _,
@@ -661,6 +668,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "buds" => proto_packet::support::set_field(
                     &mut message.buds,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<Vec<crate::levels::structs::Bud>>, _>(
                         &mut map,
                     )?,
@@ -668,6 +676,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.buds,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<
                         Vec<crate::levels::structs::Bud>,
                         _,
@@ -676,6 +685,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "next" => proto_packet::support::set_field(
                     &mut message.next,
+                    &mut seen[4],
                     proto_packet::support::next_value::<
                         Option<Box<crate::levels::messages::Vine>>,
                         _,
@@ -684,6 +694,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
                 "5" => proto_packet::support::set_field(
                     &mut message.next,
+                    &mut seen[4],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::levels::messages::Vine,
                         _,
@@ -697,6 +708,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for VineVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

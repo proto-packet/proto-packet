@@ -348,10 +348,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
         let mut flags_: Option<[[bool; 3]; 2]> = None;
         let mut empties_: Option<[crate::structs::empty::Empty; 2]> = None;
         let mut last_: Option<bool> = None;
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "flags" => proto_packet::support::set_field(
                     &mut flags_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<[[bool; 3]; 2], _>(
                         &mut map,
                     )?),
@@ -359,6 +361,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
                 )?,
                 "empties" => proto_packet::support::set_field(
                     &mut empties_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         [crate::structs::empty::Empty; 2],
                         _,
@@ -367,6 +370,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
                 )?,
                 "last" => proto_packet::support::set_field(
                     &mut last_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<bool, _>(&mut map)?),
                     "last",
                 )?,
@@ -384,12 +388,14 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddArraysVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::OddArrays {
+        let value: super::OddArrays = super::OddArrays {
             flags: proto_packet::support::next_element::<[[bool; 3]; 2], _>(&mut seq, 0, &self)?,
             empties: proto_packet::support::next_element::<[crate::structs::empty::Empty; 2], _>(
                 &mut seq, 1, &self,
             )?,
             last: proto_packet::support::next_element::<bool, _>(&mut seq, 2, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 3, &self)?;
+        Ok(value)
     }
 }

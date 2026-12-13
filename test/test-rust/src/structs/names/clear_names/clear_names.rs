@@ -301,15 +301,18 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ClearNamesVisitor {
     {
         let mut name_: Option<u8> = None;
         let mut clear_name_: Option<u8> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "name" => proto_packet::support::set_field(
                     &mut name_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "name",
                 )?,
                 "clear_name" => proto_packet::support::set_field(
                     &mut clear_name_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<u8, _>(&mut map)?),
                     "clear_name",
                 )?,
@@ -326,9 +329,11 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for ClearNamesVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::ClearNames {
+        let value: super::ClearNames = super::ClearNames {
             name: proto_packet::support::next_element::<u8, _>(&mut seq, 0, &self)?,
             clear_name: proto_packet::support::next_element::<u8, _>(&mut seq, 1, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }

@@ -423,10 +423,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
         let mut four_: Option<
             std::collections::BTreeMap<proto_packet::types::Bitset, proto_packet::types::Bitset>,
         > = None;
+        let mut seen: [bool; 4] = [false; 4];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Bitset,
                         _,
@@ -435,6 +437,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<proto_packet::types::Bitset>, _>(
                         &mut map,
                     )?,
@@ -442,6 +445,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Vec<proto_packet::types::Bitset>,
                         _,
@@ -450,6 +454,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeMap<
                             proto_packet::types::Bitset,
@@ -474,7 +479,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::BitsetFields {
+        let value: super::BitsetFields = super::BitsetFields {
             one: proto_packet::support::next_element::<proto_packet::types::Bitset, _>(
                 &mut seq, 0, &self,
             )?,
@@ -491,6 +496,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BitsetFieldsVisitor {
                 >,
                 _,
             >(&mut seq, 3, &self)?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 4, &self)?;
+        Ok(value)
     }
 }

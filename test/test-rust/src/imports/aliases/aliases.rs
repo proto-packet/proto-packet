@@ -554,10 +554,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::Aliases = <super::Aliases as Default>::default();
+        let mut seen: [bool; 4] = [false; 4];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "empty_struct" => proto_packet::support::set_field(
                     &mut message.empty_struct,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<crate::structs::empty::Empty>, _>(
                         &mut map,
                     )?,
@@ -565,6 +567,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.empty_struct,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::structs::empty::Empty,
                         _,
@@ -573,6 +576,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
                 "empty_message" => proto_packet::support::set_field(
                     &mut message.empty_message,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<crate::messages::empty::Empty>, _>(
                         &mut map,
                     )?,
@@ -580,6 +584,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.empty_message,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::messages::empty::Empty,
                         _,
@@ -588,6 +593,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
                 "point" => proto_packet::support::set_field(
                     &mut message.point,
+                    &mut seen[2],
                     proto_packet::support::next_value::<Option<crate::structs::nested::Point>, _>(
                         &mut map,
                     )?,
@@ -595,6 +601,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.point,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::structs::nested::Point,
                         _,
@@ -603,11 +610,13 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
                 "boxing_point" => proto_packet::support::set_field(
                     &mut message.boxing_point,
+                    &mut seen[3],
                     proto_packet::support::next_value::<Option<crate::boxing::Point>, _>(&mut map)?,
                     "boxing_point",
                 )?,
                 "4" => proto_packet::support::set_field(
                     &mut message.boxing_point,
+                    &mut seen[3],
                     Some(proto_packet::support::next_encoded_value::<
                         crate::boxing::Point,
                         _,
@@ -621,6 +630,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for AliasesVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

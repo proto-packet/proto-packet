@@ -657,10 +657,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
         let mut six_: Option<std::collections::BTreeSet<proto_packet::types::Uuid>> = None;
         let mut seven_: Option<std::collections::BTreeSet<crate::structs::empty::Empty>> = None;
         let mut eight_: Option<std::collections::BTreeSet<bool>> = None;
+        let mut seen: [bool; 8] = [false; 8];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut one_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<u32>,
                         _,
@@ -669,6 +671,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut two_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<String>,
                         _,
@@ -677,6 +680,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut three_,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<crate::structs::nested::Point>,
                         _,
@@ -685,6 +689,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "four" => proto_packet::support::set_field(
                     &mut four_,
+                    &mut seen[3],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<Vec<u8>>,
                         _,
@@ -693,6 +698,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "five" => proto_packet::support::set_field(
                     &mut five_,
+                    &mut seen[4],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<std::collections::BTreeSet<u8>>,
                         _,
@@ -701,6 +707,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "six" => proto_packet::support::set_field(
                     &mut six_,
+                    &mut seen[5],
                     proto_packet::support::next_value::<
                         Option<std::collections::BTreeSet<proto_packet::types::Uuid>>,
                         _,
@@ -709,6 +716,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "seven" => proto_packet::support::set_field(
                     &mut seven_,
+                    &mut seen[6],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<crate::structs::empty::Empty>,
                         _,
@@ -717,6 +725,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
                 )?,
                 "eight" => proto_packet::support::set_field(
                     &mut eight_,
+                    &mut seen[7],
                     Some(proto_packet::support::next_value::<
                         std::collections::BTreeSet<bool>,
                         _,
@@ -742,7 +751,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::SetFields {
+        let value: super::SetFields = super::SetFields {
             one: proto_packet::support::next_element::<std::collections::BTreeSet<u32>, _>(
                 &mut seq, 0, &self,
             )?,
@@ -771,6 +780,8 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for SetFieldsVisitor {
             eight: proto_packet::support::next_element::<std::collections::BTreeSet<bool>, _>(
                 &mut seq, 7, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 8, &self)?;
+        Ok(value)
     }
 }

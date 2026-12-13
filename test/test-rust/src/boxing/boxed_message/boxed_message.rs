@@ -490,10 +490,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedMessageVisitor {
         A: proto_packet::serde::de::MapAccess<'de>,
     {
         let mut message: super::BoxedMessage = <super::BoxedMessage as Default>::default();
+        let mut seen: [bool; 3] = [false; 3];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "one" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     proto_packet::support::next_value::<Option<Box<crate::boxing::Point>>, _>(
                         &mut map,
                     )?,
@@ -501,6 +503,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedMessageVisitor {
                 )?,
                 "1" => proto_packet::support::set_field(
                     &mut message.one,
+                    &mut seen[0],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         crate::boxing::Point,
                         _,
@@ -509,16 +512,19 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedMessageVisitor {
                 )?,
                 "two" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     proto_packet::support::next_value::<Option<Box<[u8; 2]>>, _>(&mut map)?,
                     "two",
                 )?,
                 "2" => proto_packet::support::set_field(
                     &mut message.two,
+                    &mut seen[1],
                     Some(proto_packet::support::next_encoded_boxed_value::<[u8; 2], _>(&mut map)?),
                     "two",
                 )?,
                 "three" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_value::<
                         Box<Option<crate::boxing::Point>>,
                         _,
@@ -527,6 +533,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedMessageVisitor {
                 )?,
                 "3" => proto_packet::support::set_field(
                     &mut message.three,
+                    &mut seen[2],
                     Some(proto_packet::support::next_encoded_boxed_value::<
                         Option<crate::boxing::Point>,
                         _,
@@ -540,6 +547,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for BoxedMessageVisitor {
                 )?,
             }
         }
+        proto_packet::support::finish_unknown_fields(&mut message.unknown_fields_)?;
         Ok(message)
     }
 }

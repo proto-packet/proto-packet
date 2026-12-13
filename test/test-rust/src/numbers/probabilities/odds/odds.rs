@@ -308,10 +308,12 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddsVisitor {
     {
         let mut win_: Option<proto_packet::types::Probability16> = None;
         let mut loss_: Option<proto_packet::types::Probability16> = None;
+        let mut seen: [bool; 2] = [false; 2];
         while let Some(key) = proto_packet::support::next_key(&mut map)? {
             match key.as_str() {
                 "win" => proto_packet::support::set_field(
                     &mut win_,
+                    &mut seen[0],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Probability16,
                         _,
@@ -320,6 +322,7 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddsVisitor {
                 )?,
                 "loss" => proto_packet::support::set_field(
                     &mut loss_,
+                    &mut seen[1],
                     Some(proto_packet::support::next_value::<
                         proto_packet::types::Probability16,
                         _,
@@ -339,13 +342,15 @@ impl<'de> proto_packet::serde::de::Visitor<'de> for OddsVisitor {
     where
         A: proto_packet::serde::de::SeqAccess<'de>,
     {
-        Ok(super::Odds {
+        let value: super::Odds = super::Odds {
             win: proto_packet::support::next_element::<proto_packet::types::Probability16, _>(
                 &mut seq, 0, &self,
             )?,
             loss: proto_packet::support::next_element::<proto_packet::types::Probability16, _>(
                 &mut seq, 1, &self,
             )?,
-        })
+        };
+        proto_packet::support::end_seq(&mut seq, 2, &self)?;
+        Ok(value)
     }
 }
