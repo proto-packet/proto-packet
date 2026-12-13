@@ -201,23 +201,48 @@ impl JavaGenerator {
     /// # Note
     /// - A list, a set or a map is copied to an immutable one, in the order of its type.
     /// - The length of an array is checked.
-    /// - A decimal is checked & given the scale of its type.
+    /// - A decimal is checked & given the scale of its type, including in collections.
     pub(crate) fn stored_ref(&self, file: &JavaFile, type_tag: &TypeTag, value: &str) -> String {
         let containers: String = file.rt("codec.Containers");
         match type_tag {
             TypeTag::List { base } if self.primitive_list(base).is_none() => {
-                format!("{containers}.copyList({value})")
+                match self.fixed_checker(file, base) {
+                    Some(check) => format!("{containers}.copyList({value}, {check})"),
+                    None => format!("{containers}.copyList({value})"),
+                }
             }
             TypeTag::Array { len, base } => match self.primitive_list(base) {
                 Some(_) => format!("{containers}.checkArray({value}, {len})"),
-                None => format!("{containers}.copyArray({value}, {len})"),
+                None => match self.fixed_checker(file, base) {
+                    Some(check) => format!("{containers}.copyArray({value}, {len}, {check})"),
+                    None => format!("{containers}.copyArray({value}, {len})"),
+                },
             },
-            TypeTag::Set { base } => {
-                format!("{containers}.copySet({value}, {})", self.codec(file, base))
+            TypeTag::Set { base } => match self.fixed_checker(file, base) {
+                Some(check) => format!(
+                    "{containers}.copySet({value}, {}, {check})",
+                    self.codec(file, base)
+                ),
+                None => format!("{containers}.copySet({value}, {})", self.codec(file, base)),
+            },
+            TypeTag::Map { key, value: val } => {
+                let check_key: Option<String> = self.fixed_checker(file, key);
+                let check_value: Option<String> = self.fixed_checker(file, val);
+                if check_key.is_some() || check_value.is_some() {
+                    format!(
+                        "{containers}.copyMap({value}, {}, {}, {})",
+                        self.codec(file, key),
+                        check_key.as_deref().unwrap_or("null"),
+                        check_value.as_deref().unwrap_or("null")
+                    )
+                } else {
+                    format!("{containers}.copyMap({value}, {})", self.codec(file, key))
+                }
             }
-            TypeTag::Map { key, .. } => {
-                format!("{containers}.copyMap({value}, {})", self.codec(file, key))
-            }
+            TypeTag::Option { base } => match self.fixed_checker(file, base) {
+                Some(check) => format!("{containers}.copyOption({value}, {check})"),
+                None => format!("{}.requireNonNull({value})", file.util("Objects")),
+            },
             TypeTag::Fixed(fixed) => format!(
                 "{}.check({value}, {}, {})",
                 file.rt("codec.Fixeds"),
@@ -225,6 +250,79 @@ impl JavaGenerator {
                 fixed.scale()
             ),
             _ => format!("{}.requireNonNull({value})", file.util("Objects")),
+        }
+    }
+
+    /// Gets the checked expression of an element `value` of a native collection setter.
+    pub(crate) fn checked_element(
+        &self,
+        file: &JavaFile,
+        type_tag: &TypeTag,
+        value: &str,
+    ) -> String {
+        if self.contains_fixed(type_tag) {
+            self.stored_ref(file, type_tag, value)
+        } else {
+            value.to_string()
+        }
+    }
+
+    /// Checks if the `type_tag` is a decimal or a container holding one.
+    pub(crate) fn contains_fixed(&self, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::Fixed(_) => true,
+            TypeTag::List { base }
+            | TypeTag::Array { base, .. }
+            | TypeTag::Set { base }
+            | TypeTag::Option { base } => self.contains_fixed(base),
+            TypeTag::Map { key, value } => self.contains_fixed(key) || self.contains_fixed(value),
+            _ => false,
+        }
+    }
+
+    /// Gets the `UnaryOperator` expression that checks decimals in values of the `type_tag`.
+    fn fixed_checker(&self, file: &JavaFile, type_tag: &TypeTag) -> Option<String> {
+        let containers: String = file.rt("codec.Containers");
+        match type_tag {
+            TypeTag::Fixed(fixed) => Some(format!(
+                "{}.checker({}, {})",
+                file.rt("codec.Fixeds"),
+                fixed.precision(),
+                fixed.scale()
+            )),
+            TypeTag::List { base } => {
+                let check: String = self.fixed_checker(file, base)?;
+                Some(format!("{containers}.listChecker({check})"))
+            }
+            TypeTag::Array { len, base } => {
+                let check: String = self.fixed_checker(file, base)?;
+                Some(format!("{containers}.arrayChecker({len}, {check})"))
+            }
+            TypeTag::Set { base } => {
+                let check: String = self.fixed_checker(file, base)?;
+                Some(format!(
+                    "{containers}.setChecker({}, {check})",
+                    self.codec(file, base)
+                ))
+            }
+            TypeTag::Map { key, value } => {
+                let check_key: Option<String> = self.fixed_checker(file, key);
+                let check_value: Option<String> = self.fixed_checker(file, value);
+                if check_key.is_none() && check_value.is_none() {
+                    return None;
+                }
+                Some(format!(
+                    "{containers}.mapChecker({}, {}, {})",
+                    self.codec(file, key),
+                    check_key.as_deref().unwrap_or("null"),
+                    check_value.as_deref().unwrap_or("null")
+                ))
+            }
+            TypeTag::Option { base } => {
+                let check: String = self.fixed_checker(file, base)?;
+                Some(format!("{containers}.optionChecker({check})"))
+            }
+            _ => None,
         }
     }
 }

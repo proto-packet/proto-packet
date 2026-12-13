@@ -62,7 +62,7 @@ private constructor(
     ) : this(
         one?.let { Fixeds.check(it, 10, 2) },
         two?.let { Fixeds.check(it, 38, 0) },
-        three?.let { Containers.copyMap(it, Scalars.fixed(10, 2)) },
+        three?.let { Containers.copyMap(it, Scalars.fixed(10, 2), Fixeds.checker(10, 2), null) },
         if (unknownFields.isEmpty()) emptyList()
         else Messages.copyUnknownFields(unknownFields, TAG_NUMBERS),
         Unit,

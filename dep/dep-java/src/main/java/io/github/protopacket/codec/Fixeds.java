@@ -12,6 +12,7 @@ import io.github.protopacket.types.Int128;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
+import java.util.function.UnaryOperator;
 
 /**
  * The functions of the {@code fixed<P, S>} decimals, whose values are a {@code BigDecimal}.
@@ -72,6 +73,17 @@ public final class Fixeds {
                     "a decimal with more digits than fixed<" + precision + ", " + scale + ">");
         }
         return scaled;
+    }
+
+    /**
+     * Gets a checker for a {@code fixed<P, S>}.
+     *
+     * @param precision the number of digits
+     * @param scale the number of digits after the point
+     * @return the checker
+     */
+    public static UnaryOperator<BigDecimal> checker(int precision, int scale) {
+        return value -> check(value, precision, scale);
     }
 
     /**

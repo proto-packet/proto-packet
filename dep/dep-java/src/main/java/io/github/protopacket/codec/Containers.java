@@ -20,6 +20,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.UnaryOperator;
 
 /**
  * The codecs of lists, arrays, sets, maps and optional values, of the elements of any type.
@@ -70,6 +71,33 @@ public final class Containers {
     }
 
     /**
+     * Copies the values to an immutable list, checking each element.
+     *
+     * @param values the values, none of which is {@code null}
+     * @param check the check applied to each element
+     * @param <T> the type of a value
+     * @return the list
+     */
+    public static <T> List<T> copyList(Collection<? extends T> values, UnaryOperator<T> check) {
+        List<T> copy = new ArrayList<>(values.size());
+        for (T value : values) {
+            copy.add(check.apply(Objects.requireNonNull(value)));
+        }
+        return Collections.unmodifiableList(copy);
+    }
+
+    /**
+     * Creates a checker for a list.
+     *
+     * @param check the check applied to each element
+     * @param <T> the type of an element
+     * @return the checker
+     */
+    public static <T> UnaryOperator<List<T>> listChecker(UnaryOperator<T> check) {
+        return values -> copyList(values, check);
+    }
+
+    /**
      * Copies the values to an immutable array.
      *
      * @param values the values, none of which is {@code null}
@@ -81,6 +109,34 @@ public final class Containers {
     public static <T> List<T> copyArray(Collection<? extends T> values, int length) {
         checkLength(values.size(), length);
         return List.copyOf(values);
+    }
+
+    /**
+     * Copies the values to an immutable array, checking the length and each element.
+     *
+     * @param values the values, none of which is {@code null}
+     * @param length the length of the array
+     * @param check the check applied to each element
+     * @param <T> the type of a value
+     * @return the array
+     * @throws IllegalArgumentException if the length is wrong or an element is invalid
+     */
+    public static <T> List<T> copyArray(
+            Collection<? extends T> values, int length, UnaryOperator<T> check) {
+        checkLength(values.size(), length);
+        return copyList(values, check);
+    }
+
+    /**
+     * Creates a checker for an array.
+     *
+     * @param length the length of the array
+     * @param check the check applied to each element
+     * @param <T> the type of an element
+     * @return the checker
+     */
+    public static <T> UnaryOperator<List<T>> arrayChecker(int length, UnaryOperator<T> check) {
+        return values -> copyArray(values, length, check);
     }
 
     /**
@@ -274,6 +330,37 @@ public final class Containers {
     }
 
     /**
+     * Copies the values to an immutable set, checking each element.
+     *
+     * @param values the values, none of which is {@code null}
+     * @param element the codec of an element
+     * @param check the check applied to each element
+     * @param <T> the type of an element
+     * @return the set
+     */
+    public static <T> SortedSet<T> copySet(
+            Collection<? extends T> values, Codec<T> element, UnaryOperator<T> check) {
+        SortedSet<T> set = new TreeSet<>(element::compare);
+        for (T value : values) {
+            set.add(check.apply(Objects.requireNonNull(value)));
+        }
+        return Collections.unmodifiableSortedSet(set);
+    }
+
+    /**
+     * Creates a checker for a set.
+     *
+     * @param element the codec of an element
+     * @param check the check applied to each element
+     * @param <T> the type of an element
+     * @return the checker
+     */
+    public static <T> UnaryOperator<SortedSet<T>> setChecker(
+            Codec<T> element, UnaryOperator<T> check) {
+        return values -> copySet(values, element, check);
+    }
+
+    /**
      * The codec of a set.
      *
      * @param <T> the type of an element
@@ -401,6 +488,48 @@ public final class Containers {
                     Objects.requireNonNull(entry.getValue()));
         }
         return Collections.unmodifiableSortedMap(map);
+    }
+
+    /**
+     * Copies the entries to an immutable map, checking keys and values as given.
+     *
+     * @param entries the entries, none of which has a {@code null}
+     * @param key the codec of a key
+     * @param checkKey the check applied to each key, or {@code null}
+     * @param checkValue the check applied to each value, or {@code null}
+     * @param <K> the type of a key
+     * @param <V> the type of a value
+     * @return the map
+     */
+    public static <K, V> SortedMap<K, V> copyMap(
+            Map<? extends K, ? extends V> entries,
+            Codec<K> key,
+            UnaryOperator<K> checkKey,
+            UnaryOperator<V> checkValue) {
+        SortedMap<K, V> map = new TreeMap<>(key::compare);
+        for (Map.Entry<? extends K, ? extends V> entry : entries.entrySet()) {
+            K k = Objects.requireNonNull(entry.getKey());
+            V v = Objects.requireNonNull(entry.getValue());
+            map.put(
+                    checkKey == null ? k : checkKey.apply(k),
+                    checkValue == null ? v : checkValue.apply(v));
+        }
+        return Collections.unmodifiableSortedMap(map);
+    }
+
+    /**
+     * Creates a checker for a map.
+     *
+     * @param key the codec of a key
+     * @param checkKey the check applied to each key, or {@code null}
+     * @param checkValue the check applied to each value, or {@code null}
+     * @param <K> the type of a key
+     * @param <V> the type of a value
+     * @return the checker
+     */
+    public static <K, V> UnaryOperator<SortedMap<K, V>> mapChecker(
+            Codec<K> key, UnaryOperator<K> checkKey, UnaryOperator<V> checkValue) {
+        return entries -> copyMap(entries, key, checkKey, checkValue);
     }
 
     /**
@@ -613,6 +742,30 @@ public final class Containers {
     //
     // Optional Values
     //
+
+    /**
+     * Checks an optional value when it is present.
+     *
+     * @param value the optional value
+     * @param check the check applied to the value if present
+     * @param <T> the type of the value
+     * @return the checked optional value
+     */
+    public static <T> Optional<T> copyOption(Optional<T> value, UnaryOperator<T> check) {
+        Objects.requireNonNull(value);
+        return value.map(check);
+    }
+
+    /**
+     * Creates a checker for an optional value.
+     *
+     * @param check the check applied to the value if present
+     * @param <T> the type of the value
+     * @return the checker
+     */
+    public static <T> UnaryOperator<Optional<T>> optionChecker(UnaryOperator<T> check) {
+        return value -> copyOption(value, check);
+    }
 
     /**
      * Creates the codec of an optional value, which isn't a struct field.

@@ -34,12 +34,10 @@
 
 - Add a Netty adapter of the services, like the Jetty one.
 - Add asynchronous service calls, with a `CompletableFuture` result.
-- Count the buf as a level in the setter of a whole field of a buf, like its element setters.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
 - Add an encoded-length pass, so an encoding is written into one array of its size.
 - Add setters of the unknown fields of a message.
 - Publish the runtime to Maven Central.
-- Check the decimals of a collection when it is set, as a decimal field is.
 
 ## JavaScript
 
@@ -48,9 +46,7 @@
 ## Kotlin
 
 - Add `suspend` service calls, for coroutines.
-- Count the buf as a level in the setter of a whole field of a buf, like its element setters.
 - Take a list of numbers mapped by a function in a builder, like a list of other values.
-- Check the decimals of a collection when it is set, as a decimal field is.
 - Compare messages & variants field by field instead of by their encoded bytes, like Java.
 - Report undocumented members in the KDoc check, once the overrides of the runtime are left out.
 
