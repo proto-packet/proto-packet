@@ -31,7 +31,9 @@ impl CompileError {
                 field_name,
                 ..
             } => self.member_name_span(&tree, source, type_name, field_name.value()),
-            GenError::ReservedModName { .. } | GenError::ImportLoop { .. } => None,
+            GenError::ReservedModName { .. }
+            | GenError::ModPathConflict { .. }
+            | GenError::ImportLoop { .. } => None,
             GenError::ReservedCaseName {
                 type_name,
                 case_name,

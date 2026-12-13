@@ -50,6 +50,18 @@ pub enum GenError {
         name: String,
     },
 
+    /// Two schema files make module paths that differ only in ASCII case.
+    ModPathConflict {
+        /// The language.
+        language: Language,
+
+        /// The mod path of the first schema file.
+        mod_path: ModPath,
+
+        /// The mod path of the conflicting schema file.
+        other: ModPath,
+    },
+
     /// The first module of a schema file has a name the generated code has for another file.
     ///
     /// (ex: `lib` & `lib.x` in Rust)
@@ -249,6 +261,7 @@ impl GenError {
         match self {
             Self::TypeNameConflict { .. } => "G_TYPE_NAME_CONFLICT",
             Self::ModNameConflict { .. } => "G_MOD_NAME_CONFLICT",
+            Self::ModPathConflict { .. } => "G_MOD_PATH_CONFLICT",
             Self::ReservedModName { .. } => "G_RESERVED_MOD_NAME",
             Self::ReservedTypeName { .. } => "G_RESERVED_TYPE_NAME",
             Self::ReservedCaseName { .. } => "G_RESERVED_CASE_NAME",
@@ -268,6 +281,7 @@ impl GenError {
         match self {
             Self::TypeNameConflict { language, .. }
             | Self::ModNameConflict { language, .. }
+            | Self::ModPathConflict { language, .. }
             | Self::ReservedModName { language, .. }
             | Self::ReservedTypeName { language, .. }
             | Self::ReservedCaseName { language, .. }
@@ -287,6 +301,7 @@ impl GenError {
         match self {
             Self::TypeNameConflict { mod_path, .. }
             | Self::ModNameConflict { mod_path, .. }
+            | Self::ModPathConflict { mod_path, .. }
             | Self::ReservedModName { mod_path, .. }
             | Self::ReservedTypeName { mod_path, .. }
             | Self::ReservedCaseName { mod_path, .. }
@@ -325,6 +340,12 @@ impl Display for GenError {
             } => write!(
                 f,
                 "the type `{type_name}` & the schema file `{schema_file}` both make the module `{name}` in {language}"
+            ),
+            Self::ModPathConflict {
+                mod_path, other, ..
+            } => write!(
+                f,
+                "the schema files `{mod_path}` and `{other}` conflict on case-insensitive file systems in {language}"
             ),
             Self::ReservedModName { mod_path, .. } => write!(
                 f,

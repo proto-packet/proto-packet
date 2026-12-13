@@ -25,6 +25,7 @@ impl RustGenerator {
     /// - A name that only conflicts with a function of a generated type is renamed. (ex: `new_`)
     pub(crate) fn check_names(&self, project: &LinkedProject) -> Result<(), GenError> {
         let child_mods: BTreeMap<String, BTreeMap<&str, &ModPath>> = self.child_mods(project);
+        self.check_sibling_mod_paths(&child_mods)?;
         let project_layout: ProjectLayout = ProjectLayout::new(project);
         for (mod_path, schema_file) in project.schema_files() {
             self.check_mod_path(mod_path)?;
@@ -34,6 +35,28 @@ impl RustGenerator {
             }
             for type_dec in schema_file.type_decs() {
                 self.check_member_names(&project_layout, mod_path, type_dec)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// Checks that no two sibling modules differ only by ASCII case on disk.
+    fn check_sibling_mod_paths(
+        &self,
+        child_mods: &BTreeMap<String, BTreeMap<&str, &ModPath>>,
+    ) -> Result<(), GenError> {
+        for children in child_mods.values() {
+            let mut seen: BTreeMap<String, &ModPath> = BTreeMap::default();
+            for (name, schema_file) in children {
+                let ident: String = self.mod_ident(name);
+                let key: String = self.mod_file_name(ident.as_str()).to_ascii_lowercase();
+                if let Some(first) = seen.insert(key, *schema_file) {
+                    return Err(GenError::ModPathConflict {
+                        language: Self::LANGUAGE,
+                        mod_path: first.clone(),
+                        other: (*schema_file).clone(),
+                    });
+                }
             }
         }
         Ok(())
@@ -67,7 +90,7 @@ impl RustGenerator {
                 .mod_names()
                 .map(|mod_name: ModNameRef<'_>| mod_name.value())
                 .collect();
-            for index in 1..mod_names.len() {
+            for index in 0..mod_names.len() {
                 child_mods
                     .entry(mod_names[..index].join("."))
                     .or_default()
@@ -90,11 +113,18 @@ impl RustGenerator {
     ) -> Result<(), GenError> {
         let child_idents: BTreeMap<String, &ModPath> = children
             .iter()
-            .map(|(name, schema_file): (&&str, &&ModPath)| (self.mod_ident(name), *schema_file))
+            .map(|(name, schema_file): (&&str, &&ModPath)| {
+                let ident: String = self.mod_ident(name);
+                (
+                    self.mod_file_name(ident.as_str()).to_ascii_lowercase(),
+                    *schema_file,
+                )
+            })
             .collect();
         for type_dec in schema_file.type_decs() {
             let ident: String = self.type_dec_mod_ident_of(type_dec);
-            if let Some(child) = child_idents.get(&ident) {
+            let key: String = self.mod_file_name(ident.as_str()).to_ascii_lowercase();
+            if let Some(child) = child_idents.get(&key) {
                 return Err(self.mod_conflict_error(mod_path, type_dec.type_name(), ident, child));
             }
         }
