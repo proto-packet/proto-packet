@@ -8,7 +8,6 @@ use proto_packet_parse::{
     ReservedTree, SchemaFileTree, TypeDecTree, TypeTagTree,
 };
 use proto_packet_tree::{FloatType, GeneralType, IntegerType, ProbabilityType, TimeType};
-use std::collections::HashSet;
 use std::path::Path;
 
 /// A tokenizer of the names of a schema file by what they name.
@@ -183,7 +182,7 @@ impl SemanticTokenizer<'_> {
         let kind: TokenKind = self.type_dec_kind(type_dec);
         let modifiers: u32 = Self::DECLARATION | self.deprecated(type_dec.deprecated());
         found.push((type_dec.type_name(), kind, modifiers));
-        self.add_config(type_dec.config(), found);
+        self.add_config(file, type_dec.config(), found);
         let member_kind: TokenKind = self.member_kind(type_dec);
         for member in type_dec.members() {
             self.add_member(file, member, member_kind, found);
@@ -212,32 +211,45 @@ impl SemanticTokenizer<'_> {
     ) {
         let modifiers: u32 = Self::DECLARATION | self.deprecated(member.deprecated());
         found.push((member.member_name(), kind, modifiers));
-        self.add_config(member.config(), found);
+        self.add_config(file, member.config(), found);
         for type_tag in member.type_tags() {
             self.add_type_tag(file, type_tag, found);
         }
     }
 
-    /// Adds the name & the value word of each statement of the `config` to the `found` tokens.
-    fn add_config(&self, config: &[ConfigTree], found: &mut Vec<(Span, TokenKind, u32)>) {
+    /// Adds the name and the value word of each statement of the `config` to the `found` tokens.
+    fn add_config(
+        &self,
+        file: &IndexedFile,
+        config: &[ConfigTree],
+        found: &mut Vec<(Span, TokenKind, u32)>,
+    ) {
         for statement in config {
-            found.push((statement.name.span(), TokenKind::Decorator, 0));
+            let span: Span = statement.name.span();
+            if span.text(file.source()).contains('\n') {
+                for ident in statement.name.idents() {
+                    found.push((*ident, TokenKind::Decorator, 0));
+                }
+            } else {
+                found.push((span, TokenKind::Decorator, 0));
+            }
             if let ConfigValueTree::Word(word) = statement.value {
                 found.push((word, TokenKind::Keyword, 0));
             }
         }
     }
 
-    /// Adds the keywords, comments, strings & numbers of the `file` to the `found` tokens.
+    /// Adds the keywords, comments, strings and numbers of the `file` to the `found` tokens.
     ///
     /// # Note
     /// - A keyword is a name that the grammar didn't make a name of a type or a member.
     /// - A comment is a token without the end of its line.
     fn add_lexical(&self, file: &IndexedFile, found: &mut Vec<(Span, TokenKind, u32)>) {
-        let named: HashSet<u32> = found
+        let mut existing: Vec<Span> = found
             .iter()
-            .map(|(span, _, _): &(Span, TokenKind, u32)| span.offset())
+            .map(|(span, _, _): &(Span, TokenKind, u32)| *span)
             .collect();
+        existing.sort_by_key(|span: &Span| span.offset());
         for token in Kind::lexer().lex(file.source()) {
             let span: Span = token.span();
             let text: &str = span.text(file.source());
@@ -248,11 +260,12 @@ impl SemanticTokenizer<'_> {
                 Kind::Ident if SchemaFileTree::KEYWORDS.contains(&text) => Some(TokenKind::Keyword),
                 _ => None,
             };
-            if let Some(kind) = kind
-                && !named.contains(&span.offset())
-            {
+            if let Some(kind) = kind {
                 let len: u32 = text.trim_end().len() as u32;
-                found.push((Span::new(span.offset(), len), kind, 0));
+                let trimmed: Span = Span::new(span.offset(), len);
+                if len > 0 && !overlaps_any(existing.as_slice(), trimmed) {
+                    found.push((trimmed, kind, 0));
+                }
             }
         }
     }
@@ -353,24 +366,49 @@ impl SemanticTokenizer<'_> {
     /// - A token is on one line, since a name, a keyword, a comment, a string & a number are.
     fn encode(&self, file: &IndexedFile, found: &[(Span, TokenKind, u32)]) -> Vec<SemanticToken> {
         let lines: LineIndex<'_> = LineIndex::new(file.source());
-        let (mut line, mut start): (u32, u32) = (0, 0);
+        let (mut prev_line, mut prev_start, mut prev_end): (u32, u32, u32) = (0, 0, 0);
+        let mut has_prev: bool = false;
         let mut tokens: Vec<SemanticToken> = Vec::with_capacity(found.len());
         for (span, kind, modifiers) in found {
             let range: Range = lines.range(*span);
-            let delta_line: u32 = range.start.line - line;
+            if range.start.line != range.end.line {
+                continue;
+            }
+            let length: u32 = range.end.character.saturating_sub(range.start.character);
+            if length == 0 {
+                continue;
+            }
+            if has_prev
+                && (range.start.line < prev_line
+                    || (range.start.line == prev_line && range.start.character < prev_end))
+            {
+                continue;
+            }
+            let delta_line: u32 = range.start.line - prev_line;
             let delta_start: u32 = match delta_line {
-                0 => range.start.character - start,
+                0 => range.start.character - prev_start,
                 _ => range.start.character,
             };
             tokens.push(SemanticToken {
                 delta_line,
                 delta_start,
-                length: range.end.character.saturating_sub(range.start.character),
+                length,
                 token_type: *kind as u32,
                 token_modifiers_bitset: *modifiers,
             });
-            (line, start) = (range.start.line, range.start.character);
+            (prev_line, prev_start, prev_end) =
+                (range.start.line, range.start.character, range.end.character);
+            has_prev = true;
         }
         tokens
     }
+}
+
+/// Checks if `span` overlaps any span in the offset-sorted `existing` slice.
+fn overlaps_any(existing: &[Span], span: Span) -> bool {
+    let idx: usize = existing.partition_point(|other: &Span| other.offset() < span.end());
+    existing[..idx]
+        .iter()
+        .rev()
+        .any(|other: &Span| other.end() > span.offset())
 }

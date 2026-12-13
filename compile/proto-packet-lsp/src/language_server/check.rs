@@ -1,7 +1,7 @@
 use crate::language_server::{FileDiagnostics, LanguageServer, OpenFile};
 use crate::{
     LspError, ProjectChecker, ProjectIndex, RootFinder, SchemaFileChecker, WarningFinder, path_uri,
-    uri_path,
+    uri_key, uri_path,
 };
 use lsp_server::{Message, Notification};
 use lsp_types::notification::{Notification as NotificationType, PublishDiagnostics};
@@ -12,6 +12,7 @@ use proto_packet_link::LinkWarning;
 use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 /// The diagnostics of each file, by its URI.
 type Diagnostics = HashMap<String, FileDiagnostics>;
@@ -68,6 +69,21 @@ impl LanguageServer {
             }
             diagnostics.insert(key.clone(), (file.uri.clone(), errors));
         }
+        let mut remaining_alone: Vec<PathBuf> = Vec::default();
+        for path in projects.alone {
+            let enclosing: Option<PathBuf> = projects
+                .roots
+                .keys()
+                .filter(|root: &&PathBuf| path.starts_with(root))
+                .max_by_key(|root: &&PathBuf| root.components().count())
+                .cloned();
+            if let Some(root) = enclosing {
+                projects.roots.entry(root).or_default().insert(path);
+            } else {
+                remaining_alone.push(path);
+            }
+        }
+        projects.alone = remaining_alone;
         (diagnostics, projects)
     }
 
@@ -123,7 +139,7 @@ impl LanguageServer {
         let found: Vec<Diagnostic> =
             SchemaFileChecker::new(&uri, source.as_ref()).project_diagnostics(error);
         let (_, file): &mut FileDiagnostics = diagnostics
-            .entry(uri.as_str().to_string())
+            .entry(uri_key(&uri))
             .or_insert_with(|| (uri.clone(), Vec::default()));
         for diagnostic in found {
             if !file.contains(&diagnostic) {
@@ -135,18 +151,18 @@ impl LanguageServer {
     /// Adds the `warnings` of each open file to the `diagnostics`. (see [WarningFinder])
     fn add_warnings(&self, diagnostics: &mut Diagnostics, warnings: &Warnings) {
         let sources: HashMap<PathBuf, &str> = self.sources();
-        let indexes: Vec<ProjectIndex> = self.project_indexes(&sources);
+        let indexes: Vec<Rc<ProjectIndex>> = self.project_indexes(&sources);
         for (path, file) in self.open_paths() {
             let Some(index) = indexes
                 .iter()
-                .find(|index: &&ProjectIndex| index.file(path.as_path()).is_some())
+                .find(|index: &&Rc<ProjectIndex>| index.file(path.as_path()).is_some())
             else {
                 continue;
             };
-            let found: Vec<Diagnostic> =
-                WarningFinder::new(index).find(path.as_path(), file_warnings(warnings, &path));
+            let found: Vec<Diagnostic> = WarningFinder::new(index.as_ref())
+                .find(path.as_path(), file_warnings(warnings, &path));
             diagnostics
-                .entry(file.uri.as_str().to_string())
+                .entry(uri_key(&file.uri))
                 .or_insert_with(|| (file.uri.clone(), Vec::default()))
                 .1
                 .extend(found);

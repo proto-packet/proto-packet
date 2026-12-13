@@ -9,6 +9,7 @@ use lsp_types::{
     InitializedParams, OneOf, Position, PublishDiagnosticsParams, ServerCapabilities,
     TextDocumentContentChangeEvent, TextDocumentEdit, TextDocumentIdentifier, TextDocumentItem,
     TextDocumentPositionParams, TextEdit, Uri, VersionedTextDocumentIdentifier, WorkspaceEdit,
+    WorkspaceFolder,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashMap, VecDeque};
@@ -73,6 +74,19 @@ impl LspClient {
     /// Panics if the server can't be started, or doesn't initialize.
     #[must_use]
     pub fn start_with(root: PathBuf, capabilities: ClientCapabilities) -> Self {
+        Self::start_with_folders(root, capabilities, None)
+    }
+
+    /// Starts the language server with explicit `workspace_folders` in `InitializeParams`.
+    ///
+    /// # Panics
+    /// Panics if the server can't be started, or doesn't initialize.
+    #[must_use]
+    pub fn start_with_folders(
+        root: PathBuf,
+        capabilities: ClientCapabilities,
+        workspace_folders: Option<Vec<WorkspaceFolder>>,
+    ) -> Self {
         let mut process: Child = Self::spawn();
         let input: ChildStdin = process.stdin.take().expect("the input of the server");
         let output = process.stdout.take().expect("the output of the server");
@@ -95,11 +109,18 @@ impl LspClient {
         };
         let initialized: InitializeResult = client.request::<Initialize>(InitializeParams {
             capabilities,
+            workspace_folders,
             ..InitializeParams::default()
         });
         client.capabilities = initialized.capabilities;
         client.notify::<Initialized>(InitializedParams {});
         client
+    }
+
+    /// Gets the path to the `packet` compiler binary.
+    #[must_use]
+    pub fn packet_binary() -> PathBuf {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../compile/target/debug/packet")
     }
 
     /// Gets the `project/` folder.
@@ -332,6 +353,17 @@ impl LspClient {
         let (code, message): (i64, &str) =
             error.unwrap_or_else(|| panic!("expected {} to fail: {response}", R::METHOD));
         (code, message.to_string())
+    }
+
+    /// Sends a raw JSON-RPC request and returns its response.
+    pub fn raw_request(&mut self, method: &str, params: Value) -> Value {
+        self.call(method, params)
+    }
+
+    /// Sends a raw JSON-RPC notification.
+    pub fn raw_notify(&mut self, method: &str, params: Value) {
+        self.send(&json!({ "jsonrpc": "2.0", "method": method, "params": params }))
+            .expect("a message to the server");
     }
 
     /// Sends the notification `N` with the `params`.

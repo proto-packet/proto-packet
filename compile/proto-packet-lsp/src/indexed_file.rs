@@ -170,27 +170,43 @@ impl IndexedFile {
     /// - Without imports, it goes above the first type declaration & its comments, or at the end.
     pub(crate) fn import_edit(&self, qualified: &str) -> TextEdit {
         let lines: LineIndex<'_> = LineIndex::new(self.source());
+        let eol: &str = lines.line_ending();
         let line_of = |offset: u32| lines.range(Span::new(offset, 0)).start.line;
-        let (line, text): (u32, String) = if let Some(last) = self.tree().imports.last() {
-            let end: Span = last.alias.unwrap_or_else(|| last.name.span());
-            (line_of(end.end()) + 1, format!("import {qualified};\n"))
-        } else if let Some(first) = self.tree().type_decs.first() {
+        if let Some(last) = self.tree().imports.last() {
+            let end_pos: Position = lines.range(last.span).end;
+            let after_empty: bool = lines.line_bounds(end_pos.line).is_some_and(|(_, end)| {
+                self.source()[last.span.end() as usize..end]
+                    .trim()
+                    .is_empty()
+            });
+            if !after_empty {
+                return TextEdit::new(
+                    Range::new(end_pos, end_pos),
+                    format!("{eol}import {qualified};"),
+                );
+            }
+            if lines.has_newline(end_pos.line) {
+                let at: Position = Position::new(end_pos.line + 1, 0);
+                return TextEdit::new(Range::new(at, at), format!("import {qualified};{eol}"));
+            }
+            let at: Position = lines.after_line(end_pos.line);
+            return TextEdit::new(Range::new(at, at), format!("{eol}import {qualified};{eol}"));
+        }
+        if let Some(first) = self.tree().type_decs.first() {
             let start: Span = first
                 .comments()
                 .first()
                 .copied()
                 .unwrap_or_else(|| first.span());
-            (line_of(start.offset()), format!("import {qualified};\n\n"))
-        } else {
-            let end: u32 = self.source().len() as u32;
-            let at: Position = lines.range(Span::new(end, 0)).start;
-            let text: String = match self.source().is_empty() || self.source().ends_with('\n') {
-                true => format!("import {qualified};\n"),
-                false => format!("\nimport {qualified};\n"),
-            };
-            return TextEdit::new(Range::new(at, at), text);
+            let at: Position = Position::new(line_of(start.offset()), 0);
+            return TextEdit::new(Range::new(at, at), format!("import {qualified};{eol}{eol}"));
+        }
+        let end: u32 = self.source().len() as u32;
+        let at: Position = lines.range(Span::new(end, 0)).start;
+        let text: String = match self.source().is_empty() || self.source().ends_with('\n') {
+            true => format!("import {qualified};{eol}"),
+            false => format!("{eol}import {qualified};{eol}"),
         };
-        let at: Position = Position::new(line, 0);
         TextEdit::new(Range::new(at, at), text)
     }
 }

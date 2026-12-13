@@ -1,5 +1,5 @@
-use crate::LspError;
 use crate::language_server::{LanguageServer, OpenFile, RequestError};
+use crate::{LspError, uri_key};
 use lsp_server::{ErrorCode, Message, Notification, Request, RequestId, Response};
 use lsp_types::notification::{
     DidChangeTextDocument, DidChangeWatchedFiles, DidCloseTextDocument, DidOpenTextDocument,
@@ -108,8 +108,18 @@ impl LanguageServer {
         R: RequestType,
         F: FnOnce(&Self, R::Params) -> Result<R::Result, RequestError>,
     {
-        let (id, params): (RequestId, R::Params) =
-            request.extract(R::METHOD).map_err(LspError::protocol)?;
+        let id: RequestId = request.id;
+        let params: R::Params = match serde_json::from_value(request.params) {
+            Ok(params) => params,
+            Err(error) => {
+                let response: Response = Response::new_err(
+                    id,
+                    ErrorCode::InvalidParams as i32,
+                    format!("invalid params: {error}"),
+                );
+                return self.send(Message::Response(response));
+            }
+        };
         let response: Response = match handle(self, params) {
             Ok(result) => Response::new_ok(id, result),
             Err((code, message)) => Response::new_err(id, code as i32, message),
@@ -140,19 +150,19 @@ impl LanguageServer {
     fn notified(&mut self, notification: Notification) -> Result<(), LspError> {
         match notification.method.as_str() {
             DidOpenTextDocument::METHOD => {
-                let params: DidOpenTextDocumentParams =
-                    self.params::<DidOpenTextDocument>(notification)?;
-                self.opened(params);
+                if let Some(params) = self.params::<DidOpenTextDocument>(notification) {
+                    self.opened(params);
+                }
             }
             DidChangeTextDocument::METHOD => {
-                let params: DidChangeTextDocumentParams =
-                    self.params::<DidChangeTextDocument>(notification)?;
-                self.changed(params);
+                if let Some(params) = self.params::<DidChangeTextDocument>(notification) {
+                    self.changed(params);
+                }
             }
             DidCloseTextDocument::METHOD => {
-                let params: DidCloseTextDocumentParams =
-                    self.params::<DidCloseTextDocument>(notification)?;
-                self.closed(params);
+                if let Some(params) = self.params::<DidCloseTextDocument>(notification) {
+                    self.closed(params);
+                }
             }
             DidChangeWatchedFiles::METHOD => self.watched_files_changed(),
             _ => {}
@@ -161,11 +171,11 @@ impl LanguageServer {
     }
 
     /// Gets the params of the `notification` with the type `N`.
-    fn params<N>(&self, notification: Notification) -> Result<N::Params, LspError>
+    fn params<N>(&self, notification: Notification) -> Option<N::Params>
     where
         N: NotificationType,
     {
-        notification.extract(N::METHOD).map_err(LspError::protocol)
+        serde_json::from_value(notification.params).ok()
     }
 
     /// Keeps the file that the `params` open.
@@ -191,13 +201,13 @@ impl LanguageServer {
 
     /// Forgets the file that the `params` close.
     fn closed(&mut self, params: DidCloseTextDocumentParams) {
-        self.files.remove(params.text_document.uri.as_str());
-        self.is_stale = true;
+        self.files.remove(&uri_key(&params.text_document.uri));
+        self.mark_stale();
     }
 
     /// Keeps the open `file`, in place of what it was.
     fn keep(&mut self, file: OpenFile) {
-        self.files.insert(file.uri.as_str().to_string(), file);
-        self.is_stale = true;
+        self.files.insert(uri_key(&file.uri), file);
+        self.mark_stale();
     }
 }

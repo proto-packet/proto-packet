@@ -1,4 +1,4 @@
-use crate::{IndexedFile, LineIndex};
+use crate::{IndexedFile, LineIndex, is_in_comment_or_string};
 use lex::lexer::{Span, Token};
 use lsp_types::{CompletionItem, CompletionItemKind, CompletionTextEdit, Range, TextEdit};
 use proto_packet_gen::Language;
@@ -72,6 +72,9 @@ impl KeywordCompleter<'_> {
     /// Gets the span of the word being written at the byte `offset`, which can be empty.
     fn partial(&self, offset: usize) -> Option<Span> {
         let before: &str = self.file.source().get(..offset)?;
+        if is_in_comment_or_string(before) {
+            return None;
+        }
         let rest: &str =
             before.trim_end_matches(|c: char| c.is_ascii_alphanumeric() || "_.".contains(c));
         let len: usize = before.len() - rest.len();

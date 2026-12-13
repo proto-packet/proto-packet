@@ -40,70 +40,92 @@ impl ImportOrganizer<'_> {
         let file: &IndexedFile = self.index.file(path)?;
         let lines: LineIndex<'_> = LineIndex::new(file.source());
         let (first, last): (u32, u32) = self.import_lines(file, &lines)?;
-        let kept: Vec<&str> = self.kept_imports(file, &lines);
-        let organized: String = kept.iter().map(|line: &&str| format!("{line}\n")).collect();
-        let current: String = file
-            .source()
-            .lines()
-            .skip(first as usize)
-            .take((last - first + 1) as usize)
-            .map(|line: &str| format!("{line}\n"))
-            .collect();
-        if organized == current {
+        let kept: Vec<&str> = self.kept_imports(file);
+        let eol: &str = lines.line_ending();
+        let (range, organized): (Range, String) = if kept.is_empty() {
+            let end_line: u32 = last + lines.blank_lines_after(last);
+            (
+                Range::new(Position::new(first, 0), lines.after_line(end_line)),
+                String::default(),
+            )
+        } else {
+            let organized: String = if lines.has_newline(last) {
+                kept.iter()
+                    .map(|line: &&str| format!("{line}{eol}"))
+                    .collect()
+            } else {
+                kept.join(eol)
+            };
+            (
+                Range::new(Position::new(first, 0), lines.after_line(last)),
+                organized,
+            )
+        };
+        let start_offset: usize = lines.offset(range.start);
+        let end_offset: usize = lines.offset(range.end);
+        if organized == file.source()[start_offset..end_offset] {
             return None;
         }
-        let end: u32 = match kept.is_empty() {
-            true => last + 1 + lines.blank_lines_after(last),
-            false => last + 1,
-        };
-        let range: Range = Range::new(Position::new(first, 0), Position::new(end, 0));
         Some(TextEdit::new(range, organized))
     }
 
     /// Gets the first & the last line of the imports of the `file`, with its `lines`.
     ///
     /// # Note
-    /// - There are none when two imports are on a line, since they can't be moved apart.
+    /// - There are none when an import spans multiple lines or shares a line with other code.
     /// - Neither are there when a comment is on its own line between them.
     fn import_lines(&self, file: &IndexedFile, lines: &LineIndex<'_>) -> Option<(u32, u32)> {
+        let source: &str = file.source();
         let imports: &[ImportTree] = file.tree().imports.as_slice();
-        let line_of = |import: &ImportTree| lines.range(import.name.span()).start.line;
-        let (first, last): (u32, u32) = (line_of(imports.first()?), line_of(imports.last()?));
-        let import_lines: BTreeSet<u32> = imports.iter().map(line_of).collect();
-        let has_comment: bool = file
-            .source()
-            .lines()
-            .skip(first as usize)
-            .take((last - first + 1) as usize)
-            .any(|line: &str| line.trim_start().starts_with("//"));
-        if import_lines.len() != imports.len() || has_comment {
-            return None;
+        let mut import_lines: BTreeSet<u32> = BTreeSet::default();
+        for import in imports {
+            let range: Range = lines.range(import.span);
+            if range.start.line != range.end.line {
+                return None;
+            }
+            let (line_start, line_end): (usize, usize) = lines.line_bounds(range.start.line)?;
+            if !source[line_start..import.span.offset() as usize]
+                .trim()
+                .is_empty()
+                || !source[import.span.end() as usize..line_end]
+                    .trim()
+                    .is_empty()
+            {
+                return None;
+            }
+            if !import_lines.insert(range.start.line) {
+                return None;
+            }
+        }
+        let first: u32 = *import_lines.first()?;
+        let last: u32 = *import_lines.last()?;
+        for line in first..=last {
+            if !import_lines.contains(&line) {
+                let (line_start, line_end): (usize, usize) = lines.line_bounds(line)?;
+                if !source[line_start..line_end].trim().is_empty() {
+                    return None;
+                }
+            }
         }
         Some((first, last))
     }
 
-    /// Gets the line of each import of the `file` that is used, sorted by name without repeats.
-    fn kept_imports<'f>(&self, file: &'f IndexedFile, lines: &LineIndex<'_>) -> Vec<&'f str> {
+    /// Gets the text of each import of the `file` that is used, sorted by name without repeats.
+    fn kept_imports<'f>(&self, file: &'f IndexedFile) -> Vec<&'f str> {
         let source: &'f str = file.source();
-        let line_of = |import: &ImportTree| lines.range(import.name.span()).start.line;
-        let unused: Vec<u32> = self
+        let unused: Vec<Span> = self
             .warnings
             .iter()
             .filter(|warning: &&LinkWarning| matches!(warning, LinkWarning::UnusedImport { .. }))
             .filter_map(|warning: &LinkWarning| warning.span_in(source))
-            .map(|span: Span| lines.range(span).start.line)
             .collect();
-        let text: Vec<&'f str> = source.lines().collect();
         let mut kept: Vec<(String, &'f str)> = file
             .tree()
             .imports
             .iter()
-            .filter(|import: &&ImportTree| !unused.contains(&line_of(import)))
+            .filter(|import: &&ImportTree| !unused.contains(&import.name.span()))
             .map(|import: &ImportTree| {
-                (
-                    import.name.to_text(source),
-                    text[line_of(import) as usize].trim(),
-                )
+                (import.name.to_text(source), import.span.text(source).trim())
             })
             .collect();
         kept.sort();

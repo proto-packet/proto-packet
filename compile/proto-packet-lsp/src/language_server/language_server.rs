@@ -1,5 +1,6 @@
-use crate::{LspError, SemanticTokenizer};
+use crate::{LspError, ProjectIndex, SemanticTokenizer, uri_path};
 use lsp_server::{Connection, ErrorCode, IoThreads, Message};
+use lsp_types::notification::{Exit, Notification as _};
 use lsp_types::{
     ClientCapabilities, CodeActionKind, CodeActionOptions, CodeActionProviderCapability,
     CompletionOptions, Diagnostic, FoldingRangeProviderCapability, HoverProviderCapability,
@@ -8,8 +9,11 @@ use lsp_types::{
     TextDocumentSyncKind, Uri, WorkDoneProgressOptions,
 };
 use proto_packet_link::LinkWarning;
+use proto_packet_tree::LinkedProject;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::time::Duration;
 
 /// The ProtoPacket language server.
@@ -28,9 +32,12 @@ use std::time::Duration;
 pub struct LanguageServer {
     pub(super) connection: Connection,
     pub(super) client: ClientCapabilities,
+    pub(super) workspace_roots: Vec<PathBuf>,
     pub(super) files: HashMap<String, OpenFile>,
     pub(super) published: HashMap<String, FileDiagnostics>,
     pub(super) warnings: HashMap<PathBuf, Vec<LinkWarning>>,
+    pub(super) indexes: RefCell<HashMap<PathBuf, Rc<ProjectIndex>>>,
+    pub(super) linked: RefCell<HashMap<PathBuf, Option<Rc<LinkedProject>>>>,
     pub(super) is_stale: bool,
 }
 
@@ -63,11 +70,21 @@ impl LanguageServer {
         Self {
             connection,
             client: ClientCapabilities::default(),
+            workspace_roots: Vec::default(),
             files: HashMap::default(),
             published: HashMap::default(),
             warnings: HashMap::default(),
+            indexes: RefCell::default(),
+            linked: RefCell::default(),
             is_stale: false,
         }
+    }
+
+    /// Marks the open files stale and clears cached project indexes.
+    pub(super) fn mark_stale(&mut self) {
+        self.is_stale = true;
+        self.indexes.borrow_mut().clear();
+        self.linked.borrow_mut().clear();
     }
 }
 
@@ -96,11 +113,15 @@ impl LanguageServer {
             .map_err(LspError::protocol)?;
         let params: InitializeParams =
             serde_json::from_value(params).map_err(LspError::protocol)?;
+        self.workspace_roots = workspace_roots(&params);
         self.client = params.capabilities;
         self.watch_schema_files()?;
         while let Some(message) = self.next_message()? {
             if self.is_shutdown(&message)? {
                 return Ok(());
+            }
+            if is_exit(&message) {
+                return Err(LspError::protocol("exit received before shutdown"));
             }
             self.received(message)?;
         }
@@ -171,4 +192,29 @@ impl LanguageServer {
             Message::Notification(_) | Message::Response(_) => Ok(false),
         }
     }
+}
+
+/// Checks if the `message` is the `exit` notification.
+fn is_exit(message: &Message) -> bool {
+    matches!(message, Message::Notification(notification) if notification.method == Exit::METHOD)
+}
+
+/// Extracts workspace root folders from the initialization `params`.
+#[allow(deprecated)]
+fn workspace_roots(params: &InitializeParams) -> Vec<PathBuf> {
+    if let Some(folders) = &params.workspace_folders {
+        let roots: Vec<PathBuf> = folders
+            .iter()
+            .filter_map(|folder| uri_path(&folder.uri))
+            .collect();
+        if !roots.is_empty() {
+            return roots;
+        }
+    }
+    params
+        .root_uri
+        .as_ref()
+        .and_then(uri_path)
+        .into_iter()
+        .collect()
 }
