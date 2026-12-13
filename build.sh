@@ -18,6 +18,12 @@ COMPILE_DIR="$ROOT_DIR/compile"
 build_rust() {
     # Rust Runtime: Format, Lint & Document
     cargo fmt --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all
+    cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" --no-default-features -- -D warnings
+    cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" -- -D warnings
+    for feature in serde json axum reqwest; do
+        cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" --no-default-features \
+            --features "$feature" -- -D warnings
+    done
     cargo clippy --manifest-path "$DEP_RUST_DIR/Cargo.toml" --all-targets --all-features \
         -- -D warnings
     RUSTDOCFLAGS="-D warnings" cargo doc --manifest-path "$DEP_RUST_DIR/Cargo.toml" \
