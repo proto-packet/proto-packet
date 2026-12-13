@@ -230,7 +230,10 @@ static pp_error pp_scan_string(pp_json_reader *r, bool is_strict, char *out, siz
             const char *escapes = "\"\\/bfnrt";
             const char *values = "\"\\/\b\f\n\r\t";
             const char *found = r->end - r->p >= 2 ? strchr(escapes, r->p[1]) : NULL;
-            c = found == NULL || r->p[1] == '\0' ? -1 : (uint8_t)values[found - escapes];
+            if (found == NULL || r->p[1] == '\0') {
+                return PP_ERROR_JSON_SYNTAX;
+            }
+            c = (uint8_t)values[found - escapes];
             r->p += 2;
         }
         if (c < 0) {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Collections, CollectionsBuf } from '../src/messages/collections.ts';
-import { IntegerFields, IntegerFieldsBuf } from '../src/messages/fields.ts';
+import { IntegerFields, IntegerFieldsBuf, ListFields, ListFieldsBuf } from '../src/messages/fields.ts';
 import { hex } from './support.ts';
 
 /** The mask of 64 bits. */
@@ -81,6 +81,18 @@ test('a field that is added or removed moves the others, & the buf stays the enc
     }
     assert.ok(new IntegerFieldsBuf(buf.$bytes));
   }
+});
+
+test("the bytes of a Node Buffer are copied, whose slice doesn't copy", (): void => {
+  const encoded: Buffer = Buffer.from(ListFields.encode({ one: Uint8Array.of(1, 2, 3), two: Uint8Array.of(4, 5) }));
+  const before: string = hex(encoded);
+  const decoded: ListFields = ListFields.decode(encoded);
+  decoded.one![0] = 9;
+  decoded.two![0] = 9;
+  const buf: ListFieldsBuf = new ListFieldsBuf(encoded);
+  buf.one = Uint8Array.of(7, 8, 9);
+  buf.$encode()[0] = 9;
+  assert.equal(hex(encoded), before);
 });
 
 test('the values of a field of a variable size move too', (): void => {

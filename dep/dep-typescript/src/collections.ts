@@ -92,11 +92,15 @@ function writeEnded<T>(
   w.checkLen(start);
 }
 
-/** Reads the `count` of values with the `codec`, from their end list at `start` to the `end`. */
+/**
+ * Reads the `count` of values with the `codec`, from their end list at `start` to the `end`.
+ *
+ * - The values are pushed as they are read, so a count that the bytes are too short for allocates nothing.
+ */
 function readEnded<T>(r: Reader, codec: Codec<T>, start: number, end: number, count: number, levels: number): T[] {
-  const values: T[] = new Array<T>(count);
-  checkEnded(r, codec, start, end, count, levels, (index: number, from: number, to: number): void => {
-    values[index] = codec.read(r, from, to, levels);
+  const values: T[] = [];
+  checkEnded(r, codec, start, end, count, levels, (_: number, from: number, to: number): void => {
+    values.push(codec.read(r, from, to, levels));
   });
   return values;
 }

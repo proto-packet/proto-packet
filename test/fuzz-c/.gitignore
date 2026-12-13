@@ -1,0 +1,14 @@
+# Mac
+.DS_Store
+
+# JetBrains
+.idea/*
+!.idea/dictionaries/
+*.iml
+
+# CMake
+build/
+
+# Fuzz
+artifacts/
+corpus/

@@ -1,0 +1,42 @@
+# proto-packet-fuzz for C
+
+These targets fuzz the C runtime with the generated C code of the test schema.
+
+The targets check each type of `test/test-c/gen/test`, with the checks of the C tests, under
+AddressSanitizer & UndefinedBehaviorSanitizer.
+
+## Targets
+
+- `decode`: any bytes as an encoding of each type.
+    - A ref & a buf must accept the bytes when decoding does, & fail with the same error otherwise.
+    - Bytes that decode must be the one encoding of their value.
+    - The ref, the bufs & the mut of bytes that decode must agree with their value.
+- `json`: any bytes as the JSON of each type.
+    - A value that is read must write JSON that reads back to a value with the same JSON.
+    - A value that is read & can be encoded must decode back to a value with the same JSON.
+
+## Seeds
+
+`seeds.sh` writes the seeds of each target to a folder, which needs `jq` & `xxd`.
+
+- The seeds are the test vectors: their bytes for `decode`, & their JSON for `json`.
+- The seeds also have each input that failed a target once, in the folder of the target in
+  `regressions/`.
+- `test/test-c/build.sh` runs each target over its seeds, which needs no fuzzer.
+- A compiler without libFuzzer, like gcc or Apple's clang, builds the targets with a driver that
+  runs each input file once.
+
+## Running
+
+It needs a clang with libFuzzer, like LLVM's clang from Homebrew on macOS.
+
+```sh
+./fuzz.sh decode                # a minute
+./fuzz.sh json 600              # ten minutes
+./fuzz.sh json 600 -fork=8      # ten minutes on 8 cores
+CC="$(brew --prefix llvm@22)/bin/clang" ./fuzz.sh decode
+```
+
+- The first argument is the target, then the seconds, then any more options of libFuzzer.
+- The seeds are written to `corpus/`, & each input that reaches new code is kept there.
+- An input that fails is saved in `artifacts/`.

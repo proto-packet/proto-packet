@@ -24,6 +24,14 @@ This folder holds the ProtoPacket end-to-end tests.
   reads. (see its `README.md`)
 - `fuzz-rust/`: the fuzz targets, which check the generated code of the Rust project with any
   bytes, & the formatter with any text. (see its `README.md`)
+- `fuzz-c/`: the fuzz targets of the C runtime, which check the generated code of the C project
+  with any bytes. `test-c/build.sh` runs each over its seeds. (see its `README.md`)
+- `bench-typescript/`: the benchmarks of the TypeScript runtime, on the generated code of the
+  TypeScript project, which are run by hand. (see its `README.md`)
+- `fuzz-typescript/`: the fuzz targets, which check the generated code of the TypeScript project &
+  its runtime with any bytes. (see its `README.md`)
+- `bench-csharp/` & `fuzz-csharp/`: the benchmarks & the fuzz targets of the C# runtime, which
+  `test-csharp/build.sh` builds & checks. (see their `README.md`)
 
 Run `build.sh` to compile & format the schema, format each case of `format/`, check each schema file
 & project of `errors/` fails with its error, check the warnings of each project of `warnings/` & the
@@ -33,4 +41,5 @@ run each over its seeds, & test the language server.
 
 The project of each language has a `build.sh`, which generates its code, then formats, lints &
 tests its runtime & its project, except `test-rust/`, which the `build.sh` here builds. The root
-`build.sh` runs them all.
+`build.sh` runs them all. The one of `test-typescript/` also formats & lints its benchmarks & its
+fuzz targets, & runs each target over its seeds.

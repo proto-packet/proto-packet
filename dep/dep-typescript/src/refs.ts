@@ -82,12 +82,16 @@ function checked(type: Codec<unknown>, bytes: Uint8Array): Reader {
   return r;
 }
 
-/** Checks the `bytes` are bytes, & gets a copy of them, which a buf owns. */
+/**
+ * Checks the `bytes` are bytes, & gets a copy of them, which a buf owns.
+ *
+ * - A Node `Buffer` is copied too, whose `slice` doesn't copy.
+ */
 export function copy(bytes: Uint8Array): Uint8Array {
   if (!(bytes instanceof Uint8Array)) {
     throw invalidValue('a Uint8Array');
   }
-  return bytes.slice();
+  return new Uint8Array(bytes);
 }
 
 /** Writes the `value` of the `codec` as a field of a value at the top level. */
