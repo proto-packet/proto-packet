@@ -57,6 +57,12 @@ impl GoFile<'_> {
         code.open(format!("{receiver} Ref() {ref_name} {{").as_str());
         code.line(format!("return {ref_name}(b.b)").as_str());
         code.close();
+        let view_name: String = GoNames.view_name(type_name);
+        code.blank();
+        code.line("// View gets a shared view of the bytes, until a setter changes them.");
+        code.open(format!("{receiver} View() {view_name} {{").as_str());
+        code.line("return b.Ref().View()");
+        code.close();
         code.blank();
         code.line(format!("// Decode decodes the {kind}.").as_str());
         code.open(format!("{receiver} Decode() {type_name} {{").as_str());
@@ -129,6 +135,12 @@ impl GoFile<'_> {
         code.line("// Ref gets a read-only view of the bytes.");
         code.open(format!("func (m {mut_name}) Ref() {ref_name} {{").as_str());
         code.line(format!("return {ref_name}(m)").as_str());
+        code.close();
+        let view_name: String = GoNames.view_name(type_name);
+        code.blank();
+        code.line("// View gets a shared read-only view of the bytes.");
+        code.open(format!("func (m {mut_name}) View() {view_name} {{").as_str());
+        code.line("return m.Ref().View()");
         code.close();
         let receiver: String = format!("func (m {mut_name})");
         for (field, name) in fields.iter().zip(names) {

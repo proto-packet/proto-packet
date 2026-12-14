@@ -19,6 +19,8 @@ impl GoFile<'_> {
         type_name: &str,
         (fields, names): (&[GoStructField<'_>], &[String]),
     ) {
+        let view_name: String = GoNames.view_name(type_name);
+        let view_of: String = GoNames.view_of_name(type_name);
         let view_mut: String = GoNames.view_mut_name(type_name);
         let native: String = GoNames.native_view_mut_name(type_name);
         let header: Vec<(&GoStructField<'_>, &String)> = fields
@@ -35,10 +37,10 @@ impl GoFile<'_> {
             .as_str(),
         );
         code.open(format!("type {view_mut} interface {{").as_str());
-        for (index, (field, name)) in header.iter().enumerate() {
-            if index > 0 {
-                code.blank();
-            }
+        code.line("// View gets a shared read-only view.");
+        code.line(format!("View() {view_name}").as_str());
+        for (field, name) in &header {
+            code.blank();
             self.gen_view_mut_methods(code, field, name);
         }
         code.close();
@@ -65,6 +67,11 @@ impl GoFile<'_> {
         );
         code.open(format!("type {native} struct {{").as_str());
         code.line(format!("v *{type_name}").as_str());
+        code.close();
+        code.blank();
+        code.line("// View gets a shared read-only view.");
+        code.open(format!("func (n {native}) View() {view_name} {{").as_str());
+        code.line(format!("return {view_of}(n.v)").as_str());
         code.close();
         for (field, name) in header {
             self.gen_native_setter(code, native.as_str(), field, name);

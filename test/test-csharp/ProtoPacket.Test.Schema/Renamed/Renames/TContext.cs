@@ -22,6 +22,11 @@ public sealed partial class TContext : global::System.IEquatable<global::ProtoPa
 
     uint global::ProtoPacket.Renamed.Renames.ITContextView.Value => Value;
 
+    global::ProtoPacket.Renamed.Renames.ITContextView global::ProtoPacket.Renamed.Renames.ITContextViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Renamed.Renames.ITContextViewMut.SetValue(uint value)
     {
         Value = value;
@@ -430,6 +435,14 @@ public sealed class TContextBuf : global::ProtoPacket.Renamed.Renames.ITContextV
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.ITContextView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(uint value)
@@ -473,6 +486,14 @@ public readonly struct TContextMut : global::ProtoPacket.Renamed.Renames.ITConte
     public global::ProtoPacket.Renamed.Renames.TContextRef AsRef()
     {
         return new global::ProtoPacket.Renamed.Renames.TContextRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.ITContextView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -546,6 +567,11 @@ public interface ITContextView
 /// </summary>
 public interface ITContextViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Renamed.Renames.ITContextView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

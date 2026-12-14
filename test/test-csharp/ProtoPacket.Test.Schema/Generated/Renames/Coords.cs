@@ -47,6 +47,11 @@ public sealed partial class Coords : global::System.IEquatable<global::ProtoPack
     uint global::ProtoPacket.Test.Renames.ICoordsView.Y => Y;
     uint global::ProtoPacket.Test.Renames.ICoordsView.SetY => SetY;
 
+    global::ProtoPacket.Test.Renames.ICoordsView global::ProtoPacket.Test.Renames.ICoordsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Renames.ICoordsViewMut.SetX(uint value)
     {
         X = value;
@@ -521,6 +526,14 @@ public sealed class CoordsBuf : global::ProtoPacket.Test.Renames.ICoordsView, gl
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.ICoordsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(uint value)
@@ -580,6 +593,14 @@ public readonly struct CoordsMut : global::ProtoPacket.Test.Renames.ICoordsViewM
     public global::ProtoPacket.Test.Renames.CoordsRef AsRef()
     {
         return new global::ProtoPacket.Test.Renames.CoordsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.ICoordsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -693,6 +714,11 @@ public interface ICoordsView
 /// </summary>
 public interface ICoordsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Renames.ICoordsView AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -43,6 +43,11 @@ public sealed partial class Address : global::System.IEquatable<global::ProtoPac
     string global::ProtoPacket.Bench.PpStruct.Order_.IAddressView.Zip => Zip;
     string global::ProtoPacket.Bench.PpStruct.Order_.IAddressView.Country => Country;
 
+    global::ProtoPacket.Bench.PpStruct.Order_.IAddressView global::ProtoPacket.Bench.PpStruct.Order_.IAddressViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -539,6 +544,14 @@ public sealed class AddressBuf : global::ProtoPacket.Bench.PpStruct.Order_.IAddr
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.IAddressView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>street</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetStreet(string value)
@@ -606,6 +619,14 @@ public readonly struct AddressMut : global::ProtoPacket.Bench.PpStruct.Order_.IA
     public global::ProtoPacket.Bench.PpStruct.Order_.AddressRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Order_.AddressRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.IAddressView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -712,4 +733,8 @@ public interface IAddressView
 /// </summary>
 public interface IAddressViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Order_.IAddressView AsView();
 }

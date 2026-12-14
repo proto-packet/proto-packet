@@ -22,6 +22,11 @@ public sealed partial class Log : global::System.IEquatable<global::ProtoPacket.
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpStruct.Log_.ILogEntryView> global::ProtoPacket.Bench.PpStruct.Log_.ILogView.Entries => Entries;
 
+    global::ProtoPacket.Bench.PpStruct.Log_.ILogView global::ProtoPacket.Bench.PpStruct.Log_.ILogViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -429,6 +434,14 @@ public sealed class LogBuf : global::ProtoPacket.Bench.PpStruct.Log_.ILogView, g
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Log_.ILogView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>entries</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetEntries(global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Log_.LogEntry> value)
@@ -482,6 +495,14 @@ public readonly struct LogMut : global::ProtoPacket.Bench.PpStruct.Log_.ILogView
     public global::ProtoPacket.Bench.PpStruct.Log_.LogRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Log_.LogRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Log_.ILogView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -547,4 +568,8 @@ public interface ILogView
 /// </summary>
 public interface ILogViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Log_.ILogView AsView();
 }

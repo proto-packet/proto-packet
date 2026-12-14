@@ -49,6 +49,11 @@ public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket
     uint global::ProtoPacket.Renamed.Renames.IVec3View.ToJson_ => ToJson_;
     byte global::ProtoPacket.Renamed.Renames.IVec3View.FooBar => FooBar;
 
+    global::ProtoPacket.Renamed.Renames.IVec3View global::ProtoPacket.Renamed.Renames.IVec3ViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Renamed.Renames.IVec3ViewMut.SetFirst(uint value)
     {
         First = value;
@@ -523,6 +528,14 @@ public sealed class Vec3Buf : global::ProtoPacket.Renamed.Renames.IVec3View, glo
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.IVec3View AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFirst(uint value)
@@ -582,6 +595,14 @@ public readonly struct Vec3Mut : global::ProtoPacket.Renamed.Renames.IVec3ViewMu
     public global::ProtoPacket.Renamed.Renames.Vec3Ref AsRef()
     {
         return new global::ProtoPacket.Renamed.Renames.Vec3Ref(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Renamed.Renames.IVec3View AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -695,6 +716,11 @@ public interface IVec3View
 /// </summary>
 public interface IVec3ViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Renamed.Renames.IVec3View AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

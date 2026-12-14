@@ -32,6 +32,11 @@ public sealed partial class Odds : global::System.IEquatable<global::ProtoPacket
     global::ProtoPacket.Probability16 global::ProtoPacket.Test.Numbers.Probabilities.IOddsView.Win => Win;
     global::ProtoPacket.Probability16 global::ProtoPacket.Test.Numbers.Probabilities.IOddsView.Loss => Loss;
 
+    global::ProtoPacket.Test.Numbers.Probabilities.IOddsView global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Numbers.Probabilities.IOddsViewMut.SetWin(global::ProtoPacket.Probability16 value)
     {
         Win = value;
@@ -473,6 +478,14 @@ public sealed class OddsBuf : global::ProtoPacket.Test.Numbers.Probabilities.IOd
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Probabilities.IOddsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>win</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetWin(global::ProtoPacket.Probability16 value)
@@ -524,6 +537,14 @@ public readonly struct OddsMut : global::ProtoPacket.Test.Numbers.Probabilities.
     public global::ProtoPacket.Test.Numbers.Probabilities.OddsRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Probabilities.OddsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Probabilities.IOddsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IOddsView
 /// </summary>
 public interface IOddsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Probabilities.IOddsView AsView();
+
     /// <summary>
     /// Sets the <c>win</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -47,8 +47,13 @@ public sealed partial class EnumCollections : global::System.IEquatable<global::
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.One => One;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>(Three);
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Four => Four;
+
+    global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsViewMut.SetTwo(global::ProtoPacket.Test.Enums.Colors.Color[] value)
     {
@@ -446,7 +451,7 @@ public readonly struct EnumCollectionsRef : global::ProtoPacket.Test.Enums.Field
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.One => One;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => Three;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Four => Four;
 
     /// <summary>
@@ -504,7 +509,7 @@ public sealed class EnumCollectionsBuf : global::ProtoPacket.Test.Enums.Fields.I
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.One => AsRef().One;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color> global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Three => AsRef().Three;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Enums.Colors.Level>? global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView.Four => AsRef().Four;
 
     /// <summary>
@@ -570,6 +575,14 @@ public sealed class EnumCollectionsBuf : global::ProtoPacket.Test.Enums.Fields.I
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -699,6 +712,14 @@ public readonly struct EnumCollectionsMut : global::ProtoPacket.Test.Enums.Field
     public global::ProtoPacket.Test.Enums.Fields.EnumCollectionsRef AsRef()
     {
         return new global::ProtoPacket.Test.Enums.Fields.EnumCollectionsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -834,7 +855,7 @@ public interface IEnumCollectionsView
     /// <summary>
     /// A map of enum keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color>> Three { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Level, global::ProtoPacket.Test.Enums.Colors.Color> Three { get; }
 
     /// <summary>
     /// An optional array of enums.
@@ -847,6 +868,11 @@ public interface IEnumCollectionsView
 /// </summary>
 public interface IEnumCollectionsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Enums.Fields.IEnumCollectionsView AsView();
+
     /// <summary>
     /// Sets the <c>two</c> field to the <paramref name="value"/>.
     /// </summary>

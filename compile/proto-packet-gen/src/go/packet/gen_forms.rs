@@ -22,6 +22,7 @@ impl GoFile<'_> {
         let (_, fields, names) = encoded;
         self.gen_struct_ref(code, type_name, encoded);
         self.gen_struct_bufs(code, type_name, fields, names);
+        self.gen_struct_view(code, type_name, (fields, names));
         self.gen_struct_view_mut(code, type_name, (fields, names));
         if self.has_builder(structure.type_name()) {
             self.gen_struct_builder(code, type_name, encoded);
@@ -41,6 +42,7 @@ impl GoFile<'_> {
     ) {
         self.gen_message_ref(code, type_name, fields);
         self.gen_message_buf(code, type_name, fields);
+        self.gen_message_view(code, type_name, fields);
         if self.has_builder(message.type_name()) {
             self.gen_message_builder(code, type_name, fields);
         }
@@ -59,6 +61,7 @@ impl GoFile<'_> {
     ) {
         self.gen_variant_ref(code, type_name, cases);
         self.gen_variant_buf(code, type_name, cases);
+        self.gen_variant_view(code, type_name, cases);
         if self.has_builder(variant.type_name()) {
             self.gen_variant_builder(code, type_name, cases);
         }

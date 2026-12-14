@@ -15,7 +15,7 @@ namespace ProtoPacket;
 /// <typeparam name="TValueRef">The type of the refs of the values.</typeparam>
 /// <typeparam name="TValueCodec">The ref codec of the values.</typeparam>
 public readonly struct MapRef<TKey, TKeyRef, TKeyCodec, TValue, TValueRef, TValueCodec>
-    : IReadOnlyCollection<KeyValuePair<TKeyRef, TValueRef>>
+    : IMapView<TKey, TKeyRef, TValueRef>
     where TKeyCodec : IRefCodec<TKey, TKeyRef>
     where TValueCodec : IRefCodec<TValue, TValueRef>
 {

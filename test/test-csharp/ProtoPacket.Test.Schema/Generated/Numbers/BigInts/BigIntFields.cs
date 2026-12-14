@@ -66,7 +66,12 @@ public sealed partial class BigIntFields : global::System.IEquatable<global::Pro
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Three => Three;
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Four => Four;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Five => Five;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Six => Six;
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Six => new global::ProtoPacket.DictionaryViewMap<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>(Six);
+
+    global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -503,7 +508,7 @@ public readonly struct BigIntFieldsRef : global::ProtoPacket.Test.Numbers.BigInt
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Three => Three;
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Four => Four;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Five => Five;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Six => Six;
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Six => Six;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -563,7 +568,7 @@ public sealed class BigIntFieldsBuf : global::ProtoPacket.Test.Numbers.BigInts.I
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Three => AsRef().Three;
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Four => AsRef().Four;
     global::System.Collections.Generic.IReadOnlyCollection<global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Five => AsRef().Five;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Six => AsRef().Six;
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger> global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView.Six => AsRef().Six;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -628,6 +633,14 @@ public sealed class BigIntFieldsBuf : global::ProtoPacket.Test.Numbers.BigInts.I
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -796,6 +809,14 @@ public readonly struct BigIntFieldsMut : global::ProtoPacket.Test.Numbers.BigInt
     {
         return new global::ProtoPacket.Test.Numbers.BigInts.BigIntFieldsRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -922,7 +943,7 @@ public interface IBigIntFieldsView
     /// <summary>
     /// A map of `bigint` keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger>> Six { get; }
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, global::System.Numerics.BigInteger> Six { get; }
 }
 
 /// <summary>
@@ -930,4 +951,8 @@ public interface IBigIntFieldsView
 /// </summary>
 public interface IBigIntFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.BigInts.IBigIntFieldsView AsView();
 }

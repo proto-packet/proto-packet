@@ -388,6 +388,11 @@ func (b *GeneralFieldsBuf) Ref() GeneralFieldsRef {
 	return GeneralFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *GeneralFieldsBuf) View() GeneralFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *GeneralFieldsBuf) Decode() GeneralFields {
 	return b.Ref().Decode()
@@ -473,6 +478,72 @@ func (b *GeneralFieldsBuf) SetFour(v protopacket.Option[string]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// GeneralFieldsView is a shared read-only view of a [GeneralFields], its ref or its buf.
+type GeneralFieldsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[bool]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.UUID]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[rune]
+
+	// Four gets the field `four`, if it is present.
+	Four() protopacket.Option[string]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() GeneralFields
+}
+
+// GeneralFieldsViewOf gets a shared view of the message.
+func GeneralFieldsViewOf(v *GeneralFields) GeneralFieldsView {
+	return nativeGeneralFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeGeneralFieldsView views a native [GeneralFields] as a [GeneralFieldsView].
+type nativeGeneralFieldsView struct {
+	v *GeneralFields
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeGeneralFieldsView) One() protopacket.Option[bool] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeGeneralFieldsView) Two() protopacket.Option[protopacket.UUID] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeGeneralFieldsView) Three() protopacket.Option[rune] {
+	return n.v.Three
+}
+
+// Four gets the field `four`, if it is present.
+func (n nativeGeneralFieldsView) Four() protopacket.Option[string] {
+	return n.v.Four
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeGeneralFieldsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeGeneralFieldsView) Decode() GeneralFields {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r GeneralFieldsRef) View() GeneralFieldsView {
+	return r
 }
 
 // A message with integer fields.
@@ -1124,6 +1195,11 @@ func (b *IntegerFieldsBuf) Ref() IntegerFieldsRef {
 	return IntegerFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *IntegerFieldsBuf) View() IntegerFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *IntegerFieldsBuf) Decode() IntegerFields {
 	return b.Ref().Decode()
@@ -1317,6 +1393,120 @@ func (b *IntegerFieldsBuf) SetTen(v protopacket.Option[protopacket.Int128]) erro
 	}
 	b.b = set
 	return nil
+}
+
+// IntegerFieldsView is a shared read-only view of a [IntegerFields], its ref or its buf.
+type IntegerFieldsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[uint8]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[uint16]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[uint32]
+
+	// Four gets the field `four`, if it is present.
+	Four() protopacket.Option[uint64]
+
+	// Five gets the field `five`, if it is present.
+	Five() protopacket.Option[protopacket.Uint128]
+
+	// Six gets the field `six`, if it is present.
+	Six() protopacket.Option[int8]
+
+	// Seven gets the field `seven`, if it is present.
+	Seven() protopacket.Option[int16]
+
+	// Eight gets the field `eight`, if it is present.
+	Eight() protopacket.Option[int32]
+
+	// Nine gets the field `nine`, if it is present.
+	Nine() protopacket.Option[int64]
+
+	// Ten gets the field `ten`, if it is present.
+	Ten() protopacket.Option[protopacket.Int128]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() IntegerFields
+}
+
+// IntegerFieldsViewOf gets a shared view of the message.
+func IntegerFieldsViewOf(v *IntegerFields) IntegerFieldsView {
+	return nativeIntegerFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeIntegerFieldsView views a native [IntegerFields] as a [IntegerFieldsView].
+type nativeIntegerFieldsView struct {
+	v *IntegerFields
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeIntegerFieldsView) One() protopacket.Option[uint8] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeIntegerFieldsView) Two() protopacket.Option[uint16] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeIntegerFieldsView) Three() protopacket.Option[uint32] {
+	return n.v.Three
+}
+
+// Four gets the field `four`, if it is present.
+func (n nativeIntegerFieldsView) Four() protopacket.Option[uint64] {
+	return n.v.Four
+}
+
+// Five gets the field `five`, if it is present.
+func (n nativeIntegerFieldsView) Five() protopacket.Option[protopacket.Uint128] {
+	return n.v.Five
+}
+
+// Six gets the field `six`, if it is present.
+func (n nativeIntegerFieldsView) Six() protopacket.Option[int8] {
+	return n.v.Six
+}
+
+// Seven gets the field `seven`, if it is present.
+func (n nativeIntegerFieldsView) Seven() protopacket.Option[int16] {
+	return n.v.Seven
+}
+
+// Eight gets the field `eight`, if it is present.
+func (n nativeIntegerFieldsView) Eight() protopacket.Option[int32] {
+	return n.v.Eight
+}
+
+// Nine gets the field `nine`, if it is present.
+func (n nativeIntegerFieldsView) Nine() protopacket.Option[int64] {
+	return n.v.Nine
+}
+
+// Ten gets the field `ten`, if it is present.
+func (n nativeIntegerFieldsView) Ten() protopacket.Option[protopacket.Int128] {
+	return n.v.Ten
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeIntegerFieldsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeIntegerFieldsView) Decode() IntegerFields {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r IntegerFieldsRef) View() IntegerFieldsView {
+	return r
 }
 
 // A message with float fields.
@@ -1610,6 +1800,11 @@ func (b *FloatFieldsBuf) Ref() FloatFieldsRef {
 	return FloatFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FloatFieldsBuf) View() FloatFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *FloatFieldsBuf) Decode() FloatFields {
 	return b.Ref().Decode()
@@ -1659,6 +1854,56 @@ func (b *FloatFieldsBuf) SetTwo(v protopacket.Option[float64]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// FloatFieldsView is a shared read-only view of a [FloatFields], its ref or its buf.
+type FloatFieldsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[float32]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[float64]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() FloatFields
+}
+
+// FloatFieldsViewOf gets a shared view of the message.
+func FloatFieldsViewOf(v *FloatFields) FloatFieldsView {
+	return nativeFloatFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeFloatFieldsView views a native [FloatFields] as a [FloatFieldsView].
+type nativeFloatFieldsView struct {
+	v *FloatFields
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeFloatFieldsView) One() protopacket.Option[float32] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeFloatFieldsView) Two() protopacket.Option[float64] {
+	return n.v.Two
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeFloatFieldsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeFloatFieldsView) Decode() FloatFields {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r FloatFieldsRef) View() FloatFieldsView {
+	return r
 }
 
 // A message with time fields.
@@ -2080,6 +2325,11 @@ func (b *TimeFieldsBuf) Ref() TimeFieldsRef {
 	return TimeFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TimeFieldsBuf) View() TimeFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *TimeFieldsBuf) Decode() TimeFields {
 	return b.Ref().Decode()
@@ -2183,6 +2433,80 @@ func (b *TimeFieldsBuf) SetFive(v protopacket.Option[protopacket.Duration]) erro
 	}
 	b.b = set
 	return nil
+}
+
+// TimeFieldsView is a shared read-only view of a [TimeFields], its ref or its buf.
+type TimeFieldsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.Nanotime]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.Microtime]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.Millitime]
+
+	// Four gets the field `four`, if it is present.
+	Four() protopacket.Option[protopacket.Date]
+
+	// Five gets the field `five`, if it is present.
+	Five() protopacket.Option[protopacket.Duration]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() TimeFields
+}
+
+// TimeFieldsViewOf gets a shared view of the message.
+func TimeFieldsViewOf(v *TimeFields) TimeFieldsView {
+	return nativeTimeFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeTimeFieldsView views a native [TimeFields] as a [TimeFieldsView].
+type nativeTimeFieldsView struct {
+	v *TimeFields
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeTimeFieldsView) One() protopacket.Option[protopacket.Nanotime] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeTimeFieldsView) Two() protopacket.Option[protopacket.Microtime] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeTimeFieldsView) Three() protopacket.Option[protopacket.Millitime] {
+	return n.v.Three
+}
+
+// Four gets the field `four`, if it is present.
+func (n nativeTimeFieldsView) Four() protopacket.Option[protopacket.Date] {
+	return n.v.Four
+}
+
+// Five gets the field `five`, if it is present.
+func (n nativeTimeFieldsView) Five() protopacket.Option[protopacket.Duration] {
+	return n.v.Five
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeTimeFieldsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeTimeFieldsView) Decode() TimeFields {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r TimeFieldsRef) View() TimeFieldsView {
+	return r
 }
 
 // A message with list fields.
@@ -2596,6 +2920,11 @@ func (b *ListFieldsBuf) Ref() ListFieldsRef {
 	return ListFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ListFieldsBuf) View() ListFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *ListFieldsBuf) Decode() ListFields {
 	return b.Ref().Decode()
@@ -2779,6 +3108,100 @@ func (b *ListFieldsBuf) RemoveThreeEntry(k string) (bool, error) {
 	}
 	b.b = set
 	return true, nil
+}
+
+// ListFieldsView is a shared read-only view of a [ListFields], its ref or its buf.
+type ListFieldsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[[]byte]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[[]byte]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.MapView[string, uint8]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() ListFields
+}
+
+// ListFieldsViewOf gets a shared view of the message.
+func ListFieldsViewOf(v *ListFields) ListFieldsView {
+	return nativeListFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeListFieldsView views a native [ListFields] as a [ListFieldsView].
+type nativeListFieldsView struct {
+	v *ListFields
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeListFieldsView) One() protopacket.Option[[]byte] {
+	return protopacket.MapOption(n.v.One, func(v0 [3]byte) []byte {
+		return v0[:]
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeListFieldsView) Two() protopacket.Option[[]byte] {
+	return n.v.Two
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeListFieldsView) Three() protopacket.Option[protopacket.MapView[string, uint8]] {
+	return protopacket.MapOption(n.v.Three, func(v0 map[string]uint8) protopacket.MapView[string, uint8] {
+		return protopacket.GoMapView(v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeListFieldsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeListFieldsView) Decode() ListFields {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r ListFieldsRef) View() ListFieldsView {
+	return refListFieldsView{r: r}
+}
+
+// refListFieldsView adapts [ListFieldsRef] to [ListFieldsView].
+type refListFieldsView struct {
+	r ListFieldsRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refListFieldsView) One() protopacket.Option[[]byte] {
+	return r.r.One()
+}
+
+// Two gets the field `two`, if it is present.
+func (r refListFieldsView) Two() protopacket.Option[[]byte] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`, if it is present.
+func (r refListFieldsView) Three() protopacket.Option[protopacket.MapView[string, uint8]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.MapRef[string, uint8]) protopacket.MapView[string, uint8] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refListFieldsView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refListFieldsView) Decode() ListFields {
+	return r.r.Decode()
 }
 
 // ListFieldsBuilder has the fields of a [ListFields], to encode the message without making one.
@@ -3119,6 +3542,11 @@ func (b *NamedFieldsBuf) Ref() NamedFieldsRef {
 	return NamedFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *NamedFieldsBuf) View() NamedFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *NamedFieldsBuf) Decode() NamedFields {
 	return b.Ref().Decode()
@@ -3150,4 +3578,70 @@ func (b *NamedFieldsBuf) SetOne(v protopacket.Option[GeneralFields]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// NamedFieldsView is a shared read-only view of a [NamedFields], its ref or its buf.
+type NamedFieldsView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[GeneralFieldsView]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() NamedFields
+}
+
+// NamedFieldsViewOf gets a shared view of the message.
+func NamedFieldsViewOf(v *NamedFields) NamedFieldsView {
+	return nativeNamedFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeNamedFieldsView views a native [NamedFields] as a [NamedFieldsView].
+type nativeNamedFieldsView struct {
+	v *NamedFields
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeNamedFieldsView) One() protopacket.Option[GeneralFieldsView] {
+	return protopacket.MapOption(n.v.One, func(v0 GeneralFields) GeneralFieldsView {
+		return GeneralFieldsViewOf(&v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeNamedFieldsView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeNamedFieldsView) Decode() NamedFields {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r NamedFieldsRef) View() NamedFieldsView {
+	return refNamedFieldsView{r: r}
+}
+
+// refNamedFieldsView adapts [NamedFieldsRef] to [NamedFieldsView].
+type refNamedFieldsView struct {
+	r NamedFieldsRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refNamedFieldsView) One() protopacket.Option[GeneralFieldsView] {
+	return protopacket.MapOption(r.r.One(), func(v0 GeneralFieldsRef) GeneralFieldsView {
+		return v0.View()
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refNamedFieldsView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refNamedFieldsView) Decode() NamedFields {
+	return r.r.Decode()
 }

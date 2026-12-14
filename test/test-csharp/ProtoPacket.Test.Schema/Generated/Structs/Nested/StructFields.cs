@@ -50,6 +50,11 @@ public sealed partial class StructFields : global::System.IEquatable<global::Pro
     global::ProtoPacket.Test.Structs.Types.ISpecialTypesView global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Three => Three;
     global::ProtoPacket.Test.Structs.Types.ISpecialTypesView? global::ProtoPacket.Test.Structs.Nested.IStructFieldsView.Four => Four;
 
+    global::ProtoPacket.Test.Structs.Nested.IStructFieldsView global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Nested.IStructFieldsViewMut.SetOne(global::ProtoPacket.Test.Structs.Nested.Point value)
     {
         One = value;
@@ -567,6 +572,14 @@ public sealed class StructFieldsBuf : global::ProtoPacket.Test.Structs.Nested.IS
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.IStructFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Test.Structs.Nested.Point value)
@@ -652,6 +665,14 @@ public readonly struct StructFieldsMut : global::ProtoPacket.Test.Structs.Nested
     public global::ProtoPacket.Test.Structs.Nested.StructFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Nested.StructFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.IStructFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -785,6 +806,11 @@ public interface IStructFieldsView
 /// </summary>
 public interface IStructFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Nested.IStructFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

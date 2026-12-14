@@ -174,6 +174,11 @@ func (b *EmptyBuf) Ref() EmptyRef {
 	return EmptyRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EmptyBuf) View() EmptyView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *EmptyBuf) Decode() Empty {
 	return b.Ref().Decode()
@@ -187,6 +192,43 @@ func (b *EmptyBuf) MarshalBinary() ([]byte, error) {
 // AppendBinary appends the bytes.
 func (b *EmptyBuf) AppendBinary(dst []byte) ([]byte, error) {
 	return append(dst, b.b...), nil
+}
+
+// EmptyView is a shared read-only view of a [Empty], its ref or its buf.
+type EmptyView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Decode decodes or returns the variant.
+	Decode() Empty
+}
+
+// EmptyViewOf gets a shared view of the variant.
+func EmptyViewOf(v Empty) EmptyView {
+	return nativeEmptyView{v: v}
+}
+
+// nativeEmptyView views a native [Empty] as a [EmptyView].
+type nativeEmptyView struct {
+	v Empty
+}
+
+// Tag gets the tag number of the case.
+func (n nativeEmptyView) Tag() uint16 {
+	if v, ok := n.v.(*EmptyUnrecognized); ok {
+		return v.Tag
+	}
+	return 0
+}
+
+// Decode returns the variant.
+func (n nativeEmptyView) Decode() Empty {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r EmptyRef) View() EmptyView {
+	return r
 }
 
 // A shape, with the tag number & the name of a removed case reserved.
@@ -661,6 +703,11 @@ func (b *ShapeBuf) Ref() ShapeRef {
 	return ShapeRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ShapeBuf) View() ShapeView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ShapeBuf) Decode() Shape {
 	return b.Ref().Decode()
@@ -714,6 +761,135 @@ func (b *ShapeBuf) SetFlag(v bool) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ShapeView is a shared read-only view of a [Shape], its ref or its buf.
+type ShapeView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Circle gets the value of the case `Circle`, if it is the case.
+	Circle() (uint32, bool)
+
+	// Square gets the value of the case `Square`, if it is the case.
+	Square() (nested.PointView, bool)
+
+	// Text gets the value of the case `Text`, if it is the case.
+	Text() (string, bool)
+
+	// Flag gets the value of the case `Flag`, if it is the case.
+	Flag() (bool, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() Shape
+}
+
+// ShapeViewOf gets a shared view of the variant.
+func ShapeViewOf(v Shape) ShapeView {
+	return nativeShapeView{v: v}
+}
+
+// nativeShapeView views a native [Shape] as a [ShapeView].
+type nativeShapeView struct {
+	v Shape
+}
+
+// Tag gets the tag number of the case.
+func (n nativeShapeView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ShapeCircle:
+		return 1
+	case *ShapeSquare:
+		return 2
+	case *ShapeText:
+		return 3
+	case *ShapeFlag:
+		return 4
+	case *ShapeUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (n nativeShapeView) Circle() (value uint32, ok bool) {
+	if c, ok := n.v.(*ShapeCircle); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Square gets the value of the case `Square`, if it is the case.
+func (n nativeShapeView) Square() (value nested.PointView, ok bool) {
+	if c, ok := n.v.(*ShapeSquare); ok {
+		return nested.PointViewOf(&c.Value), true
+	}
+	return value, false
+}
+
+// Text gets the value of the case `Text`, if it is the case.
+func (n nativeShapeView) Text() (value string, ok bool) {
+	if c, ok := n.v.(*ShapeText); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Flag gets the value of the case `Flag`, if it is the case.
+func (n nativeShapeView) Flag() (value bool, ok bool) {
+	if c, ok := n.v.(*ShapeFlag); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeShapeView) Decode() Shape {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ShapeRef) View() ShapeView {
+	return refShapeView{r: r}
+}
+
+// refShapeView adapts [ShapeRef] to [ShapeView].
+type refShapeView struct {
+	r ShapeRef
+}
+
+// Tag gets the tag number of the case.
+func (r refShapeView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (r refShapeView) Circle() (value uint32, ok bool) {
+	return r.r.Circle()
+}
+
+// Square gets the value of the case `Square`, if it is the case.
+func (r refShapeView) Square() (value nested.PointView, ok bool) {
+	if v, ok := r.r.Square(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Text gets the value of the case `Text`, if it is the case.
+func (r refShapeView) Text() (value string, ok bool) {
+	return r.r.Text()
+}
+
+// Flag gets the value of the case `Flag`, if it is the case.
+func (r refShapeView) Flag() (value bool, ok bool) {
+	return r.r.Flag()
+}
+
+// Decode decodes the variant.
+func (r refShapeView) Decode() Shape {
+	return r.r.Decode()
 }
 
 // A later version of the shape, with one more case.
@@ -1276,6 +1452,11 @@ func (b *ShapeTwoBuf) Ref() ShapeTwoRef {
 	return ShapeTwoRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ShapeTwoBuf) View() ShapeTwoView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ShapeTwoBuf) Decode() ShapeTwo {
 	return b.Ref().Decode()
@@ -1339,6 +1520,156 @@ func (b *ShapeTwoBuf) SetPolygon(v []uint32) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ShapeTwoView is a shared read-only view of a [ShapeTwo], its ref or its buf.
+type ShapeTwoView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Circle gets the value of the case `Circle`, if it is the case.
+	Circle() (uint32, bool)
+
+	// Square gets the value of the case `Square`, if it is the case.
+	Square() (nested.PointView, bool)
+
+	// Text gets the value of the case `Text`, if it is the case.
+	Text() (string, bool)
+
+	// Flag gets the value of the case `Flag`, if it is the case.
+	Flag() (bool, bool)
+
+	// Polygon gets the value of the case `Polygon`, if it is the case.
+	Polygon() (protopacket.ListView[uint32], bool)
+
+	// Decode decodes or returns the variant.
+	Decode() ShapeTwo
+}
+
+// ShapeTwoViewOf gets a shared view of the variant.
+func ShapeTwoViewOf(v ShapeTwo) ShapeTwoView {
+	return nativeShapeTwoView{v: v}
+}
+
+// nativeShapeTwoView views a native [ShapeTwo] as a [ShapeTwoView].
+type nativeShapeTwoView struct {
+	v ShapeTwo
+}
+
+// Tag gets the tag number of the case.
+func (n nativeShapeTwoView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ShapeTwoCircle:
+		return 1
+	case *ShapeTwoSquare:
+		return 2
+	case *ShapeTwoText:
+		return 3
+	case *ShapeTwoFlag:
+		return 4
+	case *ShapeTwoPolygon:
+		return 5
+	case *ShapeTwoUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (n nativeShapeTwoView) Circle() (value uint32, ok bool) {
+	if c, ok := n.v.(*ShapeTwoCircle); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Square gets the value of the case `Square`, if it is the case.
+func (n nativeShapeTwoView) Square() (value nested.PointView, ok bool) {
+	if c, ok := n.v.(*ShapeTwoSquare); ok {
+		return nested.PointViewOf(&c.Value), true
+	}
+	return value, false
+}
+
+// Text gets the value of the case `Text`, if it is the case.
+func (n nativeShapeTwoView) Text() (value string, ok bool) {
+	if c, ok := n.v.(*ShapeTwoText); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Flag gets the value of the case `Flag`, if it is the case.
+func (n nativeShapeTwoView) Flag() (value bool, ok bool) {
+	if c, ok := n.v.(*ShapeTwoFlag); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Polygon gets the value of the case `Polygon`, if it is the case.
+func (n nativeShapeTwoView) Polygon() (value protopacket.ListView[uint32], ok bool) {
+	if c, ok := n.v.(*ShapeTwoPolygon); ok {
+		return protopacket.SliceListView(c.Value), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeShapeTwoView) Decode() ShapeTwo {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ShapeTwoRef) View() ShapeTwoView {
+	return refShapeTwoView{r: r}
+}
+
+// refShapeTwoView adapts [ShapeTwoRef] to [ShapeTwoView].
+type refShapeTwoView struct {
+	r ShapeTwoRef
+}
+
+// Tag gets the tag number of the case.
+func (r refShapeTwoView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// Circle gets the value of the case `Circle`, if it is the case.
+func (r refShapeTwoView) Circle() (value uint32, ok bool) {
+	return r.r.Circle()
+}
+
+// Square gets the value of the case `Square`, if it is the case.
+func (r refShapeTwoView) Square() (value nested.PointView, ok bool) {
+	if v, ok := r.r.Square(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Text gets the value of the case `Text`, if it is the case.
+func (r refShapeTwoView) Text() (value string, ok bool) {
+	return r.r.Text()
+}
+
+// Flag gets the value of the case `Flag`, if it is the case.
+func (r refShapeTwoView) Flag() (value bool, ok bool) {
+	return r.r.Flag()
+}
+
+// Polygon gets the value of the case `Polygon`, if it is the case.
+func (r refShapeTwoView) Polygon() (value protopacket.ListView[uint32], ok bool) {
+	if v, ok := r.r.Polygon(); ok {
+		return v, true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refShapeTwoView) Decode() ShapeTwo {
+	return r.r.Decode()
 }
 
 // ShapeTwoBuilder is a case of a [ShapeTwo] or its builder, to encode the variant without making one.

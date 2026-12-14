@@ -374,6 +374,11 @@ func (b *GeneralFieldsBuf) Ref() GeneralFieldsRef {
 	return GeneralFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *GeneralFieldsBuf) View() GeneralFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *GeneralFieldsBuf) Decode() GeneralFields {
 	return b.Ref().Decode()
@@ -465,6 +470,11 @@ func (m GeneralFieldsMut) Ref() GeneralFieldsRef {
 	return GeneralFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m GeneralFieldsMut) View() GeneralFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m GeneralFieldsMut) SetOne(v protopacket.Option[bool]) error {
 	protopacket.SetBit(m, 20, 1, v.Valid && v.Value)
@@ -506,8 +516,69 @@ func (m GeneralFieldsMut) SetThree(v protopacket.Option[rune]) error {
 	return nil
 }
 
+// GeneralFieldsView is a shared read-only view of a [GeneralFields], its ref, its buf or its mut.
+type GeneralFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Option[bool]
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[protopacket.UUID]
+
+	// Three gets the field `three`.
+	Three() protopacket.Option[rune]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[string]
+
+	// Decode decodes or copies the struct.
+	Decode() GeneralFields
+}
+
+// GeneralFieldsViewOf gets a shared view of the struct.
+func GeneralFieldsViewOf(v *GeneralFields) GeneralFieldsView {
+	return nativeGeneralFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeGeneralFieldsView views a native [GeneralFields] as a [GeneralFieldsView].
+type nativeGeneralFieldsView struct {
+	v *GeneralFields
+}
+
+// One gets the field `one`.
+func (n nativeGeneralFieldsView) One() protopacket.Option[bool] {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeGeneralFieldsView) Two() protopacket.Option[protopacket.UUID] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeGeneralFieldsView) Three() protopacket.Option[rune] {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeGeneralFieldsView) Four() protopacket.Option[string] {
+	return n.v.Four
+}
+
+// Decode returns a copy of the struct.
+func (n nativeGeneralFieldsView) Decode() GeneralFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r GeneralFieldsRef) View() GeneralFieldsView {
+	return r
+}
+
 // GeneralFieldsViewMut sets the fixed-size fields of a [GeneralFields], of its buf or of its mut.
 type GeneralFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() GeneralFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Option[bool]) error
 
@@ -526,6 +597,11 @@ func GeneralFieldsViewMutOf(v *GeneralFields) GeneralFieldsViewMut {
 // nativeGeneralFields sets the fields of a [GeneralFields], as a [GeneralFieldsViewMut].
 type nativeGeneralFields struct {
 	v *GeneralFields
+}
+
+// View gets a shared read-only view.
+func (n nativeGeneralFields) View() GeneralFieldsView {
+	return GeneralFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -1212,6 +1288,11 @@ func (b *IntegerFieldsBuf) Ref() IntegerFieldsRef {
 	return IntegerFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *IntegerFieldsBuf) View() IntegerFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *IntegerFieldsBuf) Decode() IntegerFields {
 	return b.Ref().Decode()
@@ -1413,6 +1494,11 @@ func (m IntegerFieldsMut) Ref() IntegerFieldsRef {
 	return IntegerFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m IntegerFieldsMut) View() IntegerFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m IntegerFieldsMut) SetOne(v protopacket.Option[uint8]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1583,8 +1669,117 @@ func (m IntegerFieldsMut) SetTen(v protopacket.Option[protopacket.Int128]) error
 	return nil
 }
 
+// IntegerFieldsView is a shared read-only view of a [IntegerFields], its ref, its buf or its mut.
+type IntegerFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Option[uint8]
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[uint16]
+
+	// Three gets the field `three`.
+	Three() protopacket.Option[uint32]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[uint64]
+
+	// Five gets the field `five`.
+	Five() protopacket.Option[protopacket.Uint128]
+
+	// Six gets the field `six`.
+	Six() protopacket.Option[int8]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.Option[int16]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.Option[int32]
+
+	// Nine gets the field `nine`.
+	Nine() protopacket.Option[int64]
+
+	// Ten gets the field `ten`.
+	Ten() protopacket.Option[protopacket.Int128]
+
+	// Decode decodes or copies the struct.
+	Decode() IntegerFields
+}
+
+// IntegerFieldsViewOf gets a shared view of the struct.
+func IntegerFieldsViewOf(v *IntegerFields) IntegerFieldsView {
+	return nativeIntegerFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeIntegerFieldsView views a native [IntegerFields] as a [IntegerFieldsView].
+type nativeIntegerFieldsView struct {
+	v *IntegerFields
+}
+
+// One gets the field `one`.
+func (n nativeIntegerFieldsView) One() protopacket.Option[uint8] {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeIntegerFieldsView) Two() protopacket.Option[uint16] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeIntegerFieldsView) Three() protopacket.Option[uint32] {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeIntegerFieldsView) Four() protopacket.Option[uint64] {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeIntegerFieldsView) Five() protopacket.Option[protopacket.Uint128] {
+	return n.v.Five
+}
+
+// Six gets the field `six`.
+func (n nativeIntegerFieldsView) Six() protopacket.Option[int8] {
+	return n.v.Six
+}
+
+// Seven gets the field `seven`.
+func (n nativeIntegerFieldsView) Seven() protopacket.Option[int16] {
+	return n.v.Seven
+}
+
+// Eight gets the field `eight`.
+func (n nativeIntegerFieldsView) Eight() protopacket.Option[int32] {
+	return n.v.Eight
+}
+
+// Nine gets the field `nine`.
+func (n nativeIntegerFieldsView) Nine() protopacket.Option[int64] {
+	return n.v.Nine
+}
+
+// Ten gets the field `ten`.
+func (n nativeIntegerFieldsView) Ten() protopacket.Option[protopacket.Int128] {
+	return n.v.Ten
+}
+
+// Decode returns a copy of the struct.
+func (n nativeIntegerFieldsView) Decode() IntegerFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r IntegerFieldsRef) View() IntegerFieldsView {
+	return r
+}
+
 // IntegerFieldsViewMut sets the fixed-size fields of a [IntegerFields], of its buf or of its mut.
 type IntegerFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() IntegerFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Option[uint8]) error
 
@@ -1624,6 +1819,11 @@ func IntegerFieldsViewMutOf(v *IntegerFields) IntegerFieldsViewMut {
 // nativeIntegerFields sets the fields of a [IntegerFields], as a [IntegerFieldsViewMut].
 type nativeIntegerFields struct {
 	v *IntegerFields
+}
+
+// View gets a shared read-only view.
+func (n nativeIntegerFields) View() IntegerFieldsView {
+	return IntegerFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -1959,6 +2159,11 @@ func (b *FloatFieldsBuf) Ref() FloatFieldsRef {
 	return FloatFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FloatFieldsBuf) View() FloatFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *FloatFieldsBuf) Decode() FloatFields {
 	return b.Ref().Decode()
@@ -2024,6 +2229,11 @@ func (m FloatFieldsMut) Ref() FloatFieldsRef {
 	return FloatFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m FloatFieldsMut) View() FloatFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m FloatFieldsMut) SetOne(v protopacket.Option[float32]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2058,8 +2268,53 @@ func (m FloatFieldsMut) SetTwo(v protopacket.Option[float64]) error {
 	return nil
 }
 
+// FloatFieldsView is a shared read-only view of a [FloatFields], its ref, its buf or its mut.
+type FloatFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Option[float32]
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[float64]
+
+	// Decode decodes or copies the struct.
+	Decode() FloatFields
+}
+
+// FloatFieldsViewOf gets a shared view of the struct.
+func FloatFieldsViewOf(v *FloatFields) FloatFieldsView {
+	return nativeFloatFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeFloatFieldsView views a native [FloatFields] as a [FloatFieldsView].
+type nativeFloatFieldsView struct {
+	v *FloatFields
+}
+
+// One gets the field `one`.
+func (n nativeFloatFieldsView) One() protopacket.Option[float32] {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeFloatFieldsView) Two() protopacket.Option[float64] {
+	return n.v.Two
+}
+
+// Decode returns a copy of the struct.
+func (n nativeFloatFieldsView) Decode() FloatFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r FloatFieldsRef) View() FloatFieldsView {
+	return r
+}
+
 // FloatFieldsViewMut sets the fixed-size fields of a [FloatFields], of its buf or of its mut.
 type FloatFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() FloatFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Option[float32]) error
 
@@ -2075,6 +2330,11 @@ func FloatFieldsViewMutOf(v *FloatFields) FloatFieldsViewMut {
 // nativeFloatFields sets the fields of a [FloatFields], as a [FloatFieldsViewMut].
 type nativeFloatFields struct {
 	v *FloatFields
+}
+
+// View gets a shared read-only view.
+func (n nativeFloatFields) View() FloatFieldsView {
+	return FloatFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -2504,6 +2764,11 @@ func (b *TimeFieldsBuf) Ref() TimeFieldsRef {
 	return TimeFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TimeFieldsBuf) View() TimeFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TimeFieldsBuf) Decode() TimeFields {
 	return b.Ref().Decode()
@@ -2620,6 +2885,11 @@ func (m TimeFieldsMut) Ref() TimeFieldsRef {
 	return TimeFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TimeFieldsMut) View() TimeFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m TimeFieldsMut) SetOne(v protopacket.Option[protopacket.Nanotime]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2705,8 +2975,77 @@ func (m TimeFieldsMut) SetFive(v protopacket.Option[protopacket.Duration]) error
 	return nil
 }
 
+// TimeFieldsView is a shared read-only view of a [TimeFields], its ref, its buf or its mut.
+type TimeFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Option[protopacket.Nanotime]
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[protopacket.Microtime]
+
+	// Three gets the field `three`.
+	Three() protopacket.Option[protopacket.Millitime]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[protopacket.Date]
+
+	// Five gets the field `five`.
+	Five() protopacket.Option[protopacket.Duration]
+
+	// Decode decodes or copies the struct.
+	Decode() TimeFields
+}
+
+// TimeFieldsViewOf gets a shared view of the struct.
+func TimeFieldsViewOf(v *TimeFields) TimeFieldsView {
+	return nativeTimeFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeTimeFieldsView views a native [TimeFields] as a [TimeFieldsView].
+type nativeTimeFieldsView struct {
+	v *TimeFields
+}
+
+// One gets the field `one`.
+func (n nativeTimeFieldsView) One() protopacket.Option[protopacket.Nanotime] {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeTimeFieldsView) Two() protopacket.Option[protopacket.Microtime] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeTimeFieldsView) Three() protopacket.Option[protopacket.Millitime] {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeTimeFieldsView) Four() protopacket.Option[protopacket.Date] {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeTimeFieldsView) Five() protopacket.Option[protopacket.Duration] {
+	return n.v.Five
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTimeFieldsView) Decode() TimeFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TimeFieldsRef) View() TimeFieldsView {
+	return r
+}
+
 // TimeFieldsViewMut sets the fixed-size fields of a [TimeFields], of its buf or of its mut.
 type TimeFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() TimeFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Option[protopacket.Nanotime]) error
 
@@ -2731,6 +3070,11 @@ func TimeFieldsViewMutOf(v *TimeFields) TimeFieldsViewMut {
 // nativeTimeFields sets the fields of a [TimeFields], as a [TimeFieldsViewMut].
 type nativeTimeFields struct {
 	v *TimeFields
+}
+
+// View gets a shared read-only view.
+func (n nativeTimeFields) View() TimeFieldsView {
+	return TimeFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -3187,6 +3531,11 @@ func (b *ListFieldsBuf) Ref() ListFieldsRef {
 	return ListFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ListFieldsBuf) View() ListFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ListFieldsBuf) Decode() ListFields {
 	return b.Ref().Decode()
@@ -3382,6 +3731,11 @@ func (m ListFieldsMut) Ref() ListFieldsRef {
 	return ListFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ListFieldsMut) View() ListFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m ListFieldsMut) SetOne(v protopacket.Option[[3]byte]) error {
 	e := protopacket.FieldEncoder(nil)
@@ -3413,8 +3767,92 @@ func (m ListFieldsMut) SetOneAt(i int, v byte) error {
 	return protopacket.SetArrayElement(m, 0, 3, 1, i, value)
 }
 
+// ListFieldsView is a shared read-only view of a [ListFields], its ref, its buf or its mut.
+type ListFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Option[[]byte]
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[[]byte]
+
+	// Three gets the field `three`.
+	Three() protopacket.Option[protopacket.MapView[string, uint8]]
+
+	// Decode decodes or copies the struct.
+	Decode() ListFields
+}
+
+// ListFieldsViewOf gets a shared view of the struct.
+func ListFieldsViewOf(v *ListFields) ListFieldsView {
+	return nativeListFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeListFieldsView views a native [ListFields] as a [ListFieldsView].
+type nativeListFieldsView struct {
+	v *ListFields
+}
+
+// One gets the field `one`.
+func (n nativeListFieldsView) One() protopacket.Option[[]byte] {
+	return protopacket.MapOption(n.v.One, func(v1 [3]byte) []byte {
+		return v1[:]
+	})
+}
+
+// Two gets the field `two`.
+func (n nativeListFieldsView) Two() protopacket.Option[[]byte] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeListFieldsView) Three() protopacket.Option[protopacket.MapView[string, uint8]] {
+	return protopacket.MapOption(n.v.Three, func(v1 map[string]uint8) protopacket.MapView[string, uint8] {
+		return protopacket.GoMapView(v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeListFieldsView) Decode() ListFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ListFieldsRef) View() ListFieldsView {
+	return refListFieldsView{r: r}
+}
+
+// refListFieldsView adapts [ListFieldsRef] to [ListFieldsView].
+type refListFieldsView struct {
+	r ListFieldsRef
+}
+
+// One gets the field `one`.
+func (r refListFieldsView) One() protopacket.Option[[]byte] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refListFieldsView) Two() protopacket.Option[[]byte] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refListFieldsView) Three() protopacket.Option[protopacket.MapView[string, uint8]] {
+	return protopacket.MapOption(r.r.Three(), func(v1 protopacket.MapRef[string, uint8]) protopacket.MapView[string, uint8] {
+		return v1
+	})
+}
+
+// Decode decodes the struct.
+func (r refListFieldsView) Decode() ListFields {
+	return r.r.Decode()
+}
+
 // ListFieldsViewMut sets the fixed-size fields of a [ListFields], of its buf or of its mut.
 type ListFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() ListFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Option[[3]byte]) error
 
@@ -3430,6 +3868,11 @@ func ListFieldsViewMutOf(v *ListFields) ListFieldsViewMut {
 // nativeListFields sets the fields of a [ListFields], as a [ListFieldsViewMut].
 type nativeListFields struct {
 	v *ListFields
+}
+
+// View gets a shared read-only view.
+func (n nativeListFields) View() ListFieldsView {
+	return ListFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -3756,6 +4199,11 @@ func (b *NamedFieldsBuf) Ref() NamedFieldsRef {
 	return NamedFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *NamedFieldsBuf) View() NamedFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *NamedFieldsBuf) Decode() NamedFields {
 	return b.Ref().Decode()
@@ -3806,8 +4254,68 @@ func (m NamedFieldsMut) Ref() NamedFieldsRef {
 	return NamedFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m NamedFieldsMut) View() NamedFieldsView {
+	return m.Ref().View()
+}
+
+// NamedFieldsView is a shared read-only view of a [NamedFields], its ref, its buf or its mut.
+type NamedFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Option[GeneralFieldsView]
+
+	// Decode decodes or copies the struct.
+	Decode() NamedFields
+}
+
+// NamedFieldsViewOf gets a shared view of the struct.
+func NamedFieldsViewOf(v *NamedFields) NamedFieldsView {
+	return nativeNamedFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeNamedFieldsView views a native [NamedFields] as a [NamedFieldsView].
+type nativeNamedFieldsView struct {
+	v *NamedFields
+}
+
+// One gets the field `one`.
+func (n nativeNamedFieldsView) One() protopacket.Option[GeneralFieldsView] {
+	return protopacket.MapOption(n.v.One, func(v1 GeneralFields) GeneralFieldsView {
+		return GeneralFieldsViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeNamedFieldsView) Decode() NamedFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r NamedFieldsRef) View() NamedFieldsView {
+	return refNamedFieldsView{r: r}
+}
+
+// refNamedFieldsView adapts [NamedFieldsRef] to [NamedFieldsView].
+type refNamedFieldsView struct {
+	r NamedFieldsRef
+}
+
+// One gets the field `one`.
+func (r refNamedFieldsView) One() protopacket.Option[GeneralFieldsView] {
+	return protopacket.MapOption(r.r.One(), func(v1 GeneralFieldsRef) GeneralFieldsView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refNamedFieldsView) Decode() NamedFields {
+	return r.r.Decode()
+}
+
 // NamedFieldsViewMut sets the fixed-size fields of a [NamedFields], of its buf or of its mut.
 type NamedFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() NamedFieldsView
 }
 
 // NamedFieldsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -3818,4 +4326,9 @@ func NamedFieldsViewMutOf(v *NamedFields) NamedFieldsViewMut {
 // nativeNamedFields sets the fields of a [NamedFields], as a [NamedFieldsViewMut].
 type nativeNamedFields struct {
 	v *NamedFields
+}
+
+// View gets a shared read-only view.
+func (n nativeNamedFields) View() NamedFieldsView {
+	return NamedFieldsViewOf(n.v)
 }

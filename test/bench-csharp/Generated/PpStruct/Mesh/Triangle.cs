@@ -43,6 +43,11 @@ public sealed partial class Triangle : global::System.IEquatable<global::ProtoPa
     global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView.V2 => V2;
     global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView.Normal => Normal;
 
+    global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleViewMut.SetV0(global::ProtoPacket.Bench.PpStruct.Mesh_.Vec3 value)
     {
         V0 = value;
@@ -550,6 +555,14 @@ public sealed class TriangleBuf : global::ProtoPacket.Bench.PpStruct.Mesh_.ITria
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>v0</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetV0(global::ProtoPacket.Bench.PpStruct.Mesh_.Vec3 value)
@@ -617,6 +630,14 @@ public readonly struct TriangleMut : global::ProtoPacket.Bench.PpStruct.Mesh_.IT
     public global::ProtoPacket.Bench.PpStruct.Mesh_.TriangleRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Mesh_.TriangleRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -750,6 +771,11 @@ public interface ITriangleView
 /// </summary>
 public interface ITriangleViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView AsView();
+
     /// <summary>
     /// Sets the <c>v0</c> field to the <paramref name="value"/>.
     /// </summary>

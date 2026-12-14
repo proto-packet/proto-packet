@@ -86,6 +86,11 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
     global::System.Collections.Generic.IReadOnlyList<ushort>? global::ProtoPacket.Test.Structs.Lists.IListFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Lists.IListFieldsView.Eight => Eight;
 
+    global::ProtoPacket.Test.Structs.Lists.IListFieldsView global::ProtoPacket.Test.Structs.Lists.IListFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -707,6 +712,14 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.Lists.IList
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.IListFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::System.Collections.Generic.List<uint> value)
@@ -897,6 +910,14 @@ public readonly struct ListFieldsMut : global::ProtoPacket.Test.Structs.Lists.IL
     {
         return new global::ProtoPacket.Test.Structs.Lists.ListFieldsRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Lists.IListFieldsView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -1057,4 +1078,8 @@ public interface IListFieldsView
 /// </summary>
 public interface IListFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Lists.IListFieldsView AsView();
 }

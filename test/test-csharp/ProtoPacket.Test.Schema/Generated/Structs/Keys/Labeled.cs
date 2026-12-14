@@ -32,6 +32,11 @@ public sealed partial class Labeled : global::System.IEquatable<global::ProtoPac
     global::ProtoPacket.Test.Messages.Nested.ILabelView global::ProtoPacket.Test.Structs.Keys.ILabeledView.Label => Label;
     byte global::ProtoPacket.Test.Structs.Keys.ILabeledView.Number => Number;
 
+    global::ProtoPacket.Test.Structs.Keys.ILabeledView global::ProtoPacket.Test.Structs.Keys.ILabeledViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Keys.ILabeledViewMut.SetNumber(byte value)
     {
         Number = value;
@@ -472,6 +477,14 @@ public sealed class LabeledBuf : global::ProtoPacket.Test.Structs.Keys.ILabeledV
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.ILabeledView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>label</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetLabel(global::ProtoPacket.Test.Messages.Nested.Label value)
@@ -523,6 +536,14 @@ public readonly struct LabeledMut : global::ProtoPacket.Test.Structs.Keys.ILabel
     public global::ProtoPacket.Test.Structs.Keys.LabeledRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Keys.LabeledRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.ILabeledView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -608,6 +629,11 @@ public interface ILabeledView
 /// </summary>
 public interface ILabeledViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Keys.ILabeledView AsView();
+
     /// <summary>
     /// Sets the <c>number</c> field to the <paramref name="value"/>.
     /// </summary>

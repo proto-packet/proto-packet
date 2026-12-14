@@ -74,8 +74,13 @@ public sealed partial class Branch : global::System.IEquatable<global::ProtoPack
     global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Bud => Bud;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Structs.IBranchView.Pair => Pair;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => Buds;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.Bud>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.DictionaryViewMap<byte, global::ProtoPacket.Test.Levels.Structs.Bud, byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(Labels, static k0 => k0, static v0 => v0);
     global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => Next;
+
+    global::ProtoPacket.Test.Levels.Structs.IBranchView global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Levels.Structs.IBranchViewMut.SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
     {
@@ -576,7 +581,7 @@ public readonly struct BranchRef : global::ProtoPacket.Test.Levels.Structs.IBran
     global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Bud => Bud;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Structs.IBranchView.Pair => Pair is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(v0, static e1 => e1) : null;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(Buds, static e0 => e0);
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.BudRef>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewMap<byte, byte, global::ProtoPacket.Test.Levels.Structs.BudRef, byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(Labels, static k0 => k0, static v0 => v0);
     global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => Next;
 
     /// <summary>
@@ -637,7 +642,7 @@ public sealed class BranchBuf : global::ProtoPacket.Test.Levels.Structs.IBranchV
     global::ProtoPacket.Test.Levels.Structs.IBudView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Bud => AsRef().Bud;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>? global::ProtoPacket.Test.Levels.Structs.IBranchView.Pair => AsRef().Pair is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView>)new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(v0, static e1 => e1) : null;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Buds => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Levels.Structs.BudRef, global::ProtoPacket.Test.Levels.Structs.IBudView>(AsRef().Buds, static e0 => e0);
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.BudRef>, global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>>(AsRef().Labels, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IBranchView.Labels => new global::ProtoPacket.ViewMap<byte, byte, global::ProtoPacket.Test.Levels.Structs.BudRef, byte, global::ProtoPacket.Test.Levels.Structs.IBudView>(AsRef().Labels, static k0 => k0, static v0 => v0);
     global::ProtoPacket.Test.Levels.Structs.IBranchView? global::ProtoPacket.Test.Levels.Structs.IBranchView.Next => AsRef().Next;
 
     /// <summary>
@@ -703,6 +708,14 @@ public sealed class BranchBuf : global::ProtoPacket.Test.Levels.Structs.IBranchV
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.IBranchView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -884,6 +897,14 @@ public readonly struct BranchMut : global::ProtoPacket.Test.Levels.Structs.IBran
     public global::ProtoPacket.Test.Levels.Structs.BranchRef AsRef()
     {
         return new global::ProtoPacket.Test.Levels.Structs.BranchRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.IBranchView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1095,7 +1116,7 @@ public interface IBranchView
     /// <summary>
     /// A map of structs of one or two levels.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.Test.Levels.Structs.IBudView>> Labels { get; }
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.Test.Levels.Structs.IBudView> Labels { get; }
 
     /// <summary>
     /// The next branch.
@@ -1108,6 +1129,11 @@ public interface IBranchView
 /// </summary>
 public interface IBranchViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IBranchView AsView();
+
     /// <summary>
     /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
     /// </summary>

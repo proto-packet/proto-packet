@@ -32,6 +32,11 @@ public sealed partial class Hours : global::System.IEquatable<global::ProtoPacke
     global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Opens => Opens;
     global::ProtoPacket.TimeOfDay global::ProtoPacket.Test.TimeOfDay.IHoursView.Closes => Closes;
 
+    global::ProtoPacket.Test.TimeOfDay.IHoursView global::ProtoPacket.Test.TimeOfDay.IHoursViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.TimeOfDay.IHoursViewMut.SetOpens(global::ProtoPacket.TimeOfDay value)
     {
         Opens = value;
@@ -473,6 +478,14 @@ public sealed class HoursBuf : global::ProtoPacket.Test.TimeOfDay.IHoursView, gl
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.IHoursView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>opens</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOpens(global::ProtoPacket.TimeOfDay value)
@@ -524,6 +537,14 @@ public readonly struct HoursMut : global::ProtoPacket.Test.TimeOfDay.IHoursViewM
     public global::ProtoPacket.Test.TimeOfDay.HoursRef AsRef()
     {
         return new global::ProtoPacket.Test.TimeOfDay.HoursRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.TimeOfDay.IHoursView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IHoursView
 /// </summary>
 public interface IHoursViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.TimeOfDay.IHoursView AsView();
+
     /// <summary>
     /// Sets the <c>opens</c> field to the <paramref name="value"/>.
     /// </summary>

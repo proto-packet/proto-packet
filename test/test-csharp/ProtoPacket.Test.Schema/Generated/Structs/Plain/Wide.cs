@@ -32,6 +32,11 @@ public sealed partial class Wide : global::System.IEquatable<global::ProtoPacket
     double global::ProtoPacket.Test.Structs.Plain.IWideView.X => X;
     double global::ProtoPacket.Test.Structs.Plain.IWideView.Y => Y;
 
+    global::ProtoPacket.Test.Structs.Plain.IWideView global::ProtoPacket.Test.Structs.Plain.IWideViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.IWideViewMut.SetX(double value)
     {
         X = value;
@@ -473,6 +478,14 @@ public sealed class WideBuf : global::ProtoPacket.Test.Structs.Plain.IWideView, 
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IWideView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(double value)
@@ -524,6 +537,14 @@ public readonly struct WideMut : global::ProtoPacket.Test.Structs.Plain.IWideVie
     public global::ProtoPacket.Test.Structs.Plain.WideRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.WideRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IWideView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IWideView
 /// </summary>
 public interface IWideViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IWideView AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -256,6 +256,11 @@ func (b *ABuf) Ref() ARef {
 	return ARef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ABuf) View() AView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ABuf) Decode() A {
 	return b.Ref().Decode()
@@ -279,6 +284,58 @@ func (b *ABuf) SetOne(v uint8) error {
 	}
 	b.b = set
 	return nil
+}
+
+// AView is a shared read-only view of a [A], its ref or its buf.
+type AView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (uint8, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() A
+}
+
+// AViewOf gets a shared view of the variant.
+func AViewOf(v A) AView {
+	return nativeAView{v: v}
+}
+
+// nativeAView views a native [A] as a [AView].
+type nativeAView struct {
+	v A
+}
+
+// Tag gets the tag number of the case.
+func (n nativeAView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *AOne:
+		return 1
+	case *AUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeAView) One() (value uint8, ok bool) {
+	if c, ok := n.v.(*AOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeAView) Decode() A {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ARef) View() AView {
+	return r
 }
 
 // A variant with a case without a value, named like the generic param of a visitor.
@@ -589,6 +646,11 @@ func (b *EBuf) Ref() ERef {
 	return ERef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EBuf) View() EView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *EBuf) Decode() E {
 	return b.Ref().Decode()
@@ -622,4 +684,67 @@ func (b *EBuf) SetOne(v uint8) error {
 	}
 	b.b = set
 	return nil
+}
+
+// EView is a shared read-only view of a [E], its ref or its buf.
+type EView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// None checks if it is the case `None`.
+	None() bool
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (uint8, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() E
+}
+
+// EViewOf gets a shared view of the variant.
+func EViewOf(v E) EView {
+	return nativeEView{v: v}
+}
+
+// nativeEView views a native [E] as a [EView].
+type nativeEView struct {
+	v E
+}
+
+// Tag gets the tag number of the case.
+func (n nativeEView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ENone:
+		return 1
+	case *EOne:
+		return 2
+	case *EUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// None checks if it is the case `None`.
+func (n nativeEView) None() bool {
+	_, ok := n.v.(*ENone)
+	return ok
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeEView) One() (value uint8, ok bool) {
+	if c, ok := n.v.(*EOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeEView) Decode() E {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ERef) View() EView {
+	return r
 }

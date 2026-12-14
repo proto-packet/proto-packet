@@ -1313,6 +1313,11 @@ func (b *MapFieldsBuf) Ref() MapFieldsRef {
 	return MapFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *MapFieldsBuf) View() MapFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *MapFieldsBuf) Decode() MapFields {
 	return b.Ref().Decode()
@@ -2009,8 +2014,166 @@ func (m MapFieldsMut) Ref() MapFieldsRef {
 	return MapFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m MapFieldsMut) View() MapFieldsView {
+	return m.Ref().View()
+}
+
+// MapFieldsView is a shared read-only view of a [MapFields], its ref, its buf or its mut.
+type MapFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.MapView[uint32, uint64]
+
+	// Two gets the field `two`.
+	Two() protopacket.MapView[string, string]
+
+	// Three gets the field `three`.
+	Three() protopacket.MapView[nested.Point, types.SpecialTypesView]
+
+	// Four gets the field `four`.
+	Four() protopacket.MapView[[]byte, protopacket.ListView[string]]
+
+	// Five gets the field `five`.
+	Five() protopacket.MapView[uint8, protopacket.MapView[uint8, bool]]
+
+	// Six gets the field `six`.
+	Six() protopacket.Option[protopacket.MapView[protopacket.UUID, protopacket.ListView[float32]]]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.MapView[uint32, empty.EmptyView]
+
+	// Decode decodes or copies the struct.
+	Decode() MapFields
+}
+
+// MapFieldsViewOf gets a shared view of the struct.
+func MapFieldsViewOf(v *MapFields) MapFieldsView {
+	return nativeMapFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeMapFieldsView views a native [MapFields] as a [MapFieldsView].
+type nativeMapFieldsView struct {
+	v *MapFields
+}
+
+// One gets the field `one`.
+func (n nativeMapFieldsView) One() protopacket.MapView[uint32, uint64] {
+	return protopacket.GoMapView(n.v.One)
+}
+
+// Two gets the field `two`.
+func (n nativeMapFieldsView) Two() protopacket.MapView[string, string] {
+	return protopacket.GoMapView(n.v.Two)
+}
+
+// Three gets the field `three`.
+func (n nativeMapFieldsView) Three() protopacket.MapView[nested.Point, types.SpecialTypesView] {
+	return protopacket.MappedGoMapView(n.v.Three, func(v1 types.SpecialTypes) types.SpecialTypesView {
+		return types.SpecialTypesViewOf(&v1)
+	})
+}
+
+// Four gets the field `four`.
+func (n nativeMapFieldsView) Four() protopacket.MapView[[]byte, protopacket.ListView[string]] {
+	return protopacket.MappedEntriesMapView(n.v.Four, protopacket.CompareBytes, func(v2 []string) protopacket.ListView[string] {
+		return protopacket.SliceListView(v2)
+	})
+}
+
+// Five gets the field `five`.
+func (n nativeMapFieldsView) Five() protopacket.MapView[uint8, protopacket.MapView[uint8, bool]] {
+	return protopacket.MappedGoMapView(n.v.Five, func(v1 map[uint8]bool) protopacket.MapView[uint8, bool] {
+		return protopacket.GoMapView(v1)
+	})
+}
+
+// Six gets the field `six`.
+func (n nativeMapFieldsView) Six() protopacket.Option[protopacket.MapView[protopacket.UUID, protopacket.ListView[float32]]] {
+	return protopacket.MapOption(n.v.Six, func(v1 map[protopacket.UUID][2]float32) protopacket.MapView[protopacket.UUID, protopacket.ListView[float32]] {
+		return protopacket.MappedGoMapView(v1, func(v2 [2]float32) protopacket.ListView[float32] {
+			return protopacket.SliceListView(v2[:])
+		})
+	})
+}
+
+// Seven gets the field `seven`.
+func (n nativeMapFieldsView) Seven() protopacket.MapView[uint32, empty.EmptyView] {
+	return protopacket.MappedGoMapView(n.v.Seven, func(v1 empty.Empty) empty.EmptyView {
+		return empty.EmptyViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeMapFieldsView) Decode() MapFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r MapFieldsRef) View() MapFieldsView {
+	return refMapFieldsView{r: r}
+}
+
+// refMapFieldsView adapts [MapFieldsRef] to [MapFieldsView].
+type refMapFieldsView struct {
+	r MapFieldsRef
+}
+
+// One gets the field `one`.
+func (r refMapFieldsView) One() protopacket.MapView[uint32, uint64] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refMapFieldsView) Two() protopacket.MapView[string, string] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refMapFieldsView) Three() protopacket.MapView[nested.Point, types.SpecialTypesView] {
+	return protopacket.MappedMapView(r.r.Three(), func(v1 types.SpecialTypesRef) types.SpecialTypesView {
+		return v1.View()
+	})
+}
+
+// Four gets the field `four`.
+func (r refMapFieldsView) Four() protopacket.MapView[[]byte, protopacket.ListView[string]] {
+	return protopacket.MappedMapView(r.r.Four(), func(v1 protopacket.ListRef[string]) protopacket.ListView[string] {
+		return v1
+	})
+}
+
+// Five gets the field `five`.
+func (r refMapFieldsView) Five() protopacket.MapView[uint8, protopacket.MapView[uint8, bool]] {
+	return protopacket.MappedMapView(r.r.Five(), func(v1 protopacket.MapRef[uint8, bool]) protopacket.MapView[uint8, bool] {
+		return v1
+	})
+}
+
+// Six gets the field `six`.
+func (r refMapFieldsView) Six() protopacket.Option[protopacket.MapView[protopacket.UUID, protopacket.ListView[float32]]] {
+	return protopacket.MapOption(r.r.Six(), func(v1 protopacket.MapRef[protopacket.UUID, protopacket.ListRef[float32]]) protopacket.MapView[protopacket.UUID, protopacket.ListView[float32]] {
+		return protopacket.MappedMapView(v1, func(v2 protopacket.ListRef[float32]) protopacket.ListView[float32] {
+			return v2
+		})
+	})
+}
+
+// Seven gets the field `seven`.
+func (r refMapFieldsView) Seven() protopacket.MapView[uint32, empty.EmptyView] {
+	return protopacket.MappedMapView(r.r.Seven(), func(v1 empty.EmptyRef) empty.EmptyView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refMapFieldsView) Decode() MapFields {
+	return r.r.Decode()
+}
+
 // MapFieldsViewMut sets the fixed-size fields of a [MapFields], of its buf or of its mut.
 type MapFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() MapFieldsView
 }
 
 // MapFieldsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -2021,6 +2184,11 @@ func MapFieldsViewMutOf(v *MapFields) MapFieldsViewMut {
 // nativeMapFields sets the fields of a [MapFields], as a [MapFieldsViewMut].
 type nativeMapFields struct {
 	v *MapFields
+}
+
+// View gets a shared read-only view.
+func (n nativeMapFields) View() MapFieldsView {
+	return MapFieldsViewOf(n.v)
 }
 
 // MapFieldsBuilder has the fields of a [MapFields], to encode the struct without making one.

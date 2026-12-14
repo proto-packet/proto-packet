@@ -443,6 +443,11 @@ func (b *ManyBitsBuf) Ref() ManyBitsRef {
 	return ManyBitsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ManyBitsBuf) View() ManyBitsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ManyBitsBuf) Decode() ManyBits {
 	return b.Ref().Decode()
@@ -535,6 +540,11 @@ func (m ManyBitsMut) Ref() ManyBitsRef {
 	return ManyBitsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ManyBitsMut) View() ManyBitsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m ManyBitsMut) SetOne(v bool) error {
 	protopacket.SetBit(m, 0, 0, v)
@@ -596,8 +606,117 @@ func (m ManyBitsMut) SetTen(v protopacket.Option[bool]) error {
 	return nil
 }
 
+// ManyBitsView is a shared read-only view of a [ManyBits], its ref, its buf or its mut.
+type ManyBitsView interface {
+	// One gets the field `one`.
+	One() bool
+
+	// Two gets the field `two`.
+	Two() bool
+
+	// Three gets the field `three`.
+	Three() bool
+
+	// Four gets the field `four`.
+	Four() bool
+
+	// Five gets the field `five`.
+	Five() bool
+
+	// Six gets the field `six`.
+	Six() bool
+
+	// Seven gets the field `seven`.
+	Seven() bool
+
+	// Eight gets the field `eight`.
+	Eight() bool
+
+	// Nine gets the field `nine`.
+	Nine() bool
+
+	// Ten gets the field `ten`.
+	Ten() protopacket.Option[bool]
+
+	// Decode decodes or copies the struct.
+	Decode() ManyBits
+}
+
+// ManyBitsViewOf gets a shared view of the struct.
+func ManyBitsViewOf(v *ManyBits) ManyBitsView {
+	return nativeManyBitsView{v: protopacket.OrZero(v)}
+}
+
+// nativeManyBitsView views a native [ManyBits] as a [ManyBitsView].
+type nativeManyBitsView struct {
+	v *ManyBits
+}
+
+// One gets the field `one`.
+func (n nativeManyBitsView) One() bool {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeManyBitsView) Two() bool {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeManyBitsView) Three() bool {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeManyBitsView) Four() bool {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeManyBitsView) Five() bool {
+	return n.v.Five
+}
+
+// Six gets the field `six`.
+func (n nativeManyBitsView) Six() bool {
+	return n.v.Six
+}
+
+// Seven gets the field `seven`.
+func (n nativeManyBitsView) Seven() bool {
+	return n.v.Seven
+}
+
+// Eight gets the field `eight`.
+func (n nativeManyBitsView) Eight() bool {
+	return n.v.Eight
+}
+
+// Nine gets the field `nine`.
+func (n nativeManyBitsView) Nine() bool {
+	return n.v.Nine
+}
+
+// Ten gets the field `ten`.
+func (n nativeManyBitsView) Ten() protopacket.Option[bool] {
+	return n.v.Ten
+}
+
+// Decode returns a copy of the struct.
+func (n nativeManyBitsView) Decode() ManyBits {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ManyBitsRef) View() ManyBitsView {
+	return r
+}
+
 // ManyBitsViewMut sets the fixed-size fields of a [ManyBits], of its buf or of its mut.
 type ManyBitsViewMut interface {
+	// View gets a shared read-only view.
+	View() ManyBitsView
+
 	// SetOne sets the field `one`.
 	SetOne(v bool) error
 
@@ -637,6 +756,11 @@ func ManyBitsViewMutOf(v *ManyBits) ManyBitsViewMut {
 // nativeManyBits sets the fields of a [ManyBits], as a [ManyBitsViewMut].
 type nativeManyBits struct {
 	v *ManyBits
+}
+
+// View gets a shared read-only view.
+func (n nativeManyBits) View() ManyBitsView {
+	return ManyBitsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -939,6 +1063,11 @@ func (b *FlagsBuf) Ref() FlagsRef {
 	return FlagsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FlagsBuf) View() FlagsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *FlagsBuf) Decode() Flags {
 	return b.Ref().Decode()
@@ -993,6 +1122,11 @@ func (m FlagsMut) Ref() FlagsRef {
 	return FlagsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m FlagsMut) View() FlagsView {
+	return m.Ref().View()
+}
+
 // SetSet sets the field `set`.
 func (m FlagsMut) SetSet(v bool) error {
 	protopacket.SetBit(m, 1, 0, v)
@@ -1016,8 +1150,53 @@ func (m FlagsMut) SetCount(v protopacket.Option[uint8]) error {
 	return nil
 }
 
+// FlagsView is a shared read-only view of a [Flags], its ref, its buf or its mut.
+type FlagsView interface {
+	// Set gets the field `set`.
+	Set() bool
+
+	// Count gets the field `count`.
+	Count() protopacket.Option[uint8]
+
+	// Decode decodes or copies the struct.
+	Decode() Flags
+}
+
+// FlagsViewOf gets a shared view of the struct.
+func FlagsViewOf(v *Flags) FlagsView {
+	return nativeFlagsView{v: protopacket.OrZero(v)}
+}
+
+// nativeFlagsView views a native [Flags] as a [FlagsView].
+type nativeFlagsView struct {
+	v *Flags
+}
+
+// Set gets the field `set`.
+func (n nativeFlagsView) Set() bool {
+	return n.v.Set
+}
+
+// Count gets the field `count`.
+func (n nativeFlagsView) Count() protopacket.Option[uint8] {
+	return n.v.Count
+}
+
+// Decode returns a copy of the struct.
+func (n nativeFlagsView) Decode() Flags {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r FlagsRef) View() FlagsView {
+	return r
+}
+
 // FlagsViewMut sets the fixed-size fields of a [Flags], of its buf or of its mut.
 type FlagsViewMut interface {
+	// View gets a shared read-only view.
+	View() FlagsView
+
 	// SetSet sets the field `set`.
 	SetSet(v bool) error
 
@@ -1033,6 +1212,11 @@ func FlagsViewMutOf(v *Flags) FlagsViewMut {
 // nativeFlags sets the fields of a [Flags], as a [FlagsViewMut].
 type nativeFlags struct {
 	v *Flags
+}
+
+// View gets a shared read-only view.
+func (n nativeFlags) View() FlagsView {
+	return FlagsViewOf(n.v)
 }
 
 // SetSet sets the field `set`.
@@ -1294,6 +1478,11 @@ func (b *FlagHolderBuf) Ref() FlagHolderRef {
 	return FlagHolderRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FlagHolderBuf) View() FlagHolderView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *FlagHolderBuf) Decode() FlagHolder {
 	return b.Ref().Decode()
@@ -1355,6 +1544,11 @@ func (m FlagHolderMut) Ref() FlagHolderRef {
 	return FlagHolderRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m FlagHolderMut) View() FlagHolderView {
+	return m.Ref().View()
+}
+
 // SetFirst sets the field `first`.
 func (m FlagHolderMut) SetFirst(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1385,8 +1579,86 @@ func (m FlagHolderMut) SetLast(v bool) error {
 	return nil
 }
 
+// FlagHolderView is a shared read-only view of a [FlagHolder], its ref, its buf or its mut.
+type FlagHolderView interface {
+	// First gets the field `first`.
+	First() uint8
+
+	// Flags gets the field `flags`.
+	Flags() FlagsView
+
+	// Last gets the field `last`.
+	Last() bool
+
+	// Decode decodes or copies the struct.
+	Decode() FlagHolder
+}
+
+// FlagHolderViewOf gets a shared view of the struct.
+func FlagHolderViewOf(v *FlagHolder) FlagHolderView {
+	return nativeFlagHolderView{v: protopacket.OrZero(v)}
+}
+
+// nativeFlagHolderView views a native [FlagHolder] as a [FlagHolderView].
+type nativeFlagHolderView struct {
+	v *FlagHolder
+}
+
+// First gets the field `first`.
+func (n nativeFlagHolderView) First() uint8 {
+	return n.v.First
+}
+
+// Flags gets the field `flags`.
+func (n nativeFlagHolderView) Flags() FlagsView {
+	return FlagsViewOf(&n.v.Flags)
+}
+
+// Last gets the field `last`.
+func (n nativeFlagHolderView) Last() bool {
+	return n.v.Last
+}
+
+// Decode returns a copy of the struct.
+func (n nativeFlagHolderView) Decode() FlagHolder {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r FlagHolderRef) View() FlagHolderView {
+	return refFlagHolderView{r: r}
+}
+
+// refFlagHolderView adapts [FlagHolderRef] to [FlagHolderView].
+type refFlagHolderView struct {
+	r FlagHolderRef
+}
+
+// First gets the field `first`.
+func (r refFlagHolderView) First() uint8 {
+	return r.r.First()
+}
+
+// Flags gets the field `flags`.
+func (r refFlagHolderView) Flags() FlagsView {
+	return r.r.Flags().View()
+}
+
+// Last gets the field `last`.
+func (r refFlagHolderView) Last() bool {
+	return r.r.Last()
+}
+
+// Decode decodes the struct.
+func (r refFlagHolderView) Decode() FlagHolder {
+	return r.r.Decode()
+}
+
 // FlagHolderViewMut sets the fixed-size fields of a [FlagHolder], of its buf or of its mut.
 type FlagHolderViewMut interface {
+	// View gets a shared read-only view.
+	View() FlagHolderView
+
 	// SetFirst sets the field `first`.
 	SetFirst(v uint8) error
 
@@ -1405,6 +1677,11 @@ func FlagHolderViewMutOf(v *FlagHolder) FlagHolderViewMut {
 // nativeFlagHolder sets the fields of a [FlagHolder], as a [FlagHolderViewMut].
 type nativeFlagHolder struct {
 	v *FlagHolder
+}
+
+// View gets a shared read-only view.
+func (n nativeFlagHolder) View() FlagHolderView {
+	return FlagHolderViewOf(n.v)
 }
 
 // SetFirst sets the field `first`.
@@ -1681,6 +1958,11 @@ func (b *TextsBuf) Ref() TextsRef {
 	return TextsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TextsBuf) View() TextsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TextsBuf) Decode() Texts {
 	return b.Ref().Decode()
@@ -1760,8 +2042,65 @@ func (m TextsMut) Ref() TextsRef {
 	return TextsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TextsMut) View() TextsView {
+	return m.Ref().View()
+}
+
+// TextsView is a shared read-only view of a [Texts], its ref, its buf or its mut.
+type TextsView interface {
+	// One gets the field `one`.
+	One() string
+
+	// Two gets the field `two`.
+	Two() string
+
+	// Three gets the field `three`.
+	Three() string
+
+	// Decode decodes or copies the struct.
+	Decode() Texts
+}
+
+// TextsViewOf gets a shared view of the struct.
+func TextsViewOf(v *Texts) TextsView {
+	return nativeTextsView{v: protopacket.OrZero(v)}
+}
+
+// nativeTextsView views a native [Texts] as a [TextsView].
+type nativeTextsView struct {
+	v *Texts
+}
+
+// One gets the field `one`.
+func (n nativeTextsView) One() string {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeTextsView) Two() string {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeTextsView) Three() string {
+	return n.v.Three
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTextsView) Decode() Texts {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TextsRef) View() TextsView {
+	return r
+}
+
 // TextsViewMut sets the fixed-size fields of a [Texts], of its buf or of its mut.
 type TextsViewMut interface {
+	// View gets a shared read-only view.
+	View() TextsView
 }
 
 // TextsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -1772,6 +2111,11 @@ func TextsViewMutOf(v *Texts) TextsViewMut {
 // nativeTexts sets the fields of a [Texts], as a [TextsViewMut].
 type nativeTexts struct {
 	v *Texts
+}
+
+// View gets a shared read-only view.
+func (n nativeTexts) View() TextsView {
+	return TextsViewOf(n.v)
 }
 
 // A struct that holds a struct with ends in its tail.
@@ -2024,6 +2368,11 @@ func (b *TextHolderBuf) Ref() TextHolderRef {
 	return TextHolderRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TextHolderBuf) View() TextHolderView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *TextHolderBuf) Decode() TextHolder {
 	return b.Ref().Decode()
@@ -2099,6 +2448,11 @@ func (m TextHolderMut) Ref() TextHolderRef {
 	return TextHolderRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m TextHolderMut) View() TextHolderView {
+	return m.Ref().View()
+}
+
 // SetId sets the field `id`.
 func (m TextHolderMut) SetId(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2111,8 +2465,86 @@ func (m TextHolderMut) SetId(v uint8) error {
 	return nil
 }
 
+// TextHolderView is a shared read-only view of a [TextHolder], its ref, its buf or its mut.
+type TextHolderView interface {
+	// Id gets the field `id`.
+	Id() uint8
+
+	// Texts gets the field `texts`.
+	Texts() TextsView
+
+	// Note gets the field `note`.
+	Note() string
+
+	// Decode decodes or copies the struct.
+	Decode() TextHolder
+}
+
+// TextHolderViewOf gets a shared view of the struct.
+func TextHolderViewOf(v *TextHolder) TextHolderView {
+	return nativeTextHolderView{v: protopacket.OrZero(v)}
+}
+
+// nativeTextHolderView views a native [TextHolder] as a [TextHolderView].
+type nativeTextHolderView struct {
+	v *TextHolder
+}
+
+// Id gets the field `id`.
+func (n nativeTextHolderView) Id() uint8 {
+	return n.v.Id
+}
+
+// Texts gets the field `texts`.
+func (n nativeTextHolderView) Texts() TextsView {
+	return TextsViewOf(&n.v.Texts)
+}
+
+// Note gets the field `note`.
+func (n nativeTextHolderView) Note() string {
+	return n.v.Note
+}
+
+// Decode returns a copy of the struct.
+func (n nativeTextHolderView) Decode() TextHolder {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r TextHolderRef) View() TextHolderView {
+	return refTextHolderView{r: r}
+}
+
+// refTextHolderView adapts [TextHolderRef] to [TextHolderView].
+type refTextHolderView struct {
+	r TextHolderRef
+}
+
+// Id gets the field `id`.
+func (r refTextHolderView) Id() uint8 {
+	return r.r.Id()
+}
+
+// Texts gets the field `texts`.
+func (r refTextHolderView) Texts() TextsView {
+	return r.r.Texts().View()
+}
+
+// Note gets the field `note`.
+func (r refTextHolderView) Note() string {
+	return r.r.Note()
+}
+
+// Decode decodes the struct.
+func (r refTextHolderView) Decode() TextHolder {
+	return r.r.Decode()
+}
+
 // TextHolderViewMut sets the fixed-size fields of a [TextHolder], of its buf or of its mut.
 type TextHolderViewMut interface {
+	// View gets a shared read-only view.
+	View() TextHolderView
+
 	// SetId sets the field `id`.
 	SetId(v uint8) error
 }
@@ -2125,6 +2557,11 @@ func TextHolderViewMutOf(v *TextHolder) TextHolderViewMut {
 // nativeTextHolder sets the fields of a [TextHolder], as a [TextHolderViewMut].
 type nativeTextHolder struct {
 	v *TextHolder
+}
+
+// View gets a shared read-only view.
+func (n nativeTextHolder) View() TextHolderView {
+	return TextHolderViewOf(n.v)
 }
 
 // SetId sets the field `id`.
@@ -2441,6 +2878,11 @@ func (b *OddArraysBuf) Ref() OddArraysRef {
 	return OddArraysRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *OddArraysBuf) View() OddArraysView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *OddArraysBuf) Decode() OddArrays {
 	return b.Ref().Decode()
@@ -2528,6 +2970,11 @@ func (m OddArraysMut) Ref() OddArraysRef {
 	return OddArraysRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m OddArraysMut) View() OddArraysView {
+	return m.Ref().View()
+}
+
 // SetFlags sets the field `flags`.
 func (m OddArraysMut) SetFlags(v [2][3]bool) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2584,8 +3031,94 @@ func (m OddArraysMut) SetEmptiesAt(i int, v empty.Empty) error {
 	return protopacket.SetArrayElement(m, 2, 2, 0, i, value)
 }
 
+// OddArraysView is a shared read-only view of a [OddArrays], its ref, its buf or its mut.
+type OddArraysView interface {
+	// Flags gets the field `flags`.
+	Flags() protopacket.ListView[protopacket.ListView[bool]]
+
+	// Empties gets the field `empties`.
+	Empties() protopacket.ListView[empty.EmptyView]
+
+	// Last gets the field `last`.
+	Last() bool
+
+	// Decode decodes or copies the struct.
+	Decode() OddArrays
+}
+
+// OddArraysViewOf gets a shared view of the struct.
+func OddArraysViewOf(v *OddArrays) OddArraysView {
+	return nativeOddArraysView{v: protopacket.OrZero(v)}
+}
+
+// nativeOddArraysView views a native [OddArrays] as a [OddArraysView].
+type nativeOddArraysView struct {
+	v *OddArrays
+}
+
+// Flags gets the field `flags`.
+func (n nativeOddArraysView) Flags() protopacket.ListView[protopacket.ListView[bool]] {
+	return protopacket.MappedSliceView(n.v.Flags[:], func(v1 [3]bool) protopacket.ListView[bool] {
+		return protopacket.SliceListView(v1[:])
+	})
+}
+
+// Empties gets the field `empties`.
+func (n nativeOddArraysView) Empties() protopacket.ListView[empty.EmptyView] {
+	return protopacket.MappedSliceView(n.v.Empties[:], func(v1 empty.Empty) empty.EmptyView {
+		return empty.EmptyViewOf(&v1)
+	})
+}
+
+// Last gets the field `last`.
+func (n nativeOddArraysView) Last() bool {
+	return n.v.Last
+}
+
+// Decode returns a copy of the struct.
+func (n nativeOddArraysView) Decode() OddArrays {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r OddArraysRef) View() OddArraysView {
+	return refOddArraysView{r: r}
+}
+
+// refOddArraysView adapts [OddArraysRef] to [OddArraysView].
+type refOddArraysView struct {
+	r OddArraysRef
+}
+
+// Flags gets the field `flags`.
+func (r refOddArraysView) Flags() protopacket.ListView[protopacket.ListView[bool]] {
+	return protopacket.MappedListView(r.r.Flags(), func(v1 protopacket.ListRef[bool]) protopacket.ListView[bool] {
+		return v1
+	})
+}
+
+// Empties gets the field `empties`.
+func (r refOddArraysView) Empties() protopacket.ListView[empty.EmptyView] {
+	return protopacket.MappedListView(r.r.Empties(), func(v1 empty.EmptyRef) empty.EmptyView {
+		return v1.View()
+	})
+}
+
+// Last gets the field `last`.
+func (r refOddArraysView) Last() bool {
+	return r.r.Last()
+}
+
+// Decode decodes the struct.
+func (r refOddArraysView) Decode() OddArrays {
+	return r.r.Decode()
+}
+
 // OddArraysViewMut sets the fixed-size fields of a [OddArrays], of its buf or of its mut.
 type OddArraysViewMut interface {
+	// View gets a shared read-only view.
+	View() OddArraysView
+
 	// SetFlags sets the field `flags`.
 	SetFlags(v [2][3]bool) error
 
@@ -2610,6 +3143,11 @@ func OddArraysViewMutOf(v *OddArrays) OddArraysViewMut {
 // nativeOddArrays sets the fields of a [OddArrays], as a [OddArraysViewMut].
 type nativeOddArrays struct {
 	v *OddArrays
+}
+
+// View gets a shared read-only view.
+func (n nativeOddArrays) View() OddArraysView {
+	return OddArraysViewOf(n.v)
 }
 
 // SetFlags sets the field `flags`.

@@ -39,7 +39,12 @@ public sealed partial class ListFields : global::System.IEquatable<global::Proto
 
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.One => One is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Two => Two is { } v0 ? (global::System.ReadOnlyMemory<byte>?)v0 : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => Three;
+    global::ProtoPacket.IMapView<string, string, byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => Three is { } v0 ? (global::ProtoPacket.IMapView<string, string, byte>)new global::ProtoPacket.DictionaryViewMap<string, byte>(v0) : null;
+
+    global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsViewMut.SetOne(byte[]? value)
     {
@@ -409,7 +414,7 @@ public readonly struct ListFieldsRef : global::ProtoPacket.Test.Structs.Optional
 
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.One => One;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => Three;
+    global::ProtoPacket.IMapView<string, string, byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => Three;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -466,7 +471,7 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFie
 
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.One => AsRef().One;
     global::System.ReadOnlyMemory<byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<string, string, byte>? global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView.Three => AsRef().Three;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -531,6 +536,14 @@ public sealed class ListFieldsBuf : global::ProtoPacket.Test.Structs.OptionalFie
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -668,6 +681,14 @@ public readonly struct ListFieldsMut : global::ProtoPacket.Test.Structs.Optional
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView AsView()
+    {
+        return AsRef();
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(byte[]? value)
@@ -779,7 +800,7 @@ public interface IListFieldsView
     /// <summary>
     /// An optional map field.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, byte>>? Three { get; }
+    global::ProtoPacket.IMapView<string, string, byte>? Three { get; }
 }
 
 /// <summary>
@@ -787,6 +808,11 @@ public interface IListFieldsView
 /// </summary>
 public interface IListFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.OptionalFields.IListFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

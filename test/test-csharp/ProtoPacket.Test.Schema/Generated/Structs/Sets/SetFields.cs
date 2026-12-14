@@ -86,6 +86,11 @@ public sealed partial class SetFields : global::System.IEquatable<global::ProtoP
     global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyCollection<bool> global::ProtoPacket.Test.Structs.Sets.ISetFieldsView.Eight => Eight;
 
+    global::ProtoPacket.Test.Structs.Sets.ISetFieldsView global::ProtoPacket.Test.Structs.Sets.ISetFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -707,6 +712,14 @@ public sealed class SetFieldsBuf : global::ProtoPacket.Test.Structs.Sets.ISetFie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.ISetFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::System.Collections.Generic.SortedSet<uint> value)
@@ -1042,6 +1055,14 @@ public readonly struct SetFieldsMut : global::ProtoPacket.Test.Structs.Sets.ISet
     {
         return new global::ProtoPacket.Test.Structs.Sets.SetFieldsRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Sets.ISetFieldsView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -1202,4 +1223,8 @@ public interface ISetFieldsView
 /// </summary>
 public interface ISetFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Sets.ISetFieldsView AsView();
 }

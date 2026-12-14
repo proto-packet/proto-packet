@@ -563,6 +563,11 @@ func (b *FunctionNamesBuf) Ref() FunctionNamesRef {
 	return FunctionNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FunctionNamesBuf) View() FunctionNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *FunctionNamesBuf) Decode() FunctionNames {
 	return b.Ref().Decode()
@@ -720,6 +725,104 @@ func (b *FunctionNamesBuf) SetInto(v protopacket.Option[uint8]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// FunctionNamesView is a shared read-only view of a [FunctionNames], its ref or its buf.
+type FunctionNamesView interface {
+	// Default gets the field `default`, if it is present.
+	Default() protopacket.Option[uint8]
+
+	// New gets the field `new`, if it is present.
+	New() protopacket.Option[uint8]
+
+	// Validate_ gets the field `validate`, if it is present.
+	Validate_() protopacket.Option[uint8]
+
+	// AsBytes gets the field `as_bytes`, if it is present.
+	AsBytes() protopacket.Option[uint8]
+
+	// UnknownFields_ gets the field `unknown_fields`, if it is present.
+	UnknownFields_() protopacket.Option[uint8]
+
+	// EncodeToVec gets the field `encode_to_vec`, if it is present.
+	EncodeToVec() protopacket.Option[uint8]
+
+	// Min gets the field `min`, if it is present.
+	Min() protopacket.Option[uint8]
+
+	// Into gets the field `into`, if it is present.
+	Into() protopacket.Option[uint8]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() FunctionNames
+}
+
+// FunctionNamesViewOf gets a shared view of the message.
+func FunctionNamesViewOf(v *FunctionNames) FunctionNamesView {
+	return nativeFunctionNamesView{v: protopacket.OrZero(v)}
+}
+
+// nativeFunctionNamesView views a native [FunctionNames] as a [FunctionNamesView].
+type nativeFunctionNamesView struct {
+	v *FunctionNames
+}
+
+// Default gets the field `default`, if it is present.
+func (n nativeFunctionNamesView) Default() protopacket.Option[uint8] {
+	return n.v.Default
+}
+
+// New gets the field `new`, if it is present.
+func (n nativeFunctionNamesView) New() protopacket.Option[uint8] {
+	return n.v.New
+}
+
+// Validate_ gets the field `validate`, if it is present.
+func (n nativeFunctionNamesView) Validate_() protopacket.Option[uint8] {
+	return n.v.Validate
+}
+
+// AsBytes gets the field `as_bytes`, if it is present.
+func (n nativeFunctionNamesView) AsBytes() protopacket.Option[uint8] {
+	return n.v.AsBytes
+}
+
+// UnknownFields_ gets the field `unknown_fields`, if it is present.
+func (n nativeFunctionNamesView) UnknownFields_() protopacket.Option[uint8] {
+	return n.v.UnknownFields_
+}
+
+// EncodeToVec gets the field `encode_to_vec`, if it is present.
+func (n nativeFunctionNamesView) EncodeToVec() protopacket.Option[uint8] {
+	return n.v.EncodeToVec
+}
+
+// Min gets the field `min`, if it is present.
+func (n nativeFunctionNamesView) Min() protopacket.Option[uint8] {
+	return n.v.Min
+}
+
+// Into gets the field `into`, if it is present.
+func (n nativeFunctionNamesView) Into() protopacket.Option[uint8] {
+	return n.v.Into
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeFunctionNamesView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeFunctionNamesView) Decode() FunctionNames {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r FunctionNamesRef) View() FunctionNamesView {
+	return r
 }
 
 // A message with a field named like the clear function another field doesn't have.
@@ -1003,6 +1106,11 @@ func (b *ClearNamesBuf) Ref() ClearNamesRef {
 	return ClearNamesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ClearNamesBuf) View() ClearNamesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *ClearNamesBuf) Decode() ClearNames {
 	return b.Ref().Decode()
@@ -1052,4 +1160,54 @@ func (b *ClearNamesBuf) SetClearName(v protopacket.Option[uint8]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ClearNamesView is a shared read-only view of a [ClearNames], its ref or its buf.
+type ClearNamesView interface {
+	// Name gets the field `name`, if it is present.
+	Name() protopacket.Option[uint8]
+
+	// ClearName gets the field `clear_name`, if it is present.
+	ClearName() protopacket.Option[uint8]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() ClearNames
+}
+
+// ClearNamesViewOf gets a shared view of the message.
+func ClearNamesViewOf(v *ClearNames) ClearNamesView {
+	return nativeClearNamesView{v: protopacket.OrZero(v)}
+}
+
+// nativeClearNamesView views a native [ClearNames] as a [ClearNamesView].
+type nativeClearNamesView struct {
+	v *ClearNames
+}
+
+// Name gets the field `name`, if it is present.
+func (n nativeClearNamesView) Name() protopacket.Option[uint8] {
+	return n.v.Name
+}
+
+// ClearName gets the field `clear_name`, if it is present.
+func (n nativeClearNamesView) ClearName() protopacket.Option[uint8] {
+	return n.v.ClearName
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeClearNamesView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeClearNamesView) Decode() ClearNames {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r ClearNamesRef) View() ClearNamesView {
+	return r
 }

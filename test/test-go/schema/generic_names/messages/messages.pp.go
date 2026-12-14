@@ -241,6 +241,11 @@ func (b *ABuf) Ref() ARef {
 	return ARef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ABuf) View() AView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *ABuf) Decode() A {
 	return b.Ref().Decode()
@@ -272,4 +277,46 @@ func (b *ABuf) SetOne(v protopacket.Option[uint8]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// AView is a shared read-only view of a [A], its ref or its buf.
+type AView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[uint8]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() A
+}
+
+// AViewOf gets a shared view of the message.
+func AViewOf(v *A) AView {
+	return nativeAView{v: protopacket.OrZero(v)}
+}
+
+// nativeAView views a native [A] as a [AView].
+type nativeAView struct {
+	v *A
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeAView) One() protopacket.Option[uint8] {
+	return n.v.One
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeAView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeAView) Decode() A {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r ARef) View() AView {
+	return r
 }

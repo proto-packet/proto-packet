@@ -15,8 +15,6 @@
 
 ## C#
 
-- Add the read access of a view to the mutable view, like Rust's `as_view`.
-- Add lookups by key to the views of maps.
 - Add a `ref struct` ref over a span, for encoded bytes on the stack.
 - Add the pipeline & the setters of the Rust benchmarks to the C# benchmarks.
 - Fuzz the services, the setters & the builders of the C# runtime.
@@ -24,7 +22,6 @@
 
 ## Go
 
-- Add a view interface that the native types, the refs & the bufs share, if the names can't clash.
 - Add YAML & other text formats.
 - Add generic access to the fields of any message or struct.
 

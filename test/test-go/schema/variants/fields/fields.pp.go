@@ -273,6 +273,11 @@ func (b *VariantFieldsBuf) Ref() VariantFieldsRef {
 	return VariantFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *VariantFieldsBuf) View() VariantFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *VariantFieldsBuf) Decode() VariantFields {
 	return b.Ref().Decode()
@@ -350,6 +355,11 @@ func (m VariantFieldsMut) Ref() VariantFieldsRef {
 	return VariantFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m VariantFieldsMut) View() VariantFieldsView {
+	return m.Ref().View()
+}
+
 // SetThree sets the field `three`.
 func (m VariantFieldsMut) SetThree(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -362,8 +372,90 @@ func (m VariantFieldsMut) SetThree(v uint8) error {
 	return nil
 }
 
+// VariantFieldsView is a shared read-only view of a [VariantFields], its ref, its buf or its mut.
+type VariantFieldsView interface {
+	// One gets the field `one`.
+	One() shapes.ShapeView
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[shapes.ShapeView]
+
+	// Three gets the field `three`.
+	Three() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() VariantFields
+}
+
+// VariantFieldsViewOf gets a shared view of the struct.
+func VariantFieldsViewOf(v *VariantFields) VariantFieldsView {
+	return nativeVariantFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeVariantFieldsView views a native [VariantFields] as a [VariantFieldsView].
+type nativeVariantFieldsView struct {
+	v *VariantFields
+}
+
+// One gets the field `one`.
+func (n nativeVariantFieldsView) One() shapes.ShapeView {
+	return shapes.ShapeViewOf(n.v.One)
+}
+
+// Two gets the field `two`.
+func (n nativeVariantFieldsView) Two() protopacket.Option[shapes.ShapeView] {
+	return protopacket.MapOption(n.v.Two, func(v1 shapes.Shape) shapes.ShapeView {
+		return shapes.ShapeViewOf(v1)
+	})
+}
+
+// Three gets the field `three`.
+func (n nativeVariantFieldsView) Three() uint8 {
+	return n.v.Three
+}
+
+// Decode returns a copy of the struct.
+func (n nativeVariantFieldsView) Decode() VariantFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r VariantFieldsRef) View() VariantFieldsView {
+	return refVariantFieldsView{r: r}
+}
+
+// refVariantFieldsView adapts [VariantFieldsRef] to [VariantFieldsView].
+type refVariantFieldsView struct {
+	r VariantFieldsRef
+}
+
+// One gets the field `one`.
+func (r refVariantFieldsView) One() shapes.ShapeView {
+	return r.r.One().View()
+}
+
+// Two gets the field `two`.
+func (r refVariantFieldsView) Two() protopacket.Option[shapes.ShapeView] {
+	return protopacket.MapOption(r.r.Two(), func(v1 shapes.ShapeRef) shapes.ShapeView {
+		return v1.View()
+	})
+}
+
+// Three gets the field `three`.
+func (r refVariantFieldsView) Three() uint8 {
+	return r.r.Three()
+}
+
+// Decode decodes the struct.
+func (r refVariantFieldsView) Decode() VariantFields {
+	return r.r.Decode()
+}
+
 // VariantFieldsViewMut sets the fixed-size fields of a [VariantFields], of its buf or of its mut.
 type VariantFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() VariantFieldsView
+
 	// SetThree sets the field `three`.
 	SetThree(v uint8) error
 }
@@ -376,6 +468,11 @@ func VariantFieldsViewMutOf(v *VariantFields) VariantFieldsViewMut {
 // nativeVariantFields sets the fields of a [VariantFields], as a [VariantFieldsViewMut].
 type nativeVariantFields struct {
 	v *VariantFields
+}
+
+// View gets a shared read-only view.
+func (n nativeVariantFields) View() VariantFieldsView {
+	return VariantFieldsViewOf(n.v)
 }
 
 // SetThree sets the field `three`.
@@ -866,6 +963,11 @@ func (b *VariantMessageBuf) Ref() VariantMessageRef {
 	return VariantMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *VariantMessageBuf) View() VariantMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *VariantMessageBuf) Decode() VariantMessage {
 	return b.Ref().Decode()
@@ -1050,6 +1152,116 @@ func (b *VariantMessageBuf) RemoveThreeEntry(k shapes.Shape) (bool, error) {
 	}
 	b.b = set
 	return true, nil
+}
+
+// VariantMessageView is a shared read-only view of a [VariantMessage], its ref or its buf.
+type VariantMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[shapes.ShapeView]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.ListView[shapes.ShapeView]]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.MapView[shapes.Shape, shapes.ShapeView]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() VariantMessage
+}
+
+// VariantMessageViewOf gets a shared view of the message.
+func VariantMessageViewOf(v *VariantMessage) VariantMessageView {
+	return nativeVariantMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeVariantMessageView views a native [VariantMessage] as a [VariantMessageView].
+type nativeVariantMessageView struct {
+	v *VariantMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeVariantMessageView) One() protopacket.Option[shapes.ShapeView] {
+	return protopacket.MapOption(n.v.One, func(v0 shapes.Shape) shapes.ShapeView {
+		return shapes.ShapeViewOf(v0)
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeVariantMessageView) Two() protopacket.Option[protopacket.ListView[shapes.ShapeView]] {
+	return protopacket.MapOption(n.v.Two, func(v0 []shapes.Shape) protopacket.ListView[shapes.ShapeView] {
+		return protopacket.MappedSliceView(v0, func(v1 shapes.Shape) shapes.ShapeView {
+			return shapes.ShapeViewOf(v1)
+		})
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeVariantMessageView) Three() protopacket.Option[protopacket.MapView[shapes.Shape, shapes.ShapeView]] {
+	return protopacket.MapOption(n.v.Three, func(v0 []protopacket.Entry[shapes.Shape, shapes.Shape]) protopacket.MapView[shapes.Shape, shapes.ShapeView] {
+		return protopacket.MappedEntriesMapView(v0, func(a1, b1 shapes.Shape) int {
+			return protopacket.CompareEncoded(a1, b1)
+		}, func(v2 shapes.Shape) shapes.ShapeView {
+			return shapes.ShapeViewOf(v2)
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeVariantMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeVariantMessageView) Decode() VariantMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r VariantMessageRef) View() VariantMessageView {
+	return refVariantMessageView{r: r}
+}
+
+// refVariantMessageView adapts [VariantMessageRef] to [VariantMessageView].
+type refVariantMessageView struct {
+	r VariantMessageRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refVariantMessageView) One() protopacket.Option[shapes.ShapeView] {
+	return protopacket.MapOption(r.r.One(), func(v0 shapes.ShapeRef) shapes.ShapeView {
+		return v0.View()
+	})
+}
+
+// Two gets the field `two`, if it is present.
+func (r refVariantMessageView) Two() protopacket.Option[protopacket.ListView[shapes.ShapeView]] {
+	return protopacket.MapOption(r.r.Two(), func(v0 protopacket.ListRef[shapes.ShapeRef]) protopacket.ListView[shapes.ShapeView] {
+		return protopacket.MappedListView(v0, func(v1 shapes.ShapeRef) shapes.ShapeView {
+			return v1.View()
+		})
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r refVariantMessageView) Three() protopacket.Option[protopacket.MapView[shapes.Shape, shapes.ShapeView]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.MapRef[shapes.Shape, shapes.ShapeRef]) protopacket.MapView[shapes.Shape, shapes.ShapeView] {
+		return protopacket.MappedMapView(v0, func(v1 shapes.ShapeRef) shapes.ShapeView {
+			return v1.View()
+		})
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refVariantMessageView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refVariantMessageView) Decode() VariantMessage {
+	return r.r.Decode()
 }
 
 // VariantMessageBuilder has the fields of a [VariantMessage], to encode the message without making one.

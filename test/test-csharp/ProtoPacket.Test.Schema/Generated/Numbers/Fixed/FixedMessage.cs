@@ -46,7 +46,7 @@ public sealed partial class FixedMessage : global::System.IEquatable<global::Pro
 
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.One => One;
     global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit0>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Three => Three is { } v0 ? (global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>)new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>(v0) : null;
 
     /// <summary>
     /// Encodes the value.
@@ -458,7 +458,7 @@ public readonly struct FixedMessageRef : global::ProtoPacket.Test.Numbers.Fixed.
 
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.One => One;
     global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit0>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Three => Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Three => Three;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -515,7 +515,7 @@ public sealed class FixedMessageBuf : global::ProtoPacket.Test.Numbers.Fixed.IFi
 
     global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.One => AsRef().One;
     global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit0>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>? global::ProtoPacket.Test.Numbers.Fixed.IFixedMessageView.Three => AsRef().Three;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -746,5 +746,5 @@ public interface IFixedMessageView
     /// <summary>
     /// A map of decimal keys.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>>? Three { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, string>? Three { get; }
 }

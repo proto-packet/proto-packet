@@ -93,16 +93,21 @@ public sealed partial class KeyOrder : global::System.IEquatable<global::ProtoPa
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<global::ProtoPacket.Test.Structs.Keys.Labeled, byte> Labeled { get; set; }
 
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => Signed;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => Chars;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => Floats;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => Dates;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => Ids;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte[], byte>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>>(Lists, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<ushort[], byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>>(Arrays, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>>(Maps, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.Pair, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>>(Pairs, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.Labeled, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>>(Labeled, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<int, int, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => new global::ProtoPacket.DictionaryViewMap<int, byte>(Signed);
+    global::ProtoPacket.IMapView<global::System.Text.Rune, global::System.Text.Rune, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => new global::ProtoPacket.DictionaryViewMap<global::System.Text.Rune, byte>(Chars);
+    global::ProtoPacket.IMapView<float, float, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => new global::ProtoPacket.DictionaryViewMap<float, byte>(Floats);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Date, global::ProtoPacket.Date, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Date, byte>(Dates);
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => new global::ProtoPacket.DictionaryViewMap<global::System.Guid, byte>(Ids);
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => new global::ProtoPacket.DictionaryViewMap<byte[], byte, global::System.ReadOnlyMemory<byte>, byte>(Lists, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<ushort[], global::System.Collections.Generic.IReadOnlyList<ushort>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.DictionaryViewMap<ushort[], byte, global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(Arrays, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.IMapView<byte, byte, byte>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.DictionaryViewMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, byte, global::ProtoPacket.IMapView<byte, byte, byte>, byte>(Maps, static k0 => new global::ProtoPacket.DictionaryViewMap<byte, byte>(k0), static v0 => v0);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.IPairView, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Test.Structs.Keys.Pair, byte, global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(Pairs, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Test.Structs.Keys.Labeled, byte, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(Labeled, static k0 => k0, static v0 => v0);
+
+    global::ProtoPacket.Test.Structs.Keys.IKeyOrderView global::ProtoPacket.Test.Structs.Keys.IKeyOrderViewMut.AsView()
+    {
+        return this;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -633,16 +638,16 @@ public readonly struct KeyOrderRef : global::ProtoPacket.Test.Structs.Keys.IKeyO
     /// </summary>
     public global::ProtoPacket.MapRef<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>> Labeled => global::ProtoPacket.Codecs.MapRefCodec<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, global::ProtoPacket.Test.Structs.Keys.LabeledCodec, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[0..], 10, 9));
 
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => Signed;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => Chars;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => Floats;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => Dates;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => Ids;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => Lists;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>>(Arrays, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>>(Maps, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.PairRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>>(Pairs, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.LabeledRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>>(Labeled, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<int, int, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => Signed;
+    global::ProtoPacket.IMapView<global::System.Text.Rune, global::System.Text.Rune, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => Chars;
+    global::ProtoPacket.IMapView<float, float, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => Floats;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Date, global::ProtoPacket.Date, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => Dates;
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => Ids;
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => Lists;
+    global::ProtoPacket.IMapView<ushort[], global::System.Collections.Generic.IReadOnlyList<ushort>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewMap<ushort[], global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, byte, global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(Arrays, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.IMapView<byte, byte, byte>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte, global::ProtoPacket.IMapView<byte, byte, byte>, byte>(Maps, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.IPairView, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewMap<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, byte, global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(Pairs, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewMap<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, byte, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(Labeled, static k0 => k0, static v0 => v0);
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -697,16 +702,16 @@ public sealed class KeyOrderBuf : global::ProtoPacket.Test.Structs.Keys.IKeyOrde
     /// </summary>
     public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
 
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => AsRef().Signed;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => AsRef().Chars;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => AsRef().Floats;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => AsRef().Dates;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => AsRef().Ids;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => AsRef().Lists;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>>(AsRef().Arrays, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte>, global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>>(AsRef().Maps, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.PairRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>>(AsRef().Pairs, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.LabeledRef, byte>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>>(AsRef().Labeled, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<int, int, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Signed => AsRef().Signed;
+    global::ProtoPacket.IMapView<global::System.Text.Rune, global::System.Text.Rune, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Chars => AsRef().Chars;
+    global::ProtoPacket.IMapView<float, float, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Floats => AsRef().Floats;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Date, global::ProtoPacket.Date, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Dates => AsRef().Dates;
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Ids => AsRef().Ids;
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Lists => AsRef().Lists;
+    global::ProtoPacket.IMapView<ushort[], global::System.Collections.Generic.IReadOnlyList<ushort>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Arrays => new global::ProtoPacket.ViewMap<ushort[], global::ProtoPacket.ListRef<ushort, ushort, global::ProtoPacket.Codecs.DecodedRefCodec<ushort, global::ProtoPacket.Codecs.U16Codec>>, byte, global::System.Collections.Generic.IReadOnlyList<ushort>, byte>(AsRef().Arrays, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.IMapView<byte, byte, byte>, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Maps => new global::ProtoPacket.ViewMap<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>>, byte, global::ProtoPacket.IMapView<byte, byte, byte>, byte>(AsRef().Maps, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.IPairView, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Pairs => new global::ProtoPacket.ViewMap<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.PairRef, byte, global::ProtoPacket.Test.Structs.Keys.IPairView, byte>(AsRef().Pairs, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte> global::ProtoPacket.Test.Structs.Keys.IKeyOrderView.Labeled => new global::ProtoPacket.ViewMap<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.LabeledRef, byte, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>(AsRef().Labeled, static k0 => k0, static v0 => v0);
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -771,6 +776,14 @@ public sealed class KeyOrderBuf : global::ProtoPacket.Test.Structs.Keys.IKeyOrde
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.IKeyOrderView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -1130,6 +1143,14 @@ public readonly struct KeyOrderMut : global::ProtoPacket.Test.Structs.Keys.IKeyO
     {
         return new global::ProtoPacket.Test.Structs.Keys.KeyOrderRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.IKeyOrderView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -1260,52 +1281,52 @@ public interface IKeyOrderView
     /// <summary>
     /// Signed integers, by number.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<int, byte>> Signed { get; }
+    global::ProtoPacket.IMapView<int, int, byte> Signed { get; }
 
     /// <summary>
     /// Chars, by number.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Text.Rune, byte>> Chars { get; }
+    global::ProtoPacket.IMapView<global::System.Text.Rune, global::System.Text.Rune, byte> Chars { get; }
 
     /// <summary>
     /// Floats, by number with the NaN last.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<float, byte>> Floats { get; }
+    global::ProtoPacket.IMapView<float, float, byte> Floats { get; }
 
     /// <summary>
     /// Dates, by number.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Date, byte>> Dates { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Date, global::ProtoPacket.Date, byte> Dates { get; }
 
     /// <summary>
     /// UUIDs, by bytes.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, byte>> Ids { get; }
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, byte> Ids { get; }
 
     /// <summary>
     /// Lists, by the elements, with a list after the lists it extends.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, byte>> Lists { get; }
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, byte> Lists { get; }
 
     /// <summary>
     /// Arrays, by the elements.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyList<ushort>, byte>> Arrays { get; }
+    global::ProtoPacket.IMapView<ushort[], global::System.Collections.Generic.IReadOnlyList<ushort>, byte> Arrays { get; }
 
     /// <summary>
     /// Maps, by the entries, with a map after the maps it extends.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, byte>>, byte>> Maps { get; }
+    global::ProtoPacket.IMapView<global::System.Collections.Generic.SortedDictionary<byte, byte>, global::ProtoPacket.IMapView<byte, byte, byte>, byte> Maps { get; }
 
     /// <summary>
     /// Structs with an optional field.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.IPairView, byte>> Pairs { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Pair, global::ProtoPacket.Test.Structs.Keys.IPairView, byte> Pairs { get; }
 
     /// <summary>
     /// Structs with a message field.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte>> Labeled { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Keys.Labeled, global::ProtoPacket.Test.Structs.Keys.ILabeledView, byte> Labeled { get; }
 }
 
 /// <summary>
@@ -1313,4 +1334,8 @@ public interface IKeyOrderView
 /// </summary>
 public interface IKeyOrderViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Keys.IKeyOrderView AsView();
 }

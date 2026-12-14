@@ -23,6 +23,11 @@ public sealed partial class A : global::System.IEquatable<global::ProtoPacket.Te
 
     byte global::ProtoPacket.Test.GenericNames.Structs.IAView.One => One;
 
+    global::ProtoPacket.Test.GenericNames.Structs.IAView global::ProtoPacket.Test.GenericNames.Structs.IAViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.GenericNames.Structs.IAViewMut.SetOne(byte value)
     {
         One = value;
@@ -431,6 +436,14 @@ public sealed class ABuf : global::ProtoPacket.Test.GenericNames.Structs.IAView,
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.IAView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(byte value)
@@ -474,6 +487,14 @@ public readonly struct AMut : global::ProtoPacket.Test.GenericNames.Structs.IAVi
     public global::ProtoPacket.Test.GenericNames.Structs.ARef AsRef()
     {
         return new global::ProtoPacket.Test.GenericNames.Structs.ARef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.GenericNames.Structs.IAView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -547,6 +568,11 @@ public interface IAView
 /// </summary>
 public interface IAViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.GenericNames.Structs.IAView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

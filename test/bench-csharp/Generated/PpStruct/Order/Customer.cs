@@ -43,6 +43,11 @@ public sealed partial class Customer : global::System.IEquatable<global::ProtoPa
     string global::ProtoPacket.Bench.PpStruct.Order_.ICustomerView.Email => Email;
     global::ProtoPacket.Bench.PpStruct.Order_.IAddressView global::ProtoPacket.Bench.PpStruct.Order_.ICustomerView.Address => Address;
 
+    global::ProtoPacket.Bench.PpStruct.Order_.ICustomerView global::ProtoPacket.Bench.PpStruct.Order_.ICustomerViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Order_.ICustomerViewMut.SetId(ulong value)
     {
         Id = value;
@@ -543,6 +548,14 @@ public sealed class CustomerBuf : global::ProtoPacket.Bench.PpStruct.Order_.ICus
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.ICustomerView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetId(ulong value)
@@ -610,6 +623,14 @@ public readonly struct CustomerMut : global::ProtoPacket.Bench.PpStruct.Order_.I
     public global::ProtoPacket.Bench.PpStruct.Order_.CustomerRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Order_.CustomerRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Order_.ICustomerView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -723,6 +744,11 @@ public interface ICustomerView
 /// </summary>
 public interface ICustomerViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Order_.ICustomerView AsView();
+
     /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>

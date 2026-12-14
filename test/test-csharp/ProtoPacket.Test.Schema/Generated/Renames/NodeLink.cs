@@ -34,6 +34,11 @@ public sealed partial class NodeLink : global::System.IEquatable<global::ProtoPa
 
     global::ProtoPacket.Test.Renames.INodeView global::ProtoPacket.Test.Renames.INodeLinkView.Node => Node;
 
+    global::ProtoPacket.Test.Renames.INodeLinkView global::ProtoPacket.Test.Renames.INodeLinkViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Renames.INodeLinkViewMut.SetNode(global::ProtoPacket.Test.Renames.Node value)
     {
         Node = value;
@@ -442,6 +447,14 @@ public sealed class NodeLinkBuf : global::ProtoPacket.Test.Renames.INodeLinkView
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.INodeLinkView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>node</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetNode(global::ProtoPacket.Test.Renames.Node value)
@@ -485,6 +498,14 @@ public readonly struct NodeLinkMut : global::ProtoPacket.Test.Renames.INodeLinkV
     public global::ProtoPacket.Test.Renames.NodeLinkRef AsRef()
     {
         return new global::ProtoPacket.Test.Renames.NodeLinkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.INodeLinkView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -558,6 +579,11 @@ public interface INodeLinkView
 /// </summary>
 public interface INodeLinkViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Renames.INodeLinkView AsView();
+
     /// <summary>
     /// Sets the <c>node</c> field to the <paramref name="value"/>.
     /// </summary>

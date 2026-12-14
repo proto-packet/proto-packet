@@ -32,6 +32,11 @@ public sealed partial class Pot : global::System.IEquatable<global::ProtoPacket.
     global::ProtoPacket.Test.Levels.Structs.IBudView global::ProtoPacket.Test.Levels.Structs.IPotView.Bud => Bud;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Levels.Structs.IBudView> global::ProtoPacket.Test.Levels.Structs.IPotView.Buds => Buds;
 
+    global::ProtoPacket.Test.Levels.Structs.IPotView global::ProtoPacket.Test.Levels.Structs.IPotViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Levels.Structs.IPotViewMut.SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value)
     {
         Bud = value;
@@ -472,6 +477,14 @@ public sealed class PotBuf : global::ProtoPacket.Test.Levels.Structs.IPotView, g
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.IPotView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>bud</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetBud(global::ProtoPacket.Test.Levels.Structs.Bud value)
@@ -533,6 +546,14 @@ public readonly struct PotMut : global::ProtoPacket.Test.Levels.Structs.IPotView
     public global::ProtoPacket.Test.Levels.Structs.PotRef AsRef()
     {
         return new global::ProtoPacket.Test.Levels.Structs.PotRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.IPotView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -618,6 +639,11 @@ public interface IPotView
 /// </summary>
 public interface IPotViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IPotView AsView();
+
     /// <summary>
     /// Sets the <c>bud</c> field to the <paramref name="value"/>.
     /// </summary>

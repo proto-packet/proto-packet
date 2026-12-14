@@ -379,6 +379,11 @@ func (b *AliasesBuf) Ref() AliasesRef {
 	return AliasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *AliasesBuf) View() AliasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *AliasesBuf) Decode() Aliases {
 	return b.Ref().Decode()
@@ -464,4 +469,121 @@ func (b *AliasesBuf) SetBoxingPoint(v protopacket.Option[boxing.Point]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// AliasesView is a shared read-only view of a [Aliases], its ref or its buf.
+type AliasesView interface {
+	// EmptyStruct gets the field `empty_struct`, if it is present.
+	EmptyStruct() protopacket.Option[structs__empty.EmptyView]
+
+	// EmptyMessage gets the field `empty_message`, if it is present.
+	EmptyMessage() protopacket.Option[messages__empty.EmptyView]
+
+	// Point gets the field `point`, if it is present.
+	Point() protopacket.Option[nested.PointView]
+
+	// BoxingPoint gets the field `boxing_point`, if it is present.
+	BoxingPoint() protopacket.Option[boxing.PointView]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Aliases
+}
+
+// AliasesViewOf gets a shared view of the message.
+func AliasesViewOf(v *Aliases) AliasesView {
+	return nativeAliasesView{v: protopacket.OrZero(v)}
+}
+
+// nativeAliasesView views a native [Aliases] as a [AliasesView].
+type nativeAliasesView struct {
+	v *Aliases
+}
+
+// EmptyStruct gets the field `empty_struct`, if it is present.
+func (n nativeAliasesView) EmptyStruct() protopacket.Option[structs__empty.EmptyView] {
+	return protopacket.MapOption(n.v.EmptyStruct, func(v0 structs__empty.Empty) structs__empty.EmptyView {
+		return structs__empty.EmptyViewOf(&v0)
+	})
+}
+
+// EmptyMessage gets the field `empty_message`, if it is present.
+func (n nativeAliasesView) EmptyMessage() protopacket.Option[messages__empty.EmptyView] {
+	return protopacket.MapOption(n.v.EmptyMessage, func(v0 messages__empty.Empty) messages__empty.EmptyView {
+		return messages__empty.EmptyViewOf(&v0)
+	})
+}
+
+// Point gets the field `point`, if it is present.
+func (n nativeAliasesView) Point() protopacket.Option[nested.PointView] {
+	return protopacket.MapOption(n.v.Point, func(v0 nested.Point) nested.PointView {
+		return nested.PointViewOf(&v0)
+	})
+}
+
+// BoxingPoint gets the field `boxing_point`, if it is present.
+func (n nativeAliasesView) BoxingPoint() protopacket.Option[boxing.PointView] {
+	return protopacket.MapOption(n.v.BoxingPoint, func(v0 boxing.Point) boxing.PointView {
+		return boxing.PointViewOf(&v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeAliasesView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeAliasesView) Decode() Aliases {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r AliasesRef) View() AliasesView {
+	return refAliasesView{r: r}
+}
+
+// refAliasesView adapts [AliasesRef] to [AliasesView].
+type refAliasesView struct {
+	r AliasesRef
+}
+
+// EmptyStruct gets the field `empty_struct`, if it is present.
+func (r refAliasesView) EmptyStruct() protopacket.Option[structs__empty.EmptyView] {
+	return protopacket.MapOption(r.r.EmptyStruct(), func(v0 structs__empty.EmptyRef) structs__empty.EmptyView {
+		return v0.View()
+	})
+}
+
+// EmptyMessage gets the field `empty_message`, if it is present.
+func (r refAliasesView) EmptyMessage() protopacket.Option[messages__empty.EmptyView] {
+	return protopacket.MapOption(r.r.EmptyMessage(), func(v0 messages__empty.EmptyRef) messages__empty.EmptyView {
+		return v0.View()
+	})
+}
+
+// Point gets the field `point`, if it is present.
+func (r refAliasesView) Point() protopacket.Option[nested.PointView] {
+	return protopacket.MapOption(r.r.Point(), func(v0 nested.PointRef) nested.PointView {
+		return v0.View()
+	})
+}
+
+// BoxingPoint gets the field `boxing_point`, if it is present.
+func (r refAliasesView) BoxingPoint() protopacket.Option[boxing.PointView] {
+	return protopacket.MapOption(r.r.BoxingPoint(), func(v0 boxing.PointRef) boxing.PointView {
+		return v0.View()
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refAliasesView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refAliasesView) Decode() Aliases {
+	return r.r.Decode()
 }

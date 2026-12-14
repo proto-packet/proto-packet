@@ -104,6 +104,11 @@ public sealed partial class ManyBits : global::System.IEquatable<global::ProtoPa
     bool global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Nine => Nine;
     bool? global::ProtoPacket.Test.Structs.Layout.IManyBitsView.Ten => Ten;
 
+    global::ProtoPacket.Test.Structs.Layout.IManyBitsView global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Layout.IManyBitsViewMut.SetOne(bool value)
     {
         One = value;
@@ -812,6 +817,14 @@ public sealed class ManyBitsBuf : global::ProtoPacket.Test.Structs.Layout.IManyB
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IManyBitsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(bool value)
@@ -928,6 +941,14 @@ public readonly struct ManyBitsMut : global::ProtoPacket.Test.Structs.Layout.IMa
     public global::ProtoPacket.Test.Structs.Layout.ManyBitsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Layout.ManyBitsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Layout.IManyBitsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1187,6 +1208,11 @@ public interface IManyBitsView
 /// </summary>
 public interface IManyBitsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Layout.IManyBitsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

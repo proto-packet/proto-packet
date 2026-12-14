@@ -223,6 +223,11 @@ func (b *SpecialTypesBuf) Ref() SpecialTypesRef {
 	return SpecialTypesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *SpecialTypesBuf) View() SpecialTypesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *SpecialTypesBuf) Decode() SpecialTypes {
 	return b.Ref().Decode()
@@ -282,6 +287,11 @@ func (m SpecialTypesMut) Ref() SpecialTypesRef {
 	return SpecialTypesRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m SpecialTypesMut) View() SpecialTypesView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m SpecialTypesMut) SetOne(v protopacket.UUID) error {
 	e := protopacket.FieldEncoder(nil)
@@ -294,8 +304,53 @@ func (m SpecialTypesMut) SetOne(v protopacket.UUID) error {
 	return nil
 }
 
+// SpecialTypesView is a shared read-only view of a [SpecialTypes], its ref, its buf or its mut.
+type SpecialTypesView interface {
+	// One gets the field `one`.
+	One() protopacket.UUID
+
+	// Two gets the field `two`.
+	Two() string
+
+	// Decode decodes or copies the struct.
+	Decode() SpecialTypes
+}
+
+// SpecialTypesViewOf gets a shared view of the struct.
+func SpecialTypesViewOf(v *SpecialTypes) SpecialTypesView {
+	return nativeSpecialTypesView{v: protopacket.OrZero(v)}
+}
+
+// nativeSpecialTypesView views a native [SpecialTypes] as a [SpecialTypesView].
+type nativeSpecialTypesView struct {
+	v *SpecialTypes
+}
+
+// One gets the field `one`.
+func (n nativeSpecialTypesView) One() protopacket.UUID {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeSpecialTypesView) Two() string {
+	return n.v.Two
+}
+
+// Decode returns a copy of the struct.
+func (n nativeSpecialTypesView) Decode() SpecialTypes {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r SpecialTypesRef) View() SpecialTypesView {
+	return r
+}
+
 // SpecialTypesViewMut sets the fixed-size fields of a [SpecialTypes], of its buf or of its mut.
 type SpecialTypesViewMut interface {
+	// View gets a shared read-only view.
+	View() SpecialTypesView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.UUID) error
 }
@@ -308,6 +363,11 @@ func SpecialTypesViewMutOf(v *SpecialTypes) SpecialTypesViewMut {
 // nativeSpecialTypes sets the fields of a [SpecialTypes], as a [SpecialTypesViewMut].
 type nativeSpecialTypes struct {
 	v *SpecialTypes
+}
+
+// View gets a shared read-only view.
+func (n nativeSpecialTypes) View() SpecialTypesView {
+	return SpecialTypesViewOf(n.v)
 }
 
 // SetOne sets the field `one`.

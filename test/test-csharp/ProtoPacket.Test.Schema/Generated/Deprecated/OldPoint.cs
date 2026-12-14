@@ -25,6 +25,11 @@ public sealed partial class OldPoint : global::System.IEquatable<global::ProtoPa
 
     byte global::ProtoPacket.Test.Deprecated.IOldPointView.X => X;
 
+    global::ProtoPacket.Test.Deprecated.IOldPointView global::ProtoPacket.Test.Deprecated.IOldPointViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Deprecated.IOldPointViewMut.SetX(byte value)
     {
         X = value;
@@ -436,6 +441,14 @@ public sealed class OldPointBuf : global::ProtoPacket.Test.Deprecated.IOldPointV
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.IOldPointView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(byte value)
@@ -480,6 +493,14 @@ public readonly struct OldPointMut : global::ProtoPacket.Test.Deprecated.IOldPoi
     public global::ProtoPacket.Test.Deprecated.OldPointRef AsRef()
     {
         return new global::ProtoPacket.Test.Deprecated.OldPointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.IOldPointView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -556,6 +577,11 @@ public interface IOldPointView
 [global::System.Obsolete("The schema deprecates it.")]
 public interface IOldPointViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Deprecated.IOldPointView AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

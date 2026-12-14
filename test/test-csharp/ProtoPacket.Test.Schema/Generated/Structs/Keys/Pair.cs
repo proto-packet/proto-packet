@@ -32,6 +32,11 @@ public sealed partial class Pair : global::System.IEquatable<global::ProtoPacket
     byte? global::ProtoPacket.Test.Structs.Keys.IPairView.First => First;
     ushort global::ProtoPacket.Test.Structs.Keys.IPairView.Second => Second;
 
+    global::ProtoPacket.Test.Structs.Keys.IPairView global::ProtoPacket.Test.Structs.Keys.IPairViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Keys.IPairViewMut.SetFirst(byte? value)
     {
         First = value;
@@ -482,6 +487,14 @@ public sealed class PairBuf : global::ProtoPacket.Test.Structs.Keys.IPairView, g
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.IPairView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>first</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetFirst(byte? value)
@@ -542,6 +555,14 @@ public readonly struct PairMut : global::ProtoPacket.Test.Structs.Keys.IPairView
     public global::ProtoPacket.Test.Structs.Keys.PairRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Keys.PairRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Keys.IPairView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -647,6 +668,11 @@ public interface IPairView
 /// </summary>
 public interface IPairViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Keys.IPairView AsView();
+
     /// <summary>
     /// Sets the <c>first</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -22,6 +22,11 @@ public sealed partial class Mesh : global::System.IEquatable<global::ProtoPacket
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bench.PpStruct.Mesh_.ITriangleView> global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshView.Triangles => Triangles;
 
+    global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshView global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -429,6 +434,14 @@ public sealed class MeshBuf : global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshView
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>triangles</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetTriangles(global::System.Collections.Generic.List<global::ProtoPacket.Bench.PpStruct.Mesh_.Triangle> value)
@@ -482,6 +495,14 @@ public readonly struct MeshMut : global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshV
     public global::ProtoPacket.Bench.PpStruct.Mesh_.MeshRef AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Mesh_.MeshRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -547,4 +568,8 @@ public interface IMeshView
 /// </summary>
 public interface IMeshViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Mesh_.IMeshView AsView();
 }

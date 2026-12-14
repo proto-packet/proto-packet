@@ -481,6 +481,11 @@ func (b *GeneralCasesBuf) Ref() GeneralCasesRef {
 	return GeneralCasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *GeneralCasesBuf) View() GeneralCasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *GeneralCasesBuf) Decode() GeneralCases {
 	return b.Ref().Decode()
@@ -534,6 +539,97 @@ func (b *GeneralCasesBuf) SetFour(v string) error {
 	}
 	b.b = set
 	return nil
+}
+
+// GeneralCasesView is a shared read-only view of a [GeneralCases], its ref or its buf.
+type GeneralCasesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (bool, bool)
+
+	// Two gets the value of the case `Two`, if it is the case.
+	Two() (protopacket.UUID, bool)
+
+	// Three gets the value of the case `Three`, if it is the case.
+	Three() (rune, bool)
+
+	// Four gets the value of the case `Four`, if it is the case.
+	Four() (string, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() GeneralCases
+}
+
+// GeneralCasesViewOf gets a shared view of the variant.
+func GeneralCasesViewOf(v GeneralCases) GeneralCasesView {
+	return nativeGeneralCasesView{v: v}
+}
+
+// nativeGeneralCasesView views a native [GeneralCases] as a [GeneralCasesView].
+type nativeGeneralCasesView struct {
+	v GeneralCases
+}
+
+// Tag gets the tag number of the case.
+func (n nativeGeneralCasesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *GeneralCasesOne:
+		return 1
+	case *GeneralCasesTwo:
+		return 2
+	case *GeneralCasesThree:
+		return 3
+	case *GeneralCasesFour:
+		return 4
+	case *GeneralCasesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeGeneralCasesView) One() (value bool, ok bool) {
+	if c, ok := n.v.(*GeneralCasesOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (n nativeGeneralCasesView) Two() (value protopacket.UUID, ok bool) {
+	if c, ok := n.v.(*GeneralCasesTwo); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (n nativeGeneralCasesView) Three() (value rune, ok bool) {
+	if c, ok := n.v.(*GeneralCasesThree); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (n nativeGeneralCasesView) Four() (value string, ok bool) {
+	if c, ok := n.v.(*GeneralCasesFour); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeGeneralCasesView) Decode() GeneralCases {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r GeneralCasesRef) View() GeneralCasesView {
+	return r
 }
 
 // A variant with integer cases.
@@ -1434,6 +1530,11 @@ func (b *IntegerCasesBuf) Ref() IntegerCasesRef {
 	return IntegerCasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *IntegerCasesBuf) View() IntegerCasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *IntegerCasesBuf) Decode() IntegerCases {
 	return b.Ref().Decode()
@@ -1547,6 +1648,175 @@ func (b *IntegerCasesBuf) SetTen(v protopacket.Int128) error {
 	}
 	b.b = set
 	return nil
+}
+
+// IntegerCasesView is a shared read-only view of a [IntegerCases], its ref or its buf.
+type IntegerCasesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (uint8, bool)
+
+	// Two gets the value of the case `Two`, if it is the case.
+	Two() (uint16, bool)
+
+	// Three gets the value of the case `Three`, if it is the case.
+	Three() (uint32, bool)
+
+	// Four gets the value of the case `Four`, if it is the case.
+	Four() (uint64, bool)
+
+	// Five gets the value of the case `Five`, if it is the case.
+	Five() (protopacket.Uint128, bool)
+
+	// Six gets the value of the case `Six`, if it is the case.
+	Six() (int8, bool)
+
+	// Seven gets the value of the case `Seven`, if it is the case.
+	Seven() (int16, bool)
+
+	// Eight gets the value of the case `Eight`, if it is the case.
+	Eight() (int32, bool)
+
+	// Nine gets the value of the case `Nine`, if it is the case.
+	Nine() (int64, bool)
+
+	// Ten gets the value of the case `Ten`, if it is the case.
+	Ten() (protopacket.Int128, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() IntegerCases
+}
+
+// IntegerCasesViewOf gets a shared view of the variant.
+func IntegerCasesViewOf(v IntegerCases) IntegerCasesView {
+	return nativeIntegerCasesView{v: v}
+}
+
+// nativeIntegerCasesView views a native [IntegerCases] as a [IntegerCasesView].
+type nativeIntegerCasesView struct {
+	v IntegerCases
+}
+
+// Tag gets the tag number of the case.
+func (n nativeIntegerCasesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *IntegerCasesOne:
+		return 1
+	case *IntegerCasesTwo:
+		return 2
+	case *IntegerCasesThree:
+		return 3
+	case *IntegerCasesFour:
+		return 4
+	case *IntegerCasesFive:
+		return 5
+	case *IntegerCasesSix:
+		return 6
+	case *IntegerCasesSeven:
+		return 7
+	case *IntegerCasesEight:
+		return 8
+	case *IntegerCasesNine:
+		return 9
+	case *IntegerCasesTen:
+		return 10
+	case *IntegerCasesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeIntegerCasesView) One() (value uint8, ok bool) {
+	if c, ok := n.v.(*IntegerCasesOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (n nativeIntegerCasesView) Two() (value uint16, ok bool) {
+	if c, ok := n.v.(*IntegerCasesTwo); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (n nativeIntegerCasesView) Three() (value uint32, ok bool) {
+	if c, ok := n.v.(*IntegerCasesThree); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (n nativeIntegerCasesView) Four() (value uint64, ok bool) {
+	if c, ok := n.v.(*IntegerCasesFour); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Five gets the value of the case `Five`, if it is the case.
+func (n nativeIntegerCasesView) Five() (value protopacket.Uint128, ok bool) {
+	if c, ok := n.v.(*IntegerCasesFive); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Six gets the value of the case `Six`, if it is the case.
+func (n nativeIntegerCasesView) Six() (value int8, ok bool) {
+	if c, ok := n.v.(*IntegerCasesSix); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Seven gets the value of the case `Seven`, if it is the case.
+func (n nativeIntegerCasesView) Seven() (value int16, ok bool) {
+	if c, ok := n.v.(*IntegerCasesSeven); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Eight gets the value of the case `Eight`, if it is the case.
+func (n nativeIntegerCasesView) Eight() (value int32, ok bool) {
+	if c, ok := n.v.(*IntegerCasesEight); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Nine gets the value of the case `Nine`, if it is the case.
+func (n nativeIntegerCasesView) Nine() (value int64, ok bool) {
+	if c, ok := n.v.(*IntegerCasesNine); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Ten gets the value of the case `Ten`, if it is the case.
+func (n nativeIntegerCasesView) Ten() (value protopacket.Int128, ok bool) {
+	if c, ok := n.v.(*IntegerCasesTen); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeIntegerCasesView) Decode() IntegerCases {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r IntegerCasesRef) View() IntegerCasesView {
+	return r
 }
 
 // A variant with float cases.
@@ -1881,6 +2151,11 @@ func (b *FloatCasesBuf) Ref() FloatCasesRef {
 	return FloatCasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *FloatCasesBuf) View() FloatCasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *FloatCasesBuf) Decode() FloatCases {
 	return b.Ref().Decode()
@@ -1914,6 +2189,71 @@ func (b *FloatCasesBuf) SetTwo(v float64) error {
 	}
 	b.b = set
 	return nil
+}
+
+// FloatCasesView is a shared read-only view of a [FloatCases], its ref or its buf.
+type FloatCasesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (float32, bool)
+
+	// Two gets the value of the case `Two`, if it is the case.
+	Two() (float64, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() FloatCases
+}
+
+// FloatCasesViewOf gets a shared view of the variant.
+func FloatCasesViewOf(v FloatCases) FloatCasesView {
+	return nativeFloatCasesView{v: v}
+}
+
+// nativeFloatCasesView views a native [FloatCases] as a [FloatCasesView].
+type nativeFloatCasesView struct {
+	v FloatCases
+}
+
+// Tag gets the tag number of the case.
+func (n nativeFloatCasesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *FloatCasesOne:
+		return 1
+	case *FloatCasesTwo:
+		return 2
+	case *FloatCasesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeFloatCasesView) One() (value float32, ok bool) {
+	if c, ok := n.v.(*FloatCasesOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (n nativeFloatCasesView) Two() (value float64, ok bool) {
+	if c, ok := n.v.(*FloatCasesTwo); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeFloatCasesView) Decode() FloatCases {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r FloatCasesRef) View() FloatCasesView {
+	return r
 }
 
 // A variant with time cases.
@@ -2454,6 +2794,11 @@ func (b *TimeCasesBuf) Ref() TimeCasesRef {
 	return TimeCasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *TimeCasesBuf) View() TimeCasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *TimeCasesBuf) Decode() TimeCases {
 	return b.Ref().Decode()
@@ -2517,6 +2862,110 @@ func (b *TimeCasesBuf) SetFive(v protopacket.Duration) error {
 	}
 	b.b = set
 	return nil
+}
+
+// TimeCasesView is a shared read-only view of a [TimeCases], its ref or its buf.
+type TimeCasesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (protopacket.Nanotime, bool)
+
+	// Two gets the value of the case `Two`, if it is the case.
+	Two() (protopacket.Microtime, bool)
+
+	// Three gets the value of the case `Three`, if it is the case.
+	Three() (protopacket.Millitime, bool)
+
+	// Four gets the value of the case `Four`, if it is the case.
+	Four() (protopacket.Date, bool)
+
+	// Five gets the value of the case `Five`, if it is the case.
+	Five() (protopacket.Duration, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() TimeCases
+}
+
+// TimeCasesViewOf gets a shared view of the variant.
+func TimeCasesViewOf(v TimeCases) TimeCasesView {
+	return nativeTimeCasesView{v: v}
+}
+
+// nativeTimeCasesView views a native [TimeCases] as a [TimeCasesView].
+type nativeTimeCasesView struct {
+	v TimeCases
+}
+
+// Tag gets the tag number of the case.
+func (n nativeTimeCasesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *TimeCasesOne:
+		return 1
+	case *TimeCasesTwo:
+		return 2
+	case *TimeCasesThree:
+		return 3
+	case *TimeCasesFour:
+		return 4
+	case *TimeCasesFive:
+		return 5
+	case *TimeCasesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeTimeCasesView) One() (value protopacket.Nanotime, ok bool) {
+	if c, ok := n.v.(*TimeCasesOne); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (n nativeTimeCasesView) Two() (value protopacket.Microtime, ok bool) {
+	if c, ok := n.v.(*TimeCasesTwo); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (n nativeTimeCasesView) Three() (value protopacket.Millitime, ok bool) {
+	if c, ok := n.v.(*TimeCasesThree); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (n nativeTimeCasesView) Four() (value protopacket.Date, ok bool) {
+	if c, ok := n.v.(*TimeCasesFour); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Five gets the value of the case `Five`, if it is the case.
+func (n nativeTimeCasesView) Five() (value protopacket.Duration, ok bool) {
+	if c, ok := n.v.(*TimeCasesFive); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeTimeCasesView) Decode() TimeCases {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r TimeCasesRef) View() TimeCasesView {
+	return r
 }
 
 // A variant with list cases.
@@ -3126,6 +3575,11 @@ func (b *ListCasesBuf) Ref() ListCasesRef {
 	return ListCasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ListCasesBuf) View() ListCasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ListCasesBuf) Decode() ListCases {
 	return b.Ref().Decode()
@@ -3179,6 +3633,138 @@ func (b *ListCasesBuf) SetFour(v []string) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ListCasesView is a shared read-only view of a [ListCases], its ref or its buf.
+type ListCasesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() ([]byte, bool)
+
+	// Two gets the value of the case `Two`, if it is the case.
+	Two() ([]byte, bool)
+
+	// Three gets the value of the case `Three`, if it is the case.
+	Three() (protopacket.MapView[string, uint8], bool)
+
+	// Four gets the value of the case `Four`, if it is the case.
+	Four() (protopacket.SetView[string], bool)
+
+	// Decode decodes or returns the variant.
+	Decode() ListCases
+}
+
+// ListCasesViewOf gets a shared view of the variant.
+func ListCasesViewOf(v ListCases) ListCasesView {
+	return nativeListCasesView{v: v}
+}
+
+// nativeListCasesView views a native [ListCases] as a [ListCasesView].
+type nativeListCasesView struct {
+	v ListCases
+}
+
+// Tag gets the tag number of the case.
+func (n nativeListCasesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ListCasesOne:
+		return 1
+	case *ListCasesTwo:
+		return 2
+	case *ListCasesThree:
+		return 3
+	case *ListCasesFour:
+		return 4
+	case *ListCasesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeListCasesView) One() (value []byte, ok bool) {
+	if c, ok := n.v.(*ListCasesOne); ok {
+		return c.Value[:], true
+	}
+	return value, false
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (n nativeListCasesView) Two() (value []byte, ok bool) {
+	if c, ok := n.v.(*ListCasesTwo); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (n nativeListCasesView) Three() (value protopacket.MapView[string, uint8], ok bool) {
+	if c, ok := n.v.(*ListCasesThree); ok {
+		return protopacket.GoMapView(c.Value), true
+	}
+	return value, false
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (n nativeListCasesView) Four() (value protopacket.SetView[string], ok bool) {
+	if c, ok := n.v.(*ListCasesFour); ok {
+		return protopacket.SliceSetView(c.Value, protopacket.Compare[string]), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeListCasesView) Decode() ListCases {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ListCasesRef) View() ListCasesView {
+	return refListCasesView{r: r}
+}
+
+// refListCasesView adapts [ListCasesRef] to [ListCasesView].
+type refListCasesView struct {
+	r ListCasesRef
+}
+
+// Tag gets the tag number of the case.
+func (r refListCasesView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r refListCasesView) One() (value []byte, ok bool) {
+	return r.r.One()
+}
+
+// Two gets the value of the case `Two`, if it is the case.
+func (r refListCasesView) Two() (value []byte, ok bool) {
+	return r.r.Two()
+}
+
+// Three gets the value of the case `Three`, if it is the case.
+func (r refListCasesView) Three() (value protopacket.MapView[string, uint8], ok bool) {
+	if v, ok := r.r.Three(); ok {
+		return v, true
+	}
+	return value, false
+}
+
+// Four gets the value of the case `Four`, if it is the case.
+func (r refListCasesView) Four() (value protopacket.SetView[string], ok bool) {
+	if v, ok := r.r.Four(); ok {
+		return v, true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refListCasesView) Decode() ListCases {
+	return r.r.Decode()
 }
 
 // ListCasesBuilder is a case of a [ListCases] or its builder, to encode the variant without making one.
@@ -3546,6 +4132,11 @@ func (b *NamedCasesBuf) Ref() NamedCasesRef {
 	return NamedCasesRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *NamedCasesBuf) View() NamedCasesView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *NamedCasesBuf) Decode() NamedCases {
 	return b.Ref().Decode()
@@ -3569,4 +4160,79 @@ func (b *NamedCasesBuf) SetOne(v GeneralCases) error {
 	}
 	b.b = set
 	return nil
+}
+
+// NamedCasesView is a shared read-only view of a [NamedCases], its ref or its buf.
+type NamedCasesView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// One gets the value of the case `One`, if it is the case.
+	One() (GeneralCasesView, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() NamedCases
+}
+
+// NamedCasesViewOf gets a shared view of the variant.
+func NamedCasesViewOf(v NamedCases) NamedCasesView {
+	return nativeNamedCasesView{v: v}
+}
+
+// nativeNamedCasesView views a native [NamedCases] as a [NamedCasesView].
+type nativeNamedCasesView struct {
+	v NamedCases
+}
+
+// Tag gets the tag number of the case.
+func (n nativeNamedCasesView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *NamedCasesOne:
+		return 1
+	case *NamedCasesUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (n nativeNamedCasesView) One() (value GeneralCasesView, ok bool) {
+	if c, ok := n.v.(*NamedCasesOne); ok {
+		return GeneralCasesViewOf(c.Value), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeNamedCasesView) Decode() NamedCases {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r NamedCasesRef) View() NamedCasesView {
+	return refNamedCasesView{r: r}
+}
+
+// refNamedCasesView adapts [NamedCasesRef] to [NamedCasesView].
+type refNamedCasesView struct {
+	r NamedCasesRef
+}
+
+// Tag gets the tag number of the case.
+func (r refNamedCasesView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// One gets the value of the case `One`, if it is the case.
+func (r refNamedCasesView) One() (value GeneralCasesView, ok bool) {
+	if v, ok := r.r.One(); ok {
+		return v.View(), true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refNamedCasesView) Decode() NamedCases {
+	return r.r.Decode()
 }

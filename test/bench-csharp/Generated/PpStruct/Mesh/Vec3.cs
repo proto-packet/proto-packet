@@ -36,6 +36,11 @@ public sealed partial class Vec3 : global::System.IEquatable<global::ProtoPacket
     float global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View.Y => Y;
     float global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View.Z => Z;
 
+    global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3ViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3ViewMut.SetX(float value)
     {
         X = value;
@@ -510,6 +515,14 @@ public sealed class Vec3Buf : global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(float value)
@@ -569,6 +582,14 @@ public readonly struct Vec3Mut : global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3V
     public global::ProtoPacket.Bench.PpStruct.Mesh_.Vec3Ref AsRef()
     {
         return new global::ProtoPacket.Bench.PpStruct.Mesh_.Vec3Ref(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -682,6 +703,11 @@ public interface IVec3View
 /// </summary>
 public interface IVec3ViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Bench.PpStruct.Mesh_.IVec3View AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

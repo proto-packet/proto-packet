@@ -69,13 +69,18 @@ public sealed partial class MapFields : global::System.IEquatable<global::ProtoP
     /// </summary>
     public required global::System.Collections.Generic.SortedDictionary<uint, global::ProtoPacket.Test.Structs.Empty_.Empty> Seven { get; set; }
 
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => One;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>>(Three, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte[], global::System.Collections.Generic.List<string>>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>>(Four, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>>, global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>>(Five, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => Six is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, float[]>, global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(e1.Key, e1.Value)) : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.Empty>, global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>>(Seven, static e0 => new global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<uint, uint, ulong> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => new global::ProtoPacket.DictionaryViewMap<uint, ulong>(One);
+    global::ProtoPacket.IMapView<string, string, string> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => new global::ProtoPacket.DictionaryViewMap<string, string>(Two);
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Types.SpecialTypes, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(Three, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.DictionaryViewMap<byte[], global::System.Collections.Generic.List<string>, global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(Four, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.IMapView<byte, byte, bool>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.DictionaryViewMap<byte, global::System.Collections.Generic.SortedDictionary<byte, bool>, byte, global::ProtoPacket.IMapView<byte, byte, bool>>(Five, static k0 => k0, static v0 => new global::ProtoPacket.DictionaryViewMap<byte, bool>(v0));
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => Six is { } v0 ? (global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>)new global::ProtoPacket.DictionaryViewMap<global::System.Guid, float[], global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(v0, static k1 => k1, static v1 => v1) : null;
+    global::ProtoPacket.IMapView<uint, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.DictionaryViewMap<uint, global::ProtoPacket.Test.Structs.Empty_.Empty, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(Seven, static k0 => k0, static v0 => v0);
+
+    global::ProtoPacket.Test.Structs.Maps.IMapFieldsView global::ProtoPacket.Test.Structs.Maps.IMapFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -534,13 +539,13 @@ public readonly struct MapFieldsRef : global::ProtoPacket.Test.Structs.Maps.IMap
     /// </summary>
     public global::ProtoPacket.MapRef<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec> Seven => global::ProtoPacket.Codecs.MapRefCodec<uint, uint, global::ProtoPacket.Codecs.DecodedRefCodec<uint, global::ProtoPacket.Codecs.U32Codec>, global::ProtoPacket.Test.Structs.Empty_.Empty, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, global::ProtoPacket.Test.Structs.Empty_.EmptyCodec>.ReadRef(global::ProtoPacket.Codecs.Ends.Slice(_bytes[1..], 7, 6));
 
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => One;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>>(Three, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>>(Four, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>>, global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>>(Five, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => Six is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>>, global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(e1.Key, e1.Value)) : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.EmptyRef>, global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>>(Seven, static e0 => new global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<uint, uint, ulong> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => One;
+    global::ProtoPacket.IMapView<string, string, string> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => Two;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(Three, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewMap<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>, global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(Four, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.IMapView<byte, byte, bool>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewMap<byte, byte, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, byte, global::ProtoPacket.IMapView<byte, byte, bool>>(Five, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => Six is { } v0 ? (global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>)new global::ProtoPacket.ViewMap<global::System.Guid, global::System.Guid, global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(v0, static k1 => k1, static v1 => v1) : null;
+    global::ProtoPacket.IMapView<uint, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewMap<uint, uint, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(Seven, static k0 => k0, static v0 => v0);
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -595,13 +600,13 @@ public sealed class MapFieldsBuf : global::ProtoPacket.Test.Structs.Maps.IMapFie
     /// </summary>
     public global::System.ReadOnlyMemory<byte> Bytes => _bytes;
 
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => AsRef().One;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef>, global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>>(AsRef().Three, static e0 => new global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>>, global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>>(AsRef().Four, static e0 => new global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<byte, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>>, global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>>(AsRef().Five, static e0 => new global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>(e0.Key, e0.Value));
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => AsRef().Six is { } v0 ? (global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>)new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>>, global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>(v0, static e1 => new global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(e1.Key, e1.Value)) : null;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.EmptyRef>, global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>>(AsRef().Seven, static e0 => new global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(e0.Key, e0.Value));
+    global::ProtoPacket.IMapView<uint, uint, ulong> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.One => AsRef().One;
+    global::ProtoPacket.IMapView<string, string, string> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Two => AsRef().Two;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Three => new global::ProtoPacket.ViewMap<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.PointRef, global::ProtoPacket.Test.Structs.Types.SpecialTypesRef, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>(AsRef().Three, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Four => new global::ProtoPacket.ViewMap<byte[], global::System.ReadOnlyMemory<byte>, global::ProtoPacket.ListRef<string, string, global::ProtoPacket.Codecs.StringCodec>, global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>(AsRef().Four, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.IMapView<byte, byte, bool>> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Five => new global::ProtoPacket.ViewMap<byte, byte, global::ProtoPacket.MapRef<byte, byte, global::ProtoPacket.Codecs.DecodedRefCodec<byte, global::ProtoPacket.Codecs.U8Codec>, bool, bool, global::ProtoPacket.Codecs.DecodedRefCodec<bool, global::ProtoPacket.Codecs.BoolCodec>>, byte, global::ProtoPacket.IMapView<byte, byte, bool>>(AsRef().Five, static k0 => k0, static v0 => v0);
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>? global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Six => AsRef().Six is { } v0 ? (global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>)new global::ProtoPacket.ViewMap<global::System.Guid, global::System.Guid, global::ProtoPacket.ListRef<float, float, global::ProtoPacket.Codecs.DecodedRefCodec<float, global::ProtoPacket.Codecs.F32Codec>>, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>(v0, static k1 => k1, static v1 => v1) : null;
+    global::ProtoPacket.IMapView<uint, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView> global::ProtoPacket.Test.Structs.Maps.IMapFieldsView.Seven => new global::ProtoPacket.ViewMap<uint, uint, global::ProtoPacket.Test.Structs.Empty_.EmptyRef, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>(AsRef().Seven, static k0 => k0, static v0 => v0);
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -666,6 +671,14 @@ public sealed class MapFieldsBuf : global::ProtoPacket.Test.Structs.Maps.IMapFie
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.IMapFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -940,6 +953,14 @@ public readonly struct MapFieldsMut : global::ProtoPacket.Test.Structs.Maps.IMap
     {
         return new global::ProtoPacket.Test.Structs.Maps.MapFieldsRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Maps.IMapFieldsView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -1049,37 +1070,37 @@ public interface IMapFieldsView
     /// <summary>
     /// A map of fixed-size keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, ulong>> One { get; }
+    global::ProtoPacket.IMapView<uint, uint, ulong> One { get; }
 
     /// <summary>
     /// A map of variable-size keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<string, string>> Two { get; }
+    global::ProtoPacket.IMapView<string, string, string> Two { get; }
 
     /// <summary>
     /// A map of struct keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView>> Three { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Test.Structs.Nested.Point, global::ProtoPacket.Test.Structs.Nested.IPointView, global::ProtoPacket.Test.Structs.Types.ISpecialTypesView> Three { get; }
 
     /// <summary>
     /// A map of lists.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>>> Four { get; }
+    global::ProtoPacket.IMapView<byte[], global::System.ReadOnlyMemory<byte>, global::System.Collections.Generic.IReadOnlyList<string>> Four { get; }
 
     /// <summary>
     /// A map of maps.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<byte, bool>>>> Five { get; }
+    global::ProtoPacket.IMapView<byte, byte, global::ProtoPacket.IMapView<byte, byte, bool>> Five { get; }
 
     /// <summary>
     /// An optional map.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>>? Six { get; }
+    global::ProtoPacket.IMapView<global::System.Guid, global::System.Guid, global::System.Collections.Generic.IReadOnlyList<float>>? Six { get; }
 
     /// <summary>
     /// A map of values of no size.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView>> Seven { get; }
+    global::ProtoPacket.IMapView<uint, uint, global::ProtoPacket.Test.Structs.Empty_.IEmptyView> Seven { get; }
 }
 
 /// <summary>
@@ -1087,4 +1108,8 @@ public interface IMapFieldsView
 /// </summary>
 public interface IMapFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Maps.IMapFieldsView AsView();
 }

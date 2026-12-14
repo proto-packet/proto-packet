@@ -11,4 +11,5 @@ mod gen_ref;
 mod gen_service;
 mod gen_struct;
 mod gen_variant;
+mod gen_view;
 mod gen_view_mut;

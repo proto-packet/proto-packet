@@ -44,6 +44,11 @@ public sealed partial class Sizes : global::System.IEquatable<global::ProtoPacke
     byte global::ProtoPacket.Test.Deprecated.ISizesView.OldWidth => OldWidth;
     global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Deprecated.ISizesView.OldNames => OldNames;
 
+    global::ProtoPacket.Test.Deprecated.ISizesView global::ProtoPacket.Test.Deprecated.ISizesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Deprecated.ISizesViewMut.SetWidth(byte value)
     {
         Width = value;
@@ -521,6 +526,14 @@ public sealed class SizesBuf : global::ProtoPacket.Test.Deprecated.ISizesView, g
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.ISizesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>width</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetWidth(byte value)
@@ -593,6 +606,14 @@ public readonly struct SizesMut : global::ProtoPacket.Test.Deprecated.ISizesView
     public global::ProtoPacket.Test.Deprecated.SizesRef AsRef()
     {
         return new global::ProtoPacket.Test.Deprecated.SizesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Deprecated.ISizesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -705,6 +726,11 @@ public interface ISizesView
 /// </summary>
 public interface ISizesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Deprecated.ISizesView AsView();
+
     /// <summary>
     /// Sets the <c>width</c> field to the <paramref name="value"/>.
     /// </summary>

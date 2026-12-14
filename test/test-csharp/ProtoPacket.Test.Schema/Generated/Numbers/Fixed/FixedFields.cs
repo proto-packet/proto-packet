@@ -101,8 +101,13 @@ public sealed partial class FixedFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Six => Six;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Eight => Eight;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => Nine;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>(Nine);
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Fixed.IPricesView> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Ten => Ten;
+
+    global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     void global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsViewMut.SetOne(global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit8>, global::ProtoPacket.Codecs.Digit2> value)
     {
@@ -679,7 +684,7 @@ public readonly struct FixedFieldsRef : global::ProtoPacket.Test.Numbers.Fixed.I
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Six => Six;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Eight => Eight;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => Nine;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => Nine;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Fixed.IPricesView> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Ten => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Fixed.PricesRef, global::ProtoPacket.Test.Numbers.Fixed.IPricesView>(Ten, static e0 => e0);
 
     /// <summary>
@@ -743,7 +748,7 @@ public sealed class FixedFieldsBuf : global::ProtoPacket.Test.Numbers.Fixed.IFix
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Six => AsRef().Six;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit3, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Seven => AsRef().Seven;
     global::System.Collections.Generic.IReadOnlyCollection<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digit5, global::ProtoPacket.Codecs.Digit0>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Eight => AsRef().Eight;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => AsRef().Nine;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Nine => AsRef().Nine;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Numbers.Fixed.IPricesView> global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView.Ten => new global::ProtoPacket.ViewList<global::ProtoPacket.Test.Numbers.Fixed.PricesRef, global::ProtoPacket.Test.Numbers.Fixed.IPricesView>(AsRef().Ten, static e0 => e0);
 
     /// <summary>
@@ -809,6 +814,14 @@ public sealed class FixedFieldsBuf : global::ProtoPacket.Test.Numbers.Fixed.IFix
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -1016,6 +1029,14 @@ public readonly struct FixedFieldsMut : global::ProtoPacket.Test.Numbers.Fixed.I
     public global::ProtoPacket.Test.Numbers.Fixed.FixedFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Fixed.FixedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1249,7 +1270,7 @@ public interface IFixedFieldsView
     /// <summary>
     /// A map of decimal keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>>> Nine { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed64<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit1, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit2>, global::ProtoPacket.Fixed128<global::ProtoPacket.Codecs.Digits<global::ProtoPacket.Codecs.Digit2, global::ProtoPacket.Codecs.Digit0>, global::ProtoPacket.Codecs.Digit5>> Nine { get; }
 
     /// <summary>
     /// A list of plain structs of decimals.
@@ -1262,6 +1283,11 @@ public interface IFixedFieldsView
 /// </summary>
 public interface IFixedFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Fixed.IFixedFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

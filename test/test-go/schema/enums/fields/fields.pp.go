@@ -293,6 +293,11 @@ func (b *EnumFieldsBuf) Ref() EnumFieldsRef {
 	return EnumFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EnumFieldsBuf) View() EnumFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *EnumFieldsBuf) Decode() EnumFields {
 	return b.Ref().Decode()
@@ -376,6 +381,11 @@ func (m EnumFieldsMut) Ref() EnumFieldsRef {
 	return EnumFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m EnumFieldsMut) View() EnumFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m EnumFieldsMut) SetOne(v colors.Color) error {
 	e := protopacket.FieldEncoder(nil)
@@ -428,8 +438,69 @@ func (m EnumFieldsMut) SetFour(v colors.Level) error {
 	return nil
 }
 
+// EnumFieldsView is a shared read-only view of a [EnumFields], its ref, its buf or its mut.
+type EnumFieldsView interface {
+	// One gets the field `one`.
+	One() colors.Color
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[colors.Color]
+
+	// Three gets the field `three`.
+	Three() uint8
+
+	// Four gets the field `four`.
+	Four() colors.Level
+
+	// Decode decodes or copies the struct.
+	Decode() EnumFields
+}
+
+// EnumFieldsViewOf gets a shared view of the struct.
+func EnumFieldsViewOf(v *EnumFields) EnumFieldsView {
+	return nativeEnumFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeEnumFieldsView views a native [EnumFields] as a [EnumFieldsView].
+type nativeEnumFieldsView struct {
+	v *EnumFields
+}
+
+// One gets the field `one`.
+func (n nativeEnumFieldsView) One() colors.Color {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeEnumFieldsView) Two() protopacket.Option[colors.Color] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeEnumFieldsView) Three() uint8 {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeEnumFieldsView) Four() colors.Level {
+	return n.v.Four
+}
+
+// Decode returns a copy of the struct.
+func (n nativeEnumFieldsView) Decode() EnumFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r EnumFieldsRef) View() EnumFieldsView {
+	return r
+}
+
 // EnumFieldsViewMut sets the fixed-size fields of a [EnumFields], of its buf or of its mut.
 type EnumFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() EnumFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v colors.Color) error
 
@@ -451,6 +522,11 @@ func EnumFieldsViewMutOf(v *EnumFields) EnumFieldsViewMut {
 // nativeEnumFields sets the fields of a [EnumFields], as a [EnumFieldsViewMut].
 type nativeEnumFields struct {
 	v *EnumFields
+}
+
+// View gets a shared read-only view.
+func (n nativeEnumFields) View() EnumFieldsView {
+	return EnumFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -975,6 +1051,11 @@ func (b *EnumCollectionsBuf) Ref() EnumCollectionsRef {
 	return EnumCollectionsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EnumCollectionsBuf) View() EnumCollectionsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *EnumCollectionsBuf) Decode() EnumCollections {
 	return b.Ref().Decode()
@@ -1181,6 +1262,11 @@ func (m EnumCollectionsMut) Ref() EnumCollectionsRef {
 	return EnumCollectionsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m EnumCollectionsMut) View() EnumCollectionsView {
+	return m.Ref().View()
+}
+
 // SetTwo sets the field `two`.
 func (m EnumCollectionsMut) SetTwo(v [3]colors.Color) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1239,8 +1325,103 @@ func (m EnumCollectionsMut) SetFourAt(i int, v colors.Level) error {
 	return protopacket.SetArrayElement(m, 6, 2, 2, i, value)
 }
 
+// EnumCollectionsView is a shared read-only view of a [EnumCollections], its ref, its buf or its mut.
+type EnumCollectionsView interface {
+	// One gets the field `one`.
+	One() protopacket.ListView[colors.Color]
+
+	// Two gets the field `two`.
+	Two() protopacket.ListView[colors.Color]
+
+	// Three gets the field `three`.
+	Three() protopacket.MapView[colors.Level, colors.Color]
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[protopacket.ListView[colors.Level]]
+
+	// Decode decodes or copies the struct.
+	Decode() EnumCollections
+}
+
+// EnumCollectionsViewOf gets a shared view of the struct.
+func EnumCollectionsViewOf(v *EnumCollections) EnumCollectionsView {
+	return nativeEnumCollectionsView{v: protopacket.OrZero(v)}
+}
+
+// nativeEnumCollectionsView views a native [EnumCollections] as a [EnumCollectionsView].
+type nativeEnumCollectionsView struct {
+	v *EnumCollections
+}
+
+// One gets the field `one`.
+func (n nativeEnumCollectionsView) One() protopacket.ListView[colors.Color] {
+	return protopacket.SliceListView(n.v.One)
+}
+
+// Two gets the field `two`.
+func (n nativeEnumCollectionsView) Two() protopacket.ListView[colors.Color] {
+	return protopacket.SliceListView(n.v.Two[:])
+}
+
+// Three gets the field `three`.
+func (n nativeEnumCollectionsView) Three() protopacket.MapView[colors.Level, colors.Color] {
+	return protopacket.GoMapView(n.v.Three)
+}
+
+// Four gets the field `four`.
+func (n nativeEnumCollectionsView) Four() protopacket.Option[protopacket.ListView[colors.Level]] {
+	return protopacket.MapOption(n.v.Four, func(v1 [2]colors.Level) protopacket.ListView[colors.Level] {
+		return protopacket.SliceListView(v1[:])
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeEnumCollectionsView) Decode() EnumCollections {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r EnumCollectionsRef) View() EnumCollectionsView {
+	return refEnumCollectionsView{r: r}
+}
+
+// refEnumCollectionsView adapts [EnumCollectionsRef] to [EnumCollectionsView].
+type refEnumCollectionsView struct {
+	r EnumCollectionsRef
+}
+
+// One gets the field `one`.
+func (r refEnumCollectionsView) One() protopacket.ListView[colors.Color] {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refEnumCollectionsView) Two() protopacket.ListView[colors.Color] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refEnumCollectionsView) Three() protopacket.MapView[colors.Level, colors.Color] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refEnumCollectionsView) Four() protopacket.Option[protopacket.ListView[colors.Level]] {
+	return protopacket.MapOption(r.r.Four(), func(v1 protopacket.ListRef[colors.Level]) protopacket.ListView[colors.Level] {
+		return v1
+	})
+}
+
+// Decode decodes the struct.
+func (r refEnumCollectionsView) Decode() EnumCollections {
+	return r.r.Decode()
+}
+
 // EnumCollectionsViewMut sets the fixed-size fields of a [EnumCollections], of its buf or of its mut.
 type EnumCollectionsViewMut interface {
+	// View gets a shared read-only view.
+	View() EnumCollectionsView
+
 	// SetTwo sets the field `two`.
 	SetTwo(v [3]colors.Color) error
 
@@ -1262,6 +1443,11 @@ func EnumCollectionsViewMutOf(v *EnumCollections) EnumCollectionsViewMut {
 // nativeEnumCollections sets the fields of a [EnumCollections], as a [EnumCollectionsViewMut].
 type nativeEnumCollections struct {
 	v *EnumCollections
+}
+
+// View gets a shared read-only view.
+func (n nativeEnumCollections) View() EnumCollectionsView {
+	return EnumCollectionsViewOf(n.v)
 }
 
 // SetTwo sets the field `two`.
@@ -1829,6 +2015,11 @@ func (b *EnumMessageBuf) Ref() EnumMessageRef {
 	return EnumMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EnumMessageBuf) View() EnumMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *EnumMessageBuf) Decode() EnumMessage {
 	return b.Ref().Decode()
@@ -1981,6 +2172,102 @@ func (b *EnumMessageBuf) RemoveThreeEntry(k colors.Color) (bool, error) {
 	}
 	b.b = set
 	return true, nil
+}
+
+// EnumMessageView is a shared read-only view of a [EnumMessage], its ref or its buf.
+type EnumMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[colors.Color]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.ListView[colors.Color]]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.MapView[colors.Color, colors.Level]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() EnumMessage
+}
+
+// EnumMessageViewOf gets a shared view of the message.
+func EnumMessageViewOf(v *EnumMessage) EnumMessageView {
+	return nativeEnumMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeEnumMessageView views a native [EnumMessage] as a [EnumMessageView].
+type nativeEnumMessageView struct {
+	v *EnumMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeEnumMessageView) One() protopacket.Option[colors.Color] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeEnumMessageView) Two() protopacket.Option[protopacket.ListView[colors.Color]] {
+	return protopacket.MapOption(n.v.Two, func(v0 []colors.Color) protopacket.ListView[colors.Color] {
+		return protopacket.SliceListView(v0)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeEnumMessageView) Three() protopacket.Option[protopacket.MapView[colors.Color, colors.Level]] {
+	return protopacket.MapOption(n.v.Three, func(v0 map[colors.Color]colors.Level) protopacket.MapView[colors.Color, colors.Level] {
+		return protopacket.GoMapView(v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeEnumMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeEnumMessageView) Decode() EnumMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r EnumMessageRef) View() EnumMessageView {
+	return refEnumMessageView{r: r}
+}
+
+// refEnumMessageView adapts [EnumMessageRef] to [EnumMessageView].
+type refEnumMessageView struct {
+	r EnumMessageRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refEnumMessageView) One() protopacket.Option[colors.Color] {
+	return r.r.One()
+}
+
+// Two gets the field `two`, if it is present.
+func (r refEnumMessageView) Two() protopacket.Option[protopacket.ListView[colors.Color]] {
+	return protopacket.MapOption(r.r.Two(), func(v0 protopacket.ListRef[colors.Color]) protopacket.ListView[colors.Color] {
+		return v0
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r refEnumMessageView) Three() protopacket.Option[protopacket.MapView[colors.Color, colors.Level]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.MapRef[colors.Color, colors.Level]) protopacket.MapView[colors.Color, colors.Level] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refEnumMessageView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refEnumMessageView) Decode() EnumMessage {
+	return r.r.Decode()
 }
 
 // EnumMessageBuilder has the fields of a [EnumMessage], to encode the message without making one.

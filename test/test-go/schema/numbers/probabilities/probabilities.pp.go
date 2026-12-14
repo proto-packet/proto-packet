@@ -216,6 +216,11 @@ func (b *OddsBuf) Ref() OddsRef {
 	return OddsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *OddsBuf) View() OddsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *OddsBuf) Decode() Odds {
 	return b.Ref().Decode()
@@ -271,6 +276,11 @@ func (m OddsMut) Ref() OddsRef {
 	return OddsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m OddsMut) View() OddsView {
+	return m.Ref().View()
+}
+
 // SetWin sets the field `win`.
 func (m OddsMut) SetWin(v protopacket.Probability16) error {
 	e := protopacket.FieldEncoder(nil)
@@ -295,8 +305,53 @@ func (m OddsMut) SetLoss(v protopacket.Probability16) error {
 	return nil
 }
 
+// OddsView is a shared read-only view of a [Odds], its ref, its buf or its mut.
+type OddsView interface {
+	// Win gets the field `win`.
+	Win() protopacket.Probability16
+
+	// Loss gets the field `loss`.
+	Loss() protopacket.Probability16
+
+	// Decode decodes or copies the struct.
+	Decode() Odds
+}
+
+// OddsViewOf gets a shared view of the struct.
+func OddsViewOf(v *Odds) OddsView {
+	return nativeOddsView{v: protopacket.OrZero(v)}
+}
+
+// nativeOddsView views a native [Odds] as a [OddsView].
+type nativeOddsView struct {
+	v *Odds
+}
+
+// Win gets the field `win`.
+func (n nativeOddsView) Win() protopacket.Probability16 {
+	return n.v.Win
+}
+
+// Loss gets the field `loss`.
+func (n nativeOddsView) Loss() protopacket.Probability16 {
+	return n.v.Loss
+}
+
+// Decode returns a copy of the struct.
+func (n nativeOddsView) Decode() Odds {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r OddsRef) View() OddsView {
+	return r
+}
+
 // OddsViewMut sets the fixed-size fields of a [Odds], of its buf or of its mut.
 type OddsViewMut interface {
+	// View gets a shared read-only view.
+	View() OddsView
+
 	// SetWin sets the field `win`.
 	SetWin(v protopacket.Probability16) error
 
@@ -312,6 +367,11 @@ func OddsViewMutOf(v *Odds) OddsViewMut {
 // nativeOdds sets the fields of a [Odds], as a [OddsViewMut].
 type nativeOdds struct {
 	v *Odds
+}
+
+// View gets a shared read-only view.
+func (n nativeOdds) View() OddsView {
+	return OddsViewOf(n.v)
 }
 
 // SetWin sets the field `win`.
@@ -923,6 +983,11 @@ func (b *ProbabilityFieldsBuf) Ref() ProbabilityFieldsRef {
 	return ProbabilityFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ProbabilityFieldsBuf) View() ProbabilityFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ProbabilityFieldsBuf) Decode() ProbabilityFields {
 	return b.Ref().Decode()
@@ -1188,6 +1253,11 @@ func (m ProbabilityFieldsMut) Ref() ProbabilityFieldsRef {
 	return ProbabilityFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m ProbabilityFieldsMut) View() ProbabilityFieldsView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m ProbabilityFieldsMut) SetOne(v protopacket.Probability8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -1266,8 +1336,155 @@ func (m ProbabilityFieldsMut) SetSixAt(i int, v protopacket.Probability16) error
 	return protopacket.SetArrayElement(m, 8, 3, 2, i, value)
 }
 
+// ProbabilityFieldsView is a shared read-only view of a [ProbabilityFields], its ref, its buf or its mut.
+type ProbabilityFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.Probability8
+
+	// Two gets the field `two`.
+	Two() protopacket.Probability16
+
+	// Three gets the field `three`.
+	Three() protopacket.Probability32
+
+	// Four gets the field `four`.
+	Four() protopacket.Option[protopacket.Probability8]
+
+	// Five gets the field `five`.
+	Five() protopacket.ListView[protopacket.Probability32]
+
+	// Six gets the field `six`.
+	Six() protopacket.ListView[protopacket.Probability16]
+
+	// Seven gets the field `seven`.
+	Seven() protopacket.MapView[protopacket.Probability8, protopacket.Probability32]
+
+	// Eight gets the field `eight`.
+	Eight() protopacket.ListView[OddsView]
+
+	// Decode decodes or copies the struct.
+	Decode() ProbabilityFields
+}
+
+// ProbabilityFieldsViewOf gets a shared view of the struct.
+func ProbabilityFieldsViewOf(v *ProbabilityFields) ProbabilityFieldsView {
+	return nativeProbabilityFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeProbabilityFieldsView views a native [ProbabilityFields] as a [ProbabilityFieldsView].
+type nativeProbabilityFieldsView struct {
+	v *ProbabilityFields
+}
+
+// One gets the field `one`.
+func (n nativeProbabilityFieldsView) One() protopacket.Probability8 {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeProbabilityFieldsView) Two() protopacket.Probability16 {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeProbabilityFieldsView) Three() protopacket.Probability32 {
+	return n.v.Three
+}
+
+// Four gets the field `four`.
+func (n nativeProbabilityFieldsView) Four() protopacket.Option[protopacket.Probability8] {
+	return n.v.Four
+}
+
+// Five gets the field `five`.
+func (n nativeProbabilityFieldsView) Five() protopacket.ListView[protopacket.Probability32] {
+	return protopacket.SliceListView(n.v.Five)
+}
+
+// Six gets the field `six`.
+func (n nativeProbabilityFieldsView) Six() protopacket.ListView[protopacket.Probability16] {
+	return protopacket.SliceListView(n.v.Six[:])
+}
+
+// Seven gets the field `seven`.
+func (n nativeProbabilityFieldsView) Seven() protopacket.MapView[protopacket.Probability8, protopacket.Probability32] {
+	return protopacket.GoMapView(n.v.Seven)
+}
+
+// Eight gets the field `eight`.
+func (n nativeProbabilityFieldsView) Eight() protopacket.ListView[OddsView] {
+	return protopacket.MappedSliceView(n.v.Eight, func(v1 Odds) OddsView {
+		return OddsViewOf(&v1)
+	})
+}
+
+// Decode returns a copy of the struct.
+func (n nativeProbabilityFieldsView) Decode() ProbabilityFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ProbabilityFieldsRef) View() ProbabilityFieldsView {
+	return refProbabilityFieldsView{r: r}
+}
+
+// refProbabilityFieldsView adapts [ProbabilityFieldsRef] to [ProbabilityFieldsView].
+type refProbabilityFieldsView struct {
+	r ProbabilityFieldsRef
+}
+
+// One gets the field `one`.
+func (r refProbabilityFieldsView) One() protopacket.Probability8 {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refProbabilityFieldsView) Two() protopacket.Probability16 {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refProbabilityFieldsView) Three() protopacket.Probability32 {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refProbabilityFieldsView) Four() protopacket.Option[protopacket.Probability8] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refProbabilityFieldsView) Five() protopacket.ListView[protopacket.Probability32] {
+	return r.r.Five()
+}
+
+// Six gets the field `six`.
+func (r refProbabilityFieldsView) Six() protopacket.ListView[protopacket.Probability16] {
+	return r.r.Six()
+}
+
+// Seven gets the field `seven`.
+func (r refProbabilityFieldsView) Seven() protopacket.MapView[protopacket.Probability8, protopacket.Probability32] {
+	return r.r.Seven()
+}
+
+// Eight gets the field `eight`.
+func (r refProbabilityFieldsView) Eight() protopacket.ListView[OddsView] {
+	return protopacket.MappedListView(r.r.Eight(), func(v1 OddsRef) OddsView {
+		return v1.View()
+	})
+}
+
+// Decode decodes the struct.
+func (r refProbabilityFieldsView) Decode() ProbabilityFields {
+	return r.r.Decode()
+}
+
 // ProbabilityFieldsViewMut sets the fixed-size fields of a [ProbabilityFields], of its buf or of its mut.
 type ProbabilityFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() ProbabilityFieldsView
+
 	// SetOne sets the field `one`.
 	SetOne(v protopacket.Probability8) error
 
@@ -1295,6 +1512,11 @@ func ProbabilityFieldsViewMutOf(v *ProbabilityFields) ProbabilityFieldsViewMut {
 // nativeProbabilityFields sets the fields of a [ProbabilityFields], as a [ProbabilityFieldsViewMut].
 type nativeProbabilityFields struct {
 	v *ProbabilityFields
+}
+
+// View gets a shared read-only view.
+func (n nativeProbabilityFields) View() ProbabilityFieldsView {
+	return ProbabilityFieldsViewOf(n.v)
 }
 
 // SetOne sets the field `one`.
@@ -1724,6 +1946,11 @@ func (b *ProbabilityMessageBuf) Ref() ProbabilityMessageRef {
 	return ProbabilityMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ProbabilityMessageBuf) View() ProbabilityMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *ProbabilityMessageBuf) Decode() ProbabilityMessage {
 	return b.Ref().Decode()
@@ -1773,6 +2000,56 @@ func (b *ProbabilityMessageBuf) SetTwo(v protopacket.Option[protopacket.Probabil
 	}
 	b.b = set
 	return nil
+}
+
+// ProbabilityMessageView is a shared read-only view of a [ProbabilityMessage], its ref or its buf.
+type ProbabilityMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.Probability8]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.Probability32]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() ProbabilityMessage
+}
+
+// ProbabilityMessageViewOf gets a shared view of the message.
+func ProbabilityMessageViewOf(v *ProbabilityMessage) ProbabilityMessageView {
+	return nativeProbabilityMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeProbabilityMessageView views a native [ProbabilityMessage] as a [ProbabilityMessageView].
+type nativeProbabilityMessageView struct {
+	v *ProbabilityMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeProbabilityMessageView) One() protopacket.Option[protopacket.Probability8] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeProbabilityMessageView) Two() protopacket.Option[protopacket.Probability32] {
+	return n.v.Two
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeProbabilityMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeProbabilityMessageView) Decode() ProbabilityMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r ProbabilityMessageRef) View() ProbabilityMessageView {
+	return r
 }
 
 // A variant with probability cases.
@@ -2097,6 +2374,11 @@ func (b *ProbabilityCaseBuf) Ref() ProbabilityCaseRef {
 	return ProbabilityCaseRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ProbabilityCaseBuf) View() ProbabilityCaseView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ProbabilityCaseBuf) Decode() ProbabilityCase {
 	return b.Ref().Decode()
@@ -2130,4 +2412,69 @@ func (b *ProbabilityCaseBuf) SetThirtyTwo(v protopacket.Probability32) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ProbabilityCaseView is a shared read-only view of a [ProbabilityCase], its ref or its buf.
+type ProbabilityCaseView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Eight gets the value of the case `Eight`, if it is the case.
+	Eight() (protopacket.Probability8, bool)
+
+	// ThirtyTwo gets the value of the case `ThirtyTwo`, if it is the case.
+	ThirtyTwo() (protopacket.Probability32, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() ProbabilityCase
+}
+
+// ProbabilityCaseViewOf gets a shared view of the variant.
+func ProbabilityCaseViewOf(v ProbabilityCase) ProbabilityCaseView {
+	return nativeProbabilityCaseView{v: v}
+}
+
+// nativeProbabilityCaseView views a native [ProbabilityCase] as a [ProbabilityCaseView].
+type nativeProbabilityCaseView struct {
+	v ProbabilityCase
+}
+
+// Tag gets the tag number of the case.
+func (n nativeProbabilityCaseView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ProbabilityCaseEight:
+		return 1
+	case *ProbabilityCaseThirtyTwo:
+		return 2
+	case *ProbabilityCaseUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Eight gets the value of the case `Eight`, if it is the case.
+func (n nativeProbabilityCaseView) Eight() (value protopacket.Probability8, ok bool) {
+	if c, ok := n.v.(*ProbabilityCaseEight); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// ThirtyTwo gets the value of the case `ThirtyTwo`, if it is the case.
+func (n nativeProbabilityCaseView) ThirtyTwo() (value protopacket.Probability32, ok bool) {
+	if c, ok := n.v.(*ProbabilityCaseThirtyTwo); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeProbabilityCaseView) Decode() ProbabilityCase {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ProbabilityCaseRef) View() ProbabilityCaseView {
+	return r
 }

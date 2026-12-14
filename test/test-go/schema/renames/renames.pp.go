@@ -191,6 +191,11 @@ func (b *NodeBuf) Ref() NodeRef {
 	return NodeRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *NodeBuf) View() NodeView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *NodeBuf) Decode() Node {
 	return b.Ref().Decode()
@@ -234,6 +239,11 @@ func (m NodeMut) Ref() NodeRef {
 	return NodeRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m NodeMut) View() NodeView {
+	return m.Ref().View()
+}
+
 // SetValue sets the field `value`.
 func (m NodeMut) SetValue(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -246,8 +256,45 @@ func (m NodeMut) SetValue(v uint8) error {
 	return nil
 }
 
+// NodeView is a shared read-only view of a [Node], its ref, its buf or its mut.
+type NodeView interface {
+	// Value gets the field `value`.
+	Value() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() Node
+}
+
+// NodeViewOf gets a shared view of the struct.
+func NodeViewOf(v *Node) NodeView {
+	return nativeNodeView{v: protopacket.OrZero(v)}
+}
+
+// nativeNodeView views a native [Node] as a [NodeView].
+type nativeNodeView struct {
+	v *Node
+}
+
+// Value gets the field `value`.
+func (n nativeNodeView) Value() uint8 {
+	return n.v.Value
+}
+
+// Decode returns a copy of the struct.
+func (n nativeNodeView) Decode() Node {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r NodeRef) View() NodeView {
+	return r
+}
+
 // NodeViewMut sets the fixed-size fields of a [Node], of its buf or of its mut.
 type NodeViewMut interface {
+	// View gets a shared read-only view.
+	View() NodeView
+
 	// SetValue sets the field `value`.
 	SetValue(v uint8) error
 }
@@ -260,6 +307,11 @@ func NodeViewMutOf(v *Node) NodeViewMut {
 // nativeNode sets the fields of a [Node], as a [NodeViewMut].
 type nativeNode struct {
 	v *Node
+}
+
+// View gets a shared read-only view.
+func (n nativeNode) View() NodeView {
+	return NodeViewOf(n.v)
 }
 
 // SetValue sets the field `value`.
@@ -468,6 +520,11 @@ func (b *NodeLinkBuf) Ref() NodeLinkRef {
 	return NodeLinkRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *NodeLinkBuf) View() NodeLinkView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *NodeLinkBuf) Decode() NodeLink {
 	return b.Ref().Decode()
@@ -511,6 +568,11 @@ func (m NodeLinkMut) Ref() NodeLinkRef {
 	return NodeLinkRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m NodeLinkMut) View() NodeLinkView {
+	return m.Ref().View()
+}
+
 // SetNode sets the field `node`.
 func (m NodeLinkMut) SetNode(v Node) error {
 	e := protopacket.FieldEncoder(nil)
@@ -523,8 +585,60 @@ func (m NodeLinkMut) SetNode(v Node) error {
 	return nil
 }
 
+// NodeLinkView is a shared read-only view of a [NodeLink], its ref, its buf or its mut.
+type NodeLinkView interface {
+	// Node gets the field `node`.
+	Node() NodeView
+
+	// Decode decodes or copies the struct.
+	Decode() NodeLink
+}
+
+// NodeLinkViewOf gets a shared view of the struct.
+func NodeLinkViewOf(v *NodeLink) NodeLinkView {
+	return nativeNodeLinkView{v: protopacket.OrZero(v)}
+}
+
+// nativeNodeLinkView views a native [NodeLink] as a [NodeLinkView].
+type nativeNodeLinkView struct {
+	v *NodeLink
+}
+
+// Node gets the field `node`.
+func (n nativeNodeLinkView) Node() NodeView {
+	return NodeViewOf(&n.v.Node)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeNodeLinkView) Decode() NodeLink {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r NodeLinkRef) View() NodeLinkView {
+	return refNodeLinkView{r: r}
+}
+
+// refNodeLinkView adapts [NodeLinkRef] to [NodeLinkView].
+type refNodeLinkView struct {
+	r NodeLinkRef
+}
+
+// Node gets the field `node`.
+func (r refNodeLinkView) Node() NodeView {
+	return r.r.Node().View()
+}
+
+// Decode decodes the struct.
+func (r refNodeLinkView) Decode() NodeLink {
+	return r.r.Decode()
+}
+
 // NodeLinkViewMut sets the fixed-size fields of a [NodeLink], of its buf or of its mut.
 type NodeLinkViewMut interface {
+	// View gets a shared read-only view.
+	View() NodeLinkView
+
 	// SetNode sets the field `node`.
 	SetNode(v Node) error
 }
@@ -537,6 +651,11 @@ func NodeLinkViewMutOf(v *NodeLink) NodeLinkViewMut {
 // nativeNodeLink sets the fields of a [NodeLink], as a [NodeLinkViewMut].
 type nativeNodeLink struct {
 	v *NodeLink
+}
+
+// View gets a shared read-only view.
+func (n nativeNodeLink) View() NodeLinkView {
+	return NodeLinkViewOf(n.v)
 }
 
 // SetNode sets the field `node`.
@@ -787,6 +906,11 @@ func (b *CoordsBuf) Ref() CoordsRef {
 	return CoordsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *CoordsBuf) View() CoordsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *CoordsBuf) Decode() Coords {
 	return b.Ref().Decode()
@@ -854,6 +978,11 @@ func (m CoordsMut) Ref() CoordsRef {
 	return CoordsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m CoordsMut) View() CoordsView {
+	return m.Ref().View()
+}
+
 // SetX sets the field `x`.
 func (m CoordsMut) SetX(v uint32) error {
 	e := protopacket.FieldEncoder(nil)
@@ -890,8 +1019,61 @@ func (m CoordsMut) SetSetY(v uint32) error {
 	return nil
 }
 
+// CoordsView is a shared read-only view of a [Coords], its ref, its buf or its mut.
+type CoordsView interface {
+	// X gets the field `x`.
+	X() uint32
+
+	// Y gets the field `y`.
+	Y() uint32
+
+	// SetY gets the field `set_y`.
+	SetY() uint32
+
+	// Decode decodes or copies the struct.
+	Decode() Coords
+}
+
+// CoordsViewOf gets a shared view of the struct.
+func CoordsViewOf(v *Coords) CoordsView {
+	return nativeCoordsView{v: protopacket.OrZero(v)}
+}
+
+// nativeCoordsView views a native [Coords] as a [CoordsView].
+type nativeCoordsView struct {
+	v *Coords
+}
+
+// X gets the field `x`.
+func (n nativeCoordsView) X() uint32 {
+	return n.v.X
+}
+
+// Y gets the field `y`.
+func (n nativeCoordsView) Y() uint32 {
+	return n.v.Y
+}
+
+// SetY gets the field `set_y`.
+func (n nativeCoordsView) SetY() uint32 {
+	return n.v.SetY
+}
+
+// Decode returns a copy of the struct.
+func (n nativeCoordsView) Decode() Coords {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r CoordsRef) View() CoordsView {
+	return r
+}
+
 // CoordsViewMut sets the fixed-size fields of a [Coords], of its buf or of its mut.
 type CoordsViewMut interface {
+	// View gets a shared read-only view.
+	View() CoordsView
+
 	// SetX sets the field `x`.
 	SetX(v uint32) error
 
@@ -910,6 +1092,11 @@ func CoordsViewMutOf(v *Coords) CoordsViewMut {
 // nativeCoords sets the fields of a [Coords], as a [CoordsViewMut].
 type nativeCoords struct {
 	v *Coords
+}
+
+// View gets a shared read-only view.
+func (n nativeCoords) View() CoordsView {
+	return CoordsViewOf(n.v)
 }
 
 // SetX sets the field `x`.
@@ -1211,6 +1398,11 @@ func (b *LabeledBuf) Ref() LabeledRef {
 	return LabeledRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *LabeledBuf) View() LabeledView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *LabeledBuf) Decode() Labeled {
 	return b.Ref().Decode()
@@ -1260,6 +1452,85 @@ func (b *LabeledBuf) SetLink(v protopacket.Option[NodeLink]) error {
 	}
 	b.b = set
 	return nil
+}
+
+// LabeledView is a shared read-only view of a [Labeled], its ref or its buf.
+type LabeledView interface {
+	// Name gets the field `name`, if it is present.
+	Name() protopacket.Option[string]
+
+	// Link gets the field `link`, if it is present.
+	Link() protopacket.Option[NodeLinkView]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Labeled
+}
+
+// LabeledViewOf gets a shared view of the message.
+func LabeledViewOf(v *Labeled) LabeledView {
+	return nativeLabeledView{v: protopacket.OrZero(v)}
+}
+
+// nativeLabeledView views a native [Labeled] as a [LabeledView].
+type nativeLabeledView struct {
+	v *Labeled
+}
+
+// Name gets the field `name`, if it is present.
+func (n nativeLabeledView) Name() protopacket.Option[string] {
+	return n.v.Name
+}
+
+// Link gets the field `link`, if it is present.
+func (n nativeLabeledView) Link() protopacket.Option[NodeLinkView] {
+	return protopacket.MapOption(n.v.Link, func(v0 NodeLink) NodeLinkView {
+		return NodeLinkViewOf(&v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeLabeledView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeLabeledView) Decode() Labeled {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r LabeledRef) View() LabeledView {
+	return refLabeledView{r: r}
+}
+
+// refLabeledView adapts [LabeledRef] to [LabeledView].
+type refLabeledView struct {
+	r LabeledRef
+}
+
+// Name gets the field `name`, if it is present.
+func (r refLabeledView) Name() protopacket.Option[string] {
+	return r.r.Name()
+}
+
+// Link gets the field `link`, if it is present.
+func (r refLabeledView) Link() protopacket.Option[NodeLinkView] {
+	return protopacket.MapOption(r.r.Link(), func(v0 NodeLinkRef) NodeLinkView {
+		return v0.View()
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refLabeledView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refLabeledView) Decode() Labeled {
+	return r.r.Decode()
 }
 
 // An enum renamed in Rust, with a renamed case & a reserved tag number.
@@ -1674,6 +1945,11 @@ func (b *ValueBuf) Ref() ValueRef {
 	return ValueRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ValueBuf) View() ValueView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ValueBuf) Decode() Value {
 	return b.Ref().Decode()
@@ -1707,6 +1983,71 @@ func (b *ValueBuf) SetUnrecognized_(v uint8) error {
 	}
 	b.b = set
 	return nil
+}
+
+// ValueView is a shared read-only view of a [Value], its ref or its buf.
+type ValueView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Number gets the value of the case `Number`, if it is the case.
+	Number() (uint32, bool)
+
+	// Unrecognized_ gets the value of the case `Unrecognized`, if it is the case.
+	Unrecognized_() (uint8, bool)
+
+	// Decode decodes or returns the variant.
+	Decode() Value
+}
+
+// ValueViewOf gets a shared view of the variant.
+func ValueViewOf(v Value) ValueView {
+	return nativeValueView{v: v}
+}
+
+// nativeValueView views a native [Value] as a [ValueView].
+type nativeValueView struct {
+	v Value
+}
+
+// Tag gets the tag number of the case.
+func (n nativeValueView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ValueNumber:
+		return 1
+	case *ValueUnrecognized_:
+		return 2
+	case *ValueUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (n nativeValueView) Number() (value uint32, ok bool) {
+	if c, ok := n.v.(*ValueNumber); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Unrecognized_ gets the value of the case `Unrecognized`, if it is the case.
+func (n nativeValueView) Unrecognized_() (value uint8, ok bool) {
+	if c, ok := n.v.(*ValueUnrecognized_); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeValueView) Decode() Value {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ValueRef) View() ValueView {
+	return r
 }
 
 // A service renamed in Rust, with a renamed call.
@@ -2003,6 +2344,11 @@ func (b *CamelBuf) Ref() CamelRef {
 	return CamelRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *CamelBuf) View() CamelView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *CamelBuf) Decode() Camel {
 	return b.Ref().Decode()
@@ -2046,6 +2392,11 @@ func (m CamelMut) Ref() CamelRef {
 	return CamelRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m CamelMut) View() CamelView {
+	return m.Ref().View()
+}
+
 // SetFooBar sets the field `fooBar`.
 func (m CamelMut) SetFooBar(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -2058,8 +2409,45 @@ func (m CamelMut) SetFooBar(v uint8) error {
 	return nil
 }
 
+// CamelView is a shared read-only view of a [Camel], its ref, its buf or its mut.
+type CamelView interface {
+	// FooBar gets the field `fooBar`.
+	FooBar() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() Camel
+}
+
+// CamelViewOf gets a shared view of the struct.
+func CamelViewOf(v *Camel) CamelView {
+	return nativeCamelView{v: protopacket.OrZero(v)}
+}
+
+// nativeCamelView views a native [Camel] as a [CamelView].
+type nativeCamelView struct {
+	v *Camel
+}
+
+// FooBar gets the field `fooBar`.
+func (n nativeCamelView) FooBar() uint8 {
+	return n.v.FooBar
+}
+
+// Decode returns a copy of the struct.
+func (n nativeCamelView) Decode() Camel {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r CamelRef) View() CamelView {
+	return r
+}
+
 // CamelViewMut sets the fixed-size fields of a [Camel], of its buf or of its mut.
 type CamelViewMut interface {
+	// View gets a shared read-only view.
+	View() CamelView
+
 	// SetFooBar sets the field `fooBar`.
 	SetFooBar(v uint8) error
 }
@@ -2072,6 +2460,11 @@ func CamelViewMutOf(v *Camel) CamelViewMut {
 // nativeCamel sets the fields of a [Camel], as a [CamelViewMut].
 type nativeCamel struct {
 	v *Camel
+}
+
+// View gets a shared read-only view.
+func (n nativeCamel) View() CamelView {
+	return CamelViewOf(n.v)
 }
 
 // SetFooBar sets the field `fooBar`.

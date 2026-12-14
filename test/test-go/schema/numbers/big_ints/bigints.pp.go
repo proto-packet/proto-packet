@@ -640,6 +640,11 @@ func (b *BigIntFieldsBuf) Ref() BigIntFieldsRef {
 	return BigIntFieldsRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BigIntFieldsBuf) View() BigIntFieldsView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *BigIntFieldsBuf) Decode() BigIntFields {
 	return b.Ref().Decode()
@@ -964,8 +969,129 @@ func (m BigIntFieldsMut) Ref() BigIntFieldsRef {
 	return BigIntFieldsRef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m BigIntFieldsMut) View() BigIntFieldsView {
+	return m.Ref().View()
+}
+
+// BigIntFieldsView is a shared read-only view of a [BigIntFields], its ref, its buf or its mut.
+type BigIntFieldsView interface {
+	// One gets the field `one`.
+	One() protopacket.BigInt
+
+	// Two gets the field `two`.
+	Two() protopacket.Option[protopacket.BigInt]
+
+	// Three gets the field `three`.
+	Three() protopacket.ListView[protopacket.BigInt]
+
+	// Four gets the field `four`.
+	Four() protopacket.ListView[protopacket.BigInt]
+
+	// Five gets the field `five`.
+	Five() protopacket.SetView[protopacket.BigInt]
+
+	// Six gets the field `six`.
+	Six() protopacket.MapView[protopacket.BigInt, protopacket.BigInt]
+
+	// Decode decodes or copies the struct.
+	Decode() BigIntFields
+}
+
+// BigIntFieldsViewOf gets a shared view of the struct.
+func BigIntFieldsViewOf(v *BigIntFields) BigIntFieldsView {
+	return nativeBigIntFieldsView{v: protopacket.OrZero(v)}
+}
+
+// nativeBigIntFieldsView views a native [BigIntFields] as a [BigIntFieldsView].
+type nativeBigIntFieldsView struct {
+	v *BigIntFields
+}
+
+// One gets the field `one`.
+func (n nativeBigIntFieldsView) One() protopacket.BigInt {
+	return n.v.One
+}
+
+// Two gets the field `two`.
+func (n nativeBigIntFieldsView) Two() protopacket.Option[protopacket.BigInt] {
+	return n.v.Two
+}
+
+// Three gets the field `three`.
+func (n nativeBigIntFieldsView) Three() protopacket.ListView[protopacket.BigInt] {
+	return protopacket.SliceListView(n.v.Three)
+}
+
+// Four gets the field `four`.
+func (n nativeBigIntFieldsView) Four() protopacket.ListView[protopacket.BigInt] {
+	return protopacket.SliceListView(n.v.Four[:])
+}
+
+// Five gets the field `five`.
+func (n nativeBigIntFieldsView) Five() protopacket.SetView[protopacket.BigInt] {
+	return protopacket.SliceSetView(n.v.Five, protopacket.CompareBigInt)
+}
+
+// Six gets the field `six`.
+func (n nativeBigIntFieldsView) Six() protopacket.MapView[protopacket.BigInt, protopacket.BigInt] {
+	return protopacket.EntriesMapView(n.v.Six, protopacket.CompareBigInt)
+}
+
+// Decode returns a copy of the struct.
+func (n nativeBigIntFieldsView) Decode() BigIntFields {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r BigIntFieldsRef) View() BigIntFieldsView {
+	return refBigIntFieldsView{r: r}
+}
+
+// refBigIntFieldsView adapts [BigIntFieldsRef] to [BigIntFieldsView].
+type refBigIntFieldsView struct {
+	r BigIntFieldsRef
+}
+
+// One gets the field `one`.
+func (r refBigIntFieldsView) One() protopacket.BigInt {
+	return r.r.One()
+}
+
+// Two gets the field `two`.
+func (r refBigIntFieldsView) Two() protopacket.Option[protopacket.BigInt] {
+	return r.r.Two()
+}
+
+// Three gets the field `three`.
+func (r refBigIntFieldsView) Three() protopacket.ListView[protopacket.BigInt] {
+	return r.r.Three()
+}
+
+// Four gets the field `four`.
+func (r refBigIntFieldsView) Four() protopacket.ListView[protopacket.BigInt] {
+	return r.r.Four()
+}
+
+// Five gets the field `five`.
+func (r refBigIntFieldsView) Five() protopacket.SetView[protopacket.BigInt] {
+	return r.r.Five()
+}
+
+// Six gets the field `six`.
+func (r refBigIntFieldsView) Six() protopacket.MapView[protopacket.BigInt, protopacket.BigInt] {
+	return r.r.Six()
+}
+
+// Decode decodes the struct.
+func (r refBigIntFieldsView) Decode() BigIntFields {
+	return r.r.Decode()
+}
+
 // BigIntFieldsViewMut sets the fixed-size fields of a [BigIntFields], of its buf or of its mut.
 type BigIntFieldsViewMut interface {
+	// View gets a shared read-only view.
+	View() BigIntFieldsView
 }
 
 // BigIntFieldsViewMutOf gets the view mut of the struct, which sets its fields.
@@ -976,6 +1102,11 @@ func BigIntFieldsViewMutOf(v *BigIntFields) BigIntFieldsViewMut {
 // nativeBigIntFields sets the fields of a [BigIntFields], as a [BigIntFieldsViewMut].
 type nativeBigIntFields struct {
 	v *BigIntFields
+}
+
+// View gets a shared read-only view.
+func (n nativeBigIntFields) View() BigIntFieldsView {
+	return BigIntFieldsViewOf(n.v)
 }
 
 // BigIntFieldsBuilder has the fields of a [BigIntFields], to encode the struct without making one.
@@ -1582,6 +1713,11 @@ func (b *BigIntMessageBuf) Ref() BigIntMessageRef {
 	return BigIntMessageRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BigIntMessageBuf) View() BigIntMessageView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *BigIntMessageBuf) Decode() BigIntMessage {
 	return b.Ref().Decode()
@@ -1756,6 +1892,102 @@ func (b *BigIntMessageBuf) RemoveThreeEntry(k protopacket.BigInt) (bool, error) 
 	}
 	b.b = set
 	return true, nil
+}
+
+// BigIntMessageView is a shared read-only view of a [BigIntMessage], its ref or its buf.
+type BigIntMessageView interface {
+	// One gets the field `one`, if it is present.
+	One() protopacket.Option[protopacket.BigInt]
+
+	// Two gets the field `two`, if it is present.
+	Two() protopacket.Option[protopacket.ListView[protopacket.BigInt]]
+
+	// Three gets the field `three`, if it is present.
+	Three() protopacket.Option[protopacket.MapView[protopacket.BigInt, string]]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() BigIntMessage
+}
+
+// BigIntMessageViewOf gets a shared view of the message.
+func BigIntMessageViewOf(v *BigIntMessage) BigIntMessageView {
+	return nativeBigIntMessageView{v: protopacket.OrZero(v)}
+}
+
+// nativeBigIntMessageView views a native [BigIntMessage] as a [BigIntMessageView].
+type nativeBigIntMessageView struct {
+	v *BigIntMessage
+}
+
+// One gets the field `one`, if it is present.
+func (n nativeBigIntMessageView) One() protopacket.Option[protopacket.BigInt] {
+	return n.v.One
+}
+
+// Two gets the field `two`, if it is present.
+func (n nativeBigIntMessageView) Two() protopacket.Option[protopacket.ListView[protopacket.BigInt]] {
+	return protopacket.MapOption(n.v.Two, func(v0 []protopacket.BigInt) protopacket.ListView[protopacket.BigInt] {
+		return protopacket.SliceListView(v0)
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (n nativeBigIntMessageView) Three() protopacket.Option[protopacket.MapView[protopacket.BigInt, string]] {
+	return protopacket.MapOption(n.v.Three, func(v0 []protopacket.Entry[protopacket.BigInt, string]) protopacket.MapView[protopacket.BigInt, string] {
+		return protopacket.EntriesMapView(v0, protopacket.CompareBigInt)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeBigIntMessageView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeBigIntMessageView) Decode() BigIntMessage {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r BigIntMessageRef) View() BigIntMessageView {
+	return refBigIntMessageView{r: r}
+}
+
+// refBigIntMessageView adapts [BigIntMessageRef] to [BigIntMessageView].
+type refBigIntMessageView struct {
+	r BigIntMessageRef
+}
+
+// One gets the field `one`, if it is present.
+func (r refBigIntMessageView) One() protopacket.Option[protopacket.BigInt] {
+	return r.r.One()
+}
+
+// Two gets the field `two`, if it is present.
+func (r refBigIntMessageView) Two() protopacket.Option[protopacket.ListView[protopacket.BigInt]] {
+	return protopacket.MapOption(r.r.Two(), func(v0 protopacket.ListRef[protopacket.BigInt]) protopacket.ListView[protopacket.BigInt] {
+		return v0
+	})
+}
+
+// Three gets the field `three`, if it is present.
+func (r refBigIntMessageView) Three() protopacket.Option[protopacket.MapView[protopacket.BigInt, string]] {
+	return protopacket.MapOption(r.r.Three(), func(v0 protopacket.MapRef[protopacket.BigInt, string]) protopacket.MapView[protopacket.BigInt, string] {
+		return v0
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refBigIntMessageView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refBigIntMessageView) Decode() BigIntMessage {
+	return r.r.Decode()
 }
 
 // BigIntMessageBuilder has the fields of a [BigIntMessage], to encode the message without making one.
@@ -2237,6 +2469,11 @@ func (b *BigIntCaseBuf) Ref() BigIntCaseRef {
 	return BigIntCaseRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *BigIntCaseBuf) View() BigIntCaseView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *BigIntCaseBuf) Decode() BigIntCase {
 	return b.Ref().Decode()
@@ -2270,6 +2507,99 @@ func (b *BigIntCaseBuf) SetList(v []protopacket.BigInt) error {
 	}
 	b.b = set
 	return nil
+}
+
+// BigIntCaseView is a shared read-only view of a [BigIntCase], its ref or its buf.
+type BigIntCaseView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Value_ gets the value of the case `Value`, if it is the case.
+	Value_() (protopacket.BigInt, bool)
+
+	// List gets the value of the case `List`, if it is the case.
+	List() (protopacket.ListView[protopacket.BigInt], bool)
+
+	// Decode decodes or returns the variant.
+	Decode() BigIntCase
+}
+
+// BigIntCaseViewOf gets a shared view of the variant.
+func BigIntCaseViewOf(v BigIntCase) BigIntCaseView {
+	return nativeBigIntCaseView{v: v}
+}
+
+// nativeBigIntCaseView views a native [BigIntCase] as a [BigIntCaseView].
+type nativeBigIntCaseView struct {
+	v BigIntCase
+}
+
+// Tag gets the tag number of the case.
+func (n nativeBigIntCaseView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *BigIntCaseValue:
+		return 1
+	case *BigIntCaseList:
+		return 2
+	case *BigIntCaseUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Value_ gets the value of the case `Value`, if it is the case.
+func (n nativeBigIntCaseView) Value_() (value protopacket.BigInt, ok bool) {
+	if c, ok := n.v.(*BigIntCaseValue); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// List gets the value of the case `List`, if it is the case.
+func (n nativeBigIntCaseView) List() (value protopacket.ListView[protopacket.BigInt], ok bool) {
+	if c, ok := n.v.(*BigIntCaseList); ok {
+		return protopacket.SliceListView(c.Value), true
+	}
+	return value, false
+}
+
+// Decode returns the variant.
+func (n nativeBigIntCaseView) Decode() BigIntCase {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r BigIntCaseRef) View() BigIntCaseView {
+	return refBigIntCaseView{r: r}
+}
+
+// refBigIntCaseView adapts [BigIntCaseRef] to [BigIntCaseView].
+type refBigIntCaseView struct {
+	r BigIntCaseRef
+}
+
+// Tag gets the tag number of the case.
+func (r refBigIntCaseView) Tag() uint16 {
+	return r.r.Tag()
+}
+
+// Value_ gets the value of the case `Value`, if it is the case.
+func (r refBigIntCaseView) Value_() (value protopacket.BigInt, ok bool) {
+	return r.r.Value_()
+}
+
+// List gets the value of the case `List`, if it is the case.
+func (r refBigIntCaseView) List() (value protopacket.ListView[protopacket.BigInt], ok bool) {
+	if v, ok := r.r.List(); ok {
+		return v, true
+	}
+	return value, false
+}
+
+// Decode decodes the variant.
+func (r refBigIntCaseView) Decode() BigIntCase {
+	return r.r.Decode()
 }
 
 // BigIntCaseBuilder is a case of a [BigIntCase] or its builder, to encode the variant without making one.

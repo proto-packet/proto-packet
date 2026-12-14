@@ -41,6 +41,11 @@ public sealed partial class VariantFields : global::System.IEquatable<global::Pr
     global::ProtoPacket.Test.Variants.Shapes.IShapeView? global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Two => Two;
     byte global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView.Three => Three;
 
+    global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView global::ProtoPacket.Test.Variants.Fields.IVariantFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Variants.Fields.IVariantFieldsViewMut.SetThree(byte value)
     {
         Three = value;
@@ -515,6 +520,14 @@ public sealed class VariantFieldsBuf : global::ProtoPacket.Test.Variants.Fields.
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Test.Variants.Shapes.Shape value)
@@ -574,6 +587,14 @@ public readonly struct VariantFieldsMut : global::ProtoPacket.Test.Variants.Fiel
     public global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Variants.Fields.VariantFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -674,6 +695,11 @@ public interface IVariantFieldsView
 /// </summary>
 public interface IVariantFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Variants.Fields.IVariantFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>three</c> field to the <paramref name="value"/>.
     /// </summary>

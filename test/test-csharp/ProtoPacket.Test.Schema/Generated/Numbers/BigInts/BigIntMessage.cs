@@ -46,7 +46,7 @@ public sealed partial class BigIntMessage : global::System.IEquatable<global::Pr
 
     global::System.Numerics.BigInteger? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.One => One;
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, string>>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Three => Three;
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, string>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Three => Three is { } v0 ? (global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, string>)new global::ProtoPacket.DictionaryViewMap<global::System.Numerics.BigInteger, string>(v0) : null;
 
     /// <summary>
     /// Encodes the value.
@@ -458,7 +458,7 @@ public readonly struct BigIntMessageRef : global::ProtoPacket.Test.Numbers.BigIn
 
     global::System.Numerics.BigInteger? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.One => One;
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Two => Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, string>>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Three => Three;
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, string>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Three => Three;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -515,7 +515,7 @@ public sealed class BigIntMessageBuf : global::ProtoPacket.Test.Numbers.BigInts.
 
     global::System.Numerics.BigInteger? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.One => AsRef().One;
     global::System.Collections.Generic.IReadOnlyList<global::System.Numerics.BigInteger>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Two => AsRef().Two;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, string>>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Three => AsRef().Three;
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, string>? global::ProtoPacket.Test.Numbers.BigInts.IBigIntMessageView.Three => AsRef().Three;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -756,5 +756,5 @@ public interface IBigIntMessageView
     /// <summary>
     /// A map of `bigint` keys.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::System.Numerics.BigInteger, string>>? Three { get; }
+    global::ProtoPacket.IMapView<global::System.Numerics.BigInteger, global::System.Numerics.BigInteger, string>? Three { get; }
 }

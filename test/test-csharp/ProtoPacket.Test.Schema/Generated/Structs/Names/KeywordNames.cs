@@ -23,6 +23,11 @@ public sealed partial class KeywordNames : global::System.IEquatable<global::Pro
 
     byte global::ProtoPacket.Test.Structs.Names.IKeywordNamesView.Option => Option;
 
+    global::ProtoPacket.Test.Structs.Names.IKeywordNamesView global::ProtoPacket.Test.Structs.Names.IKeywordNamesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Names.IKeywordNamesViewMut.SetOption(byte value)
     {
         Option = value;
@@ -431,6 +436,14 @@ public sealed class KeywordNamesBuf : global::ProtoPacket.Test.Structs.Names.IKe
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.IKeywordNamesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>option</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOption(byte value)
@@ -474,6 +487,14 @@ public readonly struct KeywordNamesMut : global::ProtoPacket.Test.Structs.Names.
     public global::ProtoPacket.Test.Structs.Names.KeywordNamesRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Names.KeywordNamesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Names.IKeywordNamesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -547,6 +568,11 @@ public interface IKeywordNamesView
 /// </summary>
 public interface IKeywordNamesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Names.IKeywordNamesView AsView();
+
     /// <summary>
     /// Sets the <c>option</c> field to the <paramref name="value"/>.
     /// </summary>

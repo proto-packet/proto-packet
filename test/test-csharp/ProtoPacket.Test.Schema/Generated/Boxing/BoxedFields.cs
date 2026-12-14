@@ -59,6 +59,11 @@ public sealed partial class BoxedFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyList<string>? global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Four => Four;
     global::ProtoPacket.Test.Boxing.Color global::ProtoPacket.Test.Boxing.IBoxedFieldsView.Five => Five;
 
+    global::ProtoPacket.Test.Boxing.IBoxedFieldsView global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Boxing.IBoxedFieldsViewMut.SetOne(global::ProtoPacket.Test.Boxing.Point value)
     {
         One = value;
@@ -616,6 +621,14 @@ public sealed class BoxedFieldsBuf : global::ProtoPacket.Test.Boxing.IBoxedField
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IBoxedFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Test.Boxing.Point value)
@@ -728,6 +741,14 @@ public readonly struct BoxedFieldsMut : global::ProtoPacket.Test.Boxing.IBoxedFi
     public global::ProtoPacket.Test.Boxing.BoxedFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.BoxedFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IBoxedFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -894,6 +915,11 @@ public interface IBoxedFieldsView
 /// </summary>
 public interface IBoxedFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IBoxedFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -185,6 +185,11 @@ func (b *EmptyBuf) Ref() EmptyRef {
 	return EmptyRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *EmptyBuf) View() EmptyView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *EmptyBuf) Decode() Empty {
 	return b.Ref().Decode()
@@ -198,4 +203,38 @@ func (b *EmptyBuf) MarshalBinary() ([]byte, error) {
 // AppendBinary appends the bytes.
 func (b *EmptyBuf) AppendBinary(dst []byte) ([]byte, error) {
 	return append(dst, b.b...), nil
+}
+
+// EmptyView is a shared read-only view of a [Empty], its ref or its buf.
+type EmptyView interface {
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Empty
+}
+
+// EmptyViewOf gets a shared view of the message.
+func EmptyViewOf(v *Empty) EmptyView {
+	return nativeEmptyView{v: protopacket.OrZero(v)}
+}
+
+// nativeEmptyView views a native [Empty] as a [EmptyView].
+type nativeEmptyView struct {
+	v *Empty
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeEmptyView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeEmptyView) Decode() Empty {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r EmptyRef) View() EmptyView {
+	return r
 }

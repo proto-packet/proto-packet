@@ -23,6 +23,11 @@ public sealed partial class Leaf : global::System.IEquatable<global::ProtoPacket
 
     uint global::ProtoPacket.Test.Levels.Structs.ILeafView.Value => Value;
 
+    global::ProtoPacket.Test.Levels.Structs.ILeafView global::ProtoPacket.Test.Levels.Structs.ILeafViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Levels.Structs.ILeafViewMut.SetValue(uint value)
     {
         Value = value;
@@ -431,6 +436,14 @@ public sealed class LeafBuf : global::ProtoPacket.Test.Levels.Structs.ILeafView,
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.ILeafView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(uint value)
@@ -474,6 +487,14 @@ public readonly struct LeafMut : global::ProtoPacket.Test.Levels.Structs.ILeafVi
     public global::ProtoPacket.Test.Levels.Structs.LeafRef AsRef()
     {
         return new global::ProtoPacket.Test.Levels.Structs.LeafRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.ILeafView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -547,6 +568,11 @@ public interface ILeafView
 /// </summary>
 public interface ILeafViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.ILeafView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

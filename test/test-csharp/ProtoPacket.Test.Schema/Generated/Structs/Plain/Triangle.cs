@@ -32,6 +32,11 @@ public sealed partial class Triangle : global::System.IEquatable<global::ProtoPa
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Structs.Plain.IVectorView> global::ProtoPacket.Test.Structs.Plain.ITriangleView.Corners => Corners;
     global::ProtoPacket.Test.Structs.Plain.IVectorView global::ProtoPacket.Test.Structs.Plain.ITriangleView.Normal => Normal;
 
+    global::ProtoPacket.Test.Structs.Plain.ITriangleView global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.ITriangleViewMut.SetCorners(global::ProtoPacket.Test.Structs.Plain.Vector[] value)
     {
         Corners = value;
@@ -478,6 +483,14 @@ public sealed class TriangleBuf : global::ProtoPacket.Test.Structs.Plain.ITriang
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.ITriangleView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>corners</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetCorners(global::ProtoPacket.Test.Structs.Plain.Vector[] value)
@@ -537,6 +550,14 @@ public readonly struct TriangleMut : global::ProtoPacket.Test.Structs.Plain.ITri
     public global::ProtoPacket.Test.Structs.Plain.TriangleRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.TriangleRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.ITriangleView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -638,6 +659,11 @@ public interface ITriangleView
 /// </summary>
 public interface ITriangleViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.ITriangleView AsView();
+
     /// <summary>
     /// Sets the <c>corners</c> field to the <paramref name="value"/>.
     /// </summary>

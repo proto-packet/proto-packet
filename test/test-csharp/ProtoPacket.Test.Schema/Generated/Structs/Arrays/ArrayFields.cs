@@ -86,6 +86,11 @@ public sealed partial class ArrayFields : global::System.IEquatable<global::Prot
     global::System.Collections.Generic.IReadOnlyList<string> global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Seven => Seven;
     global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>? global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView.Eight => Eight is { } v0 ? (global::System.Collections.Generic.IReadOnlyList<global::System.ReadOnlyMemory<byte>>)new global::ProtoPacket.ViewList<byte[], global::System.ReadOnlyMemory<byte>>(v0, static e1 => e1) : null;
 
+    global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsViewMut.SetOne(float[] value)
     {
         One = value;
@@ -756,6 +761,14 @@ public sealed class ArrayFieldsBuf : global::ProtoPacket.Test.Structs.Arrays.IAr
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(float[] value)
@@ -944,6 +957,14 @@ public readonly struct ArrayFieldsMut : global::ProtoPacket.Test.Structs.Arrays.
     public global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Arrays.ArrayFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -1190,6 +1211,11 @@ public interface IArrayFieldsView
 /// </summary>
 public interface IArrayFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Arrays.IArrayFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

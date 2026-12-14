@@ -190,6 +190,11 @@ func (b *ABuf) Ref() ARef {
 	return ARef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ABuf) View() AView {
+	return b.Ref().View()
+}
+
 // Decode decodes the struct.
 func (b *ABuf) Decode() A {
 	return b.Ref().Decode()
@@ -233,6 +238,11 @@ func (m AMut) Ref() ARef {
 	return ARef(m)
 }
 
+// View gets a shared read-only view of the bytes.
+func (m AMut) View() AView {
+	return m.Ref().View()
+}
+
 // SetOne sets the field `one`.
 func (m AMut) SetOne(v uint8) error {
 	e := protopacket.FieldEncoder(nil)
@@ -245,8 +255,45 @@ func (m AMut) SetOne(v uint8) error {
 	return nil
 }
 
+// AView is a shared read-only view of a [A], its ref, its buf or its mut.
+type AView interface {
+	// One gets the field `one`.
+	One() uint8
+
+	// Decode decodes or copies the struct.
+	Decode() A
+}
+
+// AViewOf gets a shared view of the struct.
+func AViewOf(v *A) AView {
+	return nativeAView{v: protopacket.OrZero(v)}
+}
+
+// nativeAView views a native [A] as a [AView].
+type nativeAView struct {
+	v *A
+}
+
+// One gets the field `one`.
+func (n nativeAView) One() uint8 {
+	return n.v.One
+}
+
+// Decode returns a copy of the struct.
+func (n nativeAView) Decode() A {
+	return *n.v
+}
+
+// View gets a shared view of the struct.
+func (r ARef) View() AView {
+	return r
+}
+
 // AViewMut sets the fixed-size fields of a [A], of its buf or of its mut.
 type AViewMut interface {
+	// View gets a shared read-only view.
+	View() AView
+
 	// SetOne sets the field `one`.
 	SetOne(v uint8) error
 }
@@ -259,6 +306,11 @@ func AViewMutOf(v *A) AViewMut {
 // nativeA sets the fields of a [A], as a [AViewMut].
 type nativeA struct {
 	v *A
+}
+
+// View gets a shared read-only view.
+func (n nativeA) View() AView {
+	return AViewOf(n.v)
 }
 
 // SetOne sets the field `one`.

@@ -372,6 +372,11 @@ func (b *ValueBuf) Ref() ValueRef {
 	return ValueRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *ValueBuf) View() ValueView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *ValueBuf) Decode() Value {
 	return b.Ref().Decode()
@@ -415,6 +420,80 @@ func (b *ValueBuf) SetUnknown() error {
 	}
 	b.b = set
 	return nil
+}
+
+// ValueView is a shared read-only view of a [Value], its ref or its buf.
+type ValueView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// None checks if it is the case `None`.
+	None() bool
+
+	// Number gets the value of the case `Number`, if it is the case.
+	Number() (uint32, bool)
+
+	// Unknown checks if it is the case `Unknown`.
+	Unknown() bool
+
+	// Decode decodes or returns the variant.
+	Decode() Value
+}
+
+// ValueViewOf gets a shared view of the variant.
+func ValueViewOf(v Value) ValueView {
+	return nativeValueView{v: v}
+}
+
+// nativeValueView views a native [Value] as a [ValueView].
+type nativeValueView struct {
+	v Value
+}
+
+// Tag gets the tag number of the case.
+func (n nativeValueView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *ValueNone:
+		return 1
+	case *ValueNumber:
+		return 2
+	case *ValueUnknown:
+		return 3
+	case *ValueUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// None checks if it is the case `None`.
+func (n nativeValueView) None() bool {
+	_, ok := n.v.(*ValueNone)
+	return ok
+}
+
+// Number gets the value of the case `Number`, if it is the case.
+func (n nativeValueView) Number() (value uint32, ok bool) {
+	if c, ok := n.v.(*ValueNumber); ok {
+		return c.Value, true
+	}
+	return value, false
+}
+
+// Unknown checks if it is the case `Unknown`.
+func (n nativeValueView) Unknown() bool {
+	_, ok := n.v.(*ValueUnknown)
+	return ok
+}
+
+// Decode returns the variant.
+func (n nativeValueView) Decode() Value {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r ValueRef) View() ValueView {
+	return r
 }
 
 // A signal, with only cases without values.
@@ -711,6 +790,11 @@ func (b *SignalBuf) Ref() SignalRef {
 	return SignalRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *SignalBuf) View() SignalView {
+	return b.Ref().View()
+}
+
 // Decode decodes the variant.
 func (b *SignalBuf) Decode() Signal {
 	return b.Ref().Decode()
@@ -744,4 +828,65 @@ func (b *SignalBuf) SetStop() error {
 	}
 	b.b = set
 	return nil
+}
+
+// SignalView is a shared read-only view of a [Signal], its ref or its buf.
+type SignalView interface {
+	// Tag gets the tag number of the case.
+	Tag() uint16
+
+	// Start checks if it is the case `Start`.
+	Start() bool
+
+	// Stop checks if it is the case `Stop`.
+	Stop() bool
+
+	// Decode decodes or returns the variant.
+	Decode() Signal
+}
+
+// SignalViewOf gets a shared view of the variant.
+func SignalViewOf(v Signal) SignalView {
+	return nativeSignalView{v: v}
+}
+
+// nativeSignalView views a native [Signal] as a [SignalView].
+type nativeSignalView struct {
+	v Signal
+}
+
+// Tag gets the tag number of the case.
+func (n nativeSignalView) Tag() uint16 {
+	switch v := n.v.(type) {
+	case *SignalStart:
+		return 1
+	case *SignalStop:
+		return 2
+	case *SignalUnrecognized:
+		return v.Tag
+	default:
+		return 0
+	}
+}
+
+// Start checks if it is the case `Start`.
+func (n nativeSignalView) Start() bool {
+	_, ok := n.v.(*SignalStart)
+	return ok
+}
+
+// Stop checks if it is the case `Stop`.
+func (n nativeSignalView) Stop() bool {
+	_, ok := n.v.(*SignalStop)
+	return ok
+}
+
+// Decode returns the variant.
+func (n nativeSignalView) Decode() Signal {
+	return n.v
+}
+
+// View gets a shared view of the variant.
+func (r SignalRef) View() SignalView {
+	return r
 }

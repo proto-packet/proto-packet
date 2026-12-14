@@ -41,6 +41,11 @@ public sealed partial class MessageFields : global::System.IEquatable<global::Pr
     global::ProtoPacket.Test.Messages.Nested.ILabelView? global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Two => Two;
     uint global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView.Three => Three;
 
+    global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView global::ProtoPacket.Test.Messages.Nested.IMessageFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Messages.Nested.IMessageFieldsViewMut.SetThree(uint value)
     {
         Three = value;
@@ -521,6 +526,14 @@ public sealed class MessageFieldsBuf : global::ProtoPacket.Test.Messages.Nested.
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(global::ProtoPacket.Test.Messages.Nested.Label value)
@@ -589,6 +602,14 @@ public readonly struct MessageFieldsMut : global::ProtoPacket.Test.Messages.Nest
     public global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Messages.Nested.MessageFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -692,6 +713,11 @@ public interface IMessageFieldsView
 /// </summary>
 public interface IMessageFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Messages.Nested.IMessageFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>three</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -32,6 +32,11 @@ public sealed partial class Fork : global::System.IEquatable<global::ProtoPacket
     uint global::ProtoPacket.Test.Boxing.IForkView.Value => Value;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IForkView>? global::ProtoPacket.Test.Boxing.IForkView.Branches => Branches;
 
+    global::ProtoPacket.Test.Boxing.IForkView global::ProtoPacket.Test.Boxing.IForkViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Boxing.IForkViewMut.SetValue(uint value)
     {
         Value = value;
@@ -481,6 +486,14 @@ public sealed class ForkBuf : global::ProtoPacket.Test.Boxing.IForkView, global:
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IForkView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(uint value)
@@ -552,6 +565,14 @@ public readonly struct ForkMut : global::ProtoPacket.Test.Boxing.IForkViewMut
     public global::ProtoPacket.Test.Boxing.ForkRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.ForkRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IForkView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -640,6 +661,11 @@ public interface IForkView
 /// </summary>
 public interface IForkViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IForkView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

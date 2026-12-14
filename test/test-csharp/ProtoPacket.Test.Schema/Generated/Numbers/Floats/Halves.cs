@@ -32,6 +32,11 @@ public sealed partial class Halves : global::System.IEquatable<global::ProtoPack
     global::System.Half global::ProtoPacket.Test.Numbers.Floats.IHalvesView.A => A;
     global::System.Half global::ProtoPacket.Test.Numbers.Floats.IHalvesView.B => B;
 
+    global::ProtoPacket.Test.Numbers.Floats.IHalvesView global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Numbers.Floats.IHalvesViewMut.SetA(global::System.Half value)
     {
         A = value;
@@ -473,6 +478,14 @@ public sealed class HalvesBuf : global::ProtoPacket.Test.Numbers.Floats.IHalvesV
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Floats.IHalvesView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>a</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetA(global::System.Half value)
@@ -524,6 +537,14 @@ public readonly struct HalvesMut : global::ProtoPacket.Test.Numbers.Floats.IHalv
     public global::ProtoPacket.Test.Numbers.Floats.HalvesRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Floats.HalvesRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Floats.IHalvesView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IHalvesView
 /// </summary>
 public interface IHalvesViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Floats.IHalvesView AsView();
+
     /// <summary>
     /// Sets the <c>a</c> field to the <paramref name="value"/>.
     /// </summary>

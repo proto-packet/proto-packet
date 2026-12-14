@@ -32,6 +32,11 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
     uint global::ProtoPacket.Test.Boxing.INodeView.Value => Value;
     global::ProtoPacket.Test.Boxing.INodeView? global::ProtoPacket.Test.Boxing.INodeView.Next => Next;
 
+    global::ProtoPacket.Test.Boxing.INodeView global::ProtoPacket.Test.Boxing.INodeViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Boxing.INodeViewMut.SetValue(uint value)
     {
         Value = value;
@@ -481,6 +486,14 @@ public sealed class NodeBuf : global::ProtoPacket.Test.Boxing.INodeView, global:
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.INodeView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(uint value)
@@ -541,6 +554,14 @@ public readonly struct NodeMut : global::ProtoPacket.Test.Boxing.INodeViewMut
     public global::ProtoPacket.Test.Boxing.NodeRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.NodeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.INodeView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -629,6 +650,11 @@ public interface INodeView
 /// </summary>
 public interface INodeViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.INodeView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

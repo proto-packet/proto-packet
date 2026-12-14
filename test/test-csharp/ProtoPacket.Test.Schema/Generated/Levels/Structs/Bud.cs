@@ -23,6 +23,11 @@ public sealed partial class Bud : global::System.IEquatable<global::ProtoPacket.
 
     global::ProtoPacket.Test.Levels.Structs.ILeafView? global::ProtoPacket.Test.Levels.Structs.IBudView.Leaf => Leaf;
 
+    global::ProtoPacket.Test.Levels.Structs.IBudView global::ProtoPacket.Test.Levels.Structs.IBudViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Levels.Structs.IBudViewMut.SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
     {
         Leaf = value;
@@ -440,6 +445,14 @@ public sealed class BudBuf : global::ProtoPacket.Test.Levels.Structs.IBudView, g
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.IBudView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetLeaf(global::ProtoPacket.Test.Levels.Structs.Leaf? value)
@@ -492,6 +505,14 @@ public readonly struct BudMut : global::ProtoPacket.Test.Levels.Structs.IBudView
     public global::ProtoPacket.Test.Levels.Structs.BudRef AsRef()
     {
         return new global::ProtoPacket.Test.Levels.Structs.BudRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Levels.Structs.IBudView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -577,6 +598,11 @@ public interface IBudView
 /// </summary>
 public interface IBudViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Levels.Structs.IBudView AsView();
+
     /// <summary>
     /// Sets the <c>leaf</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -32,6 +32,11 @@ public sealed partial class Point : global::System.IEquatable<global::ProtoPacke
     uint global::ProtoPacket.Test.Structs.Nested.IPointView.X => X;
     uint global::ProtoPacket.Test.Structs.Nested.IPointView.Y => Y;
 
+    global::ProtoPacket.Test.Structs.Nested.IPointView global::ProtoPacket.Test.Structs.Nested.IPointViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Nested.IPointViewMut.SetX(uint value)
     {
         X = value;
@@ -473,6 +478,14 @@ public sealed class PointBuf : global::ProtoPacket.Test.Structs.Nested.IPointVie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.IPointView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetX(uint value)
@@ -524,6 +537,14 @@ public readonly struct PointMut : global::ProtoPacket.Test.Structs.Nested.IPoint
     public global::ProtoPacket.Test.Structs.Nested.PointRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Nested.PointRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Nested.IPointView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IPointView
 /// </summary>
 public interface IPointViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Nested.IPointView AsView();
+
     /// <summary>
     /// Sets the <c>x</c> field to the <paramref name="value"/>.
     /// </summary>

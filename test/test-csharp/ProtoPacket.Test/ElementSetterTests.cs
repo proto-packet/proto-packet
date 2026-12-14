@@ -388,6 +388,10 @@ public class ElementSetterTests
         Type mut = SchemaTypes.Form(type, "Mut");
         foreach (MethodInfo setter in view.GetMethods())
         {
+            if (setter.Name == "AsView")
+            {
+                continue;
+            }
             bool isElement = setter.GetParameters().Length == 2;
             PropertyInfo property = type.GetProperty(isElement ? setter.Name[3..^2] : setter.Name[3..])!;
             foreach (byte[] first in encodings)

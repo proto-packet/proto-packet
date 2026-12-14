@@ -32,6 +32,11 @@ public sealed partial class Quads : global::System.IEquatable<global::ProtoPacke
     global::ProtoPacket.Float128 global::ProtoPacket.Test.Numbers.Floats.IQuadsView.A => A;
     global::ProtoPacket.Float128 global::ProtoPacket.Test.Numbers.Floats.IQuadsView.B => B;
 
+    global::ProtoPacket.Test.Numbers.Floats.IQuadsView global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Numbers.Floats.IQuadsViewMut.SetA(global::ProtoPacket.Float128 value)
     {
         A = value;
@@ -473,6 +478,14 @@ public sealed class QuadsBuf : global::ProtoPacket.Test.Numbers.Floats.IQuadsVie
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Floats.IQuadsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>a</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetA(global::ProtoPacket.Float128 value)
@@ -524,6 +537,14 @@ public readonly struct QuadsMut : global::ProtoPacket.Test.Numbers.Floats.IQuads
     public global::ProtoPacket.Test.Numbers.Floats.QuadsRef AsRef()
     {
         return new global::ProtoPacket.Test.Numbers.Floats.QuadsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Numbers.Floats.IQuadsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IQuadsView
 /// </summary>
 public interface IQuadsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Numbers.Floats.IQuadsView AsView();
+
     /// <summary>
     /// Sets the <c>a</c> field to the <paramref name="value"/>.
     /// </summary>

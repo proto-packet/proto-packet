@@ -32,6 +32,11 @@ public sealed partial class FloatFields : global::System.IEquatable<global::Prot
     float global::ProtoPacket.Test.Structs.Fields.IFloatFieldsView.One => One;
     double global::ProtoPacket.Test.Structs.Fields.IFloatFieldsView.Two => Two;
 
+    global::ProtoPacket.Test.Structs.Fields.IFloatFieldsView global::ProtoPacket.Test.Structs.Fields.IFloatFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Fields.IFloatFieldsViewMut.SetOne(float value)
     {
         One = value;
@@ -473,6 +478,14 @@ public sealed class FloatFieldsBuf : global::ProtoPacket.Test.Structs.Fields.IFl
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.IFloatFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(float value)
@@ -524,6 +537,14 @@ public readonly struct FloatFieldsMut : global::ProtoPacket.Test.Structs.Fields.
     public global::ProtoPacket.Test.Structs.Fields.FloatFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Fields.FloatFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Fields.IFloatFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IFloatFieldsView
 /// </summary>
 public interface IFloatFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Fields.IFloatFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

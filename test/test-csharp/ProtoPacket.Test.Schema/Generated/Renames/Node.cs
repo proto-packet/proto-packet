@@ -23,6 +23,11 @@ public sealed partial class Node : global::System.IEquatable<global::ProtoPacket
 
     byte global::ProtoPacket.Test.Renames.INodeView.Value => Value;
 
+    global::ProtoPacket.Test.Renames.INodeView global::ProtoPacket.Test.Renames.INodeViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Renames.INodeViewMut.SetValue(byte value)
     {
         Value = value;
@@ -431,6 +436,14 @@ public sealed class NodeBuf : global::ProtoPacket.Test.Renames.INodeView, global
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.INodeView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetValue(byte value)
@@ -474,6 +487,14 @@ public readonly struct NodeMut : global::ProtoPacket.Test.Renames.INodeViewMut
     public global::ProtoPacket.Test.Renames.NodeRef AsRef()
     {
         return new global::ProtoPacket.Test.Renames.NodeRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Renames.INodeView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -547,6 +568,11 @@ public interface INodeView
 /// </summary>
 public interface INodeViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Renames.INodeView AsView();
+
     /// <summary>
     /// Sets the <c>value</c> field to the <paramref name="value"/>.
     /// </summary>

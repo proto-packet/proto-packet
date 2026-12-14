@@ -48,7 +48,12 @@ public sealed partial class BitsetFields : global::System.IEquatable<global::Pro
     global::ProtoPacket.Bitset global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.One => One;
     global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Two => Two;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Three => Three;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => Four;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => new global::ProtoPacket.DictionaryViewMap<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>(Four);
+
+    global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsViewMut.AsView()
+    {
+        return this;
+    }
 
     /// <summary>
     /// Encodes the value.
@@ -429,7 +434,7 @@ public readonly struct BitsetFieldsRef : global::ProtoPacket.Test.Structs.Bitset
     global::ProtoPacket.Bitset global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.One => One;
     global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Two => Two;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Three => Three;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => Four;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => Four;
 
     /// <summary>
     /// Creates the ref of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -487,7 +492,7 @@ public sealed class BitsetFieldsBuf : global::ProtoPacket.Test.Structs.Bitsets.I
     global::ProtoPacket.Bitset global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.One => AsRef().One;
     global::ProtoPacket.Bitset? global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Two => AsRef().Two;
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Three => AsRef().Three;
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => AsRef().Four;
+    global::ProtoPacket.IMapView<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView.Four => AsRef().Four;
 
     /// <summary>
     /// Creates a buffer of a copy of the <paramref name="bytes"/>, which are validated like they are decoded.
@@ -552,6 +557,14 @@ public sealed class BitsetFieldsBuf : global::ProtoPacket.Test.Structs.Bitsets.I
     public void Encode(global::System.Buffers.IBufferWriter<byte> target)
     {
         global::ProtoPacket.Packet.Copy(_bytes, target);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView AsView()
+    {
+        return this;
     }
 
     /// <summary>
@@ -666,6 +679,14 @@ public readonly struct BitsetFieldsMut : global::ProtoPacket.Test.Structs.Bitset
     {
         return new global::ProtoPacket.Test.Structs.Bitsets.BitsetFieldsRef(_bytes);
     }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView AsView()
+    {
+        return AsRef();
+    }
 }
 
 /// <summary>
@@ -766,7 +787,7 @@ public interface IBitsetFieldsView
     /// <summary>
     /// A map of bitset keys &amp; values.
     /// </summary>
-    global::System.Collections.Generic.IReadOnlyCollection<global::System.Collections.Generic.KeyValuePair<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset>> Four { get; }
+    global::ProtoPacket.IMapView<global::ProtoPacket.Bitset, global::ProtoPacket.Bitset, global::ProtoPacket.Bitset> Four { get; }
 }
 
 /// <summary>
@@ -774,4 +795,8 @@ public interface IBitsetFieldsView
 /// </summary>
 public interface IBitsetFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Bitsets.IBitsetFieldsView AsView();
 }

@@ -32,6 +32,11 @@ public sealed partial class Weighted : global::System.IEquatable<global::ProtoPa
     uint global::ProtoPacket.Test.Structs.Plain.IWeightedView.Id => Id;
     float global::ProtoPacket.Test.Structs.Plain.IWeightedView.Weight => Weight;
 
+    global::ProtoPacket.Test.Structs.Plain.IWeightedView global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.Plain.IWeightedViewMut.SetId(uint value)
     {
         Id = value;
@@ -473,6 +478,14 @@ public sealed class WeightedBuf : global::ProtoPacket.Test.Structs.Plain.IWeight
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IWeightedView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetId(uint value)
@@ -524,6 +537,14 @@ public readonly struct WeightedMut : global::ProtoPacket.Test.Structs.Plain.IWei
     public global::ProtoPacket.Test.Structs.Plain.WeightedRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.Plain.WeightedRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.Plain.IWeightedView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -617,6 +638,11 @@ public interface IWeightedView
 /// </summary>
 public interface IWeightedViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.Plain.IWeightedView AsView();
+
     /// <summary>
     /// Sets the <c>id</c> field to the <paramref name="value"/>.
     /// </summary>

@@ -29,7 +29,11 @@ impl CSharpGenerator {
                 " The fields of a <see cref=\"{type_ident}\"/> that are set in place, which its \
                  native value, its mutable ref and its buffer have."
             ))
-            .with_access(Access::Public);
+            .with_access(Access::Public)
+            .with_signature_dec(
+                SignatureDec::from(Signature::from("AsView").with_result(names.view_path()))
+                    .with_comment(" Gets the read-only view."),
+            );
         for field in self.in_place_fields(fields, layout) {
             let mut signature: Signature = self.setter_signature(context, field);
             if field.docs().is_deprecated() {
@@ -63,7 +67,12 @@ impl CSharpGenerator {
         layout: &StructLayout,
     ) -> Vec<Function> {
         let view_mut: &str = names.view_mut_path();
-        let mut functions: Vec<Function> = Vec::default();
+        let mut functions: Vec<Function> = vec![
+            Function::from(
+                Signature::from(format!("{view_mut}.AsView")).with_result(names.view_path()),
+            )
+            .with_semi("return this"),
+        ];
         for field in self.in_place_fields(fields, layout) {
             let signature: Signature = Signature::from(format!("{view_mut}.Set{}", field.ident()))
                 .with_param(("value", field.property_type(context)));

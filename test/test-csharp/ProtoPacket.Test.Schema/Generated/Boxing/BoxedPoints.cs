@@ -23,6 +23,11 @@ public sealed partial class BoxedPoints : global::System.IEquatable<global::Prot
 
     global::System.Collections.Generic.IReadOnlyList<global::ProtoPacket.Test.Boxing.IBoxedPointView> global::ProtoPacket.Test.Boxing.IBoxedPointsView.Points => Points;
 
+    global::ProtoPacket.Test.Boxing.IBoxedPointsView global::ProtoPacket.Test.Boxing.IBoxedPointsViewMut.AsView()
+    {
+        return this;
+    }
+
     /// <summary>
     /// Encodes the value.
     /// </summary>
@@ -430,6 +435,14 @@ public sealed class BoxedPointsBuf : global::ProtoPacket.Test.Boxing.IBoxedPoint
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IBoxedPointsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>points</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetPoints(global::System.Collections.Generic.List<global::ProtoPacket.Test.Boxing.BoxedPoint> value)
@@ -483,6 +496,14 @@ public readonly struct BoxedPointsMut : global::ProtoPacket.Test.Boxing.IBoxedPo
     public global::ProtoPacket.Test.Boxing.BoxedPointsRef AsRef()
     {
         return new global::ProtoPacket.Test.Boxing.BoxedPointsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Boxing.IBoxedPointsView AsView()
+    {
+        return AsRef();
     }
 }
 
@@ -548,4 +569,8 @@ public interface IBoxedPointsView
 /// </summary>
 public interface IBoxedPointsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Boxing.IBoxedPointsView AsView();
 }

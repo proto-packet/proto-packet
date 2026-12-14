@@ -50,6 +50,11 @@ public sealed partial class GeneralFields : global::System.IEquatable<global::Pr
     global::System.Text.Rune? global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView.Three => Three;
     string? global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView.Four => Four;
 
+    global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut.AsView()
+    {
+        return this;
+    }
+
     void global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsViewMut.SetOne(bool? value)
     {
         One = value;
@@ -577,6 +582,14 @@ public sealed class GeneralFieldsBuf : global::ProtoPacket.Test.Structs.Optional
     }
 
     /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView AsView()
+    {
+        return this;
+    }
+
+    /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>
     public void SetOne(bool? value)
@@ -672,6 +685,14 @@ public readonly struct GeneralFieldsMut : global::ProtoPacket.Test.Structs.Optio
     public global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsRef AsRef()
     {
         return new global::ProtoPacket.Test.Structs.OptionalFields.GeneralFieldsRef(_bytes);
+    }
+
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    public global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView AsView()
+    {
+        return AsRef();
     }
 
     /// <summary>
@@ -822,6 +843,11 @@ public interface IGeneralFieldsView
 /// </summary>
 public interface IGeneralFieldsViewMut
 {
+    /// <summary>
+    /// Gets the read-only view.
+    /// </summary>
+    global::ProtoPacket.Test.Structs.OptionalFields.IGeneralFieldsView AsView();
+
     /// <summary>
     /// Sets the <c>one</c> field to the <paramref name="value"/>.
     /// </summary>

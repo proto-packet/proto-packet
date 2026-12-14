@@ -452,6 +452,11 @@ func (b *VineBuf) Ref() VineRef {
 	return VineRef(b.b)
 }
 
+// View gets a shared view of the bytes, until a setter changes them.
+func (b *VineBuf) View() VineView {
+	return b.Ref().View()
+}
+
 // Decode decodes the message.
 func (b *VineBuf) Decode() Vine {
 	return b.Ref().Decode()
@@ -578,6 +583,140 @@ func (b *VineBuf) SetBudsAt(i int, v structs.Bud) error {
 	}
 	b.b = set
 	return nil
+}
+
+// VineView is a shared read-only view of a [Vine], its ref or its buf.
+type VineView interface {
+	// Length gets the field `length`, if it is present.
+	Length() protopacket.Option[uint32]
+
+	// Leaf gets the field `leaf`, if it is present.
+	Leaf() protopacket.Option[structs.LeafView]
+
+	// Bud gets the field `bud`, if it is present.
+	Bud() protopacket.Option[structs.BudView]
+
+	// Buds gets the field `buds`, if it is present.
+	Buds() protopacket.Option[protopacket.ListView[structs.BudView]]
+
+	// Next gets the field `next`, if it is present.
+	Next() protopacket.Option[VineView]
+
+	// UnknownFields gets the fields of tags the schema doesn't have.
+	UnknownFields() protopacket.UnknownFields
+
+	// Decode decodes or copies the message.
+	Decode() Vine
+}
+
+// VineViewOf gets a shared view of the message.
+func VineViewOf(v *Vine) VineView {
+	return nativeVineView{v: protopacket.OrZero(v)}
+}
+
+// nativeVineView views a native [Vine] as a [VineView].
+type nativeVineView struct {
+	v *Vine
+}
+
+// Length gets the field `length`, if it is present.
+func (n nativeVineView) Length() protopacket.Option[uint32] {
+	return n.v.Length
+}
+
+// Leaf gets the field `leaf`, if it is present.
+func (n nativeVineView) Leaf() protopacket.Option[structs.LeafView] {
+	return protopacket.MapOption(n.v.Leaf, func(v0 structs.Leaf) structs.LeafView {
+		return structs.LeafViewOf(&v0)
+	})
+}
+
+// Bud gets the field `bud`, if it is present.
+func (n nativeVineView) Bud() protopacket.Option[structs.BudView] {
+	return protopacket.MapOption(n.v.Bud, func(v0 structs.Bud) structs.BudView {
+		return structs.BudViewOf(&v0)
+	})
+}
+
+// Buds gets the field `buds`, if it is present.
+func (n nativeVineView) Buds() protopacket.Option[protopacket.ListView[structs.BudView]] {
+	return protopacket.MapOption(n.v.Buds, func(v0 []structs.Bud) protopacket.ListView[structs.BudView] {
+		return protopacket.MappedSliceView(v0, func(v1 structs.Bud) structs.BudView {
+			return structs.BudViewOf(&v1)
+		})
+	})
+}
+
+// Next gets the field `next`, if it is present.
+func (n nativeVineView) Next() protopacket.Option[VineView] {
+	return protopacket.MapOptionPointer(n.v.Next, func(v0 Vine) VineView {
+		return VineViewOf(&v0)
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (n nativeVineView) UnknownFields() protopacket.UnknownFields {
+	return n.v.UnknownFields
+}
+
+// Decode returns a copy of the message.
+func (n nativeVineView) Decode() Vine {
+	return *n.v
+}
+
+// View gets a shared view of the message.
+func (r VineRef) View() VineView {
+	return refVineView{r: r}
+}
+
+// refVineView adapts [VineRef] to [VineView].
+type refVineView struct {
+	r VineRef
+}
+
+// Length gets the field `length`, if it is present.
+func (r refVineView) Length() protopacket.Option[uint32] {
+	return r.r.Length()
+}
+
+// Leaf gets the field `leaf`, if it is present.
+func (r refVineView) Leaf() protopacket.Option[structs.LeafView] {
+	return protopacket.MapOption(r.r.Leaf(), func(v0 structs.LeafRef) structs.LeafView {
+		return v0.View()
+	})
+}
+
+// Bud gets the field `bud`, if it is present.
+func (r refVineView) Bud() protopacket.Option[structs.BudView] {
+	return protopacket.MapOption(r.r.Bud(), func(v0 structs.BudRef) structs.BudView {
+		return v0.View()
+	})
+}
+
+// Buds gets the field `buds`, if it is present.
+func (r refVineView) Buds() protopacket.Option[protopacket.ListView[structs.BudView]] {
+	return protopacket.MapOption(r.r.Buds(), func(v0 protopacket.ListRef[structs.BudRef]) protopacket.ListView[structs.BudView] {
+		return protopacket.MappedListView(v0, func(v1 structs.BudRef) structs.BudView {
+			return v1.View()
+		})
+	})
+}
+
+// Next gets the field `next`, if it is present.
+func (r refVineView) Next() protopacket.Option[VineView] {
+	return protopacket.MapOption(r.r.Next(), func(v0 VineRef) VineView {
+		return v0.View()
+	})
+}
+
+// UnknownFields gets the fields of tags the schema doesn't have.
+func (r refVineView) UnknownFields() protopacket.UnknownFields {
+	return r.r.UnknownFields()
+}
+
+// Decode decodes the message.
+func (r refVineView) Decode() Vine {
+	return r.r.Decode()
 }
 
 // VineBuilder has the fields of a [Vine], to encode the message without making one.
