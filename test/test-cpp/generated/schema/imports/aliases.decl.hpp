@@ -90,6 +90,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class AliasesView;
+
     friend class proto_packet::Result<AliasesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -168,6 +170,47 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Aliases`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class AliasesView {
+public:
+    /// Creates a view of the `value`.
+    AliasesView(const Aliases& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    AliasesView(AliasesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    AliasesView(const AliasesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Aliases`.
+    Aliases decode() const;
+
+    /// An imported struct.
+    std::optional<::structs::empty::EmptyView> empty_struct() const noexcept;
+
+    /// An imported message, by its alias.
+    std::optional<::messages::empty::EmptyView> empty_message() const noexcept;
+
+    /// An imported struct.
+    std::optional<::structs::nested::PointView> point() const noexcept;
+
+    /// An imported struct with the name of another, by its alias.
+    std::optional<::boxing::PointView> boxing_point() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Aliases* native_ = nullptr;
+    AliasesRef encoded_;
+};
+
 /// The fields of a `Aliases` to encode, whose values can be borrowed.
 struct AliasesBuilder {
     /// An imported struct.
@@ -192,6 +235,7 @@ template <>
 struct Type<::imports::Aliases> : MessageTraits {
     using Value = ::imports::Aliases;
     using Ref = ::imports::AliasesRef;
+    using View = ::imports::AliasesView;
     using Builder = ::imports::AliasesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -208,6 +252,11 @@ struct Type<::imports::Aliases> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::imports::AliasesBuilder> {
+    using type = ::imports::Aliases;
 };
 
 } // namespace proto_packet::codec

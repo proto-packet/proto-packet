@@ -90,6 +90,41 @@ inline void BoxedMessageBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
 }
 
+inline BoxedMessage BoxedMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::boxing::PointView> BoxedMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(encoded_.one());
+}
+
+inline std::optional<std::span<const std::uint8_t, 2>> BoxedMessageView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 2>>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 2>>>>(encoded_.two());
+}
+
+inline std::optional<std::optional<::boxing::PointView>> BoxedMessageView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>>(encoded_.three());
+}
+
+inline proto_packet::UnknownFieldsView BoxedMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

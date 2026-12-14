@@ -78,6 +78,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class VariantMessageView;
+
     friend class proto_packet::Result<VariantMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -161,6 +163,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `VariantMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class VariantMessageView {
+public:
+    /// Creates a view of the `value`.
+    VariantMessageView(const VariantMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    VariantMessageView(VariantMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    VariantMessageView(const VariantMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `VariantMessage`.
+    VariantMessage decode() const;
+
+    /// A variant field.
+    std::optional<::variants::shapes::ShapeView> one() const noexcept;
+
+    /// A list of variants.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::variants::shapes::Shape>>> two() const noexcept;
+
+    /// A map of variant keys & values.
+    std::optional<proto_packet::MapView<proto_packet::codec::Type<::variants::shapes::Shape>, proto_packet::codec::Type<::variants::shapes::Shape>>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const VariantMessage* native_ = nullptr;
+    VariantMessageRef encoded_;
+};
+
 /// The fields of a `VariantMessage` to encode, whose values can be borrowed.
 struct VariantMessageBuilder {
     /// A variant field.
@@ -182,6 +222,7 @@ template <>
 struct Type<::variants::fields::VariantMessage> : MessageTraits {
     using Value = ::variants::fields::VariantMessage;
     using Ref = ::variants::fields::VariantMessageRef;
+    using View = ::variants::fields::VariantMessageView;
     using Builder = ::variants::fields::VariantMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -198,6 +239,11 @@ struct Type<::variants::fields::VariantMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::fields::VariantMessageBuilder> {
+    using type = ::variants::fields::VariantMessage;
 };
 
 } // namespace proto_packet::codec

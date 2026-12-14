@@ -72,6 +72,8 @@ public:
     std::uint32_t three() const noexcept;
 
 private:
+    friend class MessageFieldsView;
+
     friend class proto_packet::Result<MessageFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -179,6 +181,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `MessageFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class MessageFieldsView {
+public:
+    /// Creates a view of the `value`.
+    MessageFieldsView(const MessageFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    MessageFieldsView(MessageFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    MessageFieldsView(const MessageFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    MessageFieldsView(MessageFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `MessageFields`.
+    MessageFields decode() const;
+
+    /// A message field.
+    ::messages::nested::LabelView one() const noexcept;
+
+    /// An optional message field.
+    std::optional<::messages::nested::LabelView> two() const noexcept;
+
+    /// A fixed-size field, after the message fields.
+    std::uint32_t three() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const MessageFields* native_ = nullptr;
+    MessageFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `MessageFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class MessageFieldsViewMut {
@@ -194,6 +235,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     MessageFieldsViewMut(MessageFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    MessageFieldsView as_view() const noexcept {
+        return native_ != nullptr ? MessageFieldsView(*native_) : MessageFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `three` field.
     proto_packet::Error set_three(std::uint32_t value);
@@ -224,6 +270,7 @@ template <>
 struct Type<::messages::nested::MessageFields> : Traits {
     using Value = ::messages::nested::MessageFields;
     using Ref = ::messages::nested::MessageFieldsRef;
+    using View = ::messages::nested::MessageFieldsView;
     using Builder = ::messages::nested::MessageFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -237,6 +284,11 @@ struct Type<::messages::nested::MessageFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::nested::MessageFieldsBuilder> {
+    using type = ::messages::nested::MessageFields;
 };
 
 } // namespace proto_packet::codec

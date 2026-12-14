@@ -149,6 +149,48 @@ proto_packet::Error TimeOfDayFieldsBuf::set_five_at(std::size_t index, const S& 
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(proto_packet::codec::TailField(encoded_, 33, 2, 1), index, value);
 }
 
+inline TimeOfDayFields TimeOfDayFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::TimeOfDay TimeOfDayFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::TimeOfDayCodec>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.one());
+}
+
+inline std::optional<proto_packet::TimeOfDay> TimeOfDayFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::TimeOfDayCodec>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::TimeOfDayCodec>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::TimeOfDayCodec> TimeOfDayFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::TimeOfDayCodec>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::TimeOfDayCodec>>(encoded_.three());
+}
+
+inline proto_packet::ListView<proto_packet::codec::TimeOfDayCodec> TimeOfDayFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::TimeOfDayCodec, 2>>(encoded_.four());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::time_of_day::Hours>> TimeOfDayFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::time_of_day::Hours>>>(encoded_.five());
+}
+
 inline proto_packet::Error TimeOfDayFieldsViewMut::set_one(proto_packet::TimeOfDay value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::TimeOfDayCodec>(native_->one, value);

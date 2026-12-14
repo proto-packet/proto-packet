@@ -52,6 +52,8 @@ public:
     proto_packet::Bytes value_bytes() const noexcept;
 
 private:
+    friend class EmptyView;
+
     friend class proto_packet::Result<EmptyRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -102,6 +104,35 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Empty`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class EmptyView {
+public:
+    /// Creates a view of the `value`.
+    EmptyView(const Empty& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EmptyView(EmptyRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EmptyView(const EmptyBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Empty`.
+    Empty decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Empty* native_ = nullptr;
+    EmptyRef encoded_;
+};
+
 } // namespace variants::shapes
 
 namespace proto_packet::codec {
@@ -111,6 +142,7 @@ template <>
 struct Type<::variants::shapes::Empty> : VariantTraits {
     using Value = ::variants::shapes::Empty;
     using Ref = ::variants::shapes::EmptyRef;
+    using View = ::variants::shapes::EmptyView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

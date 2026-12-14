@@ -8,9 +8,11 @@ namespace structs::keys {
 
 struct Labeled;
 class LabeledRef;
+class LabeledView;
 struct LabeledBuilder;
 struct Pair;
 class PairRef;
+class PairView;
 class KeyOrderBuf;
 
 /// A struct with maps of the keys whose order isn't the order of their bytes.
@@ -138,6 +140,8 @@ public:
     proto_packet::MapRef<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8> labeled() const noexcept;
 
 private:
+    friend class KeyOrderView;
+
     friend class proto_packet::Result<KeyOrderRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -336,6 +340,66 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `KeyOrder`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class KeyOrderView {
+public:
+    /// Creates a view of the `value`.
+    KeyOrderView(const KeyOrder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    KeyOrderView(KeyOrderRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    KeyOrderView(const KeyOrderBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    KeyOrderView(KeyOrderMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `KeyOrder`.
+    KeyOrder decode() const;
+
+    /// Signed integers, by number.
+    proto_packet::MapView<proto_packet::codec::I32, proto_packet::codec::U8> signed_() const noexcept;
+
+    /// Chars, by number.
+    proto_packet::MapView<proto_packet::codec::Char, proto_packet::codec::U8> chars() const noexcept;
+
+    /// Floats, by number with the NaN last.
+    proto_packet::MapView<proto_packet::codec::F32, proto_packet::codec::U8> floats() const noexcept;
+
+    /// Dates, by number.
+    proto_packet::MapView<proto_packet::codec::DateCodec, proto_packet::codec::U8> dates() const noexcept;
+
+    /// UUIDs, by bytes.
+    proto_packet::MapView<proto_packet::codec::UuidCodec, proto_packet::codec::U8> ids() const noexcept;
+
+    /// Lists, by the elements, with a list after the lists it extends.
+    proto_packet::MapView<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8> lists() const noexcept;
+
+    /// Arrays, by the elements.
+    proto_packet::MapView<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8> arrays() const noexcept;
+
+    /// Maps, by the entries, with a map after the maps it extends.
+    proto_packet::MapView<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8> maps() const noexcept;
+
+    /// Structs with an optional field.
+    proto_packet::MapView<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8> pairs() const noexcept;
+
+    /// Structs with a message field.
+    proto_packet::MapView<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8> labeled() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const KeyOrder* native_ = nullptr;
+    KeyOrderRef encoded_;
+};
+
 /// The fixed-size fields of a `KeyOrder`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class KeyOrderViewMut {
@@ -352,8 +416,13 @@ public:
     KeyOrderViewMut(KeyOrderBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    KeyOrderView as_view() const noexcept {
+        return native_ != nullptr ? KeyOrderView(*native_) : KeyOrderView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] KeyOrder* native_ = nullptr;
+    KeyOrder* native_ = nullptr;
     KeyOrderMut encoded_;
 };
 
@@ -399,6 +468,7 @@ template <>
 struct Type<::structs::keys::KeyOrder> : Traits {
     using Value = ::structs::keys::KeyOrder;
     using Ref = ::structs::keys::KeyOrderRef;
+    using View = ::structs::keys::KeyOrderView;
     using Builder = ::structs::keys::KeyOrderBuilder;
 
     static constexpr bool takes_levels = false;
@@ -412,6 +482,11 @@ struct Type<::structs::keys::KeyOrder> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::keys::KeyOrderBuilder> {
+    using type = ::structs::keys::KeyOrder;
 };
 
 } // namespace proto_packet::codec

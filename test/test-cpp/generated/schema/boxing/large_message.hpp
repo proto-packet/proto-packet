@@ -60,6 +60,27 @@ inline proto_packet::Error LargeMessageBuf::set_large_at(std::size_t index, std:
     return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(proto_packet::codec::MessageField(encoded_, 1), index, value);
 }
 
+inline LargeMessage LargeMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::span<const std::uint8_t, 4194304>> LargeMessageView::large() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>>(native_->large);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>>(encoded_.large());
+}
+
+inline proto_packet::UnknownFieldsView LargeMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

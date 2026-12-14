@@ -8,6 +8,7 @@ namespace messages::collections {
 
 struct Entry;
 class EntryRef;
+class EntryView;
 struct EntryBuilder;
 class CollectionsBuf;
 
@@ -142,6 +143,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class CollectionsView;
+
     friend class proto_packet::Result<CollectionsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -307,6 +310,65 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Collections`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class CollectionsView {
+public:
+    /// Creates a view of the `value`.
+    CollectionsView(const Collections& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    CollectionsView(CollectionsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    CollectionsView(const CollectionsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Collections`.
+    Collections decode() const;
+
+    /// A list of fixed-size elements.
+    std::optional<proto_packet::ListView<proto_packet::codec::U32>> one() const noexcept;
+
+    /// A list of variable-size elements.
+    std::optional<proto_packet::ListView<proto_packet::codec::String>> two() const noexcept;
+
+    /// A list of messages.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::messages::collections::Entry>>> three() const noexcept;
+
+    /// An array of fixed-size elements.
+    std::optional<proto_packet::ListView<proto_packet::codec::U16>> four() const noexcept;
+
+    /// An array of `bool` elements.
+    std::optional<proto_packet::ListView<proto_packet::codec::Bool>> five() const noexcept;
+
+    /// An array of variable-size elements.
+    std::optional<proto_packet::ListView<proto_packet::codec::String>> six() const noexcept;
+
+    /// A map.
+    std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U32>> seven() const noexcept;
+
+    /// A map of message keys & values.
+    std::optional<proto_packet::MapView<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>> eight() const noexcept;
+
+    /// A boxed array of messages.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::messages::collections::Entry>>> nine() const noexcept;
+
+    /// A set of messages.
+    std::optional<proto_packet::SetView<proto_packet::codec::Type<::messages::collections::Entry>>> ten() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Collections* native_ = nullptr;
+    CollectionsRef encoded_;
+};
+
 /// The fields of a `Collections` to encode, whose values can be borrowed.
 struct CollectionsBuilder {
     /// A list of fixed-size elements.
@@ -349,6 +411,7 @@ template <>
 struct Type<::messages::collections::Collections> : MessageTraits {
     using Value = ::messages::collections::Collections;
     using Ref = ::messages::collections::CollectionsRef;
+    using View = ::messages::collections::CollectionsView;
     using Builder = ::messages::collections::CollectionsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -365,6 +428,11 @@ struct Type<::messages::collections::Collections> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::collections::CollectionsBuilder> {
+    using type = ::messages::collections::Collections;
 };
 
 } // namespace proto_packet::codec

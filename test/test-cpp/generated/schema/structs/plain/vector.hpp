@@ -91,6 +91,34 @@ inline proto_packet::Error VectorBuf::set_z(float value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F32>(encoded_, 8, value);
 }
 
+inline Vector VectorView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline float VectorView::x() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F32>(native_->x);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F32>(encoded_.x());
+}
+
+inline float VectorView::y() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F32>(native_->y);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F32>(encoded_.y());
+}
+
+inline float VectorView::z() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F32>(native_->z);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F32>(encoded_.z());
+}
+
 inline proto_packet::Error VectorViewMut::set_x(float value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->x, value);

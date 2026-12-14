@@ -233,6 +233,62 @@ inline void BranchBuf::clear_next() {
     proto_packet::codec::clear_entry(encoded_, 24, 3, 2, 23, 16U);
 }
 
+inline Branch BranchView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::levels::structs::LeafView> BranchView::leaf() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(native_->leaf);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(encoded_.leaf());
+}
+
+inline std::optional<::levels::structs::TwigView> BranchView::twig() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Twig>>>(native_->twig);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Twig>>>(encoded_.twig());
+}
+
+inline std::optional<::levels::structs::BudView> BranchView::bud() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Bud>>>(native_->bud);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_.bud());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>>> BranchView::pair() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>>(native_->pair);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::Type<::levels::structs::Bud>, 2>>>(encoded_.pair());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>> BranchView::buds() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(native_->buds);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_.buds());
+}
+
+inline proto_packet::MapView<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>> BranchView::labels() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(native_->labels);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_.labels());
+}
+
+inline std::optional<::levels::structs::BranchView> BranchView::next() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::structs::Branch>>>>(native_->next);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::structs::Branch>>>>(encoded_.next());
+}
+
 template <typename S>
 proto_packet::Error BranchViewMut::set_leaf(const S& value) {
     if (native_ != nullptr) {

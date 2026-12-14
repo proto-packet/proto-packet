@@ -94,6 +94,34 @@ inline proto_packet::Error MessageFieldsBuf::set_three(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
 }
 
+inline MessageFields MessageFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::messages::nested::LabelView MessageFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::messages::nested::Label>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::messages::nested::Label>>(encoded_.one());
+}
+
+inline std::optional<::messages::nested::LabelView> MessageFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::messages::nested::Label>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::messages::nested::Label>>>(encoded_.two());
+}
+
+inline std::uint32_t MessageFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.three());
+}
+
 inline proto_packet::Error MessageFieldsViewMut::set_three(std::uint32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->three, value);

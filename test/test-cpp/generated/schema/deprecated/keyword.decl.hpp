@@ -52,6 +52,8 @@ public:
     bool deprecated() const noexcept;
 
 private:
+    friend class KeywordView;
+
     friend class proto_packet::Result<KeywordRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Keyword`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class KeywordView {
+public:
+    /// Creates a view of the `value`.
+    KeywordView(const Keyword& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    KeywordView(KeywordRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    KeywordView(const KeywordBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    KeywordView(KeywordMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Keyword`.
+    Keyword decode() const;
+
+    /// The field.
+    bool deprecated() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Keyword* native_ = nullptr;
+    KeywordRef encoded_;
+};
+
 /// The fixed-size fields of a `Keyword`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class KeywordViewMut {
@@ -163,6 +198,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     KeywordViewMut(KeywordBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    KeywordView as_view() const noexcept {
+        return native_ != nullptr ? KeywordView(*native_) : KeywordView(encoded_.as_ref());
+    }
 
     /// Sets the `deprecated` field.
     proto_packet::Error set_deprecated(bool value);
@@ -181,6 +221,7 @@ template <>
 struct Type<::deprecated::Keyword> : FixedTraits<1> {
     using Value = ::deprecated::Keyword;
     using Ref = ::deprecated::KeywordRef;
+    using View = ::deprecated::KeywordView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

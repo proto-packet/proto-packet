@@ -87,6 +87,41 @@ inline proto_packet::Error FloatMessageBuf::set_three_at(std::size_t index, prot
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::F128>>(proto_packet::codec::MessageField(encoded_, 3), index, value);
 }
 
+inline FloatMessage FloatMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::Float16> FloatMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F16>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F16>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::Float128> FloatMessageView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F128>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F128>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::F128>> FloatMessageView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::F128>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::F128>>>(encoded_.three());
+}
+
+inline proto_packet::UnknownFieldsView FloatMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace numbers::floats
 
 namespace proto_packet::codec {

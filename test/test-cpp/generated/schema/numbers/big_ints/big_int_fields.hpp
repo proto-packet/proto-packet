@@ -150,6 +150,55 @@ inline proto_packet::Result<bool> BigIntFieldsBuf::remove_six_entry(proto_packet
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec>>(proto_packet::codec::TailField(encoded_, 1, 6, 5), key);
 }
 
+inline BigIntFields BigIntFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::BigIntRef BigIntFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::BigIntCodec>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::BigIntCodec>(encoded_.one());
+}
+
+inline std::optional<proto_packet::BigIntRef> BigIntFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::BigIntCodec>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::BigIntCodec>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::BigIntCodec> BigIntFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>(encoded_.three());
+}
+
+inline proto_packet::ListView<proto_packet::codec::BigIntCodec> BigIntFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::BigIntCodec, 2>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::BigIntCodec, 2>>(encoded_.four());
+}
+
+inline proto_packet::SetView<proto_packet::codec::BigIntCodec> BigIntFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::BigIntCodec>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::BigIntCodec>>(encoded_.five());
+}
+
+inline proto_packet::MapView<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec> BigIntFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec>>(encoded_.six());
+}
+
 } // namespace numbers::big_ints
 
 namespace proto_packet::codec {

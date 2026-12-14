@@ -81,6 +81,27 @@ proto_packet::Error PotBuf::set_buds_at(std::size_t index, const S& value) {
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(proto_packet::codec::TailField(encoded_, 5, 1, 0), index, value);
 }
 
+inline Pot PotView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::levels::structs::BudView PotView::bud() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::levels::structs::Bud>>(native_->bud);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::levels::structs::Bud>>(encoded_.bud());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>> PotView::buds() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(native_->buds);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_.buds());
+}
+
 template <typename S>
 proto_packet::Error PotViewMut::set_bud(const S& value) {
     if (native_ != nullptr) {

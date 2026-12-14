@@ -98,6 +98,77 @@ inline proto_packet::Error FunctionNamesBuf::set_view(std::uint8_t value) {
     return proto_packet::codec::set_case<proto_packet::codec::U8>(encoded_, 4, value);
 }
 
+inline FunctionNames FunctionNamesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t FunctionNamesView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            case 3: {
+                return 4;
+            }
+            default: {
+                const auto* const unknown = std::get_if<4>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::as_bytes() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U8>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.as_bytes());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::as_ref() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U8>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.as_ref());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::as_variant() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<2>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U8>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.as_variant());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::as_view() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<3>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U8>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.as_view());
+}
+
 } // namespace variants::names
 
 namespace proto_packet::codec {

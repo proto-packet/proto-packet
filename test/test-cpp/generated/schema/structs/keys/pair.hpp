@@ -86,6 +86,27 @@ inline proto_packet::Error PairBuf::set_second(std::uint16_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U16>(encoded_, 1, value);
 }
 
+inline Pair PairView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint8_t> PairView::first() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->first);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.first());
+}
+
+inline std::uint16_t PairView::second() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U16>(native_->second);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U16>(encoded_.second());
+}
+
 inline proto_packet::Error PairViewMut::set_first(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->first, value);

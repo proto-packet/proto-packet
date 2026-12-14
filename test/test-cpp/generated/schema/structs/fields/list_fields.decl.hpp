@@ -70,6 +70,8 @@ public:
     proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8> three() const noexcept;
 
 private:
+    friend class ListFieldsView;
+
     friend class proto_packet::Result<ListFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -188,6 +190,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ListFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ListFieldsView {
+public:
+    /// Creates a view of the `value`.
+    ListFieldsView(const ListFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ListFieldsView(ListFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ListFieldsView(const ListFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ListFieldsView(ListFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ListFields`.
+    ListFields decode() const;
+
+    /// An array field.
+    std::span<const std::uint8_t, 3> one() const noexcept;
+
+    /// A list field.
+    proto_packet::Bytes two() const noexcept;
+
+    /// A map field.
+    proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U8> three() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ListFields* native_ = nullptr;
+    ListFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `ListFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ListFieldsViewMut {
@@ -203,6 +244,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ListFieldsViewMut(ListFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ListFieldsView as_view() const noexcept {
+        return native_ != nullptr ? ListFieldsView(*native_) : ListFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(std::span<const std::uint8_t, 3> value);
@@ -236,6 +282,7 @@ template <>
 struct Type<::structs::fields::ListFields> : Traits {
     using Value = ::structs::fields::ListFields;
     using Ref = ::structs::fields::ListFieldsRef;
+    using View = ::structs::fields::ListFieldsView;
     using Builder = ::structs::fields::ListFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -249,6 +296,11 @@ struct Type<::structs::fields::ListFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::fields::ListFieldsBuilder> {
+    using type = ::structs::fields::ListFields;
 };
 
 } // namespace proto_packet::codec

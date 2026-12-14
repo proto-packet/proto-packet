@@ -113,6 +113,55 @@ inline proto_packet::Error VersionTwoBuf::set_notes_at(std::size_t index, std::s
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 5), index, value);
 }
 
+inline VersionTwo VersionTwoView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<bool> VersionTwoView::is_new() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Bool>>(native_->is_new);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Bool>>(encoded_.is_new());
+}
+
+inline std::optional<std::uint32_t> VersionTwoView::id() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U32>>(native_->id);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.id());
+}
+
+inline std::optional<float> VersionTwoView::score() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F32>>(native_->score);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F32>>(encoded_.score());
+}
+
+inline std::optional<std::string_view> VersionTwoView::name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.name());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::String>> VersionTwoView::notes() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::String>>>(native_->notes);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::String>>>(encoded_.notes());
+}
+
+inline proto_packet::UnknownFieldsView VersionTwoView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {

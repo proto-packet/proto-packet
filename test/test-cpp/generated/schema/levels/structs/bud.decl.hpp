@@ -54,6 +54,8 @@ public:
     std::optional<::levels::structs::LeafRef> leaf() const noexcept;
 
 private:
+    friend class BudView;
+
     friend class proto_packet::Result<BudRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -158,6 +160,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Bud`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BudView {
+public:
+    /// Creates a view of the `value`.
+    BudView(const Bud& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BudView(BudRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BudView(const BudBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BudView(BudMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Bud`.
+    Bud decode() const;
+
+    /// The leaf.
+    std::optional<::levels::structs::LeafView> leaf() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Bud* native_ = nullptr;
+    BudRef encoded_;
+};
+
 /// The fixed-size fields of a `Bud`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BudViewMut {
@@ -173,6 +208,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     BudViewMut(BudBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    BudView as_view() const noexcept {
+        return native_ != nullptr ? BudView(*native_) : BudView(encoded_.as_ref());
+    }
 
     /// Sets the `leaf` field.
     template <typename S>
@@ -195,6 +235,7 @@ template <>
 struct Type<::levels::structs::Bud> : FixedTraits<5> {
     using Value = ::levels::structs::Bud;
     using Ref = ::levels::structs::BudRef;
+    using View = ::levels::structs::BudView;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Value& value, std::uint8_t* out);

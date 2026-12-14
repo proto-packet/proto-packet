@@ -10,6 +10,7 @@ namespace app::model::defaults {
 
 struct Leaf;
 class LeafRef;
+class LeafView;
 class BoxedDefaultBuf;
 
 /// A variant whose default case boxes a leaf, after a case without a default value.
@@ -78,6 +79,8 @@ public:
     std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
 
 private:
+    friend class BoxedDefaultView;
+
     friend class proto_packet::Result<BoxedDefaultRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -136,6 +139,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BoxedDefault`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class BoxedDefaultView {
+public:
+    /// Creates a view of the `value`.
+    BoxedDefaultView(const BoxedDefault& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BoxedDefaultView(BoxedDefaultRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BoxedDefaultView(const BoxedDefaultBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `BoxedDefault`.
+    BoxedDefault decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Boxed` case, if the variant is it.
+    std::optional<::app::model::defaults::LeafView> as_boxed() const noexcept;
+
+    /// Gets the value of the `Empty` case, if the variant is it.
+    std::optional<::app::model::defaults::NeverView> as_empty() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BoxedDefault* native_ = nullptr;
+    BoxedDefaultRef encoded_;
+};
+
 /// A case of a `BoxedDefault` to encode, whose values can be borrowed.
 struct BoxedDefaultBuilder {
     /// The default case.
@@ -161,6 +199,7 @@ template <>
 struct Type<::app::model::defaults::BoxedDefault> : VariantTraits {
     using Value = ::app::model::defaults::BoxedDefault;
     using Ref = ::app::model::defaults::BoxedDefaultRef;
+    using View = ::app::model::defaults::BoxedDefaultView;
     using Builder = ::app::model::defaults::BoxedDefaultBuilder;
 
     static constexpr bool takes_levels = false;
@@ -177,6 +216,11 @@ struct Type<::app::model::defaults::BoxedDefault> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::BoxedDefaultBuilder> {
+    using type = ::app::model::defaults::BoxedDefault;
 };
 
 } // namespace proto_packet::codec

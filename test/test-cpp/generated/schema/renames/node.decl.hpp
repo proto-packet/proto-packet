@@ -52,6 +52,8 @@ public:
     std::uint8_t value() const noexcept;
 
 private:
+    friend class NodeView;
+
     friend class proto_packet::Result<NodeRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Node`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class NodeView {
+public:
+    /// Creates a view of the `value`.
+    NodeView(const Node& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NodeView(NodeRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NodeView(const NodeBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    NodeView(NodeMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Node`.
+    Node decode() const;
+
+    /// The value.
+    std::uint8_t value() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Node* native_ = nullptr;
+    NodeRef encoded_;
+};
+
 /// The fixed-size fields of a `Node`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class NodeViewMut {
@@ -163,6 +198,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     NodeViewMut(NodeBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    NodeView as_view() const noexcept {
+        return native_ != nullptr ? NodeView(*native_) : NodeView(encoded_.as_ref());
+    }
 
     /// Sets the `value` field.
     proto_packet::Error set_value(std::uint8_t value);
@@ -181,6 +221,7 @@ template <>
 struct Type<::renames::Node> : FixedTraits<1> {
     using Value = ::renames::Node;
     using Ref = ::renames::NodeRef;
+    using View = ::renames::NodeView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

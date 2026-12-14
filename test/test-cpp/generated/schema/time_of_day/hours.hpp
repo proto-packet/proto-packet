@@ -75,6 +75,27 @@ inline proto_packet::Error HoursBuf::set_closes(proto_packet::TimeOfDay value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::TimeOfDayCodec>(encoded_, 8, value);
 }
 
+inline Hours HoursView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::TimeOfDay HoursView::opens() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::TimeOfDayCodec>(native_->opens);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.opens());
+}
+
+inline proto_packet::TimeOfDay HoursView::closes() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::TimeOfDayCodec>(native_->closes);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::TimeOfDayCodec>(encoded_.closes());
+}
+
 inline proto_packet::Error HoursViewMut::set_opens(proto_packet::TimeOfDay value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::TimeOfDayCodec>(native_->opens, value);

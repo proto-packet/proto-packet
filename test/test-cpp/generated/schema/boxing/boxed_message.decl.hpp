@@ -8,6 +8,7 @@ namespace boxing {
 
 struct Point;
 class PointRef;
+class PointView;
 class BoxedMessageBuf;
 
 /// A message with boxed fields.
@@ -78,6 +79,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class BoxedMessageView;
+
     friend class proto_packet::Result<BoxedMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -151,6 +154,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BoxedMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class BoxedMessageView {
+public:
+    /// Creates a view of the `value`.
+    BoxedMessageView(const BoxedMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BoxedMessageView(BoxedMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BoxedMessageView(const BoxedMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `BoxedMessage`.
+    BoxedMessage decode() const;
+
+    /// A boxed struct field.
+    std::optional<::boxing::PointView> one() const noexcept;
+
+    /// A boxed array field.
+    std::optional<std::span<const std::uint8_t, 2>> two() const noexcept;
+
+    /// A boxed optional field.
+    std::optional<std::optional<::boxing::PointView>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BoxedMessage* native_ = nullptr;
+    BoxedMessageRef encoded_;
+};
+
 /// The fields of a `BoxedMessage` to encode, whose values can be borrowed.
 struct BoxedMessageBuilder {
     /// A boxed struct field.
@@ -172,6 +213,7 @@ template <>
 struct Type<::boxing::BoxedMessage> : MessageTraits {
     using Value = ::boxing::BoxedMessage;
     using Ref = ::boxing::BoxedMessageRef;
+    using View = ::boxing::BoxedMessageView;
     using Builder = ::boxing::BoxedMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -188,6 +230,11 @@ struct Type<::boxing::BoxedMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::BoxedMessageBuilder> {
+    using type = ::boxing::BoxedMessage;
 };
 
 } // namespace proto_packet::codec

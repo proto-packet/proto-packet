@@ -63,6 +63,20 @@ proto_packet::Error NodeLinkBuf::set_node(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::renames::Node>>(encoded_, 0, value);
 }
 
+inline NodeLink NodeLinkView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::renames::NodeView NodeLinkView::node() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::renames::Node>>(native_->node);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::renames::Node>>(encoded_.node());
+}
+
 template <typename S>
 proto_packet::Error NodeLinkViewMut::set_node(const S& value) {
     if (native_ != nullptr) {

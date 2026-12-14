@@ -52,6 +52,8 @@ public:
     proto_packet::Bytes value_bytes() const noexcept;
 
 private:
+    friend class NeverView;
+
     friend class proto_packet::Result<NeverRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -102,6 +104,35 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Never`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class NeverView {
+public:
+    /// Creates a view of the `value`.
+    NeverView(const Never& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NeverView(NeverRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NeverView(const NeverBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Never`.
+    Never decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Never* native_ = nullptr;
+    NeverRef encoded_;
+};
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {
@@ -111,6 +142,7 @@ template <>
 struct Type<::app::model::defaults::Never> : VariantTraits {
     using Value = ::app::model::defaults::Never;
     using Ref = ::app::model::defaults::NeverRef;
+    using View = ::app::model::defaults::NeverView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

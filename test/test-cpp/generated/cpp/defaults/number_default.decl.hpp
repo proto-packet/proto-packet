@@ -8,6 +8,7 @@ namespace app::model::defaults {
 
 struct Leaf;
 class LeafRef;
+class LeafView;
 class NumberDefaultBuf;
 
 /// A variant whose first case is its default case, with a case of a map of leaves.
@@ -76,6 +77,8 @@ public:
     std::optional<proto_packet::MapRef<proto_packet::codec::U8, proto_packet::codec::Type<::app::model::defaults::Leaf>>> as_leaves() const noexcept;
 
 private:
+    friend class NumberDefaultView;
+
     friend class proto_packet::Result<NumberDefaultRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -133,6 +136,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `NumberDefault`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class NumberDefaultView {
+public:
+    /// Creates a view of the `value`.
+    NumberDefaultView(const NumberDefault& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NumberDefaultView(NumberDefaultRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NumberDefaultView(const NumberDefaultBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `NumberDefault`.
+    NumberDefault decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::uint32_t> as_number() const noexcept;
+
+    /// Gets the value of the `Leaves` case, if the variant is it.
+    std::optional<proto_packet::MapView<proto_packet::codec::U8, proto_packet::codec::Type<::app::model::defaults::Leaf>>> as_leaves() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const NumberDefault* native_ = nullptr;
+    NumberDefaultRef encoded_;
+};
+
 /// A case of a `NumberDefault` to encode, whose values can be borrowed.
 struct NumberDefaultBuilder {
     /// The default case.
@@ -158,6 +196,7 @@ template <>
 struct Type<::app::model::defaults::NumberDefault> : VariantTraits {
     using Value = ::app::model::defaults::NumberDefault;
     using Ref = ::app::model::defaults::NumberDefaultRef;
+    using View = ::app::model::defaults::NumberDefaultView;
     using Builder = ::app::model::defaults::NumberDefaultBuilder;
 
     static constexpr bool takes_levels = false;
@@ -174,6 +213,11 @@ struct Type<::app::model::defaults::NumberDefault> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::NumberDefaultBuilder> {
+    using type = ::app::model::defaults::NumberDefault;
 };
 
 } // namespace proto_packet::codec

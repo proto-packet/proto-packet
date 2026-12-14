@@ -97,6 +97,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class VineView;
+
     friend class proto_packet::Result<VineRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -185,6 +187,50 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Vine`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class VineView {
+public:
+    /// Creates a view of the `value`.
+    VineView(const Vine& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    VineView(VineRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    VineView(const VineBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Vine`.
+    Vine decode() const;
+
+    /// A number, which has no levels.
+    std::optional<std::uint32_t> length() const noexcept;
+
+    /// A struct of one level.
+    std::optional<::levels::structs::LeafView> leaf() const noexcept;
+
+    /// A struct of one or two levels.
+    std::optional<::levels::structs::BudView> bud() const noexcept;
+
+    /// A list of structs of one or two levels.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>>> buds() const noexcept;
+
+    /// The next vine.
+    std::optional<::levels::messages::VineView> next() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Vine* native_ = nullptr;
+    VineRef encoded_;
+};
+
 /// The fields of a `Vine` to encode, whose values can be borrowed.
 struct VineBuilder {
     /// A number, which has no levels.
@@ -212,6 +258,7 @@ template <>
 struct Type<::levels::messages::Vine> : MessageTraits {
     using Value = ::levels::messages::Vine;
     using Ref = ::levels::messages::VineRef;
+    using View = ::levels::messages::VineView;
     using Builder = ::levels::messages::VineBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
@@ -225,6 +272,11 @@ struct Type<::levels::messages::Vine> : MessageTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::levels::messages::VineBuilder> {
+    using type = ::levels::messages::Vine;
 };
 
 } // namespace proto_packet::codec

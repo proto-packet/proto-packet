@@ -61,6 +61,8 @@ public:
     std::uint8_t clear_name() const noexcept;
 
 private:
+    friend class ClearNamesView;
+
     friend class proto_packet::Result<ClearNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ClearNames`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ClearNamesView {
+public:
+    /// Creates a view of the `value`.
+    ClearNamesView(const ClearNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ClearNamesView(ClearNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ClearNamesView(const ClearNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ClearNamesView(ClearNamesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ClearNames`.
+    ClearNames decode() const;
+
+    /// A field without a clear function, since it isn't optional.
+    std::uint8_t name() const noexcept;
+
+    /// A field named like the clear function of `name`.
+    std::uint8_t clear_name() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ClearNames* native_ = nullptr;
+    ClearNamesRef encoded_;
+};
+
 /// The fixed-size fields of a `ClearNames`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ClearNamesViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ClearNamesViewMut(ClearNamesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ClearNamesView as_view() const noexcept {
+        return native_ != nullptr ? ClearNamesView(*native_) : ClearNamesView(encoded_.as_ref());
+    }
 
     /// Sets the `name` field.
     proto_packet::Error set_name(std::uint8_t value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::names::ClearNames> : FixedTraits<2> {
     using Value = ::structs::names::ClearNames;
     using Ref = ::structs::names::ClearNamesRef;
+    using View = ::structs::names::ClearNamesView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

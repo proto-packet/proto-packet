@@ -8,6 +8,7 @@ namespace app::model::defaults {
 
 struct Sum;
 class SumRef;
+class SumView;
 struct SumBuilder;
 class ExprBuf;
 
@@ -77,6 +78,8 @@ public:
     std::optional<::app::model::defaults::SumRef> as_add() const noexcept;
 
 private:
+    friend class ExprView;
+
     friend class proto_packet::Result<ExprRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -134,6 +137,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Expr`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ExprView {
+public:
+    /// Creates a view of the `value`.
+    ExprView(const Expr& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ExprView(ExprRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ExprView(const ExprBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Expr`.
+    Expr decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::int64_t> as_number() const noexcept;
+
+    /// Gets the value of the `Add` case, if the variant is it.
+    std::optional<::app::model::defaults::SumView> as_add() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Expr* native_ = nullptr;
+    ExprRef encoded_;
+};
+
 /// A case of a `Expr` to encode, whose values can be borrowed.
 struct ExprBuilder {
     /// The default case.
@@ -159,6 +197,7 @@ template <>
 struct Type<::app::model::defaults::Expr> : VariantTraits {
     using Value = ::app::model::defaults::Expr;
     using Ref = ::app::model::defaults::ExprRef;
+    using View = ::app::model::defaults::ExprView;
     using Builder = ::app::model::defaults::ExprBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
@@ -172,6 +211,11 @@ struct Type<::app::model::defaults::Expr> : VariantTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::ExprBuilder> {
+    using type = ::app::model::defaults::Expr;
 };
 
 } // namespace proto_packet::codec

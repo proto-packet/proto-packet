@@ -56,6 +56,27 @@ inline void TimeOfDayMessageBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline TimeOfDayMessage TimeOfDayMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::TimeOfDay> TimeOfDayMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::TimeOfDayCodec>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::TimeOfDayCodec>>(encoded_.one());
+}
+
+inline proto_packet::UnknownFieldsView TimeOfDayMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace time_of_day
 
 namespace proto_packet::codec {

@@ -118,6 +118,55 @@ inline void NamedFieldsBuf::clear_five() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline NamedFields NamedFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::structs::nested::PointView> NamedFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.one());
+}
+
+inline std::optional<::structs::types::SpecialTypesView> NamedFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_.two());
+}
+
+inline std::optional<::messages::nested::LabelView> NamedFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::messages::nested::Label>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::messages::nested::Label>>>(encoded_.three());
+}
+
+inline std::optional<::structs::empty::EmptyView> NamedFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::empty::Empty>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_.four());
+}
+
+inline std::optional<::messages::nested::NamedFieldsView> NamedFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::messages::nested::NamedFields>>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::messages::nested::NamedFields>>>>(encoded_.five());
+}
+
+inline proto_packet::UnknownFieldsView NamedFieldsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::nested
 
 namespace proto_packet::codec {

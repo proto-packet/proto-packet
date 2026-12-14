@@ -52,6 +52,8 @@ public:
     std::uint8_t one() const noexcept;
 
 private:
+    friend class AView;
+
     friend class proto_packet::Result<ARef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `A`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class AView {
+public:
+    /// Creates a view of the `value`.
+    AView(const A& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    AView(ARef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    AView(const ABuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    AView(AMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// A field.
+    std::uint8_t one() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const A* native_ = nullptr;
+    ARef encoded_;
+};
+
 /// The fixed-size fields of a `A`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class AViewMut {
@@ -163,6 +198,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     AViewMut(ABuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    AView as_view() const noexcept {
+        return native_ != nullptr ? AView(*native_) : AView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(std::uint8_t value);
@@ -181,6 +221,7 @@ template <>
 struct Type<::generic_names::structs::A> : FixedTraits<1> {
     using Value = ::generic_names::structs::A;
     using Ref = ::generic_names::structs::ARef;
+    using View = ::generic_names::structs::AView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -43,6 +43,20 @@ inline Empty EmptyBuf::decode() const {
     return as_ref().decode();
 }
 
+inline Empty EmptyView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::UnknownFieldsView EmptyView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::empty
 
 namespace proto_packet::codec {

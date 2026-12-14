@@ -82,6 +82,8 @@ public:
     std::optional<proto_packet::ListRef<proto_packet::codec::Enum<::enums::colors::Level>>> four() const noexcept;
 
 private:
+    friend class EnumCollectionsView;
+
     friend class proto_packet::Result<EnumCollectionsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -223,6 +225,48 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `EnumCollections`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class EnumCollectionsView {
+public:
+    /// Creates a view of the `value`.
+    EnumCollectionsView(const EnumCollections& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EnumCollectionsView(EnumCollectionsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EnumCollectionsView(const EnumCollectionsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    EnumCollectionsView(EnumCollectionsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `EnumCollections`.
+    EnumCollections decode() const;
+
+    /// A list of enums.
+    proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>> one() const noexcept;
+
+    /// An array of enums.
+    proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>> two() const noexcept;
+
+    /// A map of enum keys & values.
+    proto_packet::MapView<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>> three() const noexcept;
+
+    /// An optional array of enums.
+    std::optional<proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Level>>> four() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const EnumCollections* native_ = nullptr;
+    EnumCollectionsRef encoded_;
+};
+
 /// The fixed-size fields of a `EnumCollections`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class EnumCollectionsViewMut {
@@ -238,6 +282,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     EnumCollectionsViewMut(EnumCollectionsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    EnumCollectionsView as_view() const noexcept {
+        return native_ != nullptr ? EnumCollectionsView(*native_) : EnumCollectionsView(encoded_.as_ref());
+    }
 
     /// Sets the `two` field.
     template <typename S>
@@ -285,6 +334,7 @@ template <>
 struct Type<::enums::fields::EnumCollections> : Traits {
     using Value = ::enums::fields::EnumCollections;
     using Ref = ::enums::fields::EnumCollectionsRef;
+    using View = ::enums::fields::EnumCollectionsView;
     using Builder = ::enums::fields::EnumCollectionsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -298,6 +348,11 @@ struct Type<::enums::fields::EnumCollections> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::enums::fields::EnumCollectionsBuilder> {
+    using type = ::enums::fields::EnumCollections;
 };
 
 } // namespace proto_packet::codec

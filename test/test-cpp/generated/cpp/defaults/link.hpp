@@ -58,6 +58,20 @@ proto_packet::Error LinkBuf::set_rest(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Type<::app::model::defaults::Chain>>(encoded_, 0, 1, 0, value);
 }
 
+inline Link LinkView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::app::model::defaults::ChainView LinkView::rest() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Chain>>(native_->rest);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::app::model::defaults::Chain>>(encoded_.rest());
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

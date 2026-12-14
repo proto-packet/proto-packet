@@ -63,6 +63,8 @@ public:
     ::structs::plain::VectorRef normal() const noexcept;
 
 private:
+    friend class TriangleView;
+
     friend class proto_packet::Result<TriangleRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -177,6 +179,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Triangle`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TriangleView {
+public:
+    /// Creates a view of the `value`.
+    TriangleView(const Triangle& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TriangleView(TriangleRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TriangleView(const TriangleBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TriangleView(TriangleMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Triangle`.
+    Triangle decode() const;
+
+    /// The corners.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Vector>> corners() const noexcept;
+
+    /// The normal.
+    ::structs::plain::VectorView normal() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Triangle* native_ = nullptr;
+    TriangleRef encoded_;
+};
+
 /// The fixed-size fields of a `Triangle`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TriangleViewMut {
@@ -192,6 +230,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     TriangleViewMut(TriangleBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    TriangleView as_view() const noexcept {
+        return native_ != nullptr ? TriangleView(*native_) : TriangleView(encoded_.as_ref());
+    }
 
     /// Sets the `corners` field.
     template <typename S>
@@ -219,6 +262,7 @@ template <>
 struct Type<::structs::plain::Triangle> : FixedTraits<48> {
     using Value = ::structs::plain::Triangle;
     using Ref = ::structs::plain::TriangleRef;
+    using View = ::structs::plain::TriangleView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 2;

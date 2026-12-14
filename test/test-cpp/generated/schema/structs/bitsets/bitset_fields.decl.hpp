@@ -79,6 +79,8 @@ public:
     proto_packet::MapRef<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec> four() const noexcept;
 
 private:
+    friend class BitsetFieldsView;
+
     friend class proto_packet::Result<BitsetFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -200,6 +202,48 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BitsetFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BitsetFieldsView {
+public:
+    /// Creates a view of the `value`.
+    BitsetFieldsView(const BitsetFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BitsetFieldsView(BitsetFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BitsetFieldsView(const BitsetFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BitsetFieldsView(BitsetFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `BitsetFields`.
+    BitsetFields decode() const;
+
+    /// A bitset field.
+    proto_packet::ListView<proto_packet::codec::Bool> one() const noexcept;
+
+    /// An optional bitset field.
+    std::optional<proto_packet::ListView<proto_packet::codec::Bool>> two() const noexcept;
+
+    /// A list of bitsets.
+    proto_packet::ListView<proto_packet::codec::BitsetCodec> three() const noexcept;
+
+    /// A map of bitset keys & values.
+    proto_packet::MapView<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec> four() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BitsetFields* native_ = nullptr;
+    BitsetFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `BitsetFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BitsetFieldsViewMut {
@@ -216,8 +260,13 @@ public:
     BitsetFieldsViewMut(BitsetFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    BitsetFieldsView as_view() const noexcept {
+        return native_ != nullptr ? BitsetFieldsView(*native_) : BitsetFieldsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] BitsetFields* native_ = nullptr;
+    BitsetFields* native_ = nullptr;
     BitsetFieldsMut encoded_;
 };
 
@@ -245,6 +294,7 @@ template <>
 struct Type<::structs::bitsets::BitsetFields> : Traits {
     using Value = ::structs::bitsets::BitsetFields;
     using Ref = ::structs::bitsets::BitsetFieldsRef;
+    using View = ::structs::bitsets::BitsetFieldsView;
     using Builder = ::structs::bitsets::BitsetFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -258,6 +308,11 @@ struct Type<::structs::bitsets::BitsetFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::bitsets::BitsetFieldsBuilder> {
+    using type = ::structs::bitsets::BitsetFields;
 };
 
 } // namespace proto_packet::codec

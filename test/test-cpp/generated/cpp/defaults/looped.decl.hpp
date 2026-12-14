@@ -54,6 +54,8 @@ public:
     ::app::model::defaults::LoopedListRef list() const noexcept;
 
 private:
+    friend class LoopedView;
+
     friend class proto_packet::Result<LoopedRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Looped`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class LoopedView {
+public:
+    /// Creates a view of the `value`.
+    LoopedView(const Looped& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LoopedView(LoopedRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LoopedView(const LoopedBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    LoopedView(LoopedMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Looped`.
+    Looped decode() const;
+
+    /// The list.
+    ::app::model::defaults::LoopedListView list() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Looped* native_ = nullptr;
+    LoopedRef encoded_;
+};
+
 /// The fixed-size fields of a `Looped`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class LoopedViewMut {
@@ -164,8 +199,13 @@ public:
     LoopedViewMut(LoopedBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    LoopedView as_view() const noexcept {
+        return native_ != nullptr ? LoopedView(*native_) : LoopedView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] Looped* native_ = nullptr;
+    Looped* native_ = nullptr;
     LoopedMut encoded_;
 };
 
@@ -184,6 +224,7 @@ template <>
 struct Type<::app::model::defaults::Looped> : Traits {
     using Value = ::app::model::defaults::Looped;
     using Ref = ::app::model::defaults::LoopedRef;
+    using View = ::app::model::defaults::LoopedView;
     using Builder = ::app::model::defaults::LoopedBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -194,6 +235,11 @@ struct Type<::app::model::defaults::Looped> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::LoopedBuilder> {
+    using type = ::app::model::defaults::Looped;
 };
 
 } // namespace proto_packet::codec

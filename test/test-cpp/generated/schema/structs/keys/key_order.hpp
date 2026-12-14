@@ -264,6 +264,83 @@ proto_packet::Result<bool> KeyOrderBuf::remove_labeled_entry(const K& key) {
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 0, 10, 9), key);
 }
 
+inline KeyOrder KeyOrderView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::MapView<proto_packet::codec::I32, proto_packet::codec::U8> KeyOrderView::signed_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(native_->signed_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::I32, proto_packet::codec::U8>>(encoded_.signed_());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Char, proto_packet::codec::U8> KeyOrderView::chars() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(native_->chars);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Char, proto_packet::codec::U8>>(encoded_.chars());
+}
+
+inline proto_packet::MapView<proto_packet::codec::F32, proto_packet::codec::U8> KeyOrderView::floats() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(native_->floats);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::F32, proto_packet::codec::U8>>(encoded_.floats());
+}
+
+inline proto_packet::MapView<proto_packet::codec::DateCodec, proto_packet::codec::U8> KeyOrderView::dates() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(native_->dates);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::DateCodec, proto_packet::codec::U8>>(encoded_.dates());
+}
+
+inline proto_packet::MapView<proto_packet::codec::UuidCodec, proto_packet::codec::U8> KeyOrderView::ids() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(native_->ids);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::U8>>(encoded_.ids());
+}
+
+inline proto_packet::MapView<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8> KeyOrderView::lists() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(native_->lists);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::U8>>(encoded_.lists());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8> KeyOrderView::arrays() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(native_->arrays);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Array<proto_packet::codec::U16, 2>, proto_packet::codec::U8>>(encoded_.arrays());
+}
+
+inline proto_packet::MapView<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8> KeyOrderView::maps() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(native_->maps);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::U8>, proto_packet::codec::U8>>(encoded_.maps());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8> KeyOrderView::pairs() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(native_->pairs);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Pair>, proto_packet::codec::U8>>(encoded_.pairs());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8> KeyOrderView::labeled() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(native_->labeled);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::keys::Labeled>, proto_packet::codec::U8>>(encoded_.labeled());
+}
+
 } // namespace structs::keys
 
 namespace proto_packet::codec {

@@ -107,6 +107,41 @@ inline proto_packet::Error KeywordsBuf::set_assert(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 3, value);
 }
 
+inline Keywords KeywordsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t KeywordsView::class_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->class_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.class_());
+}
+
+inline std::uint8_t KeywordsView::int_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->int_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.int_());
+}
+
+inline std::uint8_t KeywordsView::std_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->std_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.std_());
+}
+
+inline std::uint8_t KeywordsView::assert_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->assert_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.assert_());
+}
+
 inline proto_packet::Error KeywordsViewMut::set_class(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->class_, value);

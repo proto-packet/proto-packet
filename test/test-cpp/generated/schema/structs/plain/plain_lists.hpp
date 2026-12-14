@@ -192,6 +192,69 @@ inline proto_packet::Error PlainListsBuf::set_eight_at(std::size_t index, char32
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Char>>(proto_packet::codec::TailField(encoded_, 0, 8, 7), index, value);
 }
 
+inline PlainLists PlainListsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::nested::Point>> PlainListsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.one());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Vector>> PlainListsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Vector>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Vector>>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Triangle>> PlainListsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Triangle>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Triangle>>>(encoded_.three());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Weighted>> PlainListsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Weighted>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Weighted>>>(encoded_.four());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Glyph>> PlainListsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Glyph>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Glyph>>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Padded>> PlainListsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Padded>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::plain::Padded>>>(encoded_.six());
+}
+
+inline proto_packet::ListView<proto_packet::codec::F64> PlainListsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::F64>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::F64>>(encoded_.seven());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Char> PlainListsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Char>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Char>>(encoded_.eight());
+}
+
 } // namespace structs::plain
 
 namespace proto_packet::codec {

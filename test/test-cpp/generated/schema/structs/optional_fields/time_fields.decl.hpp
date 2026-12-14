@@ -88,6 +88,8 @@ public:
     std::optional<proto_packet::Duration> five() const noexcept;
 
 private:
+    friend class TimeFieldsView;
+
     friend class proto_packet::Result<TimeFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -238,6 +240,51 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `TimeFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TimeFieldsView {
+public:
+    /// Creates a view of the `value`.
+    TimeFieldsView(const TimeFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TimeFieldsView(TimeFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TimeFieldsView(const TimeFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TimeFieldsView(TimeFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// An optional `nanotime` field.
+    std::optional<proto_packet::Nanotime> one() const noexcept;
+
+    /// An optional `microtime` field.
+    std::optional<proto_packet::Microtime> two() const noexcept;
+
+    /// An optional `millitime` field.
+    std::optional<proto_packet::Millitime> three() const noexcept;
+
+    /// An optional `date` field.
+    std::optional<proto_packet::Date> four() const noexcept;
+
+    /// An optional `duration` field.
+    std::optional<proto_packet::Duration> five() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const TimeFields* native_ = nullptr;
+    TimeFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `TimeFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TimeFieldsViewMut {
@@ -253,6 +300,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     TimeFieldsViewMut(TimeFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    TimeFieldsView as_view() const noexcept {
+        return native_ != nullptr ? TimeFieldsView(*native_) : TimeFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(proto_packet::Nanotime value);
@@ -298,6 +350,7 @@ template <>
 struct Type<::structs::optional_fields::TimeFields> : FixedTraits<37> {
     using Value = ::structs::optional_fields::TimeFields;
     using Ref = ::structs::optional_fields::TimeFieldsRef;
+    using View = ::structs::optional_fields::TimeFieldsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

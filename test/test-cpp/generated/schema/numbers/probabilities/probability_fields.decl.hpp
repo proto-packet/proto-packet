@@ -8,6 +8,7 @@ namespace numbers::probabilities {
 
 struct Odds;
 class OddsRef;
+class OddsView;
 class ProbabilityFieldsBuf;
 
 /// A struct with probability fields of each kind.
@@ -117,6 +118,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::numbers::probabilities::Odds>> eight() const noexcept;
 
 private:
+    friend class ProbabilityFieldsView;
+
     friend class proto_packet::Result<ProbabilityFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -276,6 +279,60 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ProbabilityFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ProbabilityFieldsView {
+public:
+    /// Creates a view of the `value`.
+    ProbabilityFieldsView(const ProbabilityFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ProbabilityFieldsView(ProbabilityFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ProbabilityFieldsView(const ProbabilityFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ProbabilityFieldsView(ProbabilityFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ProbabilityFields`.
+    ProbabilityFields decode() const;
+
+    /// A `p8` field.
+    proto_packet::Probability8 one() const noexcept;
+
+    /// A `p16` field.
+    proto_packet::Probability16 two() const noexcept;
+
+    /// A `p32` field.
+    proto_packet::Probability32 three() const noexcept;
+
+    /// An optional `p8` field.
+    std::optional<proto_packet::Probability8> four() const noexcept;
+
+    /// A list of `p32` values.
+    proto_packet::ListView<proto_packet::codec::P32> five() const noexcept;
+
+    /// An array of `p16` values.
+    proto_packet::ListView<proto_packet::codec::P16> six() const noexcept;
+
+    /// A map of `p8` keys & `p32` values.
+    proto_packet::MapView<proto_packet::codec::P8, proto_packet::codec::P32> seven() const noexcept;
+
+    /// A list of plain structs of probabilities.
+    proto_packet::ListView<proto_packet::codec::Type<::numbers::probabilities::Odds>> eight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ProbabilityFields* native_ = nullptr;
+    ProbabilityFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `ProbabilityFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ProbabilityFieldsViewMut {
@@ -291,6 +348,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ProbabilityFieldsViewMut(ProbabilityFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ProbabilityFieldsView as_view() const noexcept {
+        return native_ != nullptr ? ProbabilityFieldsView(*native_) : ProbabilityFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(proto_packet::Probability8 value);
@@ -355,6 +417,7 @@ template <>
 struct Type<::numbers::probabilities::ProbabilityFields> : Traits {
     using Value = ::numbers::probabilities::ProbabilityFields;
     using Ref = ::numbers::probabilities::ProbabilityFieldsRef;
+    using View = ::numbers::probabilities::ProbabilityFieldsView;
     using Builder = ::numbers::probabilities::ProbabilityFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -368,6 +431,11 @@ struct Type<::numbers::probabilities::ProbabilityFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::probabilities::ProbabilityFieldsBuilder> {
+    using type = ::numbers::probabilities::ProbabilityFields;
 };
 
 } // namespace proto_packet::codec

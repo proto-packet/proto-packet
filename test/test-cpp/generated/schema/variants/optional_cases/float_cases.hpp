@@ -76,6 +76,51 @@ inline proto_packet::Error FloatCasesBuf::set_two(std::optional<double> value) {
     return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::F64>>(encoded_, 2, value);
 }
 
+inline FloatCases FloatCasesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t FloatCasesView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::optional<float>> FloatCasesView::as_one() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F32>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::F32>>>(encoded_.as_one());
+}
+
+inline std::optional<std::optional<double>> FloatCasesView::as_two() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F64>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::F64>>>(encoded_.as_two());
+}
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {

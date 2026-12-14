@@ -120,6 +120,55 @@ inline void VineBuf::clear_next() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline Vine VineView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint32_t> VineView::length() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U32>>(native_->length);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.length());
+}
+
+inline std::optional<::levels::structs::LeafView> VineView::leaf() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(native_->leaf);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(encoded_.leaf());
+}
+
+inline std::optional<::levels::structs::BudView> VineView::bud() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Bud>>>(native_->bud);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_.bud());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>>> VineView::buds() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>>(native_->buds);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>>(encoded_.buds());
+}
+
+inline std::optional<::levels::messages::VineView> VineView::next() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::messages::Vine>>>>(native_->next);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::messages::Vine>>>>(encoded_.next());
+}
+
+inline proto_packet::UnknownFieldsView VineView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace levels::messages
 
 namespace proto_packet::codec {

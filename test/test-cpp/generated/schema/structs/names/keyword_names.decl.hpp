@@ -52,6 +52,8 @@ public:
     std::uint8_t option() const noexcept;
 
 private:
+    friend class KeywordNamesView;
+
     friend class proto_packet::Result<KeywordNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `KeywordNames`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class KeywordNamesView {
+public:
+    /// Creates a view of the `value`.
+    KeywordNamesView(const KeywordNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    KeywordNamesView(KeywordNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    KeywordNamesView(const KeywordNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    KeywordNamesView(KeywordNamesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `KeywordNames`.
+    KeywordNames decode() const;
+
+    /// A field named like the keyword of an option.
+    std::uint8_t option() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const KeywordNames* native_ = nullptr;
+    KeywordNamesRef encoded_;
+};
+
 /// The fixed-size fields of a `KeywordNames`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class KeywordNamesViewMut {
@@ -163,6 +198,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     KeywordNamesViewMut(KeywordNamesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    KeywordNamesView as_view() const noexcept {
+        return native_ != nullptr ? KeywordNamesView(*native_) : KeywordNamesView(encoded_.as_ref());
+    }
 
     /// Sets the `option` field.
     proto_packet::Error set_option(std::uint8_t value);
@@ -181,6 +221,7 @@ template <>
 struct Type<::structs::names::KeywordNames> : FixedTraits<1> {
     using Value = ::structs::names::KeywordNames;
     using Ref = ::structs::names::KeywordNamesRef;
+    using View = ::structs::names::KeywordNamesView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

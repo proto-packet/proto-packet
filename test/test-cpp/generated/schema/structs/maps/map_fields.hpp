@@ -207,6 +207,62 @@ inline proto_packet::Result<bool> MapFieldsBuf::remove_seven_entry(std::uint32_t
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 7, 6), key);
 }
 
+inline MapFields MapFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::MapView<proto_packet::codec::U32, proto_packet::codec::U64> MapFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::U64>>(encoded_.one());
+}
+
+inline proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::String> MapFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::String>>(encoded_.two());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>> MapFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_.three());
+}
+
+inline proto_packet::MapView<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>> MapFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>>>(encoded_.four());
+}
+
+inline proto_packet::MapView<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>> MapFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>>>(encoded_.five());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>> MapFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>>>(encoded_.six());
+}
+
+inline proto_packet::MapView<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>> MapFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_.seven());
+}
+
 } // namespace structs::maps
 
 namespace proto_packet::codec {

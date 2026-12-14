@@ -8,6 +8,7 @@ namespace structs::empty {
 
 struct Empty;
 class EmptyRef;
+class EmptyView;
 
 } // namespace structs::empty
 
@@ -15,6 +16,7 @@ namespace structs::nested {
 
 struct Point;
 class PointRef;
+class PointView;
 
 } // namespace structs::nested
 
@@ -22,6 +24,7 @@ namespace structs::types {
 
 struct SpecialTypes;
 class SpecialTypesRef;
+class SpecialTypesView;
 struct SpecialTypesBuilder;
 
 } // namespace structs::types
@@ -128,6 +131,8 @@ public:
     proto_packet::MapRef<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>> seven() const noexcept;
 
 private:
+    friend class MapFieldsView;
+
     friend class proto_packet::Result<MapFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -297,6 +302,57 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `MapFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class MapFieldsView {
+public:
+    /// Creates a view of the `value`.
+    MapFieldsView(const MapFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    MapFieldsView(MapFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    MapFieldsView(const MapFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    MapFieldsView(MapFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `MapFields`.
+    MapFields decode() const;
+
+    /// A map of fixed-size keys & values.
+    proto_packet::MapView<proto_packet::codec::U32, proto_packet::codec::U64> one() const noexcept;
+
+    /// A map of variable-size keys & values.
+    proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::String> two() const noexcept;
+
+    /// A map of struct keys & values.
+    proto_packet::MapView<proto_packet::codec::Type<::structs::nested::Point>, proto_packet::codec::Type<::structs::types::SpecialTypes>> three() const noexcept;
+
+    /// A map of lists.
+    proto_packet::MapView<proto_packet::codec::List<proto_packet::codec::U8>, proto_packet::codec::List<proto_packet::codec::String>> four() const noexcept;
+
+    /// A map of maps.
+    proto_packet::MapView<proto_packet::codec::U8, proto_packet::codec::MapCodec<proto_packet::codec::U8, proto_packet::codec::Bool>> five() const noexcept;
+
+    /// An optional map.
+    std::optional<proto_packet::MapView<proto_packet::codec::UuidCodec, proto_packet::codec::Array<proto_packet::codec::F32, 2>>> six() const noexcept;
+
+    /// A map of values of no size.
+    proto_packet::MapView<proto_packet::codec::U32, proto_packet::codec::Type<::structs::empty::Empty>> seven() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const MapFields* native_ = nullptr;
+    MapFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `MapFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class MapFieldsViewMut {
@@ -313,8 +369,13 @@ public:
     MapFieldsViewMut(MapFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    MapFieldsView as_view() const noexcept {
+        return native_ != nullptr ? MapFieldsView(*native_) : MapFieldsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] MapFields* native_ = nullptr;
+    MapFields* native_ = nullptr;
     MapFieldsMut encoded_;
 };
 
@@ -351,6 +412,7 @@ template <>
 struct Type<::structs::maps::MapFields> : Traits {
     using Value = ::structs::maps::MapFields;
     using Ref = ::structs::maps::MapFieldsRef;
+    using View = ::structs::maps::MapFieldsView;
     using Builder = ::structs::maps::MapFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -364,6 +426,11 @@ struct Type<::structs::maps::MapFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::maps::MapFieldsBuilder> {
+    using type = ::structs::maps::MapFields;
 };
 
 } // namespace proto_packet::codec

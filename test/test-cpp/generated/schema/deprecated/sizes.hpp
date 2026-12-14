@@ -94,6 +94,34 @@ inline proto_packet::Error SizesBuf::set_old_names_at(std::size_t index, std::st
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::String>>(proto_packet::codec::TailField(encoded_, 2, 1, 0), index, value);
 }
 
+inline Sizes SizesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t SizesView::width() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->width);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.width());
+}
+
+inline std::uint8_t SizesView::old_width() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->old_width);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.old_width());
+}
+
+inline proto_packet::ListView<proto_packet::codec::String> SizesView::old_names() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::String>>(native_->old_names);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::String>>(encoded_.old_names());
+}
+
 inline proto_packet::Error SizesViewMut::set_width(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->width, value);

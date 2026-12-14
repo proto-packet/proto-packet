@@ -79,6 +79,48 @@ proto_packet::Error ChainBuf::set_next(const S& value) {
     return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Link>>>(encoded_, 2, value);
 }
 
+inline Chain ChainView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t ChainView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline bool ChainView::is_end() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 0;
+    }
+    return encoded_.is_end();
+}
+
+inline std::optional<::boxing::LinkView> ChainView::as_next() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Link>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Link>>>>(encoded_.as_next());
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

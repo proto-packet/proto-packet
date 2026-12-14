@@ -110,6 +110,8 @@ public:
     std::optional<::levels::structs::BranchRef> next() const noexcept;
 
 private:
+    friend class BranchView;
+
     friend class proto_packet::Result<BranchRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -290,6 +292,57 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Branch`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BranchView {
+public:
+    /// Creates a view of the `value`.
+    BranchView(const Branch& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BranchView(BranchRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BranchView(const BranchBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BranchView(BranchMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Branch`.
+    Branch decode() const;
+
+    /// A struct of one level, in the header.
+    std::optional<::levels::structs::LeafView> leaf() const noexcept;
+
+    /// A struct of two levels, in the header.
+    std::optional<::levels::structs::TwigView> twig() const noexcept;
+
+    /// A struct of one or two levels, in the header.
+    std::optional<::levels::structs::BudView> bud() const noexcept;
+
+    /// An array of structs of one or two levels, in the header.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>>> pair() const noexcept;
+
+    /// A list of structs of one or two levels.
+    proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>> buds() const noexcept;
+
+    /// A map of structs of one or two levels.
+    proto_packet::MapView<proto_packet::codec::U8, proto_packet::codec::Type<::levels::structs::Bud>> labels() const noexcept;
+
+    /// The next branch.
+    std::optional<::levels::structs::BranchView> next() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Branch* native_ = nullptr;
+    BranchRef encoded_;
+};
+
 /// The fixed-size fields of a `Branch`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BranchViewMut {
@@ -305,6 +358,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     BranchViewMut(BranchBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    BranchView as_view() const noexcept {
+        return native_ != nullptr ? BranchView(*native_) : BranchView(encoded_.as_ref());
+    }
 
     /// Sets the `leaf` field.
     template <typename S>
@@ -376,6 +434,7 @@ template <>
 struct Type<::levels::structs::Branch> : Traits {
     using Value = ::levels::structs::Branch;
     using Ref = ::levels::structs::BranchRef;
+    using View = ::levels::structs::BranchView;
     using Builder = ::levels::structs::BranchBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -386,6 +445,11 @@ struct Type<::levels::structs::Branch> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::levels::structs::BranchBuilder> {
+    using type = ::levels::structs::Branch;
 };
 
 } // namespace proto_packet::codec

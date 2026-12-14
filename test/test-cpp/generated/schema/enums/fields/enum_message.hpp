@@ -99,6 +99,41 @@ inline proto_packet::Result<bool> EnumMessageBuf::remove_three_entry(::enums::co
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
+inline EnumMessage EnumMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::enums::colors::Color> EnumMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>>> EnumMessageView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>> EnumMessageView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>>>(encoded_.three());
+}
+
+inline proto_packet::UnknownFieldsView EnumMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace enums::fields
 
 namespace proto_packet::codec {

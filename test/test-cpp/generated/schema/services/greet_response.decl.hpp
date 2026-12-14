@@ -58,6 +58,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class GreetResponseView;
+
     friend class proto_packet::Result<GreetResponseRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -114,6 +116,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `GreetResponse`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class GreetResponseView {
+public:
+    /// Creates a view of the `value`.
+    GreetResponseView(const GreetResponse& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    GreetResponseView(GreetResponseRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    GreetResponseView(const GreetResponseBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `GreetResponse`.
+    GreetResponse decode() const;
+
+    /// The greeting.
+    std::optional<std::string_view> greeting() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const GreetResponse* native_ = nullptr;
+    GreetResponseRef encoded_;
+};
+
 /// The fields of a `GreetResponse` to encode, whose values can be borrowed.
 struct GreetResponseBuilder {
     /// The greeting.
@@ -129,6 +163,7 @@ template <>
 struct Type<::services::GreetResponse> : MessageTraits {
     using Value = ::services::GreetResponse;
     using Ref = ::services::GreetResponseRef;
+    using View = ::services::GreetResponseView;
     using Builder = ::services::GreetResponseBuilder;
 
     static constexpr bool takes_levels = false;
@@ -145,6 +180,11 @@ struct Type<::services::GreetResponse> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::services::GreetResponseBuilder> {
+    using type = ::services::GreetResponse;
 };
 
 } // namespace proto_packet::codec

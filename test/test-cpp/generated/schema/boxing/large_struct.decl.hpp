@@ -52,6 +52,8 @@ public:
     std::span<const std::uint8_t, 4194304> large() const noexcept;
 
 private:
+    friend class LargeStructView;
+
     friend class proto_packet::Result<LargeStructRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -154,6 +156,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `LargeStruct`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class LargeStructView {
+public:
+    /// Creates a view of the `value`.
+    LargeStructView(const LargeStruct& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LargeStructView(LargeStructRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LargeStructView(const LargeStructBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    LargeStructView(LargeStructMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `LargeStruct`.
+    LargeStruct decode() const;
+
+    /// An array of 4 MiB.
+    std::span<const std::uint8_t, 4194304> large() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const LargeStruct* native_ = nullptr;
+    LargeStructRef encoded_;
+};
+
 /// The fixed-size fields of a `LargeStruct`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class LargeStructViewMut {
@@ -169,6 +204,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     LargeStructViewMut(LargeStructBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    LargeStructView as_view() const noexcept {
+        return native_ != nullptr ? LargeStructView(*native_) : LargeStructView(encoded_.as_ref());
+    }
 
     /// Sets the `large` field.
     proto_packet::Error set_large(std::span<const std::uint8_t, 4194304> value);
@@ -196,6 +236,7 @@ template <>
 struct Type<::boxing::LargeStruct> : FixedTraits<4194304> {
     using Value = ::boxing::LargeStruct;
     using Ref = ::boxing::LargeStructRef;
+    using View = ::boxing::LargeStructView;
     using Builder = ::boxing::LargeStructBuilder;
 
     static constexpr bool takes_levels = false;
@@ -211,6 +252,11 @@ struct Type<::boxing::LargeStruct> : FixedTraits<4194304> {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::LargeStructBuilder> {
+    using type = ::boxing::LargeStruct;
 };
 
 } // namespace proto_packet::codec

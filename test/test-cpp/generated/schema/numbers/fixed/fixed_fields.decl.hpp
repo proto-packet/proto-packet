@@ -8,6 +8,7 @@ namespace numbers::fixed {
 
 struct Prices;
 class PricesRef;
+class PricesView;
 class FixedFieldsBuf;
 
 /// A struct with `fixed<P, S>` fields of each kind.
@@ -135,6 +136,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::numbers::fixed::Prices>> ten() const noexcept;
 
 private:
+    friend class FixedFieldsView;
+
     friend class proto_packet::Result<FixedFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -310,6 +313,66 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FixedFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class FixedFieldsView {
+public:
+    /// Creates a view of the `value`.
+    FixedFieldsView(const FixedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FixedFieldsView(FixedFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FixedFieldsView(const FixedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    FixedFieldsView(FixedFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `FixedFields`.
+    FixedFields decode() const;
+
+    /// The most digits of an `i64`.
+    proto_packet::Fixed<18, 2> one() const noexcept;
+
+    /// The fewest digits of an `i128`.
+    proto_packet::Fixed<19, 2> two() const noexcept;
+
+    /// The most digits, all after the point.
+    proto_packet::Fixed<38, 38> three() const noexcept;
+
+    /// The fewest digits.
+    proto_packet::Fixed<1, 0> four() const noexcept;
+
+    /// An optional decimal.
+    std::optional<proto_packet::Fixed<10, 2>> five() const noexcept;
+
+    /// A list of decimals.
+    proto_packet::ListView<proto_packet::codec::FixedCodec<10, 2>> six() const noexcept;
+
+    /// An array of decimals.
+    proto_packet::ListView<proto_packet::codec::FixedCodec<30, 10>> seven() const noexcept;
+
+    /// A set of decimals.
+    proto_packet::SetView<proto_packet::codec::FixedCodec<5, 0>> eight() const noexcept;
+
+    /// A map of decimal keys & values.
+    proto_packet::MapView<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>> nine() const noexcept;
+
+    /// A list of plain structs of decimals.
+    proto_packet::ListView<proto_packet::codec::Type<::numbers::fixed::Prices>> ten() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FixedFields* native_ = nullptr;
+    FixedFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `FixedFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class FixedFieldsViewMut {
@@ -325,6 +388,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     FixedFieldsViewMut(FixedFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    FixedFieldsView as_view() const noexcept {
+        return native_ != nullptr ? FixedFieldsView(*native_) : FixedFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(proto_packet::Fixed<18, 2> value);
@@ -398,6 +466,7 @@ template <>
 struct Type<::numbers::fixed::FixedFields> : Traits {
     using Value = ::numbers::fixed::FixedFields;
     using Ref = ::numbers::fixed::FixedFieldsRef;
+    using View = ::numbers::fixed::FixedFieldsView;
     using Builder = ::numbers::fixed::FixedFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -411,6 +480,11 @@ struct Type<::numbers::fixed::FixedFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::fixed::FixedFieldsBuilder> {
+    using type = ::numbers::fixed::FixedFields;
 };
 
 } // namespace proto_packet::codec

@@ -65,6 +65,8 @@ public:
     ::renames::NodeRef node() const noexcept;
 
 private:
+    friend class NodeLinkView;
+
     friend class proto_packet::Result<NodeLinkRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `NodeLink`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class NodeLinkView {
+public:
+    /// Creates a view of the `value`.
+    NodeLinkView(const NodeLink& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NodeLinkView(NodeLinkRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NodeLinkView(const NodeLinkBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    NodeLinkView(NodeLinkMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `NodeLink`.
+    NodeLink decode() const;
+
+    /// The node.
+    ::renames::NodeView node() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const NodeLink* native_ = nullptr;
+    NodeLinkRef encoded_;
+};
+
 /// The fixed-size fields of a `NodeLink`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class NodeLinkViewMut {
@@ -178,6 +213,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     NodeLinkViewMut(NodeLinkBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    NodeLinkView as_view() const noexcept {
+        return native_ != nullptr ? NodeLinkView(*native_) : NodeLinkView(encoded_.as_ref());
+    }
 
     /// Sets the `node` field.
     template <typename S>
@@ -197,6 +237,7 @@ template <>
 struct Type<::renames::NodeLink> : FixedTraits<1> {
     using Value = ::renames::NodeLink;
     using Ref = ::renames::NodeLinkRef;
+    using View = ::renames::NodeLinkView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 2;

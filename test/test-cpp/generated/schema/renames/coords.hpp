@@ -91,6 +91,34 @@ inline proto_packet::Error CoordsBuf::set_set_y(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 8, value);
 }
 
+inline Coords CoordsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint32_t CoordsView::x() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->x);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.x());
+}
+
+inline std::uint32_t CoordsView::y() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->y);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.y());
+}
+
+inline std::uint32_t CoordsView::set_y() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->set_y);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.set_y());
+}
+
 inline proto_packet::Error CoordsViewMut::set_x(std::uint32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->x, value);

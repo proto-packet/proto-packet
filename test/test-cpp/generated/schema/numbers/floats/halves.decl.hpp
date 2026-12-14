@@ -61,6 +61,8 @@ public:
     proto_packet::Float16 b() const noexcept;
 
 private:
+    friend class HalvesView;
+
     friend class proto_packet::Result<HalvesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Halves`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class HalvesView {
+public:
+    /// Creates a view of the `value`.
+    HalvesView(const Halves& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    HalvesView(HalvesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    HalvesView(const HalvesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    HalvesView(HalvesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Halves`.
+    Halves decode() const;
+
+    /// The first value.
+    proto_packet::Float16 a() const noexcept;
+
+    /// The second value.
+    proto_packet::Float16 b() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Halves* native_ = nullptr;
+    HalvesRef encoded_;
+};
+
 /// The fixed-size fields of a `Halves`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class HalvesViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     HalvesViewMut(HalvesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    HalvesView as_view() const noexcept {
+        return native_ != nullptr ? HalvesView(*native_) : HalvesView(encoded_.as_ref());
+    }
 
     /// Sets the `a` field.
     proto_packet::Error set_a(proto_packet::Float16 value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::numbers::floats::Halves> : FixedTraits<4> {
     using Value = ::numbers::floats::Halves;
     using Ref = ::numbers::floats::HalvesRef;
+    using View = ::numbers::floats::HalvesView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

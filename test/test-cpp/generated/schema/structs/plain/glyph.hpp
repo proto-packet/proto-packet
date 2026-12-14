@@ -91,6 +91,34 @@ inline proto_packet::Error GlyphBuf::set_id(proto_packet::Uuid value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::UuidCodec>(encoded_, 12, value);
 }
 
+inline Glyph GlyphView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline char32_t GlyphView::character() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Char>(native_->character);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Char>(encoded_.character());
+}
+
+inline double GlyphView::width() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F64>(native_->width);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F64>(encoded_.width());
+}
+
+inline proto_packet::Uuid GlyphView::id() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::UuidCodec>(native_->id);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::UuidCodec>(encoded_.id());
+}
+
 inline proto_packet::Error GlyphViewMut::set_character(char32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->character, value);

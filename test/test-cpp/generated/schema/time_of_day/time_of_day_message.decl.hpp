@@ -58,6 +58,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class TimeOfDayMessageView;
+
     friend class proto_packet::Result<TimeOfDayMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -114,6 +116,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `TimeOfDayMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class TimeOfDayMessageView {
+public:
+    /// Creates a view of the `value`.
+    TimeOfDayMessageView(const TimeOfDayMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TimeOfDayMessageView(TimeOfDayMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TimeOfDayMessageView(const TimeOfDayMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `TimeOfDayMessage`.
+    TimeOfDayMessage decode() const;
+
+    /// A `timeofday` field.
+    std::optional<proto_packet::TimeOfDay> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const TimeOfDayMessage* native_ = nullptr;
+    TimeOfDayMessageRef encoded_;
+};
+
 /// The fields of a `TimeOfDayMessage` to encode, whose values can be borrowed.
 struct TimeOfDayMessageBuilder {
     /// A `timeofday` field.
@@ -129,6 +163,7 @@ template <>
 struct Type<::time_of_day::TimeOfDayMessage> : MessageTraits {
     using Value = ::time_of_day::TimeOfDayMessage;
     using Ref = ::time_of_day::TimeOfDayMessageRef;
+    using View = ::time_of_day::TimeOfDayMessageView;
     using Builder = ::time_of_day::TimeOfDayMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -145,6 +180,11 @@ struct Type<::time_of_day::TimeOfDayMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::time_of_day::TimeOfDayMessageBuilder> {
+    using type = ::time_of_day::TimeOfDayMessage;
 };
 
 } // namespace proto_packet::codec

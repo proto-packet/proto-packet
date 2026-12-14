@@ -103,6 +103,41 @@ inline proto_packet::Error GeneralFieldsBuf::set_four(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 21, 1, 0, value);
 }
 
+inline GeneralFields GeneralFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline bool GeneralFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.one());
+}
+
+inline proto_packet::Uuid GeneralFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::UuidCodec>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::UuidCodec>(encoded_.two());
+}
+
+inline char32_t GeneralFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Char>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Char>(encoded_.three());
+}
+
+inline std::string_view GeneralFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::String>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::String>(encoded_.four());
+}
+
 inline proto_packet::Error GeneralFieldsViewMut::set_one(bool value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->one, value);

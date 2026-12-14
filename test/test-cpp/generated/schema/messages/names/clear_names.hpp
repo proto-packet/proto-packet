@@ -69,6 +69,34 @@ inline void ClearNamesBuf::clear_clear_name() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline ClearNames ClearNamesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint8_t> ClearNamesView::name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.name());
+}
+
+inline std::optional<std::uint8_t> ClearNamesView::clear_name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->clear_name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.clear_name());
+}
+
+inline proto_packet::UnknownFieldsView ClearNamesView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::names
 
 namespace proto_packet::codec {

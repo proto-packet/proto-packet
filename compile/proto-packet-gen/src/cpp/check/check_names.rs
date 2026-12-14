@@ -52,8 +52,10 @@ impl CppGenerator {
                         format!("{}.hpp", snake_case(cpp_name)),
                     ];
                     let forms: &[&str] = match type_dec {
-                        TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "ViewMut", "Builder"],
-                        TypeDec::Message(_) | TypeDec::Variant(_) => &["Ref", "Buf", "Builder"],
+                        TypeDec::Struct(_) => &["Ref", "Mut", "Buf", "View", "ViewMut", "Builder"],
+                        TypeDec::Message(_) | TypeDec::Variant(_) => {
+                            &["Ref", "Buf", "View", "Builder"]
+                        }
                         TypeDec::Enum(_) | TypeDec::Service(_) => &[],
                     };
                     for form in forms {

@@ -126,6 +126,41 @@ inline void StructFieldsBuf::clear_four() {
     proto_packet::codec::clear_entry(encoded_, 17, 2, 1, 16, 2U);
 }
 
+inline StructFields StructFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::structs::nested::PointView StructFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::nested::Point>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::structs::nested::Point>>(encoded_.one());
+}
+
+inline std::optional<::structs::nested::PointView> StructFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.two());
+}
+
+inline ::structs::types::SpecialTypesView StructFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::types::SpecialTypes>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::structs::types::SpecialTypes>>(encoded_.three());
+}
+
+inline std::optional<::structs::types::SpecialTypesView> StructFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_.four());
+}
+
 template <typename S>
 proto_packet::Error StructFieldsViewMut::set_one(const S& value) {
     if (native_ != nullptr) {

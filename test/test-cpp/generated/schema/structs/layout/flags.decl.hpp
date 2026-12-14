@@ -61,6 +61,8 @@ public:
     std::optional<std::uint8_t> count() const noexcept;
 
 private:
+    friend class FlagsView;
+
     friend class proto_packet::Result<FlagsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -169,6 +171,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Flags`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class FlagsView {
+public:
+    /// Creates a view of the `value`.
+    FlagsView(const Flags& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FlagsView(FlagsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FlagsView(const FlagsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    FlagsView(FlagsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Flags`.
+    Flags decode() const;
+
+    /// A `bool` field.
+    bool set() const noexcept;
+
+    /// An optional field, which keeps the struct fixed-size.
+    std::optional<std::uint8_t> count() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Flags* native_ = nullptr;
+    FlagsRef encoded_;
+};
+
 /// The fixed-size fields of a `Flags`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class FlagsViewMut {
@@ -184,6 +222,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     FlagsViewMut(FlagsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    FlagsView as_view() const noexcept {
+        return native_ != nullptr ? FlagsView(*native_) : FlagsView(encoded_.as_ref());
+    }
 
     /// Sets the `set` field.
     proto_packet::Error set_set(bool value);
@@ -208,6 +251,7 @@ template <>
 struct Type<::structs::layout::Flags> : FixedTraits<2> {
     using Value = ::structs::layout::Flags;
     using Ref = ::structs::layout::FlagsRef;
+    using View = ::structs::layout::FlagsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -253,6 +253,83 @@ proto_packet::Error FloatFieldsBuf::set_ten_at(std::size_t index, const S& value
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Quads>>>(proto_packet::codec::TailField(encoded_, 69, 5, 4), index, value);
 }
 
+inline FloatFields FloatFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Float16 FloatFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F16>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F16>(encoded_.one());
+}
+
+inline proto_packet::Float128 FloatFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F128>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F128>(encoded_.two());
+}
+
+inline std::optional<proto_packet::Float16> FloatFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F16>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F16>>(encoded_.three());
+}
+
+inline std::optional<proto_packet::Float128> FloatFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F128>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F128>>(encoded_.four());
+}
+
+inline proto_packet::ListView<proto_packet::codec::F16> FloatFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::F16>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::F16>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::F128> FloatFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::F128, 2>>(encoded_.six());
+}
+
+inline proto_packet::SetView<proto_packet::codec::F16> FloatFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::F16>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::F16>>(encoded_.seven());
+}
+
+inline proto_packet::MapView<proto_packet::codec::F128, proto_packet::codec::F16> FloatFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::F128, proto_packet::codec::F16>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::F128, proto_packet::codec::F16>>(encoded_.eight());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::numbers::floats::Halves>> FloatFieldsView::nine() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Halves>>>(native_->nine);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Halves>>>(encoded_.nine());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::numbers::floats::Quads>> FloatFieldsView::ten() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Quads>>>(native_->ten);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::numbers::floats::Quads>>>(encoded_.ten());
+}
+
 inline proto_packet::Error FloatFieldsViewMut::set_one(proto_packet::Float16 value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::F16>(native_->one, value);

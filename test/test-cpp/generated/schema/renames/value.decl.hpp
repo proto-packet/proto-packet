@@ -78,6 +78,8 @@ public:
     std::optional<std::uint8_t> as_unrecognized() const noexcept;
 
 private:
+    friend class ValueView;
+
     friend class proto_packet::Result<ValueRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -134,6 +136,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Value`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ValueView {
+public:
+    /// Creates a view of the `value`.
+    ValueView(const Value& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ValueView(ValueRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ValueView(const ValueBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Value`.
+    Value decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::uint32_t> as_number() const noexcept;
+
+    /// Gets the value of the `Unrecognized` case, if the variant is it.
+    std::optional<std::uint8_t> as_unrecognized() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Value* native_ = nullptr;
+    ValueRef encoded_;
+};
+
 /// A case of a `Value` to encode, whose values can be borrowed.
 struct ValueBuilder {
     /// A case renamed in Rust.
@@ -159,6 +196,7 @@ template <>
 struct Type<::renames::Value> : VariantTraits {
     using Value = ::renames::Value;
     using Ref = ::renames::ValueRef;
+    using View = ::renames::ValueView;
     using Builder = ::renames::ValueBuilder;
 
     static constexpr bool takes_levels = false;
@@ -175,6 +213,11 @@ struct Type<::renames::Value> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::renames::ValueBuilder> {
+    using type = ::renames::Value;
 };
 
 } // namespace proto_packet::codec

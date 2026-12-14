@@ -94,6 +94,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class TimeFieldsView;
+
     friend class proto_packet::Result<TimeFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -174,6 +176,50 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `TimeFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class TimeFieldsView {
+public:
+    /// Creates a view of the `value`.
+    TimeFieldsView(const TimeFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TimeFieldsView(TimeFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TimeFieldsView(const TimeFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `TimeFields`.
+    TimeFields decode() const;
+
+    /// A `nanotime` field.
+    std::optional<proto_packet::Nanotime> one() const noexcept;
+
+    /// A `microtime` field.
+    std::optional<proto_packet::Microtime> two() const noexcept;
+
+    /// A `millitime` field.
+    std::optional<proto_packet::Millitime> three() const noexcept;
+
+    /// A `date` field.
+    std::optional<proto_packet::Date> four() const noexcept;
+
+    /// A `duration` field.
+    std::optional<proto_packet::Duration> five() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const TimeFields* native_ = nullptr;
+    TimeFieldsRef encoded_;
+};
+
 /// The fields of a `TimeFields` to encode, whose values can be borrowed.
 struct TimeFieldsBuilder {
     /// A `nanotime` field.
@@ -201,6 +247,7 @@ template <>
 struct Type<::messages::fields::TimeFields> : MessageTraits {
     using Value = ::messages::fields::TimeFields;
     using Ref = ::messages::fields::TimeFieldsRef;
+    using View = ::messages::fields::TimeFieldsView;
     using Builder = ::messages::fields::TimeFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -217,6 +264,11 @@ struct Type<::messages::fields::TimeFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::fields::TimeFieldsBuilder> {
+    using type = ::messages::fields::TimeFields;
 };
 
 } // namespace proto_packet::codec

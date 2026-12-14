@@ -98,6 +98,8 @@ public:
     std::optional<std::uint8_t> as_view() const noexcept;
 
 private:
+    friend class FunctionNamesView;
+
     friend class proto_packet::Result<FunctionNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -160,6 +162,47 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FunctionNames`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FunctionNamesView {
+public:
+    /// Creates a view of the `value`.
+    FunctionNamesView(const FunctionNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FunctionNamesView(FunctionNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FunctionNamesView(const FunctionNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Bytes` case, if the variant is it.
+    std::optional<std::uint8_t> as_bytes() const noexcept;
+
+    /// Gets the value of the `Ref` case, if the variant is it.
+    std::optional<std::uint8_t> as_ref() const noexcept;
+
+    /// Gets the value of the `Variant` case, if the variant is it.
+    std::optional<std::uint8_t> as_variant() const noexcept;
+
+    /// Gets the value of the `View` case, if the variant is it.
+    std::optional<std::uint8_t> as_view() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FunctionNames* native_ = nullptr;
+    FunctionNamesRef encoded_;
+};
+
 /// A case of a `FunctionNames` to encode, whose values can be borrowed.
 struct FunctionNamesBuilder {
     /// A case whose getter is named like the function that gets the bytes of an encoded variant.
@@ -196,6 +239,7 @@ template <>
 struct Type<::variants::names::FunctionNames> : VariantTraits {
     using Value = ::variants::names::FunctionNames;
     using Ref = ::variants::names::FunctionNamesRef;
+    using View = ::variants::names::FunctionNamesView;
     using Builder = ::variants::names::FunctionNamesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -212,6 +256,11 @@ struct Type<::variants::names::FunctionNames> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::names::FunctionNamesBuilder> {
+    using type = ::variants::names::FunctionNames;
 };
 
 } // namespace proto_packet::codec

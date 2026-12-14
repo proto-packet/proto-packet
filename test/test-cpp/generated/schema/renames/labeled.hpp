@@ -72,6 +72,34 @@ inline void LabeledBuf::clear_link() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline Labeled LabeledView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::string_view> LabeledView::name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.name());
+}
+
+inline std::optional<::renames::NodeLinkView> LabeledView::link() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::renames::NodeLink>>>(native_->link);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::renames::NodeLink>>>(encoded_.link());
+}
+
+inline proto_packet::UnknownFieldsView LabeledView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace renames
 
 namespace proto_packet::codec {

@@ -67,6 +67,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class VersionOneView;
+
     friend class proto_packet::Result<VersionOneRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `VersionOne`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class VersionOneView {
+public:
+    /// Creates a view of the `value`.
+    VersionOneView(const VersionOne& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    VersionOneView(VersionOneRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    VersionOneView(const VersionOneBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `VersionOne`.
+    VersionOne decode() const;
+
+    /// The id.
+    std::optional<std::uint32_t> id() const noexcept;
+
+    /// The name.
+    std::optional<std::string_view> name() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const VersionOne* native_ = nullptr;
+    VersionOneRef encoded_;
+};
+
 /// The fields of a `VersionOne` to encode, whose values can be borrowed.
 struct VersionOneBuilder {
     /// The id.
@@ -147,6 +184,7 @@ template <>
 struct Type<::messages::versions::VersionOne> : MessageTraits {
     using Value = ::messages::versions::VersionOne;
     using Ref = ::messages::versions::VersionOneRef;
+    using View = ::messages::versions::VersionOneView;
     using Builder = ::messages::versions::VersionOneBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::messages::versions::VersionOne> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::versions::VersionOneBuilder> {
+    using type = ::messages::versions::VersionOne;
 };
 
 } // namespace proto_packet::codec

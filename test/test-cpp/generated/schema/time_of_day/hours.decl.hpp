@@ -61,6 +61,8 @@ public:
     proto_packet::TimeOfDay closes() const noexcept;
 
 private:
+    friend class HoursView;
+
     friend class proto_packet::Result<HoursRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Hours`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class HoursView {
+public:
+    /// Creates a view of the `value`.
+    HoursView(const Hours& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    HoursView(HoursRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    HoursView(const HoursBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    HoursView(HoursMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Hours`.
+    Hours decode() const;
+
+    /// The time it opens.
+    proto_packet::TimeOfDay opens() const noexcept;
+
+    /// The time it closes.
+    proto_packet::TimeOfDay closes() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Hours* native_ = nullptr;
+    HoursRef encoded_;
+};
+
 /// The fixed-size fields of a `Hours`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class HoursViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     HoursViewMut(HoursBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    HoursView as_view() const noexcept {
+        return native_ != nullptr ? HoursView(*native_) : HoursView(encoded_.as_ref());
+    }
 
     /// Sets the `opens` field.
     proto_packet::Error set_opens(proto_packet::TimeOfDay value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::time_of_day::Hours> : FixedTraits<16> {
     using Value = ::time_of_day::Hours;
     using Ref = ::time_of_day::HoursRef;
+    using View = ::time_of_day::HoursView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

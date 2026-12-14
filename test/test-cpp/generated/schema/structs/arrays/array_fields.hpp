@@ -247,6 +247,69 @@ inline proto_packet::Error ArrayFieldsBuf::set_eight_at(std::size_t index, proto
     return proto_packet::codec::set_element<proto_packet::codec::Array<proto_packet::codec::List<proto_packet::codec::U8>, 2>>(proto_packet::codec::TailField(encoded_, 44, 3, 2, 43, 2U), index, value);
 }
 
+inline ArrayFields ArrayFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::F32> ArrayFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::F32, 3>>(encoded_.one());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Bool> ArrayFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Bool, 2>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::nested::Point>> ArrayFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Type<::structs::nested::Point>, 2>>(encoded_.three());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Array<proto_packet::codec::U8, 3>> ArrayFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::U8, 3>, 2>>(encoded_.four());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::U16>> ArrayFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U16, 4>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U16, 4>>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Array<proto_packet::codec::U32, 2>> ArrayFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Array<proto_packet::codec::U32, 2>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Array<proto_packet::codec::U32, 2>>>(encoded_.six());
+}
+
+inline proto_packet::ListView<proto_packet::codec::String> ArrayFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::String, 2>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::String, 2>>(encoded_.seven());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::List<proto_packet::codec::U8>>> ArrayFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::List<proto_packet::codec::U8>, 2>>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::List<proto_packet::codec::U8>, 2>>>(encoded_.eight());
+}
+
 template <typename S>
 proto_packet::Error ArrayFieldsViewMut::set_one(const S& value) {
     if (native_ != nullptr) {

@@ -53,19 +53,27 @@ impl CppGenerator {
             ),
             "encoded_(buf.as_mut())",
         ));
-        let mut has_setters: bool = false;
+        let view_form: String = ty.form("View");
+        class.add_public(
+            Block::default()
+                .with_literal("/// Gets the view.")
+                .with_literal(format!("{view_form} as_view() const noexcept {{"))
+                .with_statement(Indented(Block::default().with_semi(format!(
+                    "return native_ != nullptr ? {view_form}(*native_) : \
+                     {view_form}(encoded_.as_ref())"
+                ))))
+                .with_literal("}"),
+        );
         for member in members {
             if !matches!(member.layout, FieldLayout::Tail { .. }) {
                 for setter in self.view_mut_setters(cx, member) {
                     class.add_function(setter);
-                    has_setters = true;
                 }
             }
         }
-        let unused: &str = if has_setters { "" } else { "[[maybe_unused]] " };
         class.add_private(
             Block::default()
-                .with_semi(format!("{unused}{}* native_ = nullptr", ty.name))
+                .with_semi(format!("{}* native_ = nullptr", ty.name))
                 .with_semi(format!("{mut_form} encoded_")),
         );
         class

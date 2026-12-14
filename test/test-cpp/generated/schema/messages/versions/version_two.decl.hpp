@@ -94,6 +94,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class VersionTwoView;
+
     friend class proto_packet::Result<VersionTwoRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -178,6 +180,50 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `VersionTwo`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class VersionTwoView {
+public:
+    /// Creates a view of the `value`.
+    VersionTwoView(const VersionTwo& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    VersionTwoView(VersionTwoRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    VersionTwoView(const VersionTwoBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `VersionTwo`.
+    VersionTwo decode() const;
+
+    /// If the message is new.
+    std::optional<bool> is_new() const noexcept;
+
+    /// The id.
+    std::optional<std::uint32_t> id() const noexcept;
+
+    /// The score.
+    std::optional<float> score() const noexcept;
+
+    /// The name.
+    std::optional<std::string_view> name() const noexcept;
+
+    /// The notes.
+    std::optional<proto_packet::ListView<proto_packet::codec::String>> notes() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const VersionTwo* native_ = nullptr;
+    VersionTwoRef encoded_;
+};
+
 /// The fields of a `VersionTwo` to encode, whose values can be borrowed.
 struct VersionTwoBuilder {
     /// If the message is new.
@@ -205,6 +251,7 @@ template <>
 struct Type<::messages::versions::VersionTwo> : MessageTraits {
     using Value = ::messages::versions::VersionTwo;
     using Ref = ::messages::versions::VersionTwoRef;
+    using View = ::messages::versions::VersionTwoView;
     using Builder = ::messages::versions::VersionTwoBuilder;
 
     static constexpr bool takes_levels = false;
@@ -221,6 +268,11 @@ struct Type<::messages::versions::VersionTwo> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::versions::VersionTwoBuilder> {
+    using type = ::messages::versions::VersionTwo;
 };
 
 } // namespace proto_packet::codec

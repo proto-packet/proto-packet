@@ -63,6 +63,8 @@ public:
     ::boxing::ChainRef rest() const noexcept;
 
 private:
+    friend class LinkView;
+
     friend class proto_packet::Result<LinkRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Link`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class LinkView {
+public:
+    /// Creates a view of the `value`.
+    LinkView(const Link& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LinkView(LinkRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LinkView(const LinkBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    LinkView(LinkMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Link`.
+    Link decode() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+    /// The rest of the chain.
+    ::boxing::ChainView rest() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Link* native_ = nullptr;
+    LinkRef encoded_;
+};
+
 /// The fixed-size fields of a `Link`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class LinkViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     LinkViewMut(LinkBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    LinkView as_view() const noexcept {
+        return native_ != nullptr ? LinkView(*native_) : LinkView(encoded_.as_ref());
+    }
 
     /// Sets the `value` field.
     proto_packet::Error set_value(std::uint32_t value);
@@ -205,6 +248,7 @@ template <>
 struct Type<::boxing::Link> : Traits {
     using Value = ::boxing::Link;
     using Ref = ::boxing::LinkRef;
+    using View = ::boxing::LinkView;
     using Builder = ::boxing::LinkBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -215,6 +259,11 @@ struct Type<::boxing::Link> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::LinkBuilder> {
+    using type = ::boxing::Link;
 };
 
 } // namespace proto_packet::codec

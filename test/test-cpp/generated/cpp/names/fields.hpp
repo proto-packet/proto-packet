@@ -69,6 +69,34 @@ inline void FieldsBuf::clear_delete() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline Fields FieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint8_t> FieldsView::unknown_fields_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->unknown_fields_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.unknown_fields_());
+}
+
+inline std::optional<std::string_view> FieldsView::delete_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->delete_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.delete_());
+}
+
+inline proto_packet::UnknownFieldsView FieldsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {

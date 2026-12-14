@@ -77,8 +77,10 @@ deprecated_uses=(
     "::deprecated::Level::Medium"
     "::deprecated::Amount::Nothing{}"
     "std::declval<::deprecated::SizesRef>().old_width()"
+    "std::declval<::deprecated::SizesView>().old_width()"
     "std::declval<::deprecated::LabelBuf>().set_old_text(\"\")"
     "std::declval<::deprecated::AmountRef>().is_nothing()"
+    "std::declval<::deprecated::AmountView>().is_nothing()"
     "std::declval<::deprecated::PingerClient>().old_ping(0)"
 )
 deprecated_headers="$(printf '#include "deprecated/%s.hpp"\n' amount holder label level pinger \
@@ -156,4 +158,48 @@ if [[ -n "$clang_build" ]]; then
             "--extra-arg-before=-isystem$CPP_DIR/generated/cpp"
     wait "$lint_headers"
     wait "$lint_portable"
+fi
+
+# Install: stage the runtime and verify both CMake find_package and pkg-config
+install_dir="$BUILD_DIR/install"
+mkdir -p "$install_dir"
+"$CMAKE" -S "$DEP_DIR" -B "$install_dir/dep-build" -DCMAKE_CXX_COMPILER="${compilers[0]}" \
+    -DCMAKE_INSTALL_PREFIX="$install_dir/prefix" -DPROTO_PACKET_INSTALL=ON >/dev/null
+"$CMAKE" --install "$install_dir/dep-build" >/dev/null
+cat >"$install_dir/consumer.cpp" <<'EOF'
+#include <proto_packet/proto_packet.hpp>
+
+int main() {
+    const auto big = proto_packet::BigInt::from_text("-42");
+    if (!big || big->to_text() != "-42") {
+        return 1;
+    }
+    const auto half = proto_packet::Float16::from_f64(0.5);
+    return half.to_f64() == 0.5 ? 0 : 1;
+}
+EOF
+cat >"$install_dir/CMakeLists.txt" <<'EOF'
+cmake_minimum_required(VERSION 3.20)
+project(proto_packet_consumer LANGUAGES CXX)
+find_package(proto_packet CONFIG REQUIRED)
+add_executable(consumer consumer.cpp)
+target_link_libraries(consumer PRIVATE proto_packet::proto_packet)
+EOF
+"$CMAKE" -S "$install_dir" -B "$install_dir/consumer-build" \
+    -DCMAKE_CXX_COMPILER="${compilers[0]}" -DCMAKE_PREFIX_PATH="$install_dir/prefix" >/dev/null
+"$CMAKE" --build "$install_dir/consumer-build" --parallel >/dev/null
+"$install_dir/consumer-build/consumer"
+if command -v pkg-config >/dev/null; then
+    pc_path="$install_dir/prefix/lib/pkgconfig:$install_dir/prefix/lib64/pkgconfig"
+    for dir in "$install_dir/prefix/lib/"*/pkgconfig; do
+        if [[ -d "$dir" ]]; then
+            pc_path="$dir:$pc_path"
+        fi
+    done
+    PKG_CONFIG_PATH="$pc_path" pkg-config --validate proto-packet-cpp
+    # shellcheck disable=SC2046
+    "${compilers[0]}" -std=c++20 "$install_dir/consumer.cpp" \
+        $(PKG_CONFIG_PATH="$pc_path" pkg-config --cflags proto-packet-cpp) \
+        -o "$install_dir/consumer_pc"
+    "$install_dir/consumer_pc"
 fi

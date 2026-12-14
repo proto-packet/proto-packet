@@ -193,6 +193,69 @@ proto_packet::Error ListFieldsBuf::set_eight_at(std::size_t index, const S& valu
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::empty::Empty>>>(proto_packet::codec::TailField(encoded_, 1, 8, 7), index, value);
 }
 
+inline ListFields ListFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::U32> ListFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::U32>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::U32>>(encoded_.one());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Bool> ListFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Bool>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Bool>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::String> ListFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::String>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::String>>(encoded_.three());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::nested::Point>> ListFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.four());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::types::SpecialTypes>> ListFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::types::SpecialTypes>>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::List<proto_packet::codec::U8>> ListFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::List<proto_packet::codec::U8>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::List<proto_packet::codec::U8>>>(encoded_.six());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::U16>> ListFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U16>>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U16>>>(encoded_.seven());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::empty::Empty>> ListFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::empty::Empty>>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_.eight());
+}
+
 } // namespace structs::lists
 
 namespace proto_packet::codec {

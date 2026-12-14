@@ -8,6 +8,7 @@ namespace time_of_day {
 
 struct Hours;
 class HoursRef;
+class HoursView;
 class TimeOfDayFieldsBuf;
 
 /// A struct with `timeofday` fields of each kind.
@@ -90,6 +91,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::time_of_day::Hours>> five() const noexcept;
 
 private:
+    friend class TimeOfDayFieldsView;
+
     friend class proto_packet::Result<TimeOfDayFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -227,6 +230,51 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `TimeOfDayFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TimeOfDayFieldsView {
+public:
+    /// Creates a view of the `value`.
+    TimeOfDayFieldsView(const TimeOfDayFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TimeOfDayFieldsView(TimeOfDayFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TimeOfDayFieldsView(const TimeOfDayFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TimeOfDayFieldsView(TimeOfDayFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `TimeOfDayFields`.
+    TimeOfDayFields decode() const;
+
+    /// A `timeofday` field.
+    proto_packet::TimeOfDay one() const noexcept;
+
+    /// An optional `timeofday` field.
+    std::optional<proto_packet::TimeOfDay> two() const noexcept;
+
+    /// A list of times of day.
+    proto_packet::ListView<proto_packet::codec::TimeOfDayCodec> three() const noexcept;
+
+    /// An array of times of day.
+    proto_packet::ListView<proto_packet::codec::TimeOfDayCodec> four() const noexcept;
+
+    /// A list of plain structs of times of day.
+    proto_packet::ListView<proto_packet::codec::Type<::time_of_day::Hours>> five() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const TimeOfDayFields* native_ = nullptr;
+    TimeOfDayFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `TimeOfDayFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TimeOfDayFieldsViewMut {
@@ -242,6 +290,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     TimeOfDayFieldsViewMut(TimeOfDayFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    TimeOfDayFieldsView as_view() const noexcept {
+        return native_ != nullptr ? TimeOfDayFieldsView(*native_) : TimeOfDayFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(proto_packet::TimeOfDay value);
@@ -291,6 +344,7 @@ template <>
 struct Type<::time_of_day::TimeOfDayFields> : Traits {
     using Value = ::time_of_day::TimeOfDayFields;
     using Ref = ::time_of_day::TimeOfDayFieldsRef;
+    using View = ::time_of_day::TimeOfDayFieldsView;
     using Builder = ::time_of_day::TimeOfDayFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -304,6 +358,11 @@ struct Type<::time_of_day::TimeOfDayFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::time_of_day::TimeOfDayFieldsBuilder> {
+    using type = ::time_of_day::TimeOfDayFields;
 };
 
 } // namespace proto_packet::codec

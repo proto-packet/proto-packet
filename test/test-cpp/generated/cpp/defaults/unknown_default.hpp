@@ -82,6 +82,51 @@ proto_packet::Error UnknownDefaultBuf::set_blocked(const S& value) {
     return proto_packet::codec::set_case<proto_packet::codec::Type<::app::model::defaults::Blocked>>(encoded_, 2, value);
 }
 
+inline UnknownDefault UnknownDefaultView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t UnknownDefaultView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<::app::model::defaults::NeverView> UnknownDefaultView::as_empty() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Never>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::app::model::defaults::Never>>>(encoded_.as_empty());
+}
+
+inline std::optional<::app::model::defaults::BlockedView> UnknownDefaultView::as_blocked() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Blocked>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::app::model::defaults::Blocked>>>(encoded_.as_blocked());
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

@@ -69,6 +69,34 @@ inline void ProbabilityMessageBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline ProbabilityMessage ProbabilityMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::Probability8> ProbabilityMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::P8>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::P8>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::Probability32> ProbabilityMessageView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::P32>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::P32>>(encoded_.two());
+}
+
+inline proto_packet::UnknownFieldsView ProbabilityMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace numbers::probabilities
 
 namespace proto_packet::codec {

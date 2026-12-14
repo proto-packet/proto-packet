@@ -43,6 +43,8 @@ public:
     EmptyBuf to_buf() const;
 
 private:
+    friend class EmptyView;
+
     friend class proto_packet::Result<EmptyRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -133,6 +135,36 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Empty`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class EmptyView {
+public:
+    /// Creates a view of the `value`.
+    EmptyView(const Empty& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EmptyView(EmptyRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EmptyView(const EmptyBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    EmptyView(EmptyMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Empty`.
+    Empty decode() const;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Empty* native_ = nullptr;
+    EmptyRef encoded_;
+};
+
 /// The fixed-size fields of a `Empty`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class EmptyViewMut {
@@ -149,8 +181,13 @@ public:
     EmptyViewMut(EmptyBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    EmptyView as_view() const noexcept {
+        return native_ != nullptr ? EmptyView(*native_) : EmptyView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] Empty* native_ = nullptr;
+    Empty* native_ = nullptr;
     EmptyMut encoded_;
 };
 
@@ -163,6 +200,7 @@ template <>
 struct Type<::structs::empty::Empty> : FixedTraits<0> {
     using Value = ::structs::empty::Empty;
     using Ref = ::structs::empty::EmptyRef;
+    using View = ::structs::empty::EmptyView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -159,6 +159,48 @@ inline proto_packet::Error BoxedFieldsBuf::set_five(::boxing::Color value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::boxing::Color>>(encoded_, 22, value);
 }
 
+inline BoxedFields BoxedFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::boxing::PointView BoxedFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_.one());
+}
+
+inline std::optional<::boxing::PointView> BoxedFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::U16> BoxedFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_.three());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::String>> BoxedFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::String, 2>>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::String, 2>>>>(encoded_.four());
+}
+
+inline ::boxing::Color BoxedFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Enum<::boxing::Color>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Enum<::boxing::Color>>(encoded_.five());
+}
+
 template <typename S>
 proto_packet::Error BoxedFieldsViewMut::set_one(const S& value) {
     if (native_ != nullptr) {

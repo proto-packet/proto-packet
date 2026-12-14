@@ -71,6 +71,27 @@ inline proto_packet::Error SpecialTypesBuf::set_two(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 16, 1, 0, value);
 }
 
+inline SpecialTypes SpecialTypesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Uuid SpecialTypesView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::UuidCodec>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::UuidCodec>(encoded_.one());
+}
+
+inline std::string_view SpecialTypesView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::String>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::String>(encoded_.two());
+}
+
 inline proto_packet::Error SpecialTypesViewMut::set_one(proto_packet::Uuid value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::UuidCodec>(native_->one, value);

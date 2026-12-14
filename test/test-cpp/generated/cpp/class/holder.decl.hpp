@@ -64,6 +64,8 @@ public:
     ::app::model::names::MovedRef renamed() const noexcept;
 
 private:
+    friend class HolderView;
+
     friend class proto_packet::Result<HolderRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -170,6 +172,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Holder`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class HolderView {
+public:
+    /// Creates a view of the `value`.
+    HolderView(const Holder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    HolderView(HolderRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    HolderView(const HolderBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    HolderView(HolderMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Holder`.
+    Holder decode() const;
+
+    /// A struct of another mod.
+    ::app::model::names::KeywordsView keywords() const noexcept;
+
+    /// A renamed struct of another mod.
+    ::app::model::names::MovedView renamed() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Holder* native_ = nullptr;
+    HolderRef encoded_;
+};
+
 /// The fixed-size fields of a `Holder`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class HolderViewMut {
@@ -185,6 +223,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     HolderViewMut(HolderBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    HolderView as_view() const noexcept {
+        return native_ != nullptr ? HolderView(*native_) : HolderView(encoded_.as_ref());
+    }
 
     /// Sets the `keywords` field.
     template <typename S>
@@ -208,6 +251,7 @@ template <>
 struct Type<::app::model::class_::Holder> : FixedTraits<12> {
     using Value = ::app::model::class_::Holder;
     using Ref = ::app::model::class_::HolderRef;
+    using View = ::app::model::class_::HolderView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 2;

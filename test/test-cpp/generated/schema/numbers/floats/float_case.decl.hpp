@@ -74,6 +74,8 @@ public:
     std::optional<proto_packet::Float128> as_quad() const noexcept;
 
 private:
+    friend class FloatCaseView;
+
     friend class proto_packet::Result<FloatCaseRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -130,6 +132,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FloatCase`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FloatCaseView {
+public:
+    /// Creates a view of the `value`.
+    FloatCaseView(const FloatCase& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FloatCaseView(FloatCaseRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FloatCaseView(const FloatCaseBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FloatCase`.
+    FloatCase decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Half` case, if the variant is it.
+    std::optional<proto_packet::Float16> as_half() const noexcept;
+
+    /// Gets the value of the `Quad` case, if the variant is it.
+    std::optional<proto_packet::Float128> as_quad() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FloatCase* native_ = nullptr;
+    FloatCaseRef encoded_;
+};
+
 /// A case of a `FloatCase` to encode, whose values can be borrowed.
 struct FloatCaseBuilder {
     /// An `f16` case.
@@ -155,6 +192,7 @@ template <>
 struct Type<::numbers::floats::FloatCase> : VariantTraits {
     using Value = ::numbers::floats::FloatCase;
     using Ref = ::numbers::floats::FloatCaseRef;
+    using View = ::numbers::floats::FloatCaseView;
     using Builder = ::numbers::floats::FloatCaseBuilder;
 
     static constexpr bool takes_levels = false;
@@ -171,6 +209,11 @@ struct Type<::numbers::floats::FloatCase> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::floats::FloatCaseBuilder> {
+    using type = ::numbers::floats::FloatCase;
 };
 
 } // namespace proto_packet::codec

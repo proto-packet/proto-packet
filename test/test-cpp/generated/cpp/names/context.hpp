@@ -59,6 +59,20 @@ inline proto_packet::Error ContextBuf::set_value(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 0, value);
 }
 
+inline Context ContextView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint32_t ContextView::value() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->value);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.value());
+}
+
 inline proto_packet::Error ContextViewMut::set_value(std::uint32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);

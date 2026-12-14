@@ -83,6 +83,41 @@ inline void ListFieldsBuf::clear_three() {
     proto_packet::codec::clear_field(encoded_, 3);
 }
 
+inline ListFields ListFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::optional<std::span<const std::uint8_t, 3>>> ListFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U8, 3>>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U8, 3>>>>(encoded_.one());
+}
+
+inline std::optional<std::optional<proto_packet::Bytes>> ListFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U8>>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U8>>>>(encoded_.two());
+}
+
+inline std::optional<std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U8>>> ListFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>>>(encoded_.three());
+}
+
+inline proto_packet::UnknownFieldsView ListFieldsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::optional_fields
 
 namespace proto_packet::codec {

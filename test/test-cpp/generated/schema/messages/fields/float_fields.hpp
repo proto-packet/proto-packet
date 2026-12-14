@@ -69,6 +69,34 @@ inline void FloatFieldsBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline FloatFields FloatFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<float> FloatFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F32>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F32>>(encoded_.one());
+}
+
+inline std::optional<double> FloatFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F64>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F64>>(encoded_.two());
+}
+
+inline proto_packet::UnknownFieldsView FloatFieldsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {

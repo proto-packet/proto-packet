@@ -34,6 +34,7 @@
 #include <proto_packet/refs.hpp>
 #include <proto_packet/result.hpp>
 #include <proto_packet/types.hpp>
+#include <proto_packet/views.hpp>
 
 namespace proto_packet {
 

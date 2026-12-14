@@ -84,6 +84,41 @@ inline void TreeBuf::clear_right() {
     proto_packet::codec::clear_field(encoded_, 3);
 }
 
+inline Tree TreeView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint32_t> TreeView::value() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U32>>(native_->value);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.value());
+}
+
+inline std::optional<::boxing::TreeView> TreeView::left() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>>(native_->left);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>>(encoded_.left());
+}
+
+inline std::optional<::boxing::TreeView> TreeView::right() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>>(native_->right);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Tree>>>>(encoded_.right());
+}
+
+inline proto_packet::UnknownFieldsView TreeView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

@@ -117,6 +117,34 @@ inline proto_packet::Error OddArraysBuf::set_last(bool value) {
     return proto_packet::codec::set_bit(encoded_, 2, 1U, value);
 }
 
+inline OddArrays OddArraysView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Array<proto_packet::codec::Bool, 3>> OddArraysView::flags() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(native_->flags);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Array<proto_packet::codec::Bool, 3>, 2>>(encoded_.flags());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::empty::Empty>> OddArraysView::empties() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(native_->empties);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Type<::structs::empty::Empty>, 2>>(encoded_.empties());
+}
+
+inline bool OddArraysView::last() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->last);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.last());
+}
+
 template <typename S>
 proto_packet::Error OddArraysViewMut::set_flags(const S& value) {
     if (native_ != nullptr) {

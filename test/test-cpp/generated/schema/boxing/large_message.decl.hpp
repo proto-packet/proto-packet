@@ -58,6 +58,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class LargeMessageView;
+
     friend class proto_packet::Result<LargeMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -117,6 +119,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `LargeMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class LargeMessageView {
+public:
+    /// Creates a view of the `value`.
+    LargeMessageView(const LargeMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LargeMessageView(LargeMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LargeMessageView(const LargeMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `LargeMessage`.
+    LargeMessage decode() const;
+
+    /// An array of 4 MiB.
+    std::optional<std::span<const std::uint8_t, 4194304>> large() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const LargeMessage* native_ = nullptr;
+    LargeMessageRef encoded_;
+};
+
 /// The fields of a `LargeMessage` to encode, whose values can be borrowed.
 struct LargeMessageBuilder {
     /// An array of 4 MiB.
@@ -132,6 +166,7 @@ template <>
 struct Type<::boxing::LargeMessage> : MessageTraits {
     using Value = ::boxing::LargeMessage;
     using Ref = ::boxing::LargeMessageRef;
+    using View = ::boxing::LargeMessageView;
     using Builder = ::boxing::LargeMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -148,6 +183,11 @@ struct Type<::boxing::LargeMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::LargeMessageBuilder> {
+    using type = ::boxing::LargeMessage;
 };
 
 } // namespace proto_packet::codec

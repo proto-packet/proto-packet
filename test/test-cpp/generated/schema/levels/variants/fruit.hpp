@@ -116,6 +116,90 @@ proto_packet::Error FruitBuf::set_inner(const S& value) {
     return proto_packet::codec::set_case<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::variants::Fruit>>>(encoded_, 5, value);
 }
 
+inline Fruit FruitView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t FruitView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            case 3: {
+                return 4;
+            }
+            case 4: {
+                return 5;
+            }
+            default: {
+                const auto* const unknown = std::get_if<5>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::uint32_t> FruitView::as_seed() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.as_seed());
+}
+
+inline std::optional<::levels::structs::LeafView> FruitView::as_leaf() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Type<::levels::structs::Leaf>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(encoded_.as_leaf());
+}
+
+inline std::optional<::levels::structs::BudView> FruitView::as_bud() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<2>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Type<::levels::structs::Bud>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Bud>>>(encoded_.as_bud());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>>> FruitView::as_buds() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<3>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::levels::structs::Bud>>>>(encoded_.as_buds());
+}
+
+inline std::optional<::levels::variants::FruitView> FruitView::as_inner() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<4>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::variants::Fruit>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::levels::variants::Fruit>>>>(encoded_.as_inner());
+}
+
 } // namespace levels::variants
 
 namespace proto_packet::codec {

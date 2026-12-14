@@ -84,6 +84,27 @@ proto_packet::Error ForkBuf::set_branches_at(std::size_t index, const S& value) 
     return proto_packet::codec::set_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Fork>, 2>>>(proto_packet::codec::TailField(encoded_, 5, 1, 0, 4, 1U), index, value);
 }
 
+inline Fork ForkView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint32_t ForkView::value() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->value);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.value());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::boxing::Fork>>> ForkView::branches() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Fork>, 2>>>>(native_->branches);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Fork>, 2>>>>(encoded_.branches());
+}
+
 inline proto_packet::Error ForkViewMut::set_value(std::uint32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);

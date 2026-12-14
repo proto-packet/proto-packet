@@ -75,6 +75,27 @@ inline proto_packet::Error FloatFieldsBuf::set_two(double value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 4, value);
 }
 
+inline FloatFields FloatFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline float FloatFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F32>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F32>(encoded_.one());
+}
+
+inline double FloatFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F64>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F64>(encoded_.two());
+}
+
 inline proto_packet::Error FloatFieldsViewMut::set_one(float value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->one, value);

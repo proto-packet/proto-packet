@@ -75,6 +75,27 @@ inline proto_packet::Error QuadsBuf::set_b(proto_packet::Float128 value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F128>(encoded_, 16, value);
 }
 
+inline Quads QuadsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Float128 QuadsView::a() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F128>(native_->a);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F128>(encoded_.a());
+}
+
+inline proto_packet::Float128 QuadsView::b() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F128>(native_->b);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F128>(encoded_.b());
+}
+
 inline proto_packet::Error QuadsViewMut::set_a(proto_packet::Float128 value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::F128>(native_->a, value);

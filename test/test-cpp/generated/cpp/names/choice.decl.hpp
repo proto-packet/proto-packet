@@ -78,6 +78,8 @@ public:
     std::optional<::app::model::names::Tone> as_shade() const noexcept;
 
 private:
+    friend class ChoiceView;
+
     friend class proto_packet::Result<ChoiceRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -134,6 +136,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Choice`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ChoiceView {
+public:
+    /// Creates a view of the `value`.
+    ChoiceView(const Choice& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ChoiceView(ChoiceRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ChoiceView(const ChoiceBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Choice`.
+    Choice decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::uint32_t> as_int() const noexcept;
+
+    /// Gets the value of the `Shade` case, if the variant is it.
+    std::optional<::app::model::names::Tone> as_shade() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Choice* native_ = nullptr;
+    ChoiceRef encoded_;
+};
+
 /// A case of a `Choice` to encode, whose values can be borrowed.
 struct ChoiceBuilder {
     /// A case renamed in C++.
@@ -159,6 +196,7 @@ template <>
 struct Type<::app::model::names::Choice> : VariantTraits {
     using Value = ::app::model::names::Choice;
     using Ref = ::app::model::names::ChoiceRef;
+    using View = ::app::model::names::ChoiceView;
     using Builder = ::app::model::names::ChoiceBuilder;
 
     static constexpr bool takes_levels = false;
@@ -175,6 +213,11 @@ struct Type<::app::model::names::Choice> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::names::ChoiceBuilder> {
+    using type = ::app::model::names::Choice;
 };
 
 } // namespace proto_packet::codec

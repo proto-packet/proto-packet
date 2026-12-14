@@ -70,6 +70,8 @@ public:
     std::string_view three() const noexcept;
 
 private:
+    friend class TextsView;
+
     friend class proto_packet::Result<TextsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -169,6 +171,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Texts`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TextsView {
+public:
+    /// Creates a view of the `value`.
+    TextsView(const Texts& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TextsView(TextsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TextsView(const TextsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TextsView(TextsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Texts`.
+    Texts decode() const;
+
+    /// The first entry.
+    std::string_view one() const noexcept;
+
+    /// The second entry.
+    std::string_view two() const noexcept;
+
+    /// The third entry.
+    std::string_view three() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Texts* native_ = nullptr;
+    TextsRef encoded_;
+};
+
 /// The fixed-size fields of a `Texts`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TextsViewMut {
@@ -185,8 +226,13 @@ public:
     TextsViewMut(TextsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    TextsView as_view() const noexcept {
+        return native_ != nullptr ? TextsView(*native_) : TextsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] Texts* native_ = nullptr;
+    Texts* native_ = nullptr;
     TextsMut encoded_;
 };
 
@@ -211,6 +257,7 @@ template <>
 struct Type<::structs::layout::Texts> : Traits {
     using Value = ::structs::layout::Texts;
     using Ref = ::structs::layout::TextsRef;
+    using View = ::structs::layout::TextsView;
     using Builder = ::structs::layout::TextsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -224,6 +271,11 @@ struct Type<::structs::layout::Texts> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::layout::TextsBuilder> {
+    using type = ::structs::layout::Texts;
 };
 
 } // namespace proto_packet::codec

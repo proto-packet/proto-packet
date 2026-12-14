@@ -96,6 +96,8 @@ public:
     std::optional<std::string_view> as_four() const noexcept;
 
 private:
+    friend class GeneralCasesView;
+
     friend class proto_packet::Result<GeneralCasesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -158,6 +160,47 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `GeneralCases`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class GeneralCasesView {
+public:
+    /// Creates a view of the `value`.
+    GeneralCasesView(const GeneralCases& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    GeneralCasesView(GeneralCasesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    GeneralCasesView(const GeneralCasesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `GeneralCases`.
+    GeneralCases decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<bool> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<proto_packet::Uuid> as_two() const noexcept;
+
+    /// Gets the value of the `Three` case, if the variant is it.
+    std::optional<char32_t> as_three() const noexcept;
+
+    /// Gets the value of the `Four` case, if the variant is it.
+    std::optional<std::string_view> as_four() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const GeneralCases* native_ = nullptr;
+    GeneralCasesRef encoded_;
+};
+
 /// A case of a `GeneralCases` to encode, whose values can be borrowed.
 struct GeneralCasesBuilder {
     /// A `bool` case.
@@ -193,6 +236,7 @@ template <>
 struct Type<::variants::cases::GeneralCases> : VariantTraits {
     using Value = ::variants::cases::GeneralCases;
     using Ref = ::variants::cases::GeneralCasesRef;
+    using View = ::variants::cases::GeneralCasesView;
     using Builder = ::variants::cases::GeneralCasesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -209,6 +253,11 @@ struct Type<::variants::cases::GeneralCases> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::cases::GeneralCasesBuilder> {
+    using type = ::variants::cases::GeneralCases;
 };
 
 } // namespace proto_packet::codec

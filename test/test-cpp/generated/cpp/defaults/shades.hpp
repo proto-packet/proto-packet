@@ -71,6 +71,20 @@ inline proto_packet::Error ShadesBuf::set_shades_at(std::size_t index, ::app::mo
     return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(encoded_, 0, index, value);
 }
 
+inline Shades ShadesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Enum<::app::model::defaults::Shade>> ShadesView::shades() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(native_->shades);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Enum<::app::model::defaults::Shade>, 2>>>(encoded_.shades());
+}
+
 template <typename S>
 proto_packet::Error ShadesViewMut::set_shades(const S& value) {
     if (native_ != nullptr) {

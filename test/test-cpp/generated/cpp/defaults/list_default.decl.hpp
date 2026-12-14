@@ -10,6 +10,7 @@ namespace app::model::defaults {
 
 struct Leaf;
 class LeafRef;
+class LeafView;
 class ListDefaultBuf;
 
 /// A variant whose default case is a list of leaves, after a case without a default value.
@@ -78,6 +79,8 @@ public:
     std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
 
 private:
+    friend class ListDefaultView;
+
     friend class proto_packet::Result<ListDefaultRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -136,6 +139,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ListDefault`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ListDefaultView {
+public:
+    /// Creates a view of the `value`.
+    ListDefaultView(const ListDefault& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ListDefaultView(ListDefaultRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ListDefaultView(const ListDefaultBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `ListDefault`.
+    ListDefault decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Leaves` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::app::model::defaults::Leaf>>> as_leaves() const noexcept;
+
+    /// Gets the value of the `Empty` case, if the variant is it.
+    std::optional<::app::model::defaults::NeverView> as_empty() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ListDefault* native_ = nullptr;
+    ListDefaultRef encoded_;
+};
+
 /// A case of a `ListDefault` to encode, whose values can be borrowed.
 struct ListDefaultBuilder {
     /// The default case.
@@ -161,6 +199,7 @@ template <>
 struct Type<::app::model::defaults::ListDefault> : VariantTraits {
     using Value = ::app::model::defaults::ListDefault;
     using Ref = ::app::model::defaults::ListDefaultRef;
+    using View = ::app::model::defaults::ListDefaultView;
     using Builder = ::app::model::defaults::ListDefaultBuilder;
 
     static constexpr bool takes_levels = false;
@@ -177,6 +216,11 @@ struct Type<::app::model::defaults::ListDefault> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::ListDefaultBuilder> {
+    using type = ::app::model::defaults::ListDefault;
 };
 
 } // namespace proto_packet::codec

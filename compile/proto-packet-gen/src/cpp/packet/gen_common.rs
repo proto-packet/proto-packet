@@ -85,7 +85,8 @@ impl CppGenerator {
         let levels: CodecLevels = self.codec_levels(cx, name);
         let mut block: Block = Block::default()
             .with_semi(format!("using Value = {cpp_type}"))
-            .with_semi(format!("using Ref = {cpp_type}Ref"));
+            .with_semi(format!("using Ref = {cpp_type}Ref"))
+            .with_semi(format!("using View = {cpp_type}View"));
         if has_builder {
             block.add_semi(format!("using Builder = {cpp_type}Builder"));
         }

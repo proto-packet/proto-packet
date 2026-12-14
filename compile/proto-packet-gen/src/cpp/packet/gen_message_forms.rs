@@ -24,9 +24,11 @@ impl CppGenerator {
         let mut forms: FormsCode = FormsCode::default();
         let mut ref_class: FormClass = self.ref_class(&ty);
         let mut buf_class: FormClass = self.buf_class(&ty, false);
+        let mut view_class: FormClass = self.view_class(&ty, false);
         for member in members {
             let is_deprecated: bool = member.field.is_deprecated();
             ref_class.add_function(self.message_getter(cx, member));
+            view_class.add_function(self.message_view_getter(cx, member));
             let field_name: &str = Self::LANGUAGE.field_name(member.field);
             let set: FormFunction = self
                 .setter(
@@ -66,10 +68,50 @@ impl CppGenerator {
                     ty.codec
                 ))),
         );
+        view_class.add_function(
+            FormFunction::new("proto_packet::UnknownFieldsView", Self::UNKNOWN_FIELDS)
+                .with_comments([" Gets the fields the type doesn't know, by their tag numbers."])
+                .with_tail(" const noexcept")
+                .with_body(
+                    Block::default()
+                        .with_literal("if (native_ != nullptr) {")
+                        .with_semi(format!("    return {{native_->{}}}", Self::UNKNOWN_FIELDS))
+                        .with_literal("}")
+                        .with_semi(format!("return {{encoded_.{}()}}", Self::UNKNOWN_FIELDS)),
+                ),
+        );
         forms.add_class(ref_class);
         forms.add_class(buf_class);
+        forms.add_class(view_class);
         forms.add_statement(self.message_builder(cx, &ty, members));
         forms
+    }
+
+    /// Gets the getter of the `member` in a shared view.
+    fn message_view_getter(&self, cx: &ProjectContext, member: &MessageMember<'_>) -> FormFunction {
+        let getter: String = self.getter_ident(&member.ident);
+        let codec: String = format!("proto_packet::codec::Option<{}>", member.form_codec);
+        let body: Block = Block::default()
+            .with_literal("if (native_ != nullptr) {")
+            .with_semi(format!(
+                "    return proto_packet::codec::view_native<{codec}>(native_->{})",
+                member.ident
+            ))
+            .with_literal("}")
+            .with_semi(format!(
+                "return proto_packet::codec::view_ref<{codec}>(encoded_.{getter}())"
+            ));
+        FormFunction::new(
+            format!(
+                "std::optional<{}>",
+                self.view_type(cx, member.field.type_tag())
+            ),
+            getter,
+        )
+        .with_deprecated(member.field.is_deprecated())
+        .with_comments(self.member_docs(member.field))
+        .with_tail(" const noexcept")
+        .with_body(body)
     }
 
     /// Gets the getter of the `member` in a ref, which is absent if the message doesn't have it.

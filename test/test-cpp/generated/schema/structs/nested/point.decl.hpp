@@ -61,6 +61,8 @@ public:
     std::uint32_t y() const noexcept;
 
 private:
+    friend class PointView;
+
     friend class proto_packet::Result<PointRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Point`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class PointView {
+public:
+    /// Creates a view of the `value`.
+    PointView(const Point& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    PointView(PointRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    PointView(const PointBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    PointView(PointMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Point`.
+    Point decode() const;
+
+    /// The `x` coordinate.
+    std::uint32_t x() const noexcept;
+
+    /// The `y` coordinate.
+    std::uint32_t y() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Point* native_ = nullptr;
+    PointRef encoded_;
+};
+
 /// The fixed-size fields of a `Point`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class PointViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     PointViewMut(PointBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    PointView as_view() const noexcept {
+        return native_ != nullptr ? PointView(*native_) : PointView(encoded_.as_ref());
+    }
 
     /// Sets the `x` field.
     proto_packet::Error set_x(std::uint32_t value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::nested::Point> : FixedTraits<8> {
     using Value = ::structs::nested::Point;
     using Ref = ::structs::nested::PointRef;
+    using View = ::structs::nested::PointView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

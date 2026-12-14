@@ -52,6 +52,8 @@ public:
     std::uint32_t value() const noexcept;
 
 private:
+    friend class LeafView;
+
     friend class proto_packet::Result<LeafRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Leaf`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class LeafView {
+public:
+    /// Creates a view of the `value`.
+    LeafView(const Leaf& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LeafView(LeafRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LeafView(const LeafBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    LeafView(LeafMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Leaf`.
+    Leaf decode() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Leaf* native_ = nullptr;
+    LeafRef encoded_;
+};
+
 /// The fixed-size fields of a `Leaf`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class LeafViewMut {
@@ -163,6 +198,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     LeafViewMut(LeafBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    LeafView as_view() const noexcept {
+        return native_ != nullptr ? LeafView(*native_) : LeafView(encoded_.as_ref());
+    }
 
     /// Sets the `value` field.
     proto_packet::Error set_value(std::uint32_t value);
@@ -181,6 +221,7 @@ template <>
 struct Type<::app::model::defaults::Leaf> : FixedTraits<4> {
     using Value = ::app::model::defaults::Leaf;
     using Ref = ::app::model::defaults::LeafRef;
+    using View = ::app::model::defaults::LeafView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

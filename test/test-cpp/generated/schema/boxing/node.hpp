@@ -79,6 +79,27 @@ inline void NodeBuf::clear_next() {
     proto_packet::codec::clear_entry(encoded_, 5, 1, 0, 4, 1U);
 }
 
+inline Node NodeView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint32_t NodeView::value() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->value);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.value());
+}
+
+inline std::optional<::boxing::NodeView> NodeView::next() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Node>>>>(native_->next);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Node>>>>(encoded_.next());
+}
+
 inline proto_packet::Error NodeViewMut::set_value(std::uint32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);

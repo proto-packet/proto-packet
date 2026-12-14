@@ -76,6 +76,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class FloatMessageView;
+
     friend class proto_packet::Result<FloatMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FloatMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FloatMessageView {
+public:
+    /// Creates a view of the `value`.
+    FloatMessageView(const FloatMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FloatMessageView(FloatMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FloatMessageView(const FloatMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FloatMessage`.
+    FloatMessage decode() const;
+
+    /// An `f16` field.
+    std::optional<proto_packet::Float16> one() const noexcept;
+
+    /// An `f128` field.
+    std::optional<proto_packet::Float128> two() const noexcept;
+
+    /// A list of `f128` values.
+    std::optional<proto_packet::ListView<proto_packet::codec::F128>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FloatMessage* native_ = nullptr;
+    FloatMessageRef encoded_;
+};
+
 /// The fields of a `FloatMessage` to encode, whose values can be borrowed.
 struct FloatMessageBuilder {
     /// An `f16` field.
@@ -169,6 +209,7 @@ template <>
 struct Type<::numbers::floats::FloatMessage> : MessageTraits {
     using Value = ::numbers::floats::FloatMessage;
     using Ref = ::numbers::floats::FloatMessageRef;
+    using View = ::numbers::floats::FloatMessageView;
     using Builder = ::numbers::floats::FloatMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -185,6 +226,11 @@ struct Type<::numbers::floats::FloatMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::floats::FloatMessageBuilder> {
+    using type = ::numbers::floats::FloatMessage;
 };
 
 } // namespace proto_packet::codec

@@ -75,6 +75,27 @@ inline proto_packet::Error WideBuf::set_y(double value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::F64>(encoded_, 8, value);
 }
 
+inline Wide WideView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline double WideView::x() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F64>(native_->x);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F64>(encoded_.x());
+}
+
+inline double WideView::y() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::F64>(native_->y);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::F64>(encoded_.y());
+}
+
 inline proto_packet::Error WideViewMut::set_x(double value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::F64>(native_->x, value);

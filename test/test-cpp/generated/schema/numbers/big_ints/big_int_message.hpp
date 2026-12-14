@@ -96,6 +96,41 @@ inline proto_packet::Result<bool> BigIntMessageBuf::remove_three_entry(proto_pac
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
+inline BigIntMessage BigIntMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::BigIntRef> BigIntMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::BigIntCodec>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::BigIntCodec>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::BigIntCodec>> BigIntMessageView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::BigIntCodec>>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::BigIntCodec, proto_packet::codec::String>> BigIntMessageView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::BigIntCodec, proto_packet::codec::String>>>(encoded_.three());
+}
+
+inline proto_packet::UnknownFieldsView BigIntMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace numbers::big_ints
 
 namespace proto_packet::codec {

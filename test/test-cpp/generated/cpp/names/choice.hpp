@@ -78,6 +78,51 @@ inline proto_packet::Error ChoiceBuf::set_shade(::app::model::names::Tone value)
     return proto_packet::codec::set_case<proto_packet::codec::Enum<::app::model::names::Tone>>(encoded_, 2, value);
 }
 
+inline Choice ChoiceView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t ChoiceView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::uint32_t> ChoiceView::as_int() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.as_int());
+}
+
+inline std::optional<::app::model::names::Tone> ChoiceView::as_shade() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Enum<::app::model::names::Tone>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Enum<::app::model::names::Tone>>>(encoded_.as_shade());
+}
+
 } // namespace app::model::names
 
 namespace proto_packet::codec {

@@ -58,6 +58,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class BitsetMessageView;
+
     friend class proto_packet::Result<BitsetMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -115,6 +117,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BitsetMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class BitsetMessageView {
+public:
+    /// Creates a view of the `value`.
+    BitsetMessageView(const BitsetMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BitsetMessageView(BitsetMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BitsetMessageView(const BitsetMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `BitsetMessage`.
+    BitsetMessage decode() const;
+
+    /// A bitset field.
+    std::optional<proto_packet::ListView<proto_packet::codec::Bool>> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BitsetMessage* native_ = nullptr;
+    BitsetMessageRef encoded_;
+};
+
 /// The fields of a `BitsetMessage` to encode, whose values can be borrowed.
 struct BitsetMessageBuilder {
     /// A bitset field.
@@ -130,6 +164,7 @@ template <>
 struct Type<::structs::bitsets::BitsetMessage> : MessageTraits {
     using Value = ::structs::bitsets::BitsetMessage;
     using Ref = ::structs::bitsets::BitsetMessageRef;
+    using View = ::structs::bitsets::BitsetMessageView;
     using Builder = ::structs::bitsets::BitsetMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -146,6 +181,11 @@ struct Type<::structs::bitsets::BitsetMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::bitsets::BitsetMessageBuilder> {
+    using type = ::structs::bitsets::BitsetMessage;
 };
 
 } // namespace proto_packet::codec

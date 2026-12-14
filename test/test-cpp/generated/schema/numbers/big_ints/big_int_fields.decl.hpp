@@ -97,6 +97,8 @@ public:
     proto_packet::MapRef<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec> six() const noexcept;
 
 private:
+    friend class BigIntFieldsView;
+
     friend class proto_packet::Result<BigIntFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -230,6 +232,54 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BigIntFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BigIntFieldsView {
+public:
+    /// Creates a view of the `value`.
+    BigIntFieldsView(const BigIntFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BigIntFieldsView(BigIntFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BigIntFieldsView(const BigIntFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BigIntFieldsView(BigIntFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `BigIntFields`.
+    BigIntFields decode() const;
+
+    /// A `bigint` field.
+    proto_packet::BigIntRef one() const noexcept;
+
+    /// An optional `bigint` field.
+    std::optional<proto_packet::BigIntRef> two() const noexcept;
+
+    /// A list of `bigint` values.
+    proto_packet::ListView<proto_packet::codec::BigIntCodec> three() const noexcept;
+
+    /// An array of `bigint` values.
+    proto_packet::ListView<proto_packet::codec::BigIntCodec> four() const noexcept;
+
+    /// A set of `bigint` values.
+    proto_packet::SetView<proto_packet::codec::BigIntCodec> five() const noexcept;
+
+    /// A map of `bigint` keys & values.
+    proto_packet::MapView<proto_packet::codec::BigIntCodec, proto_packet::codec::BigIntCodec> six() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BigIntFields* native_ = nullptr;
+    BigIntFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `BigIntFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BigIntFieldsViewMut {
@@ -246,8 +296,13 @@ public:
     BigIntFieldsViewMut(BigIntFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    BigIntFieldsView as_view() const noexcept {
+        return native_ != nullptr ? BigIntFieldsView(*native_) : BigIntFieldsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] BigIntFields* native_ = nullptr;
+    BigIntFields* native_ = nullptr;
     BigIntFieldsMut encoded_;
 };
 
@@ -281,6 +336,7 @@ template <>
 struct Type<::numbers::big_ints::BigIntFields> : Traits {
     using Value = ::numbers::big_ints::BigIntFields;
     using Ref = ::numbers::big_ints::BigIntFieldsRef;
+    using View = ::numbers::big_ints::BigIntFieldsView;
     using Builder = ::numbers::big_ints::BigIntFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -294,6 +350,11 @@ struct Type<::numbers::big_ints::BigIntFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::big_ints::BigIntFieldsBuilder> {
+    using type = ::numbers::big_ints::BigIntFields;
 };
 
 } // namespace proto_packet::codec

@@ -80,6 +80,8 @@ public:
     [[deprecated]] proto_packet::ListRef<proto_packet::codec::String> old_names() const noexcept;
 
 private:
+    friend class SizesView;
+
     friend class proto_packet::Result<SizesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -189,6 +191,49 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Sizes`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class SizesView {
+public:
+    /// Creates a view of the `value`.
+    SizesView(const Sizes& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    SizesView(SizesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    SizesView(const SizesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    SizesView(SizesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Sizes`.
+    Sizes decode() const;
+
+    /// The width.
+    std::uint8_t width() const noexcept;
+
+    /// The old width. Use the width instead.
+    ///
+    /// @deprecated
+    [[deprecated]] std::uint8_t old_width() const noexcept;
+
+    /// The old names, with element setters.
+    ///
+    /// @deprecated
+    [[deprecated]] proto_packet::ListView<proto_packet::codec::String> old_names() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Sizes* native_ = nullptr;
+    SizesRef encoded_;
+};
+
 /// The fixed-size fields of a `Sizes`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class SizesViewMut {
@@ -204,6 +249,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     SizesViewMut(SizesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    SizesView as_view() const noexcept {
+        return native_ != nullptr ? SizesView(*native_) : SizesView(encoded_.as_ref());
+    }
 
     /// Sets the `width` field.
     proto_packet::Error set_width(std::uint8_t value);
@@ -241,6 +291,7 @@ template <>
 struct Type<::deprecated::Sizes> : Traits {
     using Value = ::deprecated::Sizes;
     using Ref = ::deprecated::SizesRef;
+    using View = ::deprecated::SizesView;
     using Builder = ::deprecated::SizesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -254,6 +305,11 @@ struct Type<::deprecated::Sizes> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::deprecated::SizesBuilder> {
+    using type = ::deprecated::Sizes;
 };
 
 } // namespace proto_packet::codec

@@ -74,6 +74,8 @@ public:
     std::optional<proto_packet::Probability32> as_thirty_two() const noexcept;
 
 private:
+    friend class ProbabilityCaseView;
+
     friend class proto_packet::Result<ProbabilityCaseRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -130,6 +132,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ProbabilityCase`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ProbabilityCaseView {
+public:
+    /// Creates a view of the `value`.
+    ProbabilityCaseView(const ProbabilityCase& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ProbabilityCaseView(ProbabilityCaseRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ProbabilityCaseView(const ProbabilityCaseBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `ProbabilityCase`.
+    ProbabilityCase decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Eight` case, if the variant is it.
+    std::optional<proto_packet::Probability8> as_eight() const noexcept;
+
+    /// Gets the value of the `ThirtyTwo` case, if the variant is it.
+    std::optional<proto_packet::Probability32> as_thirty_two() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ProbabilityCase* native_ = nullptr;
+    ProbabilityCaseRef encoded_;
+};
+
 /// A case of a `ProbabilityCase` to encode, whose values can be borrowed.
 struct ProbabilityCaseBuilder {
     /// A `p8` case.
@@ -155,6 +192,7 @@ template <>
 struct Type<::numbers::probabilities::ProbabilityCase> : VariantTraits {
     using Value = ::numbers::probabilities::ProbabilityCase;
     using Ref = ::numbers::probabilities::ProbabilityCaseRef;
+    using View = ::numbers::probabilities::ProbabilityCaseView;
     using Builder = ::numbers::probabilities::ProbabilityCaseBuilder;
 
     static constexpr bool takes_levels = false;
@@ -171,6 +209,11 @@ struct Type<::numbers::probabilities::ProbabilityCase> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::probabilities::ProbabilityCaseBuilder> {
+    using type = ::numbers::probabilities::ProbabilityCase;
 };
 
 } // namespace proto_packet::codec

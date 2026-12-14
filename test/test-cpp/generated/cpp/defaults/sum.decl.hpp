@@ -63,6 +63,8 @@ public:
     ::app::model::defaults::ExprRef right() const noexcept;
 
 private:
+    friend class SumView;
+
     friend class proto_packet::Result<SumRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -161,6 +163,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Sum`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class SumView {
+public:
+    /// Creates a view of the `value`.
+    SumView(const Sum& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    SumView(SumRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    SumView(const SumBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    SumView(SumMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Sum`.
+    Sum decode() const;
+
+    /// The first expression.
+    ::app::model::defaults::ExprView left() const noexcept;
+
+    /// The second expression.
+    ::app::model::defaults::ExprView right() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Sum* native_ = nullptr;
+    SumRef encoded_;
+};
+
 /// The fixed-size fields of a `Sum`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class SumViewMut {
@@ -177,8 +215,13 @@ public:
     SumViewMut(SumBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    SumView as_view() const noexcept {
+        return native_ != nullptr ? SumView(*native_) : SumView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] Sum* native_ = nullptr;
+    Sum* native_ = nullptr;
     SumMut encoded_;
 };
 
@@ -200,6 +243,7 @@ template <>
 struct Type<::app::model::defaults::Sum> : Traits {
     using Value = ::app::model::defaults::Sum;
     using Ref = ::app::model::defaults::SumRef;
+    using View = ::app::model::defaults::SumView;
     using Builder = ::app::model::defaults::SumBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -210,6 +254,11 @@ struct Type<::app::model::defaults::Sum> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::SumBuilder> {
+    using type = ::app::model::defaults::Sum;
 };
 
 } // namespace proto_packet::codec

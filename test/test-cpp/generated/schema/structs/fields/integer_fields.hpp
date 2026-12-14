@@ -203,6 +203,83 @@ inline proto_packet::Error IntegerFieldsBuf::set_ten(proto_packet::i128 value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::I128>(encoded_, 46, value);
 }
 
+inline IntegerFields IntegerFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t IntegerFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.one());
+}
+
+inline std::uint16_t IntegerFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U16>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U16>(encoded_.two());
+}
+
+inline std::uint32_t IntegerFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.three());
+}
+
+inline std::uint64_t IntegerFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U64>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U64>(encoded_.four());
+}
+
+inline proto_packet::u128 IntegerFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U128>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U128>(encoded_.five());
+}
+
+inline std::int8_t IntegerFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::I8>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::I8>(encoded_.six());
+}
+
+inline std::int16_t IntegerFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::I16>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::I16>(encoded_.seven());
+}
+
+inline std::int32_t IntegerFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::I32>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::I32>(encoded_.eight());
+}
+
+inline std::int64_t IntegerFieldsView::nine() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::I64>(native_->nine);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::I64>(encoded_.nine());
+}
+
+inline proto_packet::i128 IntegerFieldsView::ten() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::I128>(native_->ten);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::I128>(encoded_.ten());
+}
+
 inline proto_packet::Error IntegerFieldsViewMut::set_one(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->one, value);

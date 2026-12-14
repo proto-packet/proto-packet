@@ -75,6 +75,27 @@ inline proto_packet::Error LettersBuf::set_second(char32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Char>(encoded_, 4, value);
 }
 
+inline Letters LettersView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline char32_t LettersView::first() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Char>(native_->first);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Char>(encoded_.first());
+}
+
+inline char32_t LettersView::second() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Char>(native_->second);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Char>(encoded_.second());
+}
+
 inline proto_packet::Error LettersViewMut::set_first(char32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Char>(native_->first, value);

@@ -63,6 +63,8 @@ public:
     std::uint8_t number() const noexcept;
 
 private:
+    friend class LabeledView;
+
     friend class proto_packet::Result<LabeledRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Labeled`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class LabeledView {
+public:
+    /// Creates a view of the `value`.
+    LabeledView(const Labeled& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LabeledView(LabeledRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LabeledView(const LabeledBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    LabeledView(LabeledMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// The message field, which is in the tail.
+    ::messages::nested::LabelView label() const noexcept;
+
+    /// The field in the header, which comes first in the bytes.
+    std::uint8_t number() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Labeled* native_ = nullptr;
+    LabeledRef encoded_;
+};
+
 /// The fixed-size fields of a `Labeled`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class LabeledViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     LabeledViewMut(LabeledBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    LabeledView as_view() const noexcept {
+        return native_ != nullptr ? LabeledView(*native_) : LabeledView(encoded_.as_ref());
+    }
 
     /// Sets the `number` field.
     proto_packet::Error set_number(std::uint8_t value);
@@ -205,6 +248,7 @@ template <>
 struct Type<::structs::keys::Labeled> : Traits {
     using Value = ::structs::keys::Labeled;
     using Ref = ::structs::keys::LabeledRef;
+    using View = ::structs::keys::LabeledView;
     using Builder = ::structs::keys::LabeledBuilder;
 
     static constexpr bool takes_levels = false;
@@ -218,6 +262,11 @@ struct Type<::structs::keys::Labeled> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::keys::LabeledBuilder> {
+    using type = ::structs::keys::Labeled;
 };
 
 } // namespace proto_packet::codec

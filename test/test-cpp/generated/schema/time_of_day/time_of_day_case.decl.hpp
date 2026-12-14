@@ -63,6 +63,8 @@ public:
     std::optional<proto_packet::TimeOfDay> as_one() const noexcept;
 
 private:
+    friend class TimeOfDayCaseView;
+
     friend class proto_packet::Result<TimeOfDayCaseRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -116,6 +118,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `TimeOfDayCase`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class TimeOfDayCaseView {
+public:
+    /// Creates a view of the `value`.
+    TimeOfDayCaseView(const TimeOfDayCase& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TimeOfDayCaseView(TimeOfDayCaseRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TimeOfDayCaseView(const TimeOfDayCaseBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `TimeOfDayCase`.
+    TimeOfDayCase decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<proto_packet::TimeOfDay> as_one() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const TimeOfDayCase* native_ = nullptr;
+    TimeOfDayCaseRef encoded_;
+};
+
 /// A case of a `TimeOfDayCase` to encode, whose values can be borrowed.
 struct TimeOfDayCaseBuilder {
     /// A `timeofday` case.
@@ -136,6 +170,7 @@ template <>
 struct Type<::time_of_day::TimeOfDayCase> : VariantTraits {
     using Value = ::time_of_day::TimeOfDayCase;
     using Ref = ::time_of_day::TimeOfDayCaseRef;
+    using View = ::time_of_day::TimeOfDayCaseView;
     using Builder = ::time_of_day::TimeOfDayCaseBuilder;
 
     static constexpr bool takes_levels = false;
@@ -152,6 +187,11 @@ struct Type<::time_of_day::TimeOfDayCase> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::time_of_day::TimeOfDayCaseBuilder> {
+    using type = ::time_of_day::TimeOfDayCase;
 };
 
 } // namespace proto_packet::codec

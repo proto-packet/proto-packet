@@ -10,6 +10,7 @@ namespace structs::optional_values {
 
 struct Shape;
 class ShapeRef;
+class ShapeView;
 struct ShapeBuilder;
 class OptionalValuesBuf;
 
@@ -120,6 +121,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Option<proto_packet::codec::Bool>> eight() const noexcept;
 
 private:
+    friend class OptionalValuesView;
+
     friend class proto_packet::Result<OptionalValuesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -281,6 +284,60 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `OptionalValues`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class OptionalValuesView {
+public:
+    /// Creates a view of the `value`.
+    OptionalValuesView(const OptionalValues& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    OptionalValuesView(OptionalValuesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    OptionalValuesView(const OptionalValuesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    OptionalValuesView(OptionalValuesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `OptionalValues`.
+    OptionalValues decode() const;
+
+    /// A list of optional fixed-size values.
+    proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::U32>> one() const noexcept;
+
+    /// An array of optional variable-size values.
+    proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::String>> two() const noexcept;
+
+    /// A map of optional keys to optional values.
+    proto_packet::MapView<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>> three() const noexcept;
+
+    /// An optional field of an optional fixed-size value.
+    std::optional<std::optional<std::uint8_t>> four() const noexcept;
+
+    /// An optional field of an optional variable-size value.
+    std::optional<std::optional<std::string_view>> five() const noexcept;
+
+    /// A list of optional enums.
+    proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>> six() const noexcept;
+
+    /// A list of optional variants.
+    proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>> seven() const noexcept;
+
+    /// An array of optional `bool` values.
+    proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::Bool>> eight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const OptionalValues* native_ = nullptr;
+    OptionalValuesRef encoded_;
+};
+
 /// The fixed-size fields of a `OptionalValues`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class OptionalValuesViewMut {
@@ -296,6 +353,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     OptionalValuesViewMut(OptionalValuesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    OptionalValuesView as_view() const noexcept {
+        return native_ != nullptr ? OptionalValuesView(*native_) : OptionalValuesView(encoded_.as_ref());
+    }
 
     /// Sets the `four` field.
     proto_packet::Error set_four(std::optional<std::uint8_t> value);
@@ -351,6 +413,7 @@ template <>
 struct Type<::structs::optional_values::OptionalValues> : Traits {
     using Value = ::structs::optional_values::OptionalValues;
     using Ref = ::structs::optional_values::OptionalValuesRef;
+    using View = ::structs::optional_values::OptionalValuesView;
     using Builder = ::structs::optional_values::OptionalValuesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -364,6 +427,11 @@ struct Type<::structs::optional_values::OptionalValues> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::optional_values::OptionalValuesBuilder> {
+    using type = ::structs::optional_values::OptionalValues;
 };
 
 } // namespace proto_packet::codec

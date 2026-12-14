@@ -81,6 +81,51 @@ proto_packet::Error ListDefaultBuf::set_empty(const S& value) {
     return proto_packet::codec::set_case<proto_packet::codec::Type<::app::model::defaults::Never>>(encoded_, 1, value);
 }
 
+inline ListDefault ListDefaultView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t ListDefaultView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 2;
+            }
+            case 1: {
+                return 1;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::app::model::defaults::Leaf>>> ListDefaultView::as_leaves() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::app::model::defaults::Leaf>>>>(encoded_.as_leaves());
+}
+
+inline std::optional<::app::model::defaults::NeverView> ListDefaultView::as_empty() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Never>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::app::model::defaults::Never>>>(encoded_.as_empty());
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

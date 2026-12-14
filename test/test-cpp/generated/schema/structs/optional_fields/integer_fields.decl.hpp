@@ -133,6 +133,8 @@ public:
     std::optional<proto_packet::i128> ten() const noexcept;
 
 private:
+    friend class IntegerFieldsView;
+
     friend class proto_packet::Result<IntegerFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -343,6 +345,66 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `IntegerFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class IntegerFieldsView {
+public:
+    /// Creates a view of the `value`.
+    IntegerFieldsView(const IntegerFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    IntegerFieldsView(IntegerFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    IntegerFieldsView(const IntegerFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    IntegerFieldsView(IntegerFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `IntegerFields`.
+    IntegerFields decode() const;
+
+    /// An optional `u8` field.
+    std::optional<std::uint8_t> one() const noexcept;
+
+    /// An optional `u16` field.
+    std::optional<std::uint16_t> two() const noexcept;
+
+    /// An optional `u32` field.
+    std::optional<std::uint32_t> three() const noexcept;
+
+    /// An optional `u64` field.
+    std::optional<std::uint64_t> four() const noexcept;
+
+    /// An optional `u128` field.
+    std::optional<proto_packet::u128> five() const noexcept;
+
+    /// An optional `i8` field.
+    std::optional<std::int8_t> six() const noexcept;
+
+    /// An optional `i16` field.
+    std::optional<std::int16_t> seven() const noexcept;
+
+    /// An optional `i32` field.
+    std::optional<std::int32_t> eight() const noexcept;
+
+    /// An optional `i64` field.
+    std::optional<std::int64_t> nine() const noexcept;
+
+    /// An optional `i128` field.
+    std::optional<proto_packet::i128> ten() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const IntegerFields* native_ = nullptr;
+    IntegerFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `IntegerFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class IntegerFieldsViewMut {
@@ -358,6 +420,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     IntegerFieldsViewMut(IntegerFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    IntegerFieldsView as_view() const noexcept {
+        return native_ != nullptr ? IntegerFieldsView(*native_) : IntegerFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(std::uint8_t value);
@@ -433,6 +500,7 @@ template <>
 struct Type<::structs::optional_fields::IntegerFields> : FixedTraits<64> {
     using Value = ::structs::optional_fields::IntegerFields;
     using Ref = ::structs::optional_fields::IntegerFieldsRef;
+    using View = ::structs::optional_fields::IntegerFieldsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;
