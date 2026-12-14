@@ -46,6 +46,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 36, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(one.nanos)
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 36, 0, true)
@@ -63,6 +64,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 36, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(two.micros)
             Structs.put(bytes_, 8, writer)
             Structs.setBit(bytes_, 36, 1, true)
@@ -80,6 +82,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 36, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(three.millis)
             Structs.put(bytes_, 16, writer)
             Structs.setBit(bytes_, 36, 2, true)
@@ -97,6 +100,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 36, 3, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(four.days)
             Structs.put(bytes_, 24, writer)
             Structs.setBit(bytes_, 36, 3, true)
@@ -114,6 +118,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 36, 4, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(five.nanos)
             Structs.put(bytes_, 28, writer)
             Structs.setBit(bytes_, 36, 4, true)

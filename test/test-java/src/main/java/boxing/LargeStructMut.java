@@ -78,6 +78,7 @@ public final class LargeStructMut implements LargeStructView, LargeStructViewMut
      */
     public void setLarge(ByteList large) {
         Writer writer = new Writer();
+        writer.enter();
         LARGE_ENCODER.encode(large, writer);
         Structs.put(this.bytes, this.start, writer);
     }

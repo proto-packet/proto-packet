@@ -108,6 +108,7 @@ public final class BigIntMessageBuf implements BigIntMessageView {
      */
     public void setOne(BigInteger one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.BIG_INT.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -126,6 +127,7 @@ public final class BigIntMessageBuf implements BigIntMessageView {
      */
     public void setTwo(List<BigInteger> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -162,6 +164,7 @@ public final class BigIntMessageBuf implements BigIntMessageView {
      */
     public void setThree(Map<? extends BigInteger, ? extends String> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

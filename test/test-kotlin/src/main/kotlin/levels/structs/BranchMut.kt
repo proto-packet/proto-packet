@@ -74,6 +74,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 23, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             leaf.encodeTo(writer)
             Structs.put(bytes_, start_, writer)
             Structs.setBit(bytes_, start_ + 23, 0, true)
@@ -91,6 +92,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 23, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             twig.encodeTo(writer)
             Structs.put(bytes_, start_ + 4, writer)
             Structs.setBit(bytes_, start_ + 23, 1, true)
@@ -108,6 +110,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 23, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             bud.encodeTo(writer)
             Structs.put(bytes_, start_ + 8, writer)
             Structs.setBit(bytes_, start_ + 23, 2, true)
@@ -125,6 +128,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 23, 3, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             PAIR_ENCODER.encode(pair, writer)
             Structs.put(bytes_, start_ + 13, writer)
             Structs.setBit(bytes_, start_ + 23, 3, true)

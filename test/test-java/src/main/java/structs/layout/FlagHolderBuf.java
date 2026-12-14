@@ -83,6 +83,7 @@ public final class FlagHolderBuf implements FlagHolderView, FlagHolderViewMut {
      */
     public void setFlags(Source<Flags> flags) {
         Writer writer = new Writer();
+        writer.enter();
         flags.encodeTo(writer);
         Structs.put(this.bytes, 1, writer);
     }
@@ -94,6 +95,7 @@ public final class FlagHolderBuf implements FlagHolderView, FlagHolderViewMut {
      */
     public void setFlags(Flags flags) {
         Writer writer = new Writer();
+        writer.enter();
         flags.encodeTo(writer);
         Structs.put(this.bytes, 1, writer);
     }

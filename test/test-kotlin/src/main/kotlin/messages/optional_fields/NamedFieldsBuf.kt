@@ -38,6 +38,7 @@ class NamedFieldsBuf private constructor(private var bytes_: ByteArray) : NamedF
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             ONE_ENCODER.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }

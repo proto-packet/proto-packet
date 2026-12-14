@@ -59,6 +59,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -74,6 +75,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 24, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             Structs.put(bytes_, start_ + 8, writer)
             Structs.setBit(bytes_, start_ + 24, 0, true)
@@ -83,6 +85,7 @@ private constructor(
     /** Sets the `three` field. */
     override fun setThree(three: ShortList) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         Structs.put(bytes_, start_ + 16, writer)
     }
@@ -100,6 +103,7 @@ private constructor(
     /** Sets the `five` field. */
     override fun setFive(five: Color) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeShort(five.tagNumber())
         Structs.put(bytes_, start_ + 22, writer)
     }

@@ -52,6 +52,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(one.nanos)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -67,6 +68,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(two.micros)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -82,6 +84,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(three.millis)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -97,6 +100,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(four.days)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -112,6 +116,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) : TimeFie
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(five.nanos)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }

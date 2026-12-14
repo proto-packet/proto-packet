@@ -113,6 +113,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      */
     public void setOne(BigInteger one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.BIG_INT.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 0, writer);
     }
@@ -124,6 +125,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      */
     public void setTwo(BigInteger two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.BIG_INT.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 1, writer);
         Structs.setBit(this.bytes, 0, 0, true);
@@ -144,6 +146,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      */
     public void setThree(List<BigInteger> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 2, writer);
     }
@@ -173,6 +176,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      */
     public void setFour(List<BigInteger> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 3, writer);
     }
@@ -203,6 +207,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      */
     public void setFive(Collection<? extends BigInteger> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 4, writer);
     }
@@ -254,6 +259,7 @@ public final class BigIntFieldsBuf implements BigIntFieldsView, BigIntFieldsView
      */
     public void setSix(Map<? extends BigInteger, ? extends BigInteger> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 1, 5, 5, writer);
     }

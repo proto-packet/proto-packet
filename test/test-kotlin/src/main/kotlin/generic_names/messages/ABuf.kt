@@ -35,6 +35,7 @@ class ABuf private constructor(private var bytes_: ByteArray) : AView {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(one.toInt())
             bytes_ = Messages.setField(bytes_, 1, writer)
         }

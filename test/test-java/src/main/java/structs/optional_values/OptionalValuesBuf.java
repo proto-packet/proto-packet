@@ -134,6 +134,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setOne(List<Optional<Integer>> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 0, writer);
     }
@@ -163,6 +164,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setTwo(List<Optional<String>> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 1, writer);
     }
@@ -193,6 +195,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setThree(Map<? extends Optional<Byte>, ? extends Optional<String>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 2, writer);
     }
@@ -243,6 +246,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setFour(Optional<Byte> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, 0, writer);
         Structs.setBit(this.bytes, 6, 0, true);
@@ -263,6 +267,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setFive(Optional<String> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 3, writer);
         Structs.setBit(this.bytes, 6, 1, true);
@@ -283,6 +288,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setSix(List<Optional<Color>> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 4, writer);
     }
@@ -312,6 +318,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setSeven(List<? extends Optional<? extends Source<Shape>>> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 7, 5, 5, writer);
     }
@@ -341,6 +348,7 @@ public final class OptionalValuesBuf implements OptionalValuesView, OptionalValu
      */
     public void setEight(List<Optional<Boolean>> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         Structs.put(this.bytes, 2, writer);
     }

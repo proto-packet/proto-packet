@@ -71,6 +71,7 @@ public final class OddsBuf implements OddsView, OddsViewMut {
      */
     public void setWin(Probability16 win) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P16.encode(win, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -82,6 +83,7 @@ public final class OddsBuf implements OddsView, OddsViewMut {
      */
     public void setLoss(Probability16 loss) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P16.encode(loss, writer);
         Structs.put(this.bytes, 2, writer);
     }

@@ -45,6 +45,7 @@ class SizesBuf private constructor(private var bytes_: ByteArray) : SizesView, S
     @Deprecated("Deprecated in the schema.")
     fun setOldNames(oldNames: List<String>) {
         val writer: Writer = Writer()
+        writer.enter()
         OLD_NAMES_ENCODER.encode(oldNames, writer)
         bytes_ = Structs.setEntry(bytes_, 2, 0, 0, writer)
     }

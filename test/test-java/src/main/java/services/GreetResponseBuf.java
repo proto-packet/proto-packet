@@ -78,6 +78,7 @@ public final class GreetResponseBuf implements GreetResponseView {
      */
     public void setGreeting(String greeting) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(greeting);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

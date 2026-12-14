@@ -26,6 +26,7 @@ import io.github.protopacket.types.Probability8;
 
 import numbers.big_ints.BigIntMessage;
 import numbers.fixed.FixedCase;
+import numbers.fixed.FixedFields;
 import numbers.fixed.FixedMessage;
 import numbers.fixed.Prices;
 import numbers.floats.FloatMessage;
@@ -38,6 +39,7 @@ import java.math.BigInteger;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Tests the runtime types of the newer numbers: the floats, the decimals, the probabilities. */
 class NumbersTest {
@@ -503,6 +505,68 @@ class NumbersTest {
         assertThrows(IllegalArgumentException.class, () -> prices.setLow(new BigDecimal("1e8")));
         assertThrows(
                 EncodeException.class, () -> encode(Scalars.fixed(10, 2), new BigDecimal("0.001")));
+
+        // Collections of decimals check and scale their elements and map entries when set.
+        FixedFields fields =
+                new FixedFields(
+                        BigDecimal.ONE,
+                        BigDecimal.ONE,
+                        BigDecimal.ZERO,
+                        BigDecimal.ONE,
+                        List.of(new BigDecimal("1.5")),
+                        List.of(new BigDecimal("2"), new BigDecimal("-3.25")),
+                        Set.of(new BigDecimal("4.0")),
+                        Map.of(new BigDecimal("5.5"), new BigDecimal("6.2")),
+                        List.of(prices));
+        assertEquals(List.of(new BigDecimal("1.50")), fields.six());
+        assertEquals(
+                List.of(new BigDecimal("2.0000000000"), new BigDecimal("-3.2500000000")),
+                fields.seven());
+        assertEquals(new BigDecimal("4"), fields.eight().first());
+        assertEquals(new BigDecimal("5.50"), fields.nine().firstKey());
+        assertEquals(new BigDecimal("6.20000"), fields.nine().get(new BigDecimal("5.50")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setSix(List.of(new BigDecimal("0.001"))));
+        assertThrows(
+                IllegalArgumentException.class, () -> fields.setSixAt(0, new BigDecimal("0.001")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setSeven(List.of(BigDecimal.ZERO, new BigDecimal("0.00000000001"))));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setSevenAt(0, new BigDecimal("0.00000000001")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setEight(Set.of(new BigDecimal("1.5"))));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.addEightElement(new BigDecimal("100000")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setNine(Map.of(new BigDecimal("0.001"), BigDecimal.ONE)));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setNine(Map.of(BigDecimal.ONE, new BigDecimal("0.000001"))));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setNineEntry(new BigDecimal("0.001"), BigDecimal.ONE));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fields.setNineEntry(BigDecimal.ONE, new BigDecimal("0.000001")));
+        fields.setSixAt(0, new BigDecimal("7"));
+        assertEquals(List.of(new BigDecimal("7.00")), fields.six());
+        fields.setNineEntry(new BigDecimal("8"), new BigDecimal("9.1"));
+        assertEquals(new BigDecimal("9.10000"), fields.nine().get(new BigDecimal("8.00")));
+
+        FixedMessage fixedMessage = new FixedMessage().withThree(Map.of(new BigDecimal("2"), "a"));
+        assertEquals(new BigDecimal("2.00"), fixedMessage.three().orElseThrow().firstKey());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fixedMessage.setThree(Map.of(new BigDecimal("0.001"), "bad")));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> fixedMessage.setThreeEntry(new BigDecimal("0.001"), "bad"));
 
         // it is ordered by number, & equal by number in a collection
         assertIncreasing(

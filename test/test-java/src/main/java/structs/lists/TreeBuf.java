@@ -85,6 +85,7 @@ public final class TreeBuf implements TreeView, TreeViewMut {
      */
     public void setChildren(List<? extends Source<Tree>> children) {
         Writer writer = new Writer();
+        writer.enter();
         CHILDREN_ENCODER.encode(children, writer);
         this.bytes = Structs.setEntry(this.bytes, 4, 0, 0, writer);
     }

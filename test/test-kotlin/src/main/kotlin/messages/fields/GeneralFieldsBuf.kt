@@ -45,6 +45,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeByte(if (one) 1 else 0)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -60,6 +61,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeUuid(two)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -75,6 +77,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeChar(three)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -90,6 +93,7 @@ class GeneralFieldsBuf private constructor(private var bytes_: ByteArray) : Gene
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(four)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }

@@ -86,6 +86,7 @@ public final class TriangleMut implements TriangleView, TriangleViewMut {
      */
     public void setCorners(List<Vector> corners) {
         Writer writer = new Writer();
+        writer.enter();
         CORNERS_ENCODER.encode(corners, writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -109,6 +110,7 @@ public final class TriangleMut implements TriangleView, TriangleViewMut {
      */
     public void setNormal(Source<Vector> normal) {
         Writer writer = new Writer();
+        writer.enter();
         normal.encodeTo(writer);
         Structs.put(this.bytes, this.start + 36, writer);
     }
@@ -120,6 +122,7 @@ public final class TriangleMut implements TriangleView, TriangleViewMut {
      */
     public void setNormal(Vector normal) {
         Writer writer = new Writer();
+        writer.enter();
         normal.encodeTo(writer);
         Structs.put(this.bytes, this.start + 36, writer);
     }

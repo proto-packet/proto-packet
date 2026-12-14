@@ -28,6 +28,7 @@ class TriangleBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `corners` field. */
     override fun setCorners(corners: List<Source<Vector>>) {
         val writer: Writer = Writer()
+        writer.enter()
         CORNERS_ENCODER.encode(corners, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -45,6 +46,7 @@ class TriangleBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `normal` field. */
     override fun setNormal(normal: Source<Vector>) {
         val writer: Writer = Writer()
+        writer.enter()
         normal.encodeTo(writer)
         Structs.put(bytes_, 36, writer)
     }

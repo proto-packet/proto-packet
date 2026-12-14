@@ -37,6 +37,7 @@ class GlyphBuf private constructor(private var bytes_: ByteArray) : GlyphView, G
     /** Sets the `id` field. */
     override fun setId(id: UUID) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeUuid(id)
         Structs.put(bytes_, 12, writer)
     }

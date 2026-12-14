@@ -114,6 +114,7 @@ public final class BoxedFieldsMut implements BoxedFieldsView, BoxedFieldsViewMut
      */
     public void setOne(Source<Point> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -125,6 +126,7 @@ public final class BoxedFieldsMut implements BoxedFieldsView, BoxedFieldsViewMut
      */
     public void setOne(Point one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -136,6 +138,7 @@ public final class BoxedFieldsMut implements BoxedFieldsView, BoxedFieldsViewMut
      */
     public void setTwo(Source<Point> two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         Structs.put(this.bytes, this.start + 8, writer);
         Structs.setBit(this.bytes, this.start + 24, 0, true);
@@ -148,6 +151,7 @@ public final class BoxedFieldsMut implements BoxedFieldsView, BoxedFieldsViewMut
      */
     public void setTwo(Point two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         Structs.put(this.bytes, this.start + 8, writer);
         Structs.setBit(this.bytes, this.start + 24, 0, true);
@@ -168,6 +172,7 @@ public final class BoxedFieldsMut implements BoxedFieldsView, BoxedFieldsViewMut
      */
     public void setThree(ShortList three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         Structs.put(this.bytes, this.start + 16, writer);
     }
@@ -191,6 +196,7 @@ public final class BoxedFieldsMut implements BoxedFieldsView, BoxedFieldsViewMut
      */
     public void setFive(Color five) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(five.tagNumber());
         Structs.put(this.bytes, this.start + 22, writer);
     }

@@ -99,6 +99,7 @@ public final class FloatFieldsBuf implements FloatFieldsView {
      */
     public void setOne(float one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeFloat(Floats.normalize(one));
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -117,6 +118,7 @@ public final class FloatFieldsBuf implements FloatFieldsView {
      */
     public void setTwo(double two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeDouble(Floats.normalize(two));
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

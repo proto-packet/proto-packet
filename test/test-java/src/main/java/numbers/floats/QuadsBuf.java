@@ -71,6 +71,7 @@ public final class QuadsBuf implements QuadsView, QuadsViewMut {
      */
     public void setA(Float128 a) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F128.encode(a, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -82,6 +83,7 @@ public final class QuadsBuf implements QuadsView, QuadsViewMut {
      */
     public void setB(Float128 b) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F128.encode(b, writer);
         Structs.put(this.bytes, 16, writer);
     }

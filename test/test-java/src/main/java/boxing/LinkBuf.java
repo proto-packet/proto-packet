@@ -78,6 +78,7 @@ public final class LinkBuf implements LinkView, LinkViewMut {
      */
     public void setRest(Source<Chain> rest) {
         Writer writer = new Writer();
+        writer.enter();
         rest.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 4, 0, 0, writer);
     }

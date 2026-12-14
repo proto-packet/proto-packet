@@ -20,6 +20,7 @@ class TwigBuf private constructor(private var bytes_: ByteArray) : TwigView, Twi
     /** Sets the `leaf` field. */
     override fun setLeaf(leaf: Source<Leaf>) {
         val writer: Writer = Writer()
+        writer.enter()
         leaf.encodeTo(writer)
         Structs.put(bytes_, 0, writer)
     }

@@ -283,6 +283,7 @@ public final class IntegerFieldsMut implements IntegerFieldsView, IntegerFieldsV
      */
     public void setFive(Int128 five) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt128(five);
         Structs.put(this.bytes, this.start + 15, writer);
         Structs.setBit(this.bytes, this.start + 62, 4, true);
@@ -375,6 +376,7 @@ public final class IntegerFieldsMut implements IntegerFieldsView, IntegerFieldsV
      */
     public void setTen(Int128 ten) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt128(ten);
         Structs.put(this.bytes, this.start + 46, writer);
         Structs.setBit(this.bytes, this.start + 63, 1, true);

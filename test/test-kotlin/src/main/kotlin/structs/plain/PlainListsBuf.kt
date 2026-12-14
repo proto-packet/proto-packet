@@ -51,6 +51,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: List<Source<Point>>) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 0, writer)
     }
@@ -75,6 +76,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: List<Source<Vector>>) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 1, writer)
     }
@@ -99,6 +101,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: List<Source<Triangle>>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 2, writer)
     }
@@ -123,6 +126,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: List<Source<Weighted>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 3, writer)
     }
@@ -147,6 +151,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: List<Source<Glyph>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 4, writer)
     }
@@ -171,6 +176,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     fun setSix(six: List<Source<Padded>>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 5, writer)
     }
@@ -195,6 +201,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     fun setSeven(seven: DoubleList) {
         val writer: Writer = Writer()
+        writer.enter()
         Lists.F64_LIST.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 6, writer)
     }
@@ -219,6 +226,7 @@ class PlainListsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     fun setEight(eight: IntList) {
         val writer: Writer = Writer()
+        writer.enter()
         Lists.CHAR_LIST.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 7, 7, writer)
     }

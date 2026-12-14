@@ -54,6 +54,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(length)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -69,6 +70,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             leaf.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -84,6 +86,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             bud.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -99,6 +102,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
             bytes_ = Messages.setField(bytes_, 4, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             BUDS_ENCODER.encode(buds, writer)
             bytes_ = Messages.setField(bytes_, 4, writer)
         }
@@ -131,6 +135,7 @@ class VineBuf private constructor(private var bytes_: ByteArray) : VineView {
             bytes_ = Messages.setField(bytes_, 5, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             next.encodeTo(writer)
             bytes_ = Messages.setField(bytes_, 5, writer)
         }

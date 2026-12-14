@@ -37,6 +37,7 @@ class OldLabelBuf private constructor(private var bytes_: ByteArray) : OldLabelV
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(text)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }

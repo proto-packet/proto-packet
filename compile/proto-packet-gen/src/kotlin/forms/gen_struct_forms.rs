@@ -348,6 +348,7 @@ impl KotlinGenerator {
         };
         let encode = |block: &mut Block| {
             block.add_statement(self.new_writer(file, writer.as_str()));
+            block.add_literal(format!("{writer}.enter()"));
             block.add_literal(self.encode_value(&stored.kind, name, writer.as_str()));
         };
         let mut set: Block = Block::default();

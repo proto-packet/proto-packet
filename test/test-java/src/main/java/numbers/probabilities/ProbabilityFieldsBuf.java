@@ -124,6 +124,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setOne(Probability8 one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P8.encode(one, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -135,6 +136,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setTwo(Probability16 two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P16.encode(two, writer);
         Structs.put(this.bytes, 1, writer);
     }
@@ -146,6 +148,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setThree(Probability32 three) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P32.encode(three, writer);
         Structs.put(this.bytes, 3, writer);
     }
@@ -157,6 +160,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setFour(Probability8 four) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.P8.encode(four, writer);
         Structs.put(this.bytes, 7, writer);
         Structs.setBit(this.bytes, 14, 0, true);
@@ -177,6 +181,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setFive(List<Probability32> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 15, 2, 0, writer);
     }
@@ -206,6 +211,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setSix(List<Probability16> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         Structs.put(this.bytes, 8, writer);
     }
@@ -229,6 +235,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setSeven(Map<? extends Probability8, ? extends Probability32> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 15, 2, 1, writer);
     }
@@ -279,6 +286,7 @@ public final class ProbabilityFieldsBuf implements ProbabilityFieldsView, Probab
      */
     public void setEight(List<? extends Source<Odds>> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 15, 2, 2, writer);
     }

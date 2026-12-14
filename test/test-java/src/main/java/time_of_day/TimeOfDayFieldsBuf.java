@@ -142,6 +142,7 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView, TimeOfDayF
      */
     public void setThree(List<TimeOfDay> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Structs.setEntry(this.bytes, 33, 1, 0, writer);
     }
@@ -171,6 +172,7 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView, TimeOfDayF
      */
     public void setFour(List<TimeOfDay> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, 16, writer);
     }
@@ -194,6 +196,7 @@ public final class TimeOfDayFieldsBuf implements TimeOfDayFieldsView, TimeOfDayF
      */
     public void setFive(List<? extends Source<Hours>> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 33, 1, 1, writer);
     }

@@ -25,6 +25,7 @@ class LargeStructBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `large` field. */
     override fun setLarge(large: ByteList) {
         val writer: Writer = Writer()
+        writer.enter()
         LARGE_ENCODER.encode(large, writer)
         Structs.put(bytes_, 0, writer)
     }

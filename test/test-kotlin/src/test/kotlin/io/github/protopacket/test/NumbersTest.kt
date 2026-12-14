@@ -11,6 +11,7 @@ import java.math.BigInteger
 import numbers.big_ints.BigIntCase
 import numbers.big_ints.BigIntMessage
 import numbers.fixed.FixedCase
+import numbers.fixed.FixedFields
 import numbers.fixed.FixedMessage
 import numbers.fixed.Prices
 import numbers.floats.FloatCase
@@ -60,6 +61,47 @@ class NumbersTest {
             Prices(BigDecimal("1e8"), BigDecimal.ONE)
         }
         assertEquals(BigDecimal("-1.0000000000"), FixedCase.Large(BigDecimal("-1")).value)
+
+        // Collections of decimals check and scale their elements and map entries when set.
+        val fields =
+            FixedFields(
+                one = BigDecimal.ONE,
+                two = BigDecimal.ONE,
+                three = BigDecimal.ZERO,
+                four = BigDecimal.ONE,
+                five = null,
+                six = listOf(BigDecimal("1.5")),
+                seven = listOf(BigDecimal("2"), BigDecimal("-3.25")),
+                eight = setOf(BigDecimal("4.0")),
+                nine = mapOf(BigDecimal("5.5") to BigDecimal("6.2")),
+                ten = listOf(prices),
+            )
+        assertEquals(listOf(BigDecimal("1.50")), fields.six)
+        assertEquals(
+            listOf(BigDecimal("2.0000000000"), BigDecimal("-3.2500000000")),
+            fields.seven,
+        )
+        assertEquals(BigDecimal("4"), fields.eight.first())
+        assertEquals(BigDecimal("5.50"), fields.nine.firstKey())
+        assertEquals(BigDecimal("6.20000"), fields.nine[BigDecimal("5.50")])
+        assertThrows(IllegalArgumentException::class.java) {
+            fields.copy(six = listOf(BigDecimal("0.001")))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            fields.copy(seven = listOf(BigDecimal.ZERO, BigDecimal("0.00000000001")))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            fields.copy(eight = setOf(BigDecimal("1.5")))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            fields.copy(nine = mapOf(BigDecimal("0.001") to BigDecimal.ONE))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            fields.copy(nine = mapOf(BigDecimal.ONE to BigDecimal("0.000001")))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            FixedMessage(three = mapOf(BigDecimal("0.001") to "bad"))
+        }
 
         // a decimal is its text, & it is a text key
         val message =

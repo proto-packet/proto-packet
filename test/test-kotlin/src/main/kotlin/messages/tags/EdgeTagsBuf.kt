@@ -38,6 +38,7 @@ class EdgeTagsBuf private constructor(private var bytes_: ByteArray) : EdgeTagsV
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(min)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -53,6 +54,7 @@ class EdgeTagsBuf private constructor(private var bytes_: ByteArray) : EdgeTagsV
             bytes_ = Messages.setField(bytes_, 65535, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(max)
             bytes_ = Messages.setField(bytes_, 65535, writer)
         }

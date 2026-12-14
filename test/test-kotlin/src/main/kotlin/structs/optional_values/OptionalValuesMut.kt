@@ -77,6 +77,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 6, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             Structs.put(bytes_, start_, writer)
             Structs.setBit(bytes_, start_ + 6, 0, true)
@@ -86,6 +87,7 @@ private constructor(
     /** Sets the `eight` field. */
     override fun setEight(eight: List<Optional<Boolean>>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         Structs.put(bytes_, start_ + 2, writer)
     }

@@ -54,6 +54,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: Color) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeShort(one.tagNumber())
         Structs.put(bytes_, start_, writer)
     }
@@ -68,6 +69,7 @@ private constructor(
             Structs.putShort(bytes_, start_ + 2, 0)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeShort(two.tagNumber())
             Structs.put(bytes_, start_ + 2, writer)
         }
@@ -81,6 +83,7 @@ private constructor(
     /** Sets the `four` field. */
     override fun setFour(four: Level) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeShort(four.tagNumber())
         Structs.put(bytes_, start_ + 5, writer)
     }

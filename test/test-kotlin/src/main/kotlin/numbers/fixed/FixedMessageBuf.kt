@@ -46,6 +46,7 @@ class FixedMessageBuf private constructor(private var bytes_: ByteArray) : Fixed
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.fixed(10, 2).encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -61,6 +62,7 @@ class FixedMessageBuf private constructor(private var bytes_: ByteArray) : Fixed
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.fixed(38, 0).encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -76,6 +78,7 @@ class FixedMessageBuf private constructor(private var bytes_: ByteArray) : Fixed
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }

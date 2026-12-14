@@ -71,6 +71,7 @@ public final class SpecialTypesBuf implements SpecialTypesView, SpecialTypesView
      */
     public void setOne(UUID one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(one);
         Structs.put(this.bytes, 0, writer);
     }
@@ -82,6 +83,7 @@ public final class SpecialTypesBuf implements SpecialTypesView, SpecialTypesView
      */
     public void setTwo(String two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(two);
         this.bytes = Structs.setEntry(this.bytes, 16, 0, 0, writer);
     }

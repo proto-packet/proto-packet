@@ -38,6 +38,7 @@ class EntryBuf private constructor(private var bytes_: ByteArray) : EntryView {
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(key)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -53,6 +54,7 @@ class EntryBuf private constructor(private var bytes_: ByteArray) : EntryView {
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeInt(value)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }

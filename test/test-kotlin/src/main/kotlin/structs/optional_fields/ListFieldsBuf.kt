@@ -43,6 +43,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 3, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             ONE_ENCODER.encode(one, writer)
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 3, 0, true)
@@ -71,6 +72,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 3, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Lists.U8_LIST.encode(two, writer)
             bytes_ = Structs.setEntry(bytes_, 4, 1, 0, writer)
             Structs.setBit(bytes_, 3, 1, true)
@@ -106,6 +108,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 3, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Structs.setEntry(bytes_, 4, 1, 1, writer)
             Structs.setBit(bytes_, 3, 2, true)

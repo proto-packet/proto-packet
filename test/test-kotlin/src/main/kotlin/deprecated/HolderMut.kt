@@ -45,6 +45,7 @@ private constructor(
     /** Sets the `point` field. */
     override fun setPoint(point: Source<OldPoint>) {
         val writer: Writer = Writer()
+        writer.enter()
         point.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
     }

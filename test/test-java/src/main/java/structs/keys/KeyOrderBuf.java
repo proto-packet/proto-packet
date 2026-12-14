@@ -143,6 +143,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setSigned(Map<? extends Integer, ? extends Byte> signed) {
         Writer writer = new Writer();
+        writer.enter();
         SIGNED_ENCODER.encode(signed, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 0, writer);
     }
@@ -193,6 +194,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setChars(Map<? extends Integer, ? extends Byte> chars) {
         Writer writer = new Writer();
+        writer.enter();
         CHARS_ENCODER.encode(chars, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 1, writer);
     }
@@ -243,6 +245,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setFloats(Map<? extends Float, ? extends Byte> floats) {
         Writer writer = new Writer();
+        writer.enter();
         FLOATS_ENCODER.encode(floats, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 2, writer);
     }
@@ -293,6 +296,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setDates(Map<? extends Date, ? extends Byte> dates) {
         Writer writer = new Writer();
+        writer.enter();
         DATES_ENCODER.encode(dates, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 3, writer);
     }
@@ -343,6 +347,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setIds(Map<? extends UUID, ? extends Byte> ids) {
         Writer writer = new Writer();
+        writer.enter();
         IDS_ENCODER.encode(ids, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 4, writer);
     }
@@ -393,6 +398,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setLists(Map<? extends ByteList, ? extends Byte> lists) {
         Writer writer = new Writer();
+        writer.enter();
         LISTS_ENCODER.encode(lists, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 5, writer);
     }
@@ -443,6 +449,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setArrays(Map<? extends ShortList, ? extends Byte> arrays) {
         Writer writer = new Writer();
+        writer.enter();
         ARRAYS_ENCODER.encode(arrays, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 6, writer);
     }
@@ -493,6 +500,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setMaps(Map<? extends SortedMap<Byte, Byte>, ? extends Byte> maps) {
         Writer writer = new Writer();
+        writer.enter();
         MAPS_ENCODER.encode(maps, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 7, writer);
     }
@@ -543,6 +551,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setPairs(Map<? extends Pair, ? extends Byte> pairs) {
         Writer writer = new Writer();
+        writer.enter();
         PAIRS_ENCODER.encode(pairs, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 8, writer);
     }
@@ -593,6 +602,7 @@ public final class KeyOrderBuf implements KeyOrderView, KeyOrderViewMut {
      */
     public void setLabeled(Map<? extends Labeled, ? extends Byte> labeled) {
         Writer writer = new Writer();
+        writer.enter();
         LABELED_ENCODER.encode(labeled, writer);
         this.bytes = Structs.setEntry(this.bytes, 0, 9, 9, writer);
     }

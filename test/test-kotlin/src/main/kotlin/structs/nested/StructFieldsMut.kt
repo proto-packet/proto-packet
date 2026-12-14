@@ -54,6 +54,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: Source<Point>) {
         val writer: Writer = Writer()
+        writer.enter()
         one.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -69,6 +70,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 16, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             two.encodeTo(writer)
             Structs.put(bytes_, start_ + 8, writer)
             Structs.setBit(bytes_, start_ + 16, 0, true)

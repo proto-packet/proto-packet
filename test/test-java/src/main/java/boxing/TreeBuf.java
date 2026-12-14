@@ -103,6 +103,7 @@ public final class TreeBuf implements TreeView {
      */
     public void setValue(int value) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(value);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -121,6 +122,7 @@ public final class TreeBuf implements TreeView {
      */
     public void setLeft(Source<Tree> left) {
         Writer writer = new Writer();
+        writer.enter();
         left.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -139,6 +141,7 @@ public final class TreeBuf implements TreeView {
      */
     public void setRight(Source<Tree> right) {
         Writer writer = new Writer();
+        writer.enter();
         right.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

@@ -62,6 +62,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 3, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             ONE_ENCODER.encode(one, writer)
             Structs.put(bytes_, start_, writer)
             Structs.setBit(bytes_, start_ + 3, 0, true)

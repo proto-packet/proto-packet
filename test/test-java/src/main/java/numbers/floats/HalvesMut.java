@@ -81,6 +81,7 @@ public final class HalvesMut implements HalvesView, HalvesViewMut {
      */
     public void setA(Float16 a) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F16.encode(a, writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -92,6 +93,7 @@ public final class HalvesMut implements HalvesView, HalvesViewMut {
      */
     public void setB(Float16 b) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F16.encode(b, writer);
         Structs.put(this.bytes, this.start + 2, writer);
     }

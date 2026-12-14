@@ -38,6 +38,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: Nanotime) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(one.nanos)
         Structs.put(bytes_, 0, writer)
     }
@@ -45,6 +46,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     override fun setTwo(two: Microtime) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(two.micros)
         Structs.put(bytes_, 8, writer)
     }
@@ -52,6 +54,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     override fun setThree(three: Millitime) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(three.millis)
         Structs.put(bytes_, 16, writer)
     }
@@ -59,6 +62,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     override fun setFour(four: Date) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeInt(four.days)
         Structs.put(bytes_, 24, writer)
     }
@@ -66,6 +70,7 @@ class TimeFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     override fun setFive(five: Duration) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(five.nanos)
         Structs.put(bytes_, 28, writer)
     }

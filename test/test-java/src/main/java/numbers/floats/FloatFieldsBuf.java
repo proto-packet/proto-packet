@@ -143,6 +143,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setOne(Float16 one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F16.encode(one, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -154,6 +155,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setTwo(Float128 two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F128.encode(two, writer);
         Structs.put(this.bytes, 2, writer);
     }
@@ -165,6 +167,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setThree(Float16 three) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F16.encode(three, writer);
         Structs.put(this.bytes, 18, writer);
         Structs.setBit(this.bytes, 68, 0, true);
@@ -185,6 +188,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setFour(Float128 four) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.F128.encode(four, writer);
         Structs.put(this.bytes, 20, writer);
         Structs.setBit(this.bytes, 68, 1, true);
@@ -205,6 +209,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setFive(List<Float16> five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 0, writer);
     }
@@ -234,6 +239,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setSix(List<Float128> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         Structs.put(this.bytes, 36, writer);
     }
@@ -257,6 +263,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setSeven(Collection<? extends Float16> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 1, writer);
     }
@@ -308,6 +315,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setEight(Map<? extends Float128, ? extends Float16> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 2, writer);
     }
@@ -358,6 +366,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setNine(List<? extends Source<Halves>> nine) {
         Writer writer = new Writer();
+        writer.enter();
         NINE_ENCODER.encode(nine, writer);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 3, writer);
     }
@@ -387,6 +396,7 @@ public final class FloatFieldsBuf implements FloatFieldsView, FloatFieldsViewMut
      */
     public void setTen(List<? extends Source<Quads>> ten) {
         Writer writer = new Writer();
+        writer.enter();
         TEN_ENCODER.encode(ten, writer);
         this.bytes = Structs.setEntry(this.bytes, 69, 4, 4, writer);
     }

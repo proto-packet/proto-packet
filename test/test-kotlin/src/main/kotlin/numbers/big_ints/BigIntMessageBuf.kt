@@ -48,6 +48,7 @@ class BigIntMessageBuf private constructor(private var bytes_: ByteArray) : BigI
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.BIG_INT.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -63,6 +64,7 @@ class BigIntMessageBuf private constructor(private var bytes_: ByteArray) : BigI
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             TWO_ENCODER.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -95,6 +97,7 @@ class BigIntMessageBuf private constructor(private var bytes_: ByteArray) : BigI
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }

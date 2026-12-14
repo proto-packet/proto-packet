@@ -25,6 +25,7 @@ class HalvesBuf private constructor(private var bytes_: ByteArray) : HalvesView,
     /** Sets the `a` field. */
     override fun setA(a: Float16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F16.encode(a, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -32,6 +33,7 @@ class HalvesBuf private constructor(private var bytes_: ByteArray) : HalvesView,
     /** Sets the `b` field. */
     override fun setB(b: Float16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F16.encode(b, writer)
         Structs.put(bytes_, 2, writer)
     }

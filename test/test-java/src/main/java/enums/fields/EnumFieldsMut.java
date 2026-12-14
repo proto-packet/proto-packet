@@ -98,6 +98,7 @@ public final class EnumFieldsMut implements EnumFieldsView, EnumFieldsViewMut {
      */
     public void setOne(Color one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(one.tagNumber());
         Structs.put(this.bytes, this.start, writer);
     }
@@ -109,6 +110,7 @@ public final class EnumFieldsMut implements EnumFieldsView, EnumFieldsViewMut {
      */
     public void setTwo(Color two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(two.tagNumber());
         Structs.put(this.bytes, this.start + 2, writer);
     }
@@ -136,6 +138,7 @@ public final class EnumFieldsMut implements EnumFieldsView, EnumFieldsViewMut {
      */
     public void setFour(Level four) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(four.tagNumber());
         Structs.put(this.bytes, this.start + 5, writer);
     }

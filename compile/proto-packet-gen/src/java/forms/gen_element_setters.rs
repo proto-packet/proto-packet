@@ -64,8 +64,9 @@ impl JavaGenerator {
         let edits: String = file.rt("codec.Edits");
         let Some(rewrite) = rewrite else {
             let stored: String = field.stored("this");
+            let checked: String = self.checked_element(file, base, value);
             return function.with_semi(format!(
-                "{stored} = {edits}.withElement({stored}, {index}, {value})"
+                "{stored} = {edits}.withElement({stored}, {index}, {checked})"
             ));
         };
         let codec: String = self.codec(file, base);
@@ -179,7 +180,8 @@ impl JavaGenerator {
         match rewrite {
             None => {
                 let call: String = if is_adder {
-                    format!("{edits}.withElement({{}}, {value}, {codec})")
+                    let checked: String = self.checked_element(file, base, value);
+                    format!("{edits}.withElement({{}}, {checked}, {codec})")
                 } else {
                     format!("{edits}.withoutElement({{}}, {value})")
                 };
@@ -233,8 +235,10 @@ impl JavaGenerator {
         let key_codec: String = self.codec(file, key);
         let Some(rewrite) = rewrite else {
             let stored: String = field.stored("this");
+            let checked_key: String = self.checked_element(file, key, key_name.as_str());
+            let checked_value: String = self.checked_element(file, value_tag, value);
             return function.with_semi(format!(
-                "{stored} = {edits}.withEntry({stored}, {key_name}, {value}, {key_codec})"
+                "{stored} = {edits}.withEntry({stored}, {checked_key}, {checked_value}, {key_codec})"
             ));
         };
         let call: String = format!(

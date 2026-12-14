@@ -76,6 +76,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: Float16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F16.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -83,6 +84,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: Float128) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F128.encode(two, writer)
         Structs.put(bytes_, start_ + 2, writer)
     }
@@ -98,6 +100,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 68, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.F16.encode(three, writer)
             Structs.put(bytes_, start_ + 18, writer)
             Structs.setBit(bytes_, start_ + 68, 0, true)
@@ -115,6 +118,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 68, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.F128.encode(four, writer)
             Structs.put(bytes_, start_ + 20, writer)
             Structs.setBit(bytes_, start_ + 68, 1, true)
@@ -124,6 +128,7 @@ private constructor(
     /** Sets the `six` field. */
     override fun setSix(six: List<Float128>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, start_ + 36, writer)
     }

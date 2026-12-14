@@ -41,6 +41,7 @@ class UnorderedTagsBuf private constructor(private var bytes_: ByteArray) : Unor
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(three)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }
@@ -56,6 +57,7 @@ class UnorderedTagsBuf private constructor(private var bytes_: ByteArray) : Unor
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(one)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -71,6 +73,7 @@ class UnorderedTagsBuf private constructor(private var bytes_: ByteArray) : Unor
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeString(two)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }

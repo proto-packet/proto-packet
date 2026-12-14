@@ -37,6 +37,7 @@ class TimeOfDayMessageBuf private constructor(private var bytes_: ByteArray) :
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeLong(one.nanos)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }

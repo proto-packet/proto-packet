@@ -88,6 +88,7 @@ public final class LabeledBuf implements LabeledView {
      */
     public void setName(String name) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(name);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -106,6 +107,7 @@ public final class LabeledBuf implements LabeledView {
      */
     public void setLink(Source<NodeLink> link) {
         Writer writer = new Writer();
+        writer.enter();
         link.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

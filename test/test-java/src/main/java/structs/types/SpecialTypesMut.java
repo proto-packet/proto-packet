@@ -80,6 +80,7 @@ public final class SpecialTypesMut implements SpecialTypesView, SpecialTypesView
      */
     public void setOne(UUID one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(one);
         Structs.put(this.bytes, this.start, writer);
     }

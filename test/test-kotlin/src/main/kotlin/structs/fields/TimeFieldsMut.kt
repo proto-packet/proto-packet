@@ -60,6 +60,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: Nanotime) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(one.nanos)
         Structs.put(bytes_, start_, writer)
     }
@@ -67,6 +68,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: Microtime) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(two.micros)
         Structs.put(bytes_, start_ + 8, writer)
     }
@@ -74,6 +76,7 @@ private constructor(
     /** Sets the `three` field. */
     override fun setThree(three: Millitime) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(three.millis)
         Structs.put(bytes_, start_ + 16, writer)
     }
@@ -81,6 +84,7 @@ private constructor(
     /** Sets the `four` field. */
     override fun setFour(four: Date) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeInt(four.days)
         Structs.put(bytes_, start_ + 24, writer)
     }
@@ -88,6 +92,7 @@ private constructor(
     /** Sets the `five` field. */
     override fun setFive(five: Duration) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeLong(five.nanos)
         Structs.put(bytes_, start_ + 28, writer)
     }

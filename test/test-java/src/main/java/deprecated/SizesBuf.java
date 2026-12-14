@@ -105,6 +105,7 @@ public final class SizesBuf implements SizesView, SizesViewMut {
     @Deprecated
     public void setOldNames(List<String> oldNames) {
         Writer writer = new Writer();
+        writer.enter();
         OLD_NAMES_ENCODER.encode(oldNames, writer);
         this.bytes = Structs.setEntry(this.bytes, 2, 0, 0, writer);
     }

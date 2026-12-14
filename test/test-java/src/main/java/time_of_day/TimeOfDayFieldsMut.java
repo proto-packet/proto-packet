@@ -150,6 +150,7 @@ public final class TimeOfDayFieldsMut implements TimeOfDayFieldsView, TimeOfDayF
      */
     public void setFour(List<TimeOfDay> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, this.start + 16, writer);
     }

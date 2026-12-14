@@ -76,6 +76,7 @@ public final class HolderMut implements HolderView, HolderViewMut {
      */
     public void setPoint(Source<OldPoint> point) {
         Writer writer = new Writer();
+        writer.enter();
         point.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -87,6 +88,7 @@ public final class HolderMut implements HolderView, HolderViewMut {
      */
     public void setPoint(OldPoint point) {
         Writer writer = new Writer();
+        writer.enter();
         point.encodeTo(writer);
         Structs.put(this.bytes, this.start, writer);
     }

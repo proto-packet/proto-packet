@@ -139,6 +139,7 @@ public final class GeneralFieldsMut implements GeneralFieldsView, GeneralFieldsV
      */
     public void setTwo(UUID two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(two);
         Structs.put(this.bytes, this.start, writer);
         Structs.setBit(this.bytes, this.start + 20, 2, true);

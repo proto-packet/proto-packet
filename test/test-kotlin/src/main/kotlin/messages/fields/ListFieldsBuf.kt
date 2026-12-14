@@ -48,6 +48,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             ONE_ENCODER.encode(one, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }
@@ -82,6 +83,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
             bytes_ = Messages.setField(bytes_, 2, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Lists.U8_LIST.encode(two, writer)
             bytes_ = Messages.setField(bytes_, 2, writer)
         }
@@ -114,6 +116,7 @@ class ListFieldsBuf private constructor(private var bytes_: ByteArray) : ListFie
             bytes_ = Messages.setField(bytes_, 3, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             THREE_ENCODER.encode(three, writer)
             bytes_ = Messages.setField(bytes_, 3, writer)
         }

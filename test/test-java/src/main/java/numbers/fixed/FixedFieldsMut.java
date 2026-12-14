@@ -146,6 +146,7 @@ public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setOne(BigDecimal one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(18, 2).encode(one, writer);
         Structs.put(this.bytes, this.start, writer);
     }
@@ -157,6 +158,7 @@ public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setTwo(BigDecimal two) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(19, 2).encode(two, writer);
         Structs.put(this.bytes, this.start + 8, writer);
     }
@@ -168,6 +170,7 @@ public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setThree(BigDecimal three) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(38, 38).encode(three, writer);
         Structs.put(this.bytes, this.start + 24, writer);
     }
@@ -179,6 +182,7 @@ public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setFour(BigDecimal four) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(1, 0).encode(four, writer);
         Structs.put(this.bytes, this.start + 40, writer);
     }
@@ -190,6 +194,7 @@ public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setFive(BigDecimal five) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.fixed(10, 2).encode(five, writer);
         Structs.put(this.bytes, this.start + 48, writer);
         Structs.setBit(this.bytes, this.start + 88, 0, true);
@@ -210,6 +215,7 @@ public final class FixedFieldsMut implements FixedFieldsView, FixedFieldsViewMut
      */
     public void setSeven(List<BigDecimal> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         Structs.put(this.bytes, this.start + 56, writer);
     }

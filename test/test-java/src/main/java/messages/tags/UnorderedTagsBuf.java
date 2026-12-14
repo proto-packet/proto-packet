@@ -98,6 +98,7 @@ public final class UnorderedTagsBuf implements UnorderedTagsView {
      */
     public void setThree(String three) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(three);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -116,6 +117,7 @@ public final class UnorderedTagsBuf implements UnorderedTagsView {
      */
     public void setOne(String one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(one);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -134,6 +136,7 @@ public final class UnorderedTagsBuf implements UnorderedTagsView {
      */
     public void setTwo(String two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(two);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }

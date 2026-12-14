@@ -188,6 +188,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setDefault(byte default_) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(default_);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -206,6 +207,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setNew(byte new_) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(new_);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -224,6 +226,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setValidate(byte validate) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(validate);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -242,6 +245,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setAsBytes(byte asBytes) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(asBytes);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -260,6 +264,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setUnknownFields(byte unknownFields_) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(unknownFields_);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }
@@ -278,6 +283,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setEncodeToVec(byte encodeToVec) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(encodeToVec);
         this.bytes = Messages.setField(this.bytes, 6, writer);
     }
@@ -296,6 +302,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setMin(byte min) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(min);
         this.bytes = Messages.setField(this.bytes, 7, writer);
     }
@@ -314,6 +321,7 @@ public final class FunctionNamesBuf implements FunctionNamesView {
      */
     public void setInto(byte into) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(into);
         this.bytes = Messages.setField(this.bytes, 8, writer);
     }

@@ -93,6 +93,7 @@ public final class VersionOneBuf implements VersionOneView {
      */
     public void setId(int id) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(id);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -111,6 +112,7 @@ public final class VersionOneBuf implements VersionOneView {
      */
     public void setName(String name) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(name);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }

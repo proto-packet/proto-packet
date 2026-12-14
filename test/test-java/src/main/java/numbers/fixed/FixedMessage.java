@@ -196,7 +196,7 @@ public final class FixedMessage implements Packet, Comparable<FixedMessage>, Fix
      * @param three the value
      */
     public void setThree(Map<BigDecimal, String> three) {
-        this.three = Containers.copyMap(three, Scalars.fixed(10, 2));
+        this.three = Containers.copyMap(three, Scalars.fixed(10, 2), Fixeds.checker(10, 2), null);
     }
 
     /**
@@ -234,7 +234,8 @@ public final class FixedMessage implements Packet, Comparable<FixedMessage>, Fix
      * @param value the value
      */
     public void setThreeEntry(BigDecimal key, String value) {
-        this.three = Edits.withEntry(this.three, key, value, Scalars.fixed(10, 2));
+        this.three =
+                Edits.withEntry(this.three, Fixeds.check(key, 10, 2), value, Scalars.fixed(10, 2));
     }
 
     /**

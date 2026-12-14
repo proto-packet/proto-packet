@@ -50,6 +50,7 @@ private constructor(
     /** Sets the `corners` field. */
     override fun setCorners(corners: List<Source<Vector>>) {
         val writer: Writer = Writer()
+        writer.enter()
         CORNERS_ENCODER.encode(corners, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -67,6 +68,7 @@ private constructor(
     /** Sets the `normal` field. */
     override fun setNormal(normal: Source<Vector>) {
         val writer: Writer = Writer()
+        writer.enter()
         normal.encodeTo(writer)
         Structs.put(bytes_, start_ + 36, writer)
     }

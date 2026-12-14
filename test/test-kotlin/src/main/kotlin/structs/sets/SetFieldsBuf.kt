@@ -56,6 +56,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: Collection<Int>) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 0, writer)
     }
@@ -89,6 +90,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     fun setTwo(two: Collection<String>) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 1, writer)
     }
@@ -122,6 +124,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: Collection<Point>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 2, writer)
     }
@@ -155,6 +158,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     fun setFour(four: Collection<ByteList>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 3, writer)
     }
@@ -188,6 +192,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: Collection<SortedSet<Byte>>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 4, writer)
     }
@@ -229,6 +234,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 0, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             SIX_ENCODER.encode(six, writer)
             bytes_ = Structs.setEntry(bytes_, 1, 7, 5, writer)
             Structs.setBit(bytes_, 0, 0, true)
@@ -266,6 +272,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     fun setSeven(seven: Collection<Empty>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 6, writer)
     }
@@ -299,6 +306,7 @@ class SetFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     fun setEight(eight: Collection<Boolean>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 1, 7, 7, writer)
     }

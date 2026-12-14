@@ -139,6 +139,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setOne(FloatList one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -162,6 +163,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setTwo(BooleanList two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         Structs.put(this.bytes, 12, writer);
     }
@@ -185,6 +187,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setThree(List<Point> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         Structs.put(this.bytes, 13, writer);
     }
@@ -208,6 +211,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setFour(List<ByteList> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, 29, writer);
     }
@@ -231,6 +235,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setFive(ShortList five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         Structs.put(this.bytes, 35, writer);
         Structs.setBit(this.bytes, 43, 0, true);
@@ -263,6 +268,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setSix(List<IntList> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Structs.setEntry(this.bytes, 44, 2, 0, writer);
     }
@@ -292,6 +298,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setSeven(List<String> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Structs.setEntry(this.bytes, 44, 2, 1, writer);
     }
@@ -322,6 +329,7 @@ public final class ArrayFieldsBuf implements ArrayFieldsView, ArrayFieldsViewMut
      */
     public void setEight(List<ByteList> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Structs.setEntry(this.bytes, 44, 2, 2, writer);
         Structs.setBit(this.bytes, 43, 1, true);

@@ -32,6 +32,7 @@ class FlagHolderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `flags` field. */
     override fun setFlags(flags: Source<Flags>) {
         val writer: Writer = Writer()
+        writer.enter()
         flags.encodeTo(writer)
         Structs.put(bytes_, 1, writer)
     }

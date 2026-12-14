@@ -64,6 +64,7 @@ public final class TwigBuf implements TwigView, TwigViewMut {
      */
     public void setLeaf(Source<Leaf> leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -75,6 +76,7 @@ public final class TwigBuf implements TwigView, TwigViewMut {
      */
     public void setLeaf(Leaf leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);
     }

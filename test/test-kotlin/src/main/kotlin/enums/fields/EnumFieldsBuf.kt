@@ -32,6 +32,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: Color) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeShort(one.tagNumber())
         Structs.put(bytes_, 0, writer)
     }
@@ -46,6 +47,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.putShort(bytes_, 2, 0)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             writer.writeShort(two.tagNumber())
             Structs.put(bytes_, 2, writer)
         }
@@ -59,6 +61,7 @@ class EnumFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `four` field. */
     override fun setFour(four: Level) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeShort(four.tagNumber())
         Structs.put(bytes_, 5, writer)
     }

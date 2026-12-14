@@ -194,6 +194,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setOne(IntList one) {
         Writer writer = new Writer();
+        writer.enter();
         Lists.U32_LIST.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -230,6 +231,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setTwo(List<String> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -266,6 +268,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setThree(List<? extends Source<Entry>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -302,6 +305,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setFour(ShortList four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -339,6 +343,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setFive(BooleanList five) {
         Writer writer = new Writer();
+        writer.enter();
         FIVE_ENCODER.encode(five, writer);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }
@@ -376,6 +381,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setSix(List<String> six) {
         Writer writer = new Writer();
+        writer.enter();
         SIX_ENCODER.encode(six, writer);
         this.bytes = Messages.setField(this.bytes, 6, writer);
     }
@@ -413,6 +419,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setSeven(Map<? extends String, ? extends Integer> seven) {
         Writer writer = new Writer();
+        writer.enter();
         SEVEN_ENCODER.encode(seven, writer);
         this.bytes = Messages.setField(this.bytes, 7, writer);
     }
@@ -470,6 +477,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setEight(Map<? extends Entry, ? extends Source<Entry>> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         this.bytes = Messages.setField(this.bytes, 8, writer);
     }
@@ -527,6 +535,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setNine(List<? extends Source<Entry>> nine) {
         Writer writer = new Writer();
+        writer.enter();
         NINE_ENCODER.encode(nine, writer);
         this.bytes = Messages.setField(this.bytes, 9, writer);
     }
@@ -564,6 +573,7 @@ public final class CollectionsBuf implements CollectionsView {
      */
     public void setTen(Collection<? extends Entry> ten) {
         Writer writer = new Writer();
+        writer.enter();
         TEN_ENCODER.encode(ten, writer);
         this.bytes = Messages.setField(this.bytes, 10, writer);
     }

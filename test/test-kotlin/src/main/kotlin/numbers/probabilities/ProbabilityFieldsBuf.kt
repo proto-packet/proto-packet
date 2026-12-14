@@ -52,6 +52,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     override fun setOne(one: Probability8) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P8.encode(one, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -59,6 +60,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     override fun setTwo(two: Probability16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P16.encode(two, writer)
         Structs.put(bytes_, 1, writer)
     }
@@ -66,6 +68,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     override fun setThree(three: Probability32) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.P32.encode(three, writer)
         Structs.put(bytes_, 3, writer)
     }
@@ -81,6 +84,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 14, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             Scalars.P8.encode(four, writer)
             Structs.put(bytes_, 7, writer)
             Structs.setBit(bytes_, 14, 0, true)
@@ -90,6 +94,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `five` field. */
     fun setFive(five: List<Probability32>) {
         val writer: Writer = Writer()
+        writer.enter()
         FIVE_ENCODER.encode(five, writer)
         bytes_ = Structs.setEntry(bytes_, 15, 2, 0, writer)
     }
@@ -114,6 +119,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `six` field. */
     override fun setSix(six: List<Probability16>) {
         val writer: Writer = Writer()
+        writer.enter()
         SIX_ENCODER.encode(six, writer)
         Structs.put(bytes_, 8, writer)
     }
@@ -131,6 +137,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `seven` field. */
     fun setSeven(seven: Map<out Probability8, Probability32>) {
         val writer: Writer = Writer()
+        writer.enter()
         SEVEN_ENCODER.encode(seven, writer)
         bytes_ = Structs.setEntry(bytes_, 15, 2, 1, writer)
     }
@@ -166,6 +173,7 @@ class ProbabilityFieldsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `eight` field. */
     fun setEight(eight: List<Source<Odds>>) {
         val writer: Writer = Writer()
+        writer.enter()
         EIGHT_ENCODER.encode(eight, writer)
         bytes_ = Structs.setEntry(bytes_, 15, 2, 2, writer)
     }

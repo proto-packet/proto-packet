@@ -39,6 +39,7 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `one` field. */
     fun setOne(one: List<Color>) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         bytes_ = Structs.setEntry(bytes_, 11, 1, 0, writer)
     }
@@ -63,6 +64,7 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `two` field. */
     override fun setTwo(two: List<Color>) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         Structs.put(bytes_, 0, writer)
     }
@@ -80,6 +82,7 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `three` field. */
     fun setThree(three: Map<out Level, Color>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         bytes_ = Structs.setEntry(bytes_, 11, 1, 1, writer)
     }
@@ -123,6 +126,7 @@ class EnumCollectionsBuf private constructor(private var bytes_: ByteArray) :
             Structs.setBit(bytes_, 10, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FOUR_ENCODER.encode(four, writer)
             Structs.put(bytes_, 6, writer)
             Structs.setBit(bytes_, 10, 0, true)

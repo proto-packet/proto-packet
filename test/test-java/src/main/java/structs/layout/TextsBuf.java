@@ -74,6 +74,7 @@ public final class TextsBuf implements TextsView, TextsViewMut {
      */
     public void setOne(String one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(one);
         this.bytes = Structs.setEntry(this.bytes, 0, 2, 0, writer);
     }
@@ -85,6 +86,7 @@ public final class TextsBuf implements TextsView, TextsViewMut {
      */
     public void setTwo(String two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(two);
         this.bytes = Structs.setEntry(this.bytes, 0, 2, 1, writer);
     }
@@ -96,6 +98,7 @@ public final class TextsBuf implements TextsView, TextsViewMut {
      */
     public void setThree(String three) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(three);
         this.bytes = Structs.setEntry(this.bytes, 0, 2, 2, writer);
     }

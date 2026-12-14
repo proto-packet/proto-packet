@@ -125,6 +125,7 @@ public final class NamedFieldsBuf implements NamedFieldsView {
      */
     public void setOne(Source<Point> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -143,6 +144,7 @@ public final class NamedFieldsBuf implements NamedFieldsView {
      */
     public void setTwo(Source<SpecialTypes> two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -161,6 +163,7 @@ public final class NamedFieldsBuf implements NamedFieldsView {
      */
     public void setThree(Source<Label> three) {
         Writer writer = new Writer();
+        writer.enter();
         three.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -179,6 +182,7 @@ public final class NamedFieldsBuf implements NamedFieldsView {
      */
     public void setFour(Source<Empty> four) {
         Writer writer = new Writer();
+        writer.enter();
         four.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -197,6 +201,7 @@ public final class NamedFieldsBuf implements NamedFieldsView {
      */
     public void setFive(Source<NamedFields> five) {
         Writer writer = new Writer();
+        writer.enter();
         five.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }

@@ -227,6 +227,7 @@ impl KotlinGenerator {
                     .with_else_statements(
                         Block::default()
                             .with_statement(self.new_writer(file, writer.as_str()))
+                            .with_literal(format!("{writer}.enter()"))
                             .with_literal(self.encode_value(&field.kind, name, writer.as_str()))
                             .with_literal(set(writer.as_str())),
                     ),

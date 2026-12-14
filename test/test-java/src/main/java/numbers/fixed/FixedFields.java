@@ -120,10 +120,12 @@ public final class FixedFields
         this.two = Fixeds.check(two, 19, 2);
         this.three = Fixeds.check(three, 38, 38);
         this.four = Fixeds.check(four, 1, 0);
-        this.six = Containers.copyList(six);
-        this.seven = Containers.copyArray(seven, 2);
-        this.eight = Containers.copySet(eight, Scalars.fixed(5, 0));
-        this.nine = Containers.copyMap(nine, Scalars.fixed(10, 2));
+        this.six = Containers.copyList(six, Fixeds.checker(10, 2));
+        this.seven = Containers.copyArray(seven, 2, Fixeds.checker(30, 10));
+        this.eight = Containers.copySet(eight, Scalars.fixed(5, 0), Fixeds.checker(5, 0));
+        this.nine =
+                Containers.copyMap(
+                        nine, Scalars.fixed(10, 2), Fixeds.checker(10, 2), Fixeds.checker(20, 5));
         this.ten = Containers.copyList(ten);
     }
 
@@ -315,7 +317,7 @@ public final class FixedFields
      * @param six the value
      */
     public void setSix(List<BigDecimal> six) {
-        this.six = Containers.copyList(six);
+        this.six = Containers.copyList(six, Fixeds.checker(10, 2));
     }
 
     /**
@@ -337,7 +339,7 @@ public final class FixedFields
      * @throws IndexOutOfBoundsException if the {@code index} is past the last element
      */
     public void setSixAt(int index, BigDecimal value) {
-        this.six = Edits.withElement(this.six, index, value);
+        this.six = Edits.withElement(this.six, index, Fixeds.check(value, 10, 2));
     }
 
     /**
@@ -355,7 +357,7 @@ public final class FixedFields
      * @param seven the value
      */
     public void setSeven(List<BigDecimal> seven) {
-        this.seven = Containers.copyArray(seven, 2);
+        this.seven = Containers.copyArray(seven, 2, Fixeds.checker(30, 10));
     }
 
     /**
@@ -377,7 +379,7 @@ public final class FixedFields
      * @throws IndexOutOfBoundsException if the {@code index} is past the last element
      */
     public void setSevenAt(int index, BigDecimal value) {
-        this.seven = Edits.withElement(this.seven, index, value);
+        this.seven = Edits.withElement(this.seven, index, Fixeds.check(value, 30, 10));
     }
 
     /**
@@ -395,7 +397,7 @@ public final class FixedFields
      * @param eight the value
      */
     public void setEight(Set<BigDecimal> eight) {
-        this.eight = Containers.copySet(eight, Scalars.fixed(5, 0));
+        this.eight = Containers.copySet(eight, Scalars.fixed(5, 0), Fixeds.checker(5, 0));
     }
 
     /**
@@ -416,7 +418,8 @@ public final class FixedFields
      * @return whether it wasn't in the set
      */
     public boolean addEightElement(BigDecimal value) {
-        SortedSet<BigDecimal> edited = Edits.withElement(this.eight, value, Scalars.fixed(5, 0));
+        SortedSet<BigDecimal> edited =
+                Edits.withElement(this.eight, Fixeds.check(value, 5, 0), Scalars.fixed(5, 0));
         boolean isChanged = edited != this.eight;
         this.eight = edited;
         return isChanged;
@@ -450,7 +453,9 @@ public final class FixedFields
      * @param nine the value
      */
     public void setNine(Map<BigDecimal, BigDecimal> nine) {
-        this.nine = Containers.copyMap(nine, Scalars.fixed(10, 2));
+        this.nine =
+                Containers.copyMap(
+                        nine, Scalars.fixed(10, 2), Fixeds.checker(10, 2), Fixeds.checker(20, 5));
     }
 
     /**
@@ -471,7 +476,12 @@ public final class FixedFields
      * @param value the value
      */
     public void setNineEntry(BigDecimal key, BigDecimal value) {
-        this.nine = Edits.withEntry(this.nine, key, value, Scalars.fixed(10, 2));
+        this.nine =
+                Edits.withEntry(
+                        this.nine,
+                        Fixeds.check(key, 10, 2),
+                        Fixeds.check(value, 20, 5),
+                        Scalars.fixed(10, 2));
     }
 
     /**

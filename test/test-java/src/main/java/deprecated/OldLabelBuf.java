@@ -81,6 +81,7 @@ public final class OldLabelBuf implements OldLabelView {
      */
     public void setText(String text) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(text);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

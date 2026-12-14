@@ -209,6 +209,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setOne(byte one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(one);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -227,6 +228,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setTwo(short two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(two);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -245,6 +247,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setThree(int three) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(three);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -263,6 +266,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setFour(long four) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(four);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -281,6 +285,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setFive(Int128 five) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt128(five);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }
@@ -299,6 +304,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setSix(byte six) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeByte(six);
         this.bytes = Messages.setField(this.bytes, 6, writer);
     }
@@ -317,6 +323,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setSeven(short seven) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeShort(seven);
         this.bytes = Messages.setField(this.bytes, 7, writer);
     }
@@ -335,6 +342,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setEight(int eight) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(eight);
         this.bytes = Messages.setField(this.bytes, 8, writer);
     }
@@ -353,6 +361,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setNine(long nine) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(nine);
         this.bytes = Messages.setField(this.bytes, 9, writer);
     }
@@ -371,6 +380,7 @@ public final class IntegerFieldsBuf implements IntegerFieldsView {
      */
     public void setTen(Int128 ten) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt128(ten);
         this.bytes = Messages.setField(this.bytes, 10, writer);
     }

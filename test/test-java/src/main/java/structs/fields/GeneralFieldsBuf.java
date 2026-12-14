@@ -90,6 +90,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView, GeneralFieldsV
      */
     public void setTwo(UUID two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(two);
         Structs.put(this.bytes, 0, writer);
     }
@@ -110,6 +111,7 @@ public final class GeneralFieldsBuf implements GeneralFieldsView, GeneralFieldsV
      */
     public void setFour(String four) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeString(four);
         this.bytes = Structs.setEntry(this.bytes, 21, 0, 0, writer);
     }

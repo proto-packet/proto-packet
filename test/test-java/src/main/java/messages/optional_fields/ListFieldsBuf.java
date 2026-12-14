@@ -110,6 +110,7 @@ public final class ListFieldsBuf implements ListFieldsView {
      */
     public void setOne(Optional<ByteList> one) {
         Writer writer = new Writer();
+        writer.enter();
         ONE_ENCODER.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -128,6 +129,7 @@ public final class ListFieldsBuf implements ListFieldsView {
      */
     public void setTwo(Optional<ByteList> two) {
         Writer writer = new Writer();
+        writer.enter();
         TWO_ENCODER.encode(two, writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -146,6 +148,7 @@ public final class ListFieldsBuf implements ListFieldsView {
      */
     public void setThree(Optional<? extends Map<? extends String, ? extends Byte>> three) {
         Writer writer = new Writer();
+        writer.enter();
         THREE_ENCODER.encode(three, writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }

@@ -44,6 +44,7 @@ private constructor(
     /** Sets the `node` field. */
     override fun setNode(node: Source<Node>) {
         val writer: Writer = Writer()
+        writer.enter()
         node.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
     }

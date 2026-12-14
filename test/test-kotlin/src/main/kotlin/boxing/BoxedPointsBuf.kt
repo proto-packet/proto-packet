@@ -24,6 +24,7 @@ class BoxedPointsBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `points` field. */
     fun setPoints(points: List<Source<BoxedPoint>>) {
         val writer: Writer = Writer()
+        writer.enter()
         POINTS_ENCODER.encode(points, writer)
         bytes_ = Structs.setEntry(bytes_, 0, 0, 0, writer)
     }

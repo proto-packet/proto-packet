@@ -48,6 +48,7 @@ private constructor(
     /** Sets the `a` field. */
     override fun setA(a: Float16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F16.encode(a, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -55,6 +56,7 @@ private constructor(
     /** Sets the `b` field. */
     override fun setB(b: Float16) {
         val writer: Writer = Writer()
+        writer.enter()
         Scalars.F16.encode(b, writer)
         Structs.put(bytes_, start_ + 2, writer)
     }

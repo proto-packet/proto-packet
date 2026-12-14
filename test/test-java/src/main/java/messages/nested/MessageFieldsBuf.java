@@ -81,6 +81,7 @@ public final class MessageFieldsBuf implements MessageFieldsView, MessageFieldsV
      */
     public void setOne(Source<Label> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 5, 1, 0, writer);
     }
@@ -92,6 +93,7 @@ public final class MessageFieldsBuf implements MessageFieldsView, MessageFieldsV
      */
     public void setTwo(Source<Label> two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 5, 1, 1, writer);
         Structs.setBit(this.bytes, 4, 0, true);

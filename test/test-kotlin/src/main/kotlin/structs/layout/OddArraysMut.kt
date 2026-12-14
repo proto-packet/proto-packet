@@ -59,6 +59,7 @@ private constructor(
     /** Sets the `flags` field. */
     override fun setFlags(flags: List<BooleanList>) {
         val writer: Writer = Writer()
+        writer.enter()
         FLAGS_ENCODER.encode(flags, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -76,6 +77,7 @@ private constructor(
     /** Sets the `empties` field. */
     override fun setEmpties(empties: List<Source<Empty>>) {
         val writer: Writer = Writer()
+        writer.enter()
         EMPTIES_ENCODER.encode(empties, writer)
         Structs.put(bytes_, start_ + 2, writer)
     }

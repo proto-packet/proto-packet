@@ -80,6 +80,7 @@ public final class BitsetMessageBuf implements BitsetMessageView {
      */
     public void setOne(Bitset one) {
         Writer writer = new Writer();
+        writer.enter();
         Scalars.BITSET.encode(one, writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

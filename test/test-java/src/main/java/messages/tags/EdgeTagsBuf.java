@@ -98,6 +98,7 @@ public final class EdgeTagsBuf implements EdgeTagsView {
      */
     public void setMin(int min) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(min);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -116,6 +117,7 @@ public final class EdgeTagsBuf implements EdgeTagsView {
      */
     public void setMax(int max) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(max);
         this.bytes = Messages.setField(this.bytes, 65535, writer);
     }

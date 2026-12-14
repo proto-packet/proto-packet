@@ -44,6 +44,7 @@ private constructor(
     /** Sets the `leaf` field. */
     override fun setLeaf(leaf: Source<Leaf>) {
         val writer: Writer = Writer()
+        writer.enter()
         leaf.encodeTo(writer)
         Structs.put(bytes_, start_, writer)
     }

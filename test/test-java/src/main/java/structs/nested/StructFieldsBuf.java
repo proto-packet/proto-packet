@@ -94,6 +94,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      */
     public void setOne(Source<Point> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -105,6 +106,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      */
     public void setOne(Point one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         Structs.put(this.bytes, 0, writer);
     }
@@ -116,6 +118,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      */
     public void setTwo(Source<Point> two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         Structs.put(this.bytes, 8, writer);
         Structs.setBit(this.bytes, 16, 0, true);
@@ -128,6 +131,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      */
     public void setTwo(Point two) {
         Writer writer = new Writer();
+        writer.enter();
         two.encodeTo(writer);
         Structs.put(this.bytes, 8, writer);
         Structs.setBit(this.bytes, 16, 0, true);
@@ -148,6 +152,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      */
     public void setThree(Source<SpecialTypes> three) {
         Writer writer = new Writer();
+        writer.enter();
         three.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 17, 1, 0, writer);
     }
@@ -159,6 +164,7 @@ public final class StructFieldsBuf implements StructFieldsView, StructFieldsView
      */
     public void setFour(Source<SpecialTypes> four) {
         Writer writer = new Writer();
+        writer.enter();
         four.encodeTo(writer);
         this.bytes = Structs.setEntry(this.bytes, 17, 1, 1, writer);
         Structs.setBit(this.bytes, 16, 1, true);

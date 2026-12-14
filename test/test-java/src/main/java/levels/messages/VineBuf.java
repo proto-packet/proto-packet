@@ -133,6 +133,7 @@ public final class VineBuf implements VineView {
      */
     public void setLength(int length) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(length);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -151,6 +152,7 @@ public final class VineBuf implements VineView {
      */
     public void setLeaf(Source<Leaf> leaf) {
         Writer writer = new Writer();
+        writer.enter();
         leaf.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -169,6 +171,7 @@ public final class VineBuf implements VineView {
      */
     public void setBud(Source<Bud> bud) {
         Writer writer = new Writer();
+        writer.enter();
         bud.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -187,6 +190,7 @@ public final class VineBuf implements VineView {
      */
     public void setBuds(List<? extends Source<Bud>> buds) {
         Writer writer = new Writer();
+        writer.enter();
         BUDS_ENCODER.encode(buds, writer);
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -223,6 +227,7 @@ public final class VineBuf implements VineView {
      */
     public void setNext(Source<Vine> next) {
         Writer writer = new Writer();
+        writer.enter();
         next.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }

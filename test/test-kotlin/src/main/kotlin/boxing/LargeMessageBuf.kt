@@ -40,6 +40,7 @@ class LargeMessageBuf private constructor(private var bytes_: ByteArray) : Large
             bytes_ = Messages.setField(bytes_, 1, null)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             LARGE_ENCODER.encode(large, writer)
             bytes_ = Messages.setField(bytes_, 1, writer)
         }

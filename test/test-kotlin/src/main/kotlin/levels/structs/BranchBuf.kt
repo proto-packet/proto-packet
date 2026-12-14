@@ -51,6 +51,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
             Structs.setBit(bytes_, 23, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             leaf.encodeTo(writer)
             Structs.put(bytes_, 0, writer)
             Structs.setBit(bytes_, 23, 0, true)
@@ -68,6 +69,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
             Structs.setBit(bytes_, 23, 1, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             twig.encodeTo(writer)
             Structs.put(bytes_, 4, writer)
             Structs.setBit(bytes_, 23, 1, true)
@@ -85,6 +87,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
             Structs.setBit(bytes_, 23, 2, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             bud.encodeTo(writer)
             Structs.put(bytes_, 8, writer)
             Structs.setBit(bytes_, 23, 2, true)
@@ -102,6 +105,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
             Structs.setBit(bytes_, 23, 3, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             PAIR_ENCODER.encode(pair, writer)
             Structs.put(bytes_, 13, writer)
             Structs.setBit(bytes_, 23, 3, true)
@@ -122,6 +126,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
     /** Sets the `buds` field. */
     fun setBuds(buds: List<Source<Bud>>) {
         val writer: Writer = Writer()
+        writer.enter()
         BUDS_ENCODER.encode(buds, writer)
         bytes_ = Structs.setEntry(bytes_, 24, 2, 0, writer)
     }
@@ -146,6 +151,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
     /** Sets the `labels` field. */
     fun setLabels(labels: Map<out Byte, Source<Bud>>) {
         val writer: Writer = Writer()
+        writer.enter()
         LABELS_ENCODER.encode(labels, writer)
         bytes_ = Structs.setEntry(bytes_, 24, 2, 1, writer)
     }
@@ -189,6 +195,7 @@ class BranchBuf private constructor(private var bytes_: ByteArray) : BranchView,
             Structs.setBit(bytes_, 23, 4, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             next.encodeTo(writer)
             bytes_ = Structs.setEntry(bytes_, 24, 2, 2, writer)
             Structs.setBit(bytes_, 23, 4, true)

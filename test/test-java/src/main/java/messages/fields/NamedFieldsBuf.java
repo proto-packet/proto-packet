@@ -78,6 +78,7 @@ public final class NamedFieldsBuf implements NamedFieldsView {
      */
     public void setOne(Source<GeneralFields> one) {
         Writer writer = new Writer();
+        writer.enter();
         one.encodeTo(writer);
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }

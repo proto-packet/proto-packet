@@ -148,6 +148,7 @@ public final class TimeFieldsBuf implements TimeFieldsView {
      */
     public void setOne(Nanotime one) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(one.nanos());
         this.bytes = Messages.setField(this.bytes, 1, writer);
     }
@@ -166,6 +167,7 @@ public final class TimeFieldsBuf implements TimeFieldsView {
      */
     public void setTwo(Microtime two) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(two.micros());
         this.bytes = Messages.setField(this.bytes, 2, writer);
     }
@@ -184,6 +186,7 @@ public final class TimeFieldsBuf implements TimeFieldsView {
      */
     public void setThree(Millitime three) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(three.millis());
         this.bytes = Messages.setField(this.bytes, 3, writer);
     }
@@ -202,6 +205,7 @@ public final class TimeFieldsBuf implements TimeFieldsView {
      */
     public void setFour(Date four) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeInt(four.days());
         this.bytes = Messages.setField(this.bytes, 4, writer);
     }
@@ -220,6 +224,7 @@ public final class TimeFieldsBuf implements TimeFieldsView {
      */
     public void setFive(Duration five) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeLong(five.nanos());
         this.bytes = Messages.setField(this.bytes, 5, writer);
     }

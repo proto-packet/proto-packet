@@ -104,6 +104,7 @@ public final class GlyphMut implements GlyphView, GlyphViewMut {
      */
     public void setId(UUID id) {
         Writer writer = new Writer();
+        writer.enter();
         writer.writeUuid(id);
         Structs.put(this.bytes, this.start + 12, writer);
     }

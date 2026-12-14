@@ -25,6 +25,7 @@ class LabeledBuf private constructor(private var bytes_: ByteArray) : LabeledVie
     /** Sets the `label` field. */
     fun setLabel(label: Source<Label>) {
         val writer: Writer = Writer()
+        writer.enter()
         label.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 1, 0, 0, writer)
     }

@@ -202,14 +202,14 @@ impl KotlinGenerator {
                 | TypeTag::Array { .. }
                 | TypeTag::Set { .. }
                 | TypeTag::Map { .. }
-        )
+        ) || matches!(type_tag, TypeTag::Option { base } if self.contains_fixed(base))
     }
 
     /// Gets the stored value of the non-null `value` of the parameter type of the `type_tag`.
     ///
     /// # Note
     /// - A float is normalized, so `-0.0` is `0.0` & each NaN is the same.
-    /// - A decimal is checked & given the scale of its type.
+    /// - A decimal is checked & given the scale of its type, including in collections.
     /// - A list, a set or a map is copied to an immutable one, in the order of its type.
     /// - The length of an array is checked.
     /// - The `codec` gets the expression of the codec of an element or of a key.
@@ -236,18 +236,103 @@ impl KotlinGenerator {
             ),
             TypeTag::List { base } => match self.primitive_list(base) {
                 Some(list) => format!("{}.copyOf({value})", self.list_class(file, list)),
-                None => format!("{containers}.copyList({value})"),
+                None => match self.fixed_checker(file, base, &codec) {
+                    Some(check) => format!("{containers}.copyList({value}, {check})"),
+                    None => format!("{containers}.copyList({value})"),
+                },
             },
             TypeTag::Array { len, base } => match self.primitive_list(base) {
                 Some(list) => format!(
                     "{containers}.checkArray({}.copyOf({value}), {len})",
                     self.list_class(file, list)
                 ),
-                None => format!("{containers}.copyArray({value}, {len})"),
+                None => match self.fixed_checker(file, base, &codec) {
+                    Some(check) => format!("{containers}.copyArray({value}, {len}, {check})"),
+                    None => format!("{containers}.copyArray({value}, {len})"),
+                },
             },
-            TypeTag::Set { base } => format!("{containers}.copySet({value}, {})", codec(base)),
-            TypeTag::Map { key, .. } => format!("{containers}.copyMap({value}, {})", codec(key)),
+            TypeTag::Set { base } => match self.fixed_checker(file, base, &codec) {
+                Some(check) => format!("{containers}.copySet({value}, {}, {check})", codec(base)),
+                None => format!("{containers}.copySet({value}, {})", codec(base)),
+            },
+            TypeTag::Map { key, value: val } => {
+                let check_key: Option<String> = self.fixed_checker(file, key, &codec);
+                let check_value: Option<String> = self.fixed_checker(file, val, &codec);
+                if check_key.is_some() || check_value.is_some() {
+                    format!(
+                        "{containers}.copyMap({value}, {}, {}, {})",
+                        codec(key),
+                        check_key.as_deref().unwrap_or("null"),
+                        check_value.as_deref().unwrap_or("null")
+                    )
+                } else {
+                    format!("{containers}.copyMap({value}, {})", codec(key))
+                }
+            }
+            TypeTag::Option { base } => match self.fixed_checker(file, base, &codec) {
+                Some(check) => format!("{containers}.copyOption({value}, {check})"),
+                None => value.to_string(),
+            },
             _ => value.to_string(),
+        }
+    }
+
+    /// Checks if the `type_tag` is a decimal or a container holding one.
+    fn contains_fixed(&self, type_tag: &TypeTag) -> bool {
+        match type_tag {
+            TypeTag::Fixed(_) => true,
+            TypeTag::List { base }
+            | TypeTag::Array { base, .. }
+            | TypeTag::Set { base }
+            | TypeTag::Option { base } => self.contains_fixed(base),
+            TypeTag::Map { key, value } => self.contains_fixed(key) || self.contains_fixed(value),
+            _ => false,
+        }
+    }
+
+    /// Gets the `UnaryOperator` expression that checks decimals in values of the `type_tag`.
+    fn fixed_checker<C>(&self, file: &KotlinFile, type_tag: &TypeTag, codec: &C) -> Option<String>
+    where
+        C: Fn(&TypeTag) -> String,
+    {
+        let containers: String = file.rt("codec.Containers");
+        match type_tag {
+            TypeTag::Fixed(fixed) => Some(format!(
+                "{}.checker({}, {})",
+                file.rt("codec.Fixeds"),
+                fixed.precision(),
+                fixed.scale()
+            )),
+            TypeTag::List { base } => {
+                let check: String = self.fixed_checker(file, base, codec)?;
+                Some(format!("{containers}.listChecker({check})"))
+            }
+            TypeTag::Array { len, base } => {
+                let check: String = self.fixed_checker(file, base, codec)?;
+                Some(format!("{containers}.arrayChecker({len}, {check})"))
+            }
+            TypeTag::Set { base } => {
+                let check: String = self.fixed_checker(file, base, codec)?;
+                Some(format!("{containers}.setChecker({}, {check})", codec(base)))
+            }
+            TypeTag::Map { key, value } => {
+                let check_key: Option<String> = self.fixed_checker(file, key, codec);
+                let check_value: Option<String> = self.fixed_checker(file, value, codec);
+                if check_key.is_none() && check_value.is_none() {
+                    return None;
+                }
+                Some(format!(
+                    "{containers}.mapChecker({}, {}, {})",
+                    codec(key),
+                    check_key.as_deref().unwrap_or("null"),
+                    check_value.as_deref().unwrap_or("null")
+                ))
+            }
+            TypeTag::Option { base } => {
+                let check: String = self.fixed_checker(file, base, codec)?;
+                Some(format!("{containers}.optionChecker({check})"))
+            }
+            _ => None,
         }
     }
 

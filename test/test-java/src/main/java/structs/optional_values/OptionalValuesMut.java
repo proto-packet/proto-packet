@@ -143,6 +143,7 @@ public final class OptionalValuesMut implements OptionalValuesView, OptionalValu
      */
     public void setFour(Optional<Byte> four) {
         Writer writer = new Writer();
+        writer.enter();
         FOUR_ENCODER.encode(four, writer);
         Structs.put(this.bytes, this.start, writer);
         Structs.setBit(this.bytes, this.start + 6, 0, true);
@@ -163,6 +164,7 @@ public final class OptionalValuesMut implements OptionalValuesView, OptionalValu
      */
     public void setEight(List<Optional<Boolean>> eight) {
         Writer writer = new Writer();
+        writer.enter();
         EIGHT_ENCODER.encode(eight, writer);
         Structs.put(this.bytes, this.start + 2, writer);
     }

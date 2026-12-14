@@ -78,6 +78,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: FloatList) {
         val writer: Writer = Writer()
+        writer.enter()
         ONE_ENCODER.encode(one, writer)
         Structs.put(bytes_, start_, writer)
     }
@@ -95,6 +96,7 @@ private constructor(
     /** Sets the `two` field. */
     override fun setTwo(two: BooleanList) {
         val writer: Writer = Writer()
+        writer.enter()
         TWO_ENCODER.encode(two, writer)
         Structs.put(bytes_, start_ + 12, writer)
     }
@@ -112,6 +114,7 @@ private constructor(
     /** Sets the `three` field. */
     override fun setThree(three: List<Source<Point>>) {
         val writer: Writer = Writer()
+        writer.enter()
         THREE_ENCODER.encode(three, writer)
         Structs.put(bytes_, start_ + 13, writer)
     }
@@ -129,6 +132,7 @@ private constructor(
     /** Sets the `four` field. */
     override fun setFour(four: List<ByteList>) {
         val writer: Writer = Writer()
+        writer.enter()
         FOUR_ENCODER.encode(four, writer)
         Structs.put(bytes_, start_ + 29, writer)
     }
@@ -154,6 +158,7 @@ private constructor(
             Structs.setBit(bytes_, start_ + 43, 0, false)
         } else {
             val writer: Writer = Writer()
+            writer.enter()
             FIVE_ENCODER.encode(five, writer)
             Structs.put(bytes_, start_ + 35, writer)
             Structs.setBit(bytes_, start_ + 43, 0, true)

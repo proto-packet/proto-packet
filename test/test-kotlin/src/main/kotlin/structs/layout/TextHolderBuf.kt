@@ -32,6 +32,7 @@ class TextHolderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `texts` field. */
     fun setTexts(texts: Source<Texts>) {
         val writer: Writer = Writer()
+        writer.enter()
         texts.encodeTo(writer)
         bytes_ = Structs.setEntry(bytes_, 1, 1, 0, writer)
     }
@@ -39,6 +40,7 @@ class TextHolderBuf private constructor(private var bytes_: ByteArray) :
     /** Sets the `note` field. */
     fun setNote(note: String) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeString(note)
         bytes_ = Structs.setEntry(bytes_, 1, 1, 1, writer)
     }

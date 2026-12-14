@@ -47,6 +47,7 @@ private constructor(
     /** Sets the `one` field. */
     override fun setOne(one: UUID) {
         val writer: Writer = Writer()
+        writer.enter()
         writer.writeUuid(one)
         Structs.put(bytes_, start_, writer)
     }
