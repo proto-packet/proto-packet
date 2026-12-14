@@ -13,8 +13,8 @@ repositories {
 val ktfmt: Configuration = configurations.create("ktfmt")
 
 dependencies {
-    implementation("io.github.protopacket:proto-packet:0.2.0")
-    testImplementation("io.github.protopacket:proto-packet-ktor:0.2.0")
+    implementation("io.github.protopacket:proto-packet:0.3.0")
+    testImplementation("io.github.protopacket:proto-packet-ktor:0.3.0")
     testImplementation("io.ktor:ktor-server-cio:3.6.2")
     testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
