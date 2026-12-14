@@ -77,6 +77,27 @@ proto_packet::Error TreeBuf::set_children_at(std::size_t index, const S& value) 
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(proto_packet::codec::TailField(encoded_, 4, 1, 0), index, value);
 }
 
+inline Tree TreeView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint32_t TreeView::value() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->value);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.value());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::lists::Tree>> TreeView::children() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(native_->children);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::structs::lists::Tree>>>(encoded_.children());
+}
+
 inline proto_packet::Error TreeViewMut::set_value(std::uint32_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U32>(native_->value, value);

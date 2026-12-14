@@ -54,6 +54,8 @@ public:
     ::levels::structs::LeafRef leaf() const noexcept;
 
 private:
+    friend class TwigView;
+
     friend class proto_packet::Result<TwigRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -152,6 +154,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Twig`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TwigView {
+public:
+    /// Creates a view of the `value`.
+    TwigView(const Twig& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TwigView(TwigRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TwigView(const TwigBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TwigView(TwigMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Twig`.
+    Twig decode() const;
+
+    /// The leaf.
+    ::levels::structs::LeafView leaf() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Twig* native_ = nullptr;
+    TwigRef encoded_;
+};
+
 /// The fixed-size fields of a `Twig`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TwigViewMut {
@@ -167,6 +202,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     TwigViewMut(TwigBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    TwigView as_view() const noexcept {
+        return native_ != nullptr ? TwigView(*native_) : TwigView(encoded_.as_ref());
+    }
 
     /// Sets the `leaf` field.
     template <typename S>
@@ -186,6 +226,7 @@ template <>
 struct Type<::levels::structs::Twig> : FixedTraits<4> {
     using Value = ::levels::structs::Twig;
     using Ref = ::levels::structs::TwigRef;
+    using View = ::levels::structs::TwigView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 2;

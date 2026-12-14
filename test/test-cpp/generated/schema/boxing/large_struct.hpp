@@ -67,6 +67,20 @@ inline proto_packet::Error LargeStructBuf::set_large_at(std::size_t index, std::
     return proto_packet::codec::set_array_element<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_, 0, index, value);
 }
 
+inline LargeStruct LargeStructView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::span<const std::uint8_t, 4194304> LargeStructView::large() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(native_->large);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(encoded_.large());
+}
+
 inline proto_packet::Error LargeStructViewMut::set_large(std::span<const std::uint8_t, 4194304> value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::U8, 4194304>>>(native_->large, value);

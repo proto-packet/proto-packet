@@ -47,6 +47,21 @@ inline Never NeverBuf::decode() const {
     return as_ref().decode();
 }
 
+inline Never NeverView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t NeverView::tag() const noexcept {
+    if (native_ != nullptr) {
+        const auto* const unknown = std::get_if<0>(&native_->value);
+        return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+    }
+    return encoded_.tag();
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

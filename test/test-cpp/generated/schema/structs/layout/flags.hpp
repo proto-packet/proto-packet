@@ -86,6 +86,27 @@ inline void FlagsBuf::clear_count() {
     proto_packet::codec::clear_fixed(encoded_, 0, 1, 1, 2U);
 }
 
+inline Flags FlagsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline bool FlagsView::set() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->set);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.set());
+}
+
+inline std::optional<std::uint8_t> FlagsView::count() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->count);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.count());
+}
+
 inline proto_packet::Error FlagsViewMut::set_set(bool value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->set, value);

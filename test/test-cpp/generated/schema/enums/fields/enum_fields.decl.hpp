@@ -82,6 +82,8 @@ public:
     ::enums::colors::Level four() const noexcept;
 
 private:
+    friend class EnumFieldsView;
+
     friend class proto_packet::Result<EnumFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -202,6 +204,48 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `EnumFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class EnumFieldsView {
+public:
+    /// Creates a view of the `value`.
+    EnumFieldsView(const EnumFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EnumFieldsView(EnumFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EnumFieldsView(const EnumFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    EnumFieldsView(EnumFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `EnumFields`.
+    EnumFields decode() const;
+
+    /// An enum field.
+    ::enums::colors::Color one() const noexcept;
+
+    /// An optional enum field.
+    std::optional<::enums::colors::Color> two() const noexcept;
+
+    /// A field after the enum fields.
+    std::uint8_t three() const noexcept;
+
+    /// A boxed enum field of a type named with its mod path.
+    ::enums::colors::Level four() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const EnumFields* native_ = nullptr;
+    EnumFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `EnumFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class EnumFieldsViewMut {
@@ -217,6 +261,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     EnumFieldsViewMut(EnumFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    EnumFieldsView as_view() const noexcept {
+        return native_ != nullptr ? EnumFieldsView(*native_) : EnumFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(::enums::colors::Color value);
@@ -247,6 +296,7 @@ template <>
 struct Type<::enums::fields::EnumFields> : FixedTraits<7> {
     using Value = ::enums::fields::EnumFields;
     using Ref = ::enums::fields::EnumFieldsRef;
+    using View = ::enums::fields::EnumFieldsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

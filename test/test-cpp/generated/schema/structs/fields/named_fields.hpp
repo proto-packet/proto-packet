@@ -58,6 +58,20 @@ proto_packet::Error NamedFieldsBuf::set_one(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Type<::structs::fields::GeneralFields>>(encoded_, 0, 1, 0, value);
 }
 
+inline NamedFields NamedFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::structs::fields::GeneralFieldsView NamedFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::fields::GeneralFields>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::structs::fields::GeneralFields>>(encoded_.one());
+}
+
 } // namespace structs::fields
 
 namespace proto_packet::codec {

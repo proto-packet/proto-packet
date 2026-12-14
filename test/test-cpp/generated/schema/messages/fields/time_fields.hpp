@@ -108,6 +108,55 @@ inline void TimeFieldsBuf::clear_five() {
     proto_packet::codec::clear_field(encoded_, 5);
 }
 
+inline TimeFields TimeFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::Nanotime> TimeFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::NanotimeCodec>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::NanotimeCodec>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::Microtime> TimeFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MicrotimeCodec>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MicrotimeCodec>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::Millitime> TimeFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MillitimeCodec>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MillitimeCodec>>(encoded_.three());
+}
+
+inline std::optional<proto_packet::Date> TimeFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::DateCodec>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::DateCodec>>(encoded_.four());
+}
+
+inline std::optional<proto_packet::Duration> TimeFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>(encoded_.five());
+}
+
+inline proto_packet::UnknownFieldsView TimeFieldsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::fields
 
 namespace proto_packet::codec {

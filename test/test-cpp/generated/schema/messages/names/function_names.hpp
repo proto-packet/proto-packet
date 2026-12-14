@@ -147,6 +147,76 @@ inline void FunctionNamesBuf::clear_into() {
     proto_packet::codec::clear_field(encoded_, 8);
 }
 
+inline FunctionNames FunctionNamesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::default_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->default_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.default_());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::new_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->new_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.new_());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::validate() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->validate);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.validate());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::as_bytes() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->as_bytes);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.as_bytes());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::unknown_fields_() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->unknown_fields_);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.unknown_fields_());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::encode_to_vec() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->encode_to_vec);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.encode_to_vec());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::min() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->min);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.min());
+}
+
+inline std::optional<std::uint8_t> FunctionNamesView::into() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->into);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.into());
+}
+
+inline proto_packet::UnknownFieldsView FunctionNamesView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::names
 
 namespace proto_packet::codec {

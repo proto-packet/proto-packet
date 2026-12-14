@@ -72,6 +72,8 @@ public:
     std::uint8_t three() const noexcept;
 
 private:
+    friend class VariantFieldsView;
+
     friend class proto_packet::Result<VariantFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -179,6 +181,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `VariantFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class VariantFieldsView {
+public:
+    /// Creates a view of the `value`.
+    VariantFieldsView(const VariantFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    VariantFieldsView(VariantFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    VariantFieldsView(const VariantFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    VariantFieldsView(VariantFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `VariantFields`.
+    VariantFields decode() const;
+
+    /// A variant field.
+    ::variants::shapes::ShapeView one() const noexcept;
+
+    /// An optional variant field.
+    std::optional<::variants::shapes::ShapeView> two() const noexcept;
+
+    /// A field after the variant fields.
+    std::uint8_t three() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const VariantFields* native_ = nullptr;
+    VariantFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `VariantFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class VariantFieldsViewMut {
@@ -194,6 +235,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     VariantFieldsViewMut(VariantFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    VariantFieldsView as_view() const noexcept {
+        return native_ != nullptr ? VariantFieldsView(*native_) : VariantFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `three` field.
     proto_packet::Error set_three(std::uint8_t value);
@@ -224,6 +270,7 @@ template <>
 struct Type<::variants::fields::VariantFields> : Traits {
     using Value = ::variants::fields::VariantFields;
     using Ref = ::variants::fields::VariantFieldsRef;
+    using View = ::variants::fields::VariantFieldsView;
     using Builder = ::variants::fields::VariantFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -237,6 +284,11 @@ struct Type<::variants::fields::VariantFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::fields::VariantFieldsBuilder> {
+    using type = ::variants::fields::VariantFields;
 };
 
 } // namespace proto_packet::codec

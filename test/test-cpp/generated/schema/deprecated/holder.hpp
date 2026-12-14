@@ -65,6 +65,20 @@ proto_packet::Error HolderBuf::set_point(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::deprecated::OldPoint>>(encoded_, 0, value);
 }
 
+inline Holder HolderView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::deprecated::OldPointView HolderView::point() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::deprecated::OldPoint>>(native_->point);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::deprecated::OldPoint>>(encoded_.point());
+}
+
 template <typename S>
 proto_packet::Error HolderViewMut::set_point(const S& value) {
     if (native_ != nullptr) {

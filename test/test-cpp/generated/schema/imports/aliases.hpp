@@ -104,6 +104,48 @@ inline void AliasesBuf::clear_boxing_point() {
     proto_packet::codec::clear_field(encoded_, 4);
 }
 
+inline Aliases AliasesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::structs::empty::EmptyView> AliasesView::empty_struct() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::empty::Empty>>>(native_->empty_struct);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_.empty_struct());
+}
+
+inline std::optional<::messages::empty::EmptyView> AliasesView::empty_message() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::messages::empty::Empty>>>(native_->empty_message);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::messages::empty::Empty>>>(encoded_.empty_message());
+}
+
+inline std::optional<::structs::nested::PointView> AliasesView::point() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(native_->point);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.point());
+}
+
+inline std::optional<::boxing::PointView> AliasesView::boxing_point() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::boxing::Point>>>(native_->boxing_point);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::boxing::Point>>>(encoded_.boxing_point());
+}
+
+inline proto_packet::UnknownFieldsView AliasesView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace imports
 
 namespace proto_packet::codec {

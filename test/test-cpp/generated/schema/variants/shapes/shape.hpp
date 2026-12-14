@@ -101,6 +101,77 @@ inline proto_packet::Error ShapeBuf::set_flag(bool value) {
     return proto_packet::codec::set_case<proto_packet::codec::Bool>(encoded_, 4, value);
 }
 
+inline Shape ShapeView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t ShapeView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            case 3: {
+                return 4;
+            }
+            default: {
+                const auto* const unknown = std::get_if<4>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::uint32_t> ShapeView::as_circle() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.as_circle());
+}
+
+inline std::optional<::structs::nested::PointView> ShapeView::as_square() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::nested::Point>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.as_square());
+}
+
+inline std::optional<std::string_view> ShapeView::as_text() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<2>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::String>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.as_text());
+}
+
+inline std::optional<bool> ShapeView::as_flag() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<3>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Bool>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Bool>>(encoded_.as_flag());
+}
+
 } // namespace variants::shapes
 
 namespace proto_packet::codec {

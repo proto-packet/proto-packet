@@ -227,6 +227,69 @@ inline proto_packet::Result<bool> SetFieldsBuf::remove_eight_element(bool value)
     return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(proto_packet::codec::TailField(encoded_, 1, 8, 7), value);
 }
 
+inline SetFields SetFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::SetView<proto_packet::codec::U32> SetFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::U32>>(encoded_.one());
+}
+
+inline proto_packet::SetView<proto_packet::codec::String> SetFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::String>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::String>>(encoded_.two());
+}
+
+inline proto_packet::SetView<proto_packet::codec::Type<::structs::nested::Point>> SetFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::nested::Point>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::nested::Point>>>(encoded_.three());
+}
+
+inline proto_packet::SetView<proto_packet::codec::List<proto_packet::codec::U8>> SetFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::List<proto_packet::codec::U8>>>(encoded_.four());
+}
+
+inline proto_packet::SetView<proto_packet::codec::SetCodec<proto_packet::codec::U8>> SetFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::SetCodec<proto_packet::codec::U8>>>(encoded_.five());
+}
+
+inline std::optional<proto_packet::SetView<proto_packet::codec::UuidCodec>> SetFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::SetCodec<proto_packet::codec::UuidCodec>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::SetCodec<proto_packet::codec::UuidCodec>>>(encoded_.six());
+}
+
+inline proto_packet::SetView<proto_packet::codec::Type<::structs::empty::Empty>> SetFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::Type<::structs::empty::Empty>>>(encoded_.seven());
+}
+
+inline proto_packet::SetView<proto_packet::codec::Bool> SetFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::Bool>>(encoded_.eight());
+}
+
 } // namespace structs::sets
 
 namespace proto_packet::codec {

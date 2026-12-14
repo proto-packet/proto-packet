@@ -76,6 +76,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class ListFieldsView;
+
     friend class proto_packet::Result<ListFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -145,6 +147,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ListFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ListFieldsView {
+public:
+    /// Creates a view of the `value`.
+    ListFieldsView(const ListFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ListFieldsView(ListFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ListFieldsView(const ListFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `ListFields`.
+    ListFields decode() const;
+
+    /// An optional array field.
+    std::optional<std::optional<std::span<const std::uint8_t, 3>>> one() const noexcept;
+
+    /// An optional list field.
+    std::optional<std::optional<proto_packet::Bytes>> two() const noexcept;
+
+    /// An optional map field.
+    std::optional<std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U8>>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ListFields* native_ = nullptr;
+    ListFieldsRef encoded_;
+};
+
 /// The fields of a `ListFields` to encode, whose values can be borrowed.
 struct ListFieldsBuilder {
     /// An optional array field.
@@ -166,6 +206,7 @@ template <>
 struct Type<::messages::optional_fields::ListFields> : MessageTraits {
     using Value = ::messages::optional_fields::ListFields;
     using Ref = ::messages::optional_fields::ListFieldsRef;
+    using View = ::messages::optional_fields::ListFieldsView;
     using Builder = ::messages::optional_fields::ListFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -182,6 +223,11 @@ struct Type<::messages::optional_fields::ListFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::optional_fields::ListFieldsBuilder> {
+    using type = ::messages::optional_fields::ListFields;
 };
 
 } // namespace proto_packet::codec

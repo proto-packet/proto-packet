@@ -243,6 +243,90 @@ proto_packet::Result<bool> CollectionsBuf::remove_ten_element(const S& value) {
     return proto_packet::codec::remove_element<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>(proto_packet::codec::MessageField(encoded_, 10), value);
 }
 
+inline Collections CollectionsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::U32>> CollectionsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U32>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U32>>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::String>> CollectionsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::String>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::String>>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::messages::collections::Entry>>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::messages::collections::Entry>>>>(encoded_.three());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::U16>> CollectionsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U16, 3>>>(encoded_.four());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Bool>> CollectionsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::Bool, 10>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::Bool, 10>>>(encoded_.five());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::String>> CollectionsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::String, 2>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::String, 2>>>(encoded_.six());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U32>> CollectionsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U32>>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U32>>>(encoded_.seven());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::Type<::messages::collections::Entry>, proto_packet::codec::Type<::messages::collections::Entry>>>>(encoded_.eight());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsView::nine() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::messages::collections::Entry>, 2>>>>(native_->nine);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::messages::collections::Entry>, 2>>>>(encoded_.nine());
+}
+
+inline std::optional<proto_packet::SetView<proto_packet::codec::Type<::messages::collections::Entry>>> CollectionsView::ten() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>>(native_->ten);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::SetCodec<proto_packet::codec::Type<::messages::collections::Entry>>>>(encoded_.ten());
+}
+
+inline proto_packet::UnknownFieldsView CollectionsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::collections
 
 namespace proto_packet::codec {

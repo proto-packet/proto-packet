@@ -133,6 +133,8 @@ public:
     std::optional<bool> ten() const noexcept;
 
 private:
+    friend class ManyBitsView;
+
     friend class proto_packet::Result<ManyBitsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -289,6 +291,66 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ManyBits`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ManyBitsView {
+public:
+    /// Creates a view of the `value`.
+    ManyBitsView(const ManyBits& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ManyBitsView(ManyBitsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ManyBitsView(const ManyBitsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ManyBitsView(ManyBitsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ManyBits`.
+    ManyBits decode() const;
+
+    /// The first `bool` field.
+    bool one() const noexcept;
+
+    /// The second `bool` field.
+    bool two() const noexcept;
+
+    /// The third `bool` field.
+    bool three() const noexcept;
+
+    /// The fourth `bool` field.
+    bool four() const noexcept;
+
+    /// The fifth `bool` field.
+    bool five() const noexcept;
+
+    /// The sixth `bool` field.
+    bool six() const noexcept;
+
+    /// The seventh `bool` field.
+    bool seven() const noexcept;
+
+    /// The eighth `bool` field.
+    bool eight() const noexcept;
+
+    /// The ninth `bool` field, the first bit of the second byte.
+    bool nine() const noexcept;
+
+    /// An optional `bool` field, with its presence bit & its value bit.
+    std::optional<bool> ten() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ManyBits* native_ = nullptr;
+    ManyBitsRef encoded_;
+};
+
 /// The fixed-size fields of a `ManyBits`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ManyBitsViewMut {
@@ -304,6 +366,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ManyBitsViewMut(ManyBitsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ManyBitsView as_view() const noexcept {
+        return native_ != nullptr ? ManyBitsView(*native_) : ManyBitsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(bool value);
@@ -352,6 +419,7 @@ template <>
 struct Type<::structs::layout::ManyBits> : FixedTraits<2> {
     using Value = ::structs::layout::ManyBits;
     using Ref = ::structs::layout::ManyBitsRef;
+    using View = ::structs::layout::ManyBitsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -76,6 +76,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class BigIntMessageView;
+
     friend class proto_packet::Result<BigIntMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -155,6 +157,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BigIntMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class BigIntMessageView {
+public:
+    /// Creates a view of the `value`.
+    BigIntMessageView(const BigIntMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BigIntMessageView(BigIntMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BigIntMessageView(const BigIntMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `BigIntMessage`.
+    BigIntMessage decode() const;
+
+    /// A `bigint` field.
+    std::optional<proto_packet::BigIntRef> one() const noexcept;
+
+    /// A list of `bigint` values.
+    std::optional<proto_packet::ListView<proto_packet::codec::BigIntCodec>> two() const noexcept;
+
+    /// A map of `bigint` keys.
+    std::optional<proto_packet::MapView<proto_packet::codec::BigIntCodec, proto_packet::codec::String>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BigIntMessage* native_ = nullptr;
+    BigIntMessageRef encoded_;
+};
+
 /// The fields of a `BigIntMessage` to encode, whose values can be borrowed.
 struct BigIntMessageBuilder {
     /// A `bigint` field.
@@ -176,6 +216,7 @@ template <>
 struct Type<::numbers::big_ints::BigIntMessage> : MessageTraits {
     using Value = ::numbers::big_ints::BigIntMessage;
     using Ref = ::numbers::big_ints::BigIntMessageRef;
+    using View = ::numbers::big_ints::BigIntMessageView;
     using Builder = ::numbers::big_ints::BigIntMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -192,6 +233,11 @@ struct Type<::numbers::big_ints::BigIntMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::big_ints::BigIntMessageBuilder> {
+    using type = ::numbers::big_ints::BigIntMessage;
 };
 
 } // namespace proto_packet::codec

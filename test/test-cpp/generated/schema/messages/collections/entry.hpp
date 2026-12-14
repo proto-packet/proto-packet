@@ -69,6 +69,34 @@ inline void EntryBuf::clear_value() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline Entry EntryView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::string_view> EntryView::key() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->key);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.key());
+}
+
+inline std::optional<std::uint32_t> EntryView::value() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U32>>(native_->value);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.value());
+}
+
+inline proto_packet::UnknownFieldsView EntryView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::collections
 
 namespace proto_packet::codec {

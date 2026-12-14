@@ -129,6 +129,34 @@ inline proto_packet::Result<bool> ListFieldsBuf::remove_three_entry(std::string_
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>(proto_packet::codec::TailField(encoded_, 4, 2, 1, 3, 4U), key);
 }
 
+inline ListFields ListFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::span<const std::uint8_t, 3>> ListFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U8, 3>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::U8, 3>>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::Bytes> ListFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U8>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::U8>>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U8>> ListFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::String, proto_packet::codec::U8>>>(encoded_.three());
+}
+
 inline proto_packet::Error ListFieldsViewMut::set_one(std::span<const std::uint8_t, 3> value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Array<proto_packet::codec::U8, 3>>(native_->one, value);

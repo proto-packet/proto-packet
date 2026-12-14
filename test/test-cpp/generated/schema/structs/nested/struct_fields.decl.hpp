@@ -82,6 +82,8 @@ public:
     std::optional<::structs::types::SpecialTypesRef> four() const noexcept;
 
 private:
+    friend class StructFieldsView;
+
     friend class proto_packet::Result<StructFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -205,6 +207,48 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `StructFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class StructFieldsView {
+public:
+    /// Creates a view of the `value`.
+    StructFieldsView(const StructFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    StructFieldsView(StructFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    StructFieldsView(const StructFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    StructFieldsView(StructFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `StructFields`.
+    StructFields decode() const;
+
+    /// A fixed-size struct field.
+    ::structs::nested::PointView one() const noexcept;
+
+    /// An optional fixed-size struct field.
+    std::optional<::structs::nested::PointView> two() const noexcept;
+
+    /// A variable-size struct field of an imported type.
+    ::structs::types::SpecialTypesView three() const noexcept;
+
+    /// An optional variable-size struct field of a type named with its mod path.
+    std::optional<::structs::types::SpecialTypesView> four() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const StructFields* native_ = nullptr;
+    StructFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `StructFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class StructFieldsViewMut {
@@ -220,6 +264,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     StructFieldsViewMut(StructFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    StructFieldsView as_view() const noexcept {
+        return native_ != nullptr ? StructFieldsView(*native_) : StructFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     template <typename S>
@@ -261,6 +310,7 @@ template <>
 struct Type<::structs::nested::StructFields> : Traits {
     using Value = ::structs::nested::StructFields;
     using Ref = ::structs::nested::StructFieldsRef;
+    using View = ::structs::nested::StructFieldsView;
     using Builder = ::structs::nested::StructFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -274,6 +324,11 @@ struct Type<::structs::nested::StructFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::nested::StructFieldsBuilder> {
+    using type = ::structs::nested::StructFields;
 };
 
 } // namespace proto_packet::codec

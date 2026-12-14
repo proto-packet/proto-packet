@@ -96,6 +96,8 @@ public:
     std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Expression>>> as_all() const noexcept;
 
 private:
+    friend class ExpressionView;
+
     friend class proto_packet::Result<ExpressionRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -161,6 +163,47 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Expression`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ExpressionView {
+public:
+    /// Creates a view of the `value`.
+    ExpressionView(const Expression& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ExpressionView(ExpressionRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ExpressionView(const ExpressionBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Expression`.
+    Expression decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::int64_t> as_number() const noexcept;
+
+    /// Gets the value of the `Negate` case, if the variant is it.
+    std::optional<::boxing::ExpressionView> as_negate() const noexcept;
+
+    /// Gets the value of the `Pair` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::boxing::Expression>>> as_pair() const noexcept;
+
+    /// Gets the value of the `All` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::boxing::Expression>>> as_all() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Expression* native_ = nullptr;
+    ExpressionRef encoded_;
+};
+
 /// A case of a `Expression` to encode, whose values can be borrowed.
 struct ExpressionBuilder {
     /// A number.
@@ -196,6 +239,7 @@ template <>
 struct Type<::boxing::Expression> : VariantTraits {
     using Value = ::boxing::Expression;
     using Ref = ::boxing::ExpressionRef;
+    using View = ::boxing::ExpressionView;
     using Builder = ::boxing::ExpressionBuilder;
 
     static constexpr std::array<std::uint16_t, 4> tags = {1, 2, 3, 4};
@@ -209,6 +253,11 @@ struct Type<::boxing::Expression> : VariantTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::ExpressionBuilder> {
+    using type = ::boxing::Expression;
 };
 
 } // namespace proto_packet::codec

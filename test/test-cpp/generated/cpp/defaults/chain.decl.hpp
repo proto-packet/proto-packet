@@ -8,6 +8,7 @@ namespace app::model::defaults {
 
 struct Link;
 class LinkRef;
+class LinkView;
 struct LinkBuilder;
 class ChainBuf;
 
@@ -75,6 +76,8 @@ public:
     std::optional<::app::model::defaults::LinkRef> as_next() const noexcept;
 
 private:
+    friend class ChainView;
+
     friend class proto_packet::Result<ChainRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -132,6 +135,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Chain`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ChainView {
+public:
+    /// Creates a view of the `value`.
+    ChainView(const Chain& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ChainView(ChainRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ChainView(const ChainBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Chain`.
+    Chain decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Checks if the variant is the `End` case.
+    bool is_end() const noexcept;
+
+    /// Gets the value of the `Next` case, if the variant is it.
+    std::optional<::app::model::defaults::LinkView> as_next() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Chain* native_ = nullptr;
+    ChainRef encoded_;
+};
+
 /// A case of a `Chain` to encode, whose values can be borrowed.
 struct ChainBuilder {
     /// The default case.
@@ -155,6 +193,7 @@ template <>
 struct Type<::app::model::defaults::Chain> : VariantTraits {
     using Value = ::app::model::defaults::Chain;
     using Ref = ::app::model::defaults::ChainRef;
+    using View = ::app::model::defaults::ChainView;
     using Builder = ::app::model::defaults::ChainBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
@@ -168,6 +207,11 @@ struct Type<::app::model::defaults::Chain> : VariantTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::ChainBuilder> {
+    using type = ::app::model::defaults::Chain;
 };
 
 } // namespace proto_packet::codec

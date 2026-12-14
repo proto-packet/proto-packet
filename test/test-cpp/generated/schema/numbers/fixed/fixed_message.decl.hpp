@@ -76,6 +76,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class FixedMessageView;
+
     friend class proto_packet::Result<FixedMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -151,6 +153,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FixedMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FixedMessageView {
+public:
+    /// Creates a view of the `value`.
+    FixedMessageView(const FixedMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FixedMessageView(FixedMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FixedMessageView(const FixedMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FixedMessage`.
+    FixedMessage decode() const;
+
+    /// A decimal of an `i64`.
+    std::optional<proto_packet::Fixed<10, 2>> one() const noexcept;
+
+    /// A decimal of an `i128`.
+    std::optional<proto_packet::Fixed<38, 0>> two() const noexcept;
+
+    /// A map of decimal keys.
+    std::optional<proto_packet::MapView<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FixedMessage* native_ = nullptr;
+    FixedMessageRef encoded_;
+};
+
 /// The fields of a `FixedMessage` to encode, whose values can be borrowed.
 struct FixedMessageBuilder {
     /// A decimal of an `i64`.
@@ -172,6 +212,7 @@ template <>
 struct Type<::numbers::fixed::FixedMessage> : MessageTraits {
     using Value = ::numbers::fixed::FixedMessage;
     using Ref = ::numbers::fixed::FixedMessageRef;
+    using View = ::numbers::fixed::FixedMessageView;
     using Builder = ::numbers::fixed::FixedMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -188,6 +229,11 @@ struct Type<::numbers::fixed::FixedMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::fixed::FixedMessageBuilder> {
+    using type = ::numbers::fixed::FixedMessage;
 };
 
 } // namespace proto_packet::codec

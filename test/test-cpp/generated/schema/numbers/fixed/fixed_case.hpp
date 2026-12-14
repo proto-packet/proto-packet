@@ -76,6 +76,51 @@ inline proto_packet::Error FixedCaseBuf::set_large(proto_packet::Fixed<38, 10> v
     return proto_packet::codec::set_case<proto_packet::codec::FixedCodec<38, 10>>(encoded_, 2, value);
 }
 
+inline FixedCase FixedCaseView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t FixedCaseView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<proto_packet::Fixed<10, 2>> FixedCaseView::as_small() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<10, 2>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::FixedCodec<10, 2>>>(encoded_.as_small());
+}
+
+inline std::optional<proto_packet::Fixed<38, 10>> FixedCaseView::as_large() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<38, 10>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::FixedCodec<38, 10>>>(encoded_.as_large());
+}
+
 } // namespace numbers::fixed
 
 namespace proto_packet::codec {

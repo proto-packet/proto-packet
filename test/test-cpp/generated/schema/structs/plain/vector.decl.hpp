@@ -70,6 +70,8 @@ public:
     float z() const noexcept;
 
 private:
+    friend class VectorView;
+
     friend class proto_packet::Result<VectorRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -178,6 +180,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Vector`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class VectorView {
+public:
+    /// Creates a view of the `value`.
+    VectorView(const Vector& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    VectorView(VectorRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    VectorView(const VectorBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    VectorView(VectorMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Vector`.
+    Vector decode() const;
+
+    /// The `x` coordinate.
+    float x() const noexcept;
+
+    /// The `y` coordinate.
+    float y() const noexcept;
+
+    /// The `z` coordinate.
+    float z() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Vector* native_ = nullptr;
+    VectorRef encoded_;
+};
+
 /// The fixed-size fields of a `Vector`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class VectorViewMut {
@@ -193,6 +234,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     VectorViewMut(VectorBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    VectorView as_view() const noexcept {
+        return native_ != nullptr ? VectorView(*native_) : VectorView(encoded_.as_ref());
+    }
 
     /// Sets the `x` field.
     proto_packet::Error set_x(float value);
@@ -217,6 +263,7 @@ template <>
 struct Type<::structs::plain::Vector> : FixedTraits<12> {
     using Value = ::structs::plain::Vector;
     using Ref = ::structs::plain::VectorRef;
+    using View = ::structs::plain::VectorView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

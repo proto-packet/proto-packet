@@ -67,6 +67,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class ClearNamesView;
+
     friend class proto_packet::Result<ClearNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ClearNames`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ClearNamesView {
+public:
+    /// Creates a view of the `value`.
+    ClearNamesView(const ClearNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ClearNamesView(ClearNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ClearNamesView(const ClearNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `ClearNames`.
+    ClearNames decode() const;
+
+    /// A field without a clear function, since a buf sets it from its value.
+    std::optional<std::uint8_t> name() const noexcept;
+
+    /// A field named like the clear function of `name`.
+    std::optional<std::uint8_t> clear_name() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ClearNames* native_ = nullptr;
+    ClearNamesRef encoded_;
+};
+
 /// The fields of a `ClearNames` to encode, whose values can be borrowed.
 struct ClearNamesBuilder {
     /// A field without a clear function, since a buf sets it from its value.
@@ -147,6 +184,7 @@ template <>
 struct Type<::messages::names::ClearNames> : MessageTraits {
     using Value = ::messages::names::ClearNames;
     using Ref = ::messages::names::ClearNamesRef;
+    using View = ::messages::names::ClearNamesView;
     using Builder = ::messages::names::ClearNamesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::messages::names::ClearNames> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::names::ClearNamesBuilder> {
+    using type = ::messages::names::ClearNames;
 };
 
 } // namespace proto_packet::codec

@@ -214,6 +214,83 @@ inline void ManyBitsBuf::clear_ten() {
     proto_packet::codec::clear_bit(encoded_, 1, 4U, 1, 2U);
 }
 
+inline ManyBits ManyBitsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline bool ManyBitsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.one());
+}
+
+inline bool ManyBitsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.two());
+}
+
+inline bool ManyBitsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.three());
+}
+
+inline bool ManyBitsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.four());
+}
+
+inline bool ManyBitsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.five());
+}
+
+inline bool ManyBitsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.six());
+}
+
+inline bool ManyBitsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.seven());
+}
+
+inline bool ManyBitsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.eight());
+}
+
+inline bool ManyBitsView::nine() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->nine);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.nine());
+}
+
+inline std::optional<bool> ManyBitsView::ten() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Bool>>(native_->ten);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Bool>>(encoded_.ten());
+}
+
 inline proto_packet::Error ManyBitsViewMut::set_one(bool value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->one, value);

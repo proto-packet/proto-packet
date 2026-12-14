@@ -70,6 +70,8 @@ public:
     bool is_stop() const noexcept;
 
 private:
+    friend class SignalView;
+
     friend class proto_packet::Result<SignalRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -126,6 +128,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Signal`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class SignalView {
+public:
+    /// Creates a view of the `value`.
+    SignalView(const Signal& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    SignalView(SignalRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    SignalView(const SignalBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Signal`.
+    Signal decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Checks if the variant is the `Start` case.
+    bool is_start() const noexcept;
+
+    /// Checks if the variant is the `Stop` case.
+    bool is_stop() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Signal* native_ = nullptr;
+    SignalRef encoded_;
+};
+
 /// A case of a `Signal` to encode, whose values can be borrowed.
 struct SignalBuilder {
     /// A start.
@@ -147,6 +184,7 @@ template <>
 struct Type<::variants::empty_cases::Signal> : VariantTraits {
     using Value = ::variants::empty_cases::Signal;
     using Ref = ::variants::empty_cases::SignalRef;
+    using View = ::variants::empty_cases::SignalView;
     using Builder = ::variants::empty_cases::SignalBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::variants::empty_cases::Signal> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::empty_cases::SignalBuilder> {
+    using type = ::variants::empty_cases::Signal;
 };
 
 } // namespace proto_packet::codec

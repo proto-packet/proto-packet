@@ -61,6 +61,8 @@ public:
     proto_packet::Float128 b() const noexcept;
 
 private:
+    friend class QuadsView;
+
     friend class proto_packet::Result<QuadsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Quads`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class QuadsView {
+public:
+    /// Creates a view of the `value`.
+    QuadsView(const Quads& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    QuadsView(QuadsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    QuadsView(const QuadsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    QuadsView(QuadsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Quads`.
+    Quads decode() const;
+
+    /// The first value.
+    proto_packet::Float128 a() const noexcept;
+
+    /// The second value.
+    proto_packet::Float128 b() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Quads* native_ = nullptr;
+    QuadsRef encoded_;
+};
+
 /// The fixed-size fields of a `Quads`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class QuadsViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     QuadsViewMut(QuadsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    QuadsView as_view() const noexcept {
+        return native_ != nullptr ? QuadsView(*native_) : QuadsView(encoded_.as_ref());
+    }
 
     /// Sets the `a` field.
     proto_packet::Error set_a(proto_packet::Float128 value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::numbers::floats::Quads> : FixedTraits<32> {
     using Value = ::numbers::floats::Quads;
     using Ref = ::numbers::floats::QuadsRef;
+    using View = ::numbers::floats::QuadsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

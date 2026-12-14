@@ -72,6 +72,8 @@ public:
     bool last() const noexcept;
 
 private:
+    friend class OddArraysView;
+
     friend class proto_packet::Result<OddArraysRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -200,6 +202,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `OddArrays`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class OddArraysView {
+public:
+    /// Creates a view of the `value`.
+    OddArraysView(const OddArrays& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    OddArraysView(OddArraysRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    OddArraysView(const OddArraysBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    OddArraysView(OddArraysMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `OddArrays`.
+    OddArrays decode() const;
+
+    /// An array of arrays of `bool`, which is a byte for each inner array.
+    proto_packet::ListView<proto_packet::codec::Array<proto_packet::codec::Bool, 3>> flags() const noexcept;
+
+    /// An array of elements of no size, which is no bytes.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::empty::Empty>> empties() const noexcept;
+
+    /// A `bool` field, in the bits of the struct.
+    bool last() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const OddArrays* native_ = nullptr;
+    OddArraysRef encoded_;
+};
+
 /// The fixed-size fields of a `OddArrays`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class OddArraysViewMut {
@@ -215,6 +256,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     OddArraysViewMut(OddArraysBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    OddArraysView as_view() const noexcept {
+        return native_ != nullptr ? OddArraysView(*native_) : OddArraysView(encoded_.as_ref());
+    }
 
     /// Sets the `flags` field.
     template <typename S>
@@ -249,6 +295,7 @@ template <>
 struct Type<::structs::layout::OddArrays> : FixedTraits<3> {
     using Value = ::structs::layout::OddArrays;
     using Ref = ::structs::layout::OddArraysRef;
+    using View = ::structs::layout::OddArraysView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 2;

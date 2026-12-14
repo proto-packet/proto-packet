@@ -61,6 +61,8 @@ public:
     std::optional<proto_packet::ListRef<proto_packet::codec::Type<::boxing::Fork>>> branches() const noexcept;
 
 private:
+    friend class ForkView;
+
     friend class proto_packet::Result<ForkRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -168,6 +170,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Fork`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ForkView {
+public:
+    /// Creates a view of the `value`.
+    ForkView(const Fork& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ForkView(ForkRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ForkView(const ForkBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ForkView(ForkMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Fork`.
+    Fork decode() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+    /// The two branches.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::boxing::Fork>>> branches() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Fork* native_ = nullptr;
+    ForkRef encoded_;
+};
+
 /// The fixed-size fields of a `Fork`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ForkViewMut {
@@ -183,6 +221,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ForkViewMut(ForkBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ForkView as_view() const noexcept {
+        return native_ != nullptr ? ForkView(*native_) : ForkView(encoded_.as_ref());
+    }
 
     /// Sets the `value` field.
     proto_packet::Error set_value(std::uint32_t value);
@@ -210,6 +253,7 @@ template <>
 struct Type<::boxing::Fork> : Traits {
     using Value = ::boxing::Fork;
     using Ref = ::boxing::ForkRef;
+    using View = ::boxing::ForkView;
     using Builder = ::boxing::ForkBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -220,6 +264,11 @@ struct Type<::boxing::Fork> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::ForkBuilder> {
+    using type = ::boxing::Fork;
 };
 
 } // namespace proto_packet::codec

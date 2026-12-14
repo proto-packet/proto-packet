@@ -139,6 +139,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class IntegerFieldsView;
+
     friend class proto_packet::Result<IntegerFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -249,6 +251,65 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `IntegerFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class IntegerFieldsView {
+public:
+    /// Creates a view of the `value`.
+    IntegerFieldsView(const IntegerFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    IntegerFieldsView(IntegerFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    IntegerFieldsView(const IntegerFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `IntegerFields`.
+    IntegerFields decode() const;
+
+    /// A `u8` field.
+    std::optional<std::uint8_t> one() const noexcept;
+
+    /// A `u16` field.
+    std::optional<std::uint16_t> two() const noexcept;
+
+    /// A `u32` field.
+    std::optional<std::uint32_t> three() const noexcept;
+
+    /// A `u64` field.
+    std::optional<std::uint64_t> four() const noexcept;
+
+    /// A `u128` field.
+    std::optional<proto_packet::u128> five() const noexcept;
+
+    /// An `i8` field.
+    std::optional<std::int8_t> six() const noexcept;
+
+    /// An `i16` field.
+    std::optional<std::int16_t> seven() const noexcept;
+
+    /// An `i32` field.
+    std::optional<std::int32_t> eight() const noexcept;
+
+    /// An `i64` field.
+    std::optional<std::int64_t> nine() const noexcept;
+
+    /// An `i128` field.
+    std::optional<proto_packet::i128> ten() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const IntegerFields* native_ = nullptr;
+    IntegerFieldsRef encoded_;
+};
+
 /// The fields of a `IntegerFields` to encode, whose values can be borrowed.
 struct IntegerFieldsBuilder {
     /// A `u8` field.
@@ -291,6 +352,7 @@ template <>
 struct Type<::messages::fields::IntegerFields> : MessageTraits {
     using Value = ::messages::fields::IntegerFields;
     using Ref = ::messages::fields::IntegerFieldsRef;
+    using View = ::messages::fields::IntegerFieldsView;
     using Builder = ::messages::fields::IntegerFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -307,6 +369,11 @@ struct Type<::messages::fields::IntegerFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::fields::IntegerFieldsBuilder> {
+    using type = ::messages::fields::IntegerFields;
 };
 
 } // namespace proto_packet::codec

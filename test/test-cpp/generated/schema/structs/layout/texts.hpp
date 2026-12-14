@@ -79,6 +79,34 @@ inline proto_packet::Error TextsBuf::set_three(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 0, 3, 2, value);
 }
 
+inline Texts TextsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::string_view TextsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::String>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::String>(encoded_.one());
+}
+
+inline std::string_view TextsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::String>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::String>(encoded_.two());
+}
+
+inline std::string_view TextsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::String>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::String>(encoded_.three());
+}
+
 } // namespace structs::layout
 
 namespace proto_packet::codec {

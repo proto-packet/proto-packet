@@ -78,6 +78,8 @@ public:
     std::optional<::app::model::defaults::BlockedRef> as_blocked() const noexcept;
 
 private:
+    friend class UnknownDefaultView;
+
     friend class proto_packet::Result<UnknownDefaultRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -136,6 +138,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `UnknownDefault`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class UnknownDefaultView {
+public:
+    /// Creates a view of the `value`.
+    UnknownDefaultView(const UnknownDefault& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    UnknownDefaultView(UnknownDefaultRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    UnknownDefaultView(const UnknownDefaultBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `UnknownDefault`.
+    UnknownDefault decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Empty` case, if the variant is it.
+    std::optional<::app::model::defaults::NeverView> as_empty() const noexcept;
+
+    /// Gets the value of the `Blocked` case, if the variant is it.
+    std::optional<::app::model::defaults::BlockedView> as_blocked() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const UnknownDefault* native_ = nullptr;
+    UnknownDefaultRef encoded_;
+};
+
 /// A case of a `UnknownDefault` to encode, whose values can be borrowed.
 struct UnknownDefaultBuilder {
     /// A case without a default value.
@@ -161,6 +198,7 @@ template <>
 struct Type<::app::model::defaults::UnknownDefault> : VariantTraits {
     using Value = ::app::model::defaults::UnknownDefault;
     using Ref = ::app::model::defaults::UnknownDefaultRef;
+    using View = ::app::model::defaults::UnknownDefaultView;
     using Builder = ::app::model::defaults::UnknownDefaultBuilder;
 
     static constexpr bool takes_levels = false;
@@ -177,6 +215,11 @@ struct Type<::app::model::defaults::UnknownDefault> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::UnknownDefaultBuilder> {
+    using type = ::app::model::defaults::UnknownDefault;
 };
 
 } // namespace proto_packet::codec

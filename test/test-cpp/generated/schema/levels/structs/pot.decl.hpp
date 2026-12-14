@@ -63,6 +63,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::levels::structs::Bud>> buds() const noexcept;
 
 private:
+    friend class PotView;
+
     friend class proto_packet::Result<PotRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -169,6 +171,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Pot`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class PotView {
+public:
+    /// Creates a view of the `value`.
+    PotView(const Pot& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    PotView(PotRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    PotView(const PotBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    PotView(PotMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Pot`.
+    Pot decode() const;
+
+    /// A struct of one or two levels.
+    ::levels::structs::BudView bud() const noexcept;
+
+    /// A list of structs of one or two levels.
+    proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>> buds() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Pot* native_ = nullptr;
+    PotRef encoded_;
+};
+
 /// The fixed-size fields of a `Pot`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class PotViewMut {
@@ -184,6 +222,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     PotViewMut(PotBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    PotView as_view() const noexcept {
+        return native_ != nullptr ? PotView(*native_) : PotView(encoded_.as_ref());
+    }
 
     /// Sets the `bud` field.
     template <typename S>
@@ -212,6 +255,7 @@ template <>
 struct Type<::levels::structs::Pot> : Traits {
     using Value = ::levels::structs::Pot;
     using Ref = ::levels::structs::PotRef;
+    using View = ::levels::structs::PotView;
     using Builder = ::levels::structs::PotBuilder;
 
     static constexpr bool takes_levels = false;
@@ -225,6 +269,11 @@ struct Type<::levels::structs::Pot> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::levels::structs::PotBuilder> {
+    using type = ::levels::structs::Pot;
 };
 
 } // namespace proto_packet::codec

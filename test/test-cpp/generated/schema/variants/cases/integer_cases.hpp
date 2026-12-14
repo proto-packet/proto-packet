@@ -164,6 +164,155 @@ inline proto_packet::Error IntegerCasesBuf::set_ten(proto_packet::i128 value) {
     return proto_packet::codec::set_case<proto_packet::codec::I128>(encoded_, 10, value);
 }
 
+inline IntegerCases IntegerCasesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t IntegerCasesView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            case 3: {
+                return 4;
+            }
+            case 4: {
+                return 5;
+            }
+            case 5: {
+                return 6;
+            }
+            case 6: {
+                return 7;
+            }
+            case 7: {
+                return 8;
+            }
+            case 8: {
+                return 9;
+            }
+            case 9: {
+                return 10;
+            }
+            default: {
+                const auto* const unknown = std::get_if<10>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::uint8_t> IntegerCasesView::as_one() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U8>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.as_one());
+}
+
+inline std::optional<std::uint16_t> IntegerCasesView::as_two() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U16>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U16>>(encoded_.as_two());
+}
+
+inline std::optional<std::uint32_t> IntegerCasesView::as_three() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<2>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.as_three());
+}
+
+inline std::optional<std::uint64_t> IntegerCasesView::as_four() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<3>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U64>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U64>>(encoded_.as_four());
+}
+
+inline std::optional<proto_packet::u128> IntegerCasesView::as_five() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<4>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U128>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U128>>(encoded_.as_five());
+}
+
+inline std::optional<std::int8_t> IntegerCasesView::as_six() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<5>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::I8>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::I8>>(encoded_.as_six());
+}
+
+inline std::optional<std::int16_t> IntegerCasesView::as_seven() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<6>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::I16>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::I16>>(encoded_.as_seven());
+}
+
+inline std::optional<std::int32_t> IntegerCasesView::as_eight() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<7>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::I32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::I32>>(encoded_.as_eight());
+}
+
+inline std::optional<std::int64_t> IntegerCasesView::as_nine() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<8>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::I64>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::I64>>(encoded_.as_nine());
+}
+
+inline std::optional<proto_packet::i128> IntegerCasesView::as_ten() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<9>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::I128>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::I128>>(encoded_.as_ten());
+}
+
 } // namespace variants::cases
 
 namespace proto_packet::codec {

@@ -84,6 +84,58 @@ inline void ValueBuf::set_unknown() {
     proto_packet::codec::set_empty_case(encoded_, 3);
 }
 
+inline Value ValueView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t ValueView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            default: {
+                const auto* const unknown = std::get_if<3>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline bool ValueView::is_none() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 0;
+    }
+    return encoded_.is_none();
+}
+
+inline std::optional<std::uint32_t> ValueView::as_number() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.as_number());
+}
+
+inline bool ValueView::is_unknown() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 2;
+    }
+    return encoded_.is_unknown();
+}
+
 } // namespace variants::empty_cases
 
 namespace proto_packet::codec {

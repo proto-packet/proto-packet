@@ -121,6 +121,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class FunctionNamesView;
+
     friend class proto_packet::Result<FunctionNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -219,6 +221,59 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FunctionNames`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FunctionNamesView {
+public:
+    /// Creates a view of the `value`.
+    FunctionNamesView(const FunctionNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FunctionNamesView(FunctionNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FunctionNamesView(const FunctionNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// A field named like the function that creates a native message.
+    std::optional<std::uint8_t> default_() const noexcept;
+
+    /// A field named like a constructor.
+    std::optional<std::uint8_t> new_() const noexcept;
+
+    /// A field named like the function that validates an encoded message.
+    std::optional<std::uint8_t> validate() const noexcept;
+
+    /// A field named like the function that gets the bytes of an encoded message.
+    std::optional<std::uint8_t> as_bytes() const noexcept;
+
+    /// A field named like the function that gets the unknown fields of a native message.
+    std::optional<std::uint8_t> unknown_fields_() const noexcept;
+
+    /// A field named like the function that encodes a value to new bytes.
+    std::optional<std::uint8_t> encode_to_vec() const noexcept;
+
+    /// A field named like the function that gets the smaller of two values.
+    std::optional<std::uint8_t> min() const noexcept;
+
+    /// A field named like the function that converts a value.
+    std::optional<std::uint8_t> into() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FunctionNames* native_ = nullptr;
+    FunctionNamesRef encoded_;
+};
+
 /// The fields of a `FunctionNames` to encode, whose values can be borrowed.
 struct FunctionNamesBuilder {
     /// A field named like the function that creates a native message.
@@ -255,6 +310,7 @@ template <>
 struct Type<::messages::names::FunctionNames> : MessageTraits {
     using Value = ::messages::names::FunctionNames;
     using Ref = ::messages::names::FunctionNamesRef;
+    using View = ::messages::names::FunctionNamesView;
     using Builder = ::messages::names::FunctionNamesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -271,6 +327,11 @@ struct Type<::messages::names::FunctionNames> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::names::FunctionNamesBuilder> {
+    using type = ::messages::names::FunctionNames;
 };
 
 } // namespace proto_packet::codec

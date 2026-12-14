@@ -58,6 +58,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class AView;
+
     friend class proto_packet::Result<ARef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -114,6 +116,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `A`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class AView {
+public:
+    /// Creates a view of the `value`.
+    AView(const A& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    AView(ARef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    AView(const ABuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `A`.
+    A decode() const;
+
+    /// A field.
+    std::optional<std::uint8_t> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const A* native_ = nullptr;
+    ARef encoded_;
+};
+
 /// The fields of a `A` to encode, whose values can be borrowed.
 struct ABuilder {
     /// A field.
@@ -129,6 +163,7 @@ template <>
 struct Type<::generic_names::messages::A> : MessageTraits {
     using Value = ::generic_names::messages::A;
     using Ref = ::generic_names::messages::ARef;
+    using View = ::generic_names::messages::AView;
     using Builder = ::generic_names::messages::ABuilder;
 
     static constexpr bool takes_levels = false;
@@ -145,6 +180,11 @@ struct Type<::generic_names::messages::A> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::generic_names::messages::ABuilder> {
+    using type = ::generic_names::messages::A;
 };
 
 } // namespace proto_packet::codec

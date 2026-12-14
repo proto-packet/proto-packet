@@ -8,6 +8,7 @@ namespace boxing {
 
 struct BoxedPoint;
 class BoxedPointRef;
+class BoxedPointView;
 struct BoxedPointBuilder;
 class BoxedPointsBuf;
 
@@ -55,6 +56,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::boxing::BoxedPoint>> points() const noexcept;
 
 private:
+    friend class BoxedPointsView;
+
     friend class proto_packet::Result<BoxedPointsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -153,6 +156,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BoxedPoints`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BoxedPointsView {
+public:
+    /// Creates a view of the `value`.
+    BoxedPointsView(const BoxedPoints& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BoxedPointsView(BoxedPointsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BoxedPointsView(const BoxedPointsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BoxedPointsView(BoxedPointsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `BoxedPoints`.
+    BoxedPoints decode() const;
+
+    /// The points.
+    proto_packet::ListView<proto_packet::codec::Type<::boxing::BoxedPoint>> points() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BoxedPoints* native_ = nullptr;
+    BoxedPointsRef encoded_;
+};
+
 /// The fixed-size fields of a `BoxedPoints`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BoxedPointsViewMut {
@@ -169,8 +205,13 @@ public:
     BoxedPointsViewMut(BoxedPointsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    BoxedPointsView as_view() const noexcept {
+        return native_ != nullptr ? BoxedPointsView(*native_) : BoxedPointsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] BoxedPoints* native_ = nullptr;
+    BoxedPoints* native_ = nullptr;
     BoxedPointsMut encoded_;
 };
 
@@ -189,6 +230,7 @@ template <>
 struct Type<::boxing::BoxedPoints> : Traits {
     using Value = ::boxing::BoxedPoints;
     using Ref = ::boxing::BoxedPointsRef;
+    using View = ::boxing::BoxedPointsView;
     using Builder = ::boxing::BoxedPointsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -202,6 +244,11 @@ struct Type<::boxing::BoxedPoints> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::BoxedPointsBuilder> {
+    using type = ::boxing::BoxedPoints;
 };
 
 } // namespace proto_packet::codec

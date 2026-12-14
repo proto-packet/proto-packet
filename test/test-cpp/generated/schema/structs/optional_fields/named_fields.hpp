@@ -65,6 +65,20 @@ inline void NamedFieldsBuf::clear_one() {
     proto_packet::codec::clear_entry(encoded_, 1, 1, 0, 0, 1U);
 }
 
+inline NamedFields NamedFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::structs::optional_fields::GeneralFieldsView> NamedFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_fields::GeneralFields>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_fields::GeneralFields>>>(encoded_.one());
+}
+
 } // namespace structs::optional_fields
 
 namespace proto_packet::codec {

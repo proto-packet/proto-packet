@@ -61,6 +61,8 @@ public:
     double two() const noexcept;
 
 private:
+    friend class FloatFieldsView;
+
     friend class proto_packet::Result<FloatFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FloatFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class FloatFieldsView {
+public:
+    /// Creates a view of the `value`.
+    FloatFieldsView(const FloatFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FloatFieldsView(FloatFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FloatFieldsView(const FloatFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    FloatFieldsView(FloatFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `FloatFields`.
+    FloatFields decode() const;
+
+    /// An `f32` field.
+    float one() const noexcept;
+
+    /// An `f64` field.
+    double two() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FloatFields* native_ = nullptr;
+    FloatFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `FloatFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class FloatFieldsViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     FloatFieldsViewMut(FloatFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    FloatFieldsView as_view() const noexcept {
+        return native_ != nullptr ? FloatFieldsView(*native_) : FloatFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(float value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::fields::FloatFields> : FixedTraits<12> {
     using Value = ::structs::fields::FloatFields;
     using Ref = ::structs::fields::FloatFieldsRef;
+    using View = ::structs::fields::FloatFieldsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -72,6 +72,8 @@ public:
     std::string_view note() const noexcept;
 
 private:
+    friend class TextHolderView;
+
     friend class proto_packet::Result<TextHolderRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -175,6 +177,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `TextHolder`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TextHolderView {
+public:
+    /// Creates a view of the `value`.
+    TextHolderView(const TextHolder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TextHolderView(TextHolderRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TextHolderView(const TextHolderBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TextHolderView(TextHolderMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `TextHolder`.
+    TextHolder decode() const;
+
+    /// A fixed-size field.
+    std::uint8_t id() const noexcept;
+
+    /// The struct, whose ends count from its own start.
+    ::structs::layout::TextsView texts() const noexcept;
+
+    /// An entry after the struct.
+    std::string_view note() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const TextHolder* native_ = nullptr;
+    TextHolderRef encoded_;
+};
+
 /// The fixed-size fields of a `TextHolder`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TextHolderViewMut {
@@ -190,6 +231,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     TextHolderViewMut(TextHolderBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    TextHolderView as_view() const noexcept {
+        return native_ != nullptr ? TextHolderView(*native_) : TextHolderView(encoded_.as_ref());
+    }
 
     /// Sets the `id` field.
     proto_packet::Error set_id(std::uint8_t value);
@@ -220,6 +266,7 @@ template <>
 struct Type<::structs::layout::TextHolder> : Traits {
     using Value = ::structs::layout::TextHolder;
     using Ref = ::structs::layout::TextHolderRef;
+    using View = ::structs::layout::TextHolderView;
     using Builder = ::structs::layout::TextHolderBuilder;
 
     static constexpr bool takes_levels = false;
@@ -233,6 +280,11 @@ struct Type<::structs::layout::TextHolder> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::layout::TextHolderBuilder> {
+    using type = ::structs::layout::TextHolder;
 };
 
 } // namespace proto_packet::codec

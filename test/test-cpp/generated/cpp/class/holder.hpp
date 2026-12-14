@@ -82,6 +82,27 @@ proto_packet::Error HolderBuf::set_renamed(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_, 4, value);
 }
 
+inline Holder HolderView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::app::model::names::KeywordsView HolderView::keywords() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::names::Keywords>>(native_->keywords);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::app::model::names::Keywords>>(encoded_.keywords());
+}
+
+inline ::app::model::names::MovedView HolderView::renamed() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::names::Moved>>(native_->renamed);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::app::model::names::Moved>>(encoded_.renamed());
+}
+
 template <typename S>
 proto_packet::Error HolderViewMut::set_keywords(const S& value) {
     if (native_ != nullptr) {

@@ -101,6 +101,8 @@ public:
     std::optional<bool> as_flag() const noexcept;
 
 private:
+    friend class ShapeView;
+
     friend class proto_packet::Result<ShapeRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -164,6 +166,47 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Shape`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ShapeView {
+public:
+    /// Creates a view of the `value`.
+    ShapeView(const Shape& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ShapeView(ShapeRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ShapeView(const ShapeBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Shape`.
+    Shape decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Circle` case, if the variant is it.
+    std::optional<std::uint32_t> as_circle() const noexcept;
+
+    /// Gets the value of the `Square` case, if the variant is it.
+    std::optional<::structs::nested::PointView> as_square() const noexcept;
+
+    /// Gets the value of the `Text` case, if the variant is it.
+    std::optional<std::string_view> as_text() const noexcept;
+
+    /// Gets the value of the `Flag` case, if the variant is it.
+    std::optional<bool> as_flag() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Shape* native_ = nullptr;
+    ShapeRef encoded_;
+};
+
 /// A case of a `Shape` to encode, whose values can be borrowed.
 struct ShapeBuilder {
     /// A circle with its radius.
@@ -199,6 +242,7 @@ template <>
 struct Type<::variants::shapes::Shape> : VariantTraits {
     using Value = ::variants::shapes::Shape;
     using Ref = ::variants::shapes::ShapeRef;
+    using View = ::variants::shapes::ShapeView;
     using Builder = ::variants::shapes::ShapeBuilder;
 
     static constexpr bool takes_levels = false;
@@ -215,6 +259,11 @@ struct Type<::variants::shapes::Shape> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::shapes::ShapeBuilder> {
+    using type = ::variants::shapes::Shape;
 };
 
 } // namespace proto_packet::codec

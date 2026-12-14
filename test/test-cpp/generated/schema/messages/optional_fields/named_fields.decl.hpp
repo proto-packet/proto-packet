@@ -60,6 +60,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class NamedFieldsView;
+
     friend class proto_packet::Result<NamedFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -117,6 +119,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `NamedFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class NamedFieldsView {
+public:
+    /// Creates a view of the `value`.
+    NamedFieldsView(const NamedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NamedFieldsView(NamedFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NamedFieldsView(const NamedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `NamedFields`.
+    NamedFields decode() const;
+
+    /// An optional same-file field.
+    std::optional<std::optional<::messages::optional_fields::GeneralFieldsView>> one() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const NamedFields* native_ = nullptr;
+    NamedFieldsRef encoded_;
+};
+
 /// The fields of a `NamedFields` to encode, whose values can be borrowed.
 struct NamedFieldsBuilder {
     /// An optional same-file field.
@@ -132,6 +166,7 @@ template <>
 struct Type<::messages::optional_fields::NamedFields> : MessageTraits {
     using Value = ::messages::optional_fields::NamedFields;
     using Ref = ::messages::optional_fields::NamedFieldsRef;
+    using View = ::messages::optional_fields::NamedFieldsView;
     using Builder = ::messages::optional_fields::NamedFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -148,6 +183,11 @@ struct Type<::messages::optional_fields::NamedFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::optional_fields::NamedFieldsBuilder> {
+    using type = ::messages::optional_fields::NamedFields;
 };
 
 } // namespace proto_packet::codec

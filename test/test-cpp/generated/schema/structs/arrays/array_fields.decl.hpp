@@ -117,6 +117,8 @@ public:
     std::optional<proto_packet::ListRef<proto_packet::codec::List<proto_packet::codec::U8>>> eight() const noexcept;
 
 private:
+    friend class ArrayFieldsView;
+
     friend class proto_packet::Result<ArrayFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -310,6 +312,60 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ArrayFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ArrayFieldsView {
+public:
+    /// Creates a view of the `value`.
+    ArrayFieldsView(const ArrayFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ArrayFieldsView(ArrayFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ArrayFieldsView(const ArrayFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ArrayFieldsView(ArrayFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ArrayFields`.
+    ArrayFields decode() const;
+
+    /// An array of fixed-size elements.
+    proto_packet::ListView<proto_packet::codec::F32> one() const noexcept;
+
+    /// An array of `bool` elements.
+    proto_packet::ListView<proto_packet::codec::Bool> two() const noexcept;
+
+    /// An array of structs.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::nested::Point>> three() const noexcept;
+
+    /// An array of arrays.
+    proto_packet::ListView<proto_packet::codec::Array<proto_packet::codec::U8, 3>> four() const noexcept;
+
+    /// An optional array.
+    std::optional<proto_packet::ListView<proto_packet::codec::U16>> five() const noexcept;
+
+    /// A list of arrays.
+    proto_packet::ListView<proto_packet::codec::Array<proto_packet::codec::U32, 2>> six() const noexcept;
+
+    /// An array of variable-size elements.
+    proto_packet::ListView<proto_packet::codec::String> seven() const noexcept;
+
+    /// An optional array of variable-size elements.
+    std::optional<proto_packet::ListView<proto_packet::codec::List<proto_packet::codec::U8>>> eight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ArrayFields* native_ = nullptr;
+    ArrayFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `ArrayFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ArrayFieldsViewMut {
@@ -325,6 +381,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ArrayFieldsViewMut(ArrayFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ArrayFieldsView as_view() const noexcept {
+        return native_ != nullptr ? ArrayFieldsView(*native_) : ArrayFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     template <typename S>
@@ -406,6 +467,7 @@ template <>
 struct Type<::structs::arrays::ArrayFields> : Traits {
     using Value = ::structs::arrays::ArrayFields;
     using Ref = ::structs::arrays::ArrayFieldsRef;
+    using View = ::structs::arrays::ArrayFieldsView;
     using Builder = ::structs::arrays::ArrayFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -419,6 +481,11 @@ struct Type<::structs::arrays::ArrayFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::arrays::ArrayFieldsBuilder> {
+    using type = ::structs::arrays::ArrayFields;
 };
 
 } // namespace proto_packet::codec

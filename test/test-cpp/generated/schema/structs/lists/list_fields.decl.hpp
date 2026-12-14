@@ -8,6 +8,7 @@ namespace structs::empty {
 
 struct Empty;
 class EmptyRef;
+class EmptyView;
 
 } // namespace structs::empty
 
@@ -15,6 +16,7 @@ namespace structs::nested {
 
 struct Point;
 class PointRef;
+class PointView;
 
 } // namespace structs::nested
 
@@ -22,6 +24,7 @@ namespace structs::types {
 
 struct SpecialTypes;
 class SpecialTypesRef;
+class SpecialTypesView;
 struct SpecialTypesBuilder;
 
 } // namespace structs::types
@@ -137,6 +140,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::structs::empty::Empty>> eight() const noexcept;
 
 private:
+    friend class ListFieldsView;
+
     friend class proto_packet::Result<ListFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -289,6 +294,60 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ListFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ListFieldsView {
+public:
+    /// Creates a view of the `value`.
+    ListFieldsView(const ListFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ListFieldsView(ListFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ListFieldsView(const ListFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ListFieldsView(ListFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ListFields`.
+    ListFields decode() const;
+
+    /// A list of fixed-size elements.
+    proto_packet::ListView<proto_packet::codec::U32> one() const noexcept;
+
+    /// A list of `bool` elements.
+    proto_packet::ListView<proto_packet::codec::Bool> two() const noexcept;
+
+    /// A list of variable-size elements.
+    proto_packet::ListView<proto_packet::codec::String> three() const noexcept;
+
+    /// A list of fixed-size structs.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::nested::Point>> four() const noexcept;
+
+    /// A list of variable-size structs.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::types::SpecialTypes>> five() const noexcept;
+
+    /// A list of lists.
+    proto_packet::ListView<proto_packet::codec::List<proto_packet::codec::U8>> six() const noexcept;
+
+    /// An optional list.
+    std::optional<proto_packet::ListView<proto_packet::codec::U16>> seven() const noexcept;
+
+    /// A list of elements of no size.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::empty::Empty>> eight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ListFields* native_ = nullptr;
+    ListFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `ListFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ListFieldsViewMut {
@@ -305,8 +364,13 @@ public:
     ListFieldsViewMut(ListFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    ListFieldsView as_view() const noexcept {
+        return native_ != nullptr ? ListFieldsView(*native_) : ListFieldsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] ListFields* native_ = nullptr;
+    ListFields* native_ = nullptr;
     ListFieldsMut encoded_;
 };
 
@@ -346,6 +410,7 @@ template <>
 struct Type<::structs::lists::ListFields> : Traits {
     using Value = ::structs::lists::ListFields;
     using Ref = ::structs::lists::ListFieldsRef;
+    using View = ::structs::lists::ListFieldsView;
     using Builder = ::structs::lists::ListFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -359,6 +424,11 @@ struct Type<::structs::lists::ListFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::lists::ListFieldsBuilder> {
+    using type = ::structs::lists::ListFields;
 };
 
 } // namespace proto_packet::codec

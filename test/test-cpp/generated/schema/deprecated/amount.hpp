@@ -89,6 +89,61 @@ inline void AmountBuf::set_nothing() {
     proto_packet::codec::set_empty_case(encoded_, 3);
 }
 
+inline Amount AmountView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t AmountView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            default: {
+                const auto* const unknown = std::get_if<3>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::uint32_t> AmountView::as_number() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U32>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.as_number());
+}
+
+inline std::optional<std::uint16_t> AmountView::as_old_number() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::U16>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U16>>(encoded_.as_old_number());
+}
+
+inline bool AmountView::is_nothing() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 2;
+    }
+    return encoded_.is_nothing();
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {

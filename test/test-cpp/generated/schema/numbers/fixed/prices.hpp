@@ -75,6 +75,27 @@ inline proto_packet::Error PricesBuf::set_high(proto_packet::Fixed<10, 2> value)
     return proto_packet::codec::set_fixed<proto_packet::codec::FixedCodec<10, 2>>(encoded_, 8, value);
 }
 
+inline Prices PricesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Fixed<10, 2> PricesView::low() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<10, 2>>(native_->low);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::FixedCodec<10, 2>>(encoded_.low());
+}
+
+inline proto_packet::Fixed<10, 2> PricesView::high() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<10, 2>>(native_->high);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::FixedCodec<10, 2>>(encoded_.high());
+}
+
 inline proto_packet::Error PricesViewMut::set_low(proto_packet::Fixed<10, 2> value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<10, 2>>(native_->low, value);

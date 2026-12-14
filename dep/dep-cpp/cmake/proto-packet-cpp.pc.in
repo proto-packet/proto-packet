@@ -1,0 +1,7 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+includedir=@PP_PC_INCLUDEDIR@
+
+Name: proto-packet-cpp
+Description: Header-only C++20 runtime library for ProtoPacket generated code
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir}@PP_PC_DEFINES@

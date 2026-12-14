@@ -10,6 +10,7 @@ namespace app::model::defaults {
 
 struct Leaf;
 class LeafRef;
+class LeafView;
 class BlockedBuf;
 
 /// A struct without a default value, which holds a leaf in a box.
@@ -65,6 +66,8 @@ public:
     ::app::model::defaults::LeafRef leaf() const noexcept;
 
 private:
+    friend class BlockedView;
+
     friend class proto_packet::Result<BlockedRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -167,6 +170,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Blocked`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BlockedView {
+public:
+    /// Creates a view of the `value`.
+    BlockedView(const Blocked& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BlockedView(BlockedRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BlockedView(const BlockedBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BlockedView(BlockedMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Blocked`.
+    Blocked decode() const;
+
+    /// A field without a default value.
+    ::app::model::defaults::NeverView never() const noexcept;
+
+    /// A boxed leaf.
+    ::app::model::defaults::LeafView leaf() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Blocked* native_ = nullptr;
+    BlockedRef encoded_;
+};
+
 /// The fixed-size fields of a `Blocked`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BlockedViewMut {
@@ -182,6 +221,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     BlockedViewMut(BlockedBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    BlockedView as_view() const noexcept {
+        return native_ != nullptr ? BlockedView(*native_) : BlockedView(encoded_.as_ref());
+    }
 
     /// Sets the `leaf` field.
     template <typename S>
@@ -210,6 +254,7 @@ template <>
 struct Type<::app::model::defaults::Blocked> : Traits {
     using Value = ::app::model::defaults::Blocked;
     using Ref = ::app::model::defaults::BlockedRef;
+    using View = ::app::model::defaults::BlockedView;
     using Builder = ::app::model::defaults::BlockedBuilder;
 
     static constexpr bool takes_levels = false;
@@ -223,6 +268,11 @@ struct Type<::app::model::defaults::Blocked> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::BlockedBuilder> {
+    using type = ::app::model::defaults::Blocked;
 };
 
 } // namespace proto_packet::codec

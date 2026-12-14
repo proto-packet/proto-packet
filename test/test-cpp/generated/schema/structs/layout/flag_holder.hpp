@@ -95,6 +95,34 @@ inline proto_packet::Error FlagHolderBuf::set_last(bool value) {
     return proto_packet::codec::set_bit(encoded_, 3, 1U, value);
 }
 
+inline FlagHolder FlagHolderView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t FlagHolderView::first() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->first);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.first());
+}
+
+inline ::structs::layout::FlagsView FlagHolderView::flags() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::layout::Flags>>(native_->flags);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::structs::layout::Flags>>(encoded_.flags());
+}
+
+inline bool FlagHolderView::last() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->last);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.last());
+}
+
 inline proto_packet::Error FlagHolderViewMut::set_first(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->first, value);

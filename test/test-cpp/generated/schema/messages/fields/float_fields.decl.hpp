@@ -67,6 +67,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class FloatFieldsView;
+
     friend class proto_packet::Result<FloatFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FloatFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FloatFieldsView {
+public:
+    /// Creates a view of the `value`.
+    FloatFieldsView(const FloatFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FloatFieldsView(FloatFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FloatFieldsView(const FloatFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FloatFields`.
+    FloatFields decode() const;
+
+    /// An `f32` field.
+    std::optional<float> one() const noexcept;
+
+    /// An `f64` field.
+    std::optional<double> two() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FloatFields* native_ = nullptr;
+    FloatFieldsRef encoded_;
+};
+
 /// The fields of a `FloatFields` to encode, whose values can be borrowed.
 struct FloatFieldsBuilder {
     /// An `f32` field.
@@ -147,6 +184,7 @@ template <>
 struct Type<::messages::fields::FloatFields> : MessageTraits {
     using Value = ::messages::fields::FloatFields;
     using Ref = ::messages::fields::FloatFieldsRef;
+    using View = ::messages::fields::FloatFieldsView;
     using Builder = ::messages::fields::FloatFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::messages::fields::FloatFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::fields::FloatFieldsBuilder> {
+    using type = ::messages::fields::FloatFields;
 };
 
 } // namespace proto_packet::codec

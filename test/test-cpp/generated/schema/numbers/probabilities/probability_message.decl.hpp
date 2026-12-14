@@ -67,6 +67,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class ProbabilityMessageView;
+
     friend class proto_packet::Result<ProbabilityMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ProbabilityMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ProbabilityMessageView {
+public:
+    /// Creates a view of the `value`.
+    ProbabilityMessageView(const ProbabilityMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ProbabilityMessageView(ProbabilityMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ProbabilityMessageView(const ProbabilityMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `ProbabilityMessage`.
+    ProbabilityMessage decode() const;
+
+    /// A `p8` field.
+    std::optional<proto_packet::Probability8> one() const noexcept;
+
+    /// A `p32` field.
+    std::optional<proto_packet::Probability32> two() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ProbabilityMessage* native_ = nullptr;
+    ProbabilityMessageRef encoded_;
+};
+
 /// The fields of a `ProbabilityMessage` to encode, whose values can be borrowed.
 struct ProbabilityMessageBuilder {
     /// A `p8` field.
@@ -147,6 +184,7 @@ template <>
 struct Type<::numbers::probabilities::ProbabilityMessage> : MessageTraits {
     using Value = ::numbers::probabilities::ProbabilityMessage;
     using Ref = ::numbers::probabilities::ProbabilityMessageRef;
+    using View = ::numbers::probabilities::ProbabilityMessageView;
     using Builder = ::numbers::probabilities::ProbabilityMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::numbers::probabilities::ProbabilityMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::probabilities::ProbabilityMessageBuilder> {
+    using type = ::numbers::probabilities::ProbabilityMessage;
 };
 
 } // namespace proto_packet::codec

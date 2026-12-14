@@ -25,8 +25,10 @@ impl CppGenerator {
         let mut ref_class: FormClass = self.ref_class(&ty);
         let mut mut_class: FormClass = self.mut_class(&ty);
         let mut buf_class: FormClass = self.buf_class(&ty, true);
+        let mut view_class: FormClass = self.view_class(&ty, true);
         for member in members {
             ref_class.add_function(self.struct_getter(cx, member));
+            view_class.add_function(self.struct_view_getter(cx, member));
             if !matches!(member.layout, FieldLayout::Tail { .. }) {
                 for setter in self.struct_setters(cx, member) {
                     mut_class.add_function(setter);
@@ -48,11 +50,33 @@ impl CppGenerator {
         forms.add_class(ref_class);
         forms.add_class(mut_class);
         forms.add_class(buf_class);
+        forms.add_class(view_class);
         forms.add_class(self.struct_view_mut(cx, &ty, members));
         if !cx.is_self_built(name) {
             forms.add_statement(self.struct_builder(cx, &ty, members));
         }
         forms
+    }
+
+    /// Gets the getter of the `member` in a shared view.
+    fn struct_view_getter(&self, cx: &ProjectContext, member: &StructMember<'_>) -> FormFunction {
+        let getter: String = self.getter_ident(&member.ident);
+        let codec: &str = member.form_slot_codec.as_str();
+        let body: Block = Block::default()
+            .with_literal("if (native_ != nullptr) {")
+            .with_semi(format!(
+                "    return proto_packet::codec::view_native<{codec}>(native_->{})",
+                member.ident
+            ))
+            .with_literal("}")
+            .with_semi(format!(
+                "return proto_packet::codec::view_ref<{codec}>(encoded_.{getter}())"
+            ));
+        FormFunction::new(self.view_type(cx, member.field.type_tag()), getter)
+            .with_deprecated(member.field.is_deprecated())
+            .with_comments(self.member_docs(member.field))
+            .with_tail(" const noexcept")
+            .with_body(body)
     }
 
     /// Gets the getter of the `member` in a ref.

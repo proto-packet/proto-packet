@@ -71,6 +71,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class LabeledView;
+
     friend class proto_packet::Result<LabeledRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -134,6 +136,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Labeled`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class LabeledView {
+public:
+    /// Creates a view of the `value`.
+    LabeledView(const Labeled& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LabeledView(LabeledRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LabeledView(const LabeledBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Labeled`.
+    Labeled decode() const;
+
+    /// A field renamed in Rust.
+    std::optional<std::string_view> name() const noexcept;
+
+    /// A field of a renamed type.
+    std::optional<::renames::NodeLinkView> link() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Labeled* native_ = nullptr;
+    LabeledRef encoded_;
+};
+
 /// The fields of a `Labeled` to encode, whose values can be borrowed.
 struct LabeledBuilder {
     /// A field renamed in Rust.
@@ -152,6 +189,7 @@ template <>
 struct Type<::renames::Labeled> : MessageTraits {
     using Value = ::renames::Labeled;
     using Ref = ::renames::LabeledRef;
+    using View = ::renames::LabeledView;
     using Builder = ::renames::LabeledBuilder;
 
     static constexpr bool takes_levels = false;
@@ -168,6 +206,11 @@ struct Type<::renames::Labeled> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::renames::LabeledBuilder> {
+    using type = ::renames::Labeled;
 };
 
 } // namespace proto_packet::codec

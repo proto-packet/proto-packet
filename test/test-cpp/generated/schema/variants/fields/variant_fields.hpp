@@ -91,6 +91,34 @@ inline proto_packet::Error VariantFieldsBuf::set_three(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline VariantFields VariantFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::variants::shapes::ShapeView VariantFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::variants::shapes::Shape>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::variants::shapes::Shape>>(encoded_.one());
+}
+
+inline std::optional<::variants::shapes::ShapeView> VariantFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::variants::shapes::Shape>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::variants::shapes::Shape>>>(encoded_.two());
+}
+
+inline std::uint8_t VariantFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.three());
+}
+
 inline proto_packet::Error VariantFieldsViewMut::set_three(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->three, value);

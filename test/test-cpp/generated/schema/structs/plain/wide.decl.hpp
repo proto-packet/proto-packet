@@ -61,6 +61,8 @@ public:
     double y() const noexcept;
 
 private:
+    friend class WideView;
+
     friend class proto_packet::Result<WideRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Wide`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class WideView {
+public:
+    /// Creates a view of the `value`.
+    WideView(const Wide& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    WideView(WideRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    WideView(const WideBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    WideView(WideMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Wide`.
+    Wide decode() const;
+
+    /// The `x` coordinate.
+    double x() const noexcept;
+
+    /// The `y` coordinate.
+    double y() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Wide* native_ = nullptr;
+    WideRef encoded_;
+};
+
 /// The fixed-size fields of a `Wide`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class WideViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     WideViewMut(WideBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    WideView as_view() const noexcept {
+        return native_ != nullptr ? WideView(*native_) : WideView(encoded_.as_ref());
+    }
 
     /// Sets the `x` field.
     proto_packet::Error set_x(double value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::plain::Wide> : FixedTraits<16> {
     using Value = ::structs::plain::Wide;
     using Ref = ::structs::plain::WideRef;
+    using View = ::structs::plain::WideView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

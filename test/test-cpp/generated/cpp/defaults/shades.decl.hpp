@@ -54,6 +54,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Enum<::app::model::defaults::Shade>> shades() const noexcept;
 
 private:
+    friend class ShadesView;
+
     friend class proto_packet::Result<ShadesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -158,6 +160,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Shades`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ShadesView {
+public:
+    /// Creates a view of the `value`.
+    ShadesView(const Shades& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ShadesView(ShadesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ShadesView(const ShadesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ShadesView(ShadesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Shades`.
+    Shades decode() const;
+
+    /// The boxed shades.
+    proto_packet::ListView<proto_packet::codec::Enum<::app::model::defaults::Shade>> shades() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Shades* native_ = nullptr;
+    ShadesRef encoded_;
+};
+
 /// The fixed-size fields of a `Shades`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ShadesViewMut {
@@ -173,6 +208,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     ShadesViewMut(ShadesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    ShadesView as_view() const noexcept {
+        return native_ != nullptr ? ShadesView(*native_) : ShadesView(encoded_.as_ref());
+    }
 
     /// Sets the `shades` field.
     template <typename S>
@@ -201,6 +241,7 @@ template <>
 struct Type<::app::model::defaults::Shades> : FixedTraits<4> {
     using Value = ::app::model::defaults::Shades;
     using Ref = ::app::model::defaults::ShadesRef;
+    using View = ::app::model::defaults::ShadesView;
     using Builder = ::app::model::defaults::ShadesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -216,6 +257,11 @@ struct Type<::app::model::defaults::Shades> : FixedTraits<4> {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::ShadesBuilder> {
+    using type = ::app::model::defaults::Shades;
 };
 
 } // namespace proto_packet::codec

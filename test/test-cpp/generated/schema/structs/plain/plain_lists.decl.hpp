@@ -8,6 +8,7 @@ namespace structs::nested {
 
 struct Point;
 class PointRef;
+class PointView;
 
 } // namespace structs::nested
 
@@ -15,14 +16,19 @@ namespace structs::plain {
 
 struct Glyph;
 class GlyphRef;
+class GlyphView;
 struct Padded;
 class PaddedRef;
+class PaddedView;
 struct Triangle;
 class TriangleRef;
+class TriangleView;
 struct Vector;
 class VectorRef;
+class VectorView;
 struct Weighted;
 class WeightedRef;
+class WeightedView;
 class PlainListsBuf;
 
 /// A struct with lists of structs that are decoded together.
@@ -132,6 +138,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Char> eight() const noexcept;
 
 private:
+    friend class PlainListsView;
+
     friend class proto_packet::Result<PlainListsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -284,6 +292,60 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `PlainLists`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class PlainListsView {
+public:
+    /// Creates a view of the `value`.
+    PlainListsView(const PlainLists& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    PlainListsView(PlainListsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    PlainListsView(const PlainListsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    PlainListsView(PlainListsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `PlainLists`.
+    PlainLists decode() const;
+
+    /// A list of structs of numbers that are always valid.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::nested::Point>> one() const noexcept;
+
+    /// A list of structs of only `f32` fields.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Vector>> two() const noexcept;
+
+    /// A list of structs of structs.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Triangle>> three() const noexcept;
+
+    /// A list of structs that are checked field by field.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Weighted>> four() const noexcept;
+
+    /// A list of structs with more than one check.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Glyph>> five() const noexcept;
+
+    /// A list of structs with padding in memory.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Padded>> six() const noexcept;
+
+    /// A list of `f64` values.
+    proto_packet::ListView<proto_packet::codec::F64> seven() const noexcept;
+
+    /// A list of `char` values.
+    proto_packet::ListView<proto_packet::codec::Char> eight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const PlainLists* native_ = nullptr;
+    PlainListsRef encoded_;
+};
+
 /// The fixed-size fields of a `PlainLists`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class PlainListsViewMut {
@@ -300,8 +362,13 @@ public:
     PlainListsViewMut(PlainListsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    PlainListsView as_view() const noexcept {
+        return native_ != nullptr ? PlainListsView(*native_) : PlainListsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] PlainLists* native_ = nullptr;
+    PlainLists* native_ = nullptr;
     PlainListsMut encoded_;
 };
 
@@ -341,6 +408,7 @@ template <>
 struct Type<::structs::plain::PlainLists> : Traits {
     using Value = ::structs::plain::PlainLists;
     using Ref = ::structs::plain::PlainListsRef;
+    using View = ::structs::plain::PlainListsView;
     using Builder = ::structs::plain::PlainListsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -354,6 +422,11 @@ struct Type<::structs::plain::PlainLists> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::plain::PlainListsBuilder> {
+    using type = ::structs::plain::PlainLists;
 };
 
 } // namespace proto_packet::codec

@@ -80,6 +80,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class UnorderedTagsView;
+
     friend class proto_packet::Result<UnorderedTagsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `UnorderedTags`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class UnorderedTagsView {
+public:
+    /// Creates a view of the `value`.
+    UnorderedTagsView(const UnorderedTags& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    UnorderedTagsView(UnorderedTagsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    UnorderedTagsView(const UnorderedTagsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `UnorderedTags`.
+    UnorderedTags decode() const;
+
+    /// The field with the largest tag number.
+    std::optional<std::string_view> three() const noexcept;
+
+    /// The field with the smallest tag number.
+    std::optional<std::string_view> one() const noexcept;
+
+    /// The field with the tag number in between.
+    std::optional<std::string_view> two() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const UnorderedTags* native_ = nullptr;
+    UnorderedTagsRef encoded_;
+};
+
 /// The fields of a `UnorderedTags` to encode, whose values can be borrowed.
 struct UnorderedTagsBuilder {
     /// The field with the largest tag number.
@@ -169,6 +209,7 @@ template <>
 struct Type<::messages::tags::UnorderedTags> : MessageTraits {
     using Value = ::messages::tags::UnorderedTags;
     using Ref = ::messages::tags::UnorderedTagsRef;
+    using View = ::messages::tags::UnorderedTagsView;
     using Builder = ::messages::tags::UnorderedTagsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -185,6 +226,11 @@ struct Type<::messages::tags::UnorderedTags> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::tags::UnorderedTagsBuilder> {
+    using type = ::messages::tags::UnorderedTags;
 };
 
 } // namespace proto_packet::codec

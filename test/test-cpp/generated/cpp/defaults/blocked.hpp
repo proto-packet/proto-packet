@@ -77,6 +77,27 @@ proto_packet::Error BlockedBuf::set_leaf(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(encoded_, 0, value);
 }
 
+inline Blocked BlockedView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::app::model::defaults::NeverView BlockedView::never() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Never>>(native_->never);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::app::model::defaults::Never>>(encoded_.never());
+}
+
+inline ::app::model::defaults::LeafView BlockedView::leaf() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(native_->leaf);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::app::model::defaults::Leaf>>>(encoded_.leaf());
+}
+
 template <typename S>
 proto_packet::Error BlockedViewMut::set_leaf(const S& value) {
     if (native_ != nullptr) {

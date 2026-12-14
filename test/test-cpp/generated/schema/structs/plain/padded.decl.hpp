@@ -61,6 +61,8 @@ public:
     std::uint32_t large() const noexcept;
 
 private:
+    friend class PaddedView;
+
     friend class proto_packet::Result<PaddedRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Padded`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class PaddedView {
+public:
+    /// Creates a view of the `value`.
+    PaddedView(const Padded& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    PaddedView(PaddedRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    PaddedView(const PaddedBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    PaddedView(PaddedMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Padded`.
+    Padded decode() const;
+
+    /// The small field.
+    std::uint8_t small() const noexcept;
+
+    /// The large field.
+    std::uint32_t large() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Padded* native_ = nullptr;
+    PaddedRef encoded_;
+};
+
 /// The fixed-size fields of a `Padded`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class PaddedViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     PaddedViewMut(PaddedBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    PaddedView as_view() const noexcept {
+        return native_ != nullptr ? PaddedView(*native_) : PaddedView(encoded_.as_ref());
+    }
 
     /// Sets the `small` field.
     proto_packet::Error set_small(std::uint8_t value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::plain::Padded> : FixedTraits<5> {
     using Value = ::structs::plain::Padded;
     using Ref = ::structs::plain::PaddedRef;
+    using View = ::structs::plain::PaddedView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

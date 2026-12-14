@@ -72,6 +72,8 @@ public:
     bool last() const noexcept;
 
 private:
+    friend class FlagHolderView;
+
     friend class proto_packet::Result<FlagHolderRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -182,6 +184,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FlagHolder`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class FlagHolderView {
+public:
+    /// Creates a view of the `value`.
+    FlagHolderView(const FlagHolder& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FlagHolderView(FlagHolderRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FlagHolderView(const FlagHolderBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    FlagHolderView(FlagHolderMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `FlagHolder`.
+    FlagHolder decode() const;
+
+    /// A field before the struct.
+    std::uint8_t first() const noexcept;
+
+    /// The struct, with its own bits inside it.
+    ::structs::layout::FlagsView flags() const noexcept;
+
+    /// A `bool` field, in the bits of this struct.
+    bool last() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FlagHolder* native_ = nullptr;
+    FlagHolderRef encoded_;
+};
+
 /// The fixed-size fields of a `FlagHolder`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class FlagHolderViewMut {
@@ -197,6 +238,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     FlagHolderViewMut(FlagHolderBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    FlagHolderView as_view() const noexcept {
+        return native_ != nullptr ? FlagHolderView(*native_) : FlagHolderView(encoded_.as_ref());
+    }
 
     /// Sets the `first` field.
     proto_packet::Error set_first(std::uint8_t value);
@@ -222,6 +268,7 @@ template <>
 struct Type<::structs::layout::FlagHolder> : FixedTraits<4> {
     using Value = ::structs::layout::FlagHolder;
     using Ref = ::structs::layout::FlagHolderRef;
+    using View = ::structs::layout::FlagHolderView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 2;

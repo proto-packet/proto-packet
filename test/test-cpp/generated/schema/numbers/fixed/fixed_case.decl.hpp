@@ -74,6 +74,8 @@ public:
     std::optional<proto_packet::Fixed<38, 10>> as_large() const noexcept;
 
 private:
+    friend class FixedCaseView;
+
     friend class proto_packet::Result<FixedCaseRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -130,6 +132,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FixedCase`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FixedCaseView {
+public:
+    /// Creates a view of the `value`.
+    FixedCaseView(const FixedCase& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FixedCaseView(FixedCaseRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FixedCaseView(const FixedCaseBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FixedCase`.
+    FixedCase decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Small` case, if the variant is it.
+    std::optional<proto_packet::Fixed<10, 2>> as_small() const noexcept;
+
+    /// Gets the value of the `Large` case, if the variant is it.
+    std::optional<proto_packet::Fixed<38, 10>> as_large() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FixedCase* native_ = nullptr;
+    FixedCaseRef encoded_;
+};
+
 /// A case of a `FixedCase` to encode, whose values can be borrowed.
 struct FixedCaseBuilder {
     /// A decimal of an `i64`.
@@ -155,6 +192,7 @@ template <>
 struct Type<::numbers::fixed::FixedCase> : VariantTraits {
     using Value = ::numbers::fixed::FixedCase;
     using Ref = ::numbers::fixed::FixedCaseRef;
+    using View = ::numbers::fixed::FixedCaseView;
     using Builder = ::numbers::fixed::FixedCaseBuilder;
 
     static constexpr bool takes_levels = false;
@@ -171,6 +209,11 @@ struct Type<::numbers::fixed::FixedCase> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::fixed::FixedCaseBuilder> {
+    using type = ::numbers::fixed::FixedCase;
 };
 
 } // namespace proto_packet::codec

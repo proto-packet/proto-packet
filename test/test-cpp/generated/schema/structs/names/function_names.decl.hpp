@@ -88,6 +88,8 @@ public:
     std::uint8_t into() const noexcept;
 
 private:
+    friend class FunctionNamesView;
+
     friend class proto_packet::Result<FunctionNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -208,6 +210,51 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FunctionNames`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class FunctionNamesView {
+public:
+    /// Creates a view of the `value`.
+    FunctionNamesView(const FunctionNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FunctionNamesView(FunctionNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FunctionNamesView(const FunctionNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    FunctionNamesView(FunctionNamesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `FunctionNames`.
+    FunctionNames decode() const;
+
+    /// A field named like a constructor.
+    std::uint8_t new_() const noexcept;
+
+    /// A field named like the function that decodes an encoded struct.
+    std::uint8_t decode_() const noexcept;
+
+    /// A field named like the function that gets the bytes of an encoded struct.
+    std::uint8_t as_bytes() const noexcept;
+
+    /// A field named like the function that gets the smaller of two values.
+    std::uint8_t min() const noexcept;
+
+    /// A field named like the function that converts a value.
+    std::uint8_t into() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FunctionNames* native_ = nullptr;
+    FunctionNamesRef encoded_;
+};
+
 /// The fixed-size fields of a `FunctionNames`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class FunctionNamesViewMut {
@@ -223,6 +270,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     FunctionNamesViewMut(FunctionNamesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    FunctionNamesView as_view() const noexcept {
+        return native_ != nullptr ? FunctionNamesView(*native_) : FunctionNamesView(encoded_.as_ref());
+    }
 
     /// Sets the `new` field.
     proto_packet::Error set_new(std::uint8_t value);
@@ -253,6 +305,7 @@ template <>
 struct Type<::structs::names::FunctionNames> : FixedTraits<5> {
     using Value = ::structs::names::FunctionNames;
     using Ref = ::structs::names::FunctionNamesRef;
+    using View = ::structs::names::FunctionNamesView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

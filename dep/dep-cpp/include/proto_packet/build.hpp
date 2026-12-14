@@ -25,44 +25,43 @@
 #include <proto_packet/error.hpp>
 #include <proto_packet/refs.hpp>
 #include <proto_packet/result.hpp>
+#include <proto_packet/views.hpp>
 
 PROTO_PACKET_ALLOW_DEPRECATED_BEGIN
 
-namespace proto_packet::build {
+namespace proto_packet::codec {
 
-/// A function that visits a source `S`, which it refers to without owning it.
+/// Gets the native type of a builder `S`, or `S` itself if it isn't a builder.
 template <typename S>
-class Visit {
-public:
-    /// Creates a visit of the `function`, which outlives the visit.
-    template <typename F>
-    explicit Visit(const F& function) noexcept
-        : function_(&function), call_([](const void* f, const S& source) {
-              return (*static_cast<const F*>(f))(source);
-          }) {}
-
-    /// Visits the `source`.
-    Error operator()(const S& source) const {
-        return call_(function_, source);
-    }
-
-private:
-    const void* function_;
-    Error (*call_)(const void*, const S&);
+struct NativeOf {
+    using type = S;
 };
 
-/// Checks if a range of the type `R` is held as a copy: a small range that borrows its elements.
+template <typename S>
+struct NativeOf<std::optional<S>> {
+    using type = std::optional<typename NativeOf<S>::type>;
+};
+
+/// The native type of a builder `S`, or `S` itself.
+template <typename S>
+using Native = NativeOf<S>::type;
+
+} // namespace proto_packet::codec
+
+namespace proto_packet::build {
+
+/// Checks if a range of the type `R` is held as a copy, a small range that borrows its elements.
 ///
-/// # Note
-/// - A range aligned past `std::max_align_t` isn't copied. (ex: an array of `f128`)
+/// A range aligned past `std::max_align_t` isn't copied.
 template <typename R>
 inline constexpr bool is_held_by_copy =
     std::ranges::borrowed_range<R> && std::is_trivially_copyable_v<std::remove_cvref_t<R>> &&
     sizeof(std::remove_cvref_t<R>) <= 4 * sizeof(void*) &&
     alignof(std::remove_cvref_t<R>) <= alignof(std::max_align_t);
 
-/// A range of the type `R` that can be held: a range it reads more than once, which outlives the
-/// holder or is held as a copy.
+/// A range of the type `R` that can be held.
+///
+/// It is read more than once and either outlives the holder or is held as a copy.
 template <typename R>
 concept HeldRange = std::ranges::forward_range<const std::remove_reference_t<R>> &&
                     (std::is_lvalue_reference_v<R> || is_held_by_copy<R>);
@@ -71,24 +70,34 @@ concept HeldRange = std::ranges::forward_range<const std::remove_reference_t<R>>
 template <typename R>
 using HeldElement = std::ranges::range_reference_t<const std::remove_reference_t<R>>;
 
-/// A range of the program whose elements are encoded, each mapped to a source `S`.
+/// Checks if a value of type `T` converts to the source `S` or to its native type.
+template <typename T, typename S>
+concept SourceElement =
+    std::convertible_to<T, S> ||
+    (!std::is_same_v<codec::Native<S>, S> && std::convertible_to<T, codec::Native<S>>);
+
+/// Checks if an entry of type `E` has `.first` and `.second` convertible to `K` and `V` sources.
+template <typename E, typename K, typename V>
+concept SourceEntry = requires(const std::remove_reference_t<E>& entry) {
+    requires SourceElement<decltype((entry.first)), K>;
+    requires SourceElement<decltype((entry.second)), V>;
+};
+
+/// A type-erased range of the program whose elements are visited when encoding.
 ///
-/// # Note
-/// - It refers to the range, or holds a copy of a small range that borrows its elements.
-/// - It holds a copy of the function, which is small & trivially copyable.
-/// - The function is called each time the elements are measured or written.
-template <typename S>
+/// It refers to the range, or holds a copy of a small range that borrows its elements.
+/// It holds a copy of the mapping function, which is small and trivially copyable.
 class Range {
 public:
-    /// The most bytes of the range & the function it holds.
+    /// The most bytes of the range and the function it holds.
     static constexpr std::size_t capacity = 6 * sizeof(void*);
 
     /// Creates a range of no elements.
     Range() = default;
 
-    /// Creates a range of the elements of the `range`, each mapped with the `map` function.
-    template <HeldRange R, typename F>
-    Range(R&& range, F map) {
+    /// Sets the elements to those of `range`, each mapped to `T` with `map`.
+    template <typename T, HeldRange R, typename F>
+    void set(R&& range, F map) {
         using Held = std::conditional_t<is_held_by_copy<R>, std::remove_cvref_t<R>,
                                         const std::remove_reference_t<R>*>;
         struct State {
@@ -97,14 +106,15 @@ public:
         };
         static_assert(std::is_trivially_copyable_v<State> && sizeof(State) <= capacity &&
                           alignof(State) <= alignof(std::max_align_t),
-                      "the function must be small & trivially copyable");
+                      "the function must be small and trivially copyable");
         if constexpr (is_held_by_copy<R>) {
             ::new (static_cast<void*>(state_.data())) State{range, map};
         } else {
             ::new (static_cast<void*>(state_.data())) State{&range, map};
         }
         size_ = static_cast<std::size_t>(std::ranges::distance(range));
-        each_ = [](const Storage& state, Visit<S> visit) {
+        each_ = [](const Storage& state, const void* visitor,
+                   Error (*call)(const void*, const void*)) {
             const State& held = *std::launder(reinterpret_cast<const State*>(state.data()));
             const auto& elements = [&]() -> const auto& {
                 if constexpr (is_held_by_copy<R>) {
@@ -114,8 +124,49 @@ public:
                 }
             }();
             for (auto&& element : elements) {
-                if (const Error error = visit(std::invoke(held.map, element));
-                    error != Error::None) {
+                const T& value = std::invoke(held.map, element);
+                if (const Error error = call(visitor, &value); error != Error::None) {
+                    return error;
+                }
+            }
+            return Error::None;
+        };
+    }
+
+    /// Sets the entries to those of `range`, each mapped to a pair of `K` and `V`.
+    template <typename K, typename V, HeldRange R, typename F>
+    void set_entries(R&& range, F map) {
+        using Held = std::conditional_t<is_held_by_copy<R>, std::remove_cvref_t<R>,
+                                        const std::remove_reference_t<R>*>;
+        struct State {
+            Held range;
+            F map;
+        };
+        static_assert(std::is_trivially_copyable_v<State> && sizeof(State) <= capacity &&
+                          alignof(State) <= alignof(std::max_align_t),
+                      "the function must be small and trivially copyable");
+        if constexpr (is_held_by_copy<R>) {
+            ::new (static_cast<void*>(state_.data())) State{range, map};
+        } else {
+            ::new (static_cast<void*>(state_.data())) State{&range, map};
+        }
+        size_ = static_cast<std::size_t>(std::ranges::distance(range));
+        each_ = [](const Storage& state, const void* visitor,
+                   Error (*call)(const void*, const void*)) {
+            const State& held = *std::launder(reinterpret_cast<const State*>(state.data()));
+            const auto& elements = [&]() -> const auto& {
+                if constexpr (is_held_by_copy<R>) {
+                    return held.range;
+                } else {
+                    return *held.range;
+                }
+            }();
+            for (auto&& element : elements) {
+                decltype(auto) entry = std::invoke(held.map, element);
+                const K& key = entry.first;
+                const V& value = entry.second;
+                const std::pair<const K&, const V&> pair(key, value);
+                if (const Error error = call(visitor, &pair); error != Error::None) {
                     return error;
                 }
             }
@@ -133,13 +184,15 @@ public:
         return size_ == 0;
     }
 
-    /// Visits the source of each element with `visit(source)`, until it fails.
-    template <typename V>
+    /// Visits each element of type `T` with `visit(element)`, until it fails.
+    template <typename T, typename V>
     Error for_each(const V& visit) const {
         if (each_ == nullptr) {
             return Error::None;
         }
-        return each_(state_, Visit<S>(visit));
+        return each_(state_, &visit, [](const void* v, const void* element) {
+            return (*static_cast<const V*>(v))(*static_cast<const T*>(element));
+        });
     }
 
 private:
@@ -147,35 +200,36 @@ private:
 
     alignas(std::max_align_t) Storage state_{};
     std::size_t size_ = 0;
-    Error (*each_)(const Storage&, Visit<S>) = nullptr;
+    Error (*each_)(const Storage&, const void*, Error (*)(const void*, const void*)) = nullptr;
 };
 
 /// The `std::identity` of a range whose elements are their own sources.
 inline constexpr std::identity same{};
 
-/// A list to encode, from a range of the program: each element is a source `S` of an element.
+/// A list to encode from a range of the program.
 ///
-/// # Note
-/// - A range of sources converts to a list. (ex: a `std::vector<std::uint32_t>`)
-/// - A range of other elements is mapped to sources with [List::mapped].
-/// - The range outlives the list, unless it is a small range that borrows its elements.
+/// Each element is a source `S` or its native value.
+/// A range of other elements is mapped to sources with [List::mapped].
+/// The range outlives the list, unless it is a small range that borrows its elements.
 template <typename S>
 class List {
 public:
     /// Creates a list of no elements.
     List() = default;
 
-    /// Creates a list of the elements of the `range`, which are sources.
+    /// Creates a list of the elements of `range`, which are sources or native values.
     template <HeldRange R>
-        requires std::convertible_to<HeldElement<R>, S>
+        requires SourceElement<HeldElement<R>, S>
     List(R&& range) // NOLINT(google-explicit-constructor)
-        : range_(std::forward<R>(range), same) {}
+    {
+        set_elements(std::forward<R>(range), same);
+    }
 
-    /// Creates a list of the elements of the `range`, each mapped to its source by the `map`.
+    /// Creates a list of the elements of `range`, each mapped to a source or native value by `map`.
     template <HeldRange R, typename F>
     static List mapped(R&& range, F map) {
         List list;
-        list.range_ = Range<S>(std::forward<R>(range), map);
+        list.set_elements(std::forward<R>(range), map);
         return list;
     }
 
@@ -192,35 +246,57 @@ public:
     /// Visits the source of each element with `visit(source)`, until it fails.
     template <typename V>
     Error for_each(const V& visit) const {
-        return range_.for_each(visit);
+        if (!is_native_) {
+            return range_.template for_each<S>(visit);
+        }
+        if constexpr (!std::is_same_v<codec::Native<S>, S>) {
+            return range_.template for_each<codec::Native<S>>(visit);
+        }
+        return Error::None;
     }
 
 private:
-    Range<S> range_;
+    template <HeldRange R, typename F>
+    void set_elements(R&& range, F map) {
+        using Mapped = std::invoke_result_t<const F&, HeldElement<R>>;
+        if constexpr (std::convertible_to<Mapped, S>) {
+            range_.template set<S>(std::forward<R>(range), map);
+        } else {
+            static_assert(!std::is_same_v<codec::Native<S>, S> &&
+                              std::convertible_to<Mapped, codec::Native<S>>,
+                          "the element must convert to a source or native value");
+            range_.template set<codec::Native<S>>(std::forward<R>(range), map);
+            is_native_ = true;
+        }
+    }
+
+    Range range_;
+    bool is_native_ = false;
 };
 
-/// A set to encode, from a range of the program: each element is a source `S` of an element.
+/// A set to encode from a range of the program.
 ///
-/// # Note
-/// - The elements are in the order of the format, or the set can't be encoded.
-/// - The order is checked as the set is measured, by encoding each element on its own.
+/// Each element is a source `S` or its native value, in the order of the format.
+/// The order is checked as the set is measured.
 template <typename S>
 class Set {
 public:
     /// Creates a set of no elements.
     Set() = default;
 
-    /// Creates a set of the elements of the `range`, which are sources.
+    /// Creates a set of the elements of `range`, which are sources or native values.
     template <HeldRange R>
-        requires std::convertible_to<HeldElement<R>, S>
+        requires SourceElement<HeldElement<R>, S>
     Set(R&& range) // NOLINT(google-explicit-constructor)
-        : range_(std::forward<R>(range), same) {}
+    {
+        set_elements(std::forward<R>(range), same);
+    }
 
-    /// Creates a set of the elements of the `range`, each mapped to its source by the `map`.
+    /// Creates a set of the elements of `range`, each mapped to a source or native value by `map`.
     template <HeldRange R, typename F>
     static Set mapped(R&& range, F map) {
         Set set;
-        set.range_ = Range<S>(std::forward<R>(range), map);
+        set.set_elements(std::forward<R>(range), map);
         return set;
     }
 
@@ -237,35 +313,57 @@ public:
     /// Visits the source of each element with `visit(source)`, until it fails.
     template <typename V>
     Error for_each(const V& visit) const {
-        return range_.for_each(visit);
+        if (!is_native_) {
+            return range_.template for_each<S>(visit);
+        }
+        if constexpr (!std::is_same_v<codec::Native<S>, S>) {
+            return range_.template for_each<codec::Native<S>>(visit);
+        }
+        return Error::None;
     }
 
 private:
-    Range<S> range_;
+    template <HeldRange R, typename F>
+    void set_elements(R&& range, F map) {
+        using Mapped = std::invoke_result_t<const F&, HeldElement<R>>;
+        if constexpr (std::convertible_to<Mapped, S>) {
+            range_.template set<S>(std::forward<R>(range), map);
+        } else {
+            static_assert(!std::is_same_v<codec::Native<S>, S> &&
+                              std::convertible_to<Mapped, codec::Native<S>>,
+                          "the element must convert to a source or native value");
+            range_.template set<codec::Native<S>>(std::forward<R>(range), map);
+            is_native_ = true;
+        }
+    }
+
+    Range range_;
+    bool is_native_ = false;
 };
 
-/// A map to encode, from a range of the program: each entry is a pair of the sources `K` & `V`.
+/// A map to encode from a range of the program.
 ///
-/// # Note
-/// - The keys are in the order of the format, or the map can't be encoded.
-/// - The order is checked as the map is measured, by encoding each key on its own.
+/// Each entry is a pair of `K` and `V` sources or native values, in key order.
+/// The key order is checked as the map is measured.
 template <typename K, typename V>
 class Map {
 public:
     /// Creates a map of no entries.
     Map() = default;
 
-    /// Creates a map of the entries of the `range`, which are pairs of sources. (ex: a `std::map`)
+    /// Creates a map of the entries of `range`, which are pairs of sources or native values.
     template <HeldRange R>
-        requires std::convertible_to<HeldElement<R>, std::pair<K, V>>
+        requires SourceEntry<HeldElement<R>, K, V>
     Map(R&& range) // NOLINT(google-explicit-constructor)
-        : range_(std::forward<R>(range), same) {}
+    {
+        set_entries(std::forward<R>(range), same);
+    }
 
-    /// Creates a map of the entries of the `range`, each mapped to a pair of sources by the `map`.
+    /// Creates a map of the entries of `range`, each mapped to a pair of sources or native values.
     template <HeldRange R, typename F>
     static Map mapped(R&& range, F map) {
         Map result;
-        result.range_ = Range<std::pair<K, V>>(std::forward<R>(range), map);
+        result.set_entries(std::forward<R>(range), map);
         return result;
     }
 
@@ -282,11 +380,49 @@ public:
     /// Visits the pair of sources of each entry with `visit(entry)`, until it fails.
     template <typename F>
     Error for_each(const F& visit) const {
-        return range_.for_each(visit);
+        if (mode_ == 0) {
+            return range_.template for_each<std::pair<const K&, const V&>>(visit);
+        }
+        if (mode_ == 1) {
+            if constexpr (!std::is_same_v<codec::Native<K>, K>) {
+                return range_.template for_each<std::pair<const codec::Native<K>&, const V&>>(
+                    visit);
+            }
+        } else if (mode_ == 2) {
+            if constexpr (!std::is_same_v<codec::Native<V>, V>) {
+                return range_.template for_each<std::pair<const K&, const codec::Native<V>&>>(
+                    visit);
+            }
+        } else {
+            if constexpr (!std::is_same_v<codec::Native<K>, K> &&
+                          !std::is_same_v<codec::Native<V>, V>) {
+                return range_.template for_each<
+                    std::pair<const codec::Native<K>&, const codec::Native<V>&>>(visit);
+            }
+        }
+        return Error::None;
     }
 
 private:
-    Range<std::pair<K, V>> range_;
+    template <HeldRange R, typename F>
+    void set_entries(R&& range, F map) {
+        using Entry = std::invoke_result_t<const F&, HeldElement<R>>;
+        using KeyRef = decltype((std::declval<const std::remove_reference_t<Entry>&>().first));
+        using ValueRef = decltype((std::declval<const std::remove_reference_t<Entry>&>().second));
+        constexpr bool native_key = !std::convertible_to<KeyRef, K>;
+        constexpr bool native_value = !std::convertible_to<ValueRef, V>;
+        using TK = std::conditional_t<native_key, codec::Native<K>, K>;
+        using TV = std::conditional_t<native_value, codec::Native<V>, V>;
+        static_assert(std::convertible_to<KeyRef, TK>,
+                      "the key must convert to a source or native value");
+        static_assert(std::convertible_to<ValueRef, TV>,
+                      "the value must convert to a source or native value");
+        range_.template set_entries<TK, TV>(std::forward<R>(range), map);
+        mode_ = static_cast<std::uint8_t>((native_key ? 1U : 0U) | (native_value ? 2U : 0U));
+    }
+
+    Range range_;
+    std::uint8_t mode_ = 0;
 };
 
 } // namespace proto_packet::build
@@ -322,6 +458,10 @@ concept EncodedSource =
         { source.as_ref() } -> std::same_as<RefOf<C>>;
     });
 
+/// Checks if the source `S` is the shared view of a value of the codec `C`.
+template <typename C, typename S>
+concept ViewSource = requires { typename C::View; } && std::is_same_v<S, typename C::View>;
+
 /// The checked encoding of a value, which is a source of it that is written as it is.
 ///
 /// # Note
@@ -347,10 +487,10 @@ Bytes source_bytes(const S& source) noexcept {
 template <typename C>
 struct Sources;
 
-/// Adds the length of the `source` of a value of the codec `C` to `len`, & checks it.
+/// Adds the length of the `source` of a value of the codec `C` to `len`, and checks it.
 ///
 /// # Note
-/// - A source is the value, its builder, its ref or a buf, & the sources of what it holds.
+/// - A source is the value, its builder, its ref, its view or a buf, and the sources of what it holds.
 /// - A ref or a buf is checked again only when it is nested, since it can be out of levels.
 /// - A ref or a buf of a type that doesn't take the levels only has its most levels checked.
 /// - An [Encoded] value was checked where it was read, so it isn't checked again.
@@ -361,6 +501,11 @@ Error measure_source(const S& source, std::size_t& len, int levels = max_levels)
     } else if constexpr (std::is_same_v<S, Encoded>) {
         len += source.bytes.size();
         return Error::None;
+    } else if constexpr (ViewSource<C, S>) {
+        if (const auto* const native = ViewAccess::native(source); native != nullptr) {
+            return measure_value<C>(*native, len, levels);
+        }
+        return measure_source<C>(ViewAccess::encoded(source), len, levels);
     } else if constexpr (EncodedSource<C, S>) {
         const Bytes bytes = source_bytes<C>(source);
         len += bytes.size();
@@ -382,6 +527,11 @@ template <typename C, typename S>
 std::uint8_t* write_source(const S& source, std::uint8_t* out) {
     if constexpr (std::is_same_v<S, typename C::Value>) {
         return C::write(source, out);
+    } else if constexpr (ViewSource<C, S>) {
+        if (const auto* const native = ViewAccess::native(source); native != nullptr) {
+            return C::write(*native, out);
+        }
+        return write_source<C>(ViewAccess::encoded(source), out);
     } else if constexpr (std::is_same_v<S, Encoded> || EncodedSource<C, S>) {
         const Bytes bytes = source_bytes<C>(source);
         if (!bytes.empty()) {

@@ -1,4 +1,4 @@
-use crate::cpp::{CppGenerator, Header, ProjectContext, TypeCode, VariantIncludes};
+use crate::cpp::{CppGenerator, Header, ProjectContext, Specialization, TypeCode, VariantIncludes};
 use crate::{
     GeneratedFile, GeneratedFileQueue, member_types, named_type_by_value, named_types, snake_case,
 };
@@ -182,6 +182,7 @@ impl CppGenerator {
                     .or_default();
                 declarations.push(format!("struct {dep_name};"));
                 declarations.push(format!("class {dep_name}Ref;"));
+                declarations.push(format!("class {dep_name}View;"));
                 if !cx.is_self_built(dep.to_ref()) {
                     declarations.push(format!("struct {dep_name}Builder;"));
                 }
@@ -202,12 +203,18 @@ impl CppGenerator {
             .with_statement(native)
             .with_statement(EmptyLine::default())
             .with_statement(forms);
+        let mut codec_block: Block = Block::default().with_statement(codec);
+        if !cx.is_self_built(name) {
+            let cpp_type: String = self.qualified_name(cx, name);
+            codec_block.add_empty_line();
+            codec_block.add_statement(
+                Specialization::new(format!("NativeOf<{cpp_type}Builder>"))
+                    .with_body(Block::default().with_semi(format!("using type = {cpp_type}"))),
+            );
+        }
         header
             .with_namespace(namespace.as_str(), code)
-            .with_namespace(
-                "proto_packet::codec",
-                Block::default().with_statement(codec),
-            )
+            .with_namespace("proto_packet::codec", codec_block)
             .file(self.type_path(cx, name, Self::DECL_EXTENSION))
     }
 

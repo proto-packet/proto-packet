@@ -54,6 +54,8 @@ public:
     std::uint8_t fooBar() const noexcept;
 
 private:
+    friend class CamelView;
+
     friend class proto_packet::Result<CamelRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -150,6 +152,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Camel`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class CamelView {
+public:
+    /// Creates a view of the `value`.
+    CamelView(const Camel& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    CamelView(CamelRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    CamelView(const CamelBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    CamelView(CamelMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Camel`.
+    Camel decode() const;
+
+    /// A field renamed to snake case.
+    std::uint8_t fooBar() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Camel* native_ = nullptr;
+    CamelRef encoded_;
+};
+
 /// The fixed-size fields of a `Camel`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class CamelViewMut {
@@ -165,6 +200,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     CamelViewMut(CamelBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    CamelView as_view() const noexcept {
+        return native_ != nullptr ? CamelView(*native_) : CamelView(encoded_.as_ref());
+    }
 
     /// Sets the `fooBar` field.
     proto_packet::Error set_foo_bar(std::uint8_t value);
@@ -183,6 +223,7 @@ template <>
 struct Type<::renames::Camel> : FixedTraits<1> {
     using Value = ::renames::Camel;
     using Ref = ::renames::CamelRef;
+    using View = ::renames::CamelView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

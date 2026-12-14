@@ -63,6 +63,20 @@ proto_packet::Error BoxedPointBuf::set_point(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_, 0, value);
 }
 
+inline BoxedPoint BoxedPointView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::boxing::PointView BoxedPointView::point() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(native_->point);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Point>>>(encoded_.point());
+}
+
 template <typename S>
 proto_packet::Error BoxedPointViewMut::set_point(const S& value) {
     if (native_ != nullptr) {

@@ -97,6 +97,27 @@ inline void FloatFieldsBuf::clear_two() {
     proto_packet::codec::clear_fixed(encoded_, 4, 8, 12, 2U);
 }
 
+inline FloatFields FloatFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<float> FloatFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F32>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F32>>(encoded_.one());
+}
+
+inline std::optional<double> FloatFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::F64>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::F64>>(encoded_.two());
+}
+
 inline proto_packet::Error FloatFieldsViewMut::set_one(float value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::F32>(native_->one, value);

@@ -147,6 +147,41 @@ inline proto_packet::Error EnumCollectionsBuf::set_four_at(std::size_t index, ::
     return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>(encoded_, 6, index, value, 10, 1U);
 }
 
+inline EnumCollections EnumCollectionsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>> EnumCollectionsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_.one());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>> EnumCollectionsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Color>, 3>>(encoded_.two());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>> EnumCollectionsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Enum<::enums::colors::Level>, proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_.three());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Level>>> EnumCollectionsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Array<proto_packet::codec::Enum<::enums::colors::Level>, 2>>>(encoded_.four());
+}
+
 template <typename S>
 proto_packet::Error EnumCollectionsViewMut::set_two(const S& value) {
     if (native_ != nullptr) {

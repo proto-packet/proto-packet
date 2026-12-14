@@ -91,6 +91,41 @@ inline proto_packet::Result<bool> FixedMessageBuf::remove_three_entry(proto_pack
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>>(proto_packet::codec::MessageField(encoded_, 3), key);
 }
 
+inline FixedMessage FixedMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::Fixed<10, 2>> FixedMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::FixedCodec<10, 2>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::FixedCodec<10, 2>>>(encoded_.one());
+}
+
+inline std::optional<proto_packet::Fixed<38, 0>> FixedMessageView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::FixedCodec<38, 0>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::FixedCodec<38, 0>>>(encoded_.two());
+}
+
+inline std::optional<proto_packet::MapView<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>> FixedMessageView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::String>>>(encoded_.three());
+}
+
+inline proto_packet::UnknownFieldsView FixedMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace numbers::fixed
 
 namespace proto_packet::codec {

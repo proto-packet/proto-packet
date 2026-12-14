@@ -74,6 +74,8 @@ public:
     std::optional<proto_packet::ListRef<proto_packet::codec::BigIntCodec>> as_list() const noexcept;
 
 private:
+    friend class BigIntCaseView;
+
     friend class proto_packet::Result<BigIntCaseRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -131,6 +133,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BigIntCase`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class BigIntCaseView {
+public:
+    /// Creates a view of the `value`.
+    BigIntCaseView(const BigIntCase& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BigIntCaseView(BigIntCaseRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BigIntCaseView(const BigIntCaseBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `BigIntCase`.
+    BigIntCase decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Value` case, if the variant is it.
+    std::optional<proto_packet::BigIntRef> as_value() const noexcept;
+
+    /// Gets the value of the `List` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::BigIntCodec>> as_list() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BigIntCase* native_ = nullptr;
+    BigIntCaseRef encoded_;
+};
+
 /// A case of a `BigIntCase` to encode, whose values can be borrowed.
 struct BigIntCaseBuilder {
     /// A `bigint` case.
@@ -156,6 +193,7 @@ template <>
 struct Type<::numbers::big_ints::BigIntCase> : VariantTraits {
     using Value = ::numbers::big_ints::BigIntCase;
     using Ref = ::numbers::big_ints::BigIntCaseRef;
+    using View = ::numbers::big_ints::BigIntCaseView;
     using Builder = ::numbers::big_ints::BigIntCaseBuilder;
 
     static constexpr bool takes_levels = false;
@@ -172,6 +210,11 @@ struct Type<::numbers::big_ints::BigIntCase> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::big_ints::BigIntCaseBuilder> {
+    using type = ::numbers::big_ints::BigIntCase;
 };
 
 } // namespace proto_packet::codec

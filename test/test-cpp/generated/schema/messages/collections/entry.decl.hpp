@@ -67,6 +67,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class EntryView;
+
     friend class proto_packet::Result<EntryRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Entry`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class EntryView {
+public:
+    /// Creates a view of the `value`.
+    EntryView(const Entry& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EntryView(EntryRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EntryView(const EntryBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Entry`.
+    Entry decode() const;
+
+    /// The key.
+    std::optional<std::string_view> key() const noexcept;
+
+    /// The value.
+    std::optional<std::uint32_t> value() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Entry* native_ = nullptr;
+    EntryRef encoded_;
+};
+
 /// The fields of a `Entry` to encode, whose values can be borrowed.
 struct EntryBuilder {
     /// The key.
@@ -147,6 +184,7 @@ template <>
 struct Type<::messages::collections::Entry> : MessageTraits {
     using Value = ::messages::collections::Entry;
     using Ref = ::messages::collections::EntryRef;
+    using View = ::messages::collections::EntryView;
     using Builder = ::messages::collections::EntryBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::messages::collections::Entry> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::collections::EntryBuilder> {
+    using type = ::messages::collections::Entry;
 };
 
 } // namespace proto_packet::codec

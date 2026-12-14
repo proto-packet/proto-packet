@@ -99,6 +99,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class NamedFieldsView;
+
     friend class proto_packet::Result<NamedFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -184,6 +186,50 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `NamedFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class NamedFieldsView {
+public:
+    /// Creates a view of the `value`.
+    NamedFieldsView(const NamedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NamedFieldsView(NamedFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NamedFieldsView(const NamedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `NamedFields`.
+    NamedFields decode() const;
+
+    /// A fixed-size struct field.
+    std::optional<::structs::nested::PointView> one() const noexcept;
+
+    /// A variable-size struct field of a type named with its mod path.
+    std::optional<::structs::types::SpecialTypesView> two() const noexcept;
+
+    /// A message field.
+    std::optional<::messages::nested::LabelView> three() const noexcept;
+
+    /// A struct field of no size.
+    std::optional<::structs::empty::EmptyView> four() const noexcept;
+
+    /// A boxed field of the message itself.
+    std::optional<::messages::nested::NamedFieldsView> five() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const NamedFields* native_ = nullptr;
+    NamedFieldsRef encoded_;
+};
+
 /// The fields of a `NamedFields` to encode, whose values can be borrowed.
 struct NamedFieldsBuilder {
     /// A fixed-size struct field.
@@ -211,6 +257,7 @@ template <>
 struct Type<::messages::nested::NamedFields> : MessageTraits {
     using Value = ::messages::nested::NamedFields;
     using Ref = ::messages::nested::NamedFieldsRef;
+    using View = ::messages::nested::NamedFieldsView;
     using Builder = ::messages::nested::NamedFieldsBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
@@ -224,6 +271,11 @@ struct Type<::messages::nested::NamedFields> : MessageTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::nested::NamedFieldsBuilder> {
+    using type = ::messages::nested::NamedFields;
 };
 
 } // namespace proto_packet::codec

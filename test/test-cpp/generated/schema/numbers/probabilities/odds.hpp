@@ -75,6 +75,27 @@ inline proto_packet::Error OddsBuf::set_loss(proto_packet::Probability16 value) 
     return proto_packet::codec::set_fixed<proto_packet::codec::P16>(encoded_, 2, value);
 }
 
+inline Odds OddsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Probability16 OddsView::win() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::P16>(native_->win);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::P16>(encoded_.win());
+}
+
+inline proto_packet::Probability16 OddsView::loss() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::P16>(native_->loss);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::P16>(encoded_.loss());
+}
+
 inline proto_packet::Error OddsViewMut::set_win(proto_packet::Probability16 value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::P16>(native_->win, value);

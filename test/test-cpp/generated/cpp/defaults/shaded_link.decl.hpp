@@ -54,6 +54,8 @@ public:
     ::app::model::defaults::ShadedRef rest() const noexcept;
 
 private:
+    friend class ShadedLinkView;
+
     friend class proto_packet::Result<ShadedLinkRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ShadedLink`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class ShadedLinkView {
+public:
+    /// Creates a view of the `value`.
+    ShadedLinkView(const ShadedLink& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ShadedLinkView(ShadedLinkRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ShadedLinkView(const ShadedLinkBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    ShadedLinkView(ShadedLinkMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `ShadedLink`.
+    ShadedLink decode() const;
+
+    /// The rest of the chain.
+    ::app::model::defaults::ShadedView rest() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ShadedLink* native_ = nullptr;
+    ShadedLinkRef encoded_;
+};
+
 /// The fixed-size fields of a `ShadedLink`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class ShadedLinkViewMut {
@@ -164,8 +199,13 @@ public:
     ShadedLinkViewMut(ShadedLinkBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    ShadedLinkView as_view() const noexcept {
+        return native_ != nullptr ? ShadedLinkView(*native_) : ShadedLinkView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] ShadedLink* native_ = nullptr;
+    ShadedLink* native_ = nullptr;
     ShadedLinkMut encoded_;
 };
 
@@ -184,6 +224,7 @@ template <>
 struct Type<::app::model::defaults::ShadedLink> : Traits {
     using Value = ::app::model::defaults::ShadedLink;
     using Ref = ::app::model::defaults::ShadedLinkRef;
+    using View = ::app::model::defaults::ShadedLinkView;
     using Builder = ::app::model::defaults::ShadedLinkBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -194,6 +235,11 @@ struct Type<::app::model::defaults::ShadedLink> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::ShadedLinkBuilder> {
+    using type = ::app::model::defaults::ShadedLink;
 };
 
 } // namespace proto_packet::codec

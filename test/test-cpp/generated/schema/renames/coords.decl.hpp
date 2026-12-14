@@ -76,6 +76,8 @@ public:
     std::uint32_t set_y() const noexcept;
 
 private:
+    friend class CoordsView;
+
     friend class proto_packet::Result<CoordsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -184,6 +186,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Coords`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class CoordsView {
+public:
+    /// Creates a view of the `value`.
+    CoordsView(const Coords& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    CoordsView(CoordsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    CoordsView(const CoordsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    CoordsView(CoordsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Coords`.
+    Coords decode() const;
+
+    /// A field renamed in Rust.
+    std::uint32_t x() const noexcept;
+
+    /// A field whose setter another field has the name of.
+    std::uint32_t y() const noexcept;
+
+    /// A field named like the setter of `y`, renamed in Rust.
+    std::uint32_t set_y() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Coords* native_ = nullptr;
+    CoordsRef encoded_;
+};
+
 /// The fixed-size fields of a `Coords`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class CoordsViewMut {
@@ -199,6 +240,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     CoordsViewMut(CoordsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    CoordsView as_view() const noexcept {
+        return native_ != nullptr ? CoordsView(*native_) : CoordsView(encoded_.as_ref());
+    }
 
     /// Sets the `x` field.
     proto_packet::Error set_x(std::uint32_t value);
@@ -223,6 +269,7 @@ template <>
 struct Type<::renames::Coords> : FixedTraits<12> {
     using Value = ::renames::Coords;
     using Ref = ::renames::CoordsRef;
+    using View = ::renames::CoordsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -75,6 +75,27 @@ inline proto_packet::Error PaddedBuf::set_large(std::uint32_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U32>(encoded_, 1, value);
 }
 
+inline Padded PaddedView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t PaddedView::small() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->small);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.small());
+}
+
+inline std::uint32_t PaddedView::large() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U32>(native_->large);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U32>(encoded_.large());
+}
+
 inline proto_packet::Error PaddedViewMut::set_small(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->small, value);

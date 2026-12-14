@@ -61,6 +61,8 @@ public:
     std::uint16_t second() const noexcept;
 
 private:
+    friend class PairView;
+
     friend class proto_packet::Result<PairRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -169,6 +171,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Pair`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class PairView {
+public:
+    /// Creates a view of the `value`.
+    PairView(const Pair& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    PairView(PairRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    PairView(const PairBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    PairView(PairMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Pair`.
+    Pair decode() const;
+
+    /// The optional field.
+    std::optional<std::uint8_t> first() const noexcept;
+
+    /// The field after it.
+    std::uint16_t second() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Pair* native_ = nullptr;
+    PairRef encoded_;
+};
+
 /// The fixed-size fields of a `Pair`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class PairViewMut {
@@ -184,6 +222,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     PairViewMut(PairBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    PairView as_view() const noexcept {
+        return native_ != nullptr ? PairView(*native_) : PairView(encoded_.as_ref());
+    }
 
     /// Sets the `first` field.
     proto_packet::Error set_first(std::uint8_t value);
@@ -208,6 +251,7 @@ template <>
 struct Type<::structs::keys::Pair> : FixedTraits<4> {
     using Value = ::structs::keys::Pair;
     using Ref = ::structs::keys::PairRef;
+    using View = ::structs::keys::PairView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

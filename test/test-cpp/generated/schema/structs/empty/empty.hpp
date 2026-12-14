@@ -47,6 +47,13 @@ inline Empty EmptyBuf::decode() const {
     return as_ref().decode();
 }
 
+inline Empty EmptyView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
 } // namespace structs::empty
 
 namespace proto_packet::codec {

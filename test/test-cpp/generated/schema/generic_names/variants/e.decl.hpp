@@ -72,6 +72,8 @@ public:
     std::optional<std::uint8_t> as_one() const noexcept;
 
 private:
+    friend class EView;
+
     friend class proto_packet::Result<ERef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -128,6 +130,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `E`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class EView {
+public:
+    /// Creates a view of the `value`.
+    EView(const E& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EView(ERef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EView(const EBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `E`.
+    E decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Checks if the variant is the `None` case.
+    bool is_none() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::uint8_t> as_one() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const E* native_ = nullptr;
+    ERef encoded_;
+};
+
 /// A case of a `E` to encode, whose values can be borrowed.
 struct EBuilder {
     /// A case without a value.
@@ -151,6 +188,7 @@ template <>
 struct Type<::generic_names::variants::E> : VariantTraits {
     using Value = ::generic_names::variants::E;
     using Ref = ::generic_names::variants::ERef;
+    using View = ::generic_names::variants::EView;
     using Builder = ::generic_names::variants::EBuilder;
 
     static constexpr bool takes_levels = false;
@@ -167,6 +205,11 @@ struct Type<::generic_names::variants::E> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::generic_names::variants::EBuilder> {
+    using type = ::generic_names::variants::E;
 };
 
 } // namespace proto_packet::codec

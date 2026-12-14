@@ -61,6 +61,8 @@ public:
     std::string_view two() const noexcept;
 
 private:
+    friend class SpecialTypesView;
+
     friend class proto_packet::Result<SpecialTypesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -160,6 +162,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `SpecialTypes`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class SpecialTypesView {
+public:
+    /// Creates a view of the `value`.
+    SpecialTypesView(const SpecialTypes& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    SpecialTypesView(SpecialTypesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    SpecialTypesView(const SpecialTypesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    SpecialTypesView(SpecialTypesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `SpecialTypes`.
+    SpecialTypes decode() const;
+
+    /// A `uuid` field.
+    proto_packet::Uuid one() const noexcept;
+
+    /// A `string` field.
+    std::string_view two() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const SpecialTypes* native_ = nullptr;
+    SpecialTypesRef encoded_;
+};
+
 /// The fixed-size fields of a `SpecialTypes`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class SpecialTypesViewMut {
@@ -175,6 +213,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     SpecialTypesViewMut(SpecialTypesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    SpecialTypesView as_view() const noexcept {
+        return native_ != nullptr ? SpecialTypesView(*native_) : SpecialTypesView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(proto_packet::Uuid value);
@@ -202,6 +245,7 @@ template <>
 struct Type<::structs::types::SpecialTypes> : Traits {
     using Value = ::structs::types::SpecialTypes;
     using Ref = ::structs::types::SpecialTypesRef;
+    using View = ::structs::types::SpecialTypesView;
     using Builder = ::structs::types::SpecialTypesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -215,6 +259,11 @@ struct Type<::structs::types::SpecialTypes> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::types::SpecialTypesBuilder> {
+    using type = ::structs::types::SpecialTypes;
 };
 
 } // namespace proto_packet::codec

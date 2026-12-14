@@ -125,8 +125,90 @@ impl CppGenerator {
                     ty.form("Buf")
                 ))),
         );
+        class.add_private(Block::default().with_semi(format!("friend class {}", ty.form("View"))));
         self.add_private_members(&mut class, &form, "proto_packet::Bytes", "view of no bytes");
         class
+    }
+
+    /// Gets the class of the shared view of the type `ty`, without its field or case getters.
+    pub(super) fn view_class(&self, ty: &FormType, has_mut: bool) -> FormClass {
+        let form: String = ty.form("View");
+        let ref_form: String = ty.form("Ref");
+        let summary: String = if has_mut {
+            format!(" A view of a `{}`, its ref, its buf or its mut.", ty.name)
+        } else {
+            format!(" A view of a `{}`, its ref or its buf.", ty.name)
+        };
+        let mut class: FormClass = FormClass::new(form.as_str())
+            .with_deprecated(ty.is_deprecated)
+            .with_comment(summary)
+            .with_comment(" It refers to the value or the bytes, which outlive it.");
+        class.add_public(self.view_constructor(
+            &form,
+            (
+                "Creates a view of the `value`.",
+                &format!("const {}& value", ty.name),
+            ),
+            "native_(&value)",
+        ));
+        class.add_public(self.view_constructor(
+            &form,
+            (
+                "Creates a view of the bytes of the `encoded` ref.",
+                &format!("{ref_form} encoded"),
+            ),
+            "encoded_(encoded)",
+        ));
+        class.add_public(self.view_constructor(
+            &form,
+            (
+                "Creates a view of the bytes of the `buf`.",
+                &format!("const {}& buf", ty.form("Buf")),
+            ),
+            "encoded_(buf.as_ref())",
+        ));
+        if has_mut {
+            class.add_public(self.view_constructor(
+                &form,
+                (
+                    "Creates a view of the bytes of the `encoded` mut.",
+                    &format!("{} encoded", ty.form("Mut")),
+                ),
+                "encoded_(encoded.as_ref())",
+            ));
+        }
+        class.add_function(
+            FormFunction::new(ty.name.as_str(), "decode")
+                .with_comments([format!(" Decodes the `{}`.", ty.name)])
+                .with_tail(" const")
+                .with_body(
+                    Block::default()
+                        .with_literal("if (native_ != nullptr) {")
+                        .with_semi("    return *native_")
+                        .with_literal("}")
+                        .with_semi("return encoded_.decode()"),
+                ),
+        );
+        class.add_private(
+            Block::default().with_semi("friend struct proto_packet::codec::ViewAccess"),
+        );
+        class.add_private(
+            Block::default()
+                .with_semi(format!("const {}* native_ = nullptr", ty.name))
+                .with_semi(format!("{ref_form} encoded_")),
+        );
+        class
+    }
+
+    /// Gets a constructor of a view `form` with the `param`, which sets the `member`.
+    fn view_constructor(&self, form: &str, param: (&str, &str), member: &str) -> Block {
+        let (comment, param): (&str, &str) = param;
+        Block::default()
+            .with_literal(format!("/// {comment}"))
+            .with_literal(format!("{form}({param}) noexcept"))
+            .with_statement(Indented(
+                Block::default().with_literal(format!(": {member} {{}}")),
+            ))
     }
 }
 

@@ -10,6 +10,7 @@ namespace app::model::defaults {
 
 struct ShadedLink;
 class ShadedLinkRef;
+class ShadedLinkView;
 struct ShadedLinkBuilder;
 class ShadedBuf;
 
@@ -83,6 +84,8 @@ public:
     std::optional<::app::model::defaults::ShadedLinkRef> as_next() const noexcept;
 
 private:
+    friend class ShadedView;
+
     friend class proto_packet::Result<ShadedRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -140,6 +143,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Shaded`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ShadedView {
+public:
+    /// Creates a view of the `value`.
+    ShadedView(const Shaded& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ShadedView(ShadedRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ShadedView(const ShadedBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Shaded`.
+    Shaded decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Shade` case, if the variant is it.
+    std::optional<::app::model::defaults::Shade> as_shade() const noexcept;
+
+    /// Gets the value of the `Next` case, if the variant is it.
+    std::optional<::app::model::defaults::ShadedLinkView> as_next() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Shaded* native_ = nullptr;
+    ShadedRef encoded_;
+};
+
 /// A case of a `Shaded` to encode, whose values can be borrowed.
 struct ShadedBuilder {
     /// The default case.
@@ -165,6 +203,7 @@ template <>
 struct Type<::app::model::defaults::Shaded> : VariantTraits {
     using Value = ::app::model::defaults::Shaded;
     using Ref = ::app::model::defaults::ShadedRef;
+    using View = ::app::model::defaults::ShadedView;
     using Builder = ::app::model::defaults::ShadedBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
@@ -178,6 +217,11 @@ struct Type<::app::model::defaults::Shaded> : VariantTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::ShadedBuilder> {
+    using type = ::app::model::defaults::Shaded;
 };
 
 } // namespace proto_packet::codec

@@ -59,6 +59,20 @@ inline proto_packet::Error KeywordNamesBuf::set_option(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline KeywordNames KeywordNamesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t KeywordNamesView::option() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->option);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.option());
+}
+
 inline proto_packet::Error KeywordNamesViewMut::set_option(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->option, value);

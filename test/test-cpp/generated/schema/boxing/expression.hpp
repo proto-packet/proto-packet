@@ -101,6 +101,77 @@ proto_packet::Error ExpressionBuf::set_all(const S& value) {
     return proto_packet::codec::set_case<proto_packet::codec::List<proto_packet::codec::Type<::boxing::Expression>>>(encoded_, 4, value);
 }
 
+inline Expression ExpressionView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t ExpressionView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            case 3: {
+                return 4;
+            }
+            default: {
+                const auto* const unknown = std::get_if<4>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::int64_t> ExpressionView::as_number() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::I64>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::I64>>(encoded_.as_number());
+}
+
+inline std::optional<::boxing::ExpressionView> ExpressionView::as_negate() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Expression>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Type<::boxing::Expression>>>>(encoded_.as_negate());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::boxing::Expression>>> ExpressionView::as_pair() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<2>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Expression>, 2>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Boxed<proto_packet::codec::Array<proto_packet::codec::Type<::boxing::Expression>, 2>>>>(encoded_.as_pair());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Type<::boxing::Expression>>> ExpressionView::as_all() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<3>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::boxing::Expression>>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::List<proto_packet::codec::Type<::boxing::Expression>>>>(encoded_.as_all());
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

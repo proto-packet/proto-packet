@@ -61,6 +61,8 @@ public:
     char32_t second() const noexcept;
 
 private:
+    friend class LettersView;
+
     friend class proto_packet::Result<LettersRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Letters`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class LettersView {
+public:
+    /// Creates a view of the `value`.
+    LettersView(const Letters& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LettersView(LettersRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LettersView(const LettersBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    LettersView(LettersMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Letters`.
+    Letters decode() const;
+
+    /// The first letter.
+    char32_t first() const noexcept;
+
+    /// The second letter.
+    char32_t second() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Letters* native_ = nullptr;
+    LettersRef encoded_;
+};
+
 /// The fixed-size fields of a `Letters`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class LettersViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     LettersViewMut(LettersBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    LettersView as_view() const noexcept {
+        return native_ != nullptr ? LettersView(*native_) : LettersView(encoded_.as_ref());
+    }
 
     /// Sets the `first` field.
     proto_packet::Error set_first(char32_t value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::plain::Letters> : FixedTraits<8> {
     using Value = ::structs::plain::Letters;
     using Ref = ::structs::plain::LettersRef;
+    using View = ::structs::plain::LettersView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

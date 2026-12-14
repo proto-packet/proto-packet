@@ -85,6 +85,8 @@ public:
     std::optional<std::optional<proto_packet::MapRef<proto_packet::codec::String, proto_packet::codec::U8>>> as_three() const noexcept;
 
 private:
+    friend class ListCasesView;
+
     friend class proto_packet::Result<ListCasesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -145,6 +147,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `ListCases`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ListCasesView {
+public:
+    /// Creates a view of the `value`.
+    ListCasesView(const ListCases& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ListCasesView(ListCasesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ListCasesView(const ListCasesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `ListCases`.
+    ListCases decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::optional<std::span<const std::uint8_t, 3>>> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<std::optional<proto_packet::Bytes>> as_two() const noexcept;
+
+    /// Gets the value of the `Three` case, if the variant is it.
+    std::optional<std::optional<proto_packet::MapView<proto_packet::codec::String, proto_packet::codec::U8>>> as_three() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const ListCases* native_ = nullptr;
+    ListCasesRef encoded_;
+};
+
 /// A case of a `ListCases` to encode, whose values can be borrowed.
 struct ListCasesBuilder {
     /// An optional array case.
@@ -175,6 +215,7 @@ template <>
 struct Type<::variants::optional_cases::ListCases> : VariantTraits {
     using Value = ::variants::optional_cases::ListCases;
     using Ref = ::variants::optional_cases::ListCasesRef;
+    using View = ::variants::optional_cases::ListCasesView;
     using Builder = ::variants::optional_cases::ListCasesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -191,6 +232,11 @@ struct Type<::variants::optional_cases::ListCases> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::optional_cases::ListCasesBuilder> {
+    using type = ::variants::optional_cases::ListCases;
 };
 
 } // namespace proto_packet::codec

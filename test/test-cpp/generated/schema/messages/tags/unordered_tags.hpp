@@ -82,6 +82,41 @@ inline void UnorderedTagsBuf::clear_two() {
     proto_packet::codec::clear_field(encoded_, 2);
 }
 
+inline UnorderedTags UnorderedTagsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::string_view> UnorderedTagsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.three());
+}
+
+inline std::optional<std::string_view> UnorderedTagsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.one());
+}
+
+inline std::optional<std::string_view> UnorderedTagsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.two());
+}
+
+inline proto_packet::UnknownFieldsView UnorderedTagsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::tags
 
 namespace proto_packet::codec {

@@ -11,8 +11,6 @@
 ## C++
 
 - Add asynchronous service calls to C++, like the Rust `Service` trait.
-- Add a C++ `View` that the native type, the ref & the buf share, & a `ViewMut` gets with `as_view()`, like the Rust one.
-- Let the lists, sets & maps of a C++ builder hold native values, besides builders.
 - Build & test the C++ runtime & the generated code with MSVC.
 
 ## C#

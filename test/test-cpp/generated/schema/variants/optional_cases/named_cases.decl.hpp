@@ -65,6 +65,8 @@ public:
     std::optional<std::optional<::variants::optional_cases::GeneralCasesRef>> as_one() const noexcept;
 
 private:
+    friend class NamedCasesView;
+
     friend class proto_packet::Result<NamedCasesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -119,6 +121,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `NamedCases`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class NamedCasesView {
+public:
+    /// Creates a view of the `value`.
+    NamedCasesView(const NamedCases& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NamedCasesView(NamedCasesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NamedCasesView(const NamedCasesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `NamedCases`.
+    NamedCases decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<std::optional<::variants::optional_cases::GeneralCasesView>> as_one() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const NamedCases* native_ = nullptr;
+    NamedCasesRef encoded_;
+};
+
 /// A case of a `NamedCases` to encode, whose values can be borrowed.
 struct NamedCasesBuilder {
     /// An optional same-file case.
@@ -139,6 +173,7 @@ template <>
 struct Type<::variants::optional_cases::NamedCases> : VariantTraits {
     using Value = ::variants::optional_cases::NamedCases;
     using Ref = ::variants::optional_cases::NamedCasesRef;
+    using View = ::variants::optional_cases::NamedCasesView;
     using Builder = ::variants::optional_cases::NamedCasesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -155,6 +190,11 @@ struct Type<::variants::optional_cases::NamedCases> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::optional_cases::NamedCasesBuilder> {
+    using type = ::variants::optional_cases::NamedCases;
 };
 
 } // namespace proto_packet::codec

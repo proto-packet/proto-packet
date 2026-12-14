@@ -57,6 +57,27 @@ inline void BitsetMessageBuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline BitsetMessage BitsetMessageView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Bool>> BitsetMessageView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::BitsetCodec>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::BitsetCodec>>(encoded_.one());
+}
+
+inline proto_packet::UnknownFieldsView BitsetMessageView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace structs::bitsets
 
 namespace proto_packet::codec {

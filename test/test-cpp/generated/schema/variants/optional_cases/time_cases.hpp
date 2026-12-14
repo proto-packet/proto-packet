@@ -109,6 +109,90 @@ inline proto_packet::Error TimeCasesBuf::set_five(std::optional<proto_packet::Du
     return proto_packet::codec::set_case<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>(encoded_, 5, value);
 }
 
+inline TimeCases TimeCasesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t TimeCasesView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            case 2: {
+                return 3;
+            }
+            case 3: {
+                return 4;
+            }
+            case 4: {
+                return 5;
+            }
+            default: {
+                const auto* const unknown = std::get_if<5>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline std::optional<std::optional<proto_packet::Nanotime>> TimeCasesView::as_one() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<0>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::NanotimeCodec>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::NanotimeCodec>>>(encoded_.as_one());
+}
+
+inline std::optional<std::optional<proto_packet::Microtime>> TimeCasesView::as_two() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<1>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MicrotimeCodec>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::MicrotimeCodec>>>(encoded_.as_two());
+}
+
+inline std::optional<std::optional<proto_packet::Millitime>> TimeCasesView::as_three() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<2>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::MillitimeCodec>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::MillitimeCodec>>>(encoded_.as_three());
+}
+
+inline std::optional<std::optional<proto_packet::Date>> TimeCasesView::as_four() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<3>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::DateCodec>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::DateCodec>>>(encoded_.as_four());
+}
+
+inline std::optional<std::optional<proto_packet::Duration>> TimeCasesView::as_five() const noexcept {
+    if (native_ != nullptr) {
+        if (const auto* const item = std::get_if<4>(&native_->value); item != nullptr) {
+            return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>(item->value);
+        }
+        return std::nullopt;
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::DurationCodec>>>(encoded_.as_five());
+}
+
 } // namespace variants::optional_cases
 
 namespace proto_packet::codec {

@@ -63,6 +63,20 @@ proto_packet::Error BoxedPointsBuf::set_points_at(std::size_t index, const S& va
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::boxing::BoxedPoint>>>(proto_packet::codec::TailField(encoded_, 0, 1, 0), index, value);
 }
 
+inline BoxedPoints BoxedPointsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::boxing::BoxedPoint>> BoxedPointsView::points() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::boxing::BoxedPoint>>>(native_->points);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::boxing::BoxedPoint>>>(encoded_.points());
+}
+
 } // namespace boxing
 
 namespace proto_packet::codec {

@@ -7,10 +7,12 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <string_view>
 #include <tuple>
 #include <utility>
 #include <vector>
 
+#include <proto_packet/big_int.hpp>
 #include <proto_packet/types.hpp>
 
 namespace proto_packet {
@@ -61,10 +63,22 @@ std::strong_ordering compare_each(const std::tuple<const T&...>& a,
 
 /// The order of the format, as a comparator of the ordered containers.
 struct Less {
+    using is_transparent = void;
+
     /// Checks if the value `a` comes before the value `b`.
     template <typename T>
     bool operator()(const T& a, const T& b) const {
         return Order<T>::compare(a, b) < 0;
+    }
+
+    /// Checks if the text `a` comes before the text `b`.
+    bool operator()(std::string_view a, std::string_view b) const noexcept {
+        return a < b;
+    }
+
+    /// Checks if the integer `a` comes before the integer `b`.
+    bool operator()(BigIntRef a, BigIntRef b) const noexcept {
+        return a < b;
     }
 };
 

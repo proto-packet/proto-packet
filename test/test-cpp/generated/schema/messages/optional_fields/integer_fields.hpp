@@ -173,6 +173,90 @@ inline void IntegerFieldsBuf::clear_ten() {
     proto_packet::codec::clear_field(encoded_, 10);
 }
 
+inline IntegerFields IntegerFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::optional<std::uint8_t>> IntegerFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U8>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U8>>>(encoded_.one());
+}
+
+inline std::optional<std::optional<std::uint16_t>> IntegerFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U16>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U16>>>(encoded_.two());
+}
+
+inline std::optional<std::optional<std::uint32_t>> IntegerFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U32>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U32>>>(encoded_.three());
+}
+
+inline std::optional<std::optional<std::uint64_t>> IntegerFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U64>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U64>>>(encoded_.four());
+}
+
+inline std::optional<std::optional<proto_packet::u128>> IntegerFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U128>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U128>>>(encoded_.five());
+}
+
+inline std::optional<std::optional<std::int8_t>> IntegerFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I8>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I8>>>(encoded_.six());
+}
+
+inline std::optional<std::optional<std::int16_t>> IntegerFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I16>>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I16>>>(encoded_.seven());
+}
+
+inline std::optional<std::optional<std::int32_t>> IntegerFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I32>>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I32>>>(encoded_.eight());
+}
+
+inline std::optional<std::optional<std::int64_t>> IntegerFieldsView::nine() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I64>>>(native_->nine);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I64>>>(encoded_.nine());
+}
+
+inline std::optional<std::optional<proto_packet::i128>> IntegerFieldsView::ten() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I128>>>(native_->ten);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::I128>>>(encoded_.ten());
+}
+
+inline proto_packet::UnknownFieldsView IntegerFieldsView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::optional_fields
 
 namespace proto_packet::codec {

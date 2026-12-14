@@ -65,6 +65,8 @@ public:
     std::uint32_t y() const noexcept;
 
 private:
+    friend class MovedView;
+
     friend class proto_packet::Result<MovedRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -167,6 +169,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Moved`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class MovedView {
+public:
+    /// Creates a view of the `value`.
+    MovedView(const Moved& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    MovedView(MovedRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    MovedView(const MovedBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    MovedView(MovedMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Moved`.
+    Moved decode() const;
+
+    /// A field renamed in C++.
+    std::uint32_t first() const noexcept;
+
+    /// A field that isn't renamed.
+    std::uint32_t y() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Moved* native_ = nullptr;
+    MovedRef encoded_;
+};
+
 /// The fixed-size fields of a `Moved`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class MovedViewMut {
@@ -182,6 +220,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     MovedViewMut(MovedBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    MovedView as_view() const noexcept {
+        return native_ != nullptr ? MovedView(*native_) : MovedView(encoded_.as_ref());
+    }
 
     /// Sets the `first` field.
     proto_packet::Error set_first(std::uint32_t value);
@@ -203,6 +246,7 @@ template <>
 struct Type<::app::model::names::Moved> : FixedTraits<8> {
     using Value = ::app::model::names::Moved;
     using Ref = ::app::model::names::MovedRef;
+    using View = ::app::model::names::MovedView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

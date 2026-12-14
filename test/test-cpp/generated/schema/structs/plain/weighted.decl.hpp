@@ -61,6 +61,8 @@ public:
     float weight() const noexcept;
 
 private:
+    friend class WeightedView;
+
     friend class proto_packet::Result<WeightedRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Weighted`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class WeightedView {
+public:
+    /// Creates a view of the `value`.
+    WeightedView(const Weighted& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    WeightedView(WeightedRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    WeightedView(const WeightedBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    WeightedView(WeightedMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Weighted`.
+    Weighted decode() const;
+
+    /// The id.
+    std::uint32_t id() const noexcept;
+
+    /// The weight.
+    float weight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Weighted* native_ = nullptr;
+    WeightedRef encoded_;
+};
+
 /// The fixed-size fields of a `Weighted`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class WeightedViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     WeightedViewMut(WeightedBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    WeightedView as_view() const noexcept {
+        return native_ != nullptr ? WeightedView(*native_) : WeightedView(encoded_.as_ref());
+    }
 
     /// Sets the `id` field.
     proto_packet::Error set_id(std::uint32_t value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::structs::plain::Weighted> : FixedTraits<8> {
     using Value = ::structs::plain::Weighted;
     using Ref = ::structs::plain::WeightedRef;
+    using View = ::structs::plain::WeightedView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

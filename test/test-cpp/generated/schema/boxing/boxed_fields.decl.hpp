@@ -10,6 +10,7 @@ namespace boxing {
 
 struct Point;
 class PointRef;
+class PointView;
 class BoxedFieldsBuf;
 
 /// A struct with boxed fields.
@@ -92,6 +93,8 @@ public:
     ::boxing::Color five() const noexcept;
 
 private:
+    friend class BoxedFieldsView;
+
     friend class proto_packet::Result<BoxedFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -234,6 +237,51 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BoxedFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class BoxedFieldsView {
+public:
+    /// Creates a view of the `value`.
+    BoxedFieldsView(const BoxedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BoxedFieldsView(BoxedFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BoxedFieldsView(const BoxedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    BoxedFieldsView(BoxedFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `BoxedFields`.
+    BoxedFields decode() const;
+
+    /// A boxed struct field.
+    ::boxing::PointView one() const noexcept;
+
+    /// An optional boxed struct field.
+    std::optional<::boxing::PointView> two() const noexcept;
+
+    /// A boxed array field.
+    proto_packet::ListView<proto_packet::codec::U16> three() const noexcept;
+
+    /// An optional boxed array field.
+    std::optional<proto_packet::ListView<proto_packet::codec::String>> four() const noexcept;
+
+    /// A boxed enum field.
+    ::boxing::Color five() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BoxedFields* native_ = nullptr;
+    BoxedFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `BoxedFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class BoxedFieldsViewMut {
@@ -249,6 +297,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     BoxedFieldsViewMut(BoxedFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    BoxedFieldsView as_view() const noexcept {
+        return native_ != nullptr ? BoxedFieldsView(*native_) : BoxedFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     template <typename S>
@@ -303,6 +356,7 @@ template <>
 struct Type<::boxing::BoxedFields> : Traits {
     using Value = ::boxing::BoxedFields;
     using Ref = ::boxing::BoxedFieldsRef;
+    using View = ::boxing::BoxedFieldsView;
     using Builder = ::boxing::BoxedFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -316,6 +370,11 @@ struct Type<::boxing::BoxedFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::BoxedFieldsBuilder> {
+    using type = ::boxing::BoxedFields;
 };
 
 } // namespace proto_packet::codec

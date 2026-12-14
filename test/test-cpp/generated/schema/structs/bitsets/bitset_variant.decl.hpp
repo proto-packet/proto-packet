@@ -63,6 +63,8 @@ public:
     std::optional<proto_packet::ListRef<proto_packet::codec::Bool>> as_bits() const noexcept;
 
 private:
+    friend class BitsetVariantView;
+
     friend class proto_packet::Result<BitsetVariantRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -117,6 +119,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `BitsetVariant`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class BitsetVariantView {
+public:
+    /// Creates a view of the `value`.
+    BitsetVariantView(const BitsetVariant& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    BitsetVariantView(BitsetVariantRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    BitsetVariantView(const BitsetVariantBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `BitsetVariant`.
+    BitsetVariant decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Bits` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::Bool>> as_bits() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const BitsetVariant* native_ = nullptr;
+    BitsetVariantRef encoded_;
+};
+
 /// A case of a `BitsetVariant` to encode, whose values can be borrowed.
 struct BitsetVariantBuilder {
     /// A bitset case.
@@ -137,6 +171,7 @@ template <>
 struct Type<::structs::bitsets::BitsetVariant> : VariantTraits {
     using Value = ::structs::bitsets::BitsetVariant;
     using Ref = ::structs::bitsets::BitsetVariantRef;
+    using View = ::structs::bitsets::BitsetVariantView;
     using Builder = ::structs::bitsets::BitsetVariantBuilder;
 
     static constexpr bool takes_levels = false;
@@ -153,6 +188,11 @@ struct Type<::structs::bitsets::BitsetVariant> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::bitsets::BitsetVariantBuilder> {
+    using type = ::structs::bitsets::BitsetVariant;
 };
 
 } // namespace proto_packet::codec

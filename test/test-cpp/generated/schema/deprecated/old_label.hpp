@@ -58,6 +58,27 @@ inline void OldLabelBuf::clear_text() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline OldLabel OldLabelView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::string_view> OldLabelView::text() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->text);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.text());
+}
+
+inline proto_packet::UnknownFieldsView OldLabelView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace deprecated
 
 namespace proto_packet::codec {

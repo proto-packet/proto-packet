@@ -74,6 +74,8 @@ public:
     std::optional<double> as_two() const noexcept;
 
 private:
+    friend class FloatCasesView;
+
     friend class proto_packet::Result<FloatCasesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -130,6 +132,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FloatCases`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FloatCasesView {
+public:
+    /// Creates a view of the `value`.
+    FloatCasesView(const FloatCases& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FloatCasesView(FloatCasesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FloatCasesView(const FloatCasesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `FloatCases`.
+    FloatCases decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `One` case, if the variant is it.
+    std::optional<float> as_one() const noexcept;
+
+    /// Gets the value of the `Two` case, if the variant is it.
+    std::optional<double> as_two() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FloatCases* native_ = nullptr;
+    FloatCasesRef encoded_;
+};
+
 /// A case of a `FloatCases` to encode, whose values can be borrowed.
 struct FloatCasesBuilder {
     /// An `f32` case.
@@ -155,6 +192,7 @@ template <>
 struct Type<::variants::cases::FloatCases> : VariantTraits {
     using Value = ::variants::cases::FloatCases;
     using Ref = ::variants::cases::FloatCasesRef;
+    using View = ::variants::cases::FloatCasesView;
     using Builder = ::variants::cases::FloatCasesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -171,6 +209,11 @@ struct Type<::variants::cases::FloatCases> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::cases::FloatCasesBuilder> {
+    using type = ::variants::cases::FloatCases;
 };
 
 } // namespace proto_packet::codec

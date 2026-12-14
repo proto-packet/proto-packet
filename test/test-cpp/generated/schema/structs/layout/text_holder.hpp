@@ -86,6 +86,34 @@ inline proto_packet::Error TextHolderBuf::set_note(std::string_view value) {
     return proto_packet::codec::set_entry<proto_packet::codec::String>(encoded_, 1, 2, 1, value);
 }
 
+inline TextHolder TextHolderView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t TextHolderView::id() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->id);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.id());
+}
+
+inline ::structs::layout::TextsView TextHolderView::texts() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::layout::Texts>>(native_->texts);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::structs::layout::Texts>>(encoded_.texts());
+}
+
+inline std::string_view TextHolderView::note() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::String>(native_->note);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::String>(encoded_.note());
+}
+
 inline proto_packet::Error TextHolderViewMut::set_id(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->id, value);

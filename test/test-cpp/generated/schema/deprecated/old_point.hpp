@@ -61,6 +61,20 @@ inline proto_packet::Error OldPointBuf::set_x(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 0, value);
 }
 
+inline OldPoint OldPointView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t OldPointView::x() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->x);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.x());
+}
+
 inline proto_packet::Error OldPointViewMut::set_x(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->x, value);

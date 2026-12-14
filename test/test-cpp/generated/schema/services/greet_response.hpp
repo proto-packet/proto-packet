@@ -56,6 +56,27 @@ inline void GreetResponseBuf::clear_greeting() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline GreetResponse GreetResponseView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::string_view> GreetResponseView::greeting() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->greeting);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.greeting());
+}
+
+inline proto_packet::UnknownFieldsView GreetResponseView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace services
 
 namespace proto_packet::codec {

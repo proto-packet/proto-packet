@@ -74,6 +74,20 @@ inline void BudBuf::clear_leaf() {
     proto_packet::codec::clear_fixed(encoded_, 0, 4, 4, 1U);
 }
 
+inline Bud BudView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<::levels::structs::LeafView> BudView::leaf() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(native_->leaf);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Type<::levels::structs::Leaf>>>(encoded_.leaf());
+}
+
 template <typename S>
 proto_packet::Error BudViewMut::set_leaf(const S& value) {
     if (native_ != nullptr) {

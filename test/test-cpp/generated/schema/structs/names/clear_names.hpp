@@ -75,6 +75,27 @@ inline proto_packet::Error ClearNamesBuf::set_clear_name(std::uint8_t value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::U8>(encoded_, 1, value);
 }
 
+inline ClearNames ClearNamesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint8_t ClearNamesView::name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.name());
+}
+
+inline std::uint8_t ClearNamesView::clear_name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->clear_name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.clear_name());
+}
+
 inline proto_packet::Error ClearNamesViewMut::set_name(std::uint8_t value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::U8>(native_->name, value);

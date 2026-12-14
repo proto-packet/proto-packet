@@ -61,6 +61,8 @@ public:
     proto_packet::Fixed<10, 2> high() const noexcept;
 
 private:
+    friend class PricesView;
+
     friend class proto_packet::Result<PricesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Prices`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class PricesView {
+public:
+    /// Creates a view of the `value`.
+    PricesView(const Prices& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    PricesView(PricesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    PricesView(const PricesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    PricesView(PricesMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Prices`.
+    Prices decode() const;
+
+    /// The lowest price.
+    proto_packet::Fixed<10, 2> low() const noexcept;
+
+    /// The highest price.
+    proto_packet::Fixed<10, 2> high() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Prices* native_ = nullptr;
+    PricesRef encoded_;
+};
+
 /// The fixed-size fields of a `Prices`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class PricesViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     PricesViewMut(PricesBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    PricesView as_view() const noexcept {
+        return native_ != nullptr ? PricesView(*native_) : PricesView(encoded_.as_ref());
+    }
 
     /// Sets the `low` field.
     proto_packet::Error set_low(proto_packet::Fixed<10, 2> value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::numbers::fixed::Prices> : FixedTraits<16> {
     using Value = ::numbers::fixed::Prices;
     using Ref = ::numbers::fixed::PricesRef;
+    using View = ::numbers::fixed::PricesView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

@@ -202,6 +202,69 @@ proto_packet::Error ProbabilityFieldsBuf::set_eight_at(std::size_t index, const 
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::probabilities::Odds>>>(proto_packet::codec::TailField(encoded_, 15, 3, 2), index, value);
 }
 
+inline ProbabilityFields ProbabilityFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Probability8 ProbabilityFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::P8>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::P8>(encoded_.one());
+}
+
+inline proto_packet::Probability16 ProbabilityFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::P16>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::P16>(encoded_.two());
+}
+
+inline proto_packet::Probability32 ProbabilityFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::P32>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::P32>(encoded_.three());
+}
+
+inline std::optional<proto_packet::Probability8> ProbabilityFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::P8>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::P8>>(encoded_.four());
+}
+
+inline proto_packet::ListView<proto_packet::codec::P32> ProbabilityFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::P32>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::P32>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::P16> ProbabilityFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::P16, 3>>(encoded_.six());
+}
+
+inline proto_packet::MapView<proto_packet::codec::P8, proto_packet::codec::P32> ProbabilityFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::P8, proto_packet::codec::P32>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::P8, proto_packet::codec::P32>>(encoded_.seven());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::numbers::probabilities::Odds>> ProbabilityFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::numbers::probabilities::Odds>>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::numbers::probabilities::Odds>>>(encoded_.eight());
+}
+
 inline proto_packet::Error ProbabilityFieldsViewMut::set_one(proto_packet::Probability8 value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::P8>(native_->one, value);

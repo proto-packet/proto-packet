@@ -79,6 +79,8 @@ public:
     std::string_view four() const noexcept;
 
 private:
+    friend class GeneralFieldsView;
+
     friend class proto_packet::Result<GeneralFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -190,6 +192,48 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `GeneralFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class GeneralFieldsView {
+public:
+    /// Creates a view of the `value`.
+    GeneralFieldsView(const GeneralFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    GeneralFieldsView(GeneralFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    GeneralFieldsView(const GeneralFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    GeneralFieldsView(GeneralFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `GeneralFields`.
+    GeneralFields decode() const;
+
+    /// A `bool` field.
+    bool one() const noexcept;
+
+    /// A `uuid` field.
+    proto_packet::Uuid two() const noexcept;
+
+    /// A `char` field.
+    char32_t three() const noexcept;
+
+    /// A `string` field.
+    std::string_view four() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const GeneralFields* native_ = nullptr;
+    GeneralFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `GeneralFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class GeneralFieldsViewMut {
@@ -205,6 +249,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     GeneralFieldsViewMut(GeneralFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    GeneralFieldsView as_view() const noexcept {
+        return native_ != nullptr ? GeneralFieldsView(*native_) : GeneralFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(bool value);
@@ -244,6 +293,7 @@ template <>
 struct Type<::structs::fields::GeneralFields> : Traits {
     using Value = ::structs::fields::GeneralFields;
     using Ref = ::structs::fields::GeneralFieldsRef;
+    using View = ::structs::fields::GeneralFieldsView;
     using Builder = ::structs::fields::GeneralFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -257,6 +307,11 @@ struct Type<::structs::fields::GeneralFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::fields::GeneralFieldsBuilder> {
+    using type = ::structs::fields::GeneralFields;
 };
 
 } // namespace proto_packet::codec

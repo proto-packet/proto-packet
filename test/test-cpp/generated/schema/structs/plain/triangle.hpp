@@ -91,6 +91,27 @@ proto_packet::Error TriangleBuf::set_normal(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_, 36, value);
 }
 
+inline Triangle TriangleView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::structs::plain::Vector>> TriangleView::corners() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(native_->corners);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Type<::structs::plain::Vector>, 3>>(encoded_.corners());
+}
+
+inline ::structs::plain::VectorView TriangleView::normal() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::structs::plain::Vector>>(native_->normal);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::structs::plain::Vector>>(encoded_.normal());
+}
+
 template <typename S>
 proto_packet::Error TriangleViewMut::set_corners(const S& value) {
     if (native_ != nullptr) {

@@ -62,6 +62,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class OldLabelView;
+
     friend class proto_packet::Result<OldLabelRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -118,6 +120,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `OldLabel`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class [[deprecated]] OldLabelView {
+public:
+    /// Creates a view of the `value`.
+    OldLabelView(const OldLabel& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    OldLabelView(OldLabelRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    OldLabelView(const OldLabelBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `OldLabel`.
+    OldLabel decode() const;
+
+    /// The text.
+    std::optional<std::string_view> text() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const OldLabel* native_ = nullptr;
+    OldLabelRef encoded_;
+};
+
 /// The fields of a `OldLabel` to encode, whose values can be borrowed.
 struct [[deprecated]] OldLabelBuilder {
     /// The text.
@@ -133,6 +167,7 @@ template <>
 struct Type<::deprecated::OldLabel> : MessageTraits {
     using Value = ::deprecated::OldLabel;
     using Ref = ::deprecated::OldLabelRef;
+    using View = ::deprecated::OldLabelView;
     using Builder = ::deprecated::OldLabelBuilder;
 
     static constexpr bool takes_levels = false;
@@ -149,6 +184,11 @@ struct Type<::deprecated::OldLabel> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::deprecated::OldLabelBuilder> {
+    using type = ::deprecated::OldLabel;
 };
 
 } // namespace proto_packet::codec

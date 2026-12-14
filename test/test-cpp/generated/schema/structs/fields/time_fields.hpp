@@ -123,6 +123,48 @@ inline proto_packet::Error TimeFieldsBuf::set_five(proto_packet::Duration value)
     return proto_packet::codec::set_fixed<proto_packet::codec::DurationCodec>(encoded_, 28, value);
 }
 
+inline TimeFields TimeFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Nanotime TimeFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::NanotimeCodec>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::NanotimeCodec>(encoded_.one());
+}
+
+inline proto_packet::Microtime TimeFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MicrotimeCodec>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MicrotimeCodec>(encoded_.two());
+}
+
+inline proto_packet::Millitime TimeFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MillitimeCodec>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MillitimeCodec>(encoded_.three());
+}
+
+inline proto_packet::Date TimeFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::DateCodec>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::DateCodec>(encoded_.four());
+}
+
+inline proto_packet::Duration TimeFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::DurationCodec>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::DurationCodec>(encoded_.five());
+}
+
 inline proto_packet::Error TimeFieldsViewMut::set_one(proto_packet::Nanotime value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::NanotimeCodec>(native_->one, value);

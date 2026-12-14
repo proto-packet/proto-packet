@@ -79,6 +79,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class EnumMessageView;
+
     friend class proto_packet::Result<EnumMessageRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -158,6 +160,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `EnumMessage`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class EnumMessageView {
+public:
+    /// Creates a view of the `value`.
+    EnumMessageView(const EnumMessage& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EnumMessageView(EnumMessageRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EnumMessageView(const EnumMessageBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `EnumMessage`.
+    EnumMessage decode() const;
+
+    /// An enum field.
+    std::optional<::enums::colors::Color> one() const noexcept;
+
+    /// A list of enums.
+    std::optional<proto_packet::ListView<proto_packet::codec::Enum<::enums::colors::Color>>> two() const noexcept;
+
+    /// A map of enum keys & values.
+    std::optional<proto_packet::MapView<proto_packet::codec::Enum<::enums::colors::Color>, proto_packet::codec::Enum<::enums::colors::Level>>> three() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const EnumMessage* native_ = nullptr;
+    EnumMessageRef encoded_;
+};
+
 /// The fields of a `EnumMessage` to encode, whose values can be borrowed.
 struct EnumMessageBuilder {
     /// An enum field.
@@ -179,6 +219,7 @@ template <>
 struct Type<::enums::fields::EnumMessage> : MessageTraits {
     using Value = ::enums::fields::EnumMessage;
     using Ref = ::enums::fields::EnumMessageRef;
+    using View = ::enums::fields::EnumMessageView;
     using Builder = ::enums::fields::EnumMessageBuilder;
 
     static constexpr bool takes_levels = false;
@@ -195,6 +236,11 @@ struct Type<::enums::fields::EnumMessage> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::enums::fields::EnumMessageBuilder> {
+    using type = ::enums::fields::EnumMessage;
 };
 
 } // namespace proto_packet::codec

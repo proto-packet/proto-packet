@@ -62,6 +62,38 @@ impl CppGenerator {
             _ => self.native_type(cx, type_tag),
         }
     }
+
+    /// Gets the C++ type a shared view gives for a value of the `type_tag`.
+    pub(crate) fn view_type(&self, cx: &ProjectContext, type_tag: &TypeTag) -> String {
+        let scope: &str = Self::CODEC_SCOPE;
+        match type_tag {
+            TypeTag::General(GeneralType::String) => "std::string_view".to_string(),
+            TypeTag::General(GeneralType::Bitset) => {
+                format!("proto_packet::ListView<{scope}Bool>")
+            }
+            TypeTag::General(GeneralType::BigInt) => "proto_packet::BigIntRef".to_string(),
+            TypeTag::Named(name) if !cx.layout().is_enum(type_tag) => {
+                self.form_name(cx, name.to_ref(), "View")
+            }
+            TypeTag::List { base } if is_byte(base) => "proto_packet::Bytes".to_string(),
+            TypeTag::List { base } | TypeTag::Array { base, .. } if !is_byte(base) => format!(
+                "proto_packet::ListView<{}>",
+                self.scoped_codec(cx, base, scope)
+            ),
+            TypeTag::Array { len, .. } => format!("std::span<const std::uint8_t, {len}>"),
+            TypeTag::Set { base } => format!(
+                "proto_packet::SetView<{}>",
+                self.scoped_codec(cx, base, scope)
+            ),
+            TypeTag::Map { key, value } => format!(
+                "proto_packet::MapView<{}, {}>",
+                self.scoped_codec(cx, key, scope),
+                self.scoped_codec(cx, value, scope)
+            ),
+            TypeTag::Option { base } => format!("std::optional<{}>", self.view_type(cx, base)),
+            _ => self.native_type(cx, type_tag),
+        }
+    }
 }
 
 impl CppGenerator {

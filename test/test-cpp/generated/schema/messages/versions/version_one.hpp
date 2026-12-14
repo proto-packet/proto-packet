@@ -69,6 +69,34 @@ inline void VersionOneBuf::clear_name() {
     proto_packet::codec::clear_field(encoded_, 4);
 }
 
+inline VersionOne VersionOneView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint32_t> VersionOneView::id() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U32>>(native_->id);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U32>>(encoded_.id());
+}
+
+inline std::optional<std::string_view> VersionOneView::name() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::String>>(native_->name);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::String>>(encoded_.name());
+}
+
+inline proto_packet::UnknownFieldsView VersionOneView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace messages::versions
 
 namespace proto_packet::codec {

@@ -61,6 +61,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::structs::lists::Tree>> children() const noexcept;
 
 private:
+    friend class TreeView;
+
     friend class proto_packet::Result<TreeRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -165,6 +167,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Tree`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class TreeView {
+public:
+    /// Creates a view of the `value`.
+    TreeView(const Tree& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TreeView(TreeRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TreeView(const TreeBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    TreeView(TreeMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// The value.
+    std::uint32_t value() const noexcept;
+
+    /// The child trees.
+    proto_packet::ListView<proto_packet::codec::Type<::structs::lists::Tree>> children() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Tree* native_ = nullptr;
+    TreeRef encoded_;
+};
+
 /// The fixed-size fields of a `Tree`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class TreeViewMut {
@@ -180,6 +218,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     TreeViewMut(TreeBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    TreeView as_view() const noexcept {
+        return native_ != nullptr ? TreeView(*native_) : TreeView(encoded_.as_ref());
+    }
 
     /// Sets the `value` field.
     proto_packet::Error set_value(std::uint32_t value);
@@ -207,6 +250,7 @@ template <>
 struct Type<::structs::lists::Tree> : Traits {
     using Value = ::structs::lists::Tree;
     using Ref = ::structs::lists::TreeRef;
+    using View = ::structs::lists::TreeView;
     using Builder = ::structs::lists::TreeBuilder;
 
     static Error measure(const Value& value, std::size_t& len, int levels);
@@ -217,6 +261,11 @@ struct Type<::structs::lists::Tree> : Traits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::lists::TreeBuilder> {
+    using type = ::structs::lists::Tree;
 };
 
 } // namespace proto_packet::codec

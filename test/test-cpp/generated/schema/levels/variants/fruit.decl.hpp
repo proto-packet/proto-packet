@@ -110,6 +110,8 @@ public:
     std::optional<::levels::variants::FruitRef> as_inner() const noexcept;
 
 private:
+    friend class FruitView;
+
     friend class proto_packet::Result<FruitRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -179,6 +181,50 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Fruit`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FruitView {
+public:
+    /// Creates a view of the `value`.
+    FruitView(const Fruit& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FruitView(FruitRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FruitView(const FruitBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Fruit`.
+    Fruit decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Seed` case, if the variant is it.
+    std::optional<std::uint32_t> as_seed() const noexcept;
+
+    /// Gets the value of the `Leaf` case, if the variant is it.
+    std::optional<::levels::structs::LeafView> as_leaf() const noexcept;
+
+    /// Gets the value of the `Bud` case, if the variant is it.
+    std::optional<::levels::structs::BudView> as_bud() const noexcept;
+
+    /// Gets the value of the `Buds` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::levels::structs::Bud>>> as_buds() const noexcept;
+
+    /// Gets the value of the `Inner` case, if the variant is it.
+    std::optional<::levels::variants::FruitView> as_inner() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Fruit* native_ = nullptr;
+    FruitRef encoded_;
+};
+
 /// A case of a `Fruit` to encode, whose values can be borrowed.
 struct FruitBuilder {
     /// A number, which has no levels.
@@ -219,6 +265,7 @@ template <>
 struct Type<::levels::variants::Fruit> : VariantTraits {
     using Value = ::levels::variants::Fruit;
     using Ref = ::levels::variants::FruitRef;
+    using View = ::levels::variants::FruitView;
     using Builder = ::levels::variants::FruitBuilder;
 
     static constexpr std::array<std::uint16_t, 5> tags = {1, 2, 3, 4, 5};
@@ -232,6 +279,11 @@ struct Type<::levels::variants::Fruit> : VariantTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::levels::variants::FruitBuilder> {
+    using type = ::levels::variants::Fruit;
 };
 
 } // namespace proto_packet::codec

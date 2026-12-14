@@ -73,6 +73,45 @@ inline void SignalBuf::set_stop() {
     proto_packet::codec::set_empty_case(encoded_, 2);
 }
 
+inline Signal SignalView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t SignalView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline bool SignalView::is_start() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 0;
+    }
+    return encoded_.is_start();
+}
+
+inline bool SignalView::is_stop() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 1;
+    }
+    return encoded_.is_stop();
+}
+
 } // namespace variants::empty_cases
 
 namespace proto_packet::codec {

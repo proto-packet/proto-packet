@@ -56,6 +56,27 @@ inline void ABuf::clear_one() {
     proto_packet::codec::clear_field(encoded_, 1);
 }
 
+inline A AView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::optional<std::uint8_t> AView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::U8>>(encoded_.one());
+}
+
+inline proto_packet::UnknownFieldsView AView::unknown_fields() const noexcept {
+    if (native_ != nullptr) {
+        return {native_->unknown_fields};
+    }
+    return {encoded_.unknown_fields()};
+}
+
 } // namespace generic_names::messages
 
 namespace proto_packet::codec {

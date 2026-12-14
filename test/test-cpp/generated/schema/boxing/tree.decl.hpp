@@ -76,6 +76,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class TreeView;
+
     friend class proto_packet::Result<TreeRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -146,6 +148,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Tree`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class TreeView {
+public:
+    /// Creates a view of the `value`.
+    TreeView(const Tree& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    TreeView(TreeRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    TreeView(const TreeBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Tree`.
+    Tree decode() const;
+
+    /// The value.
+    std::optional<std::uint32_t> value() const noexcept;
+
+    /// The left branch.
+    std::optional<::boxing::TreeView> left() const noexcept;
+
+    /// The right branch.
+    std::optional<::boxing::TreeView> right() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Tree* native_ = nullptr;
+    TreeRef encoded_;
+};
+
 /// The fields of a `Tree` to encode, whose values can be borrowed.
 struct TreeBuilder {
     /// The value.
@@ -167,6 +207,7 @@ template <>
 struct Type<::boxing::Tree> : MessageTraits {
     using Value = ::boxing::Tree;
     using Ref = ::boxing::TreeRef;
+    using View = ::boxing::TreeView;
     using Builder = ::boxing::TreeBuilder;
 
     static constexpr std::array<std::uint16_t, 3> tags = {1, 2, 3};
@@ -180,6 +221,11 @@ struct Type<::boxing::Tree> : MessageTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::TreeBuilder> {
+    using type = ::boxing::Tree;
 };
 
 } // namespace proto_packet::codec

@@ -63,6 +63,20 @@ proto_packet::Error TwigBuf::set_leaf(const S& value) {
     return proto_packet::codec::set_fixed<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_, 0, value);
 }
 
+inline Twig TwigView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::levels::structs::LeafView TwigView::leaf() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::levels::structs::Leaf>>(native_->leaf);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::levels::structs::Leaf>>(encoded_.leaf());
+}
+
 template <typename S>
 proto_packet::Error TwigViewMut::set_leaf(const S& value) {
     if (native_ != nullptr) {

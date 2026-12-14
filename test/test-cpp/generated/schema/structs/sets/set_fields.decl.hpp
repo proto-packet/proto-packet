@@ -8,6 +8,7 @@ namespace structs::empty {
 
 struct Empty;
 class EmptyRef;
+class EmptyView;
 
 } // namespace structs::empty
 
@@ -15,6 +16,7 @@ namespace structs::nested {
 
 struct Point;
 class PointRef;
+class PointView;
 
 } // namespace structs::nested
 
@@ -129,6 +131,8 @@ public:
     proto_packet::SetRef<proto_packet::codec::Bool> eight() const noexcept;
 
 private:
+    friend class SetFieldsView;
+
     friend class proto_packet::Result<SetFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -308,6 +312,60 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `SetFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class SetFieldsView {
+public:
+    /// Creates a view of the `value`.
+    SetFieldsView(const SetFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    SetFieldsView(SetFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    SetFieldsView(const SetFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    SetFieldsView(SetFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `SetFields`.
+    SetFields decode() const;
+
+    /// A set of fixed-size elements.
+    proto_packet::SetView<proto_packet::codec::U32> one() const noexcept;
+
+    /// A set of variable-size elements.
+    proto_packet::SetView<proto_packet::codec::String> two() const noexcept;
+
+    /// A set of structs.
+    proto_packet::SetView<proto_packet::codec::Type<::structs::nested::Point>> three() const noexcept;
+
+    /// A set of lists.
+    proto_packet::SetView<proto_packet::codec::List<proto_packet::codec::U8>> four() const noexcept;
+
+    /// A set of sets.
+    proto_packet::SetView<proto_packet::codec::SetCodec<proto_packet::codec::U8>> five() const noexcept;
+
+    /// An optional set.
+    std::optional<proto_packet::SetView<proto_packet::codec::UuidCodec>> six() const noexcept;
+
+    /// A set of elements of no size.
+    proto_packet::SetView<proto_packet::codec::Type<::structs::empty::Empty>> seven() const noexcept;
+
+    /// A set of `bool` elements.
+    proto_packet::SetView<proto_packet::codec::Bool> eight() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const SetFields* native_ = nullptr;
+    SetFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `SetFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class SetFieldsViewMut {
@@ -324,8 +382,13 @@ public:
     SetFieldsViewMut(SetFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    SetFieldsView as_view() const noexcept {
+        return native_ != nullptr ? SetFieldsView(*native_) : SetFieldsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] SetFields* native_ = nullptr;
+    SetFields* native_ = nullptr;
     SetFieldsMut encoded_;
 };
 
@@ -365,6 +428,7 @@ template <>
 struct Type<::structs::sets::SetFields> : Traits {
     using Value = ::structs::sets::SetFields;
     using Ref = ::structs::sets::SetFieldsRef;
+    using View = ::structs::sets::SetFieldsView;
     using Builder = ::structs::sets::SetFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -378,6 +442,11 @@ struct Type<::structs::sets::SetFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::sets::SetFieldsBuilder> {
+    using type = ::structs::sets::SetFields;
 };
 
 } // namespace proto_packet::codec

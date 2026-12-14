@@ -239,6 +239,83 @@ proto_packet::Error FixedFieldsBuf::set_ten_at(std::size_t index, const S& value
     return proto_packet::codec::set_element<proto_packet::codec::List<proto_packet::codec::Type<::numbers::fixed::Prices>>>(proto_packet::codec::TailField(encoded_, 89, 4, 3), index, value);
 }
 
+inline FixedFields FixedFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::Fixed<18, 2> FixedFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<18, 2>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::FixedCodec<18, 2>>(encoded_.one());
+}
+
+inline proto_packet::Fixed<19, 2> FixedFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<19, 2>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::FixedCodec<19, 2>>(encoded_.two());
+}
+
+inline proto_packet::Fixed<38, 38> FixedFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<38, 38>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::FixedCodec<38, 38>>(encoded_.three());
+}
+
+inline proto_packet::Fixed<1, 0> FixedFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::FixedCodec<1, 0>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::FixedCodec<1, 0>>(encoded_.four());
+}
+
+inline std::optional<proto_packet::Fixed<10, 2>> FixedFieldsView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::FixedCodec<10, 2>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::FixedCodec<10, 2>>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::FixedCodec<10, 2>> FixedFieldsView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::FixedCodec<10, 2>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::FixedCodec<10, 2>>>(encoded_.six());
+}
+
+inline proto_packet::ListView<proto_packet::codec::FixedCodec<30, 10>> FixedFieldsView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::FixedCodec<30, 10>, 2>>(encoded_.seven());
+}
+
+inline proto_packet::SetView<proto_packet::codec::FixedCodec<5, 0>> FixedFieldsView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::SetCodec<proto_packet::codec::FixedCodec<5, 0>>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::SetCodec<proto_packet::codec::FixedCodec<5, 0>>>(encoded_.eight());
+}
+
+inline proto_packet::MapView<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>> FixedFieldsView::nine() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>>>(native_->nine);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::FixedCodec<10, 2>, proto_packet::codec::FixedCodec<20, 5>>>(encoded_.nine());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Type<::numbers::fixed::Prices>> FixedFieldsView::ten() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Type<::numbers::fixed::Prices>>>(native_->ten);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Type<::numbers::fixed::Prices>>>(encoded_.ten());
+}
+
 inline proto_packet::Error FixedFieldsViewMut::set_one(proto_packet::Fixed<18, 2> value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::FixedCodec<18, 2>>(native_->one, value);

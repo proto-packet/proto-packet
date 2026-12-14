@@ -71,6 +71,27 @@ proto_packet::Error SumBuf::set_right(const S& value) {
     return proto_packet::codec::set_entry<proto_packet::codec::Type<::app::model::defaults::Expr>>(encoded_, 0, 2, 1, value);
 }
 
+inline Sum SumView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::app::model::defaults::ExprView SumView::left() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Expr>>(native_->left);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::app::model::defaults::Expr>>(encoded_.left());
+}
+
+inline ::app::model::defaults::ExprView SumView::right() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Type<::app::model::defaults::Expr>>(native_->right);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Type<::app::model::defaults::Expr>>(encoded_.right());
+}
+
 } // namespace app::model::defaults
 
 namespace proto_packet::codec {

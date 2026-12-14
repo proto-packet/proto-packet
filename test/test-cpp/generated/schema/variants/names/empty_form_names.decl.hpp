@@ -70,6 +70,8 @@ public:
     bool is_view() const noexcept;
 
 private:
+    friend class EmptyFormNamesView;
+
     friend class proto_packet::Result<EmptyFormNamesRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -126,6 +128,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `EmptyFormNames`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class EmptyFormNamesView {
+public:
+    /// Creates a view of the `value`.
+    EmptyFormNamesView(const EmptyFormNames& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    EmptyFormNamesView(EmptyFormNamesRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    EmptyFormNamesView(const EmptyFormNamesBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `EmptyFormNames`.
+    EmptyFormNames decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Checks if the variant is the `Ref` case.
+    bool is_ref() const noexcept;
+
+    /// Checks if the variant is the `View` case.
+    bool is_view() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const EmptyFormNames* native_ = nullptr;
+    EmptyFormNamesRef encoded_;
+};
+
 /// A case of a `EmptyFormNames` to encode, whose values can be borrowed.
 struct EmptyFormNamesBuilder {
     /// A case named like the ref of a type.
@@ -147,6 +184,7 @@ template <>
 struct Type<::variants::names::EmptyFormNames> : VariantTraits {
     using Value = ::variants::names::EmptyFormNames;
     using Ref = ::variants::names::EmptyFormNamesRef;
+    using View = ::variants::names::EmptyFormNamesView;
     using Builder = ::variants::names::EmptyFormNamesBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::variants::names::EmptyFormNames> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::names::EmptyFormNamesBuilder> {
+    using type = ::variants::names::EmptyFormNames;
 };
 
 } // namespace proto_packet::codec

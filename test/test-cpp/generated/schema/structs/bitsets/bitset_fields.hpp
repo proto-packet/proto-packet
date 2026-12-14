@@ -117,6 +117,41 @@ proto_packet::Result<bool> BitsetFieldsBuf::remove_four_entry(const K& key) {
     return proto_packet::codec::remove_map_entry<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(proto_packet::codec::TailField(encoded_, 1, 4, 3), key);
 }
 
+inline BitsetFields BitsetFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Bool> BitsetFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::BitsetCodec>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::BitsetCodec>(encoded_.one());
+}
+
+inline std::optional<proto_packet::ListView<proto_packet::codec::Bool>> BitsetFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::BitsetCodec>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::BitsetCodec>>(encoded_.two());
+}
+
+inline proto_packet::ListView<proto_packet::codec::BitsetCodec> BitsetFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::BitsetCodec>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::BitsetCodec>>(encoded_.three());
+}
+
+inline proto_packet::MapView<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec> BitsetFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::BitsetCodec, proto_packet::codec::BitsetCodec>>(encoded_.four());
+}
+
 } // namespace structs::bitsets
 
 namespace proto_packet::codec {

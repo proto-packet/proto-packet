@@ -8,8 +8,10 @@ namespace numbers::floats {
 
 struct Halves;
 class HalvesRef;
+class HalvesView;
 struct Quads;
 class QuadsRef;
+class QuadsView;
 class FloatFieldsBuf;
 
 /// A struct with `f16` & `f128` fields of each kind.
@@ -137,6 +139,8 @@ public:
     proto_packet::ListRef<proto_packet::codec::Type<::numbers::floats::Quads>> ten() const noexcept;
 
 private:
+    friend class FloatFieldsView;
+
     friend class proto_packet::Result<FloatFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -320,6 +324,66 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `FloatFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class FloatFieldsView {
+public:
+    /// Creates a view of the `value`.
+    FloatFieldsView(const FloatFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FloatFieldsView(FloatFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FloatFieldsView(const FloatFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    FloatFieldsView(FloatFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `FloatFields`.
+    FloatFields decode() const;
+
+    /// An `f16` field.
+    proto_packet::Float16 one() const noexcept;
+
+    /// An `f128` field.
+    proto_packet::Float128 two() const noexcept;
+
+    /// An optional `f16` field.
+    std::optional<proto_packet::Float16> three() const noexcept;
+
+    /// An optional `f128` field.
+    std::optional<proto_packet::Float128> four() const noexcept;
+
+    /// A list of `f16` values.
+    proto_packet::ListView<proto_packet::codec::F16> five() const noexcept;
+
+    /// An array of `f128` values.
+    proto_packet::ListView<proto_packet::codec::F128> six() const noexcept;
+
+    /// A set of `f16` values.
+    proto_packet::SetView<proto_packet::codec::F16> seven() const noexcept;
+
+    /// A map of `f128` keys & `f16` values.
+    proto_packet::MapView<proto_packet::codec::F128, proto_packet::codec::F16> eight() const noexcept;
+
+    /// A list of plain structs of `f16` values.
+    proto_packet::ListView<proto_packet::codec::Type<::numbers::floats::Halves>> nine() const noexcept;
+
+    /// A list of plain structs of `f128` values.
+    proto_packet::ListView<proto_packet::codec::Type<::numbers::floats::Quads>> ten() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const FloatFields* native_ = nullptr;
+    FloatFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `FloatFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class FloatFieldsViewMut {
@@ -335,6 +399,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     FloatFieldsViewMut(FloatFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    FloatFieldsView as_view() const noexcept {
+        return native_ != nullptr ? FloatFieldsView(*native_) : FloatFieldsView(encoded_.as_ref());
+    }
 
     /// Sets the `one` field.
     proto_packet::Error set_one(proto_packet::Float16 value);
@@ -408,6 +477,7 @@ template <>
 struct Type<::numbers::floats::FloatFields> : Traits {
     using Value = ::numbers::floats::FloatFields;
     using Ref = ::numbers::floats::FloatFieldsRef;
+    using View = ::numbers::floats::FloatFieldsView;
     using Builder = ::numbers::floats::FloatFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -421,6 +491,11 @@ struct Type<::numbers::floats::FloatFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::numbers::floats::FloatFieldsBuilder> {
+    using type = ::numbers::floats::FloatFields;
 };
 
 } // namespace proto_packet::codec

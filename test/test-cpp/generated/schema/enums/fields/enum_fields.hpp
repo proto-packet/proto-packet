@@ -118,6 +118,41 @@ inline proto_packet::Error EnumFieldsBuf::set_four(::enums::colors::Level value)
     return proto_packet::codec::set_fixed<proto_packet::codec::Enum<::enums::colors::Level>>(encoded_, 5, value);
 }
 
+inline EnumFields EnumFieldsView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline ::enums::colors::Color EnumFieldsView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Enum<::enums::colors::Color>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Enum<::enums::colors::Color>>(encoded_.one());
+}
+
+inline std::optional<::enums::colors::Color> EnumFieldsView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Enum<::enums::colors::Color>>>(encoded_.two());
+}
+
+inline std::uint8_t EnumFieldsView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::U8>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::U8>(encoded_.three());
+}
+
+inline ::enums::colors::Level EnumFieldsView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Enum<::enums::colors::Level>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Enum<::enums::colors::Level>>(encoded_.four());
+}
+
 inline proto_packet::Error EnumFieldsViewMut::set_one(::enums::colors::Color value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Enum<::enums::colors::Color>>(native_->one, value);

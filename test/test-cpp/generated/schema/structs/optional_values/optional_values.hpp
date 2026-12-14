@@ -208,6 +208,69 @@ inline proto_packet::Error OptionalValuesBuf::set_eight_at(std::size_t index, st
     return proto_packet::codec::set_array_element<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_, 2, index, value);
 }
 
+inline OptionalValues OptionalValuesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::U32>> OptionalValuesView::one() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::U32>>>(native_->one);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::U32>>>(encoded_.one());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::String>> OptionalValuesView::two() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::String>, 3>>(native_->two);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::String>, 3>>(encoded_.two());
+}
+
+inline proto_packet::MapView<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>> OptionalValuesView::three() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(native_->three);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::MapCodec<proto_packet::codec::Option<proto_packet::codec::U8>, proto_packet::codec::Option<proto_packet::codec::String>>>(encoded_.three());
+}
+
+inline std::optional<std::optional<std::uint8_t>> OptionalValuesView::four() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U8>>>(native_->four);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::U8>>>(encoded_.four());
+}
+
+inline std::optional<std::optional<std::string_view>> OptionalValuesView::five() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::String>>>(native_->five);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Option<proto_packet::codec::Option<proto_packet::codec::String>>>(encoded_.five());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>> OptionalValuesView::six() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>>>(native_->six);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Enum<::structs::optional_values::Color>>>>(encoded_.six());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>> OptionalValuesView::seven() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>>>(native_->seven);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::List<proto_packet::codec::Option<proto_packet::codec::Type<::structs::optional_values::Shape>>>>(encoded_.seven());
+}
+
+inline proto_packet::ListView<proto_packet::codec::Option<proto_packet::codec::Bool>> OptionalValuesView::eight() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(native_->eight);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Array<proto_packet::codec::Option<proto_packet::codec::Bool>, 2>>(encoded_.eight());
+}
+
 inline proto_packet::Error OptionalValuesViewMut::set_four(std::optional<std::uint8_t> value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Option<proto_packet::codec::U8>>(native_->four, value);

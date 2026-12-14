@@ -70,6 +70,8 @@ public:
     proto_packet::Uuid id() const noexcept;
 
 private:
+    friend class GlyphView;
+
     friend class proto_packet::Result<GlyphRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -178,6 +180,45 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Glyph`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class GlyphView {
+public:
+    /// Creates a view of the `value`.
+    GlyphView(const Glyph& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    GlyphView(GlyphRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    GlyphView(const GlyphBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    GlyphView(GlyphMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Glyph`.
+    Glyph decode() const;
+
+    /// The character.
+    char32_t character() const noexcept;
+
+    /// The width.
+    double width() const noexcept;
+
+    /// The id.
+    proto_packet::Uuid id() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Glyph* native_ = nullptr;
+    GlyphRef encoded_;
+};
+
 /// The fixed-size fields of a `Glyph`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class GlyphViewMut {
@@ -193,6 +234,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     GlyphViewMut(GlyphBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    GlyphView as_view() const noexcept {
+        return native_ != nullptr ? GlyphView(*native_) : GlyphView(encoded_.as_ref());
+    }
 
     /// Sets the `character` field.
     proto_packet::Error set_character(char32_t value);
@@ -217,6 +263,7 @@ template <>
 struct Type<::structs::plain::Glyph> : FixedTraits<28> {
     using Value = ::structs::plain::Glyph;
     using Ref = ::structs::plain::GlyphRef;
+    using View = ::structs::plain::GlyphView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

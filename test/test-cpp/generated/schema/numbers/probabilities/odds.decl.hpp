@@ -61,6 +61,8 @@ public:
     proto_packet::Probability16 loss() const noexcept;
 
 private:
+    friend class OddsView;
+
     friend class proto_packet::Result<OddsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -163,6 +165,42 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Odds`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class OddsView {
+public:
+    /// Creates a view of the `value`.
+    OddsView(const Odds& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    OddsView(OddsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    OddsView(const OddsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    OddsView(OddsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `Odds`.
+    Odds decode() const;
+
+    /// The probability of a win.
+    proto_packet::Probability16 win() const noexcept;
+
+    /// The probability of a loss.
+    proto_packet::Probability16 loss() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Odds* native_ = nullptr;
+    OddsRef encoded_;
+};
+
 /// The fixed-size fields of a `Odds`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class OddsViewMut {
@@ -178,6 +216,11 @@ public:
     /// Creates a view mut of the bytes of the `buf`.
     OddsViewMut(OddsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
+
+    /// Gets the view.
+    OddsView as_view() const noexcept {
+        return native_ != nullptr ? OddsView(*native_) : OddsView(encoded_.as_ref());
+    }
 
     /// Sets the `win` field.
     proto_packet::Error set_win(proto_packet::Probability16 value);
@@ -199,6 +242,7 @@ template <>
 struct Type<::numbers::probabilities::Odds> : FixedTraits<4> {
     using Value = ::numbers::probabilities::Odds;
     using Ref = ::numbers::probabilities::OddsRef;
+    using View = ::numbers::probabilities::OddsView;
 
     static constexpr bool takes_levels = false;
     static constexpr int most_levels = 1;

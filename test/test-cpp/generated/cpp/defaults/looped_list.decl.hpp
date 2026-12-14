@@ -10,6 +10,7 @@ namespace app::model::defaults {
 
 struct Looped;
 class LoopedRef;
+class LoopedView;
 struct LoopedBuilder;
 class LoopedListBuf;
 
@@ -79,6 +80,8 @@ public:
     std::optional<::app::model::defaults::NeverRef> as_empty() const noexcept;
 
 private:
+    friend class LoopedListView;
+
     friend class proto_packet::Result<LoopedListRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -137,6 +140,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `LoopedList`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class LoopedListView {
+public:
+    /// Creates a view of the `value`.
+    LoopedListView(const LoopedList& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LoopedListView(LoopedListRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LoopedListView(const LoopedListBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `LoopedList`.
+    LoopedList decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Items` case, if the variant is it.
+    std::optional<proto_packet::ListView<proto_packet::codec::Type<::app::model::defaults::Looped>>> as_items() const noexcept;
+
+    /// Gets the value of the `Empty` case, if the variant is it.
+    std::optional<::app::model::defaults::NeverView> as_empty() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const LoopedList* native_ = nullptr;
+    LoopedListRef encoded_;
+};
+
 /// A case of a `LoopedList` to encode, whose values can be borrowed.
 struct LoopedListBuilder {
     /// The default case.
@@ -162,6 +200,7 @@ template <>
 struct Type<::app::model::defaults::LoopedList> : VariantTraits {
     using Value = ::app::model::defaults::LoopedList;
     using Ref = ::app::model::defaults::LoopedListRef;
+    using View = ::app::model::defaults::LoopedListView;
     using Builder = ::app::model::defaults::LoopedListBuilder;
 
     static constexpr std::array<std::uint16_t, 2> tags = {1, 2};
@@ -175,6 +214,11 @@ struct Type<::app::model::defaults::LoopedList> : VariantTraits {
     static Error validate(Bytes bytes, int levels);
     static Error measure(const Builder& value, std::size_t& len, int levels);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::defaults::LoopedListBuilder> {
+    using type = ::app::model::defaults::LoopedList;
 };
 
 } // namespace proto_packet::codec

@@ -67,6 +67,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class FieldsView;
+
     friend class proto_packet::Result<FieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -129,6 +131,41 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Fields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class FieldsView {
+public:
+    /// Creates a view of the `value`.
+    FieldsView(const Fields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    FieldsView(FieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    FieldsView(const FieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Fields`.
+    Fields decode() const;
+
+    /// A field named like the unknown fields.
+    std::optional<std::uint8_t> unknown_fields_() const noexcept;
+
+    /// A field named like a keyword.
+    std::optional<std::string_view> delete_() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Fields* native_ = nullptr;
+    FieldsRef encoded_;
+};
+
 /// The fields of a `Fields` to encode, whose values can be borrowed.
 struct FieldsBuilder {
     /// A field named like the unknown fields.
@@ -147,6 +184,7 @@ template <>
 struct Type<::app::model::names::Fields> : MessageTraits {
     using Value = ::app::model::names::Fields;
     using Ref = ::app::model::names::FieldsRef;
+    using View = ::app::model::names::FieldsView;
     using Builder = ::app::model::names::FieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -163,6 +201,11 @@ struct Type<::app::model::names::Fields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::app::model::names::FieldsBuilder> {
+    using type = ::app::model::names::Fields;
 };
 
 } // namespace proto_packet::codec

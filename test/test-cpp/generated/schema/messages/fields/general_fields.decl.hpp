@@ -85,6 +85,8 @@ public:
     proto_packet::UnknownFieldsRef unknown_fields() const noexcept;
 
 private:
+    friend class GeneralFieldsView;
+
     friend class proto_packet::Result<GeneralFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -159,6 +161,47 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `GeneralFields`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class GeneralFieldsView {
+public:
+    /// Creates a view of the `value`.
+    GeneralFieldsView(const GeneralFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    GeneralFieldsView(GeneralFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    GeneralFieldsView(const GeneralFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `GeneralFields`.
+    GeneralFields decode() const;
+
+    /// A `bool` field.
+    std::optional<bool> one() const noexcept;
+
+    /// A `uuid` field.
+    std::optional<proto_packet::Uuid> two() const noexcept;
+
+    /// A `char` field.
+    std::optional<char32_t> three() const noexcept;
+
+    /// A `string` field.
+    std::optional<std::string_view> four() const noexcept;
+
+    /// Gets the fields the type doesn't know, by their tag numbers.
+    proto_packet::UnknownFieldsView unknown_fields() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const GeneralFields* native_ = nullptr;
+    GeneralFieldsRef encoded_;
+};
+
 /// The fields of a `GeneralFields` to encode, whose values can be borrowed.
 struct GeneralFieldsBuilder {
     /// A `bool` field.
@@ -183,6 +226,7 @@ template <>
 struct Type<::messages::fields::GeneralFields> : MessageTraits {
     using Value = ::messages::fields::GeneralFields;
     using Ref = ::messages::fields::GeneralFieldsRef;
+    using View = ::messages::fields::GeneralFieldsView;
     using Builder = ::messages::fields::GeneralFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -199,6 +243,11 @@ struct Type<::messages::fields::GeneralFields> : MessageTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::messages::fields::GeneralFieldsBuilder> {
+    using type = ::messages::fields::GeneralFields;
 };
 
 } // namespace proto_packet::codec

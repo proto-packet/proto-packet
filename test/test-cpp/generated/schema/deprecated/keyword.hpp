@@ -59,6 +59,20 @@ inline proto_packet::Error KeywordBuf::set_deprecated(bool value) {
     return proto_packet::codec::set_bit(encoded_, 0, 1U, value);
 }
 
+inline Keyword KeywordView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline bool KeywordView::deprecated() const noexcept {
+    if (native_ != nullptr) {
+        return proto_packet::codec::view_native<proto_packet::codec::Bool>(native_->deprecated);
+    }
+    return proto_packet::codec::view_ref<proto_packet::codec::Bool>(encoded_.deprecated());
+}
+
 inline proto_packet::Error KeywordViewMut::set_deprecated(bool value) {
     if (native_ != nullptr) {
         return proto_packet::codec::assign_source<proto_packet::codec::Bool>(native_->deprecated, value);

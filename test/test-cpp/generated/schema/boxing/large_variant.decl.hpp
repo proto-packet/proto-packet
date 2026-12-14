@@ -63,6 +63,8 @@ public:
     std::optional<std::span<const std::uint8_t, 4194304>> as_large() const noexcept;
 
 private:
+    friend class LargeVariantView;
+
     friend class proto_packet::Result<LargeVariantRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -116,6 +118,38 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `LargeVariant`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class LargeVariantView {
+public:
+    /// Creates a view of the `value`.
+    LargeVariantView(const LargeVariant& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    LargeVariantView(LargeVariantRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    LargeVariantView(const LargeVariantBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `LargeVariant`.
+    LargeVariant decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Gets the value of the `Large` case, if the variant is it.
+    std::optional<std::span<const std::uint8_t, 4194304>> as_large() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const LargeVariant* native_ = nullptr;
+    LargeVariantRef encoded_;
+};
+
 /// A case of a `LargeVariant` to encode, whose values can be borrowed.
 struct LargeVariantBuilder {
     /// An array of 4 MiB.
@@ -136,6 +170,7 @@ template <>
 struct Type<::boxing::LargeVariant> : VariantTraits {
     using Value = ::boxing::LargeVariant;
     using Ref = ::boxing::LargeVariantRef;
+    using View = ::boxing::LargeVariantView;
     using Builder = ::boxing::LargeVariantBuilder;
 
     static constexpr bool takes_levels = false;
@@ -152,6 +187,11 @@ struct Type<::boxing::LargeVariant> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::boxing::LargeVariantBuilder> {
+    using type = ::boxing::LargeVariant;
 };
 
 } // namespace proto_packet::codec

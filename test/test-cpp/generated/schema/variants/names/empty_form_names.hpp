@@ -73,6 +73,45 @@ inline void EmptyFormNamesBuf::set_view() {
     proto_packet::codec::set_empty_case(encoded_, 2);
 }
 
+inline EmptyFormNames EmptyFormNamesView::decode() const {
+    if (native_ != nullptr) {
+        return *native_;
+    }
+    return encoded_.decode();
+}
+
+inline std::uint16_t EmptyFormNamesView::tag() const noexcept {
+    if (native_ != nullptr) {
+        switch (native_->value.index()) {
+            case 0: {
+                return 1;
+            }
+            case 1: {
+                return 2;
+            }
+            default: {
+                const auto* const unknown = std::get_if<2>(&native_->value);
+                return unknown != nullptr ? unknown->tag : std::uint16_t{0};
+            }
+        }
+    }
+    return encoded_.tag();
+}
+
+inline bool EmptyFormNamesView::is_ref() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 0;
+    }
+    return encoded_.is_ref();
+}
+
+inline bool EmptyFormNamesView::is_view() const noexcept {
+    if (native_ != nullptr) {
+        return native_->value.index() == 1;
+    }
+    return encoded_.is_view();
+}
+
 } // namespace variants::names
 
 namespace proto_packet::codec {

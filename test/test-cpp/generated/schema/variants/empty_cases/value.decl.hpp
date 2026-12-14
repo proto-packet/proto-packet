@@ -81,6 +81,8 @@ public:
     bool is_unknown() const noexcept;
 
 private:
+    friend class ValueView;
+
     friend class proto_packet::Result<ValueRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -140,6 +142,44 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `Value`, its ref or its buf.
+/// It refers to the value or the bytes, which outlive it.
+class ValueView {
+public:
+    /// Creates a view of the `value`.
+    ValueView(const Value& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    ValueView(ValueRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    ValueView(const ValueBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Decodes the `Value`.
+    Value decode() const;
+
+    /// Gets the tag number of the case.
+    std::uint16_t tag() const noexcept;
+
+    /// Checks if the variant is the `None` case.
+    bool is_none() const noexcept;
+
+    /// Gets the value of the `Number` case, if the variant is it.
+    std::optional<std::uint32_t> as_number() const noexcept;
+
+    /// Checks if the variant is the `Unknown` case.
+    bool is_unknown() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const Value* native_ = nullptr;
+    ValueRef encoded_;
+};
+
 /// A case of a `Value` to encode, whose values can be borrowed.
 struct ValueBuilder {
     /// No value.
@@ -166,6 +206,7 @@ template <>
 struct Type<::variants::empty_cases::Value> : VariantTraits {
     using Value = ::variants::empty_cases::Value;
     using Ref = ::variants::empty_cases::ValueRef;
+    using View = ::variants::empty_cases::ValueView;
     using Builder = ::variants::empty_cases::ValueBuilder;
 
     static constexpr bool takes_levels = false;
@@ -182,6 +223,11 @@ struct Type<::variants::empty_cases::Value> : VariantTraits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::variants::empty_cases::ValueBuilder> {
+    using type = ::variants::empty_cases::Value;
 };
 
 } // namespace proto_packet::codec

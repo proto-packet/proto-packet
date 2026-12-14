@@ -54,6 +54,8 @@ public:
     ::structs::fields::GeneralFieldsRef one() const noexcept;
 
 private:
+    friend class NamedFieldsView;
+
     friend class proto_packet::Result<NamedFieldsRef>;
 
     /// Creates a view of no bytes, which only a failed result holds.
@@ -148,6 +150,39 @@ private:
     std::vector<std::uint8_t> encoded_;
 };
 
+/// A view of a `NamedFields`, its ref, its buf or its mut.
+/// It refers to the value or the bytes, which outlive it.
+class NamedFieldsView {
+public:
+    /// Creates a view of the `value`.
+    NamedFieldsView(const NamedFields& value) noexcept
+        : native_(&value) {}
+
+    /// Creates a view of the bytes of the `encoded` ref.
+    NamedFieldsView(NamedFieldsRef encoded) noexcept
+        : encoded_(encoded) {}
+
+    /// Creates a view of the bytes of the `buf`.
+    NamedFieldsView(const NamedFieldsBuf& buf) noexcept
+        : encoded_(buf.as_ref()) {}
+
+    /// Creates a view of the bytes of the `encoded` mut.
+    NamedFieldsView(NamedFieldsMut encoded) noexcept
+        : encoded_(encoded.as_ref()) {}
+
+    /// Decodes the `NamedFields`.
+    NamedFields decode() const;
+
+    /// A same-file field.
+    ::structs::fields::GeneralFieldsView one() const noexcept;
+
+private:
+    friend struct proto_packet::codec::ViewAccess;
+
+    const NamedFields* native_ = nullptr;
+    NamedFieldsRef encoded_;
+};
+
 /// The fixed-size fields of a `NamedFields`, of its mut or of its buf, which it sets in place.
 /// It refers to the value or the bytes, which outlive it.
 class NamedFieldsViewMut {
@@ -164,8 +199,13 @@ public:
     NamedFieldsViewMut(NamedFieldsBuf& buf) noexcept
         : encoded_(buf.as_mut()) {}
 
+    /// Gets the view.
+    NamedFieldsView as_view() const noexcept {
+        return native_ != nullptr ? NamedFieldsView(*native_) : NamedFieldsView(encoded_.as_ref());
+    }
+
 private:
-    [[maybe_unused]] NamedFields* native_ = nullptr;
+    NamedFields* native_ = nullptr;
     NamedFieldsMut encoded_;
 };
 
@@ -184,6 +224,7 @@ template <>
 struct Type<::structs::fields::NamedFields> : Traits {
     using Value = ::structs::fields::NamedFields;
     using Ref = ::structs::fields::NamedFieldsRef;
+    using View = ::structs::fields::NamedFieldsView;
     using Builder = ::structs::fields::NamedFieldsBuilder;
 
     static constexpr bool takes_levels = false;
@@ -197,6 +238,11 @@ struct Type<::structs::fields::NamedFields> : Traits {
     static Error validate(Bytes bytes);
     static Error measure(const Builder& value, std::size_t& len);
     static std::uint8_t* write(const Builder& value, std::uint8_t* out);
+};
+
+template <>
+struct NativeOf<::structs::fields::NamedFieldsBuilder> {
+    using type = ::structs::fields::NamedFields;
 };
 
 } // namespace proto_packet::codec
