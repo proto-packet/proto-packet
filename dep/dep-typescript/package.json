@@ -1,6 +1,6 @@
 {
   "name": "proto-packet",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The runtime of the TypeScript & JavaScript code that the ProtoPacket compiler generates.",
   "license": "MIT",
   "homepage": "https://github.com/proto-packet/proto-packet/tree/master/dep/dep-typescript",

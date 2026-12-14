@@ -12,24 +12,28 @@ cargo install proto-packet-cli
 
 ## Commands
 
-| Command                                    | Use                                                                          |
-|--------------------------------------------|------------------------------------------------------------------------------|
-| `packet compile <source> <target>`         | Compiles the project in the source folder to Rust code in the target folder. |
-| `packet gen <file>`                        | Generates the Rust code of a schema file & prints its files.                 |
-| `packet check <source>`                    | Checks the project in the source folder & prints its warnings.               |
-| `packet breaking <old> <new>`              | Checks the new version of a project for changes that break the old one.      |
-| `packet breaking <source> --against <ref>` | Checks the project for changes that break it at the git ref.                 |
-| `packet fmt <paths>`                       | Formats the schema files & the schema files of the folders in place.         |
-| `packet validate <file>`                   | Validates a schema file & prints its semantic tree.                          |
-| `packet parse <file>`                      | Parses a schema file & prints its syntax tree.                               |
-| `packet lsp`                               | Runs the language server, which an editor starts for schema files.           |
+| Command                                    | Use                                                                    |
+|--------------------------------------------|------------------------------------------------------------------------|
+| `packet compile <source> <target>`         | Compiles the project in the source folder to code in the target folder. |
+| `packet gen <file>`                        | Generates the code of a schema file and prints its files.              |
+| `packet check <source>`                    | Checks the project in the source folder and prints its warnings.       |
+| `packet breaking <old> <new>`              | Checks the new version of a project for changes that break the old one. |
+| `packet breaking <source> --against <ref>` | Checks the project for changes that break it at the git ref.           |
+| `packet fmt <paths>`                       | Formats the schema files and the schema files of the folders in place. |
+| `packet validate <file>`                   | Validates a schema file and prints its semantic tree.                  |
+| `packet parse <file>`                      | Parses a schema file and prints its syntax tree.                       |
+| `packet lsp`                               | Runs the language server, which an editor starts for schema files.     |
 
-With `--serde`, `compile` & `gen` also implement serde for the generated types.
-With `--deny-warnings`, `compile`, `check` & `gen` fail on any warning, & `compile` writes nothing.
-With `--ignore-renames`, `breaking` doesn't report a renamed field or case.
-With `--check`, `fmt` changes nothing & fails on any schema file that isn't formatted.
+## Options
 
-The generated code depends on the [proto-packet](https://crates.io/crates/proto-packet) crate.
-The code of a version of the compiler needs the same version of that crate.
+- `--lang` sets the target language for `compile`, `check`, and `gen`. The default is `rust`, and the supported languages are `c`, `cpp`, `csharp`, `go`, `java`, `javascript`, `kotlin`, `python`, `rust`, and `typescript`.
+- `--package` sets the root package in Java and Kotlin, the root namespace in C# and C++, the name prefix in C, and the import path of the target folder in Go.
+- `--root` sets the project root folder for `gen`.
+- `--serde` implements serde for generated Rust types, and `--serde-feature` gates those impls behind a Cargo feature.
+- `--deny-warnings` makes `compile`, `check`, and `gen` fail on any warning, and `compile` writes nothing.
+- `--ignore-renames` stops `breaking` from reporting a renamed field or case.
+- `--check` makes `fmt` change nothing and fail on any schema file that isn't formatted.
+
+Generated code depends on the runtime of the same version. For Rust, that is the [proto-packet](https://crates.io/crates/proto-packet) crate.
 
 The guide to the compiler is at [protopacket.com](https://protopacket.com/schema/compiler).
